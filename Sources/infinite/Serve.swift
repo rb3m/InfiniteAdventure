@@ -30,7 +30,23 @@ enum Serve {
                 "campaigns": .string("\(dataRoot.campaignIDs().count)"),
             ])
 
-            try await application.runService()
+            // The scheduler runs beside the server rather than inside it, and
+            // in a group rather than detached, so that whichever stops first
+            // takes the other with it. A backup half-written by a process on its
+            // way out looks exactly like a good one.
+            let scheduler = BackupScheduler(
+                dataRoot: dataRoot,
+                settings: configuration.backups,
+                logger: logger
+            )
+
+            try await withThrowingTaskGroup(of: Void.self) { group in
+                group.addTask { try await application.runService() }
+                group.addTask { try await scheduler.run() }
+
+                try await group.next()
+                group.cancelAll()
+            }
         } catch let error as AdventureServer.StartupError {
             // Printed rather than logged: these two are instructions for a human
             // who is standing at the terminal, and a log line formats them into

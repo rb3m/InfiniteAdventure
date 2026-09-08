@@ -15,6 +15,7 @@ public struct Configuration: Codable, Sendable, Equatable {
     public var game: Game
     public var briefing: Briefing
     public var snapshots: Snapshots
+    public var backups: Backups
 
     public struct Server: Codable, Sendable, Equatable {
         /// SwiftBlade holds 6767. The two services share code, never state.
@@ -159,6 +160,29 @@ public struct Configuration: Codable, Sendable, Equatable {
         public init() {}
     }
 
+    public struct Backups: Codable, Sendable, Equatable {
+        public var enabled: Bool = true
+        /// How often one is due. Checked against the newest backup on disk
+        /// rather than against a timer, so the schedule survives a restart.
+        public var intervalHours: Int = 24
+        /// How many to keep. A week of daily copies of a few hundred kilobytes
+        /// each — the whole point is that this is cheap enough not to think
+        /// about.
+        public var keep: Int = 7
+
+        public init() {}
+
+        public static let intervalBounds = 1...168
+        public static let keepBounds = 1...90
+
+        public func clamped() -> Backups {
+            var result = self
+            result.intervalHours = intervalHours.clamped(to: Backups.intervalBounds)
+            result.keep = keep.clamped(to: Backups.keepBounds)
+            return result
+        }
+    }
+
     public init(
         server: Server = .init(),
         paths: Paths = .init(),
@@ -166,7 +190,8 @@ public struct Configuration: Codable, Sendable, Equatable {
         timeouts: Timeouts = .init(),
         game: Game = .init(),
         briefing: Briefing = .init(),
-        snapshots: Snapshots = .init()
+        snapshots: Snapshots = .init(),
+        backups: Backups = .init()
     ) {
         self.server = server
         self.paths = paths
@@ -175,6 +200,7 @@ public struct Configuration: Codable, Sendable, Equatable {
         self.game = game
         self.briefing = briefing
         self.snapshots = snapshots
+        self.backups = backups
     }
 }
 

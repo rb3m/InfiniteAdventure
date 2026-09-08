@@ -41,8 +41,34 @@ case "campaigns":
     let ids = dataRoot.campaignIDs()
     print(ids.isEmpty ? "No campaigns yet." : ids.joined(separator: "\n"))
 
+// The service takes one on a schedule; this is for taking one *now*, which is
+// what somebody wants immediately before doing something they are unsure about.
+case "backup":
+    let configuration = (try? Configuration.load(from: dataRoot.configFile)) ?? Configuration()
+    try dataRoot.createDirectories()
+
+    let manager = BackupManager(dataRoot: dataRoot, settings: configuration.backups.clamped())
+    let result = try manager.run()
+
+    print("Backed up \(result.campaigns.count) campaign(s) into \(result.directory.lastPathComponent)"
+        + " (\(result.bytes / 1024) KB).")
+    if result.removed > 0 { print("Removed \(result.removed) older backup(s).") }
+    for failure in result.failures { print("  ! \(failure)") }
+
+case "backups":
+    let configuration = (try? Configuration.load(from: dataRoot.configFile)) ?? Configuration()
+    let entries = BackupManager(dataRoot: dataRoot, settings: configuration.backups).list()
+
+    if entries.isEmpty {
+        print("No backups yet.")
+    } else {
+        for entry in entries {
+            print("\(entry.name)  \(entry.campaigns) campaign(s)  \(entry.bytes / 1024) KB")
+        }
+    }
+
 case "version":
-    print("Infinite Adventure — Phase 5")
+    print("Infinite Adventure — Phase 7")
 
 default:
     FileHandle.standardError.write(Data("Unknown command: \(arguments.command ?? "")\n".utf8))
@@ -71,6 +97,8 @@ struct Arguments {
       seed [<campaign>]   Build the hand-written fixture campaign instead
       play <campaign>     Play, in the terminal
       campaigns           List what is on disk
+      backup              Take a backup of every campaign now
+      backups             List the backups taken so far
       set-password        Set the one password the service needs
       serve               Start the HTTP service on the LAN
       version             Print the build phase
