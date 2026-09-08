@@ -219,25 +219,33 @@ extension CampaignStore {
         }
     }
 
-    /// Recaps covering everything before `turn`, oldest first. Chapters first,
-    /// then windows, which is the order a briefing reads them: the long view
-    /// before the near view.
+    /// Recaps worth showing when `firstVerbatimTurn` onwards is being quoted in
+    /// full. Oldest first, chapters before windows — the long view before the
+    /// near view, which is the order a briefing reads them.
+    ///
+    /// The test is on where a recap *starts*, not where it ends, and that
+    /// distinction is load-bearing. A window covering turns 1–12 overlaps the
+    /// three verbatim turns at 10–12 — but it also covers 1 to 9, and nothing
+    /// else in the briefing does. Excluding it to avoid three lines of overlap
+    /// silently drops nine turns of story, which was exactly the hole the first
+    /// real fold fell into: the recap was written, the story dialog showed it,
+    /// and the briefing for the next turn did not contain it.
     ///
     /// A window already folded into a chapter is left out. Both are kept in the
     /// table — the record is append-only and a rewind may want the finer grain
     /// back — but showing both to the game master would spend the budget saying
     /// the same thing twice, at two resolutions, which is the exact cost folding
     /// exists to avoid.
-    public func recaps(before turn: Int) async throws -> [Recap] {
+    public func recaps(before firstVerbatimTurn: Int) async throws -> [Recap] {
         try await read { database in
             let statement = try database.prepare("""
                 SELECT kind, from_turn, to_turn, text FROM recaps
-                WHERE to_turn < ?
+                WHERE from_turn < ?
                   AND (kind = 'chapter'
                        OR from_turn > COALESCE((SELECT MAX(to_turn) FROM recaps WHERE kind = 'chapter'), 0))
                 ORDER BY CASE kind WHEN 'chapter' THEN 0 ELSE 1 END, from_turn;
                 """)
-                .bind(turn, at: 1)
+                .bind(firstVerbatimTurn, at: 1)
 
             var results: [Recap] = []
             while try statement.step() { results.append(Self.recap(from: statement)) }

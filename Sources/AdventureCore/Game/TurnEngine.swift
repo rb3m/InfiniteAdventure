@@ -282,7 +282,12 @@ public actor TurnEngine {
             quests: try await store.quests(state: .open),
             inventory: try await store.inventory(),
             recentTurns: recent,
-            recaps: try await store.recaps(before: campaign.turn - configuration.briefing.verbatimTurns),
+            // The first turn that will be quoted verbatim, not the last one
+            // before it: a recap that reaches into the verbatim window still
+            // carries everything before it. See `recaps(before:)`.
+            recaps: try await store.recaps(
+                before: campaign.turn - configuration.briefing.verbatimTurns + 1
+            ),
             recalled: recalled,
             playerInput: input,
             ledger: OutcomeLedger(

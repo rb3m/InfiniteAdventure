@@ -136,6 +136,30 @@ struct ChroniclerTests {
         #expect(shown.map(\.text) == ["chapter 1", "window 5"])
     }
 
+    @Test("A recap reaching into the verbatim turns is still shown")
+    func recapOverlappingVerbatimIsKept() async throws {
+        let root = DataRoot(url: URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("infinite-chronicler-\(UUID().uuidString)", isDirectory: true))
+        defer { try? FileManager.default.removeItem(at: root.url) }
+
+        let store = try await CampaignStore.open(slug: "ravensmoor", dataRoot: root)
+        try await store.save(Recap(kind: "window", fromTurn: 1, toTurn: 12, text: "the first twelve"))
+
+        // Turn 13 is about to be briefed, quoting turns 10-12 verbatim. The
+        // window covering 1-12 overlaps those three — and also covers 1 to 9,
+        // which nothing else in the briefing does.
+        //
+        // Found by playing turn 13 for real: the fold ran, the story dialog
+        // showed the recap, and the briefing on disk went straight from the
+        // rules to three verbatim turns with nine turns of story missing.
+        let shown = try await store.recaps(before: 10)
+        #expect(shown.map(\.text) == ["the first twelve"])
+
+        // And it is still excluded once it is genuinely all in the past — which
+        // cannot happen for a window, but keeps the rule honest.
+        #expect(try await store.recaps(before: 1).isEmpty)
+    }
+
     @Test("Turns come back as an inclusive range, in order")
     func turnRange() async throws {
         let root = DataRoot(url: URL(fileURLWithPath: NSTemporaryDirectory())
