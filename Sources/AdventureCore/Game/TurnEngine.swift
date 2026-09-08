@@ -60,6 +60,76 @@ public actor TurnEngine {
         }
     }
 
+    /// Answers a question out of character. Nothing happens.
+    ///
+    /// Deliberately not a turn, and deliberately not a shorter one. It takes no
+    /// snapshot because there is nothing to take back, folds nothing because the
+    /// turn count has not moved, rolls no dice because no outcome is available —
+    /// and that last one is not merely tidiness. `dice` is a sequence: a deck
+    /// drawn here would shift every roll after it, so asking a question before
+    /// kicking a door would change what the door did. A player must never be
+    /// able to feel that a question cost them something.
+    ///
+    /// It does take the gate, because it is still an `agy` subprocess and the
+    /// Mini can afford one at a time.
+    ///
+    /// Nothing here fails the player either: a game master that cannot be
+    /// reached leaves a recorded aside saying so, in the same spirit as a turn
+    /// that keeps its scene when the bookkeeping is lost.
+    public func ask(
+        _ question: String,
+        onProgress: (@Sendable (String) async -> Void)? = nil
+    ) async throws -> Aside {
+        await gate.acquire()
+
+        do {
+            let aside = try await answer(question, onProgress: onProgress)
+            await gate.release()
+            return aside
+        } catch {
+            await gate.release()
+            throw error
+        }
+    }
+
+    private func answer(
+        _ question: String,
+        onProgress: (@Sendable (String) async -> Void)?
+    ) async throws -> Aside {
+        let campaign = try await store.campaign()
+        let started = Date()
+
+        // The same reads a turn does, minus the dice. `gather` is given an empty
+        // deck rather than a drawn one: it builds a ledger this path throws away,
+        // and building it from nothing is what guarantees the sequence the next
+        // real turn draws from is untouched.
+        let gathered = try await gather(input: question, campaign: campaign, deck: [])
+        let briefing = BriefingBuilder(configuration: configuration.briefing)
+            .buildAside(gathered.inputs)
+
+        let response = await narrator.execute(TurnRequest(
+            prompt: briefing.text,
+            isNewSession: true,
+            onMonologue: onProgress
+        ))
+
+        var aside = Aside(afterTurn: campaign.turn, question: question)
+        aside.elapsedMilliseconds = Int(Date().timeIntervalSince(started) * 1000)
+
+        if response.isError {
+            aside.status = "model_error"
+            aside.answer = "The game master could not be reached."
+        } else {
+            // Stripped of any JSON block the model wrote out of habit. There is
+            // no contract on this path, so a block that arrives anyway is not an
+            // error — it is just something the player should not have to read.
+            aside.answer = DeltaParser.parse(response.response).narration
+        }
+
+        try await store.record(aside)
+        return aside
+    }
+
     private func run(
         _ input: String,
         onProgress: (@Sendable (String) async -> Void)?
@@ -95,8 +165,9 @@ public actor TurnEngine {
         // The dice come first, before the game master has seen a word of what the
         // player typed. That ordering is the whole safeguard behind the ledger.
         let deck = dice.deck(slots: 3)
-        let inputs = try await gather(input: input, campaign: campaign, deck: deck)
-        let briefing = BriefingBuilder(configuration: configuration.briefing).build(inputs)
+        let gathered = try await gather(input: input, campaign: campaign, deck: deck)
+        let briefing = BriefingBuilder(configuration: configuration.briefing)
+            .build(gathered.inputs, ledger: gathered.ledger)
 
         let briefingFile = try writeBriefing(briefing.text, turn: number)
 
@@ -172,7 +243,7 @@ public actor TurnEngine {
                 turn: number,
                 kind: "death",
                 description: "The character died and woke elsewhere.",
-                locationID: inputs.character.locationID
+                locationID: gathered.inputs.character.locationID
             ))
         }
 
@@ -243,7 +314,9 @@ public actor TurnEngine {
     /// Recall is keyed on the player's input *plus* the last two turns' prose, so
     /// a follow-up like "ask him about it" — which names nothing at all — still
     /// retrieves the person and the subject the previous scene established.
-    private func gather(input: String, campaign: Campaign, deck: [Int]) async throws -> BriefingBuilder.Inputs {
+    private func gather(
+        input: String, campaign: Campaign, deck: [Int]
+    ) async throws -> (inputs: BriefingBuilder.Inputs, ledger: OutcomeLedger) {
         let character = try await store.character()
         let bible = try await store.bible()
         let location = character.locationID.isEmpty ? nil : try await store.entity(id: character.locationID)
@@ -273,7 +346,7 @@ public actor TurnEngine {
             ($0.kind == .npc || $0.kind == .creature) && $0.status == "active"
         }
 
-        return BriefingBuilder.Inputs(
+        let inputs = BriefingBuilder.Inputs(
             campaign: campaign,
             bible: bible,
             character: character,
@@ -289,14 +362,19 @@ public actor TurnEngine {
                 before: campaign.turn - configuration.briefing.verbatimTurns + 1
             ),
             recalled: recalled,
-            playerInput: input,
-            ledger: OutcomeLedger(
-                character: character,
-                difficulty: campaign.difficulty,
-                hostiles: fightable,
-                deck: deck
-            )
+            // Only those since the last turn. Everything older has either been
+            // overtaken by a scene or was never about the world; quoting it
+            // forever would make an aside a second, permanent story channel.
+            asides: try await store.pendingAsides(after: campaign.turn),
+            playerInput: input
         )
+
+        return (inputs, OutcomeLedger(
+            character: character,
+            difficulty: campaign.difficulty,
+            hostiles: fightable,
+            deck: deck
+        ))
     }
 
     /// Keeps the briefing on disk beside the campaign.

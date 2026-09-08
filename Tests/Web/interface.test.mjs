@@ -60,7 +60,8 @@ test("every class the script applies is styled", () => {
                       "fail", "hurt", "gain", "slider-row", "digest",
                       "field", "fields", "passage-turns", "dialog-actions",
                       "rewind-list", "rewind-point", "export-row", "export-links",
-                      "export-link"]) {
+                      "export-link", "aside", "aside-question", "aside-answer",
+                      "aside-note"]) {
     assert.ok(css.includes(`.${name}`), `.${name} is applied by app.js but never styled`);
   }
 });
@@ -94,12 +95,23 @@ test("the panel is never hidden behind a toggle on narrow screens", () => {
   assert.ok(!/\.panel\s*{[^}]*display:\s*none/.test(narrow));
 
   // And neither is the way out of the campaign. The foot holds the only route
-  // to who you are, what happened, the world, a rewind and the campaign list;
-  // hiding it on a phone costs 70px of prose and every one of those five.
-  // The bare selector, not `.panel-foot::-webkit-scrollbar`, which is allowed to
-  // hide a scrollbar and nearly failed this test on its own.
+  // to who you are, what happened, the world, a rewind, the campaign list and
+  // the settings; hiding it on a phone costs 30px of prose and every one of
+  // those six. The bare selector, not `.panel-foot::-webkit-scrollbar`, which is
+  // allowed to hide a scrollbar and nearly failed this test on its own.
   assert.ok(!/\.panel-foot\s*{[^}]*display:\s*none/.test(narrow),
-    "the panel foot is the only way to reach four things — it cannot be hidden");
+    "the panel foot is the only way to reach six things — it cannot be hidden");
+
+  // Off the right edge is hidden too, and worse, because it looks like a
+  // complete row. The foot was `flex-wrap: nowrap; overflow-x: auto` with the
+  // scrollbar suppressed, which put the last button — the only way out of the
+  // campaign — past the edge with nothing on screen to suggest it was there.
+  const foot = narrow.slice(narrow.indexOf(".panel-foot {"));
+  const rule = foot.slice(0, foot.indexOf("}"));
+  assert.ok(!/flex-wrap:\s*nowrap/.test(rule),
+    "a foot that does not wrap pushes its last button off the edge");
+  assert.ok(!/overflow-x:\s*auto/.test(rule),
+    "a hidden scrollbar makes an off-screen control undiscoverable");
 });
 
 test("reduced motion is honoured", () => {
@@ -168,13 +180,14 @@ test("the panel's controls stay reachable under a long inventory", () => {
 });
 
 test("every panel control has a handler, and the dialog is shared", () => {
-  // Five buttons in the panel foot, four of which open the one dialog. A button
-  // in the shell with no listener is a control that silently does nothing —
-  // which looks exactly like a control that is slow.
+  // Six controls in the panel foot: four open the one dialog, and two leave the
+  // game. A button in the shell with no listener is a control that silently does
+  // nothing — which looks exactly like a control that is slow.
   const foot = html.slice(html.indexOf('class="panel-foot"'), html.indexOf("</footer>"));
   const buttons = [...foot.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
 
-  assert.deepEqual(buttons, ["show-character", "show-story", "show-bible", "show-rewind"]);
+  assert.deepEqual(buttons,
+    ["show-character", "show-story", "show-bible", "show-rewind", "panel-settings"]);
 
   for (const id of buttons) {
     assert.ok(
@@ -182,6 +195,44 @@ test("every panel control has a handler, and the dialog is shared", () => {
       `${id} is in the panel foot but nothing listens to it`
     );
   }
+
+  // The sixth is `data-goto`, wired by the loop rather than by id. Both ways out
+  // must be in the foot: this is the screen a player is stuck on.
+  assert.ok(foot.includes('data-goto="campaigns"'),
+    "there is no way back to the campaign list from inside a game");
+});
+
+test("settings returns to wherever it was opened from", () => {
+  // It is reachable from the picker and from the middle of a game. A fixed Back
+  // that always went to the campaign list would throw a player out of their
+  // scene for having checked a number.
+  assert.ok(!/id="settings-back"[^>]*data-goto/.test(html),
+    "Back cannot be a fixed destination when there are two callers");
+  assert.ok(script.includes('$("settings-back").addEventListener'));
+  assert.ok(script.includes("state.settingsFrom"));
+});
+
+test("an aside is rendered as itself, never as a scene", () => {
+  // The one thing an aside promises is that the story did not move. A browser
+  // that painted it through renderScene would give it the player's line, a roll
+  // rule and a fresh set of suggestions — three separate ways of saying that
+  // something happened.
+  assert.ok(script.includes("function renderAside("));
+
+  const render = script.slice(script.indexOf("function renderAside("));
+  const body = render.slice(0, render.indexOf("\n}"));
+  assert.ok(!body.includes("renderMarkdown"), "an aside is the GM talking, not prose about the world");
+  assert.ok(!body.includes("renderSuggestions"));
+  assert.ok(!body.includes("renderRoll"));
+
+  // Whether the story advanced is the server's answer, read from `kind` rather
+  // than guessed at from which field came back null.
+  assert.ok(script.includes('result.kind === "turn"'));
+  assert.ok(script.includes('events.addEventListener("aside"'));
+
+  // And no sheet is expected after one, because nothing on it changed.
+  const stream = script.slice(script.indexOf('events.addEventListener("aside"'));
+  assert.ok(!stream.slice(0, stream.indexOf("});")).includes("renderSheet"));
 
   // One dialog element, not four. Four would be four places to keep the same
   // close button working.

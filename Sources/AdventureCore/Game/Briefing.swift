@@ -31,6 +31,20 @@ public struct Briefing: Sendable {
     }
 }
 
+/// Everything the game master is told when it is answering rather than
+/// narrating.
+///
+/// Its own type rather than a `Briefing` with an empty ledger, because the
+/// difference between the two is exactly the ledger: a turn is briefed on dice
+/// that have already been rolled, and an aside is briefed on nothing of the
+/// kind because no outcome is available to it. A type that could hold one and
+/// does not is a type somebody will eventually read one out of.
+public struct AsideBriefing: Sendable {
+    public let text: String
+    public let estimatedTokens: Int
+    public let dropped: [String]
+}
+
 /// Assembles the briefing from the database.
 public struct BriefingBuilder: Sendable {
     let configuration: Configuration.Briefing
@@ -50,14 +64,20 @@ public struct BriefingBuilder: Sendable {
         public var recentTurns: [Turn]
         public var recaps: [Recap]
         public var recalled: [(Entity, [EntityFact])]
+        /// Out-of-character questions answered since the last turn. Quoted back
+        /// so the game master cannot contradict an answer it gave a minute ago —
+        /// and framed, in the section itself, as things it *said* rather than
+        /// things that happened. See `Aside`.
+        public var asides: [Aside]
+        /// What the player typed. The question, on the aside path.
         public var playerInput: String
-        public var ledger: OutcomeLedger
 
         public init(
             campaign: Campaign, bible: Bible, character: Character,
             location: Entity?, present: [Entity], quests: [Quest],
             inventory: [InventoryItem], recentTurns: [Turn], recaps: [Recap],
-            recalled: [(Entity, [EntityFact])], playerInput: String, ledger: OutcomeLedger
+            recalled: [(Entity, [EntityFact])], asides: [Aside] = [],
+            playerInput: String
         ) {
             self.campaign = campaign
             self.bible = bible
@@ -69,38 +89,93 @@ public struct BriefingBuilder: Sendable {
             self.recentTurns = recentTurns
             self.recaps = recaps
             self.recalled = recalled
+            self.asides = asides
             self.playerInput = playerInput
-            self.ledger = ledger
         }
     }
 
-    public func build(_ inputs: Inputs) -> Briefing {
+    public func build(_ inputs: Inputs, ledger: OutcomeLedger) -> Briefing {
         // Assembled as (section, droppable) so trimming is one pass over a list
         // rather than a chain of conditionals that has to be re-read to work out
         // what actually survives.
-        var sections: [Section] = [
+        let sections: [Section] = [
             Section("rules", rules(inputs)),
-            Section("tone", tone(inputs)),
-            Section("world", world(inputs)),
-            Section("sheet", sheet(inputs)),
-            Section("here", here(inputs)),
+            Section("tone", tone(inputs.campaign)),
+            Section("world", world(inputs.bible, campaign: inputs.campaign)),
+            Section("sheet", sheet(
+                inputs.character, bible: inputs.bible,
+                campaign: inputs.campaign, inventory: inputs.inventory
+            )),
+            Section("here", here(inputs.location, present: inputs.present, mayInvent: true)),
             // Quests go first: the world restates them, and they are on the
             // character sheet's own screen anyway. Recalled facts go next — a fact
-            // is retrievable again next turn. The recap goes last, because a
-            // stretch of story never shown is simply forgotten.
-            Section("quests", onTheTable(inputs), dropOrder: 1),
-            Section("recalled facts", recalled(inputs), dropOrder: 2),
-            Section("the story so far", story(inputs), dropOrder: 3),
-            Section("ledger", inputs.ledger.render { inputs.bible.label(for: $0) }),
+            // is retrievable again next turn. Then the asides, which the player
+            // can simply ask again. The recap goes last, because a stretch of
+            // story never shown is simply forgotten.
+            Section("quests", onTheTable(inputs.quests), dropOrder: 1),
+            Section("recalled facts", recalled(inputs.recalled), dropOrder: 2),
+            Section("asides", asides(inputs.asides), dropOrder: 3),
+            Section("the story so far", story(inputs.recaps, recentTurns: inputs.recentTurns), dropOrder: 4),
+            Section("ledger", ledger.render { inputs.bible.label(for: $0) }),
             Section("contract", contract()),
             Section("prompt", prompt(inputs)),
         ]
 
+        let trimmed = trim(sections)
+
+        return Briefing(
+            text: trimmed.text,
+            ledger: ledger,
+            estimatedTokens: Briefing.estimateTokens(trimmed.text),
+            dropped: trimmed.dropped
+        )
+    }
+
+    /// The briefing behind an out-of-character answer.
+    ///
+    /// The same world, described the same way, with three things deliberately
+    /// absent: the outcome ledger, the delta contract, and any invitation to
+    /// invent. Nothing an aside produces is applied to anything, so a ledger
+    /// would be dice rolled for a check that cannot happen and a contract would
+    /// be a JSON block nobody reads — and either one, sitting in front of a model
+    /// that has just been told to answer a question, is an invitation to play a
+    /// turn instead. The absence *is* the instruction. See `Aside`.
+    public func buildAside(_ inputs: Inputs) -> AsideBriefing {
+        let sections: [Section] = [
+            Section("rules", asideRules()),
+            Section("world", world(inputs.bible, campaign: inputs.campaign)),
+            Section("sheet", sheet(
+                inputs.character, bible: inputs.bible,
+                campaign: inputs.campaign, inventory: inputs.inventory
+            )),
+            Section("here", here(inputs.location, present: inputs.present, mayInvent: false)),
+            Section("quests", onTheTable(inputs.quests), dropOrder: 1),
+            Section("recalled facts", recalled(inputs.recalled), dropOrder: 2),
+            Section("asides", asides(inputs.asides), dropOrder: 3),
+            Section("the story so far", story(inputs.recaps, recentTurns: inputs.recentTurns), dropOrder: 4),
+            Section("question", askedPrompt(inputs.playerInput)),
+        ]
+
+        let trimmed = trim(sections)
+
+        return AsideBriefing(
+            text: trimmed.text,
+            estimatedTokens: Briefing.estimateTokens(trimmed.text),
+            dropped: trimmed.dropped
+        )
+    }
+
+    /// Empties droppable sections, cheapest first, until the budget is met.
+    ///
+    /// Shared by the turn briefing and the aside briefing, which have different
+    /// sections but the same rule: a section is surrendered by `dropOrder`, and
+    /// what went is reported rather than left silent.
+    private func trim(_ sections: [Section]) -> (text: String, dropped: [String]) {
+        var sections = sections
         var text = assemble(sections)
         var dropped: [String] = []
-        let budget = configuration.tokenBudget
 
-        while Briefing.estimateTokens(text) > budget,
+        while Briefing.estimateTokens(text) > configuration.tokenBudget,
               let index = sections.indices
                 .filter({ sections[$0].isDroppable && !sections[$0].text.isEmpty })
                 .min(by: { sections[$0].dropOrder! < sections[$1].dropOrder! }) {
@@ -109,12 +184,7 @@ public struct BriefingBuilder: Sendable {
             text = assemble(sections)
         }
 
-        return Briefing(
-            text: text,
-            ledger: inputs.ledger,
-            estimatedTokens: Briefing.estimateTokens(text),
-            dropped: dropped
-        )
+        return (text, dropped)
     }
 
     struct Section {
@@ -179,8 +249,48 @@ public struct BriefingBuilder: Sendable {
         """
     }
 
-    private func tone(_ inputs: Inputs) -> String {
-        let tone = inputs.campaign.tone
+    /// The rules for answering a question rather than playing a turn.
+    ///
+    /// Every line of it is one sentence long and says the same thing from a
+    /// different angle, because the failure this is guarding against is not the
+    /// model misunderstanding — it is the model doing what it has done on every
+    /// other call it has ever received in this campaign, which is write a scene.
+    private func asideRules() -> String {
+        """
+        SYSTEM PROMPT:
+        You are the game master of a text role-playing game. The player has stepped
+        out of the story to ask you a question. Answer it. Nothing you write now
+        happens in the world.
+
+        THE ONE RULE
+        Time does not pass. Nobody acts, nobody speaks, nobody moves, nothing is
+        decided. Whoever was about to strike is still about to strike. Whoever was
+        waiting for an answer is still waiting for it, and this is not that answer.
+        The scene is exactly as the player left it and will still be there when they
+        take their turn.
+
+        HOW TO ANSWER
+        - Speak plainly, to the player, as the game master. Not in scene, not in
+          second person, not in the present tense of the story.
+        - Begin with the answer itself. No greeting, no name, no form of address
+          of any kind — any name you think you have for the player came from
+          outside this world and does not belong in it.
+        - Answer from this briefing. Where it is silent, say the smallest thing that
+          is consistent with it — the size of a box already found, the state of a
+          door already described.
+        - Do not introduce a person, a place, an item, a complication or a threat
+          that is not already here. Nothing you say is being recorded, so anything
+          you invent is forgotten and will contradict the world later.
+        - If the answer genuinely is not established, say so. "Nothing you have
+          found so far is a bolt-hole" is a real answer and a useful one.
+        - Do not describe the room again, do not raise the stakes, and do not end on
+          a hook. There is nothing to react to.
+        - 20-120 words. Prose only. No JSON block, and nothing after the answer.
+        """
+    }
+
+    private func tone(_ campaign: Campaign) -> String {
+        let tone = campaign.tone
         return """
         TONE DIAL (0 = none, 10 = maximum). Hold these exactly.
           humour \(tone.humour)/10 · grit \(tone.grit)/10 · darkness \(tone.darkness)/10
@@ -188,21 +298,21 @@ public struct BriefingBuilder: Sendable {
         """
     }
 
-    private func world(_ inputs: Inputs) -> String {
-        var lines = ["WORLD: \(inputs.campaign.title.isEmpty ? inputs.campaign.genre : inputs.campaign.title)"]
-        if !inputs.bible.digest.isEmpty { lines.append(inputs.bible.digest) }
-        if !inputs.bible.rulesOfTheWorld.isEmpty {
-            lines.append("What is possible here: \(inputs.bible.rulesOfTheWorld)")
+    private func world(_ bible: Bible, campaign: Campaign) -> String {
+        var lines = ["WORLD: \(campaign.title.isEmpty ? campaign.genre : campaign.title)"]
+        if !bible.digest.isEmpty { lines.append(bible.digest) }
+        if !bible.rulesOfTheWorld.isEmpty {
+            lines.append("What is possible here: \(bible.rulesOfTheWorld)")
         }
-        if !inputs.bible.namingStyle.people.isEmpty {
-            lines.append("Names sound like: " + inputs.bible.namingStyle.people.prefix(4).joined(separator: ", "))
+        if !bible.namingStyle.people.isEmpty {
+            lines.append("Names sound like: " + bible.namingStyle.people.prefix(4).joined(separator: ", "))
         }
         return lines.joined(separator: "\n")
     }
 
-    private func sheet(_ inputs: Inputs) -> String {
-        let character = inputs.character
-        let bible = inputs.bible
+    private func sheet(
+        _ character: Character, bible: Bible, campaign: Campaign, inventory: [InventoryItem]
+    ) -> String {
         let stats = Stat.allCases
             .map { "\(bible.label(for: $0)) \(character.stats[$0])" }
             .joined(separator: " · ")
@@ -211,7 +321,7 @@ public struct BriefingBuilder: Sendable {
             "THE PLAYER'S CHARACTER",
             "\(character.name) — \(character.origin) \(character.profession), level \(character.level)",
             "  \(stats)",
-            "  HP \(character.hp)/\(character.hpMax) · \(character.currency) \(inputs.campaign.currencyName) · \(character.xp) XP",
+            "  HP \(character.hp)/\(character.hpMax) · \(character.currency) \(campaign.currencyName) · \(character.xp) XP",
         ]
 
         if !character.conditions.isEmpty {
@@ -220,8 +330,8 @@ public struct BriefingBuilder: Sendable {
         if !character.motivation.isEmpty {
             lines.append("  Wants: \(character.motivation)")
         }
-        if !inputs.inventory.isEmpty {
-            let carried = inputs.inventory
+        if !inventory.isEmpty {
+            let carried = inventory
                 .prefix(12)
                 .map { $0.quantity > 1 ? "\($0.item) ×\($0.quantity)" : $0.item }
                 .joined(separator: ", ")
@@ -230,16 +340,20 @@ public struct BriefingBuilder: Sendable {
         return lines.joined(separator: "\n")
     }
 
-    private func here(_ inputs: Inputs) -> String {
+    private func here(_ location: Entity?, present: [Entity], mayInvent: Bool) -> String {
         var lines = ["WHERE WE ARE"]
 
-        if let location = inputs.location {
+        if let location {
             lines.append("\(location.name) [\(location.id)] — \(location.summary)")
-        } else {
+        } else if mayInvent {
             lines.append("Nowhere established yet. Name the place and declare it in the JSON block.")
+        } else {
+            // An aside declares nothing, so telling it to name the place would be
+            // asking for a fact it has no way to record.
+            lines.append("Nowhere established yet.")
         }
 
-        for entity in inputs.present {
+        for entity in present {
             var line = "  \(entity.name) [\(entity.id)] (\(entity.kind.rawValue)) — \(entity.summary)"
             if let hp = entity.hp { line += " · \(hp) HP, threat \(entity.threat)" }
             lines.append(line)
@@ -248,23 +362,23 @@ public struct BriefingBuilder: Sendable {
         return lines.joined(separator: "\n")
     }
 
-    private func onTheTable(_ inputs: Inputs) -> String {
-        guard !inputs.quests.isEmpty else { return "" }
-        let quests = inputs.quests.prefix(6).map { quest -> String in
+    private func onTheTable(_ quests: [Quest]) -> String {
+        guard !quests.isEmpty else { return "" }
+        let quests = quests.prefix(6).map { quest -> String in
             let note = quest.notes.isEmpty ? "" : " — \(quest.notes)"
             return "  \(quest.title) [\(quest.id)]\(note)"
         }
         return (["ON THE TABLE"] + quests).joined(separator: "\n")
     }
 
-    private func story(_ inputs: Inputs) -> String {
+    private func story(_ recaps: [Recap], recentTurns: [Turn]) -> String {
         var lines = ["THE STORY SO FAR"]
 
-        for recap in inputs.recaps.suffix(4) {
+        for recap in recaps.suffix(4) {
             lines.append("  (turns \(recap.fromTurn)-\(recap.toTurn)) \(recap.text)")
         }
 
-        for turn in inputs.recentTurns {
+        for turn in recentTurns {
             if !turn.playerInput.isEmpty {
                 lines.append("  [\(turn.n)] Player: \(turn.playerInput)")
             }
@@ -274,15 +388,41 @@ public struct BriefingBuilder: Sendable {
         return lines.count > 1 ? lines.joined(separator: "\n") : ""
     }
 
-    private func recalled(_ inputs: Inputs) -> String {
-        guard !inputs.recalled.isEmpty else { return "" }
+    private func recalled(_ recalled: [(Entity, [EntityFact])]) -> String {
+        guard !recalled.isEmpty else { return "" }
         var lines = ["FROM THE RECORDS (established earlier; keep it consistent)"]
 
-        for (entity, facts) in inputs.recalled {
+        for (entity, facts) in recalled {
             lines.append("  \(entity.name) [\(entity.id)] (\(entity.kind.rawValue)) — \(entity.summary)")
             for fact in facts.prefix(4) {
                 lines.append("      · \(fact.fact)")
             }
+        }
+
+        return lines.joined(separator: "\n")
+    }
+
+    /// What the game master has already told the player, out of character.
+    ///
+    /// Every line here is labelled as something *said*, not something that
+    /// happened, and the heading says so twice — because this is the one place in
+    /// the briefing holding text that the world does not contain, and a game
+    /// master that reads it as history will narrate a scene the database has no
+    /// record of.
+    private func asides(_ asides: [Aside]) -> String {
+        let answered = asides.filter { !$0.answer.isEmpty }
+        guard !answered.isEmpty else { return "" }
+
+        var lines = [
+            "ASIDES SINCE THE LAST TURN",
+            "The player stepped out of the story and you answered. None of this happened:",
+            "nobody moved, nobody spoke, no time passed. Do not narrate any of it as an",
+            "event. It is here only so you do not contradict what you already said.",
+        ]
+
+        for aside in answered {
+            lines.append("  They asked: \(Self.condense(aside.question, to: 200))")
+            lines.append("  You answered: \(Self.condense(aside.answer, to: 400))")
         }
 
         return lines.joined(separator: "\n")
@@ -339,6 +479,10 @@ public struct BriefingBuilder: Sendable {
             return "THE PLAYER'S TURN\nOpen the scene."
         }
         return "THE PLAYER'S TURN\n\(inputs.playerInput)"
+    }
+
+    private func askedPrompt(_ question: String) -> String {
+        "THE PLAYER'S QUESTION (out of character — answer it, do not play a turn)\n\(question)"
     }
 
     /// Trims a long narration to its opening and closing, which is where the facts

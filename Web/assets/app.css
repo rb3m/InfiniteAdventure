@@ -297,6 +297,55 @@ button:disabled { opacity: 0.45; cursor: default; }
 .roll .hurt { color: var(--bad); }
 .roll .gain { color: var(--accent); }
 
+/* ── An aside ──────────────────────────────────────────────────────── */
+
+/* A question answered out of character. Set inside a rule on its own so it reads
+   as a margin note rather than as part of the story — sans-serif where the
+   narration is serif, which is the strongest signal available here that this is
+   not the world talking. */
+.aside {
+  max-width: var(--measure);
+  margin: 0 auto 2.5rem;
+  padding: 0.9rem 1.5rem;
+  border-left: 2px solid var(--line);
+  background: var(--bg-raised);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.aside-question {
+  margin: 0 0 0.6rem;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.aside-question::before { content: "› "; color: var(--ink-faint); }
+
+.aside-answer {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.aside-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Says the rule once, quietly, under the box it applies to. */
+.aside-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.aside-hint b { font-weight: 600; color: var(--ink-dim); }
+
 .warning {
   max-width: var(--measure);
   margin: -1.8rem auto 2.5rem;
@@ -427,6 +476,11 @@ ul.tight li small { display: block; color: var(--ink-faint); font-size: 0.78rem;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+/* Pushes the two ways out of the game away from the four ways to read about it.
+   On a wide panel it takes up the slack; on a narrow one it is a line break, so
+   the exits land together on their own row instead of trailing off the end. */
+.foot-split { flex: 1 0 0; min-width: 0; }
 
 /* A value that just changed pulses once, so a change is noticed without the
    panel becoming a slot machine. */
@@ -607,21 +661,31 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
      number touch: "Might4". */
   .stat { gap: 0.35rem; }
 
-  /* The foot survives on a phone, as one scrolling row rather than two wrapped
-     ones. Hiding it costs 70px of prose; hiding it costs the only way out of the
-     campaign, and the only way to read who you are or what happened. */
+  /* The foot survives on a phone as two wrapped rows rather than one scrolling
+     one. It was a scroller, with the scrollbar hidden — which put the last
+     button, the only way out of the campaign, off the right edge with nothing on
+     screen to suggest it was there. A row that has to be discovered is a row
+     that is not there. Two rows cost about 30px of prose; the alternative cost
+     the exit. */
   .panel-foot {
     position: static;
     width: 100%;
     margin: 0;
     padding: 0.15rem 0 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
   }
 
-  .panel-foot::-webkit-scrollbar { display: none; }
-  .panel-foot button { flex: none; }
+  /* A rule rather than a row break. Three rows of buttons cost more prose than
+     the grouping is worth here, but the exits still must not read as a fifth and
+     sixth way to open the dialog. */
+  .foot-split {
+    flex: 0 0 auto;
+    width: 1px;
+    align-self: stretch;
+    margin: 0.15rem 0.2rem;
+    background: var(--line);
+  }
   .prose { border-right: 0; }
   .masthead { padding-top: 2rem; }
 }

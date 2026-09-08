@@ -64,8 +64,35 @@ struct Play {
             default: break
             }
 
+            // The same rule the browser gets, from the same function. A terminal
+            // that treated "Game Master, ..." as a move would be a second answer
+            // to the one question this codebase decides in exactly one place.
+            if let question = Aside.question(in: input) {
+                try await ask(question, verbose: verbose)
+                continue
+            }
+
             try await turn(input, verbose: verbose)
         }
+    }
+
+    private func ask(_ question: String, verbose: Bool) async throws {
+        let spinner = Spinner()
+        await spinner.start()
+
+        let aside = try await engine.ask(question) { message in
+            guard verbose else { return }
+            await spinner.note(message)
+        }
+
+        await spinner.stop()
+
+        // Dimmed, and said out loud to be out of character. On screen it must not
+        // look like a scene, because the one thing it promises is that no scene
+        // happened.
+        print("\n\(Ink.dim)── out of character ──\(Ink.reset)")
+        print("\(Ink.dim)\(aside.answer)\(Ink.reset)")
+        print("\(Ink.dim)── nothing moved ──\(Ink.reset)\n")
     }
 
     private func turn(_ input: String, verbose: Bool) async throws {
