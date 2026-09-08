@@ -123,8 +123,23 @@ struct Doctor {
         print("Infinite Adventure — doctor\n")
 
         let configuration = (try? Configuration.load(from: dataRoot.configFile)) ?? Configuration()
-        report("data root", dataRoot.url.path, ok: exists(dataRoot.url))
+
+        // A data root that does not exist yet is a first run, not a fault. Only
+        // one that cannot be created is worth a cross — everything else here
+        // reports real problems, and a checklist that cries wolf on line one
+        // teaches people to skim the rest.
+        let root = exists(dataRoot.url)
+            ? dataRoot.url.path
+            : "\(dataRoot.url.path)  (will be created on first use)"
+        report("data root", root, ok: true)
         report("config.json", exists(dataRoot.configFile) ? "present" : "absent (defaults in use)", ok: true)
+
+        let hasPassword = !configuration.server.passwordHash.isEmpty
+        report(
+            "password",
+            hasPassword ? "set" : "NOT SET — run `infinite set-password` before `serve`",
+            ok: hasPassword
+        )
 
         // The one check that catches the launchd PATH problem before it becomes a
         // mysteriously silent game master.
@@ -140,7 +155,12 @@ struct Doctor {
         report("campaigns", campaigns.isEmpty ? "none yet" : campaigns.joined(separator: ", "), ok: true)
 
         if !narrator.isAvailable {
-            print("\nThe game master is unreachable. Nothing else will work until that is fixed.")
+            print("""
+
+                The game master is unreachable. Nothing else will work until that is fixed.
+                Under launchd the PATH contains neither /opt/homebrew/bin nor ~/.local/bin,
+                which is the usual cause — set `binaries.agy` in config.json to an absolute path.
+                """)
         }
     }
 

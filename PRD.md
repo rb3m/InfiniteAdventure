@@ -508,11 +508,11 @@ Each phase ends somewhere it is safe to stop.
 
 | Phase | Delivers | Done when |
 | --- | --- | --- |
-| **0 · Foundation** | Package skeleton, the §2 harvest, `doctor`, `--data-root` on every command | `infinite doctor` finds agy, opens a data root, and the copied SwiftBlade tests still pass |
-| **1 · The world in a file** | Full schema, stores on the `BlockingQueue` pattern, FTS5, entity/fact/relation CRUD, campaign create/list/delete | A campaign can be built by CLI, closed, reopened and searched, with no server running |
-| **2 · The turn engine** | Briefing assembly, the Outcome Ledger, the agy call, delta parse → validate → apply, dice log, XP, death | `infinite play <campaign>` is a playable game **in the terminal**. This is the phase that proves the design |
-| **3 · Creation flows** | The wizard, bible generation, the refinement loop, character creation, the opening scene | A world and character can be made from nothing and the first scene reads well |
-| **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | Playable from another machine on the LAN through `curl` |
+| **0 · Foundation** | Package skeleton, the §2 harvest, `doctor`, `--data-root` on every command | ✅ Done |
+| **1 · The world in a file** | Full schema, stores on the `BlockingQueue` pattern, FTS5, entity/fact/relation CRUD, campaign create/list/delete | ✅ Done |
+| **2 · The turn engine** | Briefing assembly, the Outcome Ledger, the agy call, delta parse → validate → apply, dice log, XP, death | ✅ Done — and it did prove the design; three mechanics bugs surfaced only by playing |
+| **3 · Creation flows** | The wizard, bible generation, the refinement loop, character creation, the opening scene | ✅ Done — noir, comic fantasy, deep-sea horror and weird west all built and played |
+| **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | ✅ Done |
 | **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
 | **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention | A 60-turn campaign stays coherent, and a bad turn can be taken back |
 | **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page | Survives a reboot of the Mini and answers on the LAN unattended |
@@ -523,6 +523,22 @@ subtly wrong, and it can be exercised against a hand-written campaign fixture in
 minutes. Creation flows are one-shot calls whose output a human reads and judges —
 they are much easier to get right, and much less useful, before there is a game to
 play.
+
+### Known gaps at the end of Phase 5
+
+Worth stating plainly rather than leaving to be discovered:
+
+- **Nothing writes rolling recaps yet.** The `recaps` table exists and the
+  briefing reads it, but no code folds finished turns into summaries. Until
+  Phase 6 does, continuity past the last three verbatim turns rests entirely on
+  FTS recall of entities and facts. This is the single most important thing left,
+  because it is what keeps a long campaign affordable *and* coherent.
+- **No rewind.** Snapshots are designed (§8) and `SQLiteDatabase` already has the
+  online-backup call, but nothing takes one.
+- **The interface has never been looked at.** Every request sequence it makes has
+  been walked against the live service and every field it reads verified present,
+  but no one has seen it render.
+- **`serve` must be started by hand.** Phase 7 makes it a LaunchAgent.
 
 ---
 

@@ -55,6 +55,22 @@ the database, not in a context window.
 Phases 6 and 7 remain: rewind and rolling recaps, and the LaunchAgent deployment.
 See `PRD.md` §10.
 
+## What is not built yet
+
+Stated plainly, because these are the things a reader will otherwise assume work:
+
+- **Rolling recaps are not written.** The `recaps` table exists and the briefing
+  reads it, but nothing folds finished turns into summaries. Past the last three
+  verbatim turns, continuity currently rests entirely on FTS recall of entities
+  and facts. **This is the most important thing left** — it is what keeps a long
+  campaign both affordable and coherent, and it is why Phase 6 is next.
+- **No rewind.** Designed in `PRD.md` §8, and `SQLiteDatabase` already has the
+  online-backup call, but nothing takes a snapshot.
+- **Nobody has looked at the interface.** Every request sequence it makes has been
+  walked against the live service and every field it reads verified present, but
+  it has never been seen rendering in a browser.
+- **`serve` is started by hand.** Phase 7 makes it a LaunchAgent.
+
 ## The interface
 
 `Web/` is three files and no build step. Deploying it is copying the directory.
@@ -293,6 +309,21 @@ stay below the ceiling or it can never fire.
 **Actor-isolated state cannot be passed `inout` across an `await`.** The dice move
 through a local and back in `TurnEngine.run`; handing the applier its own generator
 would make the death roll unreproducible from the turn's seed.
+
+## Starting from nothing
+
+On a fresh machine, in this order. `doctor` will tell you which of these is
+missing at any point.
+
+```sh
+swift build -c release
+./.build/release/infinite doctor          # is agy findable? is a password set?
+./.build/release/infinite set-password    # required — serve refuses to start without one
+./.build/release/infinite serve           # then open http://<host>:6868
+```
+
+Phase 7 replaces the last line with a LaunchAgent so it survives a reboot of the
+Mini. Until then `serve` has to be started by hand.
 
 ## Running it
 
