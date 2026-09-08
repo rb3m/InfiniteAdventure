@@ -125,22 +125,24 @@ extension CampaignStore {
                 .bind(turn, at: 1)
 
             var results: [CheckRecord] = []
-            while try statement.step() {
-                results.append(CheckRecord(
-                    turn: statement.int(at: 0),
-                    slot: statement.int(at: 1),
-                    stat: Stat(rawValue: statement.text(at: 2)) ?? .might,
-                    tier: Tier(rawValue: statement.text(at: 3)) ?? .standard,
-                    what: statement.text(at: 4),
-                    roll: statement.int(at: 5),
-                    modifier: statement.int(at: 6),
-                    dc: statement.int(at: 7),
-                    margin: statement.int(at: 8),
-                    succeeded: statement.bool(at: 9)
-                ))
-            }
+            while try statement.step() { results.append(Self.check(from: statement)) }
             return results
         }
+    }
+
+    private static func check(from statement: SQLiteStatement) -> CheckRecord {
+        CheckRecord(
+            turn: statement.int(at: 0),
+            slot: statement.int(at: 1),
+            stat: Stat(rawValue: statement.text(at: 2)) ?? .might,
+            tier: Tier(rawValue: statement.text(at: 3)) ?? .standard,
+            what: statement.text(at: 4),
+            roll: statement.int(at: 5),
+            modifier: statement.int(at: 6),
+            dc: statement.int(at: 7),
+            margin: statement.int(at: 8),
+            succeeded: statement.bool(at: 9)
+        )
     }
 
     // MARK: - Events
@@ -163,6 +165,21 @@ extension CampaignStore {
                 .bind(event.kind, at: 2)
                 .bind(event.description, at: 3)
                 .run()
+        }
+    }
+
+    /// Every check there is, oldest first. For an export; the game itself only
+    /// ever wants one turn's worth.
+    public func allChecks() async throws -> [CheckRecord] {
+        try await read { database in
+            let statement = try database.prepare("""
+                SELECT turn, slot, stat, tier, what, roll, modifier, dc, margin, succeeded
+                FROM checks ORDER BY turn, slot;
+                """)
+
+            var results: [CheckRecord] = []
+            while try statement.step() { results.append(Self.check(from: statement)) }
+            return results
         }
     }
 
