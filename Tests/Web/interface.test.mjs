@@ -96,3 +96,62 @@ test("reduced motion is honoured", () => {
   const block = css.slice(css.indexOf("prefers-reduced-motion"));
   assert.ok(block.includes("animation: none"));
 });
+
+test("an element the script hides with `hidden` is not given a display it cannot beat", () => {
+  // `hidden` is a UA style with the specificity of a type selector, so
+  // `#boot { display: grid }` outranks it and the boot screen sits on top of the
+  // game forever. Found by playing, not by reading.
+  const displayed = new Set(
+    [...css.matchAll(/#([\w-]+)\s*{[^}]*\bdisplay:/g)].map((m) => m[1])
+  );
+
+  const unbeatable = [];
+  for (const match of script.matchAll(/\$\("([^"]+)"\)\.hidden\s*=/g)) {
+    const id = match[1];
+    if (!displayed.has(id)) continue;
+    if (!new RegExp(`#${id}\\[hidden\\]`).test(css)) unbeatable.push(id);
+  }
+
+  assert.deepEqual(unbeatable, [],
+    `these are hidden from the script but keep a display: ${unbeatable.join(", ")}`);
+});
+
+test("only the scene column scrolls while playing", () => {
+  // The composer and the panel are furniture. If the play grid's row is auto, a
+  // long inventory grows it past the viewport and the page scrolls the input
+  // away — "what do I do now" then costs a scroll, which is the same complaint
+  // as the panel behind a toggle.
+  const block = (selector) => {
+    const start = css.indexOf(selector + " {");
+    assert.notEqual(start, -1, `${selector} is not styled`);
+    return css.slice(start, css.indexOf("}", start));
+  };
+
+  const play = block("#view-play");
+  assert.match(play, /grid-template-rows:\s*minmax\(0,\s*1fr\)/,
+    "an auto row grows past the viewport");
+  assert.match(play, /overflow:\s*hidden/);
+
+  // A grid item's automatic minimum size is its content, so both children need
+  // the floor removed or they push the grid open from the inside.
+  for (const selector of [".prose", ".panel"]) {
+    assert.match(block(selector), /min-height:\s*0/,
+      `${selector} would grow to its content and scroll the page`);
+  }
+
+  assert.match(block(".scenes"), /overflow-y:\s*auto/);
+});
+
+test("the panel's controls stay reachable under a long inventory", () => {
+  // The way out of a campaign, and the world bible, are in the panel foot. Two
+  // dozen items in the bag scroll them past the bottom of a panel that is itself
+  // the scrolling element, which is the same complaint as a collapsed panel: a
+  // control you have to go looking for.
+  const start = css.indexOf(".panel-foot {");
+  assert.notEqual(start, -1);
+  const foot = css.slice(start, css.indexOf("}", start));
+  assert.match(foot, /position:\s*sticky/);
+  assert.match(foot, /bottom:\s*0/);
+  // Sticky over scrolling text needs something behind it or the list shows through.
+  assert.match(foot, /background:/);
+});

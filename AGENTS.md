@@ -64,13 +64,30 @@ Stated plainly, because these are the things a reader will otherwise assume work
   verbatim turns, continuity currently rests entirely on FTS recall of entities
   and facts. **This is the most important thing left** — it is what keeps a long
   campaign both affordable and coherent, and it is why Phase 6 is next.
-- **No rewind.** Designed in `PRD.md` §8, and `SQLiteDatabase` already has the
+- **No rewind.** Designed in `PRD.md` §8.1, and `SQLiteDatabase` already has the
   online-backup call, but nothing takes a snapshot.
-- **Nobody has looked at the interface.** Every request sequence it makes has been
-  walked against the live service and every field it reads verified present, but
-  it has never been seen rendering in a browser.
-- **Backups and a Settings page.** The rest of Phase 7. `BackupManager` is
-  harvested but nothing schedules it.
+- **The interface has now been played, and two layout bugs came back.** Both are
+  fixed and both are tests. The boot screen stayed on top of the game because
+  `hidden` is a UA style with the specificity of a type selector, so
+  `#boot { display: grid }` outranked it — the attribute is now restored as the
+  stronger rule for both elements the script toggles. And the play view scrolled
+  as a page rather than in its scene column, taking the composer off-screen,
+  because the grid's single row was `auto` and grew to fit a long panel; the row
+  is now explicit and both children have their automatic minimum size removed.
+  Beyond those two, no one has done a considered visual pass.
+- **Backups, a Settings page, and export/import.** The rest of Phase 7.
+  `BackupManager` is harvested but nothing schedules it. Export/import is
+  designed in `PRD.md` §8.2 — three scopes (campaign, world, character), a JSON
+  envelope rather than the SQLite file, and an imported character arriving as a
+  pre-filled *draft* on the character wizard so that `character_options` stays
+  the only thing creation offers.
+- **Nothing in the panel says who you are.** `origin`, `profession`,
+  `background`, `motivation`, `appearance` and `backstory` are all on the
+  `character` row and none of them reach the browser. That and "the story so
+  far" — the rolling recap read back to the player, the same text the briefing
+  assembles rather than a second model call — are two more buttons in the panel
+  foot, and they are Phase 6 because the recap half needs Phase 6's recaps.
+  `PRD.md` §9.
 
 ## The interface
 
@@ -115,9 +132,12 @@ world and playing turns from the LAN address.
 | `POST /api/campaigns/:slug/turn` | Play. Returns the scene and the sheet together |
 | `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `ping` |
 
-## Seven things found by playing, not by reviewing
+## Ten things found by playing, not by reviewing
 
-Worth reading, because each is now a test and each would have come back.
+Worth reading, because each is now a test and each would have come back. The last
+three are the interface, and they came back the first time anyone opened it in a
+browser rather than driving it with `curl` — which is the whole argument for
+opening it.
 
 **A skill check is not an attack.** The game master used the check's `target` field
 to mean "who this check is about", so shadowing a man through fog took five HP off
@@ -165,6 +185,55 @@ priority rather than array position — it was positional, and dropped the recap
 *first*, the opposite of the comment above it — and **a trimmed briefing now says
 what it lost**, because silence there is indistinguishable from a forgetful game
 master. `Configuration.Briefing.tokenBudget`, `BriefingBuilder.Section`.
+
+**`hidden` loses to an id.** `<div id="boot" hidden>` stayed on screen over the
+whole game, because `hidden` is a UA stylesheet rule with the specificity of a
+type selector and `#boot { display: grid }` outranks it. Nothing about this is
+visible in either file on its own — the HTML says hidden, the CSS says grid, and
+only the cascade says which wins. Both elements the script toggles now restore
+the attribute explicitly, and the test asks the general question: if the script
+sets `.hidden` on an id the stylesheet gives a `display`, there had better be an
+`[hidden]` rule.
+
+**The page scrolled, not the scene column.** `#view-play` is a 100dvh grid with a
+scrolling column and a fixed composer, and it still scrolled as a page and took
+the input off the bottom of the screen. Two causes, both invisible until content
+was long: the grid had no explicit row, so its single implicit `auto` row grew to
+fit whatever the panel held; and a grid item's automatic minimum size is its
+content, so `.prose` and `.panel` pushed the grid open from the inside regardless.
+An explicit `minmax(0, 1fr)` row and `min-height: 0` on both children. The scene
+column is the only thing that scrolls now, which is the rule the layout was
+always trying to state.
+
+**The panel foot scrolled away under a full bag.** The way out of a campaign and
+the world bible live in the panel foot, and the panel is its own scrolling
+element — so two dozen items in the inventory put both controls below the fold.
+It is the panel's toolbar, so it is now `position: sticky` at the bottom of it.
+This one matters more than it looks, because `PRD.md` §9 adds two more buttons
+there.
+
+## Looking at the interface without playing a turn
+
+A real turn costs a model call and several seconds, and the layout questions —
+does the boot screen clear, does the page scroll instead of the scene column, is
+the composer still on screen — need long content rather than *good* content. The
+cheap way is a static harness: copy `Web/` to a scratch directory, rewrite the
+`/assets/` links to relative ones, drop the `<script type="module">` and replace
+it with one that does what `app.js` does on a successful first fetch — unhide
+`#app`, add `.active` to `#view-play`, and fill the scene column and the bag with
+as much filler as it takes. Then measure in headless Chrome:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    --headless --disable-gpu --window-size=1440,900 --virtual-time-budget=3000 \
+    --screenshot=play.png "file://$SCRATCH/harness/index.html"
+```
+
+`--dump-dom` carries measurements back out if the harness writes them into
+`document.title` — `scrollHeight > clientHeight` on `document.scrollingElement`
+is the whole of the second bug above. Point the harness at
+`git show HEAD:Web/assets/app.css` to confirm it reproduces what you are fixing;
+a harness that shows green on the broken stylesheet is measuring nothing.
 
 ## Layout
 
