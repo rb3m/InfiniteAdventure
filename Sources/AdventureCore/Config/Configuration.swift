@@ -114,7 +114,20 @@ public struct Configuration: Codable, Sendable, Equatable {
         /// Target size for the assembled briefing, in tokens, estimated at four
         /// characters per token. Sections are dropped from the bottom of the
         /// PRD.md §6.2 list when this is exceeded.
-        public var tokenBudget: Int = 2000
+        ///
+        /// **Measured, not guessed.** The PRD's original 2,000 turned out to be
+        /// below the floor: the sections that can never be dropped — the rules
+        /// (~960), the output contract (~495) and the Outcome Ledger (~570, and it
+        /// grows with every person in the room) — come to roughly 2,025 on their
+        /// own. At 2,000 the trimmer therefore threw away the story recap on turn
+        /// two of a real game and would have thrown away every recalled fact after
+        /// it, which is precisely the continuity the whole design exists to keep.
+        /// Whether it happened at all depended on how many NPCs were present.
+        ///
+        /// 4,500 leaves roughly 2,400 for the world, the scene and the past. Since
+        /// agy is a subscription CLI rather than a metered API, the cost of the
+        /// extra tokens is a little latency, not money.
+        public var tokenBudget: Int = 4500
         /// Recent turns quoted verbatim before the rolling recap takes over.
         public var verbatimTurns: Int = 3
         /// Turns folded into one rolling recap.

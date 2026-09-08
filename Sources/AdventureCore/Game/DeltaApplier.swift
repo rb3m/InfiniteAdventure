@@ -397,7 +397,7 @@ public struct DeltaApplier: Sendable {
     }
 
     /// A stable id from a name: `npc_kestrel`, `loc_the_ivory_vault`.
-    static func slug(_ name: String, kind: EntityKind) -> String {
+    public static func slug(_ name: String, kind: EntityKind) -> String {
         let prefix: String
         switch kind {
         case .npc: prefix = "npc"

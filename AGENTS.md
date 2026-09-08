@@ -18,26 +18,35 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: phases 0, 1 and 2 done
+## Status: phases 0-3 done
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
-binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine, and
-**the game is playable in the terminal right now**:
+binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
+Phase 3 built creation, so **a whole game can be played from nothing**:
 
 ```sh
 swift build
-./.build/debug/infinite seed ravensmoor       # the hand-written fixture campaign
-./.build/debug/infinite play ravensmoor -v
+./.build/debug/infinite create chicago        # world -> character -> opening scene
+./.build/debug/infinite play chicago -v
 ```
+
+Creation is three model calls — draft the bible, refine it as often as you like,
+outfit the character — and it is resumable at every step, because a browser closes
+and it spans several minutes. `campaign.stage` is the marker.
+
+Two very different worlds have been built and played end to end: a 1920s noir port
+(Gilded Basin, money called Clams, stats renamed Muscle/Smarts/Charisma/Moxie) and
+a comic fantasy shire (Piddlewick Basin, Brawn/Gumption/Blarney/Chicanery, a
+monocled philosopher goat). Same code, no shared assumptions.
 
 A turn takes 10–18 seconds against a briefing of roughly 1,500 tokens. Continuity
 holds: characters, keys, debts and grudges survive across turns because they are in
 the database, not in a context window.
 
-Phases 3–7 remain: the creation wizard, the HTTP service, the browser interface,
-rewind and recaps, and the LaunchAgent deployment. See `PRD.md` §10.
+Phases 4–7 remain: the HTTP service, the browser interface, rewind and recaps, and
+the LaunchAgent deployment. See `PRD.md` §10.
 
-## Three things found by playing, not by reviewing
+## Four things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back.
 
@@ -57,6 +66,16 @@ rolled before either happened. The attack now falls back to the stored entity fo
 threat and health — the roll, DC and margin still come from the pre-cast ledger, so
 nothing about the *outcome* is decided after the fact. `DeltaApplier.resolveCheck`.
 
+**The token budget was below its own floor.** The PRD specified 2,000; the sections
+that can never be dropped — rules, contract and ledger — come to ~2,025 on their
+own. So the trimmer was discarding the story recap on turn *two* of a real game,
+and whether it did depended on how many people happened to be in the room. The
+budget is now 4,500 (a real turn measures ~2,400), the drop order is an explicit
+priority rather than array position — it was positional, and dropped the recap
+*first*, the opposite of the comment above it — and **a trimmed briefing now says
+what it lost**, because silence there is indistinguishable from a forgetful game
+master. `Configuration.Briefing.tokenBudget`, `BriefingBuilder.Section`.
+
 ## Layout
 
 | Path | Role |
@@ -66,6 +85,8 @@ nothing about the *outcome* is decided after the fact. `DeltaApplier.resolveChec
 | `Sources/AdventureCore/Game/DeltaApplier.swift` | **Where the GM's claims are verified rather than believed** |
 | `Sources/AdventureCore/Game/TurnEngine.swift` | One turn: roll → brief → call → parse → verify → apply → record |
 | `Sources/AdventureCore/Game/Delta.swift` | The turn contract, and a parser that never loses a scene to bad JSON |
+| `Sources/AdventureCore/Game/WorldSmith.swift` | **The three creation calls, and the prompts that shape a world** |
+| `Sources/AdventureCore/Game/JSONBlock.swift` | Finding the JSON a model buried in prose. Shared by turns and creation |
 | `Sources/AdventureCore/Game/Dice.swift` | Seedable rolls, the difficulty ladder, condition modifiers |
 | `Sources/AdventureCore/Game/Progression.swift` | XP, levels, damage, and what dying costs |
 | `Sources/AdventureCore/Game/Models.swift`, `Bible.swift` | The world's types. `Bible.digest` is the load-bearing field |
@@ -73,6 +94,7 @@ nothing about the *outcome* is decided after the fact. `DeltaApplier.resolveChec
 | `Sources/AdventureCore/Store/CampaignStore*.swift` | One actor per campaign database, on a serial queue |
 | `Sources/AdventureCore/Backends/Agy*.swift` | The agy CLI contract. Copied from SwiftBlade; do not re-derive |
 | `Sources/AdventureCore/Process/` | Subprocess plumbing, deadlines, orphan sweeping. Copied |
+| `Sources/infinite/Create.swift` | The creation wizard. Fixed screens, no model calls of its own |
 | `Sources/infinite/Play.swift` | The terminal game loop |
 | `Sources/infinite/Fixture.swift` | A hand-written campaign, so the engine is testable without the wizard |
 
@@ -123,6 +145,19 @@ GM *named* these things and later asks for them by name. Where it fails is "that
 old man in the swamp" — real, second-order, and worth an Ollama process only once
 the misses can be measured. `PRD.md` §12.
 
+**The wizard holds no model calls, and the smith holds no questions.** Everything
+that talks to agy is in `WorldSmith`; everything that asks the player something is
+in the presentation layer. Phase 5 then replaces a terminal menu with a `<select>`
+rather than redesigning anything.
+
+**`character_options` is generated per world, and creation offers nothing else.**
+That is the whole mechanism keeping a magic-wielding gnome out of 1920s Chicago —
+the option was never on the list, rather than being filtered out later.
+
+**The opening scene is an ordinary turn.** `TurnEngine.play("")`, not a special
+path. Giving it its own would mean two places to keep the tone and the delta
+contract right.
+
 **Copied from SwiftBlade, not depended on.** The two services must be able to drift
 apart without one breaking the other. Comments came across with the code, because
 the comments are where the debugging is recorded.
@@ -152,7 +187,8 @@ would make the death roll unreproducible from the turn's seed.
 ```sh
 swift build
 ./.build/debug/infinite doctor                # binaries, data root, campaigns
-./.build/debug/infinite seed <campaign>       # the fixture world
+./.build/debug/infinite create <campaign>     # build a world and a character
+./.build/debug/infinite seed <campaign>       # ...or the hand-written fixture instead
 ./.build/debug/infinite play <campaign> -v    # -v shows the monologue and timings
 ./.build/debug/infinite campaigns
 ./scripts/test.sh

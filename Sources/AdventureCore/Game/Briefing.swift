@@ -15,6 +15,13 @@ public struct Briefing: Sendable {
     public let text: String
     public let ledger: OutcomeLedger
     public let estimatedTokens: Int
+    /// Sections the budget forced out, named.
+    ///
+    /// Reported rather than silent, and that is not a nicety: a briefing quietly
+    /// missing its recap looks exactly like a game master with a poor memory, and
+    /// the difference is only visible if the trimmer says so. It surfaces as a
+    /// turn warning.
+    public let dropped: [String]
 
     /// The rough token count. Four characters per token is crude, but it is
     /// counting the *budget*, not billing anybody, and it never underestimates
@@ -71,35 +78,68 @@ public struct BriefingBuilder: Sendable {
         // Assembled as (section, droppable) so trimming is one pass over a list
         // rather than a chain of conditionals that has to be re-read to work out
         // what actually survives.
-        var sections: [(text: String, droppable: Bool)] = [
-            (rules(inputs), false),
-            (tone(inputs), false),
-            (world(inputs), false),
-            (sheet(inputs), false),
-            (here(inputs), false),
-            (onTheTable(inputs), true),
-            (story(inputs), true),
-            (recalled(inputs), true),
-            (inputs.ledger.render { inputs.bible.label(for: $0) }, false),
-            (contract(), false),
-            (prompt(inputs), false),
+        var sections: [Section] = [
+            Section("rules", rules(inputs)),
+            Section("tone", tone(inputs)),
+            Section("world", world(inputs)),
+            Section("sheet", sheet(inputs)),
+            Section("here", here(inputs)),
+            // Quests go first: the world restates them, and they are on the
+            // character sheet's own screen anyway. Recalled facts go next — a fact
+            // is retrievable again next turn. The recap goes last, because a
+            // stretch of story never shown is simply forgotten.
+            Section("quests", onTheTable(inputs), dropOrder: 1),
+            Section("recalled facts", recalled(inputs), dropOrder: 2),
+            Section("the story so far", story(inputs), dropOrder: 3),
+            Section("ledger", inputs.ledger.render { inputs.bible.label(for: $0) }),
+            Section("contract", contract()),
+            Section("prompt", prompt(inputs)),
         ]
 
         var text = assemble(sections)
+        var dropped: [String] = []
         let budget = configuration.tokenBudget
 
-        // Drop from the bottom of the droppable list — the last droppable section
-        // is the least load-bearing, which is why the array is in this order.
         while Briefing.estimateTokens(text) > budget,
-              let index = sections.lastIndex(where: { $0.droppable && !$0.text.isEmpty }) {
+              let index = sections.indices
+                .filter({ sections[$0].isDroppable && !sections[$0].text.isEmpty })
+                .min(by: { sections[$0].dropOrder! < sections[$1].dropOrder! }) {
+            dropped.append(sections[index].name)
             sections[index].text = ""
             text = assemble(sections)
         }
 
-        return Briefing(text: text, ledger: inputs.ledger, estimatedTokens: Briefing.estimateTokens(text))
+        return Briefing(
+            text: text,
+            ledger: inputs.ledger,
+            estimatedTokens: Briefing.estimateTokens(text),
+            dropped: dropped
+        )
     }
 
-    private func assemble(_ sections: [(text: String, droppable: Bool)]) -> String {
+    struct Section {
+        let name: String
+        var text: String
+        /// When the budget bites, sections go in ascending order of this number.
+        /// `nil` means never — the rules, the contract, the ledger and the prompt.
+        ///
+        /// Explicit rather than positional. It was positional first, and the
+        /// trimmer dropped from the end of the array, which meant the section
+        /// listed last went *first* — the exact opposite of the comment sitting
+        /// above it. Reading order and sacrifice order are two different things
+        /// and conflating them was silently wrong.
+        let dropOrder: Int?
+
+        var isDroppable: Bool { dropOrder != nil }
+
+        init(_ name: String, _ text: String, dropOrder: Int? = nil) {
+            self.name = name
+            self.text = text
+            self.dropOrder = dropOrder
+        }
+    }
+
+    private func assemble(_ sections: [Section]) -> String {
         sections.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
@@ -309,5 +349,14 @@ public struct BriefingBuilder: Sendable {
         let head = text.prefix(limit * 2 / 3)
         let tail = text.suffix(limit / 3)
         return "\(head)… […] …\(tail)"
+    }
+}
+
+extension Briefing {
+    /// What to tell the player when the budget cost them context.
+    var droppedWarnings: [String] {
+        guard !dropped.isEmpty else { return [] }
+        return ["The briefing exceeded its budget, so the game master was not shown: "
+            + dropped.joined(separator: ", ") + "."]
     }
 }

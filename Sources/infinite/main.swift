@@ -15,6 +15,10 @@ switch arguments.command {
 case "doctor", nil:
     await Doctor(dataRoot: dataRoot).run()
 
+case "create", "new":
+    let slug = arguments.positional.first ?? "campaign-\(Int(Date().timeIntervalSince1970))"
+    try await Create.run(slug: slug, dataRoot: dataRoot, verbose: arguments.verbose)
+
 case "seed":
     let slug = arguments.positional.first ?? "ravensmoor"
     _ = try await Fixture.build(slug: slug, dataRoot: dataRoot)
@@ -32,7 +36,7 @@ case "campaigns":
     print(ids.isEmpty ? "No campaigns yet." : ids.joined(separator: "\n"))
 
 case "version":
-    print("Infinite Adventure — Phase 2")
+    print("Infinite Adventure — Phase 3")
 
 default:
     FileHandle.standardError.write(Data("Unknown command: \(arguments.command ?? "")\n".utf8))
@@ -54,7 +58,8 @@ struct Arguments {
     Usage: infinite <command> [--data-root <dir>] [--verbose]
 
       doctor              Check the agy binary, the data root, and what exists
-      seed [<campaign>]   Build the hand-written fixture campaign
+      create [<campaign>] Build a world and a character, then open the scene
+      seed [<campaign>]   Build the hand-written fixture campaign instead
       play <campaign>     Play, in the terminal
       campaigns           List what is on disk
       version             Print the build phase

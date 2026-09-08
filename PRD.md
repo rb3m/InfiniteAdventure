@@ -346,8 +346,11 @@ re-appearance.
 
 ### 6.2 The briefing
 
-Assembled by Swift on every turn, to a **~2,000 token budget**, in this order —
-which is also the order things get dropped when the budget is tight:
+Assembled by Swift on every turn, to a **~4,500 token budget**, in this order.
+(The original figure was 2,000. Measured against a real game it was below the
+floor: the sections that can never be dropped — the rules, the output contract
+and the ledger — come to ~2,025 on their own, so the trimmer was discarding the
+story recap on turn *two*. See "corrections" at the end of this section.)
 
 1. **The rules block and the output contract** (§7). Fixed, never dropped.
 2. **The tone dial**, verbatim from the wizard. "Humour 7/10, grit 3/10…"
@@ -362,8 +365,21 @@ which is also the order things get dropped when the budget is tight:
 9. **The Outcome Ledger** (§5.2).
 10. **The player's input.**
 
-Every assembled briefing is stored on its turn row. When the GM contradicts itself,
-the first question is *what was it told* — and that is a `SELECT` away.
+Sections 6, 7 and 8 are the droppable ones, and they are surrendered in a fixed
+order — quests, then recalled facts, then the recap. The recap goes last because
+the world restates a quest and a fact can be retrieved again next turn, whereas a
+stretch of story never shown is simply forgotten. **A trimmed briefing says so**,
+as a warning on the turn: a briefing quietly missing its recap looks exactly like
+a game master with a poor memory, and only the trimmer can tell the difference.
+
+Every assembled briefing is stored on its turn row *and* written to
+`campaigns/<slug>/briefings/NNNN.txt`. When the GM contradicts itself, the first
+question is *what was it told* — and that is a `cat` away.
+
+**Corrections made during Phase 3, from measurement:** the token budget rose from
+2,000 to 4,500 (above), the drop order became an explicit priority rather than
+array position (it was positional, and dropped the recap *first* — the opposite of
+the intent), and the trimmer began reporting what it removed.
 
 ### 6.3 Why FTS5 before embeddings
 
@@ -523,7 +539,8 @@ inventory — is a Phase 6+ option if this proves common.
 numeric and appears verbatim in every briefing, and the stateless design means turn
 60 is briefed exactly as firmly as turn 5. This is the single strongest argument for §3.
 
-**Latency.** A stateless turn re-processes ~2,000 tokens. *Mitigation:* the budget is
+**Latency.** A stateless turn re-processes ~2,400 tokens in practice, against a
+4,500 ceiling. Measured: 10–18 seconds per turn. *Mitigation:* the budget is
 enforced; the live monologue streams; the panel and input stay responsive. If turns
 land above ~20 seconds, the first lever is briefing size, the second is prompt
 caching, which is only available on the API path (§12).

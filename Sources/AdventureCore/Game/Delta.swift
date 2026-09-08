@@ -169,7 +169,7 @@ public enum DeltaParser {
     /// legitimately contains braces — a ledger entry, a note pinned to a door,
     /// dialogue with a brace in it — and the contract puts the delta at the end.
     public static func parse(_ response: String) -> Result {
-        guard let block = lastJSONBlock(in: response) else {
+        guard let block = JSONBlock.last(in: response) else {
             return Result(
                 narration: response.trimmingCharacters(in: .whitespacesAndNewlines),
                 delta: nil,
@@ -198,69 +198,4 @@ public enum DeltaParser {
         }
     }
 
-    struct Block {
-        let json: String
-        let start: String.Index
-    }
-
-    /// Finds the last balanced JSON object in the text, preferring a fenced one.
-    static func lastJSONBlock(in text: String) -> Block? {
-        if let fenced = lastFencedBlock(in: text) { return fenced }
-        return lastBareObject(in: text)
-    }
-
-    private static func lastFencedBlock(in text: String) -> Block? {
-        // Language tag optional: models write ```json, ```JSON, or a bare ```.
-        var searchRange = text.startIndex..<text.endIndex
-        var last: Block?
-
-        while let open = text.range(of: "```", range: searchRange) {
-            let afterFence = text[open.upperBound...]
-            guard let lineEnd = afterFence.firstIndex(of: "\n") else { break }
-
-            let tag = afterFence[afterFence.startIndex..<lineEnd]
-                .trimmingCharacters(in: .whitespaces)
-                .lowercased()
-            let bodyStart = text.index(after: lineEnd)
-
-            guard let close = text.range(of: "```", range: bodyStart..<text.endIndex) else { break }
-
-            let body = String(text[bodyStart..<close.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
-            if (tag.isEmpty || tag == "json"), body.hasPrefix("{") {
-                last = Block(json: body, start: open.lowerBound)
-            }
-
-            searchRange = close.upperBound..<text.endIndex
-        }
-
-        return last
-    }
-
-    /// An unfenced trailing object. Scanned by brace depth from the last `{` that
-    /// balances, because a regex cannot match nested braces and the delta always
-    /// has them.
-    private static func lastBareObject(in text: String) -> Block? {
-        let characters = Array(text)
-        var depth = 0
-        var end: Int?
-
-        for index in stride(from: characters.count - 1, through: 0, by: -1) {
-            switch characters[index] {
-            case "}":
-                if depth == 0 { end = index }
-                depth += 1
-            case "{":
-                depth -= 1
-                if depth == 0, let closing = end {
-                    let json = String(characters[index...closing])
-                    guard json.contains("\"") else { return nil }
-                    return Block(json: json, start: text.index(text.startIndex, offsetBy: index))
-                }
-            default:
-                continue
-            }
-        }
-
-        return nil
-    }
 }

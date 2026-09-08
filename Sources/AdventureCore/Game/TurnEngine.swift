@@ -130,7 +130,7 @@ public actor TurnEngine {
         turn.summary = applied.summary.isEmpty
             ? BriefingBuilder.condense(parsed.narration, to: 160)
             : applied.summary
-        turn.warnings = parsed.warnings + applied.warnings
+        turn.warnings = parsed.warnings + applied.warnings + briefing.droppedWarnings
         turn.status = applied.died ? "death" : "ok"
 
         campaign.turn = number
