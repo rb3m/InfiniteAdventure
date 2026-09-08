@@ -120,8 +120,20 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         let campaign = try await store.campaign()
         let bible = try await store.bible()
 
-        guard !bible.characterOptions.professions.isEmpty else {
+        // Tested on the premise rather than on the options. Using "has
+        // professions" as a proxy for "has a world" stranded an imported world
+        // whose options happened to be empty — on this very route, which exists
+        // to stop a campaign being stranded. A guard that reports the wrong
+        // reason is worse than a guard that is merely wrong.
+        guard !bible.premise.isEmpty || !bible.digest.isEmpty else {
             throw HTTPError(.notFound, message: "This campaign has no world yet.")
+        }
+
+        guard !bible.characterOptions.professions.isEmpty else {
+            throw HTTPError(.conflict, message: """
+                This world has no character options, so there is nothing to build a \
+                character from. It was probably imported from an older export.
+                """)
         }
 
         var draft = WorldSmith.Draft()
@@ -222,40 +234,6 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
 }
 
 /// Turning a title into a campaign directory name.
-enum Slug {
-    static func make(_ raw: String) -> String {
-        let body = raw
-            .lowercased()
-            .map { $0.isLetter || $0.isNumber ? $0 : "-" }
-            .reduce(into: "") { result, character in
-                if character == "-", result.hasSuffix("-") { return }
-                result.append(character)
-            }
-            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-
-        // A slug is a directory name, so an empty one would write to the campaigns
-        // directory itself and a long one would hit the filesystem's limit.
-        let trimmed = String(body.prefix(48))
-        return trimmed.isEmpty ? "campaign-\(Int(Date().timeIntervalSince1970))" : trimmed
-    }
-
-    /// The first free variant: `weird-west`, then `weird-west-2`, and so on.
-    ///
-    /// Numbered rather than stamped with a timestamp, because a slug is what the
-    /// player sees in a URL and reads in a directory listing, and
-    /// `weird-west-1789412034` is not something anybody wants to look at twice.
-    static func unique(_ base: String, taken: [String]) -> String {
-        let existing = Set(taken)
-        guard existing.contains(base) else { return base }
-
-        for suffix in 2...99 where !existing.contains("\(base)-\(suffix)") {
-            return "\(base)-\(suffix)"
-        }
-
-        return "\(base)-\(Int(Date().timeIntervalSince1970))"
-    }
-}
-
 /// Spending the stat pool, from whatever the client sent.
 enum Spend {
     /// Honours the request when it fits the pool, falls back to the suggestion,

@@ -23,7 +23,66 @@
       <p class="muted">Pick up where you left off, or begin somewhere new.</p>
     </div>
     <div class="campaign-list" id="campaign-list"></div>
-    <button class="primary big" id="new-campaign">Begin a new world</button>
+    <div class="actions actions-centred">
+      <button type="button" class="ghost" id="show-settings">Settings</button>
+      <button type="button" class="primary" id="new-campaign">Begin a new world</button>
+    </div>
+  </section>
+
+  <!-- ── Settings ───────────────────────────────────────────────────── -->
+  <!-- Service-wide rather than per-campaign, which is why it hangs off the
+       picker and not off the panel: none of it belongs to the game you happen
+       to be in the middle of. -->
+  <section class="view" id="view-settings">
+    <div class="masthead">
+      <h1>Settings</h1>
+      <p class="muted">Every number here is held to a range the game can survive.
+        What comes back is what was stored, which is not always what was sent.</p>
+    </div>
+
+    <form id="settings-form" class="sheet-form">
+      <div id="settings-fields"></div>
+
+      <fieldset>
+        <legend>Backups</legend>
+        <p class="hint">Every campaign, copied whole. Separate from rewind points,
+          which belong to one campaign and one turn.</p>
+        <label class="switch">
+          <input type="checkbox" id="backups-enabled">
+          <span>Take them automatically</span>
+        </label>
+        <div class="sliders" id="backup-fields"></div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="ghost" data-goto="campaigns">Back</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+
+    <div class="sheet-form">
+      <fieldset>
+        <legend>Backups taken</legend>
+        <ul id="backup-list" class="tight"></ul>
+        <button type="button" class="ghost small" id="backup-now">Back up now</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Export</legend>
+        <p class="hint">A campaign is a save file. A world is for playing the same
+          place as somebody else; a character is for playing the same person
+          somewhere else.</p>
+        <div id="export-list"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Import</legend>
+        <p class="hint">A campaign or a world file. It always arrives as a new
+          campaign — nothing you already have is touched.</p>
+        <input type="file" id="import-file" accept="application/json,.json">
+        <p class="hint" id="import-status"></p>
+      </fieldset>
+    </div>
   </section>
 
   <!-- ── World wizard ───────────────────────────────────────────────── -->
@@ -133,6 +192,15 @@
         <input type="text" id="char-appearance" autocomplete="off">
       </fieldset>
 
+      <!-- The stat spread and the prose come across; origin, profession and
+           background are offered against *this* world's options, because
+           character_options is the only thing creation ever offers. -->
+      <fieldset>
+        <legend>Played this person before? <span class="muted">(optional)</span></legend>
+        <input type="file" id="character-file" accept="application/json,.json">
+        <p class="hint" id="character-import-status"></p>
+      </fieldset>
+
       <fieldset>
         <legend>Spend your points</legend>
         <p class="hint">Everything starts at 1. <strong id="points-left">—</strong> left.</p>
@@ -190,8 +258,14 @@
         <ul id="panel-quests" class="tight"></ul>
       </section>
 
+      <!-- The panel is a glance. Everything that needs more than a glance is a
+           dialog over the game rather than a screen away from it, so reading who
+           you are or what happened never costs you your place in the scene. -->
       <footer class="panel-foot">
+        <button class="ghost small" id="show-character">You</button>
+        <button class="ghost small" id="show-story">The story</button>
         <button class="ghost small" id="show-bible">The world</button>
+        <button class="ghost small" id="show-rewind">Rewind</button>
         <button class="ghost small" data-goto="campaigns">Campaigns</button>
       </footer>
     </aside>
@@ -204,9 +278,14 @@
   <p id="boot-message">Waking the world…</p>
 </div>
 
-<dialog id="bible-dialog">
-  <div class="dialog-body" id="bible-body"></div>
-  <form method="dialog"><button class="ghost">Close</button></form>
+<!-- One dialog, filled by whichever panel button was pressed. Four of them
+     would be four places to keep the same close button working. -->
+<dialog id="panel-dialog">
+  <h2 class="dialog-title" id="dialog-title">—</h2>
+  <div class="dialog-body" id="dialog-body"></div>
+  <!-- Hidden while the dialog is asking something, where it would be a third
+       button meaning the same as the second. -->
+  <form method="dialog" class="dialog-close"><button class="ghost">Close</button></form>
 </dialog>
 
 <script type="module" src="/assets/app.js"></script>

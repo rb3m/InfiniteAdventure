@@ -155,7 +155,181 @@ public enum API {
         public let wishes: String
     }
 
+    /// Who this person is, as opposed to what they are carrying.
+    ///
+    /// Separate from `Sheet` deliberately. The panel is a glance and is read on
+    /// every turn; this is read when a player comes back after a month and needs
+    /// to remember who they were playing. Folding it into `Sheet` would push six
+    /// paragraphs of backstory over the wire on every single turn to be shown on
+    /// almost none of them.
+    public struct CharacterView: ResponseEncodable, Codable {
+        public let name: String
+        public let origin: String
+        public let profession: String
+        public let background: String
+        public let appearance: String
+        public let motivation: String
+        public let backstory: String
+        public let level: Int
+        public let xp: Int
+        public let xpForNextLevel: Int
+        public let stats: [Sheet.StatValue]
+        public let hp: Int
+        public let hpMax: Int
+        public let currency: Int
+        public let currencyName: String
+        public let conditions: [String]
+        public let deaths: Int
+        public let turnsPlayed: Int
+    }
+
+    /// The story so far, as the game master remembers it.
+    ///
+    /// This is the briefing's own recap read back to the player rather than a
+    /// fresh summary — the same rows, in the same order. A second account would
+    /// be a second thing that could be wrong, and the player would have no way to
+    /// tell which one the game master is actually working from.
+    public struct StoryView: ResponseEncodable, Codable {
+        public let title: String
+        public let turnsPlayed: Int
+        public let chapters: [Passage]
+        public let recent: [Passage]
+        /// Turns since the last fold, still verbatim in every briefing. Named
+        /// rather than numbered, because "the last few turns" is what a player
+        /// means when they ask where they were.
+        public let sinceLastFold: [String]
+        /// True when nothing has been folded yet, so the interface can say why
+        /// instead of showing an empty page that looks broken.
+        public let isEarly: Bool
+
+        public struct Passage: Codable, Sendable {
+            public let fromTurn: Int
+            public let toTurn: Int
+            public let text: String
+        }
+    }
+
+    /// Where a rewind could go back to.
+    public struct RewindPoints: ResponseEncodable, Codable {
+        public let points: [Point]
+
+        public struct Point: Codable, Sendable {
+            /// The turn this is the world *before*. Rewinding here takes it back.
+            public let turn: Int
+            public let kind: String
+            /// What happened on that turn, so the list reads as a story rather
+            /// than as a column of numbers.
+            public let summary: String
+            /// How many turns would be discarded by choosing this one.
+            public let discards: Int
+        }
+    }
+
+    /// What a rewind cost, reported after the fact.
+    public struct RewindResult: ResponseEncodable, Codable {
+        public let to: Int
+        public let discardedTurns: [Int]
+        public let discardedSummaries: [String]
+    }
+
+    // MARK: - Settings, backups and archives
+
+    /// The tunable half of the configuration.
+    ///
+    /// A flat mirror of `Services.Settings` rather than the type itself, so the
+    /// wire shape stays a decision of this file — the same reason every other
+    /// view here is not just the model. The port, the bind address, the data root
+    /// and the password are all absent by design: three cannot change without a
+    /// restart, and the fourth must never leave the machine.
+    public struct SettingsView: ResponseEncodable, Codable {
+        public let agyTimeout: Int
+        public let idleTimeout: Int
+        public let shutdownTimeout: Int
+        public let tokenBudget: Int
+        public let verbatimTurns: Int
+        public let recapWindow: Int
+        public let chapterWindows: Int
+        public let recallLimit: Int
+        public let snapshotsRecent: Int
+        public let snapshotStride: Int
+        public let snapshotsStrided: Int
+        public let backupsEnabled: Bool
+        public let backupIntervalHours: Int
+        public let backupsKept: Int
+
+        public var settings: Services.Settings {
+            var timeouts = Configuration.Timeouts()
+            timeouts.agy = agyTimeout
+            timeouts.idle = idleTimeout
+            timeouts.shutdown = shutdownTimeout
+
+            var briefing = Configuration.Briefing()
+            briefing.tokenBudget = tokenBudget
+            briefing.verbatimTurns = verbatimTurns
+            briefing.recapWindow = recapWindow
+            briefing.chapterWindows = chapterWindows
+            briefing.recallLimit = recallLimit
+
+            var snapshots = Configuration.Snapshots()
+            snapshots.recent = snapshotsRecent
+            snapshots.strideInterval = snapshotStride
+            snapshots.strided = snapshotsStrided
+
+            var backups = Configuration.Backups()
+            backups.enabled = backupsEnabled
+            backups.intervalHours = backupIntervalHours
+            backups.keep = backupsKept
+
+            return Services.Settings(
+                timeouts: timeouts, briefing: briefing, snapshots: snapshots, backups: backups
+            )
+        }
+    }
+
+    public struct BackupList: ResponseEncodable, Codable {
+        public let backups: [Backup]
+
+        public struct Backup: Codable, Sendable {
+            public let name: String
+            public let takenAt: String
+            public let kilobytes: Int
+            public let campaigns: Int
+        }
+    }
+
+    public struct ImportResult: ResponseEncodable, Codable {
+        public let slug: String
+        public let stage: String
+        public let turns: Int
+        public let warnings: [String]
+    }
+
+    /// An imported character, offered against the world it is arriving in.
+    ///
+    /// Carries this world's own options alongside the prefill so the wizard can
+    /// be rebuilt from one response — and, more to the point, so the browser is
+    /// never in a position to offer an option this world did not name.
+    public struct PrefillView: ResponseEncodable, Codable {
+        public let name: String
+        public let motivation: String
+        public let appearance: String
+        public let stats: [Sheet.StatValue]
+        /// What they were, wherever they came from. Shown, never offered.
+        public let wasOrigin: String
+        public let wasProfession: String
+        public let wasBackground: String
+        /// This world's nearest option, or empty when it has none.
+        public let origin: String
+        public let profession: String
+        public let background: String
+        public let warnings: [String]
+    }
+
     // MARK: - Requests
+
+    public struct RewindRequest: Decodable {
+        public let turn: Int
+    }
 
     public struct PlayRequest: Decodable {
         public let input: String

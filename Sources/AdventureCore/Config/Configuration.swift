@@ -15,6 +15,7 @@ public struct Configuration: Codable, Sendable, Equatable {
     public var game: Game
     public var briefing: Briefing
     public var snapshots: Snapshots
+    public var backups: Backups
 
     public struct Server: Codable, Sendable, Equatable {
         /// SwiftBlade holds 6767. The two services share code, never state.
@@ -132,12 +133,44 @@ public struct Configuration: Codable, Sendable, Equatable {
         public var verbatimTurns: Int = 3
         /// Turns folded into one rolling recap.
         public var recapWindow: Int = 12
+        /// Rolling recaps folded into one chapter — so a chapter is 48 turns.
+        ///
+        /// Chosen against the briefing rather than against the story: `story`
+        /// renders the last four recaps, so four windows is exactly the point at
+        /// which the oldest one would otherwise start falling off the bottom
+        /// unread. Folding them a window earlier would throw away detail nothing
+        /// was short of; a window later and a stretch of the story would go
+        /// silently unmentioned.
+        public var chapterWindows: Int = 4
         /// Hard cap on FTS5-recalled entities, regardless of how many match.
         /// A world 500 turns old has a large candidate set and an unbounded
         /// recall would quietly eat the whole budget.
         public var recallLimit: Int = 5
 
         public init() {}
+
+        /// Held to what the briefing can actually survive.
+        ///
+        /// The floor on the budget is not arbitrary: the sections that can never
+        /// be dropped come to roughly 2,025 tokens on their own, so anything
+        /// below that is a trimmer discarding the story recap on turn two — the
+        /// exact failure the budget was raised from 2,000 to fix. A Settings page
+        /// that let it back down there would reintroduce it silently.
+        public static let budgetBounds = 2500...20000
+        public static let verbatimBounds = 1...10
+        public static let windowBounds = 4...50
+        public static let chapterBounds = 2...20
+        public static let recallBounds = 0...20
+
+        public func clamped() -> Briefing {
+            var result = self
+            result.tokenBudget = tokenBudget.clamped(to: Briefing.budgetBounds)
+            result.verbatimTurns = verbatimTurns.clamped(to: Briefing.verbatimBounds)
+            result.recapWindow = recapWindow.clamped(to: Briefing.windowBounds)
+            result.chapterWindows = chapterWindows.clamped(to: Briefing.chapterBounds)
+            result.recallLimit = recallLimit.clamped(to: Briefing.recallBounds)
+            return result
+        }
     }
 
     public struct Snapshots: Codable, Sendable, Equatable {
@@ -148,6 +181,45 @@ public struct Configuration: Codable, Sendable, Equatable {
         public var strided: Int = 200
 
         public init() {}
+
+        public static let recentBounds = 1...200
+        public static let strideBounds = 2...100
+        public static let stridedBounds = 0...5000
+
+        /// A stride window shorter than the recent one is not wrong so much as
+        /// meaningless — the recent rung already keeps everything inside it — so
+        /// it is widened rather than left to look like a setting that does
+        /// nothing.
+        public func clamped() -> Snapshots {
+            var result = self
+            result.recent = recent.clamped(to: Snapshots.recentBounds)
+            result.strideInterval = strideInterval.clamped(to: Snapshots.strideBounds)
+            result.strided = Swift.max(strided.clamped(to: Snapshots.stridedBounds), result.recent)
+            return result
+        }
+    }
+
+    public struct Backups: Codable, Sendable, Equatable {
+        public var enabled: Bool = true
+        /// How often one is due. Checked against the newest backup on disk
+        /// rather than against a timer, so the schedule survives a restart.
+        public var intervalHours: Int = 24
+        /// How many to keep. A week of daily copies of a few hundred kilobytes
+        /// each — the whole point is that this is cheap enough not to think
+        /// about.
+        public var keep: Int = 7
+
+        public init() {}
+
+        public static let intervalBounds = 1...168
+        public static let keepBounds = 1...90
+
+        public func clamped() -> Backups {
+            var result = self
+            result.intervalHours = intervalHours.clamped(to: Backups.intervalBounds)
+            result.keep = keep.clamped(to: Backups.keepBounds)
+            return result
+        }
     }
 
     public init(
@@ -157,7 +229,8 @@ public struct Configuration: Codable, Sendable, Equatable {
         timeouts: Timeouts = .init(),
         game: Game = .init(),
         briefing: Briefing = .init(),
-        snapshots: Snapshots = .init()
+        snapshots: Snapshots = .init(),
+        backups: Backups = .init()
     ) {
         self.server = server
         self.paths = paths
@@ -166,6 +239,7 @@ public struct Configuration: Codable, Sendable, Equatable {
         self.game = game
         self.briefing = briefing
         self.snapshots = snapshots
+        self.backups = backups
     }
 }
 

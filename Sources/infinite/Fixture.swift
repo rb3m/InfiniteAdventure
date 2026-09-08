@@ -58,6 +58,22 @@ enum Fixture {
             "The flood of '81 was opened deliberately, and three families know whose hand was on the sluice.",
             "The Ivory Hand's ledger is real, physical, and has been stolen twice.",
         ]
+        // Present because a real world always has them — `character_options` is
+        // generated per world and creation offers nothing else. The fixture went
+        // without for four phases and nothing noticed until a world exported
+        // from it imported into a character wizard with an empty screen.
+        bible.characterOptions.origins = [
+            "canal-born", "Assize Hill money", "off the barges", "came up from Undermoor",
+        ]
+        bible.characterOptions.professions = [
+            "debt collector turned thief", "lamplighter", "clerk of the Assizes",
+            "bargeman", "fence",
+        ]
+        bible.characterOptions.backgrounds = [
+            "worked for the Ivory Hand for nine years before the ledger went missing",
+            "lit the Levee lamps until the night one would not go out",
+            "signed something on Assize Hill without reading it",
+        ]
         bible.namingStyle.people = ["Kestrel", "Halvard Mire", "Oona Skeat", "Tobin Ash"]
         bible.namingStyle.places = ["The Drowned Chandler", "Sixpenny Stair", "The Ivory Hand's counting house"]
         bible.statLabels = ["might": "Might", "wits": "Wits", "charm": "Charm", "guile": "Guile"]

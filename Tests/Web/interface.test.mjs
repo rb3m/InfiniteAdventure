@@ -57,7 +57,10 @@ test("every class the script applies is styled", () => {
   // a scene and nothing turns red.
   for (const name of ["scene", "said", "roll", "warning", "suggestion", "chip",
                       "campaign", "stat", "quest-item", "pulse", "low", "ok",
-                      "fail", "hurt", "gain", "slider-row", "digest"]) {
+                      "fail", "hurt", "gain", "slider-row", "digest",
+                      "field", "fields", "passage-turns", "dialog-actions",
+                      "rewind-list", "rewind-point", "export-row", "export-links",
+                      "export-link"]) {
     assert.ok(css.includes(`.${name}`), `.${name} is applied by app.js but never styled`);
   }
 });
@@ -89,10 +92,146 @@ test("the panel is never hidden behind a toggle on narrow screens", () => {
   const narrow = css.slice(css.indexOf("@media (max-width: 46rem)"));
   assert.ok(narrow.includes("order: -1"), "the panel should move above the prose, not away");
   assert.ok(!/\.panel\s*{[^}]*display:\s*none/.test(narrow));
+
+  // And neither is the way out of the campaign. The foot holds the only route
+  // to who you are, what happened, the world, a rewind and the campaign list;
+  // hiding it on a phone costs 70px of prose and every one of those five.
+  // The bare selector, not `.panel-foot::-webkit-scrollbar`, which is allowed to
+  // hide a scrollbar and nearly failed this test on its own.
+  assert.ok(!/\.panel-foot\s*{[^}]*display:\s*none/.test(narrow),
+    "the panel foot is the only way to reach four things — it cannot be hidden");
 });
 
 test("reduced motion is honoured", () => {
   assert.ok(css.includes("prefers-reduced-motion"));
   const block = css.slice(css.indexOf("prefers-reduced-motion"));
   assert.ok(block.includes("animation: none"));
+});
+
+test("an element the script hides with `hidden` is not given a display it cannot beat", () => {
+  // `hidden` is a UA style with the specificity of a type selector, so
+  // `#boot { display: grid }` outranks it and the boot screen sits on top of the
+  // game forever. Found by playing, not by reading.
+  const displayed = new Set(
+    [...css.matchAll(/#([\w-]+)\s*{[^}]*\bdisplay:/g)].map((m) => m[1])
+  );
+
+  const unbeatable = [];
+  for (const match of script.matchAll(/\$\("([^"]+)"\)\.hidden\s*=/g)) {
+    const id = match[1];
+    if (!displayed.has(id)) continue;
+    if (!new RegExp(`#${id}\\[hidden\\]`).test(css)) unbeatable.push(id);
+  }
+
+  assert.deepEqual(unbeatable, [],
+    `these are hidden from the script but keep a display: ${unbeatable.join(", ")}`);
+});
+
+test("only the scene column scrolls while playing", () => {
+  // The composer and the panel are furniture. If the play grid's row is auto, a
+  // long inventory grows it past the viewport and the page scrolls the input
+  // away — "what do I do now" then costs a scroll, which is the same complaint
+  // as the panel behind a toggle.
+  const block = (selector) => {
+    const start = css.indexOf(selector + " {");
+    assert.notEqual(start, -1, `${selector} is not styled`);
+    return css.slice(start, css.indexOf("}", start));
+  };
+
+  const play = block("#view-play");
+  assert.match(play, /grid-template-rows:\s*minmax\(0,\s*1fr\)/,
+    "an auto row grows past the viewport");
+  assert.match(play, /overflow:\s*hidden/);
+
+  // A grid item's automatic minimum size is its content, so both children need
+  // the floor removed or they push the grid open from the inside.
+  for (const selector of [".prose", ".panel"]) {
+    assert.match(block(selector), /min-height:\s*0/,
+      `${selector} would grow to its content and scroll the page`);
+  }
+
+  assert.match(block(".scenes"), /overflow-y:\s*auto/);
+});
+
+test("the panel's controls stay reachable under a long inventory", () => {
+  // The way out of a campaign, and the world bible, are in the panel foot. Two
+  // dozen items in the bag scroll them past the bottom of a panel that is itself
+  // the scrolling element, which is the same complaint as a collapsed panel: a
+  // control you have to go looking for.
+  const start = css.indexOf(".panel-foot {");
+  assert.notEqual(start, -1);
+  const foot = css.slice(start, css.indexOf("}", start));
+  assert.match(foot, /position:\s*sticky/);
+  assert.match(foot, /bottom:\s*0/);
+  // Sticky over scrolling text needs something behind it or the list shows through.
+  assert.match(foot, /background:/);
+});
+
+test("every panel control has a handler, and the dialog is shared", () => {
+  // Five buttons in the panel foot, four of which open the one dialog. A button
+  // in the shell with no listener is a control that silently does nothing —
+  // which looks exactly like a control that is slow.
+  const foot = html.slice(html.indexOf('class="panel-foot"'), html.indexOf("</footer>"));
+  const buttons = [...foot.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+
+  assert.deepEqual(buttons, ["show-character", "show-story", "show-bible", "show-rewind"]);
+
+  for (const id of buttons) {
+    assert.ok(
+      new RegExp(`\\$\\("${id}"\\)\\.addEventListener`).test(script),
+      `${id} is in the panel foot but nothing listens to it`
+    );
+  }
+
+  // One dialog element, not four. Four would be four places to keep the same
+  // close button working.
+  assert.equal([...html.matchAll(/<dialog\b/g)].length, 1);
+});
+
+test("a rewind rebuilds the column from the server rather than trimming it", () => {
+  // After a rewind the discarded turns are gone from the database. A browser
+  // that removed them from the column itself would be holding its own opinion
+  // about what happened, which is the one thing this design keeps out of it.
+  assert.ok(script.includes("async function reloadScenes()"));
+
+  const rewind = script.slice(script.indexOf("function confirmRewind"));
+  assert.ok(rewind.includes("await reloadScenes()"), "the rewind must re-read the history");
+  assert.ok(!/scenes[^\n]*removeChild|lastElementChild\.remove/.test(rewind));
+});
+
+test("the settings form is built from one list, not fourteen hand-written rows", () => {
+  // Fourteen bounded numbers written out by hand is fourteen places for a name
+  // to be typed wrong, and a mistyped one is a control that silently does
+  // nothing — which looks exactly like a control the server ignored.
+  assert.ok(script.includes("const SETTINGS = ["));
+
+  const keys = [...script.matchAll(/\["(\w+)", "[^"]+", -?\d+, \d+\]/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 13, `expected the settings list, found ${keys.length} rows`);
+
+  // Every key the form reads must be one the form also writes, or saving sends
+  // a field the page never showed.
+  assert.ok(script.includes("$(`set-${key}`)"));
+});
+
+test("the settings form redisplays what the server stored, not what was typed", () => {
+  // The service clamps. A form that went on showing the number it submitted
+  // would be telling the player the game is running on a value it is not.
+  const submit = script.slice(script.indexOf('$("settings-form").addEventListener'));
+  assert.match(submit.slice(0, 400), /fillSettings\(await api\("\/api\/settings", \{ method: "PUT"/);
+});
+
+test("an export is a link the browser saves, not a blob the script builds", () => {
+  // The response carries Content-Disposition, so there is nothing for a script
+  // to get wrong about a filename the server has already decided.
+  assert.ok(script.includes('link.setAttribute("download", "")'));
+  assert.ok(!script.includes("createObjectURL"));
+});
+
+test("an imported character can only ever pick a chip this world offers", () => {
+  // character_options is the whole mechanism keeping a magic-wielding gnome out
+  // of 1920s Chicago. The prefill may name an origin this world has never heard
+  // of, and the wizard must not offer it just because a file said so.
+  const handler = script.slice(script.indexOf('$("character-file").addEventListener'));
+  assert.ok(handler.includes("if (value) pickChip("), "an empty suggestion must leave the chips alone");
+  assert.ok(!/buildChips\([^)]*prefill/.test(handler), "the prefill must not add options");
 });

@@ -45,6 +45,141 @@ enum Present {
         )
     }
 
+    static func settings(_ settings: Services.Settings) -> API.SettingsView {
+        API.SettingsView(
+            agyTimeout: settings.timeouts.agy,
+            idleTimeout: settings.timeouts.idle,
+            shutdownTimeout: settings.timeouts.shutdown,
+            tokenBudget: settings.briefing.tokenBudget,
+            verbatimTurns: settings.briefing.verbatimTurns,
+            recapWindow: settings.briefing.recapWindow,
+            chapterWindows: settings.briefing.chapterWindows,
+            recallLimit: settings.briefing.recallLimit,
+            snapshotsRecent: settings.snapshots.recent,
+            snapshotStride: settings.snapshots.strideInterval,
+            snapshotsStrided: settings.snapshots.strided,
+            backupsEnabled: settings.backups.enabled,
+            backupIntervalHours: settings.backups.intervalHours,
+            backupsKept: settings.backups.keep
+        )
+    }
+
+    static func backups(_ entries: [BackupManager.Entry]) -> API.BackupList {
+        API.BackupList(backups: entries.map {
+            API.BackupList.Backup(
+                name: $0.name,
+                takenAt: ISO8601DateFormatter().string(from: $0.takenAt),
+                kilobytes: $0.bytes / 1024,
+                campaigns: $0.campaigns
+            )
+        })
+    }
+
+    static func prefill(_ prefill: Archivist.Prefill, bible: Bible) -> API.PrefillView {
+        API.PrefillView(
+            name: prefill.name,
+            motivation: prefill.motivation,
+            appearance: prefill.appearance,
+            stats: Stat.allCases.map {
+                API.Sheet.StatValue(key: $0.rawValue, label: bible.label(for: $0), value: prefill.stats[$0])
+            },
+            wasOrigin: prefill.wasOrigin,
+            wasProfession: prefill.wasProfession,
+            wasBackground: prefill.wasBackground,
+            origin: prefill.origin,
+            profession: prefill.profession,
+            background: prefill.background,
+            warnings: prefill.warnings
+        )
+    }
+
+    static func character(
+        _ character: Character,
+        campaign: Campaign,
+        bible: Bible
+    ) -> API.CharacterView {
+        API.CharacterView(
+            name: character.name,
+            origin: character.origin,
+            profession: character.profession,
+            background: character.background,
+            appearance: character.appearance,
+            motivation: character.motivation,
+            backstory: character.backstory,
+            level: character.level,
+            xp: character.xp,
+            xpForNextLevel: Progression.threshold(for: character.level + 1),
+            stats: Stat.allCases.map {
+                API.Sheet.StatValue(key: $0.rawValue, label: bible.label(for: $0), value: character.stats[$0])
+            },
+            hp: character.hp,
+            hpMax: character.hpMax,
+            currency: character.currency,
+            currencyName: campaign.currencyName,
+            conditions: character.conditions,
+            deaths: character.deaths,
+            turnsPlayed: campaign.turn
+        )
+    }
+
+    /// The story so far, out of the same rows the briefing reads.
+    ///
+    /// `recaps` are already ordered chapters-then-windows and already exclude a
+    /// window a chapter has swallowed, so this splits that one list rather than
+    /// asking two questions and risking two different answers.
+    static func story(
+        campaign: Campaign,
+        recaps: [Recap],
+        sinceLastFold: [Turn]
+    ) -> API.StoryView {
+        func passage(_ recap: Recap) -> API.StoryView.Passage {
+            API.StoryView.Passage(fromTurn: recap.fromTurn, toTurn: recap.toTurn, text: recap.text)
+        }
+
+        return API.StoryView(
+            title: campaign.title,
+            turnsPlayed: campaign.turn,
+            chapters: recaps.filter { $0.kind == "chapter" }.map(passage),
+            recent: recaps.filter { $0.kind != "chapter" }.map(passage),
+            sinceLastFold: sinceLastFold.map { $0.summary.isEmpty ? $0.playerInput : $0.summary }
+                .filter { !$0.isEmpty },
+            isEarly: recaps.isEmpty
+        )
+    }
+
+    /// Rewind points, each labelled with the turn it would take back and how
+    /// much would go with it.
+    ///
+    /// `summaries` is keyed by turn number rather than passed as an array,
+    /// because retention leaves gaps — turn 310 can have a snapshot when 311 does
+    /// not, and an array would quietly pair a label with the wrong turn.
+    static func rewindPoints(
+        _ snapshots: [Snapshot],
+        summaries: [Int: String],
+        latestTurn: Int
+    ) -> API.RewindPoints {
+        API.RewindPoints(points: snapshots.map { snapshot in
+            API.RewindPoints.Point(
+                turn: snapshot.turn,
+                kind: snapshot.kind,
+                summary: summaries[snapshot.turn] ?? "",
+                discards: max(latestTurn - snapshot.turn + 1, 0)
+            )
+        })
+    }
+
+    /// A campaign with no turn to show yet — freshly created, or rewound past
+    /// its own opening. One definition, because two drifted the moment a field
+    /// was added to `Scene`.
+    static func emptyScene() -> API.Scene {
+        API.Scene(
+            turn: 0, playerInput: "", narration: "", summary: "", status: "new",
+            warnings: [], suggestedActions: [], check: nil,
+            damageDealt: 0, damageTaken: 0, xpAwarded: 0, levelsGained: 0,
+            death: nil, elapsedMilliseconds: 0, briefingTokens: 0
+        )
+    }
+
     static func scene(
         turn: Turn,
         applied: DeltaApplier.Applied,

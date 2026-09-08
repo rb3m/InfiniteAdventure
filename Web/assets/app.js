@@ -170,6 +170,17 @@ function startWorldWizard() {
   show("world");
 }
 
+/// Selects a chip by value, as though it had been clicked.
+///
+/// Actually clicks it, rather than setting `aria-pressed` here: the handler in
+/// `buildChips` also clears the free-text field beside the group, and a second
+/// implementation of "a chip is chosen" would drift from that the first time
+/// either changed.
+function pickChip(containerId, value) {
+  const chip = [...$(containerId).children].find((node) => node.dataset.value === value);
+  chip?.click();
+}
+
 /// A chip group behaving as one radio control.
 ///
 /// `aria-pressed` rather than a hidden radio input: the chips are buttons, and
@@ -422,20 +433,11 @@ $("character-form").addEventListener("submit", async (event) => {
 
 async function openGame() {
   connectEvents();
-  const { scene, sheet } = await api(`/api/campaigns/${state.campaign}`);
-  const { turns } = await api(`/api/campaigns/${state.campaign}/history?limit=12`);
-
   show("play");
-  $("scenes").replaceChildren();
 
-  // History first, then the live scene is simply the last of them — so a reload
-  // reads as the same page it was, not a fresh start.
-  for (const past of turns) renderScene(past, { quiet: true });
-  if (!turns.length && scene.turn) renderScene(scene);
-
+  const { sheet } = await api(`/api/campaigns/${state.campaign}`);
+  const scene = await reloadScenes();
   renderSheet(sheet);
-  renderSuggestions(turns.at(-1)?.suggestedActions || scene.suggestedActions || []);
-  scrollToEnd(false);
 
   // A campaign whose scene was never opened — the character was made and then
   // the tab closed. Play the opening rather than showing an empty column with
@@ -449,6 +451,36 @@ async function openGame() {
       renderSuggestions(result.scene.suggestedActions || []);
     });
   }
+}
+
+/// Rebuilds the prose column from what the server currently has.
+///
+/// Shared by opening a campaign and by a rewind, which need the same thing for
+/// the same reason: after a rewind the turns that followed are gone from the
+/// database, and a browser still showing their prose would be displaying a story
+/// the game has no record of. Trimming the column client-side would mean the
+/// browser holding its own opinion about what happened, which is the one thing
+/// this design keeps out of it.
+async function reloadScenes() {
+  const { scene } = await api(`/api/campaigns/${state.campaign}`);
+  const { turns } = await api(`/api/campaigns/${state.campaign}/history?limit=12`);
+
+  $("scenes").replaceChildren();
+
+  // History first, then the live scene is simply the last of them — so a reload
+  // reads as the same page it was, not a fresh start.
+  for (const past of turns) renderScene(past, { quiet: true });
+  if (!turns.length && scene.turn) renderScene(scene);
+
+  // Rewinding past the opening leaves nothing at all, and an empty column reads
+  // as a broken page rather than as a world waiting to start.
+  if (!turns.length && !scene.turn) {
+    $("scenes").append(el("p", "said", "Nothing has happened yet. Say what you do."));
+  }
+
+  renderSuggestions(turns.at(-1)?.suggestedActions || scene.suggestedActions || []);
+  scrollToEnd(false);
+  return scene;
 }
 
 function renderScene(scene, { quiet = false } = {}) {
@@ -709,18 +741,228 @@ function connectEvents() {
     setStatus(`⚠ ${JSON.parse(message.data).message}`);
   });
 
+  // Deliberate, so no warning mark. A second tab should learn that the world
+  // moved under it — otherwise it sits showing turns the game has forgotten.
+  events.addEventListener("notice", (message) => {
+    setStatus(JSON.parse(message.data).message);
+  });
+
   events.onerror = () => {
     // EventSource retries by itself; saying so beats a silent dead stream.
     if (!state.busy) setStatus("Reconnecting…");
   };
 }
 
+// ── The four things the panel is too small to hold ───────────────────
+//
+// All dialogs over the game rather than screens away from it: reading who you
+// are, or what happened, or where you could go back to, must never cost you your
+// place in the scene. One dialog element, filled by whichever button was
+// pressed — four would be four places to keep the same close button working.
+
+/// Opens the dialog with a title and lets `fill` build the body.
+///
+/// `fill` is awaited *before* the dialog is shown, so a slow fetch never puts an
+/// empty panel on the screen and then populates it under the player's eyes.
+async function openDialog(title, fill) {
+  const body = $("dialog-body");
+
+  const dialog = $("panel-dialog");
+  delete dialog.dataset.mode;
+
+  try {
+    const content = await fill();
+    $("dialog-title").textContent = title;
+    body.replaceChildren();
+    body.append(content);
+  } catch (error) {
+    $("dialog-title").textContent = title;
+    body.replaceChildren(el("p", "muted", error.message));
+  }
+
+  dialog.showModal();
+}
+
+/// A labelled line, which is most of what these dialogs are.
+function field(label, value) {
+  if (!value) return null;
+  const row = el("div", "field");
+  row.append(el("dt", null, label), el("dd", null, value));
+  return row;
+}
+
+// ── You ──────────────────────────────────────────────────────────────
+
+$("show-character").addEventListener("click", () => openDialog("You", async () => {
+  const you = await api(`/api/campaigns/${state.campaign}/character`);
+  const body = el("div");
+
+  body.append(el("h3", null, you.name || "Nameless"));
+  body.append(el("p", "muted",
+    [you.profession, you.origin].filter(Boolean).join(" · ")));
+
+  const facts = el("dl", "fields");
+  for (const row of [
+    field("Level", `${you.level} · ${you.xp} / ${you.xpForNextLevel} XP`),
+    field("Health", `${you.hp} / ${you.hpMax}`),
+    field("Purse", `${you.currency} ${you.currencyName}`),
+    field("Stats", you.stats.map((s) => `${s.label} ${s.value}`).join(" · ")),
+    field("Conditions", you.conditions.join(", ")),
+    // Only when it has happened. A cheerful "Deaths 0" on a character who has
+    // never died is a promise the game did not make.
+    you.deaths ? field("Deaths", String(you.deaths)) : null,
+    field("Turns played", String(you.turnsPlayed)),
+  ]) {
+    if (row) facts.append(row);
+  }
+  body.append(facts);
+
+  for (const [heading, text] of [
+    ["What you want", you.motivation],
+    ["Where you come from", you.background],
+    ["What you look like", you.appearance],
+    ["What happened before this", you.backstory],
+  ]) {
+    if (!text) continue;
+    body.append(el("h3", null, heading));
+    body.append(el("p", null, text));
+  }
+
+  return body;
+}));
+
+// ── The story so far ─────────────────────────────────────────────────
+
+$("show-story").addEventListener("click", () => openDialog("The story so far", async () => {
+  const story = await api(`/api/campaigns/${state.campaign}/story`);
+  const body = el("div");
+
+  if (!story.turnsPlayed) {
+    body.append(el("p", "muted", "Nothing has happened yet."));
+    return body;
+  }
+
+  const passage = (entry) => {
+    body.append(el("p", "passage-turns", `Turns ${entry.fromTurn}–${entry.toTurn}`));
+    body.append(el("p", null, entry.text));
+  };
+
+  if (story.chapters.length) {
+    body.append(el("h3", null, "Earlier"));
+    story.chapters.forEach(passage);
+  }
+
+  if (story.recent.length) {
+    body.append(el("h3", null, story.chapters.length ? "Since then" : "So far"));
+    story.recent.forEach(passage);
+  }
+
+  if (story.sinceLastFold.length) {
+    body.append(el("h3", null, "The last few turns"));
+    const list = el("ul");
+    for (const line of story.sinceLastFold) list.append(el("li", null, line));
+    body.append(list);
+  }
+
+  // Said out loud rather than left as an empty page that reads as broken. The
+  // record is folded a window at a time, so early on there is genuinely nothing
+  // to show but the turns themselves.
+  if (story.isEarly) {
+    body.append(el("p", "hint",
+      "The record has not been folded yet — it is written every twelve turns."));
+  }
+
+  return body;
+}));
+
+// ── Rewind ───────────────────────────────────────────────────────────
+//
+// Out of character on purpose: a control in the panel, not a spell. It is for
+// when the game master misreads an instruction or a scene goes sideways.
+
+$("show-rewind").addEventListener("click", () => openDialog("Rewind", async () => {
+  const { points } = await api(`/api/campaigns/${state.campaign}/rewind`);
+  const body = el("div");
+
+  body.append(el("p", "hint",
+    "Puts the world back to how it was before a turn. What came after is discarded."));
+
+  if (!points.length) {
+    body.append(el("p", "muted", "There is nothing to go back to yet."));
+    return body;
+  }
+
+  const list = el("div", "rewind-list");
+  for (const point of points) {
+    const row = el("button", "rewind-point");
+    row.append(el("strong", null,
+      `Turn ${point.turn}${point.kind === "chapter" ? " · chapter" : ""}`));
+    if (point.summary) row.append(el("span", null, point.summary));
+    row.append(el("em", null,
+      point.discards === 1 ? "takes back 1 turn" : `takes back ${point.discards} turns`));
+
+    row.addEventListener("click", () => confirmRewind(point));
+    list.append(row);
+  }
+  body.append(list);
+
+  return body;
+}));
+
+/// Shows what will be lost and asks, because a rewind cannot itself be rewound.
+function confirmRewind(point) {
+  const body = $("dialog-body");
+  body.replaceChildren();
+
+  $("panel-dialog").dataset.mode = "confirm";
+  $("dialog-title").textContent = "Take that back?";
+  body.append(el("p", null,
+    `This puts the world back to how it was before turn ${point.turn}.`));
+  body.append(el("p", "muted",
+    point.discards === 1
+      ? "One turn will be discarded. It cannot be brought back."
+      : `${point.discards} turns will be discarded. They cannot be brought back.`));
+
+  const actions = el("div", "dialog-actions");
+  const cancel = el("button", "ghost", "Keep playing");
+  cancel.addEventListener("click", () => $("panel-dialog").close());
+
+  const confirm = el("button", "primary", `Rewind to turn ${point.turn}`);
+  confirm.addEventListener("click", async () => {
+    confirm.disabled = true;
+    cancel.disabled = true;
+
+    try {
+      const result = await api(`/api/campaigns/${state.campaign}/rewind`, {
+        method: "POST",
+        body: JSON.stringify({ turn: point.turn }),
+      });
+
+      // The whole column is rebuilt rather than trimmed. The turns after this
+      // one are gone from the database, and a browser holding onto their prose
+      // would be showing a story the game no longer has any record of.
+      $("panel-dialog").close();
+      await reloadScenes();
+      renderSheet(result.sheet);
+      setStatus(result.scene.turn
+        ? `Back to before turn ${point.turn}. You are at the end of turn ${result.scene.turn}.`
+        : `Back to before turn ${point.turn}. Nothing has happened yet.`);
+    } catch (error) {
+      confirm.disabled = false;
+      cancel.disabled = false;
+      body.append(el("p", "muted", error.message));
+    }
+  });
+
+  actions.append(cancel, confirm);
+  body.append(actions);
+}
+
 // ── The world, readable in full ──────────────────────────────────────
 
-$("show-bible").addEventListener("click", async () => {
+$("show-bible").addEventListener("click", () => openDialog("The world", async () => {
   const bible = await api(`/api/campaigns/${state.campaign}/bible`);
-  const body = $("bible-body");
-  body.replaceChildren();
+  const body = el("div");
 
   body.append(el("h3", null, bible.title));
   body.append(el("p", null, bible.premise));
@@ -754,7 +996,253 @@ $("show-bible").addEventListener("click", async () => {
     Object.entries(bible.tone).map(([key, value]) => `${key} ${value}/10`).join(" · ")
     + ` · ${bible.difficulty}`));
 
-  $("bible-dialog").showModal();
+  return body;
+}));
+
+// ── Settings ─────────────────────────────────────────────────────────
+//
+// Declared as a list rather than written out as markup, because these are
+// fourteen instances of one thing — a bounded number with a label — and fourteen
+// hand-written fieldsets is fourteen places for a name to be typed wrong. The
+// `min` and `max` here mirror the server's bounds so the browser can say no
+// first; the server says no *again*, and its answer is what gets displayed.
+
+const SETTINGS = [
+  ["The game master", [
+    ["agyTimeout", "Hard ceiling (seconds)", 60, 3600],
+    ["idleTimeout", "Silence before a hang", 20, 1800],
+    ["shutdownTimeout", "Shutdown grace", 5, 120],
+  ]],
+  ["The briefing", [
+    ["tokenBudget", "Token budget", 2500, 20000],
+    ["verbatimTurns", "Turns quoted in full", 1, 10],
+    ["recapWindow", "Turns folded per recap", 4, 50],
+    ["chapterWindows", "Recaps folded per chapter", 2, 20],
+    ["recallLimit", "Entities recalled", 0, 20],
+  ]],
+  ["Rewind points", [
+    ["snapshotsRecent", "Keep every turn, for", 1, 200],
+    ["snapshotStride", "Then keep every", 2, 100],
+    ["snapshotsStrided", "…back as far as", 0, 5000],
+  ]],
+];
+
+const BACKUP_FIELDS = [
+  ["backupIntervalHours", "Every (hours)", 1, 168],
+  ["backupsKept", "How many to keep", 1, 90],
+];
+
+function numberRow(key, label, min, max) {
+  const row = el("div", "slider-row");
+  const input = Object.assign(document.createElement("input"), {
+    type: "number", id: `set-${key}`, min, max, step: 1,
+  });
+
+  const labelNode = el("label", null, label);
+  labelNode.htmlFor = input.id;
+  row.append(labelNode, input, el("output", null, ""));
+  return row;
+}
+
+async function showSettings() {
+  const fields = $("settings-fields");
+  fields.replaceChildren();
+
+  for (const [heading, rows] of SETTINGS) {
+    const group = el("fieldset");
+    group.append(el("legend", null, heading));
+
+    const sliders = el("div", "sliders");
+    for (const [key, label, min, max] of rows) sliders.append(numberRow(key, label, min, max));
+    group.append(sliders);
+    fields.append(group);
+  }
+
+  const backups = $("backup-fields");
+  backups.replaceChildren();
+  for (const [key, label, min, max] of BACKUP_FIELDS) backups.append(numberRow(key, label, min, max));
+
+  fillSettings(await api("/api/settings"));
+  await refreshBackups();
+  await fillExports();
+  show("settings");
+}
+
+/// Always from the server's answer, never from what was typed.
+///
+/// The service clamps, so the two differ whenever somebody asks for something
+/// out of range — and a form that went on showing the number it sent would be
+/// telling the player the game is running on a value it is not.
+function fillSettings(settings) {
+  for (const [key, value] of Object.entries(settings)) {
+    const input = $(`set-${key}`);
+    if (input) input.value = value;
+  }
+  $("backups-enabled").checked = settings.backupsEnabled;
+}
+
+function readSettings() {
+  const body = { backupsEnabled: $("backups-enabled").checked };
+  for (const [key] of [...SETTINGS.flatMap(([, rows]) => rows), ...BACKUP_FIELDS]) {
+    body[key] = Number($(`set-${key}`).value);
+  }
+  return body;
+}
+
+$("settings-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    fillSettings(await api("/api/settings", { method: "PUT", body: JSON.stringify(readSettings()) }));
+    button.textContent = "Saved";
+    setTimeout(() => { button.textContent = "Save"; }, 1500);
+  } catch (error) {
+    $("import-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function refreshBackups() {
+  const { backups } = await api("/api/backups");
+  const list = $("backup-list");
+  list.replaceChildren();
+
+  if (!backups.length) {
+    list.append(el("li", null, "None yet."));
+    return;
+  }
+
+  for (const backup of backups) {
+    const when = new Date(backup.takenAt).toLocaleString();
+    list.append(el("li", null, `${when} — ${backup.campaigns} campaign(s), ${backup.kilobytes} KB`));
+  }
+}
+
+$("backup-now").addEventListener("click", async (event) => {
+  event.target.disabled = true;
+  try {
+    await api("/api/backups", { method: "POST" });
+    await refreshBackups();
+  } finally {
+    event.target.disabled = false;
+  }
+});
+
+/// Plain links, not fetches.
+///
+/// The response carries `Content-Disposition`, so the browser saves the file by
+/// itself — no blob, no object URL, and nothing for a script to get wrong about
+/// a filename the server has already decided.
+async function fillExports() {
+  const { campaigns } = await api("/api/campaigns");
+  const list = $("export-list");
+  list.replaceChildren();
+
+  for (const campaign of campaigns) {
+    const row = el("div", "export-row");
+    const name = el("strong", null, campaign.title || campaign.slug);
+    // The slug as well as the title, because two campaigns from the same world
+    // share a title and the slug is the only thing that tells them apart. Two
+    // rows both reading "Ravensmoor" is a choice with no information in it.
+    name.append(el("span", "muted", ` · ${campaign.slug}`));
+    row.append(name);
+
+    // Only the scopes this campaign actually has something for. A link that
+    // downloads an empty file and then fails to import is a worse experience
+    // than a link that is not there.
+    const scopes = ["world"];
+    if (campaign.stage === "playing" || campaign.stage === "opening") scopes.unshift("campaign");
+    if (campaign.characterName) scopes.push("character");
+
+    const links = el("span", "export-links");
+    for (const scope of scopes) {
+      const link = el("a", "export-link", scope);
+      link.href = `/api/campaigns/${campaign.slug}/export?scope=${scope}`;
+      link.setAttribute("download", "");
+      links.append(link);
+    }
+    row.append(links);
+    list.append(row);
+  }
+
+  if (!campaigns.length) list.append(el("p", "muted", "Nothing to export yet."));
+}
+
+$("import-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const status = $("import-status");
+  status.textContent = `Reading ${file.name}…`;
+
+  try {
+    const result = await api("/api/import", { method: "POST", body: await file.text() });
+    status.textContent = result.turns
+      ? `Imported as “${result.slug}” — ${result.turns} turns. ${result.warnings.join(" ")}`
+      : `Imported the world as “${result.slug}”. ${result.warnings.join(" ")}`;
+    await fillExports();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    // So choosing the same file twice fires `change` the second time.
+    event.target.value = "";
+  }
+});
+
+// ── Bringing a character to a new world ──────────────────────────────
+
+$("character-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const status = $("character-import-status");
+  status.textContent = `Reading ${file.name}…`;
+
+  try {
+    const prefill = await api(`/api/campaigns/${state.campaign}/import-character`, {
+      method: "POST",
+      body: await file.text(),
+    });
+
+    $("char-name").value = prefill.name;
+    $("char-motivation").value = prefill.motivation;
+    $("char-appearance").value = prefill.appearance;
+
+    for (const stat of prefill.stats) {
+      const slider = $(`stat-${stat.key}`);
+      if (slider) slider.value = stat.value;
+    }
+    // One synthetic `input` re-runs the pool arithmetic that the sliders own,
+    // rather than this file growing a second copy of it. The server has already
+    // fitted the spread to this world's pool, so it cannot overspend — but the
+    // caps and the readout still have to catch up with the new values.
+    $("stat-sliders").querySelector("input")?.dispatchEvent(new Event("input"));
+
+    // Only ever a chip this world actually offers. An empty suggestion leaves
+    // the question unanswered rather than answering it wrongly — a near-miss
+    // the player takes for a considered equivalent is worse than no answer.
+    for (const [container, value] of [
+      ["origin-chips", prefill.origin],
+      ["profession-chips", prefill.profession],
+      ["background-chips", prefill.background],
+    ]) {
+      if (value) pickChip(container, value);
+    }
+
+    const was = [prefill.wasProfession, prefill.wasOrigin].filter(Boolean).join(", ");
+    status.textContent = [
+      `${prefill.name} was ${was}.`,
+      prefill.profession ? "" : "This world has no equivalent, so pick something above.",
+      ...prefill.warnings,
+    ].filter(Boolean).join(" ");
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    event.target.value = "";
+  }
 });
 
 // ── Navigation ───────────────────────────────────────────────────────
@@ -764,8 +1252,13 @@ for (const button of document.querySelectorAll("[data-goto]")) {
     const target = button.dataset.goto;
     if (target === "campaigns") return showCampaigns();
     if (target === "world") return startWorldWizard();
+    if (target === "settings") return showSettings();
   });
 }
+
+$("show-settings").addEventListener("click", () => {
+  showSettings().catch((error) => setStatus(error.message));
+});
 
 $("new-campaign").addEventListener("click", () => {
   state.campaign = null;

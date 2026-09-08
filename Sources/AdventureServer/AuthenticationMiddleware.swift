@@ -45,8 +45,8 @@ public struct AuthenticationMiddleware: RouterMiddleware {
         } else if let password = Self.basicPassword(request) {
             guard PasswordHash.verify(
                 password: password,
-                hash: services.configuration.server.passwordHash,
-                salt: services.configuration.server.passwordSalt
+                hash: services.credentials.passwordHash,
+                salt: services.credentials.passwordSalt
             ) else {
                 await services.throttle.recordFailure(context.remoteAddress)
                 return Self.challenge()

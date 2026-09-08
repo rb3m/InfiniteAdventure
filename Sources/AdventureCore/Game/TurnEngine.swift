@@ -10,6 +10,7 @@ public actor TurnEngine {
     let narrator: Narrator
     let configuration: Configuration
     let gate: TurnGate
+    let chronicler: Chronicler
 
     private var dice: Dice
 
@@ -22,6 +23,7 @@ public actor TurnEngine {
         self.store = store
         self.narrator = narrator
         self.configuration = configuration
+        self.chronicler = Chronicler(narrator: narrator, configuration: configuration.briefing)
         self.dice = Dice(seed: seed)
         // One turn at a time. The Mini has 8 GB and an agy subprocess is not
         // small; more importantly, two turns resolving against the same world
@@ -65,6 +67,30 @@ public actor TurnEngine {
         var campaign = try await store.campaign()
         let number = campaign.turn + 1
         let started = Date()
+        var snapshotWarning: String?
+
+        // Before anything this turn writes. Taken here rather than beside the
+        // apply — which is where the writes actually start — because this is the
+        // one point every exit path has already passed, including the one where
+        // the game master cannot be reached and the turn is recorded as a
+        // failure. A snapshot the failure paths skip is a snapshot missing from
+        // exactly the turns somebody wants to take back.
+        //
+        // It is a file copy of a database measured in hundreds of kilobytes,
+        // against a model call measured in seconds. A turn that cannot be
+        // snapshotted is still played: losing the scene over a rewind point
+        // nobody has asked for yet would be the worse trade.
+        do {
+            try await store.takeSnapshot(turn: number)
+        } catch {
+            snapshotWarning = "This turn could not be snapshotted, so it cannot be taken back: \(error)"
+        }
+
+        // Fold anything owed before the briefing is assembled, so this turn is
+        // briefed on the record as it now stands rather than on the record as it
+        // was one window ago. Inside the gate, so the fold and a turn can never
+        // want the one agy subprocess at the same time. See `Chronicler`.
+        campaign = try await catchUpTheRecord(campaign, onProgress: onProgress)
 
         // The dice come first, before the game master has seen a word of what the
         // player typed. That ordering is the whole safeguard behind the ledger.
@@ -91,7 +117,7 @@ public actor TurnEngine {
         guard !response.isError else {
             turn.narration = response.response
             turn.status = "model_error"
-            turn.warnings = ["The game master could not be reached."]
+            turn.warnings = ["The game master could not be reached."] + [snapshotWarning].compactMap { $0 }
             try await store.record(turn)
             return Outcome(turn: turn, applied: DeltaApplier.Applied(), briefingTokens: briefing.estimatedTokens)
         }
@@ -104,7 +130,7 @@ public actor TurnEngine {
             // The scene stands. The bookkeeping is what was lost, and the turn is
             // flagged so it is visible rather than silently absent.
             turn.status = "delta_missing"
-            turn.warnings = parsed.warnings
+            turn.warnings = parsed.warnings + [snapshotWarning].compactMap { $0 }
             campaign.turn = number
             try await store.record(turn)
             try await store.save(campaign)
@@ -131,6 +157,7 @@ public actor TurnEngine {
             ? BriefingBuilder.condense(parsed.narration, to: 160)
             : applied.summary
         turn.warnings = parsed.warnings + applied.warnings + briefing.droppedWarnings
+            + [snapshotWarning].compactMap { $0 }
         turn.status = applied.died ? "death" : "ok"
 
         campaign.turn = number
@@ -149,7 +176,66 @@ public actor TurnEngine {
             ))
         }
 
+        // After the turn is safely recorded, never before. Pruning is the only
+        // thing here that deletes, and it must never be the reason a turn was
+        // lost — so it runs last and its failure is a warning on the next turn
+        // rather than an error on this one.
+        do {
+            try await store.pruneSnapshots(configuration.snapshots, latestTurn: number)
+        } catch {
+            // Nothing the player can act on, and the disk cost of a missed prune
+            // is one more copy of a small database.
+        }
+
         return Outcome(turn: turn, applied: applied, briefingTokens: briefing.estimatedTokens)
+    }
+
+    /// Folds finished turns into the record, and closes a chapter when one ends.
+    ///
+    /// Returns the campaign because closing a chapter changes it, and the turn
+    /// about to be played must be stamped with the chapter it actually belongs
+    /// to rather than the one that ended a moment ago.
+    ///
+    /// Nothing here can fail the turn. A record that could not be folded is a
+    /// briefing with a shorter memory; a turn refused over it would be a game
+    /// that stops working after turn twelve.
+    private func catchUpTheRecord(
+        _ campaign: Campaign,
+        onProgress: (@Sendable (String) async -> Void)?
+    ) async throws -> Campaign {
+        var campaign = campaign
+
+        let written: [Recap]
+        do {
+            written = try await chronicler.catchUp(
+                store: store,
+                campaign: campaign,
+                bible: try await store.bible(),
+                onProgress: onProgress
+            )
+        } catch {
+            return campaign
+        }
+
+        // A chapter closing is the one thing here with consequences outside the
+        // recaps table: the counter the turns are stamped with moves on, and the
+        // snapshot at this turn stops being disposable. That snapshot is the world
+        // as the chapter ended — it was taken moments ago, at the top of this
+        // turn — so the chapter is claimed by promoting it rather than by copying
+        // the database a second time.
+        for chapter in written where chapter.kind == "chapter" {
+            campaign.chapter += 1
+            try? await store.markSnapshot(turn: campaign.turn + 1, as: "chapter")
+
+            try? await store.record(WorldEvent(
+                turn: chapter.toTurn,
+                kind: "chapter",
+                description: "Chapter \(campaign.chapter - 1) ended: \(chapter.text)"
+            ))
+        }
+
+        if !written.isEmpty { try await store.save(campaign) }
+        return campaign
     }
 
     /// Reads everything the briefing needs, in one place.
@@ -196,7 +282,12 @@ public actor TurnEngine {
             quests: try await store.quests(state: .open),
             inventory: try await store.inventory(),
             recentTurns: recent,
-            recaps: try await store.recaps(before: campaign.turn - configuration.briefing.verbatimTurns),
+            // The first turn that will be quoted verbatim, not the last one
+            // before it: a recap that reaches into the verbatim window still
+            // carries everything before it. See `recaps(before:)`.
+            recaps: try await store.recaps(
+                before: campaign.turn - configuration.briefing.verbatimTurns + 1
+            ),
             recalled: recalled,
             playerInput: input,
             ledger: OutcomeLedger(

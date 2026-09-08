@@ -444,7 +444,12 @@ account rather than a re-summarisation of its prose.
 
 ---
 
-## 8. Rewind
+## 8. Taking a campaign out of the moment
+
+Section number kept, and split rather than renumbered, because §8 is cited from
+`AGENTS.md` and from the code.
+
+### 8.1 Rewind
 
 Every turn writes a snapshot before applying its delta — a copy-on-write copy of
 the campaign database using the SQLite online backup API already wrapped in
@@ -455,6 +460,49 @@ Rewind is deliberately **out of character**: a small control in the side panel, 
 a spell, not a time-travel mechanic. It is for when the GM misreads an instruction
 or a scene goes sideways — a debugging tool for a story. Rewinding shows what will
 be discarded and asks for confirmation.
+
+### 8.2 Export and import
+
+Three scopes, because they answer three different wishes:
+
+| Scope | Carries | For |
+| --- | --- | --- |
+| **Campaign** | Everything: bible, character, entities, facts, relations, quests, inventory, turns, checks, events, recaps | Moving a game to another machine, or keeping it before an experiment |
+| **World** | The bible sections, `character_options`, the tone dial, and the entities seeded at approval — no character, no turns | Playing the same world again as somebody else |
+| **Character** | The sheet, the four stat values, and the prose fields: origin, profession, background, appearance, motivation, backstory | Playing the same person somewhere else |
+
+**A JSON envelope, not the SQLite file.** Shipping the database is one line and
+the wrong artefact: it is opaque to the player, it version-locks the import to the
+exact migration that wrote it, and it cannot express a partial scope at all — a
+world export is a *subset*, which a file copy has no way to be. The envelope
+carries a schema version and the scope, and an importer that does not recognise
+the version says so rather than guessing.
+
+**An import is a browser upload, so nothing in it is trusted.** It goes through
+the same bounding as every other number arriving from a client: stats clamped and
+summed against the pool, tone clamped to 0-10, HP recomputed from the formula
+rather than read, level derived from XP. A slug in the file is a suggestion —
+`Slug.unique` picks the name it actually lands on, exactly as a derived slug does
+today. An import can only ever create a campaign; it never writes into one that
+already exists, so there is no merge to reason about and no way to corrupt a game
+in progress.
+
+**An imported character arrives as a draft, not as a fact.** This is the sharp
+edge, and the reason the character scope is not simply an insert. The stat *keys*
+never change (§5.1), so the four numbers carry into any world cleanly — but
+"Prohibition-era fixer" is not a profession the shire has heard of, and
+`character_options` is generated per world and creation offers nothing else,
+which is the whole mechanism keeping a magic-wielding gnome out of 1920s Chicago.
+So an imported character lands **on the character wizard, pre-filled**: the name,
+motivation, appearance and stat spread come across as typed, and origin,
+profession and background are offered against *this* world's options with the
+imported values shown as what they were. The player reconciles it. The invariant
+survives, and the thing the player actually wanted — this person, here — is what
+they get.
+
+A world import is the mirror: it skips creation entirely and lands on the
+character wizard with the world already approved, because a world that was
+already refined has nothing left to review.
 
 ---
 
@@ -497,6 +545,22 @@ Reusing SwiftBlade's SPA conventions: vanilla JS, one stylesheet, SSE, no build 
   always the real interface.
 - A **campaign menu** for switching worlds, and the world bible readable in full at
   any time.
+- **Four things readable in full from the panel foot**, all of them dialogs over
+  the game rather than screens away from it: the world, the campaign list, **your
+  character** and **the story so far**. The panel is a glance — level, HP, four
+  stats, what is in the bag — and it is deliberately too small to hold who this
+  person is. Origin, profession, background, motivation, appearance and backstory
+  are all on the `character` row already and none of them reach the browser; a
+  player several weeks away from a campaign has forgotten them, and so has the
+  panel.
+- **"The story so far"** is the rolling recap read back to the player. It is the
+  same text the briefing already assembles for the GM (§6.2 §7) — the recap of
+  finished turns and the chapter summaries, newest last — shown rather than
+  regenerated. Making it its own model call would put a second account of the
+  story in the world, which could disagree with the one the GM is being told;
+  showing the briefing's own memory means what the player reads is exactly what
+  the game master knows. It costs nothing, it cannot drift, and it doubles as the
+  only honest way to see whether the recaps are any good.
 - Whilst agy is thinking, `text_delta` chunks stream a faint live monologue, exactly
   as SwiftBlade does — a turn takes seconds and silence feels like a hang.
 
@@ -514,8 +578,21 @@ Each phase ends somewhere it is safe to stop.
 | **3 · Creation flows** | The wizard, bible generation, the refinement loop, character creation, the opening scene | ✅ Done — noir, comic fantasy, deep-sea horror and weird west all built and played |
 | **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | ✅ Done |
 | **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
-| **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention | A 60-turn campaign stays coherent, and a bad turn can be taken back |
-| **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page | Survives a reboot of the Mini and answers on the LAN unattended |
+| **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention, and the two panel controls that read them back — **your character** and **the story so far** (§9) | ✅ Done. Folds run inside the turn gate; rewind restores through the live connection and reports what it cost; the panel foot now opens four dialogs and survives on a phone |
+| **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page, **export and import** (§8.2) | ✅ Done. Backups run on a schedule that survives a restart; settings are live rather than restart-only; all three archive scopes go out and come back |
+
+**Why the character panel is Phase 6 and not a Phase 5 fix.** It needs nothing
+Phase 6 builds — the fields are on the `character` row and it is a presenter and a
+dialog. But it and "the story so far" are the same footer, the same dialog
+element and the same pass over `Presenters.swift`, and the recap half genuinely
+cannot exist until something writes recaps. Splitting them would mean editing the
+panel foot twice. The character half has no dependency and should land first
+inside the phase, so there is something to look at before the recaps arrive.
+
+**Why export/import is Phase 7 and not Phase 6.** It is the same machinery as
+backups and it belongs on the same Settings page — serialising a campaign to a
+portable file, and a screen to do it from. Putting it in Phase 6 would mean
+building that screen twice.
 
 **Phase 2 before Phase 3** is deliberate, and it is the same instinct that put
 SwiftBlade's CLI contracts first: the turn loop is the part most likely to be
@@ -524,21 +601,105 @@ minutes. Creation flows are one-shot calls whose output a human reads and judges
 they are much easier to get right, and much less useful, before there is a game to
 play.
 
-### Known gaps at the end of Phase 5
+### What Phase 6 decided that the plan did not
+
+- **The fold runs at the start of a turn, not the end of one.** It is then
+  inside the turn gate, so a fold can never contend with a turn for the one agy
+  subprocess the Mini can afford; a service killed mid-fold or a rewind that
+  rewrote history is repaired by the next turn rather than leaving a permanent
+  hole; and the briefing being assembled already contains what was just folded.
+  One turn in twelve carries two model calls — measured at 56 s against 20 s for
+  a turn alone — and says so through the monologue.
+- **A chapter is four windows, so 48 turns.** Chosen against the briefing rather
+  than against the story: it renders the last four recaps, so four is exactly
+  where the oldest would start falling off the bottom unread.
+- **A recap that cannot be generated falls back to the turn summaries joined.**
+  Worse prose, the same facts. A gap in the record is silent and permanent, and
+  nothing ever comes back to fill it — this is "nothing fails a turn" applied to
+  what a turn is eventually made of.
+- **A window folded into a chapter stays in the table and leaves the briefing.**
+  Showing both spends the budget saying one thing twice at two resolutions,
+  which is the cost folding exists to avoid. A rewind may still want the finer
+  grain, so nothing is deleted.
+- **Rewind restores through the backup API run backwards into the live
+  connection**, not through the filesystem: a file landing under an open WAL
+  connection leaves a `-wal` describing pages that no longer exist.
+- **The snapshot index is rebuilt after a restore rather than trusted.** The
+  `snapshots` table is inside the database being restored, so a rewind rolled
+  the list of rewind points back with it — and further than the truth, since a
+  row is written after its file is copied and so is never in its own file. The
+  files on disk are the record; the table is an index, and an index must not be
+  rewound by the thing it indexes.
+- **The engine is dropped on a rewind**, because it holds the dice sequence.
+  Replaying a rewound turn against the same sequence deals the same roll again,
+  which is not a rewind but a slower way to lose the same way twice.
+
+### What Phase 7 decided that the plan did not
+
+- **Settings are live, not restart-only.** `TimeoutSettings` was harvested as a
+  locked box for exactly this. The briefing and snapshot values are read when a
+  `TurnEngine` is *built*, so cached engines are dropped on a change, and the
+  backup scheduler rebuilds its manager on every tick. A settings change that is
+  written to `config.json` and then does nothing until the next restart is the
+  worst of the three possible behaviours, because it looks like it worked.
+- **Every value is clamped and the answer says what was stored**, not what was
+  sent. The briefing floor is 2,500 rather than the old 2,000 on purpose: the
+  sections a briefing can never drop come to ~2,025 on their own, so a Settings
+  page that allowed 2,000 back would silently reintroduce the bug §6.2 records.
+- **The credentials sit outside the mutable configuration.** They are checked on
+  every request, so hopping onto an actor for a value that cannot change costs
+  something for nothing — and splitting them out is what lets the rest of the
+  configuration be mutable without the one part that must never be also becoming
+  so. The Settings page has no access to them at all.
+- **A backup is not a snapshot.** Snapshots are a game mechanic: one campaign,
+  one turn, so a scene can be taken back. A backup is operational: every campaign
+  at once. Backups deliberately exclude the snapshots — the §8.1 ladder keeps up
+  to forty per campaign, and including them would multiply every backup by forty
+  to protect data whose only purpose is protecting other data — and the
+  briefings, which belong to turns that already happened.
+- **Whether a backup is due is a question about the files**, not about a timer.
+  A timer started at launch means a service restarted every few hours — deploys,
+  reboots, a crash loop — never reaches its own interval and never backs anything
+  up at all.
+- **An import always creates.** Never writes into an existing campaign, so there
+  is no merge to reason about; and a failed import deletes the directory it was
+  building, because a half-written campaign appears in the list, opens, and is
+  missing whatever the import had not reached.
+- **A world archive with no `character_options` is refused at the door.** It
+  would import perfectly and then strand the player on a wizard with nothing on
+  it, which fails later and says less.
+
+### Known gaps at the end of Phase 7
 
 Worth stating plainly rather than leaving to be discovered:
 
-- **Nothing writes rolling recaps yet.** The `recaps` table exists and the
-  briefing reads it, but no code folds finished turns into summaries. Until
-  Phase 6 does, continuity past the last three verbatim turns rests entirely on
-  FTS recall of entities and facts. This is the single most important thing left,
-  because it is what keeps a long campaign affordable *and* coherent.
-- **No rewind.** Snapshots are designed (§8) and `SQLiteDatabase` already has the
-  online-backup call, but nothing takes one.
-- **The interface has never been looked at.** Every request sequence it makes has
-  been walked against the live service and every field it reads verified present,
-  but no one has seen it render.
-- **`serve` must be started by hand.** Phase 7 makes it a LaunchAgent.
+- **`serve` must be started by hand on a fresh machine.** A new host still needs
+  the `install.sh` dance in `AGENTS.md`; the Mini itself survives a reboot.
+- **No campaign has yet been played past turn 14.** The chronicler has folded
+  one real window and one has been read back into a real briefing. The first
+  chapter fold, at turn 48, has been tested only against fabricated recaps —
+  the arithmetic is covered, the prose it produces is not. §13's second
+  acceptance test is therefore still unmet.
+- **There is no restore-from-backup command.** A backup is a directory of
+  campaign databases, so restoring one is copying it over the data root — but
+  that is a sentence in a document rather than something the software does, and
+  the one time it matters is the one time nobody wants to read a document.
+- **`isEarly` is the only thing the story dialog says about a half-finished
+  window.** Turns since the last fold are listed as their one-line summaries,
+  which is honest but reads thinner than the folded prose beside it.
+- **The three creation screens have still never been looked at** in a browser.
+  Every other screen has.
+
+### What was true at the end of Phase 5
+
+Kept because each of these was the reason for a Phase 6 decision:
+
+- Nothing wrote rolling recaps. The `recaps` table existed and the briefing read
+  it, and that was never the same as done — the briefing's own filter dropped a
+  fresh recap on the floor, and could not be seen to until something wrote one.
+- No rewind, though `SQLiteDatabase` already had the online-backup call.
+- The interface had never been looked at. Two layout bugs and three wording
+  problems came back the first time it was.
 
 ---
 
@@ -591,7 +752,10 @@ recalled entities regardless of match count.
   would bring prompt caching (the briefing's fixed prefix is ideal for it) and native
   tool use — at a metered cost per turn. The game logic would not change.
 - **Multiplayer, party members as real entities, a rendered map, mobile layout,
-  campaign export as a readable novel.**
+  campaign export as a readable novel.** The novel is not §8.2 and does not
+  overlap with it: §8.2 exports a campaign so it can be *played* elsewhere and
+  read back by this code, and a novel is prose for a human, which is a
+  presentation problem with no import side.
 
 ---
 

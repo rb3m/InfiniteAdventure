@@ -20,6 +20,10 @@ public struct ServerEvent: Sendable, Equatable {
         case sheet
         /// Something went wrong that the player should see.
         case problem
+        /// Something deliberate happened that the player should see. Separate
+        /// from `problem` because the browser marks a problem with a warning,
+        /// and a rewind the player just asked for is not one.
+        case notice
         /// Keeps intermediaries from closing an idle stream.
         case ping
     }
@@ -69,5 +73,9 @@ public struct ServerEvent: Sendable, Equatable {
 
     public static func problem(_ message: String) -> ServerEvent {
         encode(["message": message], as: .problem)
+    }
+
+    public static func notice(_ message: String) -> ServerEvent {
+        encode(["message": message], as: .notice)
     }
 }

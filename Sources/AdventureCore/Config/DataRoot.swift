@@ -62,8 +62,12 @@ public struct DataRoot: Sendable, Equatable {
         }
     }
 
+    /// Operational copies of everything, on a schedule. Distinct from a
+    /// campaign's `snapshots`, which are a game mechanic — see `BackupManager`.
+    public var backups: URL { url.appendingPathComponent("backups", isDirectory: true) }
+
     public func createDirectories() throws {
-        for directory in [url, campaigns] {
+        for directory in [url, campaigns, backups] {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }
     }

@@ -61,7 +61,23 @@ public final class SQLiteDatabase: @unchecked Sendable {
     }
 
     deinit {
+        close()
+    }
+
+    /// Closes now rather than whenever the last reference happens to go.
+    ///
+    /// Needed exactly once — see `backup(to:)` — and needed there because "the
+    /// connection is released at the end of this scope" is not something Swift
+    /// promises, while "the side-car file is unlinked when the last connection
+    /// to it closes" is something SQLite does. Relying on the first to get the
+    /// second left an orphaned `-shm` beside every snapshot.
+    ///
+    /// Closing twice is safe: `sqlite3_close_v2` accepts a null handle, and any
+    /// statement still outstanding keeps the connection alive as a zombie until
+    /// it is finalised, which is the behaviour that call exists for.
+    public func close() {
         sqlite3_close_v2(handle)
+        handle = nil
     }
 
     public func execute(_ sql: String) throws {
@@ -73,6 +89,13 @@ public final class SQLiteDatabase: @unchecked Sendable {
             sqlite3_free(errorMessage)
             throw SQLiteError(code: status, message: message)
         }
+    }
+
+    /// The first column of the first row, as text. For pragmas, which answer
+    /// with a value rather than by taking effect silently.
+    public func scalarText(_ sql: String) throws -> String {
+        let statement = try prepare(sql)
+        return try statement.step() ? statement.text(at: 0) : ""
     }
 
     public func prepare(_ sql: String) throws -> SQLiteStatement {
@@ -118,6 +141,63 @@ public final class SQLiteDatabase: @unchecked Sendable {
 
         guard let backup = sqlite3_backup_init(target.handle, "main", handle, "main") else {
             throw SQLiteError(code: sqlite3_errcode(target.handle), message: target.lastMessage)
+        }
+
+        let copied = sqlite3_backup_step(backup, -1)
+        let finished = sqlite3_backup_finish(backup)
+        target.close()
+
+        guard copied == SQLITE_DONE else { throw error(copied) }
+        guard finished == SQLITE_OK else { throw error(finished) }
+
+        // `.snapshot` promises a file that stands alone, and until these lines it
+        // did not deliver one. The backup API copies the source's *header* along
+        // with its pages, so a copy of a WAL database is a WAL database whatever
+        // the destination was opened as: the pragma `.snapshot` runs at open time
+        // is overwritten by the copy a moment later. Reopening applies it again
+        // against the header as it now stands, and that conversion is what
+        // checkpoints the `-wal` back into the file.
+        //
+        // The `-shm` is then removed by hand, because the conversion does not
+        // reliably take it — a snapshot directory listed by a test had one beside
+        // every file. It is guarded on the mode the file *reports* rather than
+        // the mode it was asked for: unlinking a `-wal` from a database that
+        // really is still in WAL mode destroys every transaction sitting in it,
+        // so this must never run on an assumption.
+        let settled = try SQLiteDatabase(url: destination, mode: .snapshot)
+        let mode = try settled.scalarText("PRAGMA journal_mode;")
+        settled.close()
+
+        guard mode.lowercased() != "wal" else { return }
+
+        for suffix in ["-wal", "-shm"] {
+            try? FileManager.default.removeItem(atPath: destination.path + suffix)
+        }
+    }
+
+    /// Overwrites this database's contents with `source`, through the same
+    /// backup API run the other way round.
+    ///
+    /// The obvious implementation — close the connection, copy the file over the
+    /// old one, reopen — cannot work here: the service holds this database open
+    /// in WAL mode, and a file that lands underneath a live connection leaves the
+    /// `-wal` describing pages that no longer exist. Backing *into* the open
+    /// connection goes through the same locking every writer uses, so the
+    /// connection stays valid and every reader after it sees the restored world.
+    ///
+    /// The existence check is not defensive tidiness. `SQLITE_OPEN_CREATE` is in
+    /// the open flags, so a path that is not there would be created as an empty
+    /// database and then faithfully copied over a real campaign — a typo in a
+    /// snapshot filename would silently delete the game.
+    public func restore(from source: URL) throws {
+        guard FileManager.default.fileExists(atPath: source.path) else {
+            throw SQLiteError(code: SQLITE_CANTOPEN, message: "no snapshot at \(source.path)")
+        }
+
+        let origin = try SQLiteDatabase(url: source, mode: .snapshot)
+
+        guard let backup = sqlite3_backup_init(handle, "main", origin.handle, "main") else {
+            throw error(sqlite3_errcode(handle))
         }
 
         let copied = sqlite3_backup_step(backup, -1)

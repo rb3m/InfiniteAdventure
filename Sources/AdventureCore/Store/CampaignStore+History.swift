@@ -44,6 +44,23 @@ extension CampaignStore {
         }
     }
 
+    /// An inclusive range of turns, oldest first. What a recap is folded out of.
+    public func turns(from: Int, to: Int) async throws -> [Turn] {
+        try await read { database in
+            let statement = try database.prepare("""
+                SELECT n, player_input, narration, summary, delta_json, briefing_file,
+                       status, warnings, chapter, elapsed_ms, created_at
+                FROM turns WHERE n BETWEEN ? AND ? ORDER BY n;
+                """)
+                .bind(from, at: 1)
+                .bind(to, at: 2)
+
+            var results: [Turn] = []
+            while try statement.step() { results.append(Self.turn(from: statement)) }
+            return results
+        }
+    }
+
     /// The most recent turns, oldest first — the order they are quoted in.
     public func recentTurns(limit: Int) async throws -> [Turn] {
         try await read { database in
@@ -108,22 +125,24 @@ extension CampaignStore {
                 .bind(turn, at: 1)
 
             var results: [CheckRecord] = []
-            while try statement.step() {
-                results.append(CheckRecord(
-                    turn: statement.int(at: 0),
-                    slot: statement.int(at: 1),
-                    stat: Stat(rawValue: statement.text(at: 2)) ?? .might,
-                    tier: Tier(rawValue: statement.text(at: 3)) ?? .standard,
-                    what: statement.text(at: 4),
-                    roll: statement.int(at: 5),
-                    modifier: statement.int(at: 6),
-                    dc: statement.int(at: 7),
-                    margin: statement.int(at: 8),
-                    succeeded: statement.bool(at: 9)
-                ))
-            }
+            while try statement.step() { results.append(Self.check(from: statement)) }
             return results
         }
+    }
+
+    private static func check(from statement: SQLiteStatement) -> CheckRecord {
+        CheckRecord(
+            turn: statement.int(at: 0),
+            slot: statement.int(at: 1),
+            stat: Stat(rawValue: statement.text(at: 2)) ?? .might,
+            tier: Tier(rawValue: statement.text(at: 3)) ?? .standard,
+            what: statement.text(at: 4),
+            roll: statement.int(at: 5),
+            modifier: statement.int(at: 6),
+            dc: statement.int(at: 7),
+            margin: statement.int(at: 8),
+            succeeded: statement.bool(at: 9)
+        )
     }
 
     // MARK: - Events
@@ -146,6 +165,21 @@ extension CampaignStore {
                 .bind(event.kind, at: 2)
                 .bind(event.description, at: 3)
                 .run()
+        }
+    }
+
+    /// Every check there is, oldest first. For an export; the game itself only
+    /// ever wants one turn's worth.
+    public func allChecks() async throws -> [CheckRecord] {
+        try await read { database in
+            let statement = try database.prepare("""
+                SELECT turn, slot, stat, tier, what, roll, modifier, dc, margin, succeeded
+                FROM checks ORDER BY turn, slot;
+                """)
+
+            var results: [CheckRecord] = []
+            while try statement.step() { results.append(Self.check(from: statement)) }
+            return results
         }
     }
 
@@ -187,29 +221,62 @@ extension CampaignStore {
         }
     }
 
-    /// Recaps covering everything before `turn`, oldest first. Chapters first,
-    /// then windows, which is the order a briefing reads them: the long view
-    /// before the near view.
-    public func recaps(before turn: Int) async throws -> [Recap] {
+    /// Every recap there is, oldest first, chapters before windows. What the
+    /// `Chronicler` reads to work out what it still owes.
+    public func allRecaps() async throws -> [Recap] {
         try await read { database in
             let statement = try database.prepare("""
                 SELECT kind, from_turn, to_turn, text FROM recaps
-                WHERE to_turn < ?
                 ORDER BY CASE kind WHEN 'chapter' THEN 0 ELSE 1 END, from_turn;
                 """)
-                .bind(turn, at: 1)
 
             var results: [Recap] = []
-            while try statement.step() {
-                results.append(Recap(
-                    kind: statement.text(at: 0),
-                    fromTurn: statement.int(at: 1),
-                    toTurn: statement.int(at: 2),
-                    text: statement.text(at: 3)
-                ))
-            }
+            while try statement.step() { results.append(Self.recap(from: statement)) }
             return results
         }
+    }
+
+    /// Recaps worth showing when `firstVerbatimTurn` onwards is being quoted in
+    /// full. Oldest first, chapters before windows — the long view before the
+    /// near view, which is the order a briefing reads them.
+    ///
+    /// The test is on where a recap *starts*, not where it ends, and that
+    /// distinction is load-bearing. A window covering turns 1–12 overlaps the
+    /// three verbatim turns at 10–12 — but it also covers 1 to 9, and nothing
+    /// else in the briefing does. Excluding it to avoid three lines of overlap
+    /// silently drops nine turns of story, which was exactly the hole the first
+    /// real fold fell into: the recap was written, the story dialog showed it,
+    /// and the briefing for the next turn did not contain it.
+    ///
+    /// A window already folded into a chapter is left out. Both are kept in the
+    /// table — the record is append-only and a rewind may want the finer grain
+    /// back — but showing both to the game master would spend the budget saying
+    /// the same thing twice, at two resolutions, which is the exact cost folding
+    /// exists to avoid.
+    public func recaps(before firstVerbatimTurn: Int) async throws -> [Recap] {
+        try await read { database in
+            let statement = try database.prepare("""
+                SELECT kind, from_turn, to_turn, text FROM recaps
+                WHERE from_turn < ?
+                  AND (kind = 'chapter'
+                       OR from_turn > COALESCE((SELECT MAX(to_turn) FROM recaps WHERE kind = 'chapter'), 0))
+                ORDER BY CASE kind WHEN 'chapter' THEN 0 ELSE 1 END, from_turn;
+                """)
+                .bind(firstVerbatimTurn, at: 1)
+
+            var results: [Recap] = []
+            while try statement.step() { results.append(Self.recap(from: statement)) }
+            return results
+        }
+    }
+
+    private static func recap(from statement: SQLiteStatement) -> Recap {
+        Recap(
+            kind: statement.text(at: 0),
+            fromTurn: statement.int(at: 1),
+            toTurn: statement.int(at: 2),
+            text: statement.text(at: 3)
+        )
     }
 
     // MARK: - Recall
