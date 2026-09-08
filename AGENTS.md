@@ -96,11 +96,15 @@ the same rule applies — take a copy first, with the service *stopped*, for the
 
 Stated plainly, because these are the things a reader will otherwise assume work:
 
-- **No campaign has been played past turn 14.** One real window has been folded
-  and read back into a real briefing. The **first chapter fold lands at turn 48**
-  and has only been exercised against fabricated recaps — the arithmetic is
-  tested, the prose it produces has never been seen. `PRD.md` §13's second
-  acceptance test is the one still unmet.
+- **No campaign has been played past turn 18.** One real window is folded —
+  turns 1-12 of `demo`, in 751 characters — and it has been read back into a real
+  briefing *and* read by the Commander, who judged it to do the job it exists
+  for: it says what you would need to know coming back after a long pause. That
+  is the window half of the record demonstrated rather than merely wired up.
+  The **first chapter fold lands at turn 48** and has still only been exercised
+  against fabricated recaps — the arithmetic is tested, the prose it produces has
+  never been seen. `PRD.md` §13's second acceptance test wants fifty turns and is
+  the one still unmet.
 - **Nothing restores a backup.** A backup is a directory of campaign databases,
   so restoring is copying it over the data root — but that is a sentence in a
   document rather than something the software does, and the one occasion it

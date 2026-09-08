@@ -744,11 +744,15 @@ Worth stating plainly rather than leaving to be discovered:
 
 - **`serve` must be started by hand on a fresh machine.** A new host still needs
   the `install.sh` dance in `AGENTS.md`; the Mini itself survives a reboot.
-- **No campaign has yet been played past turn 14.** The chronicler has folded
-  one real window and one has been read back into a real briefing. The first
-  chapter fold, at turn 48, has been tested only against fabricated recaps —
-  the arithmetic is covered, the prose it produces is not. §13's second
-  acceptance test is therefore still unmet.
+- **No campaign has yet been played past turn 18.** The chronicler has folded
+  one real window — turns 1-12 — and it has been read back into a real briefing
+  and then read by a human, who judged the prose to do its job: it tells you what
+  you need to know if you are coming back after a long pause. Worth recording
+  because it is the only part of the record that has been judged on the thing it
+  is *for* rather than on whether it ran. The first chapter fold, at turn 48, has
+  still been tested only against fabricated recaps — the arithmetic is covered,
+  the prose it produces is not. §13's second acceptance test asks for fifty turns
+  and is therefore still unmet.
 - **agy reads the operator's own `~/.claude/CLAUDE.md`,** and it leaks. Found
   when the game master addressed the player by the name that file asks to be
   called, mid-answer, in a 1920s noir campaign. It affects every call this
@@ -843,7 +847,7 @@ Infinite Adventure is finished, for v1, when:
 | | | |
 | --- | --- | --- |
 | 1 | A world and a character can be created from scratch in under ten minutes, and the character could not plausibly exist in a different world's setting. | ✅ Four worlds built end to end; `character_options` is generated per world and creation offers nothing else |
-| 2 | A 50-turn campaign holds together: names, places, grudges and promises all survive, and the GM refers back to something from turn 4 without being prompted. | ⏳ **The one still open.** The machinery is built and one real window has been folded and read back into a real briefing, but nothing has been played past turn 14 |
+| 2 | A 50-turn campaign holds together: names, places, grudges and promises all survive, and the GM refers back to something from turn 4 without being prompted. | ⏳ **The one still open**, but no longer only on paper. One real window (turns 1-12) is folded, read back into a real briefing, and judged good prose by a reader coming to it cold. Nothing has been played past turn 18, and the chapter fold at 48 has never been seen |
 | 3 | Every number that mattered can be accounted for from the `checks` and `events` tables. Nothing was fudged. | ✅ The ledger pre-resolves every check before the GM writes, and every roll, modifier and DC is stored |
 | 4 | Death happens, costs something, and the story continues. | ✅ `Progression.die`, tested and played |
 | 5 | The service comes back after a reboot of the Mini with the campaign exactly where it was, and the browser reconnects from any machine on the LAN. | ✅ LaunchAgent, and the campaign is on disk rather than in a context window |
