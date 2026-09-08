@@ -1,0 +1,230 @@
+import Foundation
+
+/// One turn, start to finish.
+///
+/// Roll the deck → assemble the briefing → call the game master → parse → verify →
+/// apply → record. The order is the design: dice before prose, prose before
+/// bookkeeping, and every number recomputed on the way back.
+public actor TurnEngine {
+    let store: CampaignStore
+    let narrator: Narrator
+    let configuration: Configuration
+    let gate: TurnGate
+
+    private var dice: Dice
+
+    public init(
+        store: CampaignStore,
+        narrator: Narrator,
+        configuration: Configuration,
+        seed: UInt64? = nil
+    ) {
+        self.store = store
+        self.narrator = narrator
+        self.configuration = configuration
+        self.dice = Dice(seed: seed)
+        // One turn at a time. The Mini has 8 GB and an agy subprocess is not
+        // small; more importantly, two turns resolving against the same world
+        // would interleave their writes.
+        self.gate = TurnGate(limit: 1)
+    }
+
+    public struct Outcome: Sendable {
+        public let turn: Turn
+        public let applied: DeltaApplier.Applied
+        public let briefingTokens: Int
+    }
+
+    /// Plays one turn. `input` empty means "open the scene".
+    ///
+    /// The gate is taken and released explicitly rather than through
+    /// `withTurn`, whose body must be `@Sendable` and so cannot capture this
+    /// actor's own state. The guard itself is not optional: `run` suspends at
+    /// every `await`, and actor reentrancy would otherwise let a second turn
+    /// interleave its writes with the first one's against the same world.
+    public func play(
+        _ input: String,
+        onProgress: (@Sendable (String) async -> Void)? = nil
+    ) async throws -> Outcome {
+        await gate.acquire()
+
+        do {
+            let outcome = try await run(input, onProgress: onProgress)
+            await gate.release()
+            return outcome
+        } catch {
+            await gate.release()
+            throw error
+        }
+    }
+
+    private func run(
+        _ input: String,
+        onProgress: (@Sendable (String) async -> Void)?
+    ) async throws -> Outcome {
+        var campaign = try await store.campaign()
+        let number = campaign.turn + 1
+        let started = Date()
+
+        // The dice come first, before the game master has seen a word of what the
+        // player typed. That ordering is the whole safeguard behind the ledger.
+        let deck = dice.deck(slots: 3)
+        let inputs = try await gather(input: input, campaign: campaign, deck: deck)
+        let briefing = BriefingBuilder(configuration: configuration.briefing).build(inputs)
+
+        let briefingFile = try writeBriefing(briefing.text, turn: number)
+
+        let response = await narrator.execute(TurnRequest(
+            prompt: briefing.text,
+            // Stateless by design: every turn is a fresh conversation, so the
+            // briefing is the only thing the GM knows. See PRD.md §3.
+            isNewSession: true,
+            onMonologue: onProgress
+        ))
+
+        var turn = Turn(n: number)
+        turn.playerInput = input
+        turn.briefingFile = briefingFile
+        turn.chapter = campaign.chapter
+        turn.elapsedMilliseconds = Int(Date().timeIntervalSince(started) * 1000)
+
+        guard !response.isError else {
+            turn.narration = response.response
+            turn.status = "model_error"
+            turn.warnings = ["The game master could not be reached."]
+            try await store.record(turn)
+            return Outcome(turn: turn, applied: DeltaApplier.Applied(), briefingTokens: briefing.estimatedTokens)
+        }
+
+        let parsed = DeltaParser.parse(response.response)
+        turn.narration = parsed.narration
+        turn.rawDelta(parsed.rawJSON)
+
+        guard let delta = parsed.delta else {
+            // The scene stands. The bookkeeping is what was lost, and the turn is
+            // flagged so it is visible rather than silently absent.
+            turn.status = "delta_missing"
+            turn.warnings = parsed.warnings
+            campaign.turn = number
+            try await store.record(turn)
+            try await store.save(campaign)
+            return Outcome(turn: turn, applied: DeltaApplier.Applied(), briefingTokens: briefing.estimatedTokens)
+        }
+
+        let applier = DeltaApplier(rules: configuration.game)
+
+        // The generator moves through a local before going back onto the actor:
+        // actor-isolated storage cannot be passed `inout` across an `await`, and
+        // the alternative — handing the applier its own generator — would make the
+        // death roll unreproducible from the seed the turn was played with.
+        var randomiser = dice
+        let applied = try await applier.apply(
+            delta,
+            turn: number,
+            ledger: briefing.ledger,
+            store: store,
+            randomiser: &randomiser
+        )
+        dice = randomiser
+
+        turn.summary = applied.summary.isEmpty
+            ? BriefingBuilder.condense(parsed.narration, to: 160)
+            : applied.summary
+        turn.warnings = parsed.warnings + applied.warnings
+        turn.status = applied.died ? "death" : "ok"
+
+        campaign.turn = number
+        campaign.playedAt = Date()
+        if campaign.stage != .playing { campaign.stage = .playing }
+
+        try await store.record(turn)
+        try await store.save(campaign)
+
+        if applied.died {
+            try await store.record(WorldEvent(
+                turn: number,
+                kind: "death",
+                description: "The character died and woke elsewhere.",
+                locationID: inputs.character.locationID
+            ))
+        }
+
+        return Outcome(turn: turn, applied: applied, briefingTokens: briefing.estimatedTokens)
+    }
+
+    /// Reads everything the briefing needs, in one place.
+    ///
+    /// Recall is keyed on the player's input *plus* the last two turns' prose, so
+    /// a follow-up like "ask him about it" — which names nothing at all — still
+    /// retrieves the person and the subject the previous scene established.
+    private func gather(input: String, campaign: Campaign, deck: [Int]) async throws -> BriefingBuilder.Inputs {
+        let character = try await store.character()
+        let bible = try await store.bible()
+        let location = character.locationID.isEmpty ? nil : try await store.entity(id: character.locationID)
+        let present = character.locationID.isEmpty ? [] : try await store.entitiesPresent(at: character.locationID)
+        let recent = try await store.recentTurns(limit: configuration.briefing.verbatimTurns)
+
+        let recallText = ([input] + recent.suffix(2).map(\.narration)).joined(separator: " ")
+        let hits = try await store.recall(recallText, limit: configuration.briefing.recallLimit)
+
+        var recalled: [(Entity, [EntityFact])] = []
+        for hit in hits where hit.ref.hasPrefix("entity:") {
+            let id = String(hit.ref.dropFirst("entity:".count))
+            // Anything already in the room is in the briefing twice over
+            // otherwise, and duplicated context is budget spent on nothing.
+            guard !present.contains(where: { $0.id == id }), id != location?.id else { continue }
+            guard let entity = try await store.entity(id: id) else { continue }
+            recalled.append((entity, try await store.facts(for: id, limit: 4)))
+        }
+
+        // Everyone in the room who could be fought, not only those the game master
+        // thought to rate. Found in play: a clerk introduced without a `threat`
+        // attribute was not in the ledger, so a player who walked up and punched
+        // him hit nothing at all. "Go anywhere, do anything" has to include
+        // hitting the wrong person; `Entity.threat` supplies a default of 1 and
+        // the ledger derives HP from it.
+        let fightable = present.filter {
+            ($0.kind == .npc || $0.kind == .creature) && $0.status == "active"
+        }
+
+        return BriefingBuilder.Inputs(
+            campaign: campaign,
+            bible: bible,
+            character: character,
+            location: location,
+            present: present,
+            quests: try await store.quests(state: .open),
+            inventory: try await store.inventory(),
+            recentTurns: recent,
+            recaps: try await store.recaps(before: campaign.turn - configuration.briefing.verbatimTurns),
+            recalled: recalled,
+            playerInput: input,
+            ledger: OutcomeLedger(
+                character: character,
+                difficulty: campaign.difficulty,
+                hostiles: fightable,
+                deck: deck
+            )
+        )
+    }
+
+    /// Keeps the briefing on disk beside the campaign.
+    ///
+    /// Also stored on the turn row, but a file is what you actually reach for: the
+    /// first question about a scene that contradicts itself is what the GM was
+    /// told, and `cat` beats extracting a multi-kilobyte column by hand.
+    private func writeBriefing(_ text: String, turn: Int) throws -> String {
+        let name = String(format: "%04d.txt", turn)
+        let url = store.dataRoot.briefings(for: store.slug).appendingPathComponent(name)
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        return "briefings/\(name)"
+    }
+}
+
+extension Turn {
+    /// Stores the raw block as it arrived, so a delta that failed to decode can
+    /// still be read back and understood after the fact.
+    mutating func rawDelta(_ json: String) {
+        deltaJSON = json
+    }
+}

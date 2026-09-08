@@ -1,0 +1,212 @@
+import Foundation
+
+/// The whole service configuration, as written to `config.json` in the data root.
+///
+/// Every field has a default, so a missing or partial file is not an error — it is
+/// filled in and rewritten. Loading deep-merges over encoded defaults rather than
+/// using hand-written `init(from:)` decoders: merging is structural, so a section
+/// added later inherits the leniency for free instead of needing another ten lines
+/// of boilerplate that turn a missing key into a service that will not start.
+public struct Configuration: Codable, Sendable, Equatable {
+    public var server: Server
+    public var paths: Paths
+    public var binaries: Binaries
+    public var timeouts: Timeouts
+    public var game: Game
+    public var briefing: Briefing
+    public var snapshots: Snapshots
+
+    public struct Server: Codable, Sendable, Equatable {
+        /// SwiftBlade holds 6767. The two services share code, never state.
+        public var port: Int = 6868
+        /// The LAN only. This is a game, but it drives a CLI agent with
+        /// skip-permissions; it must never be port-forwarded to the internet.
+        public var bindAddress: String = "0.0.0.0"
+        public var passwordHash: String = ""
+        public var passwordSalt: String = ""
+
+        public init() {}
+    }
+
+    public struct Paths: Codable, Sendable, Equatable {
+        public var dataRoot: String = DataRoot.defaultURL.path
+
+        public init() {}
+    }
+
+    public struct Binaries: Codable, Sendable, Equatable {
+        public var agy: String = ""
+
+        public init() {}
+    }
+
+    public struct Timeouts: Codable, Sendable, Equatable {
+        /// The **hard ceiling** for one turn, not the working deadline.
+        ///
+        /// Lower than SwiftBlade's 900 s, and deliberately: a coding agent may
+        /// legitimately grind for ten minutes, but a game master composing 300
+        /// words from a 2,000-token briefing has nothing to grind on. A turn
+        /// still running at four minutes is a turn that has gone wrong, and the
+        /// player is sitting there watching it.
+        public var agy: Int = 240
+
+        /// How long the CLI may emit **nothing at all** before it is treated as
+        /// hung. Also lower than SwiftBlade's 180 s, for the same reason: the GM
+        /// makes no tool calls, so there is no legitimate reason for a long
+        /// silence. SwiftBlade needed 180 s because a real transcript showed
+        /// 119.8 s of wire silence during a genuine `Bash` call. Nothing here
+        /// does that.
+        public var idle: Int = 60
+
+        public var shutdown: Int = 20
+
+        public init() {}
+
+        /// What a value arriving from the Settings page is held to. A ceiling
+        /// under a minute is not a ceiling — agy's own `--print-timeout` is
+        /// derived from it with a 30 s floor, so below that the CLI reports every
+        /// expiry before this clock could enforce one.
+        public static let ceilingBounds = 60...3600
+        public static let idleBounds = 20...1800
+        public static let shutdownBounds = 5...120
+
+        /// Holds every value inside its bounds, and `idle` under the ceiling.
+        ///
+        /// The second half is the one that matters. `idle` is the working
+        /// deadline and the ceiling is only the backstop; an idle deadline at or
+        /// above the ceiling can never fire, which silently returns the service
+        /// to a single wall clock — and one clock cannot tell productive work
+        /// from a hang.
+        public func clamped() -> Timeouts {
+            var result = self
+            result.agy = agy.clamped(to: Timeouts.ceilingBounds)
+            result.shutdown = shutdown.clamped(to: Timeouts.shutdownBounds)
+            result.idle = Swift.min(idle.clamped(to: Timeouts.idleBounds), result.agy)
+            return result
+        }
+    }
+
+    /// Rules constants. On the config rather than hardcoded because they are
+    /// exactly the numbers the Commander will want to tune after a few hours of
+    /// play, and a number you must rebuild to change is a number nobody tunes.
+    public struct Game: Codable, Sendable, Equatable {
+        /// Starting points to spread across the four stats, on top of a floor
+        /// of 1 each.
+        public var startingStatPool: Int = 14
+        public var maxStat: Int = 10
+        public var maxLevel: Int = 10
+
+        /// HP = base + (perMight × might) + (perLevel × level). See PRD.md §5.1.
+        public var hpBase: Int = 20
+        public var hpPerMight: Int = 3
+        public var hpPerLevel: Int = 2
+
+        /// Death costs, as fractions. XP never falls below the current level's
+        /// floor — you cannot be demoted. See PRD.md §5.4.
+        public var deathCurrencyLoss: Double = 0.25
+        public var deathXPLoss: Double = 0.10
+        public var deathHealthRestored: Double = 0.5
+
+        public init() {}
+    }
+
+    public struct Briefing: Codable, Sendable, Equatable {
+        /// Target size for the assembled briefing, in tokens, estimated at four
+        /// characters per token. Sections are dropped from the bottom of the
+        /// PRD.md §6.2 list when this is exceeded.
+        public var tokenBudget: Int = 2000
+        /// Recent turns quoted verbatim before the rolling recap takes over.
+        public var verbatimTurns: Int = 3
+        /// Turns folded into one rolling recap.
+        public var recapWindow: Int = 12
+        /// Hard cap on FTS5-recalled entities, regardless of how many match.
+        /// A world 500 turns old has a large candidate set and an unbounded
+        /// recall would quietly eat the whole budget.
+        public var recallLimit: Int = 5
+
+        public init() {}
+    }
+
+    public struct Snapshots: Codable, Sendable, Equatable {
+        /// Retention, as PRD.md §8: every turn for the last `recent`, every
+        /// `strideInterval`th turn for the last `strided`, chapters forever.
+        public var recent: Int = 20
+        public var strideInterval: Int = 10
+        public var strided: Int = 200
+
+        public init() {}
+    }
+
+    public init(
+        server: Server = .init(),
+        paths: Paths = .init(),
+        binaries: Binaries = .init(),
+        timeouts: Timeouts = .init(),
+        game: Game = .init(),
+        briefing: Briefing = .init(),
+        snapshots: Snapshots = .init()
+    ) {
+        self.server = server
+        self.paths = paths
+        self.binaries = binaries
+        self.timeouts = timeouts
+        self.game = game
+        self.briefing = briefing
+        self.snapshots = snapshots
+    }
+}
+
+extension Configuration {
+
+    /// Reads `config.json`, filling in anything absent from the defaults.
+    ///
+    /// A missing file is not an error; a corrupt one is reported rather than
+    /// silently replaced, because the alternative — carrying on with defaults —
+    /// is how a service quietly comes up without the password it was configured
+    /// with.
+    public static func load(from url: URL) throws -> Configuration {
+        guard let data = try? Data(contentsOf: url) else { return Configuration() }
+        return try merged(over: Configuration(), with: data)
+    }
+
+    public func save(to url: URL) throws {
+        try JSONFile.write(self, to: url)
+    }
+
+    /// Deep-merges a partial JSON document over an encoded default.
+    static func merged(over defaults: Configuration, with data: Data) throws -> Configuration {
+        let encoder = JSONEncoder()
+        let base = try JSONSerialization.jsonObject(with: encoder.encode(defaults))
+
+        guard
+            let baseObject = base as? [String: Any],
+            let overlay = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else {
+            return defaults
+        }
+
+        let merged = deepMerge(baseObject, overlay)
+        let mergedData = try JSONSerialization.data(withJSONObject: merged)
+        return try JSONDecoder().decode(Configuration.self, from: mergedData)
+    }
+
+    private static func deepMerge(_ base: [String: Any], _ overlay: [String: Any]) -> [String: Any] {
+        var result = base
+
+        for (key, value) in overlay {
+            if let nestedOverlay = value as? [String: Any], let nestedBase = result[key] as? [String: Any] {
+                result[key] = deepMerge(nestedBase, nestedOverlay)
+            } else {
+                result[key] = value
+            }
+        }
+
+        return result
+    }
+}
+
+extension Comparable {
+    func clamped(to range: ClosedRange<Self>) -> Self {
+        Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
+    }
+}

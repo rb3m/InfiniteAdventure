@@ -1,0 +1,130 @@
+import AdventureCore
+import Foundation
+
+/// The CLI harness.
+///
+/// Phase 2 makes `infinite play` a complete game in the terminal, before a line
+/// of HTTP is written. That order is deliberate: the turn loop is the part most
+/// likely to be subtly wrong, and it can be exercised against a hand-written
+/// campaign fixture in minutes. See PRD.md §10.
+
+let arguments = Arguments(CommandLine.arguments)
+let dataRoot = DataRoot(path: arguments.dataRootPath ?? DataRoot.defaultURL.path)
+
+switch arguments.command {
+case "doctor", nil:
+    await Doctor(dataRoot: dataRoot).run()
+
+case "seed":
+    let slug = arguments.positional.first ?? "ravensmoor"
+    _ = try await Fixture.build(slug: slug, dataRoot: dataRoot)
+    print("Seeded campaign '\(slug)'. Play it with: infinite play \(slug)")
+
+case "play":
+    guard let slug = arguments.positional.first else {
+        print("Usage: infinite play <campaign>")
+        exit(2)
+    }
+    try await Play.start(slug: slug, dataRoot: dataRoot, verbose: arguments.verbose)
+
+case "campaigns":
+    let ids = dataRoot.campaignIDs()
+    print(ids.isEmpty ? "No campaigns yet." : ids.joined(separator: "\n"))
+
+case "version":
+    print("Infinite Adventure — Phase 2")
+
+default:
+    FileHandle.standardError.write(Data("Unknown command: \(arguments.command ?? "")\n".utf8))
+    print(Arguments.usage)
+    exit(2)
+}
+
+/// Minimal argv parsing. Every command takes `--data-root <dir>`, which is the
+/// safe way to try something against a throwaway copy rather than live campaigns.
+struct Arguments {
+    let command: String?
+    let dataRootPath: String?
+    let positional: [String]
+    /// Shows the game master's live monologue, the briefing size and the turn
+    /// timing. The three things worth knowing when a turn goes wrong.
+    let verbose: Bool
+
+    static let usage = """
+    Usage: infinite <command> [--data-root <dir>] [--verbose]
+
+      doctor              Check the agy binary, the data root, and what exists
+      seed [<campaign>]   Build the hand-written fixture campaign
+      play <campaign>     Play, in the terminal
+      campaigns           List what is on disk
+      version             Print the build phase
+
+    While playing: `sheet`, `bag`, `log`, `quit`.
+    """
+
+    init(_ argv: [String]) {
+        var rest = Array(argv.dropFirst())
+        var root: String?
+        var words: [String] = []
+        var wantsVerbose = false
+
+        while !rest.isEmpty {
+            let token = rest.removeFirst()
+            switch token {
+            case "--data-root" where !rest.isEmpty:
+                root = rest.removeFirst()
+            case "--verbose", "-v":
+                wantsVerbose = true
+            default:
+                words.append(token)
+            }
+        }
+
+        command = words.first
+        positional = Array(words.dropFirst())
+        dataRootPath = root
+        verbose = wantsVerbose
+    }
+}
+
+/// Startup honesty: what is installed, what is configured, what is on disk.
+///
+/// Worth its own command because the failure most likely to greet a first boot on
+/// the server is a binary that cannot be found — launchd hands a process a minimal
+/// PATH containing neither `/opt/homebrew/bin` nor `~/.local/bin`.
+struct Doctor {
+    let dataRoot: DataRoot
+
+    func run() async {
+        print("Infinite Adventure — doctor\n")
+
+        let configuration = (try? Configuration.load(from: dataRoot.configFile)) ?? Configuration()
+        report("data root", dataRoot.url.path, ok: exists(dataRoot.url))
+        report("config.json", exists(dataRoot.configFile) ? "present" : "absent (defaults in use)", ok: true)
+
+        // The one check that catches the launchd PATH problem before it becomes a
+        // mysteriously silent game master.
+        let resolver = BinaryResolver(configured: ["agy": configuration.binaries.agy])
+        let narrator = Narrator.build(configuration: configuration, resolver: resolver)
+        report("game master", narrator.path ?? "NOT FOUND — install agy or set binaries.agy", ok: narrator.isAvailable)
+
+        let timeouts = configuration.timeouts.clamped()
+        report("deadlines", "ceiling \(timeouts.agy)s · idle \(timeouts.idle)s", ok: true)
+        report("port", "\(configuration.server.port)", ok: true)
+
+        let campaigns = dataRoot.campaignIDs()
+        report("campaigns", campaigns.isEmpty ? "none yet" : campaigns.joined(separator: ", "), ok: true)
+
+        if !narrator.isAvailable {
+            print("\nThe game master is unreachable. Nothing else will work until that is fixed.")
+        }
+    }
+
+    private func exists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
+    }
+
+    private func report(_ label: String, _ value: String, ok: Bool) {
+        print("  \(ok ? "✓" : "✗")  \(label.padding(toLength: 14, withPad: " ", startingAt: 0)) \(value)")
+    }
+}

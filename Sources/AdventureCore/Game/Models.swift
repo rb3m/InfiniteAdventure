@@ -1,0 +1,323 @@
+import Foundation
+
+/// The four stats, 1-10.
+///
+/// The keys never change; only their *labels* do, and those come from the world
+/// bible. That separation is the whole trick — code reasons about `might`, the
+/// player reads "Muscle" in a 1920s campaign, and the mapping lives in one place.
+public struct Stats: Codable, Sendable, Equatable {
+    public var might: Int
+    public var wits: Int
+    public var charm: Int
+    public var guile: Int
+
+    public init(might: Int = 1, wits: Int = 1, charm: Int = 1, guile: Int = 1) {
+        self.might = might
+        self.wits = wits
+        self.charm = charm
+        self.guile = guile
+    }
+
+    public subscript(key: Stat) -> Int {
+        get {
+            switch key {
+            case .might: return might
+            case .wits: return wits
+            case .charm: return charm
+            case .guile: return guile
+            }
+        }
+        set {
+            switch key {
+            case .might: might = newValue
+            case .wits: wits = newValue
+            case .charm: charm = newValue
+            case .guile: guile = newValue
+            }
+        }
+    }
+
+    public var total: Int { might + wits + charm + guile }
+}
+
+public enum Stat: String, Codable, Sendable, CaseIterable {
+    case might, wits, charm, guile
+
+    /// The default labels, used until a bible overrides them.
+    public var defaultLabel: String { rawValue.capitalized }
+
+    /// What this stat is for, stated to the game master so it picks the right one.
+    public var governs: String {
+        switch self {
+        case .might: return "force, endurance, taking a hit"
+        case .wits: return "knowledge, perception, technical skill, planning"
+        case .charm: return "persuasion, lying well, being liked, commanding"
+        case .guile: return "stealth, speed, sleight of hand, precision"
+        }
+    }
+}
+
+/// How hard a check is. The DC each tier means comes from `DifficultyLadder`,
+/// which the campaign's difficulty setting shifts.
+public enum Tier: String, Codable, Sendable, CaseIterable {
+    case trivial, easy, standard, hard, extreme
+}
+
+/// The tone dial, 0-10 each. Numeric on purpose: a number can be quoted back
+/// identically on turn 200 as on turn 5, which is what actually stops drift.
+/// A prose instruction ("make it funny") cannot be re-asserted with the same
+/// precision, and drifts as the model paraphrases it.
+public struct Tone: Codable, Sendable, Equatable {
+    public var humour: Int = 5
+    public var grit: Int = 5
+    public var darkness: Int = 5
+    public var weirdness: Int = 5
+    /// How much magic or advanced technology this world runs on.
+    public var power: Int = 5
+    /// How often trouble turns violent.
+    public var combat: Int = 5
+
+    public init() {}
+
+    public init(humour: Int, grit: Int, darkness: Int, weirdness: Int, power: Int, combat: Int) {
+        self.humour = humour
+        self.grit = grit
+        self.darkness = darkness
+        self.weirdness = weirdness
+        self.power = power
+        self.combat = combat
+    }
+}
+
+public enum Difficulty: String, Codable, Sendable, CaseIterable {
+    case forgiving, standard, harsh
+}
+
+public enum Scale: String, Codable, Sendable, CaseIterable {
+    case city, region, continent, planet, system, galaxy
+}
+
+/// Where a campaign is in the flow. Persisted, so an interrupted creation is
+/// resumable rather than lost — the wizard is several screens and a browser
+/// closes.
+public enum Stage: String, Codable, Sendable {
+    case world, character, opening, playing
+}
+
+public struct Campaign: Codable, Sendable, Equatable {
+    public var slug: String
+    public var title: String = ""
+    public var genre: String = ""
+    public var scale: Scale = .region
+    public var difficulty: Difficulty = .standard
+    public var currencyName: String = "coins"
+    public var tone: Tone = Tone()
+    public var wishes: String = ""
+    public var stage: Stage = .world
+    public var turn: Int = 0
+    public var chapter: Int = 1
+    public var createdAt: Date = Date()
+    public var playedAt: Date = Date()
+
+    public init(slug: String) {
+        self.slug = slug
+    }
+}
+
+public struct Character: Codable, Sendable, Equatable {
+    public var name: String = ""
+    public var origin: String = ""
+    public var profession: String = ""
+    public var background: String = ""
+    public var appearance: String = ""
+    public var motivation: String = ""
+    public var backstory: String = ""
+    public var stats: Stats = Stats()
+    public var hp: Int = 20
+    public var hpMax: Int = 20
+    public var level: Int = 1
+    public var xp: Int = 0
+    public var currency: Int = 0
+    public var locationID: String = ""
+    public var conditions: [String] = []
+    public var deaths: Int = 0
+
+    public init() {}
+
+    public var isDead: Bool { hp <= 0 }
+}
+
+public enum EntityKind: String, Codable, Sendable, CaseIterable {
+    case npc, place, faction, item, creature, organisation
+}
+
+public struct Entity: Codable, Sendable, Equatable {
+    public var id: String
+    public var kind: EntityKind
+    public var name: String
+    public var summary: String = ""
+    /// active | dead | destroyed | departed | unknown
+    public var status: String = "active"
+    /// 1 named once, 2 recurring, 3 always in scope.
+    public var importance: Int = 1
+    /// Free-form per-kind detail: a creature's `threat`, a place's `region`.
+    /// Deliberately schemaless — the game master invents kinds of detail no
+    /// column could anticipate, and forcing them into columns would mean either
+    /// losing them or migrating the schema mid-campaign.
+    public var attributes: [String: String] = [:]
+    public var firstSeenTurn: Int = 0
+    public var lastSeenTurn: Int = 0
+
+    public init(id: String, kind: EntityKind, name: String) {
+        self.id = id
+        self.kind = kind
+        self.name = name
+    }
+
+    public var threat: Int { Int(attributes["threat"] ?? "") ?? 1 }
+    public var hp: Int? { attributes["hp"].flatMap(Int.init) }
+}
+
+public struct EntityFact: Codable, Sendable, Equatable {
+    public var id: Int
+    public var entityID: String
+    public var fact: String
+    public var turn: Int
+
+    public init(id: Int = 0, entityID: String, fact: String, turn: Int) {
+        self.id = id
+        self.entityID = entityID
+        self.fact = fact
+        self.turn = turn
+    }
+}
+
+public struct Relation: Codable, Sendable, Equatable {
+    public var subjectID: String
+    public var verb: String
+    public var objectID: String
+    public var turn: Int = 0
+    public var active: Bool = true
+
+    public init(subjectID: String, verb: String, objectID: String, turn: Int = 0, active: Bool = true) {
+        self.subjectID = subjectID
+        self.verb = verb
+        self.objectID = objectID
+        self.turn = turn
+        self.active = active
+    }
+}
+
+public enum QuestState: String, Codable, Sendable {
+    case open, done, failed, abandoned
+}
+
+public struct Quest: Codable, Sendable, Equatable {
+    public var id: String
+    public var title: String
+    public var giverID: String = ""
+    public var state: QuestState = .open
+    public var tier: Int = 1
+    public var notes: String = ""
+    public var openedTurn: Int = 0
+    public var closedTurn: Int = 0
+
+    public init(id: String, title: String) {
+        self.id = id
+        self.title = title
+    }
+}
+
+public struct InventoryItem: Codable, Sendable, Equatable {
+    public var item: String
+    public var quantity: Int = 1
+    public var isQuestItem: Bool = false
+    public var notes: String = ""
+    public var acquiredTurn: Int = 0
+
+    public init(item: String, quantity: Int = 1, isQuestItem: Bool = false, notes: String = "", acquiredTurn: Int = 0) {
+        self.item = item
+        self.quantity = quantity
+        self.isQuestItem = isQuestItem
+        self.notes = notes
+        self.acquiredTurn = acquiredTurn
+    }
+}
+
+public struct Turn: Codable, Sendable, Equatable {
+    public var n: Int
+    public var playerInput: String = ""
+    public var narration: String = ""
+    public var summary: String = ""
+    public var deltaJSON: String = ""
+    public var briefingFile: String = ""
+    public var status: String = "ok"
+    public var warnings: [String] = []
+    public var chapter: Int = 1
+    public var elapsedMilliseconds: Int = 0
+    public var createdAt: Date = Date()
+
+    public init(n: Int) {
+        self.n = n
+    }
+}
+
+/// One resolved check, with everything needed to recompute it from scratch.
+public struct CheckRecord: Codable, Sendable, Equatable {
+    public var turn: Int
+    public var slot: Int
+    public var stat: Stat
+    public var tier: Tier
+    public var what: String
+    public var roll: Int
+    public var modifier: Int
+    public var dc: Int
+    public var margin: Int
+    public var succeeded: Bool
+
+    public init(
+        turn: Int, slot: Int, stat: Stat, tier: Tier, what: String,
+        roll: Int, modifier: Int, dc: Int, margin: Int, succeeded: Bool
+    ) {
+        self.turn = turn
+        self.slot = slot
+        self.stat = stat
+        self.tier = tier
+        self.what = what
+        self.roll = roll
+        self.modifier = modifier
+        self.dc = dc
+        self.margin = margin
+        self.succeeded = succeeded
+    }
+}
+
+public struct WorldEvent: Codable, Sendable, Equatable {
+    public var turn: Int
+    public var kind: String
+    public var description: String
+    public var locationID: String = ""
+    public var participants: [String] = []
+
+    public init(turn: Int, kind: String, description: String, locationID: String = "", participants: [String] = []) {
+        self.turn = turn
+        self.kind = kind
+        self.description = description
+        self.locationID = locationID
+        self.participants = participants
+    }
+}
+
+public struct Recap: Codable, Sendable, Equatable {
+    public var kind: String
+    public var fromTurn: Int
+    public var toTurn: Int
+    public var text: String
+
+    public init(kind: String, fromTurn: Int, toTurn: Int, text: String) {
+        self.kind = kind
+        self.fromTurn = fromTurn
+        self.toTurn = toTurn
+        self.text = text
+    }
+}

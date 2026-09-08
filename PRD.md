@@ -1,0 +1,577 @@
+---
+title: "Infinite Adventure — Product Requirements Document"
+author: "Quartermaster"
+created: 2026-09-07
+last_modified: 2026-09-07
+description: "An AI-run text RPG as a Swift launchd service on the Mac Mini, with agy as game master and a SQLite world that outlives the model's context"
+tags:
+  - "infinite-adventure"
+  - "swiftblade"
+  - "swift"
+  - "prd"
+  - "home-server"
+  - "rpg"
+---
+
+## 1. Purpose
+
+**Infinite Adventure** is a text role-playing game with an AI game master, served
+over HTTP from the Mac Mini M1 home server and played from any browser on the LAN.
+
+The player creates a world by answering questions, creates a character that fits
+that world, and then plays — free-text, go-anywhere, do-anything. The game master
+is **agy**, driven as a CLI subprocess exactly as SwiftBlade drives it today.
+
+The single architectural fact that shapes everything below:
+
+> **The model is the narrator, not the database and not the referee.**
+
+Every fact worth keeping lives in SQLite. Every number that decides an outcome is
+computed by Swift. agy's job is to read a small, precisely assembled briefing and
+write good prose — and to tell the server, in a structured block, what changed.
+This is what makes the game survivable: a context window can be lost, a model can
+be swapped, a session can be resumed six weeks later, and the world is still there.
+
+### Deployment target
+
+Mac Mini M1, 8 GB RAM, macOS 26, arm64 — the same machine SwiftBlade already runs
+on, and the same build-on-the-workstation-and-ship-the-binary story. Infinite
+Adventure listens on **port 6868** (SwiftBlade holds 6767) as its own LaunchAgent,
+with its own data root. The two services share code, never state.
+
+### Scope decisions (confirmed with the Commander)
+
+| Question | Decision |
+| --- | --- |
+| Stack | Swift 6 + Hummingbird, harvesting SwiftBlade's process, store and server layers |
+| Model access | `agy` CLI as a subprocess. No API keys, no per-token billing |
+| Mechanics authority | **The server resolves, the GM narrates.** See §5 |
+| Rules depth | Four stats, d20 checks, HP, XP, levels. See §5.1 |
+| Instance scope | Many saved campaigns, one active player at a time |
+| Memory | Structured context packet assembled per turn + SQLite FTS5 recall. See §6 |
+| Creation flow | Structured wizard → agy drafts the bible → chat refinement → approve |
+| Interface | Prose column, live side panel over SSE, free text plus suggested actions |
+| Rewind | Full state snapshot every turn; out-of-character rollback on request |
+| Death | GTA-style: wake at a healing site, poorer, with some XP shaved off |
+
+### Non-goals
+
+- Multiplayer, shared worlds, party play, accounts. One player, one password.
+- Generated images, audio, or maps in v1. See §12 for where they would go.
+- Combat as a separate tactical subsystem. A fight is a sequence of checks.
+- Any distribution: no App Store, no notarization, no sandboxing.
+- Native mobile apps. The UI should not *break* on a phone; it is designed for a
+  desktop browser.
+
+---
+
+## 2. What is being reused from SwiftBlade
+
+Roughly half of this project already exists, debugged, on this machine. The plan
+is a **new Swift package that copies these files in** — not a dependency on
+SwiftBlade, because the two services must be able to drift apart without one
+breaking the other. What is copied is copied with its comments, because the
+comments are where the debugging is recorded.
+
+| From SwiftBlade | Used for |
+| --- | --- |
+| `Process/CLIRunner.swift` | Subprocess plumbing, the hand-rolled line reader, the idle heartbeat |
+| `Process/Deadline.swift`, `ProcessTree.swift`, `TurnGate.swift`, `Locked.swift` | Timeouts, orphan sweeping, the concurrency cap of 1 |
+| `Process/ANSI.swift`, `EchoGuard.swift`, `ModelResponse.swift` | Cleaning what comes back off the pipe |
+| `Backends/AgyHandler.swift`, `AgyStreamParser.swift`, `Backend.swift` | **The agy contract.** `result.response` is the answer; `text_delta` is only the live monologue; a non-zero exit *with* a response is housekeeping failing, not failure |
+| `Store/SQLiteDatabase.swift`, `BlockingQueue.swift`, `JSONFile.swift` | The database wrapper, the serial-queue discipline, atomic writes and corrupt-file quarantine |
+| `Store/BackupManager.swift` | Snapshot, retention, restore — the basis of §8 rewind |
+| `Config/DataRoot.swift`, `Configuration.swift`, `TimeoutSettings.swift`, `BinaryResolver.swift`, `LaunchAgent.swift` | Paths, settings, finding the `agy` binary under launchd's stripped PATH |
+| `SwiftBladeServer/Application.swift`, `AuthenticationMiddleware.swift`, `PasswordHash.swift`, `EventHub.swift` | Router assembly, one-password auth with signed cookies, SSE fan-out with a ring buffer |
+| `Web/assets/markdown.js`, `app.css`, the SPA shell | Rendering agent output safely; the stylesheet and layout conventions |
+| `scripts/deploy.sh`, `install.sh`, `signing-identity.sh`, the plist template | Build → sign → snapshot → ship → install → verify, and the launchd bootstrap |
+
+**Not reused:** `Flows/` (Council, Deliberation, Director, TacticalDebate) — a game
+master is one voice, and multi-agent argument has no role here. `Memory/` and its
+Ollama embedder are deferred; §6 uses FTS5 first, and §12 says when embeddings
+would earn their keep.
+
+### Contracts inherited, not re-derived
+
+These were bought with real debugging and are carried over as-is:
+
+- agy's answer is `result.response`. Never trim a response by length.
+- The prompt goes **last** on the argv, and the system block is labelled
+  `SYSTEM PROMPT:`, never fenced with `---` — a payload beginning with dashes is
+  parsed as a CLI option.
+- `--dangerously-skip-permissions`, or agy wedges on the first tool confirmation.
+- Two deadlines, not one: a wall-clock ceiling and a shorter **idle** deadline.
+  A single clock cannot tell productive work from a hang.
+- A macOS TCC consent dialog on a headless desktop hangs a syscall forever. Keep
+  the data root out of iCloud Drive.
+
+---
+
+## 3. The one departure: the GM is stateless
+
+SwiftBlade's rule is that the CLI holds its own conversation and only the first
+turn carries context. **Infinite Adventure inverts this.** Every game turn is a
+fresh `agy` invocation with no resume, and the full briefing is assembled by the
+server each time.
+
+The reasons are the whole point of the project:
+
+1. **A conversation thread is unbounded; a briefing is not.** Turn 200 costs the
+   same as turn 3.
+2. **What the GM knows becomes inspectable.** When it contradicts itself, the
+   briefing is a file you can read to see exactly what it was told. A CLI thread
+   is a black box.
+3. **The database becomes the only source of truth**, because there is nowhere
+   else for truth to hide. Anything not written down did not happen.
+4. Losing, restarting or upgrading agy costs nothing.
+
+The cost is latency — every turn re-processes the whole briefing. Since agy is a
+subscription CLI rather than a metered API, this costs seconds, not money, and
+§6.2 keeps the briefing small on purpose.
+
+---
+
+## 4. The shape of a game
+
+```
+   ┌─ World creation ──────────────────────────────────────────┐
+   │  wizard → agy drafts the Bible → chat refinement → approve │
+   └───────────────────────────┬────────────────────────────────┘
+                               ▼
+   ┌─ Character creation ──────────────────────────────────────┐
+   │  agy offers genre-appropriate options → pick → approve    │
+   └───────────────────────────┬────────────────────────────────┘
+                               ▼
+   ┌─ Opening scene ───────────────────────────────────────────┐
+   │  one hook, one place, one problem. Not the whole plot.    │
+   └───────────────────────────┬────────────────────────────────┘
+                               ▼
+   ┌─ The turn loop ───────────────────────────────────────────┐
+   │  player writes → server briefs → agy narrates + declares  │
+   │  delta → server validates, applies, snapshots, pushes SSE │
+   └────────────────────────────────────────────────────────────┘
+```
+
+### 4.1 World creation
+
+**Step 1 — the wizard.** Fixed screens, no model calls, fully resumable:
+
+- **Genre / setting**: medieval fantasy, futuristic dystopia, 1920s gangsters,
+  space opera, weird west, cosmic horror, post-apocalypse, historical, or free text.
+- **Scale**: a single city · a region · a continent · a planet · a system · a galaxy.
+  This sets how far the map is allowed to grow and how much the bible generates.
+- **Tone sliders**, 0–10 each: **humour**, **grit**, **darkness**, **weirdness**,
+  **magic/tech level**, **combat frequency**. Stored as numbers and quoted back
+  into every single briefing, which is what actually keeps tone stable over 200 turns.
+- **Free-text wishes**: "there should be a heist", "no dragons", "everyone is tired".
+- **Difficulty**: forgiving · standard · harsh. Shifts the DC ladder in §5.2.
+
+**Step 2 — agy drafts the World Bible.** One call, structured output:
+
+| Section | Contents | Budget |
+| --- | --- | --- |
+| `premise` | What this world is, in two paragraphs | ~150 words |
+| `digest` | **The ≤120-word version that goes in every briefing** | hard cap |
+| `regions` | 3–6 places, each with a name, feel, and a tension | ~40 words each |
+| `factions` | 3–5 powers, what each wants, who each hates | ~40 words each |
+| `lore` | 3–5 facts of history that explain the present | ~30 words each |
+| `rules_of_the_world` | What is possible here — magic, tech, the supernatural | ~80 words |
+| `character_options` | Species/origins, professions, and backgrounds **that fit** | list |
+| `naming_style` | Two or three example names per category, so NPCs sound consistent | list |
+| `hooks` | 3 possible openings the player never sees | ~30 words each |
+
+`character_options` is the mechanism that stops the magic-wielding gnome turning up
+in 1920s Chicago: character creation only ever offers what the bible generated.
+
+**Step 3 — refinement.** The draft is shown in full. The player can say *"make the
+northern faction less cartoonish"* or *"add a river city"* in plain language; agy
+returns a revised bible; repeat until approved. Each pass is one call. On approval
+the bible is written to the campaign database and the regions and factions are
+inserted as **entities**, so they are searchable from turn one.
+
+### 4.2 Character creation
+
+Wizard again, but populated from `character_options`: origin, profession,
+background, a name (offered or typed), an appearance line, and a motivation.
+Then **stat allocation** — a small pool to spread across the four stats, with the
+profession suggesting a default spread the player can accept or ignore.
+
+agy writes a 60-word backstory and a starting inventory of 3–5 genre-appropriate
+items, and picks a starting location from the bible's regions. All of it is
+reviewable and editable before approval.
+
+### 4.3 The opening scene
+
+One call: put this character in one place with one immediate problem, in 200–300
+words, ending with something to react to. The prompt explicitly forbids planning
+the campaign, naming a villain, or foreshadowing an ending. The adventure is
+supposed to grow from play, not be revealed from a script.
+
+---
+
+## 5. Mechanics: the server resolves, the GM narrates
+
+### 5.1 The character sheet
+
+Four stats, **1–10**, renamed per genre by the bible (the underlying keys never
+change, so the code never cares):
+
+| Key | Fantasy | 1920s gangsters | Sci-fi | Governs |
+| --- | --- | --- | --- | --- |
+| `might` | Might | Muscle | Physique | Force, endurance, taking a hit |
+| `wits` | Wits | Smarts | Intellect | Knowledge, perception, tech, planning |
+| `charm` | Charm | Charisma | Presence | Persuasion, lying well, being liked |
+| `guile` | Guile | Moxie | Finesse | Stealth, speed, sleight of hand, precision |
+
+Derived: **HP** = `20 + 3 × might + 2 × level`. **Level** 1–10, from XP thresholds
+(`level² × 100`). Each level grants **+1 stat point** and the HP recomputes.
+Also tracked: currency (named by the bible), XP, and a short list of **conditions**
+(`wounded`, `hunted`, `drunk`, `blessed`) which the server turns into modifiers.
+
+That is the entire system. It is enough to answer *"can I take this guy?"* and
+*"can I talk my way past him?"*, which is what the Commander asked for, and small
+enough to state in full in every briefing.
+
+### 5.2 The Outcome Ledger — how one round-trip stays server-authoritative
+
+The problem: if the server is to resolve outcomes, it must know a check is coming
+*before* the GM writes anything. But only the GM can judge that "I vault the fence
+and run" needs a Guile check at hard difficulty. Asking first and narrating second
+would mean two model calls per turn.
+
+The solution is to **pre-resolve every check the GM could possibly call for**, and
+let it choose from a menu of already-decided outcomes.
+
+Before the call, the server rolls a deck of three d20s for the turn and computes,
+for each stat × each difficulty tier, what those dice already decided:
+
+```
+=== OUTCOME LEDGER (turn 47) ===
+Difficulty ladder (standard campaign): trivial 6 · easy 10 · standard 14 · hard 18 · extreme 22
+Check = d20 + stat + condition modifiers vs DC.
+
+SLOT 1  (use for the first check this turn)
+          trivial   easy      standard   hard      extreme
+  might   SUCCESS+9 SUCCESS+5 SUCCESS+1  FAIL-3    FAIL-7
+  wits    SUCCESS+12 SUCCESS+8 SUCCESS+4 SUCCESS+0 FAIL-4
+  charm   SUCCESS+8 SUCCESS+4 SUCCESS+0  FAIL-4    FAIL-8
+  guile   SUCCESS+11 SUCCESS+7 SUCCESS+3 FAIL-1    FAIL-5
+
+SLOT 2 ... SLOT 3 ...
+
+If a hostile is present, a SUCCESS at margin m deals: m≥8 heavy (14) · m≥4 solid (9) · m≥0 glancing (5)
+A FAIL against "Rustwater Bravo" (threat 3) costs you: -3 or worse → 11 HP · -1..-2 → 6 HP
+```
+
+The GM picks the stat and tier the fiction demands, reads the verdict, and writes
+prose that agrees with it. It never adds, never compares, never decides. Margins
+are supplied so the narration can distinguish a hair's-breadth success from a
+crushing one, which is where good scenes come from.
+
+Consequences of this design:
+
+- **One model call per turn.**
+- The dice were rolled before the GM saw the player's input, so the GM cannot
+  choose an outcome and then reverse-engineer a check that produces it.
+- The server logs every check with its slot, stat, tier, roll and margin. The dice
+  log is auditable.
+- **Everything is verified afterwards anyway.** If the returned delta claims damage
+  the ledger did not authorise, the server overrides it with the correct number and
+  records a `mechanics_override` — narration stands, arithmetic does not.
+
+Non-consequence: nothing stops the GM from calling for no check at all when the
+action is uncontested. That is correct. Most turns should have no roll in them.
+
+### 5.3 Combat
+
+Not a subsystem. A fight is a run of checks against a hostile entity, which carries
+`threat` 1–5, its own HP, and a descriptor. The player's HP is the pressure and the
+ledger's damage bands are the maths. A fight is fled, talked out of, or cheated
+through exactly as readily as it is won, because they all resolve the same way.
+
+### 5.4 Death
+
+No game over. On HP ≤ 0 the server:
+
+1. Freezes the scene and marks the turn `death`.
+2. Moves the character to the nearest known healing site — an infirmary, a temple,
+   a med-bay, a back-alley doctor. If none is known, the GM is asked to invent one
+   and it is added to the map permanently.
+3. Applies the cost: **−25% currency**, **−10% of XP** (never below the current
+   level's floor — you cannot be demoted), all conditions cleared, HP restored to
+   half. Inventory: quest-critical items always kept, one random non-critical item
+   lost — and *placed where you died*, so it can be gone back for.
+4. Writes an event so the world remembers. NPCs who saw it should know.
+5. Asks the GM for a short waking-up scene.
+
+All five steps are Swift. The GM narrates the aftermath; it does not decide any of it.
+
+### 5.5 XP
+
+Awarded by the server, not the GM, so it cannot inflate: a solved problem (25), a
+significant discovery (15), a survived fight (10 × threat), a quest completed (50 ×
+tier), first visit to a new region (20). The GM flags which of these happened in the
+delta; the server owns the numbers.
+
+---
+
+## 6. Memory: how the GM stays consistent 200 turns later
+
+### 6.1 The database
+
+**One SQLite file per campaign** — `campaigns/<id>/campaign.sqlite3`. Per-campaign
+rather than one shared database, for three reasons: FTS search can never leak facts
+from another world into this one, deleting a campaign is deleting a file, and a
+snapshot is a single-file copy that `BackupManager` already knows how to make.
+
+| Table | Holds |
+| --- | --- |
+| `bible` | The §4.1 sections, one row each, revisable |
+| `character` | The sheet, one row, plus `conditions` |
+| `entities` | **The heart of it.** Every NPC, place, faction, item, creature and organisation. `kind`, `name`, `summary`, `status`, `last_seen_turn`, `importance` 1–3, JSON attributes |
+| `entity_facts` | Append-only atomic facts about an entity, each stamped with the turn that established it. Facts are added, never edited — contradictions stay visible |
+| `relations` | Directed edges: `subject → verb → object` ("Kestrel · owes money to · the Ivory Hand") |
+| `quests` | Title, giver, state (`open`/`done`/`failed`/`abandoned`), tier, notes |
+| `inventory` | Item, quantity, `is_quest_item`, notes |
+| `turns` | Player input, GM narration, the raw delta, the briefing that produced it, timing |
+| `checks` | Every roll: turn, slot, stat, tier, d20, modifiers, DC, margin, outcome |
+| `events` | The world's memory of what happened, with participants and location |
+| `recaps` | Rolling summaries: per 12 turns, and per chapter |
+| `snapshots` | Rewind points (§8) |
+| `search` | FTS5 external-content index over entities, facts, events and narration |
+
+`importance` is what keeps briefings small: 3 is a recurring character who is always
+in scope, 1 is a bartender named once. The GM sets it and the server can promote on
+re-appearance.
+
+### 6.2 The briefing
+
+Assembled by Swift on every turn, to a **~2,000 token budget**, in this order —
+which is also the order things get dropped when the budget is tight:
+
+1. **The rules block and the output contract** (§7). Fixed, never dropped.
+2. **The tone dial**, verbatim from the wizard. "Humour 7/10, grit 3/10…"
+3. **The bible digest** (≤120 words) + `rules_of_the_world`.
+4. **The character sheet**, complete and exact.
+5. **Where we are**: the location entity in full, plus every NPC present.
+6. **On the table**: open quests, active conditions, anything unresolved.
+7. **Recent turns**: the last 3 verbatim, then the rolling recap of the 12 before,
+   then chapter recaps.
+8. **Recalled context**: FTS5 over the player's input plus the proper nouns in the
+   last two turns, top 5 entity records with their facts and relations.
+9. **The Outcome Ledger** (§5.2).
+10. **The player's input.**
+
+Every assembled briefing is stored on its turn row. When the GM contradicts itself,
+the first question is *what was it told* — and that is a `SELECT` away.
+
+### 6.3 Why FTS5 before embeddings
+
+Keyword search over a database whose rows the GM itself wrote is a much better fit
+than it sounds: the GM names things, then later asks about them by name. Embeddings
+solve the "that old man in the swamp" problem, where the player's words never match
+what was written down — a real problem, but a second-order one, and one that costs a
+resident Ollama process on an 8 GB machine. The schema leaves room for a `chunks`
+table and SwiftBlade's `Embedder`/`MemoryRanking` port straight in when the recall
+misses become annoying enough to measure. See §12.
+
+---
+
+## 7. The turn contract
+
+What agy is required to return: **narration, then one fenced JSON block, nothing
+after it.**
+
+```
+The lock gives with a sound like a held breath...
+
+(200–400 words of prose)
+
+```json
+{
+  "check": { "slot": 1, "stat": "guile", "tier": "hard", "what": "picking the vault lock" },
+  "narration_summary": "Failed to pick the vault lock; the alarm woke the house.",
+  "location": { "id": "loc_ivory_hand_vault", "moved": false },
+  "entities": [
+    { "op": "upsert", "kind": "npc", "id": "npc_kestrel", "name": "Kestrel",
+      "summary": "House guard, insomniac, resents the Ivory Hand", "importance": 2,
+      "facts": ["Recognised the player from the docks"] }
+  ],
+  "relations": [ { "subject": "npc_kestrel", "verb": "suspects", "object": "player" } ],
+  "inventory": [ { "op": "remove", "item": "brass picks", "qty": 1 } ],
+  "quests": [ { "op": "update", "id": "q_ledger", "state": "open", "note": "The vault is not the way in" } ],
+  "conditions": { "add": ["hunted"], "remove": [] },
+  "xp_flags": ["survived_encounter"],
+  "hostiles": [ { "id": "npc_kestrel", "threat": 2, "hp": 18 } ],
+  "suggested_actions": ["Talk fast", "Go out the window", "Fight"],
+  "scene_tags": ["night", "indoors", "alarm raised"]
+}
+```
+```
+
+**How the server treats it.** The delta is *proposed*, never trusted:
+
+- Damage, HP, XP and currency are **computed by the server** from the declared
+  check and the ledger. Any number in the delta contradicting the ledger is
+  overridden and the discrepancy logged.
+- Unknown entity ids are created, not rejected — the GM inventing a character is
+  the game working. Ids are slugged and deduplicated by name within a campaign.
+- Removing an item that isn't held, or completing a quest that doesn't exist, is
+  dropped with a warning rather than failing the turn.
+- **If the JSON is missing or unparseable**, the narration is still shown and
+  still stored; the turn is flagged `delta_missing` and a single repair call is
+  made asking only for the block. If that also fails, the turn stands with prose
+  only — the game must never lose a scene to a syntax error.
+
+`narration_summary` is what feeds the rolling recap, so the recap is the GM's own
+account rather than a re-summarisation of its prose.
+
+---
+
+## 8. Rewind
+
+Every turn writes a snapshot before applying its delta — a copy-on-write copy of
+the campaign database using the SQLite online backup API already wrapped in
+`SQLiteDatabase.Mode.snapshot`. Retention: **every turn for the last 20, every
+10th turn for the last 200, every chapter forever.**
+
+Rewind is deliberately **out of character**: a small control in the side panel, not
+a spell, not a time-travel mechanic. It is for when the GM misreads an instruction
+or a scene goes sideways — a debugging tool for a story. Rewinding shows what will
+be discarded and asks for confirmation.
+
+---
+
+## 9. Interface
+
+Reusing SwiftBlade's SPA conventions: vanilla JS, one stylesheet, SSE, no build step.
+
+```
+┌──────────────────────────────────────────────┬──────────────────────┐
+│  Ravensmoor · The Ivory Hand's cellar        │  KESTREL'S LUCK      │
+│                                              │  Level 3 · 1,240 XP  │
+│  The lock gives with a sound like a held      │  ▓▓▓▓▓▓▓░░░ 31/44 HP │
+│  breath, and then the house wakes up...      │                      │
+│                                              │  Might  5  Charm  6  │
+│  ─ Guile · hard · failed by 1 ──────────     │  Wits   7  Guile  8  │
+│                                              │                      │
+│  (scrolling narrative, newest at the bottom) │  ⚑ hunted            │
+│                                              │  ────────────────    │
+│                                              │  INVENTORY (6)       │
+│                                              │  brass picks ×2      │
+│                                              │  the forged ledger ★ │
+│                                              │  ────────────────    │
+│                                              │  QUESTS              │
+│                                              │  ▸ The Ivory Ledger  │
+│                                              │  ────────────────    │
+│                                              │  HERE: Kestrel       │
+├──────────────────────────────────────────────┤  ────────────────    │
+│ [Talk fast] [Out the window] [Fight]         │  ⟲ rewind  ⚙ campaign│
+│ > _                                          │                      │
+└──────────────────────────────────────────────┴──────────────────────┘
+```
+
+- The **prose column** is the game. Markdown-rendered through `markdown.js`, with
+  the check result shown as a thin rule beneath the scene rather than a popup — the
+  dice are visible but never interrupt.
+- The **side panel** is pushed over SSE as the delta applies; a changed value pulses
+  briefly. It exists so that "what am I carrying" never costs a turn.
+- **Suggested actions** are the GM's three offers, rendered as buttons that fill the
+  input rather than submitting it — a prompt, never a menu. The free-text field is
+  always the real interface.
+- A **campaign menu** for switching worlds, and the world bible readable in full at
+  any time.
+- Whilst agy is thinking, `text_delta` chunks stream a faint live monologue, exactly
+  as SwiftBlade does — a turn takes seconds and silence feels like a hang.
+
+---
+
+## 10. Build phases
+
+Each phase ends somewhere it is safe to stop.
+
+| Phase | Delivers | Done when |
+| --- | --- | --- |
+| **0 · Foundation** | Package skeleton, the §2 harvest, `doctor`, `--data-root` on every command | `infinite doctor` finds agy, opens a data root, and the copied SwiftBlade tests still pass |
+| **1 · The world in a file** | Full schema, stores on the `BlockingQueue` pattern, FTS5, entity/fact/relation CRUD, campaign create/list/delete | A campaign can be built by CLI, closed, reopened and searched, with no server running |
+| **2 · The turn engine** | Briefing assembly, the Outcome Ledger, the agy call, delta parse → validate → apply, dice log, XP, death | `infinite play <campaign>` is a playable game **in the terminal**. This is the phase that proves the design |
+| **3 · Creation flows** | The wizard, bible generation, the refinement loop, character creation, the opening scene | A world and character can be made from nothing and the first scene reads well |
+| **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | Playable from another machine on the LAN through `curl` |
+| **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | Playable in a browser, comfortably, for an hour |
+| **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention | A 60-turn campaign stays coherent, and a bad turn can be taken back |
+| **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page | Survives a reboot of the Mini and answers on the LAN unattended |
+
+**Phase 2 before Phase 3** is deliberate, and it is the same instinct that put
+SwiftBlade's CLI contracts first: the turn loop is the part most likely to be
+subtly wrong, and it can be exercised against a hand-written campaign fixture in
+minutes. Creation flows are one-shot calls whose output a human reads and judges —
+they are much easier to get right, and much less useful, before there is a game to
+play.
+
+---
+
+## 11. Risks
+
+**The GM narrates a state change it doesn't declare.** The prose says you took the
+sword; the delta doesn't. The database drifts from the story and the player believes
+the story. *Mitigation:* the delta contract is stated in every briefing with examples;
+the panel shows state live so drift is visible within one turn; rewind fixes it. A
+periodic audit pass — asking the GM to reconcile the last chapter's prose against the
+inventory — is a Phase 6+ option if this proves common.
+
+**Tone drift.** Turn 5 is funny, turn 60 is grimdark. *Mitigation:* the tone dial is
+numeric and appears verbatim in every briefing, and the stateless design means turn
+60 is briefed exactly as firmly as turn 5. This is the single strongest argument for §3.
+
+**Latency.** A stateless turn re-processes ~2,000 tokens. *Mitigation:* the budget is
+enforced; the live monologue streams; the panel and input stay responsive. If turns
+land above ~20 seconds, the first lever is briefing size, the second is prompt
+caching, which is only available on the API path (§12).
+
+**Invented consistency.** The GM confidently reuses a name for a different person.
+*Mitigation:* entity ids are supplied in the briefing for everything in scope, and the
+delta must reference them; a new name matching an existing entity is deduplicated at
+apply time.
+
+**agy timeouts and TCC.** Inherited and already understood: two deadlines, orphan
+sweeping, the data root outside iCloud Drive. A failed turn is recorded, not vanished.
+
+**8 GB of RAM.** One agy subprocess at a time, enforced by `TurnGate` with a cap of
+one. Ollama stays out until §12 says otherwise.
+
+**The world grows without bound.** 500 turns of entities is a large briefing candidate
+set. *Mitigation:* `importance` tiers, `last_seen_turn` decay, and a hard cap of 5
+recalled entities regardless of match count.
+
+---
+
+## 12. Deliberately deferred
+
+- **Semantic recall.** Port `Memory/Embedder.swift`, `MemoryRanking.swift` and the
+  chunk tables when FTS5 recall misses become measurable. `RecallBenchmark` gives the
+  measuring stick.
+- **Illustrations.** A scene image per chapter via the nanobanana MCP, cached to disk.
+  Cheap to add against the existing schema; adds latency and files, and is worth
+  nothing until the prose is good.
+- **The API path.** If latency or narration quality disappoints, `Backend.swift` is
+  already a protocol with a registry. A `ClaudeAPIHandler` alongside `AgyHandler`
+  would bring prompt caching (the briefing's fixed prefix is ideal for it) and native
+  tool use — at a metered cost per turn. The game logic would not change.
+- **Multiplayer, party members as real entities, a rendered map, mobile layout,
+  campaign export as a readable novel.**
+
+---
+
+## 13. Acceptance
+
+Infinite Adventure is finished, for v1, when:
+
+1. A world and a character can be created from scratch in under ten minutes and the
+   character could not plausibly exist in a different world's setting.
+2. A 50-turn campaign holds together: names, places, grudges and promises all survive,
+   and the GM refers back to something from turn 4 without being prompted.
+3. Every number that mattered can be accounted for from the `checks` and `events`
+   tables. Nothing was fudged.
+4. Death happens, costs something, and the story continues.
+5. The service comes back after a reboot of the Mini with the campaign exactly where
+   it was, and the browser reconnects to it from any machine on the LAN.

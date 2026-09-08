@@ -1,0 +1,166 @@
+# AGENTS.md — Infinite Adventure
+
+Orientation for anyone, human or AI, picking this up. High-level by design: read
+this, then go to the file that matters. `PRD.md` holds the full plan and the
+reasoning behind every decision here.
+
+## What it is
+
+An AI-run text RPG. You create a world by answering questions, create a character
+that fits it, and play — free text, go anywhere, do anything. **agy** is the game
+master, driven as a CLI subprocess exactly as SwiftBlade drives it.
+
+The one architectural fact everything else follows from:
+
+> **The model is the narrator, not the database and not the referee.**
+
+Every fact worth keeping is in SQLite. Every number that decides an outcome is
+computed in Swift. agy reads a small assembled briefing and writes prose, then
+declares what changed in a JSON block — which is **proposed, never trusted**.
+
+## Status: phases 0, 1 and 2 done
+
+Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
+binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine, and
+**the game is playable in the terminal right now**:
+
+```sh
+swift build
+./.build/debug/infinite seed ravensmoor       # the hand-written fixture campaign
+./.build/debug/infinite play ravensmoor -v
+```
+
+A turn takes 10–18 seconds against a briefing of roughly 1,500 tokens. Continuity
+holds: characters, keys, debts and grudges survive across turns because they are in
+the database, not in a context window.
+
+Phases 3–7 remain: the creation wizard, the HTTP service, the browser interface,
+rewind and recaps, and the LaunchAgent deployment. See `PRD.md` §10.
+
+## Three things found by playing, not by reviewing
+
+Worth reading, because each is now a test and each would have come back.
+
+**A skill check is not an attack.** The game master used the check's `target` field
+to mean "who this check is about", so shadowing a man through fog took five HP off
+him. Damage now requires an explicit `"intent": "attack"`; naming somebody in a
+skill check does nothing to them. `Delta.Check.intent`.
+
+**Anyone present must be fightable.** A clerk introduced without a `threat`
+attribute was not in the ledger, so a player who walked up and punched him hit
+nothing at all. Everyone in the room is now in the ledger, with a default threat of
+1. `TurnEngine.gather`.
+
+**The ledger cannot contain somebody invented this turn.** "Punch the nearest
+stranger" creates the stranger and attacks them in one turn, and the ledger was
+rolled before either happened. The attack now falls back to the stored entity for
+threat and health — the roll, DC and margin still come from the pre-cast ledger, so
+nothing about the *outcome* is decided after the fact. `DeltaApplier.resolveCheck`.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `Sources/AdventureCore/Game/OutcomeLedger.swift` | **Every check pre-resolved before the GM writes.** The heart of the design |
+| `Sources/AdventureCore/Game/Briefing.swift` | **Everything the GM is told, and the output contract.** All it knows |
+| `Sources/AdventureCore/Game/DeltaApplier.swift` | **Where the GM's claims are verified rather than believed** |
+| `Sources/AdventureCore/Game/TurnEngine.swift` | One turn: roll → brief → call → parse → verify → apply → record |
+| `Sources/AdventureCore/Game/Delta.swift` | The turn contract, and a parser that never loses a scene to bad JSON |
+| `Sources/AdventureCore/Game/Dice.swift` | Seedable rolls, the difficulty ladder, condition modifiers |
+| `Sources/AdventureCore/Game/Progression.swift` | XP, levels, damage, and what dying costs |
+| `Sources/AdventureCore/Game/Models.swift`, `Bible.swift` | The world's types. `Bible.digest` is the load-bearing field |
+| `Sources/AdventureCore/Store/CampaignSchema.swift` | **The whole shape of a campaign, in one migration** |
+| `Sources/AdventureCore/Store/CampaignStore*.swift` | One actor per campaign database, on a serial queue |
+| `Sources/AdventureCore/Backends/Agy*.swift` | The agy CLI contract. Copied from SwiftBlade; do not re-derive |
+| `Sources/AdventureCore/Process/` | Subprocess plumbing, deadlines, orphan sweeping. Copied |
+| `Sources/infinite/Play.swift` | The terminal game loop |
+| `Sources/infinite/Fixture.swift` | A hand-written campaign, so the engine is testable without the wizard |
+
+## Key decisions and their rationale
+
+**The game master is stateless.** Every turn is a fresh `agy` invocation with no
+resume — the opposite of SwiftBlade's rule, and deliberately. Turn 200 costs what
+turn 3 costs; the tone dial is re-asserted with identical force at both; and what
+the GM knew is a file on disk rather than a black box. The cost is latency, which
+is seconds rather than money on a subscription CLI. `PRD.md` §3.
+
+**The server resolves, the GM narrates — in one call.** The ledger pre-computes
+every stat × tier outcome from dice rolled *before* the GM sees the player's input,
+so it chooses from a menu of already-decided verdicts rather than deciding
+anything. It cannot pick an outcome and reverse-engineer a check that yields it.
+`PRD.md` §5.2.
+
+**The delta is proposed, never trusted.** Damage, HP, XP and currency are all
+recomputed. A contradiction is overridden and logged rather than believed or thrown
+away. An invented NPC is created, not rejected — that is the game working.
+
+**Nothing fails a turn.** A missing JSON block, an item removed that was never
+held, a quest updated that does not exist: all produce warnings and carry on. The
+scene has already been written and read; losing it to a bookkeeping dispute would
+be the worst outcome available.
+
+**Delta fields decode independently.** The synthesised decoder is all-or-nothing,
+so one bad enum value (`"stat": "strength"`) threw away a whole turn's inventory.
+Every field is now attempted on its own. `Delta.init(from:)`.
+
+**One SQLite file per campaign.** Full-text search cannot leak a fact from another
+world, deleting a campaign is deleting a directory, and a snapshot is a single-file
+copy. Structural rather than a `WHERE` clause somebody has to remember.
+
+**Facts are append-only.** When the world contradicts itself the contradiction
+stays visible. An edited fact leaves no trace there was ever a conflict.
+
+**Importance ratchets up, never down.** A character introduced as scenery and later
+revealed as central must not be demoted by a careless upsert — the GM cannot know
+on turn 4 what will matter on turn 40.
+
+**Presence is explicit, not inferred from mention.** A scene routinely names
+somebody who is not there ("Halvard Mire sent me"), and placing them in the room
+would have the GM narrating them as present next turn, contradicting itself.
+
+**FTS5 before embeddings.** Keyword search works better than it sounds because the
+GM *named* these things and later asks for them by name. Where it fails is "that
+old man in the swamp" — real, second-order, and worth an Ollama process only once
+the misses can be measured. `PRD.md` §12.
+
+**Copied from SwiftBlade, not depended on.** The two services must be able to drift
+apart without one breaking the other. Comments came across with the code, because
+the comments are where the debugging is recorded.
+
+## Traps
+
+**Do not re-derive the agy contract.** `result.response` is the answer; `text_delta`
+is only the live monologue; a non-zero exit *with* a response is trailing
+housekeeping failing, not the answer. The prompt goes last on the argv and the
+system block is labelled `SYSTEM PROMPT:`, never fenced with `---` — a payload
+starting with dashes is parsed as a CLI option.
+
+**Keep the data root out of iCloud Drive.** The first access raises a macOS consent
+dialog, and on a headless server that dialog waits forever for a click nobody will
+make. A hung syscall looks exactly like a hung model.
+
+**Two deadlines, not one.** A wall clock cannot tell productive work from a hang.
+The ceiling is the backstop; `timeouts.idle` is the working deadline, and it must
+stay below the ceiling or it can never fire.
+
+**Actor-isolated state cannot be passed `inout` across an `await`.** The dice move
+through a local and back in `TurnEngine.run`; handing the applier its own generator
+would make the death roll unreproducible from the turn's seed.
+
+## Running it
+
+```sh
+swift build
+./.build/debug/infinite doctor                # binaries, data root, campaigns
+./.build/debug/infinite seed <campaign>       # the fixture world
+./.build/debug/infinite play <campaign> -v    # -v shows the monologue and timings
+./.build/debug/infinite campaigns
+./scripts/test.sh
+```
+
+Every command takes `--data-root <dir>`, which is the safe way to try something
+against a throwaway copy rather than a real campaign. While playing: `sheet`,
+`bag`, `log`, `quit`.
+
+When a scene contradicts itself, the first question is what the game master was
+actually told — and the answer is `campaigns/<slug>/briefings/NNNN.txt`.
