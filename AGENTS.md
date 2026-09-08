@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: all seven phases done, and deployed
+## Status: eight phases done; seven of them deployed
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -64,10 +64,19 @@ Settings page whose numbers take effect without a restart, and export/import in
 three scopes — a campaign as a save file, a world to play again as somebody else,
 a character to play again somewhere else.
 
-All of it is **live on the Mini** at http://<server>:6868, merged to `main`
-and pushed. The backup scheduler took its first backup within a second of the
-service coming up, which is the "ask the disk, not a timer" rule working on its
-first real restart.
+Phase 8 added the thing that makes a scene survivable: you can address the game
+master directly and it will **answer without the story moving**. A line beginning
+"Game Master," (or `GM`, `DM`, `OOC`) is a question, not a move — nobody acts, no
+time passes, no dice are drawn, the turn counter stays where it was. It also gave
+the panel foot the two controls it was missing: the way out, and Settings.
+
+Everything through Phase 7 is **live on the Mini** at http://<server>:6868,
+merged to `main` and pushed. **Phase 8 is built and tested but not yet deployed** —
+it carries schema migration 3, so read the deploy note below before shipping it.
+
+The backup scheduler took its first backup within a second of the service coming
+up, which is the "ask the disk, not a timer" rule working on its first real
+restart.
 
 Schema migration 2 was exercised three ways before the deploy rather than
 discovered afterwards: by hand against a copy of the live campaign, then through
@@ -75,6 +84,13 @@ the deployed binary opening that copy for real, and only then left to run on the
 live one. It ends at `user_version = 2` with every turn intact and
 `PRAGMA integrity_check` clean. The pre-deploy copy is on the Mini at
 `~/InfiniteAdventure-pre-phase7-<stamp>`.
+
+**Migration 3 has had the first two of those three.** A version-2 database was
+wound back by hand and opened by the binary for real: it lands on
+`user_version = 3` with the `asides` table present, every entity and turn intact
+and `integrity_check` clean. It has not yet run against the live campaign, and
+the same rule applies — take a copy first, with the service *stopped*, for the
+`-wal` reason in the traps below.
 
 ## What is not built yet
 
@@ -92,6 +108,13 @@ Stated plainly, because these are the things a reader will otherwise assume work
 - **The visual pass is partial.** Six screens exist; the play view, its four
   dialogs, the Settings page and the narrow layout have been looked at in a real
   browser. The three creation screens have not.
+- **agy reads the operator's own `~/.claude/CLAUDE.md`.** Found when the game
+  master called the player by the name that file asks for, in the middle of a
+  1920s noir campaign. It affects every call this project makes; it is only
+  *visible* in an aside, which is the one place the game master addresses the
+  player rather than narrating at them. The aside briefing pushes back — open
+  with the answer, no form of address — and does not always win. `agy` has no
+  flag for it.
 
 ## The interface
 
@@ -115,6 +138,17 @@ one. They are dialogs rather than screens so that reading who you are never cost
 you your place in the scene, and they share one `<dialog>` element: four would be
 four places to keep the same close button working.
 
+Behind a divider sit the two controls that are *not* about the game: **Leave**,
+back to the campaign picker, and **Settings**. Settings returns to wherever it
+was opened from, because checking a number must not cost the player their scene.
+The divider is a spacer on a wide panel and a hairline rule on a narrow one —
+either way it stops the exits reading as a fifth and sixth way to open a dialog.
+
+Under the composer, one line of prose says that a message beginning "Game
+Master," is a question. It is prose and not a rule the script enforces: the rule
+lives on the server (`Aside.question`) and nowhere else, which is why saying so
+here cannot drift from it.
+
 `Tests/Web/` runs under `node --test` and is wired into `scripts/test.sh`. It
 checks the markdown renderer, and it checks the shell and the script against each
 other: every `$("id")` the script looks up must exist in the HTML, every class it
@@ -136,10 +170,10 @@ world and playing turns from the LAN address.
 | `POST /api/campaigns/:slug/approve` | Writes the world. Seeds regions and factions as entities |
 | `POST /api/campaigns/:slug/character` | The character **and** the opening scene, in one call |
 | `GET /api/campaigns/:slug` | The last scene plus the sheet, for a reconnecting browser |
-| `GET /api/campaigns/:slug/history` | Past turns, with their checks |
+| `GET /api/campaigns/:slug/history` | Past turns with their checks, and the asides that sit between them |
 | `GET /api/campaigns/:slug/sheet` | The side panel |
 | `GET /api/campaigns/:slug/bible` | The world, readable in full |
-| `POST /api/campaigns/:slug/turn` | Play. Returns the scene and the sheet together |
+| `POST /api/campaigns/:slug/turn` | Play — **or ask**. A line beginning "Game Master," is answered without the story moving. `kind` says which happened |
 | `GET /api/campaigns/:slug/character` | Who you are. Kept off `/sheet`, which is pushed every turn |
 | `GET /api/campaigns/:slug/story` | The story so far — the briefing's own recap, read back |
 | `GET /api/campaigns/:slug/rewind` | Where a rewind could go, and what each would cost |
@@ -149,9 +183,9 @@ world and playing turns from the LAN address.
 | `POST /api/campaigns/:slug/import-character` | A character archive, offered as a wizard prefill |
 | `GET /api/settings` · `PUT /api/settings` | The tunables. Clamped, and the answer is what was *stored* |
 | `GET /api/backups` · `POST /api/backups` | List them, or take one now |
-| `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping` |
+| `GET /api/events` | SSE: `scene`, `aside`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping`. **No `sheet` follows an `aside`** — nothing on it changed |
 
-## Thirteen things found by playing, not by reviewing
+## Fifteen things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back. Three of
 them are the interface, and they came back the first time anyone opened it in a
@@ -244,6 +278,24 @@ The bug is as old as the briefing and could not fire until something wrote a
 recap, which is the whole argument against "the table exists and the briefing
 reads it" ever counting as done.
 
+**The only way out of a campaign was off the right edge of the screen.** The
+panel foot held five buttons and the fifth was the campaign list. On a narrow
+screen the foot was `flex-wrap: nowrap` with `overflow-x: auto` and the scrollbar
+suppressed — deliberately, to save 70px of prose — so on a phone or an iPad in
+portrait the last button sat past the edge with nothing on screen to suggest it
+was there. Reported as "there is no way back to the start screen", which is what
+it was: a row that has to be discovered is a row that is not there. It wraps now.
+The lesson is not about flexbox: the control somebody reaches for when they are
+lost is the one that must never be the one that scrolled away.
+
+**The game master calls the player by a name from outside the world.** agy reads
+the operator's own `~/.claude/CLAUDE.md`, so a persona preference set for an
+entirely different purpose arrived in a 1920s noir campaign as a term of address.
+It affects every call this project makes and was invisible for eight phases,
+because narration is second person and has no slot for a name — the first aside
+had one and filled it immediately. The briefing now says to open with the answer
+and use no form of address, which helps and does not always win.
+
 **A world without character options imported fine and then stranded the player.**
 `character_options` is generated per world and creation offers nothing else, so a
 world archive without them produces a wizard with an empty screen. It is refused
@@ -306,7 +358,8 @@ clicked through end to end against a live game.
 | Path | Role |
 | --- | --- |
 | `Sources/AdventureCore/Game/OutcomeLedger.swift` | **Every check pre-resolved before the GM writes.** The heart of the design |
-| `Sources/AdventureCore/Game/Briefing.swift` | **Everything the GM is told, and the output contract.** All it knows |
+| `Sources/AdventureCore/Game/Briefing.swift` | **Everything the GM is told, and the output contract.** All it knows — and the aside briefing, which is the same world with the ledger and the contract deliberately absent |
+| `Sources/AdventureCore/Game/Aside.swift` | **What counts as addressing the game master, and why an aside is not a turn** |
 | `Sources/AdventureCore/Game/DeltaApplier.swift` | **Where the GM's claims are verified rather than believed** |
 | `Sources/AdventureCore/Game/TurnEngine.swift` | One turn: snapshot → fold → roll → brief → call → parse → verify → apply → record |
 | `Sources/AdventureCore/Game/Chronicler.swift` | **Folding finished turns into the record.** What outstanding work is, is a pure function |
@@ -496,6 +549,30 @@ that worked. Cached engines are dropped and the backup scheduler rebuilds its
 manager each tick. The credentials are the exception and live outside the mutable
 configuration entirely: they are read on every request, they cannot change while
 the service is up, and the Settings page has no access to them.
+
+**A question is not a move, and the server decides which.** Whether a line
+advances the story is mechanical, so it is `Aside.question` on the server and
+nowhere else — the browser is told the answer in the response's `kind`. The
+address has to be leading and followed by a boundary, so "GM, is the door
+locked?" is a question and "Gmork the troll swings at me" is a turn.
+
+**An aside is testimony about the record, never part of it.** Its own table, and
+pointedly outside the FTS index: a hit there would put a sentence the game master
+said *about* the world into a later briefing under the heading "established
+earlier; keep it consistent". It *is* quoted into the very next briefing —
+labelled as something said rather than something that happened — because the one
+thing worse than forgetting an answer is contradicting it a minute later. After a
+real turn it leaves the briefing and stays in the record; quoting it forever
+would make an aside a second, permanent story channel.
+
+**An aside draws no dice.** The deck is a sequence, so a draw would shift every
+roll after it and asking a question before kicking a door would change what the
+door did. A player must never be able to feel that a question cost them
+something.
+
+**The aside briefing omits the ledger and the contract rather than forbidding
+them.** Either one, in front of a model that has spent the whole campaign writing
+scenes, is an invitation to write another. The absence is the instruction.
 
 **Copied from SwiftBlade, not depended on.** The two services must be able to drift
 apart without one breaking the other. Comments came across with the code, because

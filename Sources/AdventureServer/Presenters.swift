@@ -45,6 +45,16 @@ enum Present {
         )
     }
 
+    static func aside(_ aside: Aside) -> API.AsideView {
+        API.AsideView(
+            afterTurn: aside.afterTurn,
+            question: aside.question,
+            answer: aside.answer,
+            status: aside.status,
+            elapsedMilliseconds: aside.elapsedMilliseconds
+        )
+    }
+
     static func settings(_ settings: Services.Settings) -> API.SettingsView {
         API.SettingsView(
             agyTimeout: settings.timeouts.agy,

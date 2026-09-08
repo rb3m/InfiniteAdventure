@@ -30,9 +30,12 @@
   </section>
 
   <!-- ── Settings ───────────────────────────────────────────────────── -->
-  <!-- Service-wide rather than per-campaign, which is why it hangs off the
-       picker and not off the panel: none of it belongs to the game you happen
-       to be in the middle of. -->
+  <!-- Service-wide rather than per-campaign: none of it belongs to the game you
+       happen to be in the middle of. But taking a backup is exactly the sort of
+       thing wanted *while* in the middle of one, so it is reachable from the
+       panel as well as from the picker — and Back is therefore scripted rather
+       than a fixed `data-goto`, because landing on the campaign list after
+       checking a number would read as having been thrown out of the scene. -->
   <section class="view" id="view-settings">
     <div class="masthead">
       <h1>Settings</h1>
@@ -55,7 +58,7 @@
       </fieldset>
 
       <div class="actions">
-        <button type="button" class="ghost" data-goto="campaigns">Back</button>
+        <button type="button" class="ghost" id="settings-back">Back</button>
         <button type="submit" class="primary">Save</button>
       </div>
     </form>
@@ -225,6 +228,12 @@
           <button type="submit" class="primary" id="turn-send" aria-label="Take the turn">↵</button>
         </form>
         <p class="status" id="status"></p>
+        <!-- Prose, not a rule the script enforces. Whether a line is a question
+             or a move is decided on the server and nowhere else; this only says
+             so, which is why it can sit here without becoming a second copy of
+             the rule that could drift from the first. -->
+        <p class="aside-hint">Begin with <b>Game Master,</b> to ask a question.
+          You get an answer and the scene does not move.</p>
       </div>
     </main>
 
@@ -266,7 +275,12 @@
         <button class="ghost small" id="show-story">The story</button>
         <button class="ghost small" id="show-bible">The world</button>
         <button class="ghost small" id="show-rewind">Rewind</button>
-        <button class="ghost small" data-goto="campaigns">Campaigns</button>
+        <!-- The two ways out, held apart from the four ways to read. They are
+             the controls somebody reaches for when they are lost, so they must
+             never be the ones that scrolled off the end of the row. -->
+        <span class="foot-split" aria-hidden="true"></span>
+        <button class="ghost small" data-goto="campaigns">Leave</button>
+        <button class="ghost small" id="panel-settings">Settings</button>
       </footer>
     </aside>
   </section>

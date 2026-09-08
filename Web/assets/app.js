@@ -21,6 +21,8 @@ const state = {
   campaign: null,     // slug of the game being played
   draft: null,        // the world awaiting approval
   sheet: null,        // last sheet, so the panel can diff and pulse
+  suggestions: [],    // what is currently on offer, so an aside can leave it alone
+  settingsFrom: "campaigns",  // where Settings was opened from, so Back goes there
   busy: false,
   events: null,       // EventSource
 };
@@ -463,14 +465,31 @@ async function openGame() {
 /// this design keeps out of it.
 async function reloadScenes() {
   const { scene } = await api(`/api/campaigns/${state.campaign}`);
-  const { turns } = await api(`/api/campaigns/${state.campaign}/history?limit=12`);
+  const { turns, asides } = await api(`/api/campaigns/${state.campaign}/history?limit=12`);
 
   $("scenes").replaceChildren();
 
+  // An aside is read after the turn it followed, so the column is walked as one
+  // sequence rather than two lists concatenated. The server carries `afterTurn`
+  // precisely so the browser never has to guess where a question belongs — which
+  // is how one ends up above the scene that prompted it.
+  const first = turns[0]?.turn ?? 0;
+  const last = turns.at(-1)?.turn ?? 0;
+
+  // Asked after the turn just before this window, so read at the top of it.
+  for (const aside of asidesAfter(asides, first - 1)) renderAside(aside);
+
   // History first, then the live scene is simply the last of them — so a reload
   // reads as the same page it was, not a fresh start.
-  for (const past of turns) renderScene(past, { quiet: true });
+  for (const past of turns) {
+    renderScene(past, { quiet: true });
+    for (const aside of asidesAfter(asides, past.turn)) renderAside(aside);
+  }
   if (!turns.length && scene.turn) renderScene(scene);
+
+  // And anything asked since the newest turn, which is where a question waiting
+  // to be answered by the next move lands.
+  for (const aside of (asides || []).filter((a) => a.afterTurn > last)) renderAside(aside);
 
   // Rewinding past the opening leaves nothing at all, and an empty column reads
   // as a broken page rather than as a world waiting to start.
@@ -481,6 +500,24 @@ async function reloadScenes() {
   renderSuggestions(turns.at(-1)?.suggestedActions || scene.suggestedActions || []);
   scrollToEnd(false);
   return scene;
+}
+
+function asidesAfter(asides, turn) {
+  return (asides || []).filter((aside) => aside.afterTurn === turn);
+}
+
+/// A question and its answer, marked as being outside the story.
+///
+/// Deliberately not built like a scene: no roll rule beneath it, no suggestions
+/// off it, and the markdown renderer is not reached for. An aside is the game
+/// master talking to the player rather than prose about the world, and the one
+/// thing it has to communicate before it is read is that nothing happened.
+function renderAside(aside) {
+  const block = el("div", "aside");
+  block.append(el("p", "aside-question", aside.question));
+  block.append(el("p", "aside-answer", aside.answer));
+  block.append(el("p", "aside-note", "Out of character — nothing moved."));
+  $("scenes").append(block);
 }
 
 function renderScene(scene, { quiet = false } = {}) {
@@ -544,6 +581,7 @@ function renderRoll(scene) {
 function renderSuggestions(actions) {
   const container = $("suggestions");
   container.replaceChildren();
+  state.suggestions = actions;
 
   for (const action of actions.slice(0, 4)) {
     const button = el("button", "suggestion", action);
@@ -636,6 +674,7 @@ $("turn-form").addEventListener("submit", async (event) => {
 
   input.value = "";
   resize(input);
+  const standing = state.suggestions;
   renderSuggestions([]);
 
   await withProgress("The game master is writing…", async () => {
@@ -644,11 +683,14 @@ $("turn-form").addEventListener("submit", async (event) => {
       body: JSON.stringify({ input: text }),
     });
 
-    // The scene arrives over SSE too, and `renderScene` is not idempotent — so
-    // the broadcast is what paints it, and this only handles what the stream
-    // does not carry.
-    renderSuggestions(result.scene.suggestedActions || []);
-  }, { restore: text });
+    // Both a scene and an aside arrive over SSE too, and neither renderer is
+    // idempotent — so the broadcast is what paints them, and this only handles
+    // what the stream does not carry. An aside carries nothing: the suggestions
+    // standing under the composer still belong to the last real turn, and
+    // clearing or replacing them would be the scene moving.
+    if (result.kind === "turn") renderSuggestions(result.scene.suggestedActions || []);
+    else renderSuggestions(standing);
+  }, { restore: text, suggestions: standing });
 });
 
 const turnInput = $("turn-input");
@@ -674,7 +716,7 @@ function resize(textarea) {
 /// `restore` puts the player's words back in the box when the turn failed. Losing
 /// a sentence somebody just composed because the model timed out is a small
 /// cruelty that is entirely avoidable.
-async function withProgress(message, work, { restore } = {}) {
+async function withProgress(message, work, { restore, suggestions } = {}) {
   setBusy(true);
   setStatus(message);
 
@@ -687,6 +729,10 @@ async function withProgress(message, work, { restore } = {}) {
       $("turn-input").value = restore;
       resize($("turn-input"));
     }
+    // The turn did not happen, so the offers that were on screen before it are
+    // still the offers. Leaving the row empty would quietly cost the player
+    // three suggestions for a failure that changed nothing.
+    if (suggestions) renderSuggestions(suggestions);
   } finally {
     setBusy(false);
   }
@@ -727,6 +773,12 @@ function connectEvents() {
     const scene = JSON.parse(message.data);
     renderScene(scene);
     renderSuggestions(scene.suggestedActions || []);
+  });
+
+  // No sheet follows an aside, and none is expected: nothing on it changed.
+  events.addEventListener("aside", (message) => {
+    renderAside(JSON.parse(message.data));
+    scrollToEnd(true);
   });
 
   events.addEventListener("sheet", (message) => renderSheet(JSON.parse(message.data)));
@@ -1250,6 +1302,8 @@ $("character-file").addEventListener("change", async (event) => {
 for (const button of document.querySelectorAll("[data-goto]")) {
   button.addEventListener("click", () => {
     const target = button.dataset.goto;
+    // Leaving a game does not end it: the campaign is on disk and the picker
+    // opens it exactly where it was. Nothing is torn down here for that reason.
     if (target === "campaigns") return showCampaigns();
     if (target === "world") return startWorldWizard();
     if (target === "settings") return showSettings();
@@ -1257,8 +1311,22 @@ for (const button of document.querySelectorAll("[data-goto]")) {
 }
 
 $("show-settings").addEventListener("click", () => {
-  showSettings().catch((error) => setStatus(error.message));
+  openSettings("campaigns");
 });
+
+// The same page, reached from inside a game. Which is why it remembers: Back
+// from here returns to the scene, not to the campaign list.
+$("panel-settings").addEventListener("click", () => openSettings("play"));
+
+$("settings-back").addEventListener("click", () => {
+  if (state.settingsFrom === "play") return show("play");
+  showCampaigns().catch((error) => setStatus(error.message));
+});
+
+function openSettings(from) {
+  state.settingsFrom = from;
+  showSettings().catch((error) => setStatus(error.message));
+}
 
 $("new-campaign").addEventListener("click", () => {
   state.campaign = null;

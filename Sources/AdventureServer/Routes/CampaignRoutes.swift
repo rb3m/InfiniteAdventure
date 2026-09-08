@@ -58,7 +58,12 @@ func addCampaignRoutes(to router: some RouterMethods<AdventureRequestContext>, s
             ))
         }
 
-        return API.History(turns: scenes)
+        // From one turn *before* the oldest one shown. An aside taken after turn
+        // 11 is read above turn 12, so a window starting at 12 that asked only
+        // for asides from 12 onwards would drop the one sitting at its top edge.
+        let asides = try await store.asides(from: max((turns.first?.n ?? 1) - 1, 0))
+
+        return API.History(turns: scenes, asides: asides.map(Present.aside))
     }
 
     router.get("/api/campaigns/:slug/bible") { _, context -> API.BibleView in

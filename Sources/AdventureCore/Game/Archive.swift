@@ -88,6 +88,11 @@ public struct Archive: Codable, Sendable {
         public var recaps: [Recap] = []
         public var quests: [Quest] = []
         public var inventory: [InventoryItem] = []
+        /// Out-of-character questions and the answers given. Carried because a
+        /// campaign that arrives on another machine having forgotten what the
+        /// game master already told the player would contradict itself on the
+        /// first turn after the move.
+        public var asides: [Aside] = []
 
         public init() {}
     }

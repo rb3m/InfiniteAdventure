@@ -337,6 +337,7 @@ snapshot is a single-file copy the SQLite backup API already knows how to make.
 | `checks` | Every roll: turn, slot, stat, tier, d20, modifiers, DC, margin, outcome |
 | `events` | The world's memory of what happened, with participants and location |
 | `recaps` | Rolling summaries: per 12 turns, and per chapter |
+| `asides` | Questions put to the game master out of character, and its answers (§9.1). Deliberately outside `search` |
 | `snapshots` | Rewind points (§8) |
 | `search` | FTS5 external-content index over entities, facts, events and narration |
 
@@ -360,13 +361,17 @@ story recap on turn *two*. See "corrections" at the end of this section.)
 6. **On the table**: open quests, active conditions, anything unresolved.
 7. **Recent turns**: the last 3 verbatim, then the rolling recap of the 12 before,
    then chapter recaps.
+7b. **Asides since the last turn** (§9.1), labelled as things that were said
+   rather than things that happened.
 8. **Recalled context**: FTS5 over the player's input plus the proper nouns in the
    last two turns, top 5 entity records with their facts and relations.
 9. **The Outcome Ledger** (§5.2).
 10. **The player's input.**
 
-Sections 6, 7 and 8 are the droppable ones, and they are surrendered in a fixed
-order — quests, then recalled facts, then the recap. The recap goes last because
+Sections 6, 7, 7b and 8 are the droppable ones, and they are surrendered in a
+fixed order — quests, then recalled facts, then the asides, then the recap. An
+aside is above the recap in the order for the same reason a quest is: a question
+can simply be asked again. The recap goes last because
 the world restates a quest and a fact can be retrieved again next turn, whereas a
 stretch of story never shown is simply forgotten. **A trimmed briefing says so**,
 as a warning on the turn: a briefing quietly missing its recap looks exactly like
@@ -561,8 +566,47 @@ Reusing SwiftBlade's SPA conventions: vanilla JS, one stylesheet, SSE, no build 
   showing the briefing's own memory means what the player reads is exactly what
   the game master knows. It costs nothing, it cannot drift, and it doubles as the
   only honest way to see whether the recaps are any good.
+- **Two ways out, held apart from the four ways to read.** The panel foot's four
+  dialogs are all *about* the game; leaving it and reaching Settings are not, so
+  they sit behind a divider. Settings returns to wherever it was opened from,
+  because checking a number must not cost the player their scene.
 - Whilst agy is thinking, `text_delta` chunks stream a faint live monologue, exactly
   as SwiftBlade does — a turn takes seconds and silence feels like a hang.
+
+### 9.1 Addressing the game master
+
+A line beginning **"Game Master,"** — or `GM`, `DM`, `OOC`, "out of character" —
+is a question, not a move. The game master answers it and **nothing happens**:
+no time passes, nobody acts, no dice are rolled, the turn counter does not move.
+Someone about to strike is still about to strike; someone waiting for an answer
+is still waiting, and this was not it.
+
+This exists because the alternative is worse than not asking. *"How big is the
+box I just found?"* typed as an ordinary turn spends a turn, and the game master
+— correctly, under the turn contract — has the room react to a question the
+player never meant anyone in it to hear.
+
+Four decisions make it work:
+
+- **The rule is on the server and nowhere else.** Whether a line advances the
+  story is a mechanical decision, and this design does not let the model make
+  those (§5). `Aside.question` is the whole rule; the browser is told the answer
+  in the response's `kind` and never works it out. The address must be leading
+  and followed by a boundary, so "GM, is the door locked?" is a question and
+  "Gmork the troll swings at me" is a turn.
+- **An aside is testimony, not record.** It is stored in its own table, never in
+  `turns`, and deliberately **not** indexed in FTS. An entry there would put a
+  sentence the game master said *about* the world into a later briefing under a
+  heading that means "established earlier; keep it consistent".
+- **It is quoted back once, then falls out.** The next turn's briefing carries
+  the asides taken since the last one, framed as things that were *said* and did
+  not happen, so the game master cannot contradict an answer it gave a minute
+  ago. After a real turn they leave the briefing and stay in the record. Quoting
+  them forever would make an aside a second, permanent story channel.
+- **No dice are drawn.** The deck is a sequence; a draw here would shift every
+  roll after it, so asking a question before kicking a door would change what
+  the door did. A player must never be able to feel that a question cost them
+  something.
 
 ---
 
@@ -580,6 +624,7 @@ Each phase ends somewhere it is safe to stop.
 | **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
 | **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention, and the two panel controls that read them back — **your character** and **the story so far** (§9) | ✅ Done. Folds run inside the turn gate; rewind restores through the live connection and reports what it cost; the panel foot now opens four dialogs and survives on a phone |
 | **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page, **export and import** (§8.2) | ✅ Done. Backups run on a schedule that survives a restart; settings are live rather than restart-only; all three archive scopes go out and come back |
+| **8 · Asking rather than acting** | Addressing the game master out of character (§9.1), and the two navigation controls the panel foot was missing | ✅ Done. Schema 3; answered end to end against a real game master, and the answer reaches the next briefing and then falls out of it |
 
 **Why the character panel is Phase 6 and not a Phase 5 fix.** It needs nothing
 Phase 6 builds — the fields are on the `character` row and it is a presenter and a
@@ -669,6 +714,30 @@ play.
   would import perfectly and then strand the player on a wizard with nothing on
   it, which fails later and says less.
 
+### What Phase 8 decided that the plan did not
+
+- **One route, not two.** `POST /turn` decides whether the line was a question.
+  A second endpoint would be a way to play a turn beginning "Game Master," — and,
+  worse, a way for a client to insist that a question was a move. `kind` in the
+  response says which happened, so the browser reads the answer rather than
+  inferring it from which field came back null.
+- **An aside gets its own briefing type, not a `Briefing` with an empty ledger.**
+  The difference between the two *is* the ledger. A type that could hold one and
+  happens not to is a type somebody will eventually read one out of.
+- **The absence is the instruction.** The aside briefing omits the ledger and the
+  output contract entirely rather than telling the model to ignore them. Either
+  one, sitting in front of a model that has spent the whole campaign writing
+  scenes, is an invitation to write another.
+- **No sheet is broadcast after one.** Nothing on it changed, and pushing an
+  identical sheet would make every open tab pulse its values as though something
+  had — the interface contradicting the one promise the feature makes.
+- **The panel foot wraps on a phone rather than scrolling.** It was
+  `flex-wrap: nowrap` with `overflow-x: auto` and the scrollbar suppressed, which
+  put its last button — the only way out of the campaign — past the right edge
+  with nothing on screen to suggest it was there. A row that has to be discovered
+  is a row that is not there. Two rows cost about 30px of prose; one scrolling
+  row cost the exit.
+
 ### Known gaps at the end of Phase 7
 
 Worth stating plainly rather than leaving to be discovered:
@@ -680,6 +749,14 @@ Worth stating plainly rather than leaving to be discovered:
   chapter fold, at turn 48, has been tested only against fabricated recaps —
   the arithmetic is covered, the prose it produces is not. §13's second
   acceptance test is therefore still unmet.
+- **agy reads the operator's own `~/.claude/CLAUDE.md`,** and it leaks. Found
+  when the game master addressed the player by the name that file asks to be
+  called, mid-answer, in a 1920s noir campaign. It affects every call this
+  project makes and is only *visible* in an aside, because that is the one place
+  the game master addresses the player directly. The briefing now says to open
+  with the answer and use no form of address, which helps and does not always
+  win; `agy` has no flag to suppress user-level instructions. §12's API path
+  would close it outright.
 - **There is no restore-from-backup command.** A backup is a directory of
   campaign databases, so restoring one is copying it over the data root — but
   that is a sentence in a document rather than something the software does, and

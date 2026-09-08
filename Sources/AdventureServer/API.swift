@@ -128,6 +128,42 @@ public enum API {
         }
     }
 
+    /// A question put to the game master out of character, and its answer.
+    ///
+    /// No sheet travels with it, and that absence is the whole point: an aside
+    /// changes nothing, so a client that painted a sheet beside one would be
+    /// redrawing identical numbers and implying something moved.
+    public struct AsideView: ResponseEncodable, Codable {
+        /// The turn it followed, so the browser can place it in the column.
+        public let afterTurn: Int
+        public let question: String
+        public let answer: String
+        public let status: String
+        public let elapsedMilliseconds: Int
+    }
+
+    /// What `POST /turn` returns: a turn that was played, or a question that was
+    /// answered instead.
+    ///
+    /// `kind` rather than leaving the client to infer it from which field came
+    /// back null. Whether the story advanced is the single most important thing
+    /// this response says, and a reader should not have to deduce it.
+    public struct TurnOutcome: ResponseEncodable {
+        /// "turn" or "aside".
+        public let kind: String
+        public let scene: Scene?
+        public let sheet: Sheet?
+        public let aside: AsideView?
+
+        public static func played(scene: Scene, sheet: Sheet) -> TurnOutcome {
+            TurnOutcome(kind: "turn", scene: scene, sheet: sheet, aside: nil)
+        }
+
+        public static func answered(_ aside: AsideView) -> TurnOutcome {
+            TurnOutcome(kind: "aside", scene: nil, sheet: nil, aside: aside)
+        }
+    }
+
     /// A turn and the sheet it produced, together.
     ///
     /// One response rather than two round-trips, because the browser needs both
@@ -140,6 +176,11 @@ public enum API {
 
     public struct History: ResponseEncodable {
         public let turns: [Scene]
+        /// The out-of-character exchanges that fall inside the same stretch,
+        /// each carrying the turn it followed. Sent alongside rather than woven
+        /// into `turns`, because they are not turns and a client that treated
+        /// them as such would number them.
+        public let asides: [AsideView]
     }
 
     public struct BibleView: ResponseEncodable, Codable {

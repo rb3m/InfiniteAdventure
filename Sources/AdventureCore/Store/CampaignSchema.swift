@@ -13,7 +13,7 @@ enum CampaignSchema {
 
     /// Bump this and add a case to `migrations` for every change. Never edit an
     /// existing migration — a database out there has already run it.
-    static let currentVersion: Int32 = 2
+    static let currentVersion: Int32 = 3
 
     static func migrate(_ database: SQLiteDatabase) throws {
         let from = database.userVersion
@@ -31,7 +31,36 @@ enum CampaignSchema {
         database.userVersion = currentVersion
     }
 
-    private static let migrations: [Int32: String] = [1: version1, 2: version2]
+    private static let migrations: [Int32: String] = [1: version1, 2: version2, 3: version3]
+
+    // MARK: - Version 3
+
+    /// Questions put to the game master out of character, and its answers.
+    ///
+    /// A separate table rather than a flag on `turns`, because an aside is not a
+    /// turn in any sense the rest of the schema would survive: it has no number,
+    /// no delta, no briefing of the kind `turns.briefing_file` names, and it must
+    /// never be folded into a recap or counted by anything that asks how far the
+    /// campaign has got. `after_turn` places it in the reading order without
+    /// giving it a place in the sequence.
+    ///
+    /// Pointedly **not** joined to `search`. Everything else recorded here is
+    /// recallable because it happened; an aside did not, and an FTS hit on one
+    /// would put a sentence the game master said *about* the world into a later
+    /// briefing as though the world contained it.
+    private static let version3 = """
+    CREATE TABLE asides (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        after_turn      INTEGER NOT NULL,
+        question        TEXT    NOT NULL,
+        answer          TEXT    NOT NULL DEFAULT '',
+        -- ok | model_error
+        status          TEXT    NOT NULL DEFAULT 'ok',
+        elapsed_ms      INTEGER NOT NULL DEFAULT 0,
+        created_at      TEXT    NOT NULL
+    );
+    CREATE INDEX asides_turn ON asides (after_turn, id);
+    """
 
     // MARK: - Version 2
 

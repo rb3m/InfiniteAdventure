@@ -79,6 +79,7 @@ public struct Archivist: Sendable {
         play.recaps = try await store.allRecaps()
         play.quests = try await store.quests(state: nil)
         play.inventory = try await store.inventory()
+        play.asides = try await store.allAsides()
         archive.play = play
 
         return archive
@@ -155,6 +156,7 @@ public struct Archivist: Sendable {
             for check in play.checks { try await store.record(check) }
             for event in play.events { try await store.record(event) }
             for recap in play.recaps { try await store.save(recap) }
+            for aside in play.asides { try await store.record(aside) }
         }
 
         // Derived from what was actually written, never read from the file. A

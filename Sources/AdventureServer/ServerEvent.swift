@@ -12,6 +12,10 @@ public struct ServerEvent: Sendable, Equatable {
     public enum Name: String, Sendable {
         /// A finished turn: the scene, what changed, and what it cost.
         case scene
+        /// An out-of-character question and its answer. Its own event rather
+        /// than a scene, so a client cannot render one as though the story
+        /// moved — which is the only thing an aside promises it did not do.
+        case aside
         /// A live progress line while the game master is writing.
         case monologue
         /// Whether a turn is in flight, so the composer can lock.

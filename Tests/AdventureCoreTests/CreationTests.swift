@@ -109,7 +109,9 @@ struct SlugTests {
 @Suite("Briefing budget")
 struct BriefingBudgetTests {
 
-    private func inputs(recentTurns: [Turn] = [], quests: [Quest] = []) -> BriefingBuilder.Inputs {
+    private func inputs(
+        recentTurns: [Turn] = [], quests: [Quest] = [], asides: [Aside] = []
+    ) -> BriefingBuilder.Inputs {
         var campaign = Campaign(slug: "test")
         campaign.title = "Gilded Basin"
         campaign.turn = recentTurns.count
@@ -127,11 +129,21 @@ struct BriefingBudgetTests {
             campaign: campaign, bible: bible, character: character,
             location: Entity(id: "loc_x", kind: .place, name: "A fire escape"),
             present: [], quests: quests, inventory: [],
-            recentTurns: recentTurns, recaps: [], recalled: [],
-            playerInput: "look around",
-            ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [], deck: [10, 4, 17])
+            recentTurns: recentTurns, recaps: [], recalled: [], asides: asides,
+            playerInput: "look around"
         )
     }
+
+    private let ledger = OutcomeLedger(
+        character: {
+            var character = Character()
+            character.stats = Stats(might: 3, wits: 6, charm: 4, guile: 5)
+            return character
+        }(),
+        difficulty: .standard,
+        hostiles: [],
+        deck: [10, 4, 17]
+    )
 
     @Test("The default budget clears the floor of what can never be dropped")
     func budgetClearsTheFixedFloor() {
@@ -139,7 +151,7 @@ struct BriefingBudgetTests {
         // ~2,025 tokens, so a 2,000 budget threw away the story recap on turn two
         // and would have thrown away every recalled fact after it. Whether it
         // happened at all depended on how many people were in the room.
-        let briefing = BriefingBuilder(configuration: .init()).build(inputs())
+        let briefing = BriefingBuilder(configuration: .init()).build(inputs(), ledger: ledger)
         #expect(briefing.dropped.isEmpty)
         #expect(briefing.estimatedTokens < Configuration.Briefing().tokenBudget)
     }
@@ -154,7 +166,8 @@ struct BriefingBudgetTests {
         turn.narration = String(repeating: "The rain does not let up. ", count: 200)
 
         let briefing = BriefingBuilder(configuration: tight).build(
-            inputs(recentTurns: [turn], quests: [Quest(id: "q1", title: "Buy back the paper")])
+            inputs(recentTurns: [turn], quests: [Quest(id: "q1", title: "Buy back the paper")]),
+            ledger: ledger
         )
 
         // Silence here looks exactly like a game master with a poor memory, and
@@ -172,7 +185,8 @@ struct BriefingBudgetTests {
         turn.narration = String(repeating: "Rain. ", count: 40)
 
         let briefing = BriefingBuilder(configuration: tight).build(
-            inputs(recentTurns: [turn], quests: [Quest(id: "q1", title: "Buy back the paper")])
+            inputs(recentTurns: [turn], quests: [Quest(id: "q1", title: "Buy back the paper")]),
+            ledger: ledger
         )
 
         // Quests go before the recap: a quest is restated by the world, whereas a
@@ -190,7 +204,7 @@ struct BriefingBudgetTests {
         var starved = Configuration.Briefing()
         starved.tokenBudget = 1
 
-        let briefing = BriefingBuilder(configuration: starved).build(inputs())
+        let briefing = BriefingBuilder(configuration: starved).build(inputs(), ledger: ledger)
         #expect(briefing.text.contains("HOW TO REPLY"))
         #expect(briefing.text.contains("THE PLAYER'S TURN"))
         #expect(briefing.text.contains("OUTCOME LEDGER"))
