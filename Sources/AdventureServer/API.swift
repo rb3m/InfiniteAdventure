@@ -12,7 +12,13 @@ public enum API {
 
     public struct Health: ResponseEncodable {
         public let ok = true
-        public let phase = "4"
+        /// The build, not the phase.
+        ///
+        /// It was a hardcoded phase number and went stale within one phase, which
+        /// is what a number nobody has a reason to update always does. Reading it
+        /// from the one constant that a release actually changes means it cannot
+        /// drift again.
+        public let version = AdventureServer.version
     }
 
     // MARK: - Campaigns

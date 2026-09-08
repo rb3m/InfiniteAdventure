@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: phases 0-5 done
+## Status: phases 0-5 done, and deployed
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -69,7 +69,8 @@ Stated plainly, because these are the things a reader will otherwise assume work
 - **Nobody has looked at the interface.** Every request sequence it makes has been
   walked against the live service and every field it reads verified present, but
   it has never been seen rendering in a browser.
-- **`serve` is started by hand.** Phase 7 makes it a LaunchAgent.
+- **Backups and a Settings page.** The rest of Phase 7. `BackupManager` is
+  harvested but nothing schedules it.
 
 ## The interface
 
@@ -322,8 +323,30 @@ swift build -c release
 ./.build/release/infinite serve           # then open http://<host>:6868
 ```
 
-Phase 7 replaces the last line with a LaunchAgent so it survives a reboot of the
-Mini. Until then `serve` has to be started by hand.
+## Deploying
+
+```sh
+./scripts/deploy.sh              # tests, release build, sign, ship, install, verify
+./scripts/deploy.sh --skip-tests
+```
+
+It runs on the workstation and installs a LaunchAgent on the server, so the
+service survives a reboot. **It is currently deployed on `m1` at
+http://<server>:6868**, signed with the `SwiftBlade Signing` identity under
+its own identifier.
+
+The one wrinkle is the first deploy on a new machine: `install.sh` refuses to
+bootstrap without a password, and the password cannot be set until the binary is
+there. So the first time, ship first, then `ssh <host> '~/Applications/InfiniteAdventure/infinite set-password'`,
+then run the deploy. Every deploy after that is one command.
+
+```sh
+launchctl kickstart -k gui/501/com.example.infiniteadventure   # restart
+tail -f ~/Library/Logs/InfiniteAdventure/infinite.err.log        # on the server
+```
+
+Phases 6 and 7 remain in the plan, but the deployment half of Phase 7 is done —
+what is left there is backups and a Settings page.
 
 ## Running it
 

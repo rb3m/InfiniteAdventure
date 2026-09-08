@@ -42,7 +42,7 @@ case "campaigns":
     print(ids.isEmpty ? "No campaigns yet." : ids.joined(separator: "\n"))
 
 case "version":
-    print("Infinite Adventure — Phase 4")
+    print("Infinite Adventure — Phase 5")
 
 default:
     FileHandle.standardError.write(Data("Unknown command: \(arguments.command ?? "")\n".utf8))

@@ -170,6 +170,9 @@ public struct WorldSmith: Sendable {
         - Do not write a plot, a chosen one, or an ending. The story comes from play.
         - `character_options` must contain only things that belong in THIS world. This
           is what stops a wizard turning up in 1920s Chicago, so be strict about it.
+          Each one is **at most four words** and carries no explanation in brackets —
+          they are printed on buttons, not read as prose. "Galvanic Plumber", not
+          "Galvanic Plumber (brazes weeping pipe joints under low pressure)".
         - `digest` is the hardest and most important field. It is the only description
           of this world the game master will see on every single turn, forever. 120
           words maximum, and it must carry the feel, not just the facts.
@@ -298,6 +301,31 @@ extension Bible {
         statLabels = labels
 
         digest = Bible.clampWords(digest, to: 130)
+
+        // Character options are printed on buttons. Asking for four words is not
+        // enough on its own — a model handed back "Galvanic Plumber (brazes
+        // weeping pipe joints under low pressure using lead solder, zinc rods,
+        // and whispered apologies)", which is a paragraph wearing a chip.
+        characterOptions.origins = characterOptions.origins.map(Bible.asLabel)
+        characterOptions.professions = characterOptions.professions.map(Bible.asLabel)
+        characterOptions.backgrounds = characterOptions.backgrounds.map(Bible.asLabel)
+    }
+
+    /// Trims one option down to something that fits on a button.
+    ///
+    /// The parenthetical goes first, because that is where the explanation always
+    /// ends up, and dropping it usually leaves exactly the name that was wanted.
+    static func asLabel(_ raw: String) -> String {
+        var text = raw
+        if let open = text.firstIndex(of: "(") {
+            text = String(text[text.startIndex..<open])
+        }
+        text = text
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "—-–,;:"))
+            .trimmingCharacters(in: .whitespaces)
+
+        return clampWords(text, to: 5)
     }
 
     /// Trims to a whole-word boundary. A digest cut mid-word reads as damage and

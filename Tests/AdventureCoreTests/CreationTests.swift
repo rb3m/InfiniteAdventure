@@ -196,3 +196,49 @@ struct BriefingBudgetTests {
         #expect(briefing.text.contains("OUTCOME LEDGER"))
     }
 }
+
+@Suite("Character options fit on a button")
+struct OptionLabelTests {
+
+    @Test("A parenthetical explanation is dropped")
+    func parentheticalsAreRemoved() {
+        // Verbatim from the first world drafted on the Mini. Asking the model for
+        // four words was not enough on its own.
+        let raw = "Galvanic Plumber (Brazes weeping pipe joints under low pressure "
+            + "using lead solder, zinc rods, and whispered apologies)"
+        #expect(Bible.asLabel(raw) == "Galvanic Plumber")
+    }
+
+    @Test("An option with no explanation is left exactly alone")
+    func shortOptionsUntouched() {
+        #expect(Bible.asLabel("Deep-Sea Welder") == "Deep-Sea Welder")
+        #expect(Bible.asLabel("Copper Hill Fallen Gentry") == "Copper Hill Fallen Gentry")
+    }
+
+    @Test("An explanation after a dash is trimmed too")
+    func trailingPunctuationIsTrimmed() {
+        #expect(Bible.asLabel("Night Constable — ") == "Night Constable")
+        #expect(Bible.asLabel("Drain-Sweeper,") == "Drain-Sweeper")
+    }
+
+    @Test("A run-on with no bracket at all is still cut to length")
+    func longOptionsAreClamped() {
+        let raw = "A person who sweeps the drains and also does several other things besides"
+        let label = Bible.asLabel(raw)
+        #expect(label.split(separator: " ").count <= 6)
+        #expect(label.hasSuffix("…"))
+    }
+
+    @Test("normalise applies it to all three lists")
+    func normaliseTrimsEveryList() {
+        var bible = Bible()
+        bible.characterOptions.origins = ["Rig-born (raised on the platforms)"]
+        bible.characterOptions.professions = ["Tea-Chemist (masks the copper tang)"]
+        bible.characterOptions.backgrounds = ["Ex-Boxer (bad knees)"]
+        bible.normalise()
+
+        #expect(bible.characterOptions.origins == ["Rig-born"])
+        #expect(bible.characterOptions.professions == ["Tea-Chemist"])
+        #expect(bible.characterOptions.backgrounds == ["Ex-Boxer"])
+    }
+}

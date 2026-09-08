@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Infinite Adventure LaunchAgent template. `scripts/install.sh` substitutes the
+  __TOKENS__ and writes the result to ~/Library/LaunchAgents/. Do not install this
+  file directly — the tokens are not optional.
+
+  A LaunchAgent, never a LaunchDaemon: agy keeps its credentials in the user's
+  home directory and Keychain, and a daemon runs as root at boot with neither.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>__LABEL__</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PREFIX__/infinite</string>
+    <string>serve</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- Restart if it ever exits. `install.sh` refuses to bootstrap without a
+       password set, which is the one failure that would otherwise crash-loop. -->
+  <key>KeepAlive</key>
+  <true/>
+
+  <!-- Ten seconds is the default and is hot enough to fill a log with a
+       misconfiguration. Thirty leaves room to notice and fix it. -->
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+
+  <!-- launchd's SIGTERM-to-SIGKILL window, with headroom over the service's own
+       shutdown budget so a turn in flight finishes on our terms. -->
+  <key>ExitTimeOut</key>
+  <integer>30</integer>
+
+  <key>WorkingDirectory</key>
+  <string>__PREFIX__</string>
+
+  <!-- The launchd PATH problem, in the one place it can be fixed once. launchd
+       hands a process a minimal PATH containing neither /opt/homebrew/bin nor
+       ~/.local/bin, which is where agy lives. `BinaryResolver` has its own
+       fallbacks so this is belt and braces — but agy shells out to node itself,
+       and its PATH is inherited from here. -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>__PATH__</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>__LOGDIR__/infinite.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOGDIR__/infinite.err.log</string>
+
+  <!-- Not Background: that class gets throttled I/O, and this service answers a
+       browser and drives a subprocess that reads and writes real files. -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
+</dict>
+</plist>
