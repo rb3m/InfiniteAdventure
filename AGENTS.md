@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: phases 0-5 done, and deployed
+## Status: phases 0-6 done; 5 and 6 deployed pending
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -52,42 +52,37 @@ A turn takes 10–18 seconds against a briefing of roughly 1,500 tokens. Continu
 holds: characters, keys, debts and grudges survive across turns because they are in
 the database, not in a context window.
 
-Phases 6 and 7 remain: rewind and rolling recaps, and the LaunchAgent deployment.
-See `PRD.md` §10.
+Phase 6 added the two things that make a *long* campaign work: the record folds
+itself, and a bad turn can be taken back. A window of 12 turns is folded into one
+recap, four windows into a chapter, at the **start** of a turn rather than the end
+of the one that completed the window — inside the turn gate, so a fold and a turn
+can never want the one agy subprocess at once. Every turn copies the campaign
+database first, and `PRD.md` §8.1's ladder thins the copies out behind it.
+
+What is left is Phase 7: backups, a Settings page, and export/import. The
+LaunchAgent half is already done and running on the Mini. See `PRD.md` §10.
+
+**The Mini is still running the Phase 5 build.** Everything since — the two
+layout fixes, snapshots, recaps, rewind and the four panel dialogs — is on
+`phase-6-continuity` and has not been deployed.
 
 ## What is not built yet
 
 Stated plainly, because these are the things a reader will otherwise assume work:
 
-- **Rolling recaps are not written.** The `recaps` table exists and the briefing
-  reads it, but nothing folds finished turns into summaries. Past the last three
-  verbatim turns, continuity currently rests entirely on FTS recall of entities
-  and facts. **This is the most important thing left** — it is what keeps a long
-  campaign both affordable and coherent, and it is why Phase 6 is next.
-- **No rewind.** Designed in `PRD.md` §8.1, and `SQLiteDatabase` already has the
-  online-backup call, but nothing takes a snapshot.
-- **The interface has now been played, and two layout bugs came back.** Both are
-  fixed and both are tests. The boot screen stayed on top of the game because
-  `hidden` is a UA style with the specificity of a type selector, so
-  `#boot { display: grid }` outranked it — the attribute is now restored as the
-  stronger rule for both elements the script toggles. And the play view scrolled
-  as a page rather than in its scene column, taking the composer off-screen,
-  because the grid's single row was `auto` and grew to fit a long panel; the row
-  is now explicit and both children have their automatic minimum size removed.
-  Beyond those two, no one has done a considered visual pass.
-- **Backups, a Settings page, and export/import.** The rest of Phase 7.
+- **Backups, a Settings page, and export/import.** All of Phase 7 that is left.
   `BackupManager` is harvested but nothing schedules it. Export/import is
   designed in `PRD.md` §8.2 — three scopes (campaign, world, character), a JSON
   envelope rather than the SQLite file, and an imported character arriving as a
   pre-filled *draft* on the character wizard so that `character_options` stays
   the only thing creation offers.
-- **Nothing in the panel says who you are.** `origin`, `profession`,
-  `background`, `motivation`, `appearance` and `backstory` are all on the
-  `character` row and none of them reach the browser. That and "the story so
-  far" — the rolling recap read back to the player, the same text the briefing
-  assembles rather than a second model call — are two more buttons in the panel
-  foot, and they are Phase 6 because the recap half needs Phase 6's recaps.
-  `PRD.md` §9.
+- **No campaign has been played past turn 14.** One real window has been folded
+  and read back into a real briefing. The **first chapter fold lands at turn 48**
+  and has only been exercised against fabricated recaps — the arithmetic is
+  tested, the prose it produces has never been seen.
+- **The visual pass is partial.** Five screens exist; the play view, its four
+  dialogs and the narrow layout have been looked at in a real browser. The three
+  creation screens have not.
 
 ## The interface
 
@@ -104,6 +99,12 @@ Five screens: campaign picker → world wizard → draft review and refinement �
 character wizard → the game. The game is a prose column with a live side panel,
 free text at the bottom, and the game master's three suggestions as buttons that
 **fill the box rather than submitting** — a prompt, never a menu.
+
+The panel foot opens four dialogs over the game — **You**, **The story**, **The
+world**, **Rewind** — because the panel is a glance and none of those four fit in
+one. They are dialogs rather than screens so that reading who you are never costs
+you your place in the scene, and they share one `<dialog>` element: four would be
+four places to keep the same close button working.
 
 `Tests/Web/` runs under `node --test` and is wired into `scripts/test.sh`. It
 checks the markdown renderer, and it checks the shell and the script against each
@@ -130,14 +131,18 @@ world and playing turns from the LAN address.
 | `GET /api/campaigns/:slug/sheet` | The side panel |
 | `GET /api/campaigns/:slug/bible` | The world, readable in full |
 | `POST /api/campaigns/:slug/turn` | Play. Returns the scene and the sheet together |
-| `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `ping` |
+| `GET /api/campaigns/:slug/character` | Who you are. Kept off `/sheet`, which is pushed every turn |
+| `GET /api/campaigns/:slug/story` | The story so far — the briefing's own recap, read back |
+| `GET /api/campaigns/:slug/rewind` | Where a rewind could go, and what each would cost |
+| `POST /api/campaigns/:slug/rewind` | Takes the turns back. 409 if that snapshot is gone |
+| `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping` |
 
-## Ten things found by playing, not by reviewing
+## Eleven things found by playing, not by reviewing
 
-Worth reading, because each is now a test and each would have come back. The last
-three are the interface, and they came back the first time anyone opened it in a
+Worth reading, because each is now a test and each would have come back. Three of
+them are the interface, and they came back the first time anyone opened it in a
 browser rather than driving it with `curl` — which is the whole argument for
-opening it.
+opening it. The last one came back the first time a recap was folded for real.
 
 **A skill check is not an attack.** The game master used the check's `target` field
 to mean "who this check is about", so shadowing a man through fog took five HP off
@@ -212,6 +217,18 @@ It is the panel's toolbar, so it is now `position: sticky` at the bottom of it.
 This one matters more than it looks, because `PRD.md` §9 adds two more buttons
 there.
 
+**The briefing dropped nine turns the moment there was a recap to drop.** Found
+by playing turn 13 against a real game master: the window covering 1-12 was
+folded, the story dialog showed it, and the briefing written for that same turn
+held three verbatim turns and nothing else. `recaps(before:)` tested where a
+recap *ended* — at turn 13 it asked for recaps ending before turn 9, and one
+ending at 12 does not qualify — but it *began* at 1, and turns 1 to 9 were
+covered by nothing else at all. The test is on where a recap begins now. Three
+duplicated summary lines is a cheap price; nine turns of missing story is not.
+The bug is as old as the briefing and could not fire until something wrote a
+recap, which is the whole argument against "the table exists and the briefing
+reads it" ever counting as done.
+
 ## Looking at the interface without playing a turn
 
 A real turn costs a model call and several seconds, and the layout questions —
@@ -235,6 +252,26 @@ is the whole of the second bug above. Point the harness at
 `git show HEAD:Web/assets/app.css` to confirm it reproduces what you are fixing;
 a harness that shows green on the broken stylesheet is measuring nothing.
 
+**For anything that needs the real data, drive the real page instead.** Chrome's
+remote debugging protocol reaches a live service, and the whole client is 60
+lines of node — no dependency, because Node has a global `WebSocket`:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+    --remote-debugging-port=9222 --user-data-dir="$SCRATCH/chrome-profile" about:blank &
+```
+
+Then `PUT http://127.0.0.1:9222/json/new?<url>` for a tab (newer Chrome refuses
+`GET` there), connect to its `webSocketDebuggerUrl`, and drive it:
+`Network.setExtraHTTPHeaders` puts the Basic credentials in — the service is
+behind one password and Chrome will not take them from the URL —
+`Emulation.setDeviceMetricsOverride` sets the viewport, `Runtime.evaluate` runs
+`document.querySelector(…).click()`, and `Page.captureScreenshot` gets the
+picture. `Log.enable` is the half a screenshot cannot show: it is how you know
+the page had no console errors while it looked fine. That loop is how the
+character, story and rewind dialogs were checked, and how a whole rewind was
+clicked through end to end against a live game.
+
 ## Layout
 
 | Path | Role |
@@ -242,7 +279,9 @@ a harness that shows green on the broken stylesheet is measuring nothing.
 | `Sources/AdventureCore/Game/OutcomeLedger.swift` | **Every check pre-resolved before the GM writes.** The heart of the design |
 | `Sources/AdventureCore/Game/Briefing.swift` | **Everything the GM is told, and the output contract.** All it knows |
 | `Sources/AdventureCore/Game/DeltaApplier.swift` | **Where the GM's claims are verified rather than believed** |
-| `Sources/AdventureCore/Game/TurnEngine.swift` | One turn: roll → brief → call → parse → verify → apply → record |
+| `Sources/AdventureCore/Game/TurnEngine.swift` | One turn: snapshot → fold → roll → brief → call → parse → verify → apply → record |
+| `Sources/AdventureCore/Game/Chronicler.swift` | **Folding finished turns into the record.** What outstanding work is, is a pure function |
+| `Sources/AdventureCore/Store/CampaignStore+Snapshots.swift` | Taking a rewind point, the retention ladder, and restoring one |
 | `Sources/AdventureCore/Game/Delta.swift` | The turn contract, and a parser that never loses a scene to bad JSON |
 | `Sources/AdventureCore/Game/WorldSmith.swift` | **The three creation calls, and the prompts that shape a world** |
 | `Sources/AdventureCore/Game/JSONBlock.swift` | Finding the JSON a model buried in prose. Shared by turns and creation |
@@ -351,6 +390,34 @@ a go-anywhere game into a three-button one.
 carrying" must never cost a turn, and a panel behind a toggle makes it cost a tap
 and a decision, which is the same thing.
 
+**The record folds itself before a turn, never after one.** A fold at the end of
+the turn that completed a window would run outside the gate, contend with the
+next turn for the one agy subprocess, leave a permanent hole if the service died
+mid-fold, and brief *this* turn on a record one window out of date. Folding at
+the top fixes all four, and costs the same total work moved by one turn. What is
+owed is a pure function of the turn count and what is stored, which is also why a
+rewind needs no special case anywhere: afterwards it simply reports fewer jobs.
+
+**A recap that will not generate falls back to the summaries joined.** Worse
+prose, the same facts. Everywhere else "nothing fails a turn"; here, nothing
+leaves a gap — because a gap in the record is silent, permanent, and nothing ever
+comes back to fill it.
+
+**The snapshot index is rebuilt after a restore, never trusted.** The `snapshots`
+table lives inside the database being restored, so a rewind rolled the list of
+rewind points back with the world — and further back than the truth, since a row
+is written after its file is copied and so is never in its own file. The files on
+disk are the record. An index must not be rewound by the thing it indexes.
+
+**A rewind drops the engine but keeps the store.** The engine holds no view of
+the world; it holds the dice. Replaying a rewound turn against the same sequence
+deals the same roll again, which is not a rewind but a slower way to lose twice.
+
+**The browser never trims the prose column itself.** After a rewind it re-reads
+the history. Removing the discarded scenes locally would mean the browser holding
+its own opinion about what happened, which is the one thing this design keeps out
+of it.
+
 **Copied from SwiftBlade, not depended on.** The two services must be able to drift
 apart without one breaking the other. Comments came across with the code, because
 the comments are where the debugging is recorded.
@@ -371,6 +438,13 @@ make. A hung syscall looks exactly like a hung model.
 password base64-encoded, not encrypted. On a single-user LAN that is the accepted
 trade — but the service drives a CLI agent with skip-permissions against the
 filesystem, so it must stay on the LAN.
+
+**A segfault in the test suite is a stale build before it is anything else.**
+`swift test` after editing across module boundaries can produce a binary that
+dies with `signal 11` inside `swift_retain`, pointing at a test that has nothing
+to do with what changed — twice here, once at a test that only reads and writes
+rows. `rm -rf .build` and run again *before* believing the backtrace. An
+afternoon went into bisecting a crash that a clean build made vanish.
 
 **Two deadlines, not one.** A wall clock cannot tell productive work from a hang.
 The ceiling is the backstop; `timeouts.idle` is the working deadline, and it must

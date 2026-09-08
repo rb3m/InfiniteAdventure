@@ -578,7 +578,7 @@ Each phase ends somewhere it is safe to stop.
 | **3 · Creation flows** | The wizard, bible generation, the refinement loop, character creation, the opening scene | ✅ Done — noir, comic fantasy, deep-sea horror and weird west all built and played |
 | **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | ✅ Done |
 | **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
-| **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention, and the two panel controls that read them back — **your character** and **the story so far** (§9) | A 60-turn campaign stays coherent, a bad turn can be taken back, and a player returning after a month can find out who they are and what happened without reading 60 turns |
+| **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention, and the two panel controls that read them back — **your character** and **the story so far** (§9) | ✅ Done. Folds run inside the turn gate; rewind restores through the live connection and reports what it cost; the panel foot now opens four dialogs and survives on a phone |
 | **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page, **export and import** (§8.2) | Survives a reboot of the Mini and answers on the LAN unattended, and a campaign, a world or a character can leave the machine and come back |
 
 **Why the character panel is Phase 6 and not a Phase 5 fix.** It needs nothing
@@ -601,21 +601,67 @@ minutes. Creation flows are one-shot calls whose output a human reads and judges
 they are much easier to get right, and much less useful, before there is a game to
 play.
 
-### Known gaps at the end of Phase 5
+### What Phase 6 decided that the plan did not
+
+- **The fold runs at the start of a turn, not the end of one.** It is then
+  inside the turn gate, so a fold can never contend with a turn for the one agy
+  subprocess the Mini can afford; a service killed mid-fold or a rewind that
+  rewrote history is repaired by the next turn rather than leaving a permanent
+  hole; and the briefing being assembled already contains what was just folded.
+  One turn in twelve carries two model calls — measured at 56 s against 20 s for
+  a turn alone — and says so through the monologue.
+- **A chapter is four windows, so 48 turns.** Chosen against the briefing rather
+  than against the story: it renders the last four recaps, so four is exactly
+  where the oldest would start falling off the bottom unread.
+- **A recap that cannot be generated falls back to the turn summaries joined.**
+  Worse prose, the same facts. A gap in the record is silent and permanent, and
+  nothing ever comes back to fill it — this is "nothing fails a turn" applied to
+  what a turn is eventually made of.
+- **A window folded into a chapter stays in the table and leaves the briefing.**
+  Showing both spends the budget saying one thing twice at two resolutions,
+  which is the cost folding exists to avoid. A rewind may still want the finer
+  grain, so nothing is deleted.
+- **Rewind restores through the backup API run backwards into the live
+  connection**, not through the filesystem: a file landing under an open WAL
+  connection leaves a `-wal` describing pages that no longer exist.
+- **The snapshot index is rebuilt after a restore rather than trusted.** The
+  `snapshots` table is inside the database being restored, so a rewind rolled
+  the list of rewind points back with it — and further than the truth, since a
+  row is written after its file is copied and so is never in its own file. The
+  files on disk are the record; the table is an index, and an index must not be
+  rewound by the thing it indexes.
+- **The engine is dropped on a rewind**, because it holds the dice sequence.
+  Replaying a rewound turn against the same sequence deals the same roll again,
+  which is not a rewind but a slower way to lose the same way twice.
+
+### Known gaps at the end of Phase 6
 
 Worth stating plainly rather than leaving to be discovered:
 
-- **Nothing writes rolling recaps yet.** The `recaps` table exists and the
-  briefing reads it, but no code folds finished turns into summaries. Until
-  Phase 6 does, continuity past the last three verbatim turns rests entirely on
-  FTS recall of entities and facts. This is the single most important thing left,
-  because it is what keeps a long campaign affordable *and* coherent.
-- **No rewind.** Snapshots are designed (§8) and `SQLiteDatabase` already has the
-  online-backup call, but nothing takes one.
-- **The interface has never been looked at.** Every request sequence it makes has
-  been walked against the live service and every field it reads verified present,
-  but no one has seen it render.
-- **`serve` must be started by hand.** Phase 7 makes it a LaunchAgent.
+- **`serve` must be started by hand on a fresh machine.** The LaunchAgent half
+  of Phase 7 is done and deployed on the Mini; a new host still needs the
+  `install.sh` dance in `AGENTS.md`.
+- **No backups, no Settings page, no export or import.** The rest of Phase 7.
+  `BackupManager` is harvested and nothing schedules it; export and import are
+  designed in §8.2 and unwritten.
+- **No campaign has yet been played past turn 14.** The chronicler has folded
+  one real window and one has been read back into a real briefing. The first
+  chapter fold, at turn 48, has been tested only against fabricated recaps —
+  the arithmetic is covered, the prose it produces is not.
+- **`isEarly` is the only thing the story dialog says about a half-finished
+  window.** Turns since the last fold are listed as their one-line summaries,
+  which is honest but reads thinner than the folded prose beside it.
+
+### What was true at the end of Phase 5
+
+Kept because each of these was the reason for a Phase 6 decision:
+
+- Nothing wrote rolling recaps. The `recaps` table existed and the briefing read
+  it, and that was never the same as done — the briefing's own filter dropped a
+  fresh recap on the floor, and could not be seen to until something wrote one.
+- No rewind, though `SQLiteDatabase` already had the online-backup call.
+- The interface had never been looked at. Two layout bugs and three wording
+  problems came back the first time it was.
 
 ---
 
