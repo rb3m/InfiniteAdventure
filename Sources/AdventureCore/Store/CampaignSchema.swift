@@ -13,7 +13,7 @@ enum CampaignSchema {
 
     /// Bump this and add a case to `migrations` for every change. Never edit an
     /// existing migration — a database out there has already run it.
-    static let currentVersion: Int32 = 1
+    static let currentVersion: Int32 = 2
 
     static func migrate(_ database: SQLiteDatabase) throws {
         let from = database.userVersion
@@ -31,7 +31,26 @@ enum CampaignSchema {
         database.userVersion = currentVersion
     }
 
-    private static let migrations: [Int32: String] = [1: version1]
+    private static let migrations: [Int32: String] = [1: version1, 2: version2]
+
+    // MARK: - Version 2
+
+    /// One snapshot per turn.
+    ///
+    /// Phase 1 indexed `turn` without making it unique, which was right when
+    /// nothing wrote the table. Phase 6 does, and it needs to *re*-take the
+    /// snapshot for a turn that is replayed after a rewind — an upsert, which
+    /// SQLite will only accept against a unique index. Without this the second
+    /// attempt at turn 12 leaves two rows both claiming to be the world before
+    /// it, and the rewind control offers the player a choice with no meaning.
+    ///
+    /// Duplicates are cleared out first, keeping the newest, because a database
+    /// written by a build between these two versions could hold them.
+    private static let version2 = """
+    DELETE FROM snapshots WHERE id NOT IN (SELECT MAX(id) FROM snapshots GROUP BY turn);
+    DROP INDEX IF EXISTS snapshots_turn;
+    CREATE UNIQUE INDEX snapshots_turn ON snapshots (turn);
+    """
 
     // MARK: - Version 1
 

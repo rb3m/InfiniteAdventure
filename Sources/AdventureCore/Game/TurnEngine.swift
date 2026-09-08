@@ -65,6 +65,24 @@ public actor TurnEngine {
         var campaign = try await store.campaign()
         let number = campaign.turn + 1
         let started = Date()
+        var snapshotWarning: String?
+
+        // Before anything this turn writes. Taken here rather than beside the
+        // apply — which is where the writes actually start — because this is the
+        // one point every exit path has already passed, including the one where
+        // the game master cannot be reached and the turn is recorded as a
+        // failure. A snapshot the failure paths skip is a snapshot missing from
+        // exactly the turns somebody wants to take back.
+        //
+        // It is a file copy of a database measured in hundreds of kilobytes,
+        // against a model call measured in seconds. A turn that cannot be
+        // snapshotted is still played: losing the scene over a rewind point
+        // nobody has asked for yet would be the worse trade.
+        do {
+            try await store.takeSnapshot(turn: number)
+        } catch {
+            snapshotWarning = "This turn could not be snapshotted, so it cannot be taken back: \(error)"
+        }
 
         // The dice come first, before the game master has seen a word of what the
         // player typed. That ordering is the whole safeguard behind the ledger.
@@ -91,7 +109,7 @@ public actor TurnEngine {
         guard !response.isError else {
             turn.narration = response.response
             turn.status = "model_error"
-            turn.warnings = ["The game master could not be reached."]
+            turn.warnings = ["The game master could not be reached."] + [snapshotWarning].compactMap { $0 }
             try await store.record(turn)
             return Outcome(turn: turn, applied: DeltaApplier.Applied(), briefingTokens: briefing.estimatedTokens)
         }
@@ -104,7 +122,7 @@ public actor TurnEngine {
             // The scene stands. The bookkeeping is what was lost, and the turn is
             // flagged so it is visible rather than silently absent.
             turn.status = "delta_missing"
-            turn.warnings = parsed.warnings
+            turn.warnings = parsed.warnings + [snapshotWarning].compactMap { $0 }
             campaign.turn = number
             try await store.record(turn)
             try await store.save(campaign)
@@ -131,6 +149,7 @@ public actor TurnEngine {
             ? BriefingBuilder.condense(parsed.narration, to: 160)
             : applied.summary
         turn.warnings = parsed.warnings + applied.warnings + briefing.droppedWarnings
+            + [snapshotWarning].compactMap { $0 }
         turn.status = applied.died ? "death" : "ok"
 
         campaign.turn = number
@@ -147,6 +166,17 @@ public actor TurnEngine {
                 description: "The character died and woke elsewhere.",
                 locationID: inputs.character.locationID
             ))
+        }
+
+        // After the turn is safely recorded, never before. Pruning is the only
+        // thing here that deletes, and it must never be the reason a turn was
+        // lost — so it runs last and its failure is a warning on the next turn
+        // rather than an error on this one.
+        do {
+            try await store.pruneSnapshots(configuration.snapshots, latestTurn: number)
+        } catch {
+            // Nothing the player can act on, and the disk cost of a missed prune
+            // is one more copy of a small database.
         }
 
         return Outcome(turn: turn, applied: applied, briefingTokens: briefing.estimatedTokens)

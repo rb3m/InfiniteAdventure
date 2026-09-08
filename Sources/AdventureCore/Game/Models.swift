@@ -321,3 +321,27 @@ public struct Recap: Codable, Sendable, Equatable {
         self.text = text
     }
 }
+
+/// A rewind point: one turn's worth of the world, on disk beside the campaign.
+///
+/// `kind` is what retention reads. A `turn` snapshot is disposable — the ladder
+/// in `PRD.md` §8.1 thins them out as the game moves on — whereas a `chapter`
+/// snapshot is kept forever, because a chapter is the coarsest thing a player
+/// would ever ask to go back to and there are only ever a handful of them.
+public struct Snapshot: Codable, Sendable, Equatable {
+    public var id: Int
+    /// The turn this is the world *before*. Restoring it takes that turn back.
+    public var turn: Int
+    /// Relative to the campaign directory, as `briefingFile` is.
+    public var file: String
+    public var kind: String
+    public var createdAt: Date
+
+    public init(id: Int = 0, turn: Int, file: String, kind: String = "turn", createdAt: Date = Date()) {
+        self.id = id
+        self.turn = turn
+        self.file = file
+        self.kind = kind
+        self.createdAt = createdAt
+    }
+}

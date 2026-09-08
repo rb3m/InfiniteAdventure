@@ -57,6 +57,22 @@ public actor CampaignStore {
         }
     }
 
+    /// Copies this campaign's database out, and back in again.
+    ///
+    /// Both go through the same serial queue as every other statement rather
+    /// than reaching for the file: a copy taken beside the queue could catch a
+    /// half-finished transaction, and a restore run beside it would swap the
+    /// database out from under a statement that is mid-step.
+    func backup(to destination: URL) async throws {
+        let database = self.database
+        try await queue.run { try database.backup(to: destination) }
+    }
+
+    func restore(from source: URL) async throws {
+        let database = self.database
+        try await queue.run { try database.restore(from: source) }
+    }
+
     // MARK: - Queue plumbing
 
     /// Runs blocking database work off the cooperative pool.
