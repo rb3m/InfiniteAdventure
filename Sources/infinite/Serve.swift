@@ -34,11 +34,7 @@ enum Serve {
             // in a group rather than detached, so that whichever stops first
             // takes the other with it. A backup half-written by a process on its
             // way out looks exactly like a good one.
-            let scheduler = BackupScheduler(
-                dataRoot: dataRoot,
-                settings: configuration.backups,
-                logger: logger
-            )
+            let scheduler = BackupScheduler(services: services, logger: logger)
 
             try await withThrowingTaskGroup(of: Void.self) { group in
                 group.addTask { try await application.runService() }

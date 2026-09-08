@@ -120,8 +120,20 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         let campaign = try await store.campaign()
         let bible = try await store.bible()
 
-        guard !bible.characterOptions.professions.isEmpty else {
+        // Tested on the premise rather than on the options. Using "has
+        // professions" as a proxy for "has a world" stranded an imported world
+        // whose options happened to be empty — on this very route, which exists
+        // to stop a campaign being stranded. A guard that reports the wrong
+        // reason is worse than a guard that is merely wrong.
+        guard !bible.premise.isEmpty || !bible.digest.isEmpty else {
             throw HTTPError(.notFound, message: "This campaign has no world yet.")
+        }
+
+        guard !bible.characterOptions.professions.isEmpty else {
+            throw HTTPError(.conflict, message: """
+                This world has no character options, so there is nothing to build a \
+                character from. It was probably imported from an older export.
+                """)
         }
 
         var draft = WorldSmith.Draft()

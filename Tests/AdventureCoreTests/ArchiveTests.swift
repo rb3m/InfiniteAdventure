@@ -208,6 +208,24 @@ struct ArchiveTests {
         #expect(try await source.character().name == "Sal Vance", "the campaign must be untouched")
     }
 
+    @Test("A world with nothing for the wizard to offer is refused at the door")
+    func refusesAWorldWithNoOptions() throws {
+        var archive = Archive(scope: .world)
+        archive.bible = Bible()          // no character options at all
+
+        // It would import perfectly well and then strand the player on a wizard
+        // with nothing on it — a worse failure than a refusal, because it happens
+        // later and says less about why.
+        #expect(throws: Archive.Problem.self) { try archive.check() }
+
+        // A campaign archive is fine without them: it already has a character and
+        // never visits the wizard.
+        var campaign = Archive(scope: .campaign)
+        campaign.bible = Bible()
+        campaign.character = Character()
+        #expect(throws: Never.self) { try campaign.check() }
+    }
+
     @Test("A file from a newer build is refused rather than read optimistically")
     func refusesNewerVersions() throws {
         var archive = Archive(scope: .world)

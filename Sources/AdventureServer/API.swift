@@ -232,6 +232,99 @@ public enum API {
         public let discardedSummaries: [String]
     }
 
+    // MARK: - Settings, backups and archives
+
+    /// The tunable half of the configuration.
+    ///
+    /// A flat mirror of `Services.Settings` rather than the type itself, so the
+    /// wire shape stays a decision of this file — the same reason every other
+    /// view here is not just the model. The port, the bind address, the data root
+    /// and the password are all absent by design: three cannot change without a
+    /// restart, and the fourth must never leave the machine.
+    public struct SettingsView: ResponseEncodable, Codable {
+        public let agyTimeout: Int
+        public let idleTimeout: Int
+        public let shutdownTimeout: Int
+        public let tokenBudget: Int
+        public let verbatimTurns: Int
+        public let recapWindow: Int
+        public let chapterWindows: Int
+        public let recallLimit: Int
+        public let snapshotsRecent: Int
+        public let snapshotStride: Int
+        public let snapshotsStrided: Int
+        public let backupsEnabled: Bool
+        public let backupIntervalHours: Int
+        public let backupsKept: Int
+
+        public var settings: Services.Settings {
+            var timeouts = Configuration.Timeouts()
+            timeouts.agy = agyTimeout
+            timeouts.idle = idleTimeout
+            timeouts.shutdown = shutdownTimeout
+
+            var briefing = Configuration.Briefing()
+            briefing.tokenBudget = tokenBudget
+            briefing.verbatimTurns = verbatimTurns
+            briefing.recapWindow = recapWindow
+            briefing.chapterWindows = chapterWindows
+            briefing.recallLimit = recallLimit
+
+            var snapshots = Configuration.Snapshots()
+            snapshots.recent = snapshotsRecent
+            snapshots.strideInterval = snapshotStride
+            snapshots.strided = snapshotsStrided
+
+            var backups = Configuration.Backups()
+            backups.enabled = backupsEnabled
+            backups.intervalHours = backupIntervalHours
+            backups.keep = backupsKept
+
+            return Services.Settings(
+                timeouts: timeouts, briefing: briefing, snapshots: snapshots, backups: backups
+            )
+        }
+    }
+
+    public struct BackupList: ResponseEncodable, Codable {
+        public let backups: [Backup]
+
+        public struct Backup: Codable, Sendable {
+            public let name: String
+            public let takenAt: String
+            public let kilobytes: Int
+            public let campaigns: Int
+        }
+    }
+
+    public struct ImportResult: ResponseEncodable, Codable {
+        public let slug: String
+        public let stage: String
+        public let turns: Int
+        public let warnings: [String]
+    }
+
+    /// An imported character, offered against the world it is arriving in.
+    ///
+    /// Carries this world's own options alongside the prefill so the wizard can
+    /// be rebuilt from one response — and, more to the point, so the browser is
+    /// never in a position to offer an option this world did not name.
+    public struct PrefillView: ResponseEncodable, Codable {
+        public let name: String
+        public let motivation: String
+        public let appearance: String
+        public let stats: [Sheet.StatValue]
+        /// What they were, wherever they came from. Shown, never offered.
+        public let wasOrigin: String
+        public let wasProfession: String
+        public let wasBackground: String
+        /// This world's nearest option, or empty when it has none.
+        public let origin: String
+        public let profession: String
+        public let background: String
+        public let warnings: [String]
+    }
+
     // MARK: - Requests
 
     public struct RewindRequest: Decodable {

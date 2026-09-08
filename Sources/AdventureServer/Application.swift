@@ -50,6 +50,7 @@ public enum AdventureServer {
         addCampaignRoutes(to: authenticated, services: services)
         addPlayRoutes(to: authenticated, services: services)
         addCreationRoutes(to: authenticated, services: services)
+        addSettingsRoutes(to: authenticated, services: services)
         addStaticRoutes(to: authenticated, services: services)
 
         return router

@@ -148,6 +148,29 @@ public struct Configuration: Codable, Sendable, Equatable {
         public var recallLimit: Int = 5
 
         public init() {}
+
+        /// Held to what the briefing can actually survive.
+        ///
+        /// The floor on the budget is not arbitrary: the sections that can never
+        /// be dropped come to roughly 2,025 tokens on their own, so anything
+        /// below that is a trimmer discarding the story recap on turn two — the
+        /// exact failure the budget was raised from 2,000 to fix. A Settings page
+        /// that let it back down there would reintroduce it silently.
+        public static let budgetBounds = 2500...20000
+        public static let verbatimBounds = 1...10
+        public static let windowBounds = 4...50
+        public static let chapterBounds = 2...20
+        public static let recallBounds = 0...20
+
+        public func clamped() -> Briefing {
+            var result = self
+            result.tokenBudget = tokenBudget.clamped(to: Briefing.budgetBounds)
+            result.verbatimTurns = verbatimTurns.clamped(to: Briefing.verbatimBounds)
+            result.recapWindow = recapWindow.clamped(to: Briefing.windowBounds)
+            result.chapterWindows = chapterWindows.clamped(to: Briefing.chapterBounds)
+            result.recallLimit = recallLimit.clamped(to: Briefing.recallBounds)
+            return result
+        }
     }
 
     public struct Snapshots: Codable, Sendable, Equatable {
@@ -158,6 +181,22 @@ public struct Configuration: Codable, Sendable, Equatable {
         public var strided: Int = 200
 
         public init() {}
+
+        public static let recentBounds = 1...200
+        public static let strideBounds = 2...100
+        public static let stridedBounds = 0...5000
+
+        /// A stride window shorter than the recent one is not wrong so much as
+        /// meaningless — the recent rung already keeps everything inside it — so
+        /// it is widened rather than left to look like a setting that does
+        /// nothing.
+        public func clamped() -> Snapshots {
+            var result = self
+            result.recent = recent.clamped(to: Snapshots.recentBounds)
+            result.strideInterval = strideInterval.clamped(to: Snapshots.strideBounds)
+            result.strided = Swift.max(strided.clamped(to: Snapshots.stridedBounds), result.recent)
+            return result
+        }
     }
 
     public struct Backups: Codable, Sendable, Equatable {

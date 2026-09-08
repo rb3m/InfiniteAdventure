@@ -45,6 +45,54 @@ enum Present {
         )
     }
 
+    static func settings(_ settings: Services.Settings) -> API.SettingsView {
+        API.SettingsView(
+            agyTimeout: settings.timeouts.agy,
+            idleTimeout: settings.timeouts.idle,
+            shutdownTimeout: settings.timeouts.shutdown,
+            tokenBudget: settings.briefing.tokenBudget,
+            verbatimTurns: settings.briefing.verbatimTurns,
+            recapWindow: settings.briefing.recapWindow,
+            chapterWindows: settings.briefing.chapterWindows,
+            recallLimit: settings.briefing.recallLimit,
+            snapshotsRecent: settings.snapshots.recent,
+            snapshotStride: settings.snapshots.strideInterval,
+            snapshotsStrided: settings.snapshots.strided,
+            backupsEnabled: settings.backups.enabled,
+            backupIntervalHours: settings.backups.intervalHours,
+            backupsKept: settings.backups.keep
+        )
+    }
+
+    static func backups(_ entries: [BackupManager.Entry]) -> API.BackupList {
+        API.BackupList(backups: entries.map {
+            API.BackupList.Backup(
+                name: $0.name,
+                takenAt: ISO8601DateFormatter().string(from: $0.takenAt),
+                kilobytes: $0.bytes / 1024,
+                campaigns: $0.campaigns
+            )
+        })
+    }
+
+    static func prefill(_ prefill: Archivist.Prefill, bible: Bible) -> API.PrefillView {
+        API.PrefillView(
+            name: prefill.name,
+            motivation: prefill.motivation,
+            appearance: prefill.appearance,
+            stats: Stat.allCases.map {
+                API.Sheet.StatValue(key: $0.rawValue, label: bible.label(for: $0), value: prefill.stats[$0])
+            },
+            wasOrigin: prefill.wasOrigin,
+            wasProfession: prefill.wasProfession,
+            wasBackground: prefill.wasBackground,
+            origin: prefill.origin,
+            profession: prefill.profession,
+            background: prefill.background,
+            warnings: prefill.warnings
+        )
+    }
+
     static func character(
         _ character: Character,
         campaign: Campaign,

@@ -104,6 +104,8 @@ public struct Archive: Codable, Sendable {
         /// than a bad file — but it is the one thing here that could destroy a
         /// game, so it is checked at the point of writing and not only above it.
         case occupied(String)
+        /// A world with nothing for the character wizard to offer.
+        case noOptions
 
         public var description: String {
             switch self {
@@ -121,6 +123,11 @@ public struct Archive: Codable, Sendable {
                 return "That \(scope.rawValue) export has nothing in it."
             case .occupied(let slug):
                 return "'\(slug)' already has a world. An import always creates a new campaign."
+            case .noOptions:
+                return """
+                    That world has no character options in it, so there would be nothing \
+                    to build a character from. Export it again from a build that has them.
+                    """
             }
         }
     }
@@ -137,8 +144,19 @@ public struct Archive: Codable, Sendable {
         guard scopes.contains(scope) else { throw Problem.wrongScope(expected: scopes, found: scope) }
 
         switch scope {
-        case .campaign, .world:
+        case .campaign:
             guard bible != nil else { throw Problem.empty(scope) }
+        case .world:
+            guard let bible else { throw Problem.empty(scope) }
+            // A world is imported in order to make a character in it, and
+            // `character_options` is the only thing creation offers — that is the
+            // whole mechanism keeping a magic-wielding gnome out of 1920s
+            // Chicago. A world without them imports fine and then strands the
+            // player on a wizard with nothing on it, which is a worse failure
+            // than a refusal here because it happens later and says less.
+            guard !bible.characterOptions.professions.isEmpty else {
+                throw Problem.noOptions
+            }
         case .character:
             guard character != nil else { throw Problem.empty(scope) }
         }

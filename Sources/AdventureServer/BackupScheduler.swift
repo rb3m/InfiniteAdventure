@@ -17,32 +17,29 @@ import Logging
 /// deploys, reboots, a crash loop — still reaches its interval instead of
 /// resetting a timer it never finishes.
 public struct BackupScheduler: Sendable {
-    let dataRoot: DataRoot
-    let settings: Configuration.Backups
+    let services: Services
     let logger: Logger
 
     /// How often to ask. Not how often a backup happens.
     static let tick: Duration = .seconds(600)
 
-    public init(dataRoot: DataRoot, settings: Configuration.Backups, logger: Logger) {
-        self.dataRoot = dataRoot
-        self.settings = settings.clamped()
+    public init(services: Services, logger: Logger) {
+        self.services = services
         self.logger = logger
     }
 
     public func run() async throws {
-        guard settings.enabled else {
-            logger.info("Backups are switched off")
-            return
-        }
-
-        let manager = BackupManager(dataRoot: dataRoot, settings: settings)
-
-        // The first check is immediate. A service that has been down longer than
-        // its interval should back up when it comes back, not wait another ten
-        // minutes to notice — and coming back from being down is exactly when
-        // the disk is least trustworthy.
+        // The manager is rebuilt on every tick rather than held, so that turning
+        // backups off or changing the interval from the Settings page takes
+        // effect within ten minutes instead of at the next restart. A scheduler
+        // that ignored its own setting until a restart would be a switch that
+        // does nothing, which is worse than no switch at all.
+        //
+        // The first check is immediate: a service down longer than its interval
+        // should back up when it comes back rather than wait to notice, and
+        // coming back from being down is exactly when a disk is least trusted.
         while !Task.isCancelled {
+            let manager = await services.backupManager()
             if manager.isDue() { take(with: manager) }
 
             do {
