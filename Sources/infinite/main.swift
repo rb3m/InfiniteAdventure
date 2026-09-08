@@ -31,12 +31,18 @@ case "play":
     }
     try await Play.start(slug: slug, dataRoot: dataRoot, verbose: arguments.verbose)
 
+case "serve":
+    try await Serve.run(dataRoot: dataRoot, webRoot: arguments.webRoot, port: arguments.port)
+
+case "set-password":
+    try Serve.setPassword(dataRoot: dataRoot)
+
 case "campaigns":
     let ids = dataRoot.campaignIDs()
     print(ids.isEmpty ? "No campaigns yet." : ids.joined(separator: "\n"))
 
 case "version":
-    print("Infinite Adventure — Phase 3")
+    print("Infinite Adventure — Phase 4")
 
 default:
     FileHandle.standardError.write(Data("Unknown command: \(arguments.command ?? "")\n".utf8))
@@ -53,15 +59,20 @@ struct Arguments {
     /// Shows the game master's live monologue, the briefing size and the turn
     /// timing. The three things worth knowing when a turn goes wrong.
     let verbose: Bool
+    let port: Int?
+    let webRoot: String?
 
     static let usage = """
     Usage: infinite <command> [--data-root <dir>] [--verbose]
+                              [--port <n>] [--web-root <dir>]
 
       doctor              Check the agy binary, the data root, and what exists
       create [<campaign>] Build a world and a character, then open the scene
       seed [<campaign>]   Build the hand-written fixture campaign instead
       play <campaign>     Play, in the terminal
       campaigns           List what is on disk
+      set-password        Set the one password the service needs
+      serve               Start the HTTP service on the LAN
       version             Print the build phase
 
     While playing: `sheet`, `bag`, `log`, `quit`.
@@ -72,6 +83,8 @@ struct Arguments {
         var root: String?
         var words: [String] = []
         var wantsVerbose = false
+        var chosenPort: Int?
+        var web: String?
 
         while !rest.isEmpty {
             let token = rest.removeFirst()
@@ -80,6 +93,10 @@ struct Arguments {
                 root = rest.removeFirst()
             case "--verbose", "-v":
                 wantsVerbose = true
+            case "--port" where !rest.isEmpty:
+                chosenPort = Int(rest.removeFirst())
+            case "--web-root" where !rest.isEmpty:
+                web = rest.removeFirst()
             default:
                 words.append(token)
             }
@@ -89,6 +106,8 @@ struct Arguments {
         positional = Array(words.dropFirst())
         dataRootPath = root
         verbose = wantsVerbose
+        port = chosenPort
+        webRoot = web
     }
 }
 

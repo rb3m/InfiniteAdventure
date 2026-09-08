@@ -219,7 +219,9 @@ extension Configuration {
 }
 
 extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self {
+    /// Public because the HTTP layer needs it: every number arriving from a
+    /// browser is bounded before it reaches the game.
+    public func clamped(to range: ClosedRange<Self>) -> Self {
         Swift.min(Swift.max(self, range.lowerBound), range.upperBound)
     }
 }

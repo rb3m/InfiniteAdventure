@@ -18,11 +18,20 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: phases 0-3 done
+## Status: phases 0-4 done
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
-Phase 3 built creation, so **a whole game can be played from nothing**:
+Phase 3 built creation. Phase 4 put it behind HTTP, so **the whole game is
+playable from any machine on the LAN**:
+
+```sh
+./.build/debug/infinite set-password       # once; the service will not start without one
+./.build/debug/infinite serve --port 6868
+curl -u :yourpassword http://<mini>:6868/api/campaigns
+```
+
+The terminal path still works and is still the fastest way to try something:
 
 ```sh
 swift build
@@ -43,10 +52,31 @@ A turn takes 10–18 seconds against a briefing of roughly 1,500 tokens. Continu
 holds: characters, keys, debts and grudges survive across turns because they are in
 the database, not in a context window.
 
-Phases 4–7 remain: the HTTP service, the browser interface, rewind and recaps, and
-the LaunchAgent deployment. See `PRD.md` §10.
+Phases 5–7 remain: the browser interface, rewind and recaps, and the LaunchAgent
+deployment. See `PRD.md` §10.
 
-## Four things found by playing, not by reviewing
+## The HTTP surface
+
+Everything except `/api/health` is behind one password (Basic in, signed cookie
+after). All of it has been driven end to end with `curl`, including creating a
+world and playing turns from the LAN address.
+
+| Route | Does |
+| --- | --- |
+| `GET /api/health` | Liveness. The only unauthenticated route |
+| `GET /api/campaigns` | All campaigns, newest first |
+| `POST /api/campaigns` | Wizard answers in, a **draft** world out. Nothing is written yet |
+| `POST /api/campaigns/:slug/refine` | One revision pass over the draft |
+| `POST /api/campaigns/:slug/approve` | Writes the world. Seeds regions and factions as entities |
+| `POST /api/campaigns/:slug/character` | The character **and** the opening scene, in one call |
+| `GET /api/campaigns/:slug` | The last scene plus the sheet, for a reconnecting browser |
+| `GET /api/campaigns/:slug/history` | Past turns, with their checks |
+| `GET /api/campaigns/:slug/sheet` | The side panel |
+| `GET /api/campaigns/:slug/bible` | The world, readable in full |
+| `POST /api/campaigns/:slug/turn` | Play. Returns the scene and the sheet together |
+| `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `ping` |
+
+## Five things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back.
 
@@ -65,6 +95,13 @@ stranger" creates the stranger and attacks them in one turn, and the ledger was
 rolled before either happened. The attack now falls back to the stored entity for
 threat and health — the roll, DC and margin still come from the pre-cast ledger, so
 nothing about the *outcome* is decided after the fact. `DeltaApplier.resolveCheck`.
+
+**Addressed events lost the live monologue.** Inherited from SwiftBlade, whose hub
+routes each event to one client because it runs many conversations at once. Here
+there is one player and one game, and the first `curl` test watched a whole turn
+in silence because the tab holding the SSE stream had a different client cookie
+from the one that posted the turn. The hub is now **broadcast-only** with a single
+replay buffer — the failure is removed rather than documented. `EventHub`.
 
 **The token budget was below its own floor.** The PRD specified 2,000; the sections
 that can never be dropped — rules, contract and ledger — come to ~2,025 on their
@@ -94,6 +131,13 @@ master. `Configuration.Briefing.tokenBudget`, `BriefingBuilder.Section`.
 | `Sources/AdventureCore/Store/CampaignStore*.swift` | One actor per campaign database, on a serial queue |
 | `Sources/AdventureCore/Backends/Agy*.swift` | The agy CLI contract. Copied from SwiftBlade; do not re-derive |
 | `Sources/AdventureCore/Process/` | Subprocess plumbing, deadlines, orphan sweeping. Copied |
+| `Sources/AdventureServer/Application.swift` | Router assembly; what is behind auth and what is not |
+| `Sources/AdventureServer/EventHub.swift` | **SSE fan-out. Broadcast-only — read the note above** |
+| `Sources/AdventureServer/API.swift` | The wire shapes. Deliberately not the model types |
+| `Sources/AdventureServer/Presenters.swift` | Model types in, wire shapes out, all in one file |
+| `Sources/AdventureServer/Services.swift` | The service bag, and the campaign-store cache |
+| `Sources/AdventureServer/Routes/` | One file per area of the surface |
+| `Sources/AdventureServer/AuthenticationMiddleware.swift` | Basic auth, two cookies, the throttle. Copied |
 | `Sources/infinite/Create.swift` | The creation wizard. Fixed screens, no model calls of its own |
 | `Sources/infinite/Play.swift` | The terminal game loop |
 | `Sources/infinite/Fixture.swift` | A hand-written campaign, so the engine is testable without the wizard |
@@ -158,6 +202,20 @@ the option was never on the list, rather than being filtered out later.
 path. Giving it its own would mean two places to keep the tone and the delta
 contract right.
 
+**Every number arriving from a browser is bounded before it reaches the game.**
+Tone sliders clamp to 0-10; a stat spread that does not total the pool is refused
+in favour of the model's suggestion, then an even spread. Not only against a
+malicious client: a browser holding a stale pool size would otherwise create a
+character permanently and invisibly stronger than the rules allow. `Spend.stats`.
+
+**A slug is a directory name, so it is sanitised, not trusted.** `../../etc/passwd`
+becomes `etc-passwd`. There is no path traversal to reason about because there is
+no path.
+
+**The draft world is held in memory until approved.** An abandoned creation then
+leaves nothing behind but an empty campaign row, rather than a half-built world in
+the campaign list.
+
 **Copied from SwiftBlade, not depended on.** The two services must be able to drift
 apart without one breaking the other. Comments came across with the code, because
 the comments are where the debugging is recorded.
@@ -173,6 +231,11 @@ starting with dashes is parsed as a CLI option.
 **Keep the data root out of iCloud Drive.** The first access raises a macOS consent
 dialog, and on a headless server that dialog waits forever for a click nobody will
 make. A hung syscall looks exactly like a hung model.
+
+**6868 must never be port-forwarded.** Basic auth over plain HTTP sends the
+password base64-encoded, not encrypted. On a single-user LAN that is the accepted
+trade — but the service drives a CLI agent with skip-permissions against the
+filesystem, so it must stay on the LAN.
 
 **Two deadlines, not one.** A wall clock cannot tell productive work from a hang.
 The ceiling is the backstop; `timeouts.idle` is the working deadline, and it must
@@ -191,6 +254,8 @@ swift build
 ./.build/debug/infinite seed <campaign>       # ...or the hand-written fixture instead
 ./.build/debug/infinite play <campaign> -v    # -v shows the monologue and timings
 ./.build/debug/infinite campaigns
+./.build/debug/infinite set-password          # required once before serve will start
+./.build/debug/infinite serve [--port n] [--web-root dir]
 ./scripts/test.sh
 ```
 

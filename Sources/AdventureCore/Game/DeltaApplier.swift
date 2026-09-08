@@ -21,6 +21,10 @@ public struct DeltaApplier: Sendable {
     }
 
     public struct Applied: Sendable {
+        /// Memberwise-empty, so a caller reconstructing a past turn from the
+        /// database can fill in what it knows and leave the rest.
+        public init() {}
+
         public var warnings: [String] = []
         public var check: CheckRecord?
         public var damageTaken: Int = 0
