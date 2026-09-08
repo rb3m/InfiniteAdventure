@@ -106,6 +106,8 @@ public struct Archive: Codable, Sendable {
         case occupied(String)
         /// A world with nothing for the character wizard to offer.
         case noOptions
+        /// Asked to export something this campaign has not got yet.
+        case nothingToExport(Scope)
 
         public var description: String {
             switch self {
@@ -123,6 +125,8 @@ public struct Archive: Codable, Sendable {
                 return "That \(scope.rawValue) export has nothing in it."
             case .occupied(let slug):
                 return "'\(slug)' already has a world. An import always creates a new campaign."
+            case .nothingToExport(let scope):
+                return "This campaign has no \(scope.rawValue) yet — there would be nothing in the file."
             case .noOptions:
                 return """
                     That world has no character options in it, so there would be nothing \

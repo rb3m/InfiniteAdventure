@@ -31,8 +31,23 @@ public struct Archivist: Sendable {
             // Only the person. A character export carrying its world would make
             // "the same character in a different world" impossible to express,
             // which is the entire reason the scope exists.
-            archive.character = try await store.character()
+            let character = try await store.character()
+
+            // Every campaign has a character *row* from the moment it is created,
+            // so "there is a character" cannot be tested by its existence. An
+            // export of the empty one would download, save, and then fail to
+            // import for reasons that have nothing to do with the file.
+            guard !character.name.isEmpty else { throw Archive.Problem.nothingToExport(scope) }
+
+            archive.character = character
             return archive
+        }
+
+        // Lifted out of the guard: the right side of `||` is an autoclosure and
+        // cannot suspend.
+        let bible = try await store.bible()
+        guard !bible.premise.isEmpty || !bible.digest.isEmpty else {
+            throw Archive.Problem.nothingToExport(scope)
         }
 
         var settings = Archive.Settings()
@@ -45,7 +60,7 @@ public struct Archivist: Sendable {
         settings.wishes = campaign.wishes
 
         archive.campaign = settings
-        archive.bible = try await store.bible()
+        archive.bible = bible
 
         var world = Archive.World()
         world.entities = try await store.allEntities()

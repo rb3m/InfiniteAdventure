@@ -170,6 +170,17 @@ function startWorldWizard() {
   show("world");
 }
 
+/// Selects a chip by value, as though it had been clicked.
+///
+/// Actually clicks it, rather than setting `aria-pressed` here: the handler in
+/// `buildChips` also clears the free-text field beside the group, and a second
+/// implementation of "a chip is chosen" would drift from that the first time
+/// either changed.
+function pickChip(containerId, value) {
+  const chip = [...$(containerId).children].find((node) => node.dataset.value === value);
+  chip?.click();
+}
+
 /// A chip group behaving as one radio control.
 ///
 /// `aria-pressed` rather than a hidden radio input: the chips are buttons, and
@@ -988,6 +999,252 @@ $("show-bible").addEventListener("click", () => openDialog("The world", async ()
   return body;
 }));
 
+// ── Settings ─────────────────────────────────────────────────────────
+//
+// Declared as a list rather than written out as markup, because these are
+// fourteen instances of one thing — a bounded number with a label — and fourteen
+// hand-written fieldsets is fourteen places for a name to be typed wrong. The
+// `min` and `max` here mirror the server's bounds so the browser can say no
+// first; the server says no *again*, and its answer is what gets displayed.
+
+const SETTINGS = [
+  ["The game master", [
+    ["agyTimeout", "Hard ceiling (seconds)", 60, 3600],
+    ["idleTimeout", "Silence before a hang", 20, 1800],
+    ["shutdownTimeout", "Shutdown grace", 5, 120],
+  ]],
+  ["The briefing", [
+    ["tokenBudget", "Token budget", 2500, 20000],
+    ["verbatimTurns", "Turns quoted in full", 1, 10],
+    ["recapWindow", "Turns folded per recap", 4, 50],
+    ["chapterWindows", "Recaps folded per chapter", 2, 20],
+    ["recallLimit", "Entities recalled", 0, 20],
+  ]],
+  ["Rewind points", [
+    ["snapshotsRecent", "Keep every turn, for", 1, 200],
+    ["snapshotStride", "Then keep every", 2, 100],
+    ["snapshotsStrided", "…back as far as", 0, 5000],
+  ]],
+];
+
+const BACKUP_FIELDS = [
+  ["backupIntervalHours", "Every (hours)", 1, 168],
+  ["backupsKept", "How many to keep", 1, 90],
+];
+
+function numberRow(key, label, min, max) {
+  const row = el("div", "slider-row");
+  const input = Object.assign(document.createElement("input"), {
+    type: "number", id: `set-${key}`, min, max, step: 1,
+  });
+
+  const labelNode = el("label", null, label);
+  labelNode.htmlFor = input.id;
+  row.append(labelNode, input, el("output", null, ""));
+  return row;
+}
+
+async function showSettings() {
+  const fields = $("settings-fields");
+  fields.replaceChildren();
+
+  for (const [heading, rows] of SETTINGS) {
+    const group = el("fieldset");
+    group.append(el("legend", null, heading));
+
+    const sliders = el("div", "sliders");
+    for (const [key, label, min, max] of rows) sliders.append(numberRow(key, label, min, max));
+    group.append(sliders);
+    fields.append(group);
+  }
+
+  const backups = $("backup-fields");
+  backups.replaceChildren();
+  for (const [key, label, min, max] of BACKUP_FIELDS) backups.append(numberRow(key, label, min, max));
+
+  fillSettings(await api("/api/settings"));
+  await refreshBackups();
+  await fillExports();
+  show("settings");
+}
+
+/// Always from the server's answer, never from what was typed.
+///
+/// The service clamps, so the two differ whenever somebody asks for something
+/// out of range — and a form that went on showing the number it sent would be
+/// telling the player the game is running on a value it is not.
+function fillSettings(settings) {
+  for (const [key, value] of Object.entries(settings)) {
+    const input = $(`set-${key}`);
+    if (input) input.value = value;
+  }
+  $("backups-enabled").checked = settings.backupsEnabled;
+}
+
+function readSettings() {
+  const body = { backupsEnabled: $("backups-enabled").checked };
+  for (const [key] of [...SETTINGS.flatMap(([, rows]) => rows), ...BACKUP_FIELDS]) {
+    body[key] = Number($(`set-${key}`).value);
+  }
+  return body;
+}
+
+$("settings-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    fillSettings(await api("/api/settings", { method: "PUT", body: JSON.stringify(readSettings()) }));
+    button.textContent = "Saved";
+    setTimeout(() => { button.textContent = "Save"; }, 1500);
+  } catch (error) {
+    $("import-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function refreshBackups() {
+  const { backups } = await api("/api/backups");
+  const list = $("backup-list");
+  list.replaceChildren();
+
+  if (!backups.length) {
+    list.append(el("li", null, "None yet."));
+    return;
+  }
+
+  for (const backup of backups) {
+    const when = new Date(backup.takenAt).toLocaleString();
+    list.append(el("li", null, `${when} — ${backup.campaigns} campaign(s), ${backup.kilobytes} KB`));
+  }
+}
+
+$("backup-now").addEventListener("click", async (event) => {
+  event.target.disabled = true;
+  try {
+    await api("/api/backups", { method: "POST" });
+    await refreshBackups();
+  } finally {
+    event.target.disabled = false;
+  }
+});
+
+/// Plain links, not fetches.
+///
+/// The response carries `Content-Disposition`, so the browser saves the file by
+/// itself — no blob, no object URL, and nothing for a script to get wrong about
+/// a filename the server has already decided.
+async function fillExports() {
+  const { campaigns } = await api("/api/campaigns");
+  const list = $("export-list");
+  list.replaceChildren();
+
+  for (const campaign of campaigns) {
+    const row = el("div", "export-row");
+    const name = el("strong", null, campaign.title || campaign.slug);
+    // The slug as well as the title, because two campaigns from the same world
+    // share a title and the slug is the only thing that tells them apart. Two
+    // rows both reading "Ravensmoor" is a choice with no information in it.
+    name.append(el("span", "muted", ` · ${campaign.slug}`));
+    row.append(name);
+
+    // Only the scopes this campaign actually has something for. A link that
+    // downloads an empty file and then fails to import is a worse experience
+    // than a link that is not there.
+    const scopes = ["world"];
+    if (campaign.stage === "playing" || campaign.stage === "opening") scopes.unshift("campaign");
+    if (campaign.characterName) scopes.push("character");
+
+    const links = el("span", "export-links");
+    for (const scope of scopes) {
+      const link = el("a", "export-link", scope);
+      link.href = `/api/campaigns/${campaign.slug}/export?scope=${scope}`;
+      link.setAttribute("download", "");
+      links.append(link);
+    }
+    row.append(links);
+    list.append(row);
+  }
+
+  if (!campaigns.length) list.append(el("p", "muted", "Nothing to export yet."));
+}
+
+$("import-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const status = $("import-status");
+  status.textContent = `Reading ${file.name}…`;
+
+  try {
+    const result = await api("/api/import", { method: "POST", body: await file.text() });
+    status.textContent = result.turns
+      ? `Imported as “${result.slug}” — ${result.turns} turns. ${result.warnings.join(" ")}`
+      : `Imported the world as “${result.slug}”. ${result.warnings.join(" ")}`;
+    await fillExports();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    // So choosing the same file twice fires `change` the second time.
+    event.target.value = "";
+  }
+});
+
+// ── Bringing a character to a new world ──────────────────────────────
+
+$("character-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const status = $("character-import-status");
+  status.textContent = `Reading ${file.name}…`;
+
+  try {
+    const prefill = await api(`/api/campaigns/${state.campaign}/import-character`, {
+      method: "POST",
+      body: await file.text(),
+    });
+
+    $("char-name").value = prefill.name;
+    $("char-motivation").value = prefill.motivation;
+    $("char-appearance").value = prefill.appearance;
+
+    for (const stat of prefill.stats) {
+      const slider = $(`stat-${stat.key}`);
+      if (slider) slider.value = stat.value;
+    }
+    // One synthetic `input` re-runs the pool arithmetic that the sliders own,
+    // rather than this file growing a second copy of it. The server has already
+    // fitted the spread to this world's pool, so it cannot overspend — but the
+    // caps and the readout still have to catch up with the new values.
+    $("stat-sliders").querySelector("input")?.dispatchEvent(new Event("input"));
+
+    // Only ever a chip this world actually offers. An empty suggestion leaves
+    // the question unanswered rather than answering it wrongly — a near-miss
+    // the player takes for a considered equivalent is worse than no answer.
+    for (const [container, value] of [
+      ["origin-chips", prefill.origin],
+      ["profession-chips", prefill.profession],
+      ["background-chips", prefill.background],
+    ]) {
+      if (value) pickChip(container, value);
+    }
+
+    const was = [prefill.wasProfession, prefill.wasOrigin].filter(Boolean).join(", ");
+    status.textContent = [
+      `${prefill.name} was ${was}.`,
+      prefill.profession ? "" : "This world has no equivalent, so pick something above.",
+      ...prefill.warnings,
+    ].filter(Boolean).join(" ");
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    event.target.value = "";
+  }
+});
+
 // ── Navigation ───────────────────────────────────────────────────────
 
 for (const button of document.querySelectorAll("[data-goto]")) {
@@ -995,8 +1252,13 @@ for (const button of document.querySelectorAll("[data-goto]")) {
     const target = button.dataset.goto;
     if (target === "campaigns") return showCampaigns();
     if (target === "world") return startWorldWizard();
+    if (target === "settings") return showSettings();
   });
 }
+
+$("show-settings").addEventListener("click", () => {
+  showSettings().catch((error) => setStatus(error.message));
+});
 
 $("new-campaign").addEventListener("click", () => {
   state.campaign = null;

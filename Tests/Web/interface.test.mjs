@@ -59,7 +59,8 @@ test("every class the script applies is styled", () => {
                       "campaign", "stat", "quest-item", "pulse", "low", "ok",
                       "fail", "hurt", "gain", "slider-row", "digest",
                       "field", "fields", "passage-turns", "dialog-actions",
-                      "rewind-list", "rewind-point"]) {
+                      "rewind-list", "rewind-point", "export-row", "export-links",
+                      "export-link"]) {
     assert.ok(css.includes(`.${name}`), `.${name} is applied by app.js but never styled`);
   }
 });
@@ -196,4 +197,41 @@ test("a rewind rebuilds the column from the server rather than trimming it", () 
   const rewind = script.slice(script.indexOf("function confirmRewind"));
   assert.ok(rewind.includes("await reloadScenes()"), "the rewind must re-read the history");
   assert.ok(!/scenes[^\n]*removeChild|lastElementChild\.remove/.test(rewind));
+});
+
+test("the settings form is built from one list, not fourteen hand-written rows", () => {
+  // Fourteen bounded numbers written out by hand is fourteen places for a name
+  // to be typed wrong, and a mistyped one is a control that silently does
+  // nothing — which looks exactly like a control the server ignored.
+  assert.ok(script.includes("const SETTINGS = ["));
+
+  const keys = [...script.matchAll(/\["(\w+)", "[^"]+", -?\d+, \d+\]/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 13, `expected the settings list, found ${keys.length} rows`);
+
+  // Every key the form reads must be one the form also writes, or saving sends
+  // a field the page never showed.
+  assert.ok(script.includes("$(`set-${key}`)"));
+});
+
+test("the settings form redisplays what the server stored, not what was typed", () => {
+  // The service clamps. A form that went on showing the number it submitted
+  // would be telling the player the game is running on a value it is not.
+  const submit = script.slice(script.indexOf('$("settings-form").addEventListener'));
+  assert.match(submit.slice(0, 400), /fillSettings\(await api\("\/api\/settings", \{ method: "PUT"/);
+});
+
+test("an export is a link the browser saves, not a blob the script builds", () => {
+  // The response carries Content-Disposition, so there is nothing for a script
+  // to get wrong about a filename the server has already decided.
+  assert.ok(script.includes('link.setAttribute("download", "")'));
+  assert.ok(!script.includes("createObjectURL"));
+});
+
+test("an imported character can only ever pick a chip this world offers", () => {
+  // character_options is the whole mechanism keeping a magic-wielding gnome out
+  // of 1920s Chicago. The prefill may name an origin this world has never heard
+  // of, and the wizard must not offer it just because a file said so.
+  const handler = script.slice(script.indexOf('$("character-file").addEventListener'));
+  assert.ok(handler.includes("if (value) pickChip("), "an empty suggestion must leave the chips alone");
+  assert.ok(!/buildChips\([^)]*prefill/.test(handler), "the prefill must not add options");
 });
