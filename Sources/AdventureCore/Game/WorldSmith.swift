@@ -25,6 +25,12 @@ public struct WorldSmith: Sendable {
         public var title: String = ""
         public var currencyName: String = "coins"
         public var bible: Bible = Bible()
+
+        public init(title: String = "", currencyName: String = "coins", bible: Bible = Bible()) {
+            self.title = title
+            self.currencyName = currencyName
+            self.bible = bible
+        }
     }
 
     /// What the character starts with.

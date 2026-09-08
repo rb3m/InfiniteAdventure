@@ -18,17 +18,17 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: phases 0-4 done
+## Status: phases 0-5 done
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
-Phase 3 built creation. Phase 4 put it behind HTTP, so **the whole game is
-playable from any machine on the LAN**:
+Phase 3 built creation. Phase 4 put it behind HTTP and Phase 5 built the browser
+interface, so **the whole game is playable from any machine on the LAN**:
 
 ```sh
 ./.build/debug/infinite set-password       # once; the service will not start without one
 ./.build/debug/infinite serve --port 6868
-curl -u :yourpassword http://<mini>:6868/api/campaigns
+# then open http://<mini>:6868 in any browser on the LAN
 ```
 
 The terminal path still works and is still the fastest way to try something:
@@ -52,8 +52,30 @@ A turn takes 10–18 seconds against a briefing of roughly 1,500 tokens. Continu
 holds: characters, keys, debts and grudges survive across turns because they are in
 the database, not in a context window.
 
-Phases 5–7 remain: the browser interface, rewind and recaps, and the LaunchAgent
-deployment. See `PRD.md` §10.
+Phases 6 and 7 remain: rewind and rolling recaps, and the LaunchAgent deployment.
+See `PRD.md` §10.
+
+## The interface
+
+`Web/` is three files and no build step. Deploying it is copying the directory.
+
+| File | Holds |
+| --- | --- |
+| `Web/index.html` | The whole shell. Five views, shown one at a time — no router |
+| `Web/assets/app.js` | State, fetching, rendering, SSE |
+| `Web/assets/app.css` | One stylesheet. The narration is serif; everything else stays out of its way |
+| `Web/assets/markdown.js` | **The only thing that turns model output into HTML.** Escapes before it inserts |
+
+Five screens: campaign picker → world wizard → draft review and refinement →
+character wizard → the game. The game is a prose column with a live side panel,
+free text at the bottom, and the game master's three suggestions as buttons that
+**fill the box rather than submitting** — a prompt, never a menu.
+
+`Tests/Web/` runs under `node --test` and is wired into `scripts/test.sh`. It
+checks the markdown renderer, and it checks the shell and the script against each
+other: every `$("id")` the script looks up must exist in the HTML, every class it
+applies must be styled, and `innerHTML` must be assigned exactly once, from
+`renderMarkdown`. That is the class of bug a bundler would catch for free.
 
 ## The HTTP surface
 
@@ -76,7 +98,7 @@ world and playing turns from the LAN address.
 | `POST /api/campaigns/:slug/turn` | Play. Returns the scene and the sheet together |
 | `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `ping` |
 
-## Five things found by playing, not by reviewing
+## Seven things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back.
 
@@ -95,6 +117,20 @@ stranger" creates the stranger and attacks them in one turn, and the ledger was
 rolled before either happened. The attack now falls back to the stored entity for
 threat and health — the roll, DC and margin still come from the pre-cast ledger, so
 nothing about the *outcome* is decided after the fact. `DeltaApplier.resolveCheck`.
+
+**A derived slug collided with an existing campaign.** With no name given, the
+slug came from the genre — so a second "weird west" campaign landed on the first
+one's directory and was refused as already having a world, which reads as the game
+declining to let you play a genre twice. Derived names now take the first free
+variant (`weird-west-2`); a name the player *typed* is still respected as-is,
+because renaming that would put their campaign somewhere they did not ask for.
+`Slug.unique`.
+
+**Creation was not resumable in a browser.** The draft world lives in memory until
+approved, which is right — an abandoned creation should leave nothing behind. But
+a campaign already at the `character` stage has a world that was invented, refined
+and approved, and closing the tab stranded it with no way back. `GET
+/api/campaigns/:slug/creation` hands the options back from the stored bible.
 
 **Addressed events lost the live monologue.** Inherited from SwiftBlade, whose hub
 routes each event to one client because it runs many conversations at once. Here
@@ -138,7 +174,8 @@ master. `Configuration.Briefing.tokenBudget`, `BriefingBuilder.Section`.
 | `Sources/AdventureServer/Services.swift` | The service bag, and the campaign-store cache |
 | `Sources/AdventureServer/Routes/` | One file per area of the surface |
 | `Sources/AdventureServer/AuthenticationMiddleware.swift` | Basic auth, two cookies, the throttle. Copied |
-| `Sources/infinite/Create.swift` | The creation wizard. Fixed screens, no model calls of its own |
+| `Web/` | The interface. Three files, no build step — see above |
+| `Sources/infinite/Create.swift` | The terminal creation wizard. Fixed screens, no model calls of its own |
 | `Sources/infinite/Play.swift` | The terminal game loop |
 | `Sources/infinite/Fixture.swift` | A hand-written campaign, so the engine is testable without the wizard |
 
@@ -215,6 +252,18 @@ no path.
 **The draft world is held in memory until approved.** An abandoned creation then
 leaves nothing behind but an empty campaign row, rather than a half-built world in
 the campaign list.
+
+**The slug is returned, never re-derived.** The browser had its own copy of the
+slug rule for exactly one commit. One rule in two places drifts silently the first
+time the server's version changes, so `DraftView.slug` carries it.
+
+**Suggestions fill the input; they do not submit it.** The free-text field is the
+real interface and a suggestion is a prompt. Making them submit would quietly turn
+a go-anywhere game into a three-button one.
+
+**The panel never collapses on a phone — it moves above the prose.** "What am I
+carrying" must never cost a turn, and a panel behind a toggle makes it cost a tap
+and a decision, which is the same thing.
 
 **Copied from SwiftBlade, not depended on.** The two services must be able to drift
 apart without one breaking the other. Comments came across with the code, because

@@ -513,7 +513,7 @@ Each phase ends somewhere it is safe to stop.
 | **2 · The turn engine** | Briefing assembly, the Outcome Ledger, the agy call, delta parse → validate → apply, dice log, XP, death | `infinite play <campaign>` is a playable game **in the terminal**. This is the phase that proves the design |
 | **3 · Creation flows** | The wizard, bible generation, the refinement loop, character creation, the opening scene | A world and character can be made from nothing and the first scene reads well |
 | **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | Playable from another machine on the LAN through `curl` |
-| **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | Playable in a browser, comfortably, for an hour |
+| **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
 | **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention | A 60-turn campaign stays coherent, and a bad turn can be taken back |
 | **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page | Survives a reboot of the Mini and answers on the LAN unattended |
 

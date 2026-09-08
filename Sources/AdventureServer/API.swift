@@ -197,6 +197,13 @@ public enum API {
     /// The world as offered for approval, plus what character creation may choose
     /// from. Sent together because the browser shows them on one screen.
     public struct DraftView: ResponseEncodable, Codable {
+        /// Where to send the next request.
+        ///
+        /// Returned rather than left for the client to re-derive from the title.
+        /// The browser had its own copy of the slug rule for exactly one commit,
+        /// which is one rule in two places and the kind that drifts silently the
+        /// first time the server's version changes.
+        public let slug: String
         public let title: String
         public let currencyName: String
         public let premise: String

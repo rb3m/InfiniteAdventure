@@ -283,6 +283,28 @@ struct SlugTests {
         #expect(!Slug.make("a/b/c").contains("/"))
     }
 
+    @Test("An unchosen name never lands on an existing campaign")
+    func unchosenSlugsAreUnique() {
+        // Found by walking the browser's own request sequence: a second campaign
+        // of the same genre slugged to the same directory and was refused as
+        // already having a world, which reads as the game declining to let you
+        // play a genre twice.
+        #expect(Slug.unique("weird-west", taken: []) == "weird-west")
+        #expect(Slug.unique("weird-west", taken: ["weird-west"]) == "weird-west-2")
+        #expect(Slug.unique("weird-west", taken: ["weird-west", "weird-west-2"]) == "weird-west-3")
+
+        // Numbered rather than timestamped: a slug is read in a URL and a
+        // directory listing, and nobody wants to look at an epoch twice.
+        #expect(!Slug.unique("weird-west", taken: ["weird-west"]).contains("17"))
+    }
+
+    @Test("A name the player chose is respected, collision or not")
+    func chosenSlugsAreNotRenamed() {
+        // Only the *derived* name is made unique. Renaming a slug the player
+        // typed would silently put their campaign somewhere they did not ask for.
+        #expect(Slug.make("Gilded Basin") == "gilded-basin")
+    }
+
     @Test("An unusable name still yields something")
     func emptySlugGetsAName() {
         #expect(!Slug.make("").isEmpty)

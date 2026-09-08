@@ -17,3 +17,15 @@ swift test \
     -Xlinker -rpath -Xlinker "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$LIBS" \
     "$@"
+
+# The web interface has no build step, so its only test dependency is node —
+# which the service itself does not need. Skipped with a notice rather than
+# failing the run on a machine that has not got it.
+if command -v node > /dev/null 2>&1; then
+    echo ""
+    echo "Web (node $(node --version)):"
+    node --test Tests/Web/
+else
+    echo ""
+    echo "Web: skipped — node is not installed, so the interface tests did not run."
+fi

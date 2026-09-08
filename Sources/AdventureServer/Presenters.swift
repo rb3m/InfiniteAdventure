@@ -152,8 +152,9 @@ enum Present {
         )
     }
 
-    static func draft(_ draft: WorldSmith.Draft, statPool: Int) -> API.DraftView {
+    static func draft(_ draft: WorldSmith.Draft, slug: String, statPool: Int) -> API.DraftView {
         API.DraftView(
+            slug: slug,
             title: draft.title,
             currencyName: draft.currencyName,
             premise: draft.bible.premise,

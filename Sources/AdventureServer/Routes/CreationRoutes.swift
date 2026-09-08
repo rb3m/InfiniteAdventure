@@ -13,7 +13,16 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
     /// call, so a failure there costs the call and not the answers.
     router.post("/api/campaigns") { request, context -> API.DraftView in
         let body = try await request.decode(as: API.CreateRequest.self, context: context)
-        let slug = Slug.make(body.slug ?? body.genre)
+
+        // A name the player did not choose must not collide with one they made
+        // earlier. Without this, a second "weird west" campaign lands on the
+        // first one's directory and is refused as already having a world — which
+        // reads as the game refusing to let you play the same genre twice.
+        // The `await` is lifted out of the `??`, whose right side is an autoclosure
+        // and cannot suspend.
+        let existing = await services.dataRoot.campaignIDs()
+        let slug = body.slug.map { Slug.make($0) }
+            ?? Slug.unique(Slug.make(body.genre), taken: existing)
 
         let store = try await services.store(for: slug)
         var campaign = try await store.campaign()
@@ -42,7 +51,7 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         draft.bible.normalise()
         await services.setDraft(draft, for: slug)
 
-        return Present.draft(draft, statPool: await services.configuration.game.startingStatPool)
+        return Present.draft(draft, slug: slug, statPool: await services.configuration.game.startingStatPool)
     }
 
     router.post("/api/campaigns/:slug/refine") { request, context -> API.DraftView in
@@ -64,7 +73,7 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         revised.bible.normalise()
         await services.setDraft(revised, for: slug)
 
-        return Present.draft(revised, statPool: await services.configuration.game.startingStatPool)
+        return Present.draft(revised, slug: slug, statPool: await services.configuration.game.startingStatPool)
     }
 
     /// Approving the draft is what actually writes a world.
@@ -89,7 +98,37 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         try await Seed.world(draft.bible, into: store)
 
         await services.setDraft(nil, for: slug)
-        return Present.draft(draft, statPool: await services.configuration.game.startingStatPool)
+        return Present.draft(draft, slug: slug, statPool: await services.configuration.game.startingStatPool)
+    }
+
+    /// What creation currently has to offer, whether or not it has been approved.
+    ///
+    /// This is what makes character creation resumable in a browser. The draft
+    /// lives in memory until approval, but afterwards the bible is on disk — and
+    /// a campaign left at the `character` stage needs its options back before it
+    /// can go any further. Without this a closed tab stranded a world that had
+    /// been approved and paid for.
+    router.get("/api/campaigns/:slug/creation") { _, context -> API.DraftView in
+        let slug = try context.parameters.require("slug")
+        let pool = await services.configuration.game.startingStatPool
+
+        if let pending = await services.draft(for: slug) {
+            return Present.draft(pending, slug: slug, statPool: pool)
+        }
+
+        let store = try await services.store(for: slug)
+        let campaign = try await store.campaign()
+        let bible = try await store.bible()
+
+        guard !bible.characterOptions.professions.isEmpty else {
+            throw HTTPError(.notFound, message: "This campaign has no world yet.")
+        }
+
+        var draft = WorldSmith.Draft()
+        draft.title = campaign.title
+        draft.currencyName = campaign.currencyName
+        draft.bible = bible
+        return Present.draft(draft, slug: slug, statPool: pool)
     }
 
     /// The character, and the opening scene in the same call.
@@ -198,6 +237,22 @@ enum Slug {
         // directory itself and a long one would hit the filesystem's limit.
         let trimmed = String(body.prefix(48))
         return trimmed.isEmpty ? "campaign-\(Int(Date().timeIntervalSince1970))" : trimmed
+    }
+
+    /// The first free variant: `weird-west`, then `weird-west-2`, and so on.
+    ///
+    /// Numbered rather than stamped with a timestamp, because a slug is what the
+    /// player sees in a URL and reads in a directory listing, and
+    /// `weird-west-1789412034` is not something anybody wants to look at twice.
+    static func unique(_ base: String, taken: [String]) -> String {
+        let existing = Set(taken)
+        guard existing.contains(base) else { return base }
+
+        for suffix in 2...99 where !existing.contains("\(base)-\(suffix)") {
+            return "\(base)-\(suffix)"
+        }
+
+        return "\(base)-\(Int(Date().timeIntervalSince1970))"
     }
 }
 
