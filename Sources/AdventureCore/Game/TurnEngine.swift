@@ -10,6 +10,7 @@ public actor TurnEngine {
     let narrator: Narrator
     let configuration: Configuration
     let gate: TurnGate
+    let chronicler: Chronicler
 
     private var dice: Dice
 
@@ -22,6 +23,7 @@ public actor TurnEngine {
         self.store = store
         self.narrator = narrator
         self.configuration = configuration
+        self.chronicler = Chronicler(narrator: narrator, configuration: configuration.briefing)
         self.dice = Dice(seed: seed)
         // One turn at a time. The Mini has 8 GB and an agy subprocess is not
         // small; more importantly, two turns resolving against the same world
@@ -83,6 +85,12 @@ public actor TurnEngine {
         } catch {
             snapshotWarning = "This turn could not be snapshotted, so it cannot be taken back: \(error)"
         }
+
+        // Fold anything owed before the briefing is assembled, so this turn is
+        // briefed on the record as it now stands rather than on the record as it
+        // was one window ago. Inside the gate, so the fold and a turn can never
+        // want the one agy subprocess at the same time. See `Chronicler`.
+        campaign = try await catchUpTheRecord(campaign, onProgress: onProgress)
 
         // The dice come first, before the game master has seen a word of what the
         // player typed. That ordering is the whole safeguard behind the ledger.
@@ -180,6 +188,54 @@ public actor TurnEngine {
         }
 
         return Outcome(turn: turn, applied: applied, briefingTokens: briefing.estimatedTokens)
+    }
+
+    /// Folds finished turns into the record, and closes a chapter when one ends.
+    ///
+    /// Returns the campaign because closing a chapter changes it, and the turn
+    /// about to be played must be stamped with the chapter it actually belongs
+    /// to rather than the one that ended a moment ago.
+    ///
+    /// Nothing here can fail the turn. A record that could not be folded is a
+    /// briefing with a shorter memory; a turn refused over it would be a game
+    /// that stops working after turn twelve.
+    private func catchUpTheRecord(
+        _ campaign: Campaign,
+        onProgress: (@Sendable (String) async -> Void)?
+    ) async throws -> Campaign {
+        var campaign = campaign
+
+        let written: [Recap]
+        do {
+            written = try await chronicler.catchUp(
+                store: store,
+                campaign: campaign,
+                bible: try await store.bible(),
+                onProgress: onProgress
+            )
+        } catch {
+            return campaign
+        }
+
+        // A chapter closing is the one thing here with consequences outside the
+        // recaps table: the counter the turns are stamped with moves on, and the
+        // snapshot at this turn stops being disposable. That snapshot is the world
+        // as the chapter ended — it was taken moments ago, at the top of this
+        // turn — so the chapter is claimed by promoting it rather than by copying
+        // the database a second time.
+        for chapter in written where chapter.kind == "chapter" {
+            campaign.chapter += 1
+            try? await store.markSnapshot(turn: campaign.turn + 1, as: "chapter")
+
+            try? await store.record(WorldEvent(
+                turn: chapter.toTurn,
+                kind: "chapter",
+                description: "Chapter \(campaign.chapter - 1) ended: \(chapter.text)"
+            ))
+        }
+
+        if !written.isEmpty { try await store.save(campaign) }
+        return campaign
     }
 
     /// Reads everything the briefing needs, in one place.

@@ -387,15 +387,22 @@ struct HistoryTests {
         #expect(checks.first.map { $0.roll + $0.modifier - $0.dc } == 4)
     }
 
-    @Test("Recaps are ordered long view first")
+    @Test("Recaps are ordered long view first, and a folded window is not repeated")
     func recapsOrderChaptersBeforeWindows() async throws {
         let scratch = Scratch()
         let store = try await CampaignStore.open(slug: "history", dataRoot: scratch.dataRoot)
 
         try await store.save(Recap(kind: "window", fromTurn: 13, toTurn: 24, text: "the docks"))
         try await store.save(Recap(kind: "chapter", fromTurn: 1, toTurn: 24, text: "arriving in Ravensmoor"))
+        try await store.save(Recap(kind: "window", fromTurn: 25, toTurn: 36, text: "the fens"))
 
         let recaps = try await store.recaps(before: 40)
+
+        // The chapter first — the long view before the near view — and then only
+        // the window it does not already cover. The docks are inside the chapter,
+        // and showing both would spend the budget saying one thing twice at two
+        // resolutions, which is the cost folding exists to avoid.
         #expect(recaps.map(\.kind) == ["chapter", "window"])
+        #expect(recaps.map(\.text) == ["arriving in Ravensmoor", "the fens"])
     }
 }

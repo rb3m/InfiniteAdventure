@@ -132,6 +132,15 @@ public struct Configuration: Codable, Sendable, Equatable {
         public var verbatimTurns: Int = 3
         /// Turns folded into one rolling recap.
         public var recapWindow: Int = 12
+        /// Rolling recaps folded into one chapter — so a chapter is 48 turns.
+        ///
+        /// Chosen against the briefing rather than against the story: `story`
+        /// renders the last four recaps, so four windows is exactly the point at
+        /// which the oldest one would otherwise start falling off the bottom
+        /// unread. Folding them a window earlier would throw away detail nothing
+        /// was short of; a window later and a stretch of the story would go
+        /// silently unmentioned.
+        public var chapterWindows: Int = 4
         /// Hard cap on FTS5-recalled entities, regardless of how many match.
         /// A world 500 turns old has a large candidate set and an unbounded
         /// recall would quietly eat the whole budget.

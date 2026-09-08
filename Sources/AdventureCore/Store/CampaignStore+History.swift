@@ -44,6 +44,23 @@ extension CampaignStore {
         }
     }
 
+    /// An inclusive range of turns, oldest first. What a recap is folded out of.
+    public func turns(from: Int, to: Int) async throws -> [Turn] {
+        try await read { database in
+            let statement = try database.prepare("""
+                SELECT n, player_input, narration, summary, delta_json, briefing_file,
+                       status, warnings, chapter, elapsed_ms, created_at
+                FROM turns WHERE n BETWEEN ? AND ? ORDER BY n;
+                """)
+                .bind(from, at: 1)
+                .bind(to, at: 2)
+
+            var results: [Turn] = []
+            while try statement.step() { results.append(Self.turn(from: statement)) }
+            return results
+        }
+    }
+
     /// The most recent turns, oldest first — the order they are quoted in.
     public func recentTurns(limit: Int) async throws -> [Turn] {
         try await read { database in
@@ -187,29 +204,54 @@ extension CampaignStore {
         }
     }
 
+    /// Every recap there is, oldest first, chapters before windows. What the
+    /// `Chronicler` reads to work out what it still owes.
+    public func allRecaps() async throws -> [Recap] {
+        try await read { database in
+            let statement = try database.prepare("""
+                SELECT kind, from_turn, to_turn, text FROM recaps
+                ORDER BY CASE kind WHEN 'chapter' THEN 0 ELSE 1 END, from_turn;
+                """)
+
+            var results: [Recap] = []
+            while try statement.step() { results.append(Self.recap(from: statement)) }
+            return results
+        }
+    }
+
     /// Recaps covering everything before `turn`, oldest first. Chapters first,
     /// then windows, which is the order a briefing reads them: the long view
     /// before the near view.
+    ///
+    /// A window already folded into a chapter is left out. Both are kept in the
+    /// table — the record is append-only and a rewind may want the finer grain
+    /// back — but showing both to the game master would spend the budget saying
+    /// the same thing twice, at two resolutions, which is the exact cost folding
+    /// exists to avoid.
     public func recaps(before turn: Int) async throws -> [Recap] {
         try await read { database in
             let statement = try database.prepare("""
                 SELECT kind, from_turn, to_turn, text FROM recaps
                 WHERE to_turn < ?
+                  AND (kind = 'chapter'
+                       OR from_turn > COALESCE((SELECT MAX(to_turn) FROM recaps WHERE kind = 'chapter'), 0))
                 ORDER BY CASE kind WHEN 'chapter' THEN 0 ELSE 1 END, from_turn;
                 """)
                 .bind(turn, at: 1)
 
             var results: [Recap] = []
-            while try statement.step() {
-                results.append(Recap(
-                    kind: statement.text(at: 0),
-                    fromTurn: statement.int(at: 1),
-                    toTurn: statement.int(at: 2),
-                    text: statement.text(at: 3)
-                ))
-            }
+            while try statement.step() { results.append(Self.recap(from: statement)) }
             return results
         }
+    }
+
+    private static func recap(from statement: SQLiteStatement) -> Recap {
+        Recap(
+            kind: statement.text(at: 0),
+            fromTurn: statement.int(at: 1),
+            toTurn: statement.int(at: 2),
+            text: statement.text(at: 3)
+        )
     }
 
     // MARK: - Recall
