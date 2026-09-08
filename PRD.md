@@ -579,7 +579,7 @@ Each phase ends somewhere it is safe to stop.
 | **4 · The service** | Hummingbird server, auth, SSE, REST surface, campaign switching | ✅ Done |
 | **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
 | **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention, and the two panel controls that read them back — **your character** and **the story so far** (§9) | ✅ Done. Folds run inside the turn gate; rewind restores through the live connection and reports what it cost; the panel foot now opens four dialogs and survives on a phone |
-| **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page, **export and import** (§8.2) | Survives a reboot of the Mini and answers on the LAN unattended, and a campaign, a world or a character can leave the machine and come back |
+| **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page, **export and import** (§8.2) | ✅ Done. Backups run on a schedule that survives a restart; settings are live rather than restart-only; all three archive scopes go out and come back |
 
 **Why the character panel is Phase 6 and not a Phase 5 fix.** It needs nothing
 Phase 6 builds — the fields are on the `character` row and it is a presenter and a
@@ -634,23 +634,61 @@ play.
   Replaying a rewound turn against the same sequence deals the same roll again,
   which is not a rewind but a slower way to lose the same way twice.
 
-### Known gaps at the end of Phase 6
+### What Phase 7 decided that the plan did not
+
+- **Settings are live, not restart-only.** `TimeoutSettings` was harvested as a
+  locked box for exactly this. The briefing and snapshot values are read when a
+  `TurnEngine` is *built*, so cached engines are dropped on a change, and the
+  backup scheduler rebuilds its manager on every tick. A settings change that is
+  written to `config.json` and then does nothing until the next restart is the
+  worst of the three possible behaviours, because it looks like it worked.
+- **Every value is clamped and the answer says what was stored**, not what was
+  sent. The briefing floor is 2,500 rather than the old 2,000 on purpose: the
+  sections a briefing can never drop come to ~2,025 on their own, so a Settings
+  page that allowed 2,000 back would silently reintroduce the bug §6.2 records.
+- **The credentials sit outside the mutable configuration.** They are checked on
+  every request, so hopping onto an actor for a value that cannot change costs
+  something for nothing — and splitting them out is what lets the rest of the
+  configuration be mutable without the one part that must never be also becoming
+  so. The Settings page has no access to them at all.
+- **A backup is not a snapshot.** Snapshots are a game mechanic: one campaign,
+  one turn, so a scene can be taken back. A backup is operational: every campaign
+  at once. Backups deliberately exclude the snapshots — the §8.1 ladder keeps up
+  to forty per campaign, and including them would multiply every backup by forty
+  to protect data whose only purpose is protecting other data — and the
+  briefings, which belong to turns that already happened.
+- **Whether a backup is due is a question about the files**, not about a timer.
+  A timer started at launch means a service restarted every few hours — deploys,
+  reboots, a crash loop — never reaches its own interval and never backs anything
+  up at all.
+- **An import always creates.** Never writes into an existing campaign, so there
+  is no merge to reason about; and a failed import deletes the directory it was
+  building, because a half-written campaign appears in the list, opens, and is
+  missing whatever the import had not reached.
+- **A world archive with no `character_options` is refused at the door.** It
+  would import perfectly and then strand the player on a wizard with nothing on
+  it, which fails later and says less.
+
+### Known gaps at the end of Phase 7
 
 Worth stating plainly rather than leaving to be discovered:
 
-- **`serve` must be started by hand on a fresh machine.** The LaunchAgent half
-  of Phase 7 is done and deployed on the Mini; a new host still needs the
-  `install.sh` dance in `AGENTS.md`.
-- **No backups, no Settings page, no export or import.** The rest of Phase 7.
-  `BackupManager` is harvested and nothing schedules it; export and import are
-  designed in §8.2 and unwritten.
+- **`serve` must be started by hand on a fresh machine.** A new host still needs
+  the `install.sh` dance in `AGENTS.md`; the Mini itself survives a reboot.
 - **No campaign has yet been played past turn 14.** The chronicler has folded
   one real window and one has been read back into a real briefing. The first
   chapter fold, at turn 48, has been tested only against fabricated recaps —
-  the arithmetic is covered, the prose it produces is not.
+  the arithmetic is covered, the prose it produces is not. §13's second
+  acceptance test is therefore still unmet.
+- **There is no restore-from-backup command.** A backup is a directory of
+  campaign databases, so restoring one is copying it over the data root — but
+  that is a sentence in a document rather than something the software does, and
+  the one time it matters is the one time nobody wants to read a document.
 - **`isEarly` is the only thing the story dialog says about a half-finished
   window.** Turns since the last fold are listed as their one-line summaries,
   which is honest but reads thinner than the folded prose beside it.
+- **The three creation screens have still never been looked at** in a browser.
+  Every other screen has.
 
 ### What was true at the end of Phase 5
 

@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: phases 0-6 done; 5 and 6 deployed pending
+## Status: all seven phases done; phases 5-7 not yet deployed
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -59,30 +59,33 @@ of the one that completed the window — inside the turn gate, so a fold and a t
 can never want the one agy subprocess at once. Every turn copies the campaign
 database first, and `PRD.md` §8.1's ladder thins the copies out behind it.
 
-What is left is Phase 7: backups, a Settings page, and export/import. The
-LaunchAgent half is already done and running on the Mini. See `PRD.md` §10.
+Phase 7 finished the deployment half: scheduled backups of every campaign, a
+Settings page whose numbers take effect without a restart, and export/import in
+three scopes — a campaign as a save file, a world to play again as somebody else,
+a character to play again somewhere else.
 
 **The Mini is still running the Phase 5 build.** Everything since — the two
-layout fixes, snapshots, recaps, rewind and the four panel dialogs — is on
-`phase-6-continuity` and has not been deployed.
+layout fixes, snapshots, recaps, rewind, the four panel dialogs, backups,
+settings and archives — is on `phase-6-continuity` and has not been deployed.
+Deploying runs schema migration 2 on the live campaigns; it only adds a unique
+index to a table nothing has ever written to, but it is a migration.
 
 ## What is not built yet
 
 Stated plainly, because these are the things a reader will otherwise assume work:
 
-- **Backups, a Settings page, and export/import.** All of Phase 7 that is left.
-  `BackupManager` is harvested but nothing schedules it. Export/import is
-  designed in `PRD.md` §8.2 — three scopes (campaign, world, character), a JSON
-  envelope rather than the SQLite file, and an imported character arriving as a
-  pre-filled *draft* on the character wizard so that `character_options` stays
-  the only thing creation offers.
 - **No campaign has been played past turn 14.** One real window has been folded
   and read back into a real briefing. The **first chapter fold lands at turn 48**
   and has only been exercised against fabricated recaps — the arithmetic is
-  tested, the prose it produces has never been seen.
-- **The visual pass is partial.** Five screens exist; the play view, its four
-  dialogs and the narrow layout have been looked at in a real browser. The three
-  creation screens have not.
+  tested, the prose it produces has never been seen. `PRD.md` §13's second
+  acceptance test is the one still unmet.
+- **Nothing restores a backup.** A backup is a directory of campaign databases,
+  so restoring is copying it over the data root — but that is a sentence in a
+  document rather than something the software does, and the one occasion it
+  matters is the one occasion nobody wants to read a document.
+- **The visual pass is partial.** Six screens exist; the play view, its four
+  dialogs, the Settings page and the narrow layout have been looked at in a real
+  browser. The three creation screens have not.
 
 ## The interface
 
@@ -95,8 +98,8 @@ Stated plainly, because these are the things a reader will otherwise assume work
 | `Web/assets/app.css` | One stylesheet. The narration is serif; everything else stays out of its way |
 | `Web/assets/markdown.js` | **The only thing that turns model output into HTML.** Escapes before it inserts |
 
-Five screens: campaign picker → world wizard → draft review and refinement →
-character wizard → the game. The game is a prose column with a live side panel,
+Six screens: campaign picker → world wizard → draft review and refinement →
+character wizard → the game, plus Settings off the picker. The game is a prose column with a live side panel,
 free text at the bottom, and the game master's three suggestions as buttons that
 **fill the box rather than submitting** — a prompt, never a menu.
 
@@ -135,14 +138,20 @@ world and playing turns from the LAN address.
 | `GET /api/campaigns/:slug/story` | The story so far — the briefing's own recap, read back |
 | `GET /api/campaigns/:slug/rewind` | Where a rewind could go, and what each would cost |
 | `POST /api/campaigns/:slug/rewind` | Takes the turns back. 409 if that snapshot is gone |
+| `GET /api/campaigns/:slug/export` | `?scope=campaign\|world\|character`. A download, named by the server |
+| `POST /api/import` | A campaign or world archive in. **Always creates**; never overwrites |
+| `POST /api/campaigns/:slug/import-character` | A character archive, offered as a wizard prefill |
+| `GET /api/settings` · `PUT /api/settings` | The tunables. Clamped, and the answer is what was *stored* |
+| `GET /api/backups` · `POST /api/backups` | List them, or take one now |
 | `GET /api/events` | SSE: `scene`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping` |
 
-## Eleven things found by playing, not by reviewing
+## Thirteen things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back. Three of
 them are the interface, and they came back the first time anyone opened it in a
 browser rather than driving it with `curl` — which is the whole argument for
-opening it. The last one came back the first time a recap was folded for real.
+opening it. Two came back the first time a recap was folded and a world imported
+for real.
 
 **A skill check is not an attack.** The game master used the check's `target` field
 to mean "who this check is about", so shadowing a man through fog took five HP off
@@ -229,6 +238,20 @@ The bug is as old as the briefing and could not fire until something wrote a
 recap, which is the whole argument against "the table exists and the briefing
 reads it" ever counting as done.
 
+**A world without character options imported fine and then stranded the player.**
+`character_options` is generated per world and creation offers nothing else, so a
+world archive without them produces a wizard with an empty screen. It is refused
+at the door now, which fails earlier and says why.
+
+**And the route that exists to stop a campaign being stranded stranded one.**
+`GET /creation` tested "has professions" as a proxy for "has a world", so an
+imported world with no options was refused with "this campaign has no world yet"
+— which was not true, and sent anybody debugging it to look at the bible. It
+tests the premise now and reports the missing options separately. A guard that
+gives the wrong reason is worse than one that is merely wrong. Both of these hid
+for four phases because the hand-written fixture had no character options either;
+it has them now.
+
 ## Looking at the interface without playing a turn
 
 A real turn costs a model call and several seconds, and the layout questions —
@@ -282,6 +305,12 @@ clicked through end to end against a live game.
 | `Sources/AdventureCore/Game/TurnEngine.swift` | One turn: snapshot → fold → roll → brief → call → parse → verify → apply → record |
 | `Sources/AdventureCore/Game/Chronicler.swift` | **Folding finished turns into the record.** What outstanding work is, is a pure function |
 | `Sources/AdventureCore/Store/CampaignStore+Snapshots.swift` | Taking a rewind point, the retention ladder, and restoring one |
+| `Sources/AdventureCore/Game/Archive.swift` | **The export envelope, and what it refuses to read** |
+| `Sources/AdventureCore/Game/Archivist.swift` | Export is a read; import is where nothing is trusted |
+| `Sources/AdventureCore/Store/CampaignStore+Archive.swift` | The *unfiltered* reads. Every other read in the store is narrowed |
+| `Sources/AdventureCore/Store/BackupManager.swift` | Copies of every campaign, and the retention behind them |
+| `Sources/AdventureServer/BackupScheduler.swift` | The loop. Asks the disk whether one is due, never a timer |
+| `Sources/AdventureServer/Routes/SettingsRoutes.swift` | Settings, backups, export and import |
 | `Sources/AdventureCore/Game/Delta.swift` | The turn contract, and a parser that never loses a scene to bad JSON |
 | `Sources/AdventureCore/Game/WorldSmith.swift` | **The three creation calls, and the prompts that shape a world** |
 | `Sources/AdventureCore/Game/JSONBlock.swift` | Finding the JSON a model buried in prose. Shared by turns and creation |
@@ -418,6 +447,50 @@ the history. Removing the discarded scenes locally would mean the browser holdin
 its own opinion about what happened, which is the one thing this design keeps out
 of it.
 
+**An export is a JSON envelope, never the SQLite file.** The file copy is one
+line and the wrong artefact: opaque to the player, version-locked to the
+migration that wrote it, and unable to express a partial scope — a world export
+is a *subset*, which a file copy has no way to be. `PRD.md` §8.2.
+
+**Export reads; import trusts nothing.** An archive is a browser upload, so every
+number goes through the same bounding as one from the character wizard, HP
+maximum comes from the formula and the level from the XP rather than from fields
+claiming them, and the slug inside the file is a suggestion `Slug.unique` decides
+on. An import only ever *creates* a campaign, so there is no merge to reason
+about — and a failed one deletes the directory it was building, because a
+half-written campaign appears in the list, opens, and is missing whatever the
+import never reached.
+
+**An imported character is a prefill, not an insert.** The stat keys never change
+so the numbers travel anywhere; the prose does not. `character_options` is
+generated per world and creation offers nothing else — the whole mechanism
+keeping a magic-wielding gnome out of 1920s Chicago — so origin, profession and
+background arrive as what they *were* and match only on an exact hit. A fuzzy
+near-miss is worse than none: the player reads it as a considered equivalent.
+
+**The export needed its own reads.** Every read the game has is *narrowed* —
+entities caps at 50, relations drops `is at` and anything retired, events takes a
+limit — because a briefing has a budget and the narrowing is the point. Reusing
+one leaves things behind silently: without the `is at` edges an imported campaign
+resumes in an empty room.
+
+**A backup is not a snapshot.** A snapshot is a game mechanic — one campaign, one
+turn, so a scene can be taken back. A backup is operational — every campaign at
+once. Backups skip the snapshots, because the ladder keeps up to forty per
+campaign and including them would multiply every backup by forty to protect data
+whose only purpose is protecting other data.
+
+**Whether a backup is due is a question about the files, not a timer.** A timer
+started at launch means a service restarted every few hours — deploys, reboots, a
+crash loop — never reaches its interval and never backs anything up at all.
+
+**Settings take effect without a restart, or they are a lie.** A change written
+to `config.json` that does nothing until the next start looks exactly like one
+that worked. Cached engines are dropped and the backup scheduler rebuilds its
+manager each tick. The credentials are the exception and live outside the mutable
+configuration entirely: they are read on every request, they cannot change while
+the service is up, and the Settings page has no access to them.
+
 **Copied from SwiftBlade, not depended on.** The two services must be able to drift
 apart without one breaking the other. Comments came across with the code, because
 the comments are where the debugging is recorded.
@@ -488,8 +561,10 @@ launchctl kickstart -k gui/501/com.example.infiniteadventure   # restart
 tail -f ~/Library/Logs/InfiniteAdventure/infinite.err.log        # on the server
 ```
 
-Phases 6 and 7 remain in the plan, but the deployment half of Phase 7 is done —
-what is left there is backups and a Settings page.
+All seven phases are built. The Mini is still on the Phase 5 binary, so the next
+deploy carries phases 6 and 7 across at once — and runs schema migration 2 on the
+live campaigns, which adds a unique index to a table nothing has ever written to.
+`infinite backup` first is the cheap insurance.
 
 ## Running it
 
@@ -500,6 +575,8 @@ swift build
 ./.build/debug/infinite seed <campaign>       # ...or the hand-written fixture instead
 ./.build/debug/infinite play <campaign> -v    # -v shows the monologue and timings
 ./.build/debug/infinite campaigns
+./.build/debug/infinite backup                # every campaign, copied whole, now
+./.build/debug/infinite backups               # what has been taken
 ./.build/debug/infinite set-password          # required once before serve will start
 ./.build/debug/infinite serve [--port n] [--web-root dir]
 ./scripts/test.sh
