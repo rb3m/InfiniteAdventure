@@ -57,7 +57,9 @@ test("every class the script applies is styled", () => {
   // a scene and nothing turns red.
   for (const name of ["scene", "said", "roll", "warning", "suggestion", "chip",
                       "campaign", "stat", "quest-item", "pulse", "low", "ok",
-                      "fail", "hurt", "gain", "slider-row", "digest"]) {
+                      "fail", "hurt", "gain", "slider-row", "digest",
+                      "field", "fields", "passage-turns", "dialog-actions",
+                      "rewind-list", "rewind-point"]) {
     assert.ok(css.includes(`.${name}`), `.${name} is applied by app.js but never styled`);
   }
 });
@@ -89,6 +91,14 @@ test("the panel is never hidden behind a toggle on narrow screens", () => {
   const narrow = css.slice(css.indexOf("@media (max-width: 46rem)"));
   assert.ok(narrow.includes("order: -1"), "the panel should move above the prose, not away");
   assert.ok(!/\.panel\s*{[^}]*display:\s*none/.test(narrow));
+
+  // And neither is the way out of the campaign. The foot holds the only route
+  // to who you are, what happened, the world, a rewind and the campaign list;
+  // hiding it on a phone costs 70px of prose and every one of those five.
+  // The bare selector, not `.panel-foot::-webkit-scrollbar`, which is allowed to
+  // hide a scrollbar and nearly failed this test on its own.
+  assert.ok(!/\.panel-foot\s*{[^}]*display:\s*none/.test(narrow),
+    "the panel foot is the only way to reach four things — it cannot be hidden");
 });
 
 test("reduced motion is honoured", () => {
@@ -154,4 +164,36 @@ test("the panel's controls stay reachable under a long inventory", () => {
   assert.match(foot, /bottom:\s*0/);
   // Sticky over scrolling text needs something behind it or the list shows through.
   assert.match(foot, /background:/);
+});
+
+test("every panel control has a handler, and the dialog is shared", () => {
+  // Five buttons in the panel foot, four of which open the one dialog. A button
+  // in the shell with no listener is a control that silently does nothing —
+  // which looks exactly like a control that is slow.
+  const foot = html.slice(html.indexOf('class="panel-foot"'), html.indexOf("</footer>"));
+  const buttons = [...foot.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+
+  assert.deepEqual(buttons, ["show-character", "show-story", "show-bible", "show-rewind"]);
+
+  for (const id of buttons) {
+    assert.ok(
+      new RegExp(`\\$\\("${id}"\\)\\.addEventListener`).test(script),
+      `${id} is in the panel foot but nothing listens to it`
+    );
+  }
+
+  // One dialog element, not four. Four would be four places to keep the same
+  // close button working.
+  assert.equal([...html.matchAll(/<dialog\b/g)].length, 1);
+});
+
+test("a rewind rebuilds the column from the server rather than trimming it", () => {
+  // After a rewind the discarded turns are gone from the database. A browser
+  // that removed them from the column itself would be holding its own opinion
+  // about what happened, which is the one thing this design keeps out of it.
+  assert.ok(script.includes("async function reloadScenes()"));
+
+  const rewind = script.slice(script.indexOf("function confirmRewind"));
+  assert.ok(rewind.includes("await reloadScenes()"), "the rewind must re-read the history");
+  assert.ok(!/scenes[^\n]*removeChild|lastElementChild\.remove/.test(rewind));
 });

@@ -72,6 +72,16 @@ public actor Services {
     public func draft(for slug: String) -> WorldSmith.Draft? { drafts[slug] }
     public func setDraft(_ draft: WorldSmith.Draft?, for slug: String) { drafts[slug] = draft }
 
+    /// Drops only the engine, keeping the open store.
+    ///
+    /// For a rewind. The engine holds no view of the world — that is all in
+    /// SQLite — but it does hold the dice sequence, and replaying a rewound turn
+    /// against the same sequence would deal the same roll again. That is not a
+    /// rewind; it is a slower way to lose the same way twice.
+    public func forgetEngine(_ slug: String) {
+        engines[slug] = nil
+    }
+
     /// Forgets a campaign entirely, so a delete is not shadowed by a live
     /// connection to a file that no longer exists.
     public func forget(_ slug: String) {

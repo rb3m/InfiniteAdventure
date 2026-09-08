@@ -456,9 +456,77 @@ dialog {
 }
 
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+
+.dialog-title {
+  margin: 0 0 1rem;
+  font: 500 0.72rem/1 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
 .dialog-body { max-height: 70dvh; overflow-y: auto; }
 .dialog-body h3 { font: 400 1.05rem/1.4 var(--serif); color: var(--accent); margin: 1.5rem 0 0.4rem; }
 .dialog-body h3:first-child { margin-top: 0; }
+.dialog-body p { margin: 0 0 0.9rem; }
+.dialog-body ul { margin: 0 0 0.9rem; padding-left: 1.1rem; }
+.dialog-body li { margin-bottom: 0.4rem; }
+
+/* Label and value on one row, so the sheet reads as a sheet. */
+.fields { margin: 0 0 1.2rem; display: grid; gap: 0.25rem; }
+
+.field {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+}
+
+.field dt { color: var(--ink-faint); }
+.field dd { margin: 0; }
+
+/* The turn range a passage covers. Small, because the prose is the point and
+   the numbers are only there to place it. */
+.passage-turns {
+  margin: 0 0 0.15rem;
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--ink-faint);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+/* A dialog that is asking a question answers it with its own two buttons; the
+   standing Close would be a third one meaning the same as the second. */
+#panel-dialog[data-mode="confirm"] .dialog-close { display: none; }
+
+/* ── Rewind ────────────────────────────────────────────────────────── */
+
+.rewind-list { display: grid; gap: 0.4rem; }
+
+.rewind-point {
+  display: grid;
+  gap: 0.1rem;
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+
+.rewind-point:hover { border-color: var(--accent); }
+.rewind-point strong { font-weight: 500; font-size: 0.9rem; }
+.rewind-point span { color: var(--ink-dim); font-size: 0.87rem; }
+
+/* What it costs, said on the row rather than only in the confirmation — the
+   choice is made here and it should be made knowing the price. */
+.rewind-point em { color: var(--ink-faint); font-size: 0.78rem; font-style: normal; }
 
 /* ── Narrow screens ────────────────────────────────────────────────── */
 
@@ -476,11 +544,30 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
     border-bottom: 1px solid var(--line);
     align-items: baseline;
   }
-  .panel-block, .panel-foot { display: none; }
+  .panel-block { display: none; }
   .panel-head h2 { font-size: 1rem; }
   .panel-head p { display: none; }
   .vitals { flex: 1; min-width: 8rem; }
   .stats { grid-template-columns: repeat(4, auto); gap: 0 0.7rem; font-size: 0.8rem; }
+  /* Auto columns size to their content, so without this the label and the
+     number touch: "Might4". */
+  .stat { gap: 0.35rem; }
+
+  /* The foot survives on a phone, as one scrolling row rather than two wrapped
+     ones. Hiding it costs 70px of prose; hiding it costs the only way out of the
+     campaign, and the only way to read who you are or what happened. */
+  .panel-foot {
+    position: static;
+    width: 100%;
+    margin: 0;
+    padding: 0.15rem 0 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .panel-foot::-webkit-scrollbar { display: none; }
+  .panel-foot button { flex: none; }
   .prose { border-right: 0; }
   .masthead { padding-top: 2rem; }
 }

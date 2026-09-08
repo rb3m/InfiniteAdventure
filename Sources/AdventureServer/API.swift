@@ -155,7 +155,88 @@ public enum API {
         public let wishes: String
     }
 
+    /// Who this person is, as opposed to what they are carrying.
+    ///
+    /// Separate from `Sheet` deliberately. The panel is a glance and is read on
+    /// every turn; this is read when a player comes back after a month and needs
+    /// to remember who they were playing. Folding it into `Sheet` would push six
+    /// paragraphs of backstory over the wire on every single turn to be shown on
+    /// almost none of them.
+    public struct CharacterView: ResponseEncodable, Codable {
+        public let name: String
+        public let origin: String
+        public let profession: String
+        public let background: String
+        public let appearance: String
+        public let motivation: String
+        public let backstory: String
+        public let level: Int
+        public let xp: Int
+        public let xpForNextLevel: Int
+        public let stats: [Sheet.StatValue]
+        public let hp: Int
+        public let hpMax: Int
+        public let currency: Int
+        public let currencyName: String
+        public let conditions: [String]
+        public let deaths: Int
+        public let turnsPlayed: Int
+    }
+
+    /// The story so far, as the game master remembers it.
+    ///
+    /// This is the briefing's own recap read back to the player rather than a
+    /// fresh summary — the same rows, in the same order. A second account would
+    /// be a second thing that could be wrong, and the player would have no way to
+    /// tell which one the game master is actually working from.
+    public struct StoryView: ResponseEncodable, Codable {
+        public let title: String
+        public let turnsPlayed: Int
+        public let chapters: [Passage]
+        public let recent: [Passage]
+        /// Turns since the last fold, still verbatim in every briefing. Named
+        /// rather than numbered, because "the last few turns" is what a player
+        /// means when they ask where they were.
+        public let sinceLastFold: [String]
+        /// True when nothing has been folded yet, so the interface can say why
+        /// instead of showing an empty page that looks broken.
+        public let isEarly: Bool
+
+        public struct Passage: Codable, Sendable {
+            public let fromTurn: Int
+            public let toTurn: Int
+            public let text: String
+        }
+    }
+
+    /// Where a rewind could go back to.
+    public struct RewindPoints: ResponseEncodable, Codable {
+        public let points: [Point]
+
+        public struct Point: Codable, Sendable {
+            /// The turn this is the world *before*. Rewinding here takes it back.
+            public let turn: Int
+            public let kind: String
+            /// What happened on that turn, so the list reads as a story rather
+            /// than as a column of numbers.
+            public let summary: String
+            /// How many turns would be discarded by choosing this one.
+            public let discards: Int
+        }
+    }
+
+    /// What a rewind cost, reported after the fact.
+    public struct RewindResult: ResponseEncodable, Codable {
+        public let to: Int
+        public let discardedTurns: [Int]
+        public let discardedSummaries: [String]
+    }
+
     // MARK: - Requests
+
+    public struct RewindRequest: Decodable {
+        public let turn: Int
+    }
 
     public struct PlayRequest: Decodable {
         public let input: String

@@ -35,14 +35,8 @@ func addCampaignRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         let bible = try await store.bible()
         let last = try await store.turn(campaign.turn)
 
-        let scene = last.map {
-            Present.scene(turn: $0, checks: [], bible: bible)
-        } ?? API.Scene(
-            turn: 0, playerInput: "", narration: "", summary: "", status: "new",
-            warnings: [], suggestedActions: [], check: nil,
-            damageDealt: 0, damageTaken: 0, xpAwarded: 0, levelsGained: 0,
-            death: nil, elapsedMilliseconds: 0, briefingTokens: 0
-        )
+        let scene = last.map { Present.scene(turn: $0, checks: [], bible: bible) }
+            ?? Present.emptyScene()
 
         return API.TurnResult(scene: scene, sheet: sheet)
     }
@@ -76,6 +70,104 @@ func addCampaignRoutes(to router: some RouterMethods<AdventureRequestContext>, s
     router.get("/api/campaigns/:slug/sheet") { _, context -> API.Sheet in
         let slug = try context.parameters.require("slug")
         return try await Routes.sheet(store: try await services.store(for: slug))
+    }
+
+    /// Who you are. Not on the panel, and deliberately: the panel is a glance,
+    /// read on every turn, and this is read when somebody comes back after a
+    /// month having forgotten their own backstory.
+    router.get("/api/campaigns/:slug/character") { _, context -> API.CharacterView in
+        let slug = try context.parameters.require("slug")
+        let store = try await services.store(for: slug)
+
+        return Present.character(
+            try await store.character(),
+            campaign: try await store.campaign(),
+            bible: try await store.bible()
+        )
+    }
+
+    /// The story so far — the briefing's own memory, read back.
+    router.get("/api/campaigns/:slug/story") { _, context -> API.StoryView in
+        let slug = try context.parameters.require("slug")
+        let store = try await services.store(for: slug)
+        let campaign = try await store.campaign()
+
+        // Everything folded, plus the turns since. `recaps(before:)` is asked for
+        // the whole campaign rather than the briefing's window, because a player
+        // reading the story wants all of it and a game master mid-turn does not.
+        let recaps = try await store.recaps(before: campaign.turn + 1)
+        let lastFolded = recaps.map(\.toTurn).max() ?? 0
+
+        return Present.story(
+            campaign: campaign,
+            recaps: recaps,
+            sinceLastFold: try await store.turns(from: lastFolded + 1, to: campaign.turn)
+        )
+    }
+
+    // MARK: - Rewind
+
+    router.get("/api/campaigns/:slug/rewind") { _, context -> API.RewindPoints in
+        let slug = try context.parameters.require("slug")
+        let store = try await services.store(for: slug)
+        let campaign = try await store.campaign()
+        let snapshots = try await store.snapshots()
+
+        // One query for the labels rather than one per point: retention keeps up
+        // to 40 of them and 40 round trips to name them would be absurd.
+        var summaries: [Int: String] = [:]
+        if let earliest = snapshots.map(\.turn).min() {
+            for turn in try await store.turns(from: earliest, to: campaign.turn) {
+                summaries[turn.n] = turn.summary.isEmpty ? turn.playerInput : turn.summary
+            }
+        }
+
+        return Present.rewindPoints(snapshots, summaries: summaries, latestTurn: campaign.turn)
+    }
+
+    /// Takes the turn back. Out of character by design — `PRD.md` §8.1.
+    ///
+    /// The confirmation is the browser's job, and it has the discard count from
+    /// `GET /rewind` to confirm against. What the server owes is that the answer
+    /// says what it cost, and that the whole service is looking at the restored
+    /// world afterwards rather than at a cached view of the one that was undone.
+    router.post("/api/campaigns/:slug/rewind") { request, context -> API.TurnResult in
+        let slug = try context.parameters.require("slug")
+        let body = try await request.decode(as: API.RewindRequest.self, context: context)
+        let store = try await services.store(for: slug)
+
+        let rewound: CampaignStore.Rewound
+        do {
+            rewound = try await store.rewind(to: body.turn)
+        } catch let error as CampaignStore.RewindError {
+            throw HTTPError(.conflict, message: error.description)
+        }
+
+        // The engine caches nothing about the world, but it does hold the dice
+        // sequence that a rewound turn would otherwise replay identically —
+        // taking a turn back and getting the same roll again is not a rewind, it
+        // is a slower way to lose. Dropping the engine reseeds it.
+        await services.forgetEngine(slug)
+
+        let campaign = try await store.campaign()
+        let bible = try await store.bible()
+        let scene = try await store.turn(campaign.turn).map { Present.scene(turn: $0, checks: [], bible: bible) }
+            ?? Present.emptyScene()
+        let sheet = try await Routes.sheet(store: store)
+
+        let events = await services.events
+        await events.broadcast(.encode(scene, as: .scene))
+        await events.broadcast(.encode(sheet, as: .sheet))
+        // Phrased as what was *lost*, not as where we landed. "Rewound to turn 2"
+        // beside a screen showing turn 1 reads as an off-by-one bug; the world
+        // before turn 2 is the world at the end of turn 1, and only one of those
+        // two sentences matches what the player is looking at.
+        let count = rewound.discardedTurns.count
+        await events.broadcast(.notice(
+            "Back to before turn \(rewound.to) — \(count) turn\(count == 1 ? "" : "s") discarded."
+        ))
+
+        return API.TurnResult(scene: scene, sheet: sheet)
     }
 }
 
