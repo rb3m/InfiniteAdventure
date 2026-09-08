@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: all seven phases done; phases 5-7 not yet deployed
+## Status: all seven phases done, and deployed
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -64,11 +64,17 @@ Settings page whose numbers take effect without a restart, and export/import in
 three scopes — a campaign as a save file, a world to play again as somebody else,
 a character to play again somewhere else.
 
-**The Mini is still running the Phase 5 build.** Everything since — the two
-layout fixes, snapshots, recaps, rewind, the four panel dialogs, backups,
-settings and archives — is on `phase-6-continuity` and has not been deployed.
-Deploying runs schema migration 2 on the live campaigns; it only adds a unique
-index to a table nothing has ever written to, but it is a migration.
+All of it is **live on the Mini** at http://<server>:6868, merged to `main`
+and pushed. The backup scheduler took its first backup within a second of the
+service coming up, which is the "ask the disk, not a timer" rule working on its
+first real restart.
+
+Schema migration 2 was exercised three ways before the deploy rather than
+discovered afterwards: by hand against a copy of the live campaign, then through
+the deployed binary opening that copy for real, and only then left to run on the
+live one. It ends at `user_version = 2` with every turn intact and
+`PRAGMA integrity_check` clean. The pre-deploy copy is on the Mini at
+`~/InfiniteAdventure-pre-phase7-<stamp>`.
 
 ## What is not built yet
 
@@ -93,7 +99,7 @@ Stated plainly, because these are the things a reader will otherwise assume work
 
 | File | Holds |
 | --- | --- |
-| `Web/index.html` | The whole shell. Five views, shown one at a time — no router |
+| `Web/index.html` | The whole shell. Six views, shown one at a time — no router |
 | `Web/assets/app.js` | State, fetching, rendering, SSE |
 | `Web/assets/app.css` | One stylesheet. The narration is serif; everything else stays out of its way |
 | `Web/assets/markdown.js` | **The only thing that turns model output into HTML.** Escapes before it inserts |
@@ -519,6 +525,15 @@ to do with what changed — twice here, once at a test that only reads and write
 rows. `rm -rf .build` and run again *before* believing the backtrace. An
 afternoon went into bisecting a crash that a clean build made vanish.
 
+**A live campaign is almost entirely in its `-wal`.** Found while taking a safety
+copy before a deploy: the Mini's `campaign.sqlite3` was **4 KB with a 3.5 MB
+`-wal` beside it**, because WAL mode only checkpoints back into the database on a
+clean close or when the log grows past its threshold. A `cp` of the `.sqlite3`
+alone would have "backed up" an empty world and looked like it worked. This is
+the whole reason `BackupManager` goes through the backup API instead of the
+filesystem — and the reason that, if you ever do copy by hand, you stop the
+service first and check the file grew.
+
 **Two deadlines, not one.** A wall clock cannot tell productive work from a hang.
 The ceiling is the backstop; `timeouts.idle` is the working deadline, and it must
 stay below the ceiling or it can never fire.
@@ -561,10 +576,10 @@ launchctl kickstart -k gui/501/com.example.infiniteadventure   # restart
 tail -f ~/Library/Logs/InfiniteAdventure/infinite.err.log        # on the server
 ```
 
-All seven phases are built. The Mini is still on the Phase 5 binary, so the next
-deploy carries phases 6 and 7 across at once — and runs schema migration 2 on the
-live campaigns, which adds a unique index to a table nothing has ever written to.
-`infinite backup` first is the cheap insurance.
+All seven phases are built and deployed. Before a deploy that carries a schema
+migration, take a copy first — and take it with the service *stopped*, for the
+`-wal` reason in the traps above. `infinite backup` does the right thing while it
+is running; `cp` does not.
 
 ## Running it
 

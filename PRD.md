@@ -80,7 +80,7 @@ comments are where the debugging is recorded.
 | `Process/ANSI.swift`, `EchoGuard.swift`, `ModelResponse.swift` | Cleaning what comes back off the pipe |
 | `Backends/AgyHandler.swift`, `AgyStreamParser.swift`, `Backend.swift` | **The agy contract.** `result.response` is the answer; `text_delta` is only the live monologue; a non-zero exit *with* a response is housekeeping failing, not failure |
 | `Store/SQLiteDatabase.swift`, `BlockingQueue.swift`, `JSONFile.swift` | The database wrapper, the serial-queue discipline, atomic writes and corrupt-file quarantine |
-| `Store/BackupManager.swift` | Snapshot, retention, restore — the basis of §8 rewind |
+| ~~`Store/BackupManager.swift`~~ | **Planned, and not actually harvested.** Only `SQLiteDatabase.backup(to:)` came across; nothing above it. Phase 6 wrote the snapshot half and Phase 7 the backup half, both from scratch. A plan saying a thing is reused is not evidence that it was |
 | `Config/DataRoot.swift`, `Configuration.swift`, `TimeoutSettings.swift`, `BinaryResolver.swift`, `LaunchAgent.swift` | Paths, settings, finding the `agy` binary under launchd's stripped PATH |
 | `SwiftBladeServer/Application.swift`, `AuthenticationMiddleware.swift`, `PasswordHash.swift`, `EventHub.swift` | Router assembly, one-password auth with signed cookies, SSE fan-out with a ring buffer |
 | `Web/assets/markdown.js`, `app.css`, the SPA shell | Rendering agent output safely; the stylesheet and layout conventions |
@@ -322,7 +322,7 @@ delta; the server owns the numbers.
 **One SQLite file per campaign** — `campaigns/<id>/campaign.sqlite3`. Per-campaign
 rather than one shared database, for three reasons: FTS search can never leak facts
 from another world into this one, deleting a campaign is deleting a file, and a
-snapshot is a single-file copy that `BackupManager` already knows how to make.
+snapshot is a single-file copy the SQLite backup API already knows how to make.
 
 | Table | Holds |
 | --- | --- |
@@ -763,12 +763,15 @@ recalled entities regardless of match count.
 
 Infinite Adventure is finished, for v1, when:
 
-1. A world and a character can be created from scratch in under ten minutes and the
-   character could not plausibly exist in a different world's setting.
-2. A 50-turn campaign holds together: names, places, grudges and promises all survive,
-   and the GM refers back to something from turn 4 without being prompted.
-3. Every number that mattered can be accounted for from the `checks` and `events`
-   tables. Nothing was fudged.
-4. Death happens, costs something, and the story continues.
-5. The service comes back after a reboot of the Mini with the campaign exactly where
-   it was, and the browser reconnects to it from any machine on the LAN.
+| | | |
+| --- | --- | --- |
+| 1 | A world and a character can be created from scratch in under ten minutes, and the character could not plausibly exist in a different world's setting. | ✅ Four worlds built end to end; `character_options` is generated per world and creation offers nothing else |
+| 2 | A 50-turn campaign holds together: names, places, grudges and promises all survive, and the GM refers back to something from turn 4 without being prompted. | ⏳ **The one still open.** The machinery is built and one real window has been folded and read back into a real briefing, but nothing has been played past turn 14 |
+| 3 | Every number that mattered can be accounted for from the `checks` and `events` tables. Nothing was fudged. | ✅ The ledger pre-resolves every check before the GM writes, and every roll, modifier and DC is stored |
+| 4 | Death happens, costs something, and the story continues. | ✅ `Progression.die`, tested and played |
+| 5 | The service comes back after a reboot of the Mini with the campaign exactly where it was, and the browser reconnects from any machine on the LAN. | ✅ LaunchAgent, and the campaign is on disk rather than in a context window |
+
+**Number 2 is not a coding task.** It needs a long game played, which is why the
+gaps list above says plainly that the first chapter fold at turn 48 has never
+produced prose anybody has read. Everything up to that point is exercised; past
+it, the arithmetic is tested and the writing is not.
