@@ -242,6 +242,9 @@ public struct BriefingBuilder: Sendable {
         - Do not add, compare or compute anything. Read the verdict and narrate it.
         - Most turns need no check at all. Walking into a room is not a check.
         - Declare the check you used in the JSON block, or omit it if you used none.
+        - The ledger's rows are labelled with this world's name for each stat and,
+          in brackets, the key to declare it by. Write the key: "stat" must be one
+          of might, wits, charm or guile, whatever this world calls them.
         - Set "intent": "attack" ONLY when the player is actually striking someone,
           and name them in "target". Everything else — sneaking after somebody,
           lying to them, picking their pocket — is "intent": "skill", even when it

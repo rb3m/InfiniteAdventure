@@ -135,10 +135,10 @@ public struct OutcomeLedger: Sendable {
 
         for slot in 1...max(slots.count, 1) {
             lines.append("SLOT \(slot)\(slot == 1 ? "  (use for the first check this turn)" : "")")
-            lines.append("  " + "stat".padded(10) + Tier.allCases.map { $0.rawValue.padded(16) }.joined())
+            lines.append("  " + "stat".padded(Self.statColumn) + Tier.allCases.map { $0.rawValue.padded(16) }.joined())
 
             for stat in Stat.allCases {
-                var row = "  " + labels(stat).padded(10)
+                var row = "  " + Self.heading(stat, labels: labels).padded(Self.statColumn)
                 for tier in Tier.allCases {
                     guard let outcome = outcome(slot: slot, stat: stat, tier: tier) else { continue }
                     let verdict = outcome.succeeded ? "SUCCESS" : "FAIL"
@@ -162,6 +162,24 @@ public struct OutcomeLedger: Sendable {
         lines.append("  These people are not necessarily hostile. This is only what fighting them costs.")
 
         return lines.joined(separator: "\n")
+    }
+
+    /// Wide enough for the longest label a bible is likely to coin, plus its key.
+    private static let statColumn = 22
+
+    /// A row's label with the key the contract wants written beside it.
+    ///
+    /// The bible renames the stats for flavour, and for eighteen turns this table
+    /// showed **only** the new name — so the game master read `Sinew` and declared
+    /// `"stat": "sinew"`, which is not a `Stat`, so every check it called for was
+    /// silently discarded and the `checks` table stayed empty. The fix is not to
+    /// take the flavour away: the renamed word is what makes the right stat obvious
+    /// in a world that calls it that. It is to print the word the world uses and
+    /// the word the wire uses together, so reading the row and obeying the contract
+    /// are the same act.
+    private static func heading(_ stat: Stat, labels: (Stat) -> String) -> String {
+        let label = labels(stat)
+        return label.lowercased() == stat.rawValue ? stat.rawValue : "\(label) (\(stat.rawValue))"
     }
 }
 

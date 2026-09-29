@@ -624,7 +624,7 @@ Each phase ends somewhere it is safe to stop.
 | **5 · The interface** | The §9 SPA — prose column, live panel, suggestions, bible viewer, wizard screens | ✅ Built. Every request sequence the UI makes has been walked end to end against the live service; a visual pass in a real browser is still outstanding |
 | **6 · Continuity** | Snapshots, rewind UI, rolling recaps, chapter summaries, retention, and the two panel controls that read them back — **your character** and **the story so far** (§9) | ✅ Done. Folds run inside the turn gate; rewind restores through the live connection and reports what it cost; the panel foot now opens four dialogs and survives on a phone |
 | **7 · Deployment** | LaunchAgent, `deploy.sh` adapted, port 6868, backups, Settings page, **export and import** (§8.2) | ✅ Done. Backups run on a schedule that survives a restart; settings are live rather than restart-only; all three archive scopes go out and come back |
-| **8 · Asking rather than acting** | Addressing the game master out of character (§9.1), and the two navigation controls the panel foot was missing | ✅ Done. Schema 3; answered end to end against a real game master, and the answer reaches the next briefing and then falls out of it |
+| **8 · Asking rather than acting** | Addressing the game master out of character (§9.1), and the two navigation controls the panel foot was missing | ✅ Done and **deployed**. Schema 3 has run on the live campaign; answered end to end against a real game master, and the answer reaches the next briefing and then falls out of it |
 
 **Why the character panel is Phase 6 and not a Phase 5 fix.** It needs nothing
 Phase 6 builds — the fields are on the `character` row and it is a presenter and a
@@ -738,6 +738,26 @@ play.
   is a row that is not there. Two rows cost about 30px of prose; one scrolling
   row cost the exit.
 
+### What was found after Phase 8 shipped
+
+- **Nothing had ever checked that a check was recorded.** `checks` held zero rows
+  after eighteen played turns, because `OutcomeLedger.render` labels its rows with
+  the bible's renamed stats and the delta contract wants the canonical key. The
+  game master read `Sinew`, wrote `"stat": "sinew"`, the whole `Check` failed to
+  decode, and `resolveCheck` returned silently — a shape indistinguishable from
+  the commonest correct outcome, which is a turn with no roll in it. §5.2's design
+  was never wrong and was never once exercised in a real campaign.
+
+  Three repairs, one per layer: the ledger prints `Sinew (might)` so reading the
+  row and obeying the contract are the same act; `Delta.Check` decodes field by
+  field like `Delta` already did, keeping the word it could not read; and a
+  declared check that cannot be resolved now warns instead of vanishing. The
+  eighteen played turns are left alone — the dice are gone, and inventing rows
+  would put fabricated numbers in the one table that exists to hold none.
+
+  The lesson is about tests, not about stats: the fixture has never renamed
+  anything, so every green test drove the one path no real campaign takes.
+
 ### Known gaps at the end of Phase 7
 
 Worth stating plainly rather than leaving to be discovered:
@@ -848,7 +868,7 @@ Infinite Adventure is finished, for v1, when:
 | --- | --- | --- |
 | 1 | A world and a character can be created from scratch in under ten minutes, and the character could not plausibly exist in a different world's setting. | ✅ Four worlds built end to end; `character_options` is generated per world and creation offers nothing else |
 | 2 | A 50-turn campaign holds together: names, places, grudges and promises all survive, and the GM refers back to something from turn 4 without being prompted. | ⏳ **The one still open**, but no longer only on paper. One real window (turns 1-12) is folded, read back into a real briefing, and judged good prose by a reader coming to it cold. Nothing has been played past turn 18, and the chapter fold at 48 has never been seen |
-| 3 | Every number that mattered can be accounted for from the `checks` and `events` tables. Nothing was fudged. | ✅ The ledger pre-resolves every check before the GM writes, and every roll, modifier and DC is stored |
+| 3 | Every number that mattered can be accounted for from the `checks` and `events` tables. Nothing was fudged. | ⏳ **Reopened.** The machinery is right and was never once reached: the ledger labelled its rows with the bible's renamed stats, so every check the game master declared failed to decode and was dropped in silence. `checks` held **0 rows after 18 played turns**. Fixed — rows now read `Sinew (might)`, a check survives a bad field, and an unreadable one warns — but the claim is unmet until a played campaign produces rows |
 | 4 | Death happens, costs something, and the story continues. | ✅ `Progression.die`, tested and played |
 | 5 | The service comes back after a reboot of the Mini with the campaign exactly where it was, and the browser reconnects from any machine on the LAN. | ✅ LaunchAgent, and the campaign is on disk rather than in a context window |
 
@@ -856,3 +876,12 @@ Infinite Adventure is finished, for v1, when:
 gaps list above says plainly that the first chapter fold at turn 48 has never
 produced prose anybody has read. Everything up to that point is exercised; past
 it, the arithmetic is tested and the writing is not.
+
+**Number 3 is why this table should be read with suspicion.** It was ticked for
+five phases on the strength of the design being correct — the ledger *does*
+pre-resolve every check before the game master writes, and the code *does* store
+every roll, modifier and DC. Both sentences were true and the table was empty,
+because nothing had ever asked whether a row arrived. A criterion about what the
+record contains can only be met by looking in the record; satisfying yourself that
+the code which writes it is right is a different claim, and this document made it
+while calling it the other one. The same reading applies to 1, 4 and 5.

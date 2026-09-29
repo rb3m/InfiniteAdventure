@@ -43,6 +43,50 @@ public struct Delta: Codable, Sendable, Equatable {
         /// happens to have a threat rating — read "follow him at a distance" as an
         /// assault and quietly took five HP off a man the player was tailing.
         public var intent: String?
+
+        /// The stat exactly as the game master wrote it, kept **only** when it did
+        /// not decode into a `Stat`.
+        ///
+        /// This exists because the failure it records was invisible for eighteen
+        /// real turns. The ledger labels its rows with the bible's renamed stats,
+        /// so a noir game master read `Sinew` and wrote `"stat": "sinew"` — which
+        /// is not a `Stat`, so the whole check decoded to nil, and a check that
+        /// could not be read looked exactly like a turn that needed no check at
+        /// all. `DeltaApplier` can only warn about the difference if something
+        /// carries the unreadable word this far.
+        ///
+        /// Not in `CodingKeys`, so it is never written back out: it is a note
+        /// about a decode, not part of the contract.
+        public var unreadableStat: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case slot, stat, tier, what, target, intent
+        }
+
+        public init() {}
+
+        /// Decoded field by field for the same reason `Delta` is — and here the
+        /// reason is sharper. `stat` and `tier` are enums, and the synthesised
+        /// decoder throws the *whole* check away when either one is a word it does
+        /// not know, taking the tier, the target and the intent with it.
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+
+            func value<T: Decodable>(_ key: CodingKeys) -> T? {
+                try? container.decodeIfPresent(T.self, forKey: key)
+            }
+
+            slot = value(.slot)
+            stat = value(.stat)
+            tier = value(.tier)
+            what = value(.what)
+            target = value(.target)
+            intent = value(.intent)
+
+            if stat == nil, let written: String = value(.stat) {
+                unreadableStat = written
+            }
+        }
     }
 
     public struct Location: Codable, Sendable, Equatable {

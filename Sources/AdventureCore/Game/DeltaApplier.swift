@@ -99,7 +99,18 @@ public struct DeltaApplier: Sendable {
         character: inout Character,
         into applied: inout Applied
     ) async throws {
-        guard let declared = delta.check, let stat = declared.stat, let tier = declared.tier else { return }
+        guard let declared = delta.check else { return }
+
+        // A check that could not be *read* is not the same as a turn that needed
+        // no check, and for eighteen real turns the two were indistinguishable —
+        // both arrived here as a nil and left through a silent return. Whenever a
+        // check was declared and something about it is unusable, say so: this is
+        // the one table whose value is that nothing in it was fudged, and a turn
+        // that quietly recorded no roll is how it came to hold nothing at all.
+        guard let stat = declared.stat, let tier = declared.tier else {
+            applied.warnings.append(Self.unreadable(declared))
+            return
+        }
 
         let slot = declared.slot ?? 1
         guard let outcome = ledger.outcome(slot: slot, stat: stat, tier: tier) else {
@@ -169,6 +180,25 @@ public struct DeltaApplier: Sendable {
             applied.damageTaken = hostile.damage(margin: outcome.margin)
             Progression.apply(damage: applied.damageTaken, to: &character)
         }
+    }
+
+    /// Why a declared check could not be resolved, in the words of what was wrong.
+    ///
+    /// Named rather than inlined because the stat case has to say the renamed word
+    /// back: "the stat 'sinew' is not one this game has" is a sentence somebody can
+    /// act on, where "the check could not be read" sends them to the parser.
+    private static func unreadable(_ check: Delta.Check) -> String {
+        let what = check.what.map { " (\($0))" } ?? ""
+
+        if let written = check.unreadableStat {
+            return "The game master declared a check\(what) on '\(written)', which is not one of "
+                + "this game's stats (\(Stat.allCases.map(\.rawValue).joined(separator: ", "))). "
+                + "No check was applied."
+        }
+        if check.stat == nil {
+            return "The game master declared a check\(what) with no stat. No check was applied."
+        }
+        return "The game master declared a check\(what) with no difficulty tier. No check was applied."
     }
 
     // MARK: - The world

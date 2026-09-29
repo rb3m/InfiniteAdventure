@@ -178,8 +178,14 @@ struct OutcomeLedgerTests {
         #expect(text.contains("SLOT 1"))
         #expect(text.contains("SLOT 2"))
         #expect(text.contains("Do not compute anything."))
+
+        // The key, not the label. A row's job is to be *declarable*: the game
+        // master has to write `"stat": "might"` back, and for eighteen real turns
+        // this table showed only a bible's renamed word, so it wrote that instead
+        // and every check it called for was silently discarded. A world that has
+        // not renamed anything shows the bare key; a world that has shows both.
         for stat in Stat.allCases {
-            #expect(text.contains(stat.defaultLabel))
+            #expect(text.contains(stat.rawValue))
         }
     }
 }
