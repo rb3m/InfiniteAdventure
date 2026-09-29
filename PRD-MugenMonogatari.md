@@ -260,6 +260,45 @@ most-seen words as a short "you have taught these; reuse them" line, because
 that costs a handful of tokens and is most of the value. Choosing what to
 *introduce* based on what is known is §11.
 
+### 6.4 What this world invented is katakana
+
+A fantasy world coins words. A creature nobody has named, a sect, an ore, a
+place that does not exist — and a game master writing Japanese will coin them in
+whatever script it happens to reach for, which is how a glossary fills up with
+confident-looking words that are not words (§12).
+
+**So the convention is the language's own: anything this campaign invented is
+written in katakana.** Japanese already reserves katakana for what is being
+brought in from outside — loanwords, technical terms, names from elsewhere,
+emphasis — and a reader parses it that way without being told. A coined name in
+katakana is therefore not a compromise for the machine's benefit; it is what a
+Japanese author would do, and it happens to solve the problem exactly.
+
+What the player gets from it is a reading rule they can apply in one glance:
+
+| Script | Means | Worth learning |
+| --- | --- | --- |
+| 漢字・ひらがな | The language | **Yes** |
+| カタカナ, and in the dictionary | A loanword — ベッド, コーヒー | Yes |
+| カタカナ, and not in the dictionary | **This world made it up** | Only for this campaign |
+
+The middle row is why script alone cannot carry the whole signal, so a vocabulary
+entry also declares what kind of word it is:
+
+```json
+{ "written": "ベッド",   "reading": "ベッド",     "meaning": "bed",            "kind": "loanword" },
+{ "written": "隠れる",   "reading": "かくれる",   "meaning": "to hide oneself", "kind": "real" },
+{ "written": "ヌリガネ", "reading": "ヌリガネ",   "meaning": "lacquer-iron, an alloy of the Basin", "kind": "coined" }
+```
+
+`kind` is `real · loanword · coined`. The glossary groups by it, so *the words
+worth committing to memory are separable from the words this story made up* —
+which is the thing a study tool must never confuse, and the thing a game that
+invents freely will confuse by default.
+
+This also lands in `naming_style` (§2), so proper nouns obey it from turn one
+rather than being corrected into it later.
+
 ---
 
 ## 7. Corrections
@@ -452,12 +491,26 @@ If it appears, §2's second option — two calls — is the fallback, and the
 **Vocabulary the game master invents.** A plausible word that is not a word, or
 a reading that is wrong, glossed with total confidence and then stored in a
 glossary the player trusts. This is the sharpest risk in the document, because
-the player is by definition not yet able to catch it. *Mitigation, partial:*
-`level` and `pos` on every entry give a reader something to be suspicious of,
-and the glossary shows which turn a word came from so it can be checked against
-the scene. *Real mitigation:* a dictionary. Jisho has an API and this is the one
-place in the project where an outside lookup would earn its keep — deferred,
-and named here so it is not discovered as a surprise.
+the player is by definition not yet able to catch it.
+
+*Mitigation, and it is the language's own:* **anything this world coined is
+written in katakana**, as Japanese already does for what arrives from outside it.
+A fantasy world needs invented words — a creature, a sect, a substance, a place
+that does not exist — and the mode gets them for free by obeying a convention a
+Japanese reader already reads fluently: 漢字 and ひらがな are the language,
+カタカナ is what is being brought into it. See §6.4. That turns an invisible
+hazard into a visible one: a word in katakana is a word this campaign made up,
+and the player can see at a glance which words are worth committing to memory.
+
+*Mitigation, partial, for the rest:* `level` and `pos` on every entry give a
+reader something to be suspicious of, and the glossary names the turn a word came
+from so it can be checked against the scene.
+
+*Real mitigation:* a dictionary. Jisho has an API and this is the one place in
+the project where an outside lookup would earn its keep — deferred, and named
+here so it is not discovered as a surprise. Note what the katakana convention
+does to that deferral: it shrinks what needs checking to the words that *claim*
+to be real, which is exactly the set a dictionary can answer for.
 
 **Furigana in the one file that must not be wrong.** `markdown.js` is the
 escaping boundary. *Mitigation:* the notation is text, the tags are constructed
@@ -473,12 +526,24 @@ once, that the control somebody reaches for when lost must never be the one that
 has to be discovered.
 
 **agy reads the operator's `~/.claude/CLAUDE.md`,** which asks to be addressed as
-Commander. This is a known leak (`AGENTS.md`) and this mode makes it *worse*:
-there is now a second voice that legitimately addresses the player directly, and
-it is a teacher, which is exactly the register a persona instruction bleeds into.
-*Mitigation:* the sensei briefing carries the same "open with the answer, no
-form of address" line the aside briefing does. *Unmitigated:* it does not always
-win, and `agy` has no flag for it. §12 of `PRD.md` — the API path — closes it.
+Commander — and the Commander has ruled that **in an aside this is wanted, not a
+leak**: being addressed by name when you step out of the story reads as the two
+of you sitting across a table with the game between you, which is what a game
+master at a table does. So this mode does not fight it. The sensei is a person you
+are talking to, and a teacher who addresses you is a teacher.
+
+The boundary still holds where it always did: **narration is second person and
+has no slot for a name.** A form of address inside a scene is a voice from outside
+the world, and that remains wrong at any level. The distinction is now between the
+two voices rather than between leaking and not leaking, which is a better place
+for it to sit — and it is the reason the aside and the scene are separate code
+paths in the first place.
+
+*What this changes:* `PRD.md`'s gap list and `AGENTS.md`'s findings both record
+this as an unfixed leak, and both should now record it as an accepted behaviour in
+asides. The aside briefing's "use no form of address" line is working against the
+Commander and should come out; it is one line in `Briefing.swift`, and it is not
+M1's business, so it is written down here instead of done quietly.
 
 ---
 

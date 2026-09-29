@@ -52,6 +52,23 @@ const DIFFICULTIES = [
   ["harsh", "The dice are not kind"],
 ];
 
+const MODES = [
+  ["standard", "Infinite Adventure — free-text adventure in a world you invent. English."],
+  ["japanese", "MugenMonogatari 無限物語 — the same game in Japanese, at a level you raise as you improve."],
+];
+
+// Labelled by what the level does to a sentence rather than by its grammar, because
+// the grammar list means nothing to somebody who has not met it yet, and sentence
+// length is the thing a reader can feel immediately.
+const LEVELS = [
+  ["n5", "N5 — one short clause at a time, furigana on every kanji"],
+  ["n4", "N4 — one or two clauses, furigana on every kanji"],
+  ["n3", "N3 — two or three clauses, furigana on uncommon kanji"],
+  ["n2", "N2 — paragraphs, furigana only where it is rare"],
+  ["n1", "N1 — anything, no furigana"],
+  ["free", "Free — no ceiling at all"],
+];
+
 const TONE = [
   ["humour", "Humour", 4],
   ["grit", "Grit", 5],
@@ -165,11 +182,34 @@ async function resume(campaign) {
 // ── World wizard ─────────────────────────────────────────────────────
 
 function startWorldWizard() {
+  buildChips("mode-chips", MODES, "mode", "standard");
+  buildChips("level-chips", LEVELS, "jlptLevel", "n5");
+  // The level question only exists for a mode that has levels. Wired here rather
+  // than inside buildChips because it is the only group on this screen that
+  // reveals another, and a general "chips can show things" would be a guess at a
+  // requirement that does not exist yet.
+  for (const chip of $("mode-chips").children) {
+    chip.addEventListener("click", () => toggleLevelField(chip.dataset.value));
+  }
+  toggleLevelField("standard");
+
   buildChips("genre-chips", GENRES.map((g) => [g, null]), "genre");
   buildChips("scale-chips", SCALES, "scale", "region");
   buildChips("difficulty-chips", DIFFICULTIES, "difficulty", "standard");
   buildSliders("tone-sliders", TONE);
   show("world");
+}
+
+/// Shows the level question for a mode that teaches a language, and hides it for
+/// one that does not.
+///
+/// `hidden` is set as the attribute and removed entirely, never toggled through a
+/// class: `[hidden]` loses to an id rule that sets a `display`, which this project
+/// has already been bitten by once — see AGENTS.md on `#boot`.
+function toggleLevelField(mode) {
+  const field = $("level-field");
+  if (mode === "japanese") field.removeAttribute("hidden");
+  else field.setAttribute("hidden", "");
 }
 
 /// Selects a chip by value, as though it had been clicked.
@@ -257,6 +297,10 @@ $("world-form").addEventListener("submit", async (event) => {
         difficulty: chipValue("difficulty-chips"),
         tone,
         wishes: $("wishes").value.trim(),
+        mode: chipValue("mode-chips"),
+        // Always sent. The server ignores it unless the mode wants it, which is
+        // one place deciding rather than two agreeing.
+        jlptLevel: chipValue("level-chips"),
       }),
     });
     state.campaign = state.draft.slug;

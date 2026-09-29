@@ -383,6 +383,13 @@ public enum API {
         public let difficulty: String
         public let tone: ToneRequest
         public let wishes: String?
+        /// Optional so that every client written before the mode existed — and
+        /// every `curl` in `AGENTS.md` — still creates a standard campaign rather
+        /// than failing to decode.
+        public let mode: String?
+        /// Ignored unless the mode teaches a language. Clamped on arrival like
+        /// every other number and name a browser sends.
+        public let jlptLevel: String?
 
         public struct ToneRequest: Decodable {
             public let humour: Int

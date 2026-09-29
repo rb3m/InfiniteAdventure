@@ -13,7 +13,7 @@ enum CampaignSchema {
 
     /// Bump this and add a case to `migrations` for every change. Never edit an
     /// existing migration — a database out there has already run it.
-    static let currentVersion: Int32 = 3
+    static let currentVersion: Int32 = 4
 
     static func migrate(_ database: SQLiteDatabase) throws {
         let from = database.userVersion
@@ -31,7 +31,66 @@ enum CampaignSchema {
         database.userVersion = currentVersion
     }
 
-    private static let migrations: [Int32: String] = [1: version1, 2: version2, 3: version3]
+    private static let migrations: [Int32: String] = [
+        1: version1, 2: version2, 3: version3, 4: version4,
+    ]
+
+    // MARK: - Version 4
+
+    /// MugenMonogatari: a game mode, a language level, and what the world taught.
+    ///
+    /// `mode` on the campaign rather than a separate table because it is one value
+    /// read on every turn, exactly like the tone dial beside it, and because a
+    /// campaign is in exactly one mode for its whole life. `standard` is the
+    /// default, so every campaign already on disk is one and nothing has to be
+    /// backfilled.
+    ///
+    /// `jlpt_level` is meaningless outside the Japanese mode and is stored anyway,
+    /// at its default, rather than being made nullable. A nullable column asks
+    /// every reader to decide what a null means; a default asks nobody anything,
+    /// and `mode` is the field that says whether to look.
+    ///
+    /// `corrections` goes on `turns` rather than into a table of its own — the
+    /// opposite of the choice version 3 made for asides, and for the same reason
+    /// read the other way. An aside has no turn, so it needed somewhere else to
+    /// live. A correction is *about* one particular turn's input and has no
+    /// meaning apart from it, so the turn row is exactly where it belongs and a
+    /// join would only be a way to lose it.
+    ///
+    /// `glossary` is pointedly **not** joined to `search`. Everything in the FTS
+    /// index is something the world established and the game master must stay
+    /// consistent with; "to hide oneself" is a fact about Japanese, not about
+    /// anybody in the Basin. The same argument version 3 made for asides.
+    private static let version4 = """
+    ALTER TABLE campaign ADD COLUMN mode TEXT NOT NULL DEFAULT 'standard';
+    ALTER TABLE campaign ADD COLUMN jlpt_level TEXT NOT NULL DEFAULT 'n5';
+    ALTER TABLE turns ADD COLUMN corrections TEXT NOT NULL DEFAULT '[]';
+
+    -- Every word this campaign has taught, once each.
+    --
+    -- Keyed on the pair, not on the writing alone: 開く is ひらく and あく and they
+    -- are different words to learn. `kind` separates what is worth committing to
+    -- memory from what this world invented -- see PRD-MugenMonogatari.md 6.4 --
+    -- and is the reason a glossary can be a study aid rather than a list of
+    -- things a model once said.
+    CREATE TABLE glossary (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        written         TEXT    NOT NULL,
+        reading         TEXT    NOT NULL,
+        meaning         TEXT    NOT NULL DEFAULT '',
+        -- real | loanword | coined
+        kind            TEXT    NOT NULL DEFAULT 'real',
+        -- The level the game master judged it at, which is a claim and not a fact.
+        level           TEXT    NOT NULL DEFAULT '',
+        part_of_speech  TEXT    NOT NULL DEFAULT '',
+        times_seen      INTEGER NOT NULL DEFAULT 1,
+        first_turn      INTEGER NOT NULL DEFAULT 0,
+        last_turn       INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE UNIQUE INDEX glossary_word ON glossary (written, reading);
+    -- What the briefing asks for: the words this player has met most often.
+    CREATE INDEX glossary_seen ON glossary (times_seen DESC, last_turn DESC);
+    """
 
     // MARK: - Version 3
 

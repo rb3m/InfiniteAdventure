@@ -102,6 +102,38 @@ at `user_version = 3` with the `asides` table present, all 18 turns, 23 entities
 and 35 facts intact. Before it ran it had the same two rehearsals as migration 2:
 a version-2 database wound back by hand, then opened by the binary for real.
 
+## In progress: MugenMonogatari (無限物語)
+
+A second **game mode**, on the `mugen-monogatari` branch and **not deployed**.
+Same schema, store, turn engine, ledger, rewind and export; what changes is that
+the narration is Japanese at a JLPT level the player sets and can raise
+mid-campaign, each turn's vocabulary reaches the panel, and what the player wrote
+is corrected out of band. `PRD-MugenMonogatari.md` holds the plan, the four
+decisions taken with the Commander, and the risks.
+
+**M1 is done** — the mode and the level exist:
+
+- **Schema migration 4.** `mode` and `jlpt_level` on `campaign`, `corrections` on
+  `turns`, and a `glossary` table that is deliberately outside FTS. Exercised
+  against a copy of the live 20-turn campaign taken through the backup API: it
+  lands on `user_version = 4`, `integrity_check` clean, every turn, entity and
+  check intact, and `mode` defaulting to `standard` so nothing had to be
+  backfilled.
+- **`JapaneseLevel.swift`** holds the whole of what a level means — grammar
+  ceiling, kanji range, sentence length, furigana rule, vocabulary count — as
+  data in one file rather than prose inside a prompt, for the reason the tone dial
+  is a set of numbers.
+- **The mode is picked first** in both wizards, because it is the only answer on
+  that screen that cannot be changed afterwards. The level beside it can be
+  changed whenever, which is the point of the mode.
+- Verified end to end against a real `agy`: `POST /api/campaigns` with
+  `"mode":"japanese"` wrote the row at version 4, and `infinite campaigns` reports
+  `japanese N4`. The bible it drafted was entirely English, with names like
+  `Mickey "Tallow" Coyle` — correct for M1, and a good picture of what M2 is for.
+
+M2 puts the level into the briefing and the language block into the delta, and is
+where this stops being plumbing. Build order and reasoning are in the PRD's §10.
+
 ## What is not built yet
 
 Stated plainly, because these are the things a reader will otherwise assume work:
@@ -129,13 +161,18 @@ Stated plainly, because these are the things a reader will otherwise assume work
 - **The visual pass is partial.** Six screens exist; the play view, its four
   dialogs, the Settings page and the narrow layout have been looked at in a real
   browser. The three creation screens have not.
-- **agy reads the operator's own `~/.claude/CLAUDE.md`.** Found when the game
-  master called the player by the name that file asks for, in the middle of a
-  1920s noir campaign. It affects every call this project makes; it is only
-  *visible* in an aside, which is the one place the game master addresses the
-  player rather than narrating at them. The aside briefing pushes back — open
-  with the answer, no form of address — and does not always win. `agy` has no
-  flag for it.
+- **agy reads the operator's own `~/.claude/CLAUDE.md`,** so the game master
+  addresses the player by the name that file asks for. Recorded here for four
+  phases as a leak to be fixed; **the Commander has ruled that in an aside it is
+  wanted.** Being named when you step out of the story reads as the two of you
+  sitting at a table with the game between you, which is what a game master at a
+  table does.
+  So the remaining rule is narrower and better: **narration is second person and
+  has no slot for a name.** A form of address inside a scene is a voice from
+  outside the world and is still wrong. The aside briefing's "use no form of
+  address" line is now working against its reader and should come out —
+  `Briefing.swift`, one line, noted in `PRD-MugenMonogatari.md` §12 rather than
+  done quietly in a phase that was about something else.
 
 ## The interface
 
@@ -467,6 +504,7 @@ clicked through end to end against a live game.
 | `Sources/AdventureCore/Game/Progression.swift` | XP, levels, damage, and what dying costs |
 | `Sources/AdventureCore/Game/Models.swift`, `Bible.swift` | The world's types. `Bible.digest` is the load-bearing field |
 | `Sources/AdventureCore/Store/CampaignSchema.swift` | **The whole shape of a campaign, in one migration** |
+| `Sources/AdventureCore/Game/JapaneseLevel.swift` | **The game mode, and the whole of what a JLPT level means.** Data, not prompt prose — see `PRD-MugenMonogatari.md` |
 | `Sources/AdventureCore/Store/CampaignStore*.swift` | One actor per campaign database, on a serial queue |
 | `Sources/AdventureCore/Backends/Agy*.swift` | The agy CLI contract. Copied from SwiftBlade; do not re-derive |
 | `Sources/AdventureCore/Process/` | Subprocess plumbing, deadlines, orphan sweeping. Copied |

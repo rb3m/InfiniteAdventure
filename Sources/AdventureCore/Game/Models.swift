@@ -113,6 +113,11 @@ public struct Campaign: Codable, Sendable, Equatable {
     public var currencyName: String = "coins"
     public var tone: Tone = Tone()
     public var wishes: String = ""
+    /// Which game this is. Fixed for the campaign's life — see `GameMode`.
+    public var mode: GameMode = .standard
+    /// Meaningful only when `mode.teachesLanguage`. The one field on this row the
+    /// player is expected to change mid-campaign, which is the whole point of it.
+    public var jlptLevel: JapaneseLevel = .n5
     public var stage: Stage = .world
     public var turn: Int = 0
     public var chapter: Int = 1

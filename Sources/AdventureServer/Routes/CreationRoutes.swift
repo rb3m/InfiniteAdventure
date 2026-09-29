@@ -43,6 +43,11 @@ func addCreationRoutes(to router: some RouterMethods<AdventureRequestContext>, s
             combat: body.tone.combat.clamped(to: 0...10)
         )
         campaign.wishes = body.wishes ?? ""
+        // Unrecognised falls to `standard` rather than being refused, on the same
+        // principle as every other enum arriving from a browser here: an unknown
+        // scale plays in a region and an unknown mode plays the ordinary game.
+        campaign.mode = body.mode.flatMap(GameMode.init(rawValue:)) ?? .standard
+        campaign.jlptLevel = body.jlptLevel.flatMap(JapaneseLevel.init(rawValue:)) ?? .n5
         try await store.save(campaign)
 
         var draft = try await services.smith().draftWorld(for: campaign) { message in

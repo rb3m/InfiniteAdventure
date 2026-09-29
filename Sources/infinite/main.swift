@@ -39,7 +39,31 @@ case "set-password":
 
 case "campaigns":
     let ids = dataRoot.campaignIDs()
-    print(ids.isEmpty ? "No campaigns yet." : ids.joined(separator: "\n"))
+    if ids.isEmpty {
+        print("No campaigns yet.")
+    } else {
+        // Opens each campaign to read its row, which also migrates it. That is a
+        // side effect worth having: `campaigns` is the cheapest command that
+        // touches every database, so it is the cheapest place to find out that a
+        // migration fails — and finding out here costs a listing rather than a
+        // turn. A campaign that cannot be opened is *said* rather than skipped.
+        // `AdventureCore` has a `padded`, and it is internal to it. Widening a
+        // helper so a listing can use it would be the tail wagging the dog.
+        func column(_ text: String, _ width: Int) -> String {
+            text.count >= width ? text + " " : text.padding(toLength: width, withPad: " ", startingAt: 0)
+        }
+
+        for id in ids {
+            do {
+                let campaign = try await CampaignStore.open(slug: id, dataRoot: dataRoot).campaign()
+                let level = campaign.mode.teachesLanguage ? campaign.jlptLevel.label : ""
+                print(column(id, 20) + column(campaign.mode.rawValue, 10) + column(level, 6)
+                    + "turn \(campaign.turn), \(campaign.stage.rawValue)")
+            } catch {
+                print(column(id, 20) + "! could not be opened: \(error)")
+            }
+        }
+    }
 
 // The service takes one on a schedule; this is for taking one *now*, which is
 // what somebody wants immediately before doing something they are unsure about.
