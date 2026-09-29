@@ -891,7 +891,12 @@ recalled entities regardless of match count.
   would bring prompt caching (the briefing's fixed prefix is ideal for it) and native
   tool use — at a metered cost per turn. The game logic would not change.
 - **Multiplayer, party members as real entities, a rendered map, mobile layout,
-  campaign export as a readable novel.** The novel is not §8.2 and does not
+  campaign export as a readable novel.** Now with a reason to exist beyond
+  novelty: the first chapter recap was read and judged good *at recall* and
+  deliberately unliterary — dense, comma-chained, built for getting going again.
+  That is the right shape for a recap and the wrong one for reading, so the prose
+  version is a separate artefact rather than a change to the chronicler, whose
+  output the game master also reads. The novel is not §8.2 and does not
   overlap with it: §8.2 exports a campaign so it can be *played* elsewhere and
   read back by this code, and a novel is prose for a human, which is a
   presentation problem with no import side.

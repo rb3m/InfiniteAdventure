@@ -67,11 +67,13 @@ In the order they are worth doing:
    two resolutions, confirmed in the wild. `PRD.md` §13's second acceptance test is
    met. What has *not* been seen is a second chapter, at turn 96.
 
-   One judgement worth revisiting rather than a defect: the recap reads like a
-   **docket** — comma-chained, very high facts-per-word. That is close to ideal for a
-   briefing and less good for the "story so far" dialog a player reads, and they are
-   the same text on purpose (`PRD.md` §9). If it reads badly as a player, that
-   decision is the thing to change, not the chronicler.
+   The recap reads like a **docket** — comma-chained, very high facts-per-word —
+   and the Commander has ruled that this is **right**: what a recap is for is getting
+   going again quickly and remembering what happened, and it does that. Prose for
+   reading is a different artefact, and it already has a home in `PRD.md` §12's
+   deferred list as a campaign exported as a readable novel. Do not make the
+   chronicler more literary; the two audiences want opposite things, and this one is
+   also what the game master reads.
 2. ~~**No attack has ever been resolved on a real turn.**~~ **Done.** Four attacks
    resolved in the long campaign, and an NPC died of the accumulated damage — the FAIL
    branch, the damage bands and entity death are all witnessed now, with the audit
