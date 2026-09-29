@@ -66,6 +66,17 @@ test("every class the script applies is styled", () => {
   }
 });
 
+test("furigana is styled, since the renderer can now emit it", () => {
+  // `rt` is written by markdown.js and never appears in the shell, so the class
+  // check above cannot see it. Unstyled, a reading renders at the browser's own
+  // default — same weight as the prose, and Japanese at that size is a smudge.
+  assert.ok(css.includes("rt {"), "markdown.js emits <rt> but the stylesheet never mentions it");
+  assert.ok(css.includes("user-select: none"),
+    "readings must not come along when the prose is copied");
+  assert.ok(css.includes(":has(ruby)"),
+    "a paragraph carrying furigana needs the line-height for it");
+});
+
 test("the shell loads exactly the two scripts and one stylesheet it has", () => {
   assert.ok(html.includes('src="/assets/app.js"'));
   assert.ok(html.includes('href="/assets/app.css"'));

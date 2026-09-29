@@ -247,8 +247,55 @@ Chrome at `127.0.0.1` runs the **real** `app.js` against the **real** stylesheet
 with `window.fetch` stubbed in an inline script before the module tag. That is
 strictly better than hand-filling, and it is how both findings above were caught.
 
-M4 is furigana: the notation in `markdown.js`, the ruby CSS, and the escaping test.
-Build order is in the PRD's §10.
+**M4 is done** — the readings sit over the kanji:
+
+- **`[漢字|かんじ]` becomes `<ruby>`, built here and never sent.** The model supplies
+  a bracket notation and `markdown.js` writes the tags out of text `escapeHTML` has
+  already made safe — the same order bold, links and code have always used. A model
+  that writes a literal `<ruby>` still has it escaped and shown, and there is a test
+  for exactly that, including an `onerror` smuggled through each half of the
+  notation.
+- **After the links**, so a real `[label](url)` is already an `<a>` and cannot be
+  read as a reading; and neither half may contain a bracket or a pipe, so nothing
+  nests and a malformed `[門|` stays on screen as written. Failing visibly beats
+  failing silently — a swallowed notation looks like the game master forgot.
+- **Inside inline code it stays literal**, because code spans are lifted out before
+  any markup is inserted. A scene can quote the notation itself.
+- `rt` is set at 0.55em in `--ink-dim`, a little larger and darker than print
+  convention. Furigana in a novel is set for a reader who mostly does not need it;
+  at N5 every kanji carries one and the reader needs all of them.
+- **`user-select: none` on `rt`**, so copying a sentence gives 門を開ける and not
+  門とうを開ける. A player pasting into a dictionary is the ordinary case here.
+- `.scene p:has(ruby) { line-height: 2.2 }` — ruby adds a storey above the line, and
+  only the paragraphs that carry it are loosened. An English campaign's prose is not
+  spaced out to make room for something it will never contain.
+
+Verified at both ends against a real game master: an N4 scene rendered **36 ruby
+elements** and reads like a book, and an N1 scene came back with **zero** notation
+in it. At N1 the vocabulary block is the only place a reading appears at all, which
+is the level doing its job rather than the renderer.
+
+### The harness note above is wrong below 500px
+
+`--window-size=390` does not give a 390px page. **Chrome clamps its own window to a
+500px minimum**, so the page lays out at 500 and the screenshot is merely *cropped*
+to 390 — which looks exactly like prose overflowing its column, and was read that
+way here for several minutes. Measured:
+
+| `--window-size` | 390 | 450 | 500 | 600 | 820 |
+| --- | --- | --- | --- | --- | --- |
+| `documentElement.clientWidth` | 500 | 500 | 500 | 600 | 820 |
+
+The CDP route with `Emulation.setDeviceMetricsOverride` is one answer. The cheap one
+is an **iframe**: a wrapper page holding `<iframe width="390" src="index.html">`
+gives the inner document a true 390px viewport, and it is same-origin so its
+`scrollWidth`, `clientWidth` and computed styles are all readable from the outer
+page. That is how the narrow layout was actually checked here, and at a real 390 it
+does not overflow: the Japanese wraps, the ruby does not break wrapping, and the
+composer stays on screen.
+
+M5 is corrections: the rule, storage on the turn row, and the thin rule under the
+player's own line. Build order is in the PRD's §10.
 
 ## What is not built yet
 

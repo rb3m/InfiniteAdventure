@@ -267,6 +267,39 @@ button:disabled { opacity: 0.45; cursor: default; }
 .scene p { margin: 0 0 1.1rem; }
 .scene strong { font-weight: 600; }
 
+/* Furigana. See PRD-MugenMonogatari.md §5.
+   The reading sits above the line and out of the way of the prose, which is the
+   whole argument for ruby over inline brackets: a reader who has stopped needing
+   it can ignore it, where 漢字（かんじ）breaks the rhythm of every sentence it is
+   in — and at N5 that is every sentence. */
+ruby { ruby-position: over; }
+rt {
+  /* Slightly above the conventional half-size. Furigana in print is set for a
+     reader who mostly does not need it; here, at N5, every kanji carries one and
+     the reader needs all of them. */
+  font-size: 0.55em;
+  /* Dimmer than the prose but not faint. `--ink-faint` is the tone used for
+     throwaway labels, and at N5 a reading is not throwaway — it is the half of
+     the sentence the player can actually read. */
+  color: var(--ink-dim);
+  font-family: var(--sans);
+  /* Without this the reading's own leading pushes the line it belongs to away
+     from the one above, and a paragraph where only some lines carry furigana ends
+     up unevenly spaced. */
+  line-height: 1;
+  /* Selecting the prose should give the Japanese, not the Japanese interleaved
+     with its readings. A player copying a sentence into a dictionary wants
+     門を開ける, never 門とうを開ける. Firefox needs the prefix. */
+  user-select: none;
+  -moz-user-select: none;
+}
+
+/* Ruby adds a storey above the line, so a paragraph that has any needs room for
+   it or the lines close up. Only the paragraphs that actually carry furigana:
+   an English campaign's prose should not be loosened to make space for something
+   it will never contain. */
+.scene p:has(ruby) { line-height: 2.2; }
+
 /* The player's own words, set apart from the narration without shouting. */
 .said {
   max-width: var(--measure);
