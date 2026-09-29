@@ -22,6 +22,9 @@ public struct Delta: Codable, Sendable, Equatable {
     public var hostiles: [HostileDelta]?
     public var suggestedActions: [String]?
     public var sceneTags: [String]?
+    /// The teaching half of a turn. Present only in a MugenMonogatari campaign,
+    /// and its absence there is a turn to flag rather than a turn to lose.
+    public var language: Language?
     /// Currency the scene says changed hands. Clamped by the applier — a GM that
     /// hands out a fortune every turn should not be able to.
     public var currencyChange: Int?
@@ -156,6 +159,114 @@ public struct Delta: Codable, Sendable, Equatable {
         public var hp: Int?
     }
 
+    /// The teaching half of a turn, in a MugenMonogatari campaign.
+    ///
+    /// Absent in every other mode, and absent without complaint: a standard
+    /// campaign's game master is never asked for it, so nothing here is missing
+    /// when it is not there. See `PRD-MugenMonogatari.md` §6 and §7.
+    ///
+    /// Held apart from the narration and from the delta because the three are
+    /// three different voices — the world's, the referee's, and the teacher's —
+    /// and the one-call design (§2) works only if a mix of them is *visible*
+    /// rather than subtle. A correction that arrives inside the prose is a bug
+    /// this shape makes obvious.
+    public struct Language: Codable, Sendable, Equatable {
+        /// Words from this turn worth stopping on. 3-8, by level.
+        public var vocabulary: [Word]?
+        /// What was wrong, or right, with what the player wrote.
+        public var corrections: [Correction]?
+
+        public struct Word: Codable, Sendable, Equatable {
+            /// As it appears in the scene. **Not** `kanji`: plenty of words have
+            /// none, and a field named for the script it usually holds is a field
+            /// somebody eventually puts the wrong thing in.
+            public var written: String?
+            public var reading: String?
+            public var meaning: String?
+            public var kind: WordKind?
+            /// The level the game master judged it at. A claim, not a fact.
+            public var level: String?
+            public var partOfSpeech: String?
+
+            private enum CodingKeys: String, CodingKey {
+                case written, reading, meaning, kind, level, partOfSpeech
+            }
+
+            public init() {}
+
+            /// Field by field, so one unrecognised `kind` costs the kind and not
+            /// the word. The whole-struct version of this mistake emptied the
+            /// `checks` table for eighteen turns; see `Delta.Check`.
+            public init(from decoder: Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                func value<T: Decodable>(_ key: CodingKeys) -> T? {
+                    try? container.decodeIfPresent(T.self, forKey: key)
+                }
+                written = value(.written)
+                reading = value(.reading)
+                meaning = value(.meaning)
+                kind = value(.kind)
+                level = value(.level)
+                partOfSpeech = value(.partOfSpeech)
+            }
+        }
+
+        public struct Correction: Codable, Sendable, Equatable {
+            /// The player's own words, quoted back. Verbatim, so they can see what
+            /// is being talked about.
+            public var wrote: String?
+            public var shouldBe: String?
+            /// *Why*, in terms of what the parts of the sentence are doing — which
+            /// is what the Vault's teaching role asks for and what separates a
+            /// correction from a diff.
+            public var note: String?
+            public var severity: Severity?
+
+            private enum CodingKeys: String, CodingKey {
+                case wrote, shouldBe, note, severity
+            }
+
+            public init() {}
+
+            public init(from decoder: Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                func value<T: Decodable>(_ key: CodingKeys) -> T? {
+                    try? container.decodeIfPresent(T.self, forKey: key)
+                }
+                wrote = value(.wrote)
+                shouldBe = value(.shouldBe)
+                note = value(.note)
+                severity = value(.severity)
+            }
+        }
+    }
+
+    /// Whether a word is the language, or something this world made up.
+    ///
+    /// The distinction a study aid must never blur. A fantasy world coins words,
+    /// and a glossary that mixes its coinages in with real vocabulary teaches
+    /// confident nonsense to a reader who cannot yet tell. Katakana carries the
+    /// signal in the prose (`PRD-MugenMonogatari.md` §6.4); this carries it in the
+    /// record, because ベッド is katakana too and is a perfectly real word.
+    public enum WordKind: String, Codable, Sendable, CaseIterable {
+        /// Ordinary Japanese. Worth learning.
+        case real
+        /// A loanword that is genuinely in the language — ベッド, コーヒー.
+        case loanword
+        /// This campaign invented it. Worth knowing here and nowhere else.
+        case coined
+    }
+
+    /// How wrong the player's Japanese was, which is mostly a question about how
+    /// loudly to say so.
+    ///
+    /// `fine` exists so the interface can be quiet. A turn written correctly should
+    /// get a small mark and not a lecture, and only the game master can tell the
+    /// difference between "unusual but correct" and "wrong".
+    public enum Severity: String, Codable, Sendable, CaseIterable {
+        case fine, nuance, grammar, wrong
+    }
+
     public init() {}
 
     /// Decoded field by field, each one independently.
@@ -188,6 +299,7 @@ public struct Delta: Codable, Sendable, Equatable {
         hostiles = value(.hostiles)
         suggestedActions = value(.suggestedActions)
         sceneTags = value(.sceneTags)
+        language = value(.language)
         currencyChange = value(.currencyChange)
     }
 }

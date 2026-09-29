@@ -78,12 +78,13 @@ public actor TurnEngine {
     /// that keeps its scene when the bookkeeping is lost.
     public func ask(
         _ question: String,
+        kind: Aside.Kind = .world,
         onProgress: (@Sendable (String) async -> Void)? = nil
     ) async throws -> Aside {
         await gate.acquire()
 
         do {
-            let aside = try await answer(question, onProgress: onProgress)
+            let aside = try await answer(question, kind: kind, onProgress: onProgress)
             await gate.release()
             return aside
         } catch {
@@ -94,6 +95,7 @@ public actor TurnEngine {
 
     private func answer(
         _ question: String,
+        kind: Aside.Kind,
         onProgress: (@Sendable (String) async -> Void)?
     ) async throws -> Aside {
         let campaign = try await store.campaign()
@@ -103,9 +105,11 @@ public actor TurnEngine {
         // deck rather than a drawn one: it builds a ledger this path throws away,
         // and building it from nothing is what guarantees the sequence the next
         // real turn draws from is untouched.
-        let gathered = try await gather(input: question, campaign: campaign, deck: [])
-        let briefing = BriefingBuilder(configuration: configuration.briefing)
-            .buildAside(gathered.inputs)
+        let gathered = try await gather(input: question, campaign: campaign, deck: [], asideKind: kind)
+        let builder = BriefingBuilder(configuration: configuration.briefing)
+        let briefing = kind == .sensei
+            ? builder.buildSensei(gathered.inputs)
+            : builder.buildAside(gathered.inputs)
 
         let response = await narrator.execute(TurnRequest(
             prompt: briefing.text,
@@ -114,6 +118,7 @@ public actor TurnEngine {
         ))
 
         var aside = Aside(afterTurn: campaign.turn, question: question)
+        aside.kind = kind
         aside.elapsedMilliseconds = Int(Date().timeIntervalSince(started) * 1000)
 
         if response.isError {
@@ -231,6 +236,33 @@ public actor TurnEngine {
             + [snapshotWarning].compactMap { $0 }
         turn.status = applied.died ? "death" : "ok"
 
+        // Filed here rather than in `DeltaApplier`, because the applier's job is to
+        // decide whether to believe a claim about the world and a vocabulary list
+        // makes none. It is also the one place that knows the mode without reading
+        // the campaign row a second time — and gating on the mode is what stops a
+        // standard campaign whose game master volunteered a language block from
+        // quietly accumulating a glossary nobody asked for.
+        //
+        // A language block that fails to arrive in a mode that wanted one is a
+        // warning, not a failure. The scene is written and read; losing it over a
+        // missing word list would be the worst outcome available, exactly as it is
+        // for a missing delta.
+        if campaign.mode.teachesLanguage {
+            let words = delta.language?.vocabulary ?? []
+            if words.isEmpty {
+                turn.warnings.append("The game master returned no vocabulary for this turn.")
+            } else {
+                try await store.record(vocabulary: words, turn: number)
+            }
+
+            // Kept on the turn, and only when there was something of the player's to
+            // correct. The opening scene has no input at all, and a turn whose input
+            // was English — which M6 will refuse outright — has no Japanese in it
+            // either; in both cases an empty list is the honest record, and a warning
+            // about it would be the server complaining that nothing was wrong.
+            turn.corrections = input.isEmpty ? [] : (delta.language?.corrections ?? [])
+        }
+
         campaign.turn = number
         campaign.playedAt = Date()
         if campaign.stage != .playing { campaign.stage = .playing }
@@ -315,7 +347,7 @@ public actor TurnEngine {
     /// a follow-up like "ask him about it" — which names nothing at all — still
     /// retrieves the person and the subject the previous scene established.
     private func gather(
-        input: String, campaign: Campaign, deck: [Int]
+        input: String, campaign: Campaign, deck: [Int], asideKind: Aside.Kind = .world
     ) async throws -> (inputs: BriefingBuilder.Inputs, ledger: OutcomeLedger) {
         let character = try await store.character()
         let bible = try await store.bible()
@@ -365,7 +397,15 @@ public actor TurnEngine {
             // Only those since the last turn. Everything older has either been
             // overtaken by a scene or was never about the world; quoting it
             // forever would make an aside a second, permanent story channel.
-            asides: try await store.pendingAsides(after: campaign.turn),
+            // Narrowed to the kind being briefed. A turn and a world aside both want
+            // what the game master has said about the world; a sensei call wants what
+            // the sensei has said about the language, and neither wants the other's.
+            asides: try await store.pendingAsides(after: campaign.turn, kind: asideKind),
+            // Read only in the mode that has any, so a standard campaign does not
+            // pay a query per turn to be handed an empty list.
+            taughtWords: campaign.mode.teachesLanguage
+                ? try await store.mostSeenWords(limit: 12).map(\.written)
+                : [],
             playerInput: input
         )
 

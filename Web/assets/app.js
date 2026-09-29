@@ -52,6 +52,42 @@ const DIFFICULTIES = [
   ["harsh", "The dice are not kind"],
 ];
 
+const MODES = [
+  ["standard", "Infinite Adventure — free-text adventure in a world you invent. English."],
+  ["japanese", "MugenMonogatari 無限物語 — the same game in Japanese, at a level you raise as you improve."],
+];
+
+// Labelled by what the level does to a sentence rather than by its grammar, because
+// the grammar list means nothing to somebody who has not met it yet, and sentence
+// length is the thing a reader can feel immediately.
+const LEVELS = [
+  ["n5", "N5 — one short clause at a time, furigana on every kanji"],
+  ["n4", "N4 — one or two clauses, furigana on every kanji"],
+  ["n3", "N3 — two or three clauses, furigana on uncommon kanji"],
+  ["n2", "N2 — paragraphs, furigana only where it is rare"],
+  ["n1", "N1 — anything, no furigana"],
+  ["free", "Free — no ceiling at all"],
+];
+
+/// Japanese over English for the play view's own furniture.
+///
+/// `[id, japanese]`, applied to the heading's text and leaving the English behind it
+/// as a `<small>`. Japanese alone would be right for immersion and wrong for an N5
+/// player who cannot find the way out of a campaign — a lesson this interface has
+/// already paid for once, in a panel foot whose last button was off the screen.
+///
+/// The HTML stays the English source of truth. Nothing here is translated twice, and
+/// a standard campaign never runs any of it.
+const CHROME = [
+  ["panel-here-heading", "ここ"],
+  ["panel-bag-heading", "持ち物"],
+  ["panel-quests-heading", "課題"],
+  ["show-character", "あなた"],
+  ["show-story", "物語"],
+  ["show-bible", "世界"],
+  ["show-rewind", "巻き戻し"],
+];
+
 const TONE = [
   ["humour", "Humour", 4],
   ["grit", "Grit", 5],
@@ -165,11 +201,34 @@ async function resume(campaign) {
 // ── World wizard ─────────────────────────────────────────────────────
 
 function startWorldWizard() {
+  buildChips("mode-chips", MODES, "mode", "standard");
+  buildChips("level-chips", LEVELS, "jlptLevel", "n5");
+  // The level question only exists for a mode that has levels. Wired here rather
+  // than inside buildChips because it is the only group on this screen that
+  // reveals another, and a general "chips can show things" would be a guess at a
+  // requirement that does not exist yet.
+  for (const chip of $("mode-chips").children) {
+    chip.addEventListener("click", () => toggleLevelField(chip.dataset.value));
+  }
+  toggleLevelField("standard");
+
   buildChips("genre-chips", GENRES.map((g) => [g, null]), "genre");
   buildChips("scale-chips", SCALES, "scale", "region");
   buildChips("difficulty-chips", DIFFICULTIES, "difficulty", "standard");
   buildSliders("tone-sliders", TONE);
   show("world");
+}
+
+/// Shows the level question for a mode that teaches a language, and hides it for
+/// one that does not.
+///
+/// `hidden` is set as the attribute and removed entirely, never toggled through a
+/// class: `[hidden]` loses to an id rule that sets a `display`, which this project
+/// has already been bitten by once — see AGENTS.md on `#boot`.
+function toggleLevelField(mode) {
+  const field = $("level-field");
+  if (mode === "japanese") field.removeAttribute("hidden");
+  else field.setAttribute("hidden", "");
 }
 
 /// Selects a chip by value, as though it had been clicked.
@@ -257,6 +316,10 @@ $("world-form").addEventListener("submit", async (event) => {
         difficulty: chipValue("difficulty-chips"),
         tone,
         wishes: $("wishes").value.trim(),
+        mode: chipValue("mode-chips"),
+        // Always sent. The server ignores it unless the mode wants it, which is
+        // one place deciding rather than two agreeing.
+        jlptLevel: chipValue("level-chips"),
       }),
     });
     state.campaign = state.draft.slug;
@@ -520,11 +583,83 @@ function renderAside(aside) {
   $("scenes").append(block);
 }
 
+/// Puts the Japanese in front of the English, once.
+///
+/// Idempotent by checking for the mark it leaves: `renderVocabulary` runs on every
+/// sheet, which is every turn, and a function that appended each time would have the
+/// panel reading ここここここ by turn five.
+function applyChrome() {
+  for (const [id, japanese] of CHROME) {
+    const node = $(id);
+    if (!node || node.dataset.chrome) continue;
+    const english = node.textContent;
+    node.dataset.chrome = "done";
+    node.textContent = `${japanese} `;
+    node.append(el("small", null, english));
+  }
+}
+
+const LEVEL_ORDER = ["n5", "n4", "n3", "n2", "n1", "free"];
+
+function fillLevels(current) {
+  const select = $("level-select");
+  if (select.dataset.filled) {
+    select.value = current;
+    return;
+  }
+
+  select.dataset.filled = "done";
+  for (const value of LEVEL_ORDER) {
+    const option = el("option", null, value === "free" ? "自由" : value.toUpperCase());
+    option.value = value;
+    select.append(option);
+  }
+  select.value = current;
+
+  select.addEventListener("change", async () => {
+    const chosen = select.value;
+    try {
+      // The sheet comes back from the write and also over SSE. This one is what
+      // repaints the tab that made the change; the broadcast is for the others.
+      renderSheet(await api(`/api/campaigns/${state.campaign}/level`, {
+        method: "PUT",
+        body: JSON.stringify({ level: chosen }),
+      }));
+      setStatus(`Level ${chosen.toUpperCase()} — from the next turn on.`);
+    } catch (error) {
+      // Put the control back where the server still is, rather than leaving it
+      // showing a level the campaign is not at.
+      select.value = state.sheet ? state.sheet.jlptLevel : chosen;
+      setStatus(error.message);
+    }
+  });
+}
+
+/// A turn that was handed back rather than played.
+///
+/// Built like an aside and not like a scene, because it is the same kind of event:
+/// the story did not move. It says so in the same words, for the same reason — the
+/// one thing it has to communicate before it is read is that nothing was spent.
+function renderRefusal(refusal) {
+  const block = el("div", "aside refused");
+  block.append(el("p", "aside-question", refusal.input));
+  block.append(el("p", "aside-answer", refusal.message));
+  block.append(el("p", "aside-note", "No turn was played — your words are back in the box."));
+  $("scenes").append(block);
+  scrollToEnd(true);
+}
+
 function renderScene(scene, { quiet = false } = {}) {
   const scenes = $("scenes");
 
   if (scene.playerInput) {
     scenes.append(el("p", "said", scene.playerInput));
+    // Under the player's own line rather than after the scene, because it is about
+    // that line. The dice go below the prose because they are about the prose; the
+    // shared treatment is the thin rule, not the position.
+    for (const correction of scene.corrections || []) {
+      scenes.append(renderCorrection(correction));
+    }
   }
 
   const article = el("article", "scene");
@@ -542,6 +677,49 @@ function renderScene(scene, { quiet = false } = {}) {
   }
 
   if (!quiet) scrollToEnd(true);
+}
+
+/// What the sensei made of the player's Japanese.
+///
+/// Quiet when there is nothing to fix. A turn written correctly earns a mark and a
+/// note, never a correction arrow pointing at the sentence it already got right —
+/// which is the whole reason `severity` exists rather than the presence of the
+/// entry being the signal.
+///
+/// Everything here goes through `el`, which sets `textContent`. The note is written
+/// by a model seconds earlier and quotes the player's own words back; nothing in it
+/// may reach the page as markup.
+function renderCorrection(correction) {
+  const severity = correction.severity || "fine";
+  const row = el("div", `fix fix-${severity}`);
+
+  const head = el("p", "fix-head");
+  head.append(el("span", "fix-mark", severity === "fine" ? "✓" : "✎"));
+
+  const replaced = correction.shouldBe && correction.shouldBe !== correction.wrote;
+
+  if (severity === "fine") {
+    // Nothing to replace, and an arrow from the sentence to itself would read as a
+    // correction that changed nothing — worse than silence, because the player stops
+    // to look for the difference.
+    head.append(el("span", "fix-fixed", correction.wrote));
+  } else if (replaced) {
+    head.append(el("span", "fix-wrote", correction.wrote));
+    head.append(el("span", "fix-arrow", "→"));
+    head.append(el("span", "fix-fixed", correction.shouldBe));
+  } else {
+    // Something is wrong and the game master offered no single replacement. It does
+    // this when there are two valid readings — ドアが開けます can become ドアを開けます
+    // or ドアが開きます, and choosing for the player would be guessing at what they
+    // meant. Found by playing it: rendering this branch as `fix-fixed` put the
+    // player's *wrong* sentence on screen in the colour that means "this is the
+    // correct one", which is the worst thing this component could say.
+    head.append(el("span", "fix-queried", correction.wrote));
+  }
+
+  row.append(head);
+  row.append(el("p", "fix-note", correction.note));
+  return row;
 }
 
 /// The thin rule under a scene: the dice, and what they cost.
@@ -635,6 +813,53 @@ function renderSheet(sheet) {
   })));
 
   fillList("panel-quests", sheet.quests.map((quest) => ({ text: quest.title, detail: quest.notes })));
+  renderVocabulary(sheet);
+}
+
+/// This turn's words, or nothing at all outside a Japanese campaign.
+///
+/// Driven by `sheet.mode` rather than by whether the list is empty, because a
+/// Japanese turn that taught nothing new has an empty list too — and hiding the
+/// block on those turns would make it flicker in and out as the story went on.
+function renderVocabulary(sheet) {
+  const block = $("vocab-block");
+  if (sheet.mode !== "japanese") {
+    block.setAttribute("hidden", "");
+    return;
+  }
+  block.removeAttribute("hidden");
+  applyChrome();
+  fillLevels(sheet.jlptLevel);
+
+  // This turn's count beside this turn's heading. The glossary total is a
+  // different number about a different thing and gets its own line — the two sat
+  // together for one screenshot and read as though the scene had taught 48 words.
+  $("vocab-count").textContent = sheet.vocabulary.length ? `(${sheet.vocabulary.length})` : "";
+  $("vocab-total").textContent = sheet.glossaryCount
+    ? `${sheet.glossaryCount} word${sheet.glossaryCount === 1 ? "" : "s"} learned so far`
+    : "";
+
+  const list = $("panel-vocab");
+  list.replaceChildren();
+
+  if (!sheet.vocabulary.length) {
+    const none = el("dd", "muted", "No new words this turn.");
+    list.append(none);
+    return;
+  }
+
+  for (const word of sheet.vocabulary) {
+    // The reading is dropped when it repeats the written form, which is what the
+    // server stores for a word that has no kanji. Showing ランプ ランプ twice is
+    // noise that looks like a bug.
+    const term = el("dt", word.kind === "coined" ? "coined" : null, word.written);
+    if (word.reading && word.reading !== word.written) {
+      term.append(el("span", "reading", word.reading));
+    }
+    if (word.timesSeen > 1) term.append(el("span", "seen", `×${word.timesSeen}`));
+
+    list.append(term, el("dd", null, word.meaning));
+  }
 }
 
 function fillList(id, entries) {
@@ -688,8 +913,22 @@ $("turn-form").addEventListener("submit", async (event) => {
     // what the stream does not carry. An aside carries nothing: the suggestions
     // standing under the composer still belong to the last real turn, and
     // clearing or replacing them would be the scene moving.
-    if (result.kind === "turn") renderSuggestions(result.scene.suggestedActions || []);
-    else renderSuggestions(standing);
+    if (result.kind === "turn") {
+      renderSuggestions(result.scene.suggestedActions || []);
+    } else if (result.kind === "refused") {
+      // Not broadcast, because nothing happened for anyone else to see. The words
+      // go back into the composer rather than being cleared: the player wrote a
+      // sentence and is being asked to write it in another language, and making
+      // them retype it first would be a second penalty for the same thing.
+      renderRefusal(result.refusal);
+      const box = $("turn-input");
+      box.value = result.refusal.input;
+      resize(box);
+      box.focus();
+      renderSuggestions(standing);
+    } else {
+      renderSuggestions(standing);
+    }
   }, { restore: text, suggestions: standing });
 });
 
@@ -885,6 +1124,42 @@ $("show-character").addEventListener("click", () => openDialog("You", async () =
 
 // ── The story so far ─────────────────────────────────────────────────
 
+$("show-glossary").addEventListener("click", () => openDialog("語彙集 · Everything this world has taught", async () => {
+  const glossary = await api(`/api/campaigns/${state.campaign}/glossary`);
+  const body = el("div");
+
+  if (!glossary.words.length) {
+    body.append(el("p", "muted", "Nothing yet. Words appear here as the story uses them."));
+    return body;
+  }
+
+  // Said in one line rather than made into three lists. The split that matters is
+  // which words are worth committing to memory, and a reader can see that from the
+  // marks below without the page being reorganised around it.
+  const counts = [];
+  if (glossary.realCount) counts.push(`${glossary.realCount} Japanese`);
+  if (glossary.loanwordCount) counts.push(`${glossary.loanwordCount} loanwords`);
+  if (glossary.coinedCount) counts.push(`${glossary.coinedCount} this world invented`);
+  body.append(el("p", "muted", counts.join(" · ")));
+
+  const list = el("dl", "vocab");
+  for (const word of glossary.words) {
+    const term = el("dt", word.kind === "coined" ? "coined" : null, word.written);
+    if (word.reading && word.reading !== word.written) {
+      term.append(el("span", "reading", word.reading));
+    }
+    if (word.timesSeen > 1) term.append(el("span", "seen", `×${word.timesSeen}`));
+    // Where it was first met, which is what makes the list readable as a history
+    // rather than as a pile — and what lets a doubtful gloss be checked against the
+    // scene that produced it.
+    term.append(el("span", "seen", `turn ${word.firstTurn}`));
+
+    list.append(term, el("dd", null, word.meaning));
+  }
+  body.append(list);
+  return body;
+}));
+
 $("show-story").addEventListener("click", () => openDialog("The story so far", async () => {
   const story = await api(`/api/campaigns/${state.campaign}/story`);
   const body = el("div");
@@ -1066,7 +1341,11 @@ const SETTINGS = [
     ["shutdownTimeout", "Shutdown grace", 5, 120],
   ]],
   ["The briefing", [
-    ["tokenBudget", "Token budget", 2500, 20000],
+    // Mirrors Configuration.Briefing.budgetBounds. The floor is 3,500 because a
+    // MugenMonogatari campaign's never-droppable sections measure 2,703 tokens
+    // against a standard campaign's 2,001, and a browser offering a number the
+    // server will clamp is a browser telling the player something untrue.
+    ["tokenBudget", "Token budget", 3500, 20000],
     ["verbatimTurns", "Turns quoted in full", 1, 10],
     ["recapWindow", "Turns folded per recap", 4, 50],
     ["chapterWindows", "Recaps folded per chapter", 2, 20],

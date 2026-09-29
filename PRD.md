@@ -691,6 +691,15 @@ play.
   sent. The briefing floor is 2,500 rather than the old 2,000 on purpose: the
   sections a briefing can never drop come to ~2,025 on their own, so a Settings
   page that allowed 2,000 back would silently reintroduce the bug §6.2 records.
+  **Raised again to 3,500** when `PRD-MugenMonogatari.md` added a second
+  never-droppable section: measured against a realistic world, the floor is 2,001
+  tokens for a standard campaign and **2,703 for a Japanese one**, so 2,500 was
+  below what one of the two modes cannot drop — the same bug, through a new door,
+  eight phases later. One number covers both modes because the budget is global
+  configuration and the mode is per campaign, so a setting validated as it is
+  written cannot know which campaigns it will meet. Both floors are now measured
+  by a test rather than reasoned about, which is what should have happened the
+  first time.
 - **The credentials sit outside the mutable configuration.** They are checked on
   every request, so hopping onto an actor for a value that cannot change costs
   something for nothing — and splitting them out is what lets the rest of the
@@ -796,14 +805,20 @@ Worth stating plainly rather than leaving to be discovered:
   still been tested only against fabricated recaps — the arithmetic is covered,
   the prose it produces is not. §13's second acceptance test asks for fifty turns
   and is therefore still unmet.
-- **agy reads the operator's own `~/.claude/CLAUDE.md`,** and it leaks. Found
-  when the game master addressed the player by the name that file asks to be
-  called, mid-answer, in a 1920s noir campaign. It affects every call this
-  project makes and is only *visible* in an aside, because that is the one place
-  the game master addresses the player directly. The briefing now says to open
-  with the answer and use no form of address, which helps and does not always
-  win; `agy` has no flag to suppress user-level instructions. §12's API path
-  would close it outright.
+- **agy reads the operator's own `~/.claude/CLAUDE.md`,** so the game master
+  addresses the player by the name that file asks to be called. Listed here as a
+  leak since it was found, mid-answer, in a 1920s noir campaign — **and it is not
+  one.** The Commander's ruling: in an aside, being addressed by name reads as the
+  two of you sitting across a table with the game between you, which is exactly
+  what a game master does. The mode that made it worth re-examining is
+  `PRD-MugenMonogatari.md`, where the sensei is a second voice that legitimately
+  speaks to the player.
+  What survives is the sharper half of the rule: **narration is second person and
+  has no slot for a name**, so a form of address inside a scene is a voice from
+  outside the world and remains wrong. That distinction now sits between the two
+  voices rather than between leaking and not leaking, which is where it belongs —
+  and it is why the aside and the scene are separate code paths at all. The aside
+  briefing's "no form of address" line should come out.
 - **There is no restore-from-backup command.** A backup is a directory of
   campaign databases, so restoring one is copying it over the data root — but
   that is a sentence in a document rather than something the software does, and

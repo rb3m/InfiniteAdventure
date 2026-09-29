@@ -14,7 +14,9 @@ enum Present {
         inventory: [InventoryItem],
         location: Entity?,
         present: [Entity],
-        quests: [Quest]
+        quests: [Quest],
+        vocabulary: [GlossaryWord] = [],
+        glossaryCount: Int = 0
     ) -> API.Sheet {
         API.Sheet(
             name: character.name,
@@ -41,7 +43,18 @@ enum Present {
             locationSummary: location?.summary ?? "",
             present: present.map { API.Sheet.Present(id: $0.id, name: $0.name, summary: $0.summary) },
             quests: quests.map { API.Sheet.QuestSummary(id: $0.id, title: $0.title, notes: $0.notes) },
-            deaths: character.deaths
+            deaths: character.deaths,
+            mode: campaign.mode.rawValue,
+            // Empty rather than "n5" outside the mode, so nothing downstream can
+            // read a level off a campaign that has not got one.
+            jlptLevel: campaign.mode.teachesLanguage ? campaign.jlptLevel.rawValue : "",
+            vocabulary: vocabulary.map {
+                API.Sheet.Word(
+                    written: $0.written, reading: $0.reading, meaning: $0.meaning,
+                    kind: $0.kind.rawValue, timesSeen: $0.timesSeen
+                )
+            },
+            glossaryCount: glossaryCount
         )
     }
 
@@ -186,7 +199,7 @@ enum Present {
             turn: 0, playerInput: "", narration: "", summary: "", status: "new",
             warnings: [], suggestedActions: [], check: nil,
             damageDealt: 0, damageTaken: 0, xpAwarded: 0, levelsGained: 0,
-            death: nil, elapsedMilliseconds: 0, briefingTokens: 0
+            death: nil, elapsedMilliseconds: 0, briefingTokens: 0, corrections: []
         )
     }
 
@@ -230,7 +243,24 @@ enum Present {
                 )
             },
             elapsedMilliseconds: turn.elapsedMilliseconds,
-            briefingTokens: briefingTokens
+            briefingTokens: briefingTokens,
+            // A correction with nothing to show is dropped here rather than in the
+            // browser. `wrote` is the player's own words quoted back and the note is
+            // the whole of the teaching, so an entry missing either is a rule with
+            // no subject — and the interface would render an empty line for it.
+            corrections: turn.corrections.compactMap { correction in
+                guard let wrote = correction.wrote, !wrote.isEmpty,
+                      let note = correction.note, !note.isEmpty
+                else { return nil }
+
+                return API.Scene.Correction(
+                    wrote: wrote,
+                    // Absent means "no change needed", which is what `fine` says.
+                    shouldBe: correction.shouldBe ?? "",
+                    note: note,
+                    severity: (correction.severity ?? .fine).rawValue
+                )
+            }
         )
     }
 
@@ -260,6 +290,21 @@ enum Present {
         else { return [] }
 
         return Array(actions.prefix(4))
+    }
+
+    static func glossary(_ words: [GlossaryWord]) -> API.GlossaryView {
+        API.GlossaryView(
+            words: words.map {
+                API.GlossaryView.Word(
+                    written: $0.written, reading: $0.reading, meaning: $0.meaning,
+                    kind: $0.kind.rawValue, level: $0.level, partOfSpeech: $0.partOfSpeech,
+                    timesSeen: $0.timesSeen, firstTurn: $0.firstTurn
+                )
+            },
+            realCount: words.filter { $0.kind == .real }.count,
+            loanwordCount: words.filter { $0.kind == .loanword }.count,
+            coinedCount: words.filter { $0.kind == .coined }.count
+        )
     }
 
     static func campaign(_ campaign: Campaign, character: Character) -> API.CampaignSummary {

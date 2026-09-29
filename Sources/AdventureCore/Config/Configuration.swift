@@ -156,7 +156,29 @@ public struct Configuration: Codable, Sendable, Equatable {
         /// below that is a trimmer discarding the story recap on turn two — the
         /// exact failure the budget was raised from 2,000 to fix. A Settings page
         /// that let it back down there would reintroduce it silently.
-        public static let budgetBounds = 2500...20000
+        ///
+        /// **Raised from 2,500 to 3,500 for MugenMonogatari, and measured again to
+        /// find out that it had to be.** A campaign in that mode carries a language
+        /// section that can never be dropped either — a briefing that loses it
+        /// produces a scene in English, which is a different game rather than a
+        /// thinner turn — and it costs about 700 tokens. Measured against a
+        /// realistic world, the never-droppable floor is **2,001 tokens for a
+        /// standard campaign and 2,703 for a Japanese one**, so a floor of 2,500
+        /// was below what one of the two modes cannot drop. Exactly the old bug,
+        /// arriving through a new door eight phases later.
+        ///
+        /// One number for both modes rather than a floor per mode, because the
+        /// budget is global configuration and the mode is per campaign: a setting
+        /// validated when it is written cannot know which campaigns it will meet.
+        /// So the floor covers the hungrier mode. A standard campaign loses the
+        /// ability to be told 2,500, which costs nothing real — its briefings
+        /// measure ~3,260 at turn 20, so 2,500 was already a setting that dropped
+        /// the recap every turn without being able to say it was the floor's fault.
+        ///
+        /// `MugenMonogatariTests` measures both floors and asserts they sit under
+        /// this number, so the next section added to the never-dropped set cannot
+        /// reintroduce this quietly for a third time.
+        public static let budgetBounds = 3500...20000
         public static let verbatimBounds = 1...10
         public static let windowBounds = 4...50
         public static let chapterBounds = 2...20

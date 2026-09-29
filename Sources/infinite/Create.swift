@@ -55,6 +55,25 @@ struct Create {
         var campaign = campaign
         print("\n\(Ink.bold)── Building a world ─────────────────────────────\(Ink.reset)")
 
+        // Asked first, because it is the only answer here that cannot be changed
+        // later. The level below it can be changed at any point mid-campaign — that
+        // is the whole point of the mode — but a world narrated in Japanese from
+        // turn one cannot become an English one, and the reverse is worse.
+        let mode = Ask.choice("Which game?", options: GameMode.allCases.map {
+            "\($0.rawValue) — \($0.label). \($0.blurb)"
+        }, allowOther: false)
+        campaign.mode = GameMode(rawValue: String(mode.prefix(while: { $0 != " " }))) ?? .standard
+
+        if campaign.mode.teachesLanguage {
+            print("\n\(Ink.dim)You can change this whenever you like, mid-scene, without")
+            print("rewriting anything already narrated.\(Ink.reset)")
+
+            let level = Ask.choice("Starting level?", options: JapaneseLevel.allCases.map {
+                "\($0.rawValue) — \($0.sentences)"
+            }, allowOther: false)
+            campaign.jlptLevel = JapaneseLevel(rawValue: String(level.prefix(while: { $0 != " " }))) ?? .n5
+        }
+
         campaign.genre = Ask.choice("What kind of world?", options: [
             "medieval fantasy",
             "futuristic dystopia",

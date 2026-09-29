@@ -110,7 +110,8 @@ public actor CampaignStore {
             let statement = try database.prepare("""
                 SELECT slug, title, genre, scale, difficulty, currency_name,
                        tone_humour, tone_grit, tone_darkness, tone_weirdness, tone_power, tone_combat,
-                       wishes, stage, turn, chapter, created_at, played_at
+                       wishes, stage, turn, chapter, created_at, played_at,
+                       mode, jlpt_level
                   FROM campaign WHERE id = 1;
                 """)
 
@@ -138,6 +139,11 @@ public actor CampaignStore {
             campaign.chapter = statement.int(at: 15)
             campaign.createdAt = Self.date(statement.text(at: 16))
             campaign.playedAt = Self.date(statement.text(at: 17))
+            // Appended to the end of the SELECT rather than slotted in beside the
+            // fields they belong with, so that every index above keeps meaning what
+            // it meant. A positional read is a list of promises about order.
+            campaign.mode = GameMode(rawValue: statement.text(at: 18)) ?? .standard
+            campaign.jlptLevel = JapaneseLevel(rawValue: statement.text(at: 19)) ?? .n5
             return campaign
         }
     }
@@ -149,7 +155,8 @@ public actor CampaignStore {
                     title = ?, genre = ?, scale = ?, difficulty = ?, currency_name = ?,
                     tone_humour = ?, tone_grit = ?, tone_darkness = ?,
                     tone_weirdness = ?, tone_power = ?, tone_combat = ?,
-                    wishes = ?, stage = ?, turn = ?, chapter = ?, played_at = ?
+                    wishes = ?, stage = ?, turn = ?, chapter = ?, played_at = ?,
+                    mode = ?, jlpt_level = ?
                 WHERE id = 1;
                 """)
                 .bind(campaign.title, at: 1)
@@ -168,6 +175,8 @@ public actor CampaignStore {
                 .bind(campaign.turn, at: 14)
                 .bind(campaign.chapter, at: 15)
                 .bind(ISO8601DateFormatter().string(from: Date()), at: 16)
+                .bind(campaign.mode.rawValue, at: 17)
+                .bind(campaign.jlptLevel.rawValue, at: 18)
                 .run()
         }
     }
@@ -318,6 +327,21 @@ public actor CampaignStore {
 
     static func decodeStrings(_ raw: String) -> [String] {
         (try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String]) as? [String] ?? []
+    }
+
+    /// Any `Codable` list, for a column that holds one.
+    ///
+    /// Separate from the `[String]` version rather than replacing it: that one goes
+    /// through `JSONSerialization` and cannot fail on the shapes it is given, and
+    /// rewriting a working path to share a line of code is how a warnings column
+    /// starts silently coming back empty.
+    static func encodeJSON<Value: Encodable>(_ values: [Value]) -> String {
+        guard let data = try? JSONEncoder().encode(values) else { return "[]" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func decodeJSON<Value: Decodable>(_ raw: String, as type: [Value].Type) -> [Value] {
+        (try? JSONDecoder().decode(type, from: Data(raw.utf8))) ?? []
     }
 
     static func encode(_ values: [String: String]) -> String {

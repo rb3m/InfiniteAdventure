@@ -13,8 +13,8 @@ extension CampaignStore {
     public func record(_ aside: Aside) async throws {
         try await write { database in
             try database.prepare("""
-                INSERT INTO asides (after_turn, question, answer, status, elapsed_ms, created_at)
-                VALUES (?, ?, ?, ?, ?, ?);
+                INSERT INTO asides (after_turn, question, answer, status, elapsed_ms, created_at, kind)
+                VALUES (?, ?, ?, ?, ?, ?, ?);
                 """)
                 .bind(aside.afterTurn, at: 1)
                 .bind(aside.question, at: 2)
@@ -22,6 +22,7 @@ extension CampaignStore {
                 .bind(aside.status, at: 4)
                 .bind(aside.elapsedMilliseconds, at: 5)
                 .bind(Self.timestamp(aside.createdAt), at: 6)
+                .bind(aside.kind.rawValue, at: 7)
                 .run()
         }
     }
@@ -34,13 +35,22 @@ extension CampaignStore {
     /// about the world at all. `limit` is the guard against a player who asks
     /// forty questions before moving — the newest are the ones kept, because
     /// those are the ones the game master would be caught contradicting.
-    public func pendingAsides(after turn: Int, limit: Int = 6) async throws -> [Aside] {
+    ///
+    /// Narrowed to one kind, because the two go to different briefings. A question
+    /// about particles quoted at the game master would arrive under a heading that
+    /// means "you said this about the world a minute ago" — the same mistake the FTS
+    /// exclusions exist to prevent, one layer up.
+    public func pendingAsides(
+        after turn: Int, kind: Aside.Kind = .world, limit: Int = 6
+    ) async throws -> [Aside] {
         try await read { database in
             let statement = try database.prepare("""
-                \(Self.asideColumns) WHERE after_turn >= ? ORDER BY after_turn DESC, id DESC LIMIT ?;
+                \(Self.asideColumns)
+                 WHERE after_turn >= ? AND kind = ? ORDER BY after_turn DESC, id DESC LIMIT ?;
                 """)
                 .bind(turn, at: 1)
-                .bind(limit, at: 2)
+                .bind(kind.rawValue, at: 2)
+                .bind(limit, at: 3)
 
             var results: [Aside] = []
             while try statement.step() { results.append(Self.aside(from: statement)) }
@@ -74,7 +84,7 @@ extension CampaignStore {
     }
 
     private static let asideColumns = """
-        SELECT id, after_turn, question, answer, status, elapsed_ms, created_at FROM asides
+        SELECT id, after_turn, question, answer, status, elapsed_ms, created_at, kind FROM asides
         """
 
     private static func aside(from statement: SQLiteStatement) -> Aside {
@@ -84,6 +94,10 @@ extension CampaignStore {
         aside.status = statement.text(at: 4)
         aside.elapsedMilliseconds = statement.int(at: 5)
         aside.createdAt = date(statement.text(at: 6))
+        // An unknown kind reads as `world`, which is the safe direction: a language
+        // question briefed at the game master is noise, where a world question kept
+        // *out* of its briefing is the contradiction the quoting exists to prevent.
+        aside.kind = Aside.Kind(rawValue: statement.text(at: 7)) ?? .world
         return aside
     }
 }

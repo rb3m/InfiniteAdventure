@@ -102,6 +102,364 @@ at `user_version = 3` with the `asides` table present, all 18 turns, 23 entities
 and 35 facts intact. Before it ran it had the same two rehearsals as migration 2:
 a version-2 database wound back by hand, then opened by the binary for real.
 
+## Built, not deployed: MugenMonogatari (無限物語)
+
+A second **game mode**, on the `mugen-monogatari` branch. **All seven milestones are
+done and none of it is on the Mini.** It carries **two unrun migrations** — 4 and 5 —
+which will apply together on the first deploy, and which deserve the same three-way
+rehearsal migrations 2 and 3 got: by hand against a copy, then through the binary
+against that copy, and only then the live one.
+
+Same schema, store, turn engine, ledger, rewind and export; what changes is that
+the narration is Japanese at a JLPT level the player sets and can raise
+mid-campaign, each turn's vocabulary reaches the panel, and what the player wrote
+is corrected out of band. `PRD-MugenMonogatari.md` holds the plan, the four
+decisions taken with the Commander, and the risks.
+
+**M1 is done** — the mode and the level exist:
+
+- **Schema migration 4.** `mode` and `jlpt_level` on `campaign`, `corrections` on
+  `turns`, and a `glossary` table that is deliberately outside FTS. Exercised
+  against a copy of the live 20-turn campaign taken through the backup API: it
+  lands on `user_version = 4`, `integrity_check` clean, every turn, entity and
+  check intact, and `mode` defaulting to `standard` so nothing had to be
+  backfilled.
+- **`JapaneseLevel.swift`** holds the whole of what a level means — grammar
+  ceiling, kanji range, sentence length, furigana rule, vocabulary count — as
+  data in one file rather than prose inside a prompt, for the reason the tone dial
+  is a set of numbers.
+- **The mode is picked first** in both wizards, because it is the only answer on
+  that screen that cannot be changed afterwards. The level beside it can be
+  changed whenever, which is the point of the mode.
+- Verified end to end against a real `agy`: `POST /api/campaigns` with
+  `"mode":"japanese"` wrote the row at version 4, and `infinite campaigns` reports
+  `japanese N4`. The bible it drafted was entirely English, with names like
+  `Mickey "Tallow" Coyle` — correct for M1, and a good picture of what M2 is for.
+
+**M2 is done** — the game master speaks Japanese:
+
+- **The `language` section** goes in beside the tone dial, because it is the same
+  kind of instruction, and it carries **no `dropOrder`** so the trimmer can never
+  take it: a briefing that loses it produces a scene in English, which is not a
+  thinner turn but the wrong game.
+- **`Delta.Language`** parses the vocabulary and the corrections, field by field at
+  every level, so one unrecognised `kind` costs the kind and not the word.
+- **A word count does not survive the trip into Japanese.** There are no spaces, so
+  "250 words" is a number the model has to invent a way to measure. Japanese scenes
+  are specified in characters, narrowing at the low levels because a scene of
+  one-clause sentences says as much in fewer of them.
+- **The budget floor rose from 2,500 to 3,500**, because a second never-droppable
+  section walked straight back into the bug §6.2 records. Measured, not reasoned:
+  the never-droppable floor is **2,001 tokens standard, 2,703 Japanese**, so 2,500
+  was below what one mode cannot drop. A test now measures both and asserts they
+  fit, so a third section cannot do this again quietly.
+
+Demonstrated against a real game master, on the hand-written fixture at N5 and
+then at N2:
+
+```
+N5:  ここは[川|かわ]のそばの[店|みせ]、ドラウンド・チャンドラーです。
+     [外|そと]で[黒|くろ]い[水|みず]の[音|おと]がします。
+
+N2:  カウンターに滑り出された黄ばんだ[羊皮紙|ようひし]には、青いインクで奇妙な
+     [紋章|もんしょう]が記されている。……特殊な[符丁|ふちょう]に違いなかった。
+```
+
+One clause and furigana on every kanji at N5; multi-clause, `～に違いなかった` and
+`～つつ` — both named in the N2 block — and readings only on the rare kanji at N2.
+Raising the level mid-campaign showed up in the very next briefing file, which is
+what M2 was for. The `kind` field separated ランプ (`loanword`) from
+ドラウンド・チャンドラー and アイヴォリー・ハンド (`coined`, and in katakana), which is
+§6.4 working: script alone cannot carry that, because ベッド is katakana and real.
+
+A correction came back in the register the Vault's teaching role asks for — what
+the *parts* are doing, not merely what to write:
+
+> **wrote** 紙が読みます · **should be** 紙を読みます · *grammar*
+> が marks the subject, so 紙が読みます sounds like "the paper reads". 読む is
+> transitive, so を marks the paper as its object.
+
+And correct Japanese came back as `severity: "fine"` with a nuance note rather than
+a correction, which is what stops the interface lecturing somebody who was right.
+
+**Found by playing it:** on the opening scene there is no player input — it is
+`TurnEngine.play("")` — and the game master corrected the *prompt*, returning a
+note on "Open the scene." as though the player had written it. The briefing now
+says there is nothing to correct on that turn.
+
+**Not yet stored.** M2 parses the language block; nothing writes it. The
+`corrections` column and the `glossary` table are still empty after a played
+Japanese turn, by design — M3 stores the vocabulary and M5 the corrections.
+
+**M3 is done** — the words are kept, and they reach the panel:
+
+- **No `turn_vocabulary` join table, deliberately.** A word belongs to the glossary
+  once and is met many times, so the normalised shape is a row per appearance — and
+  nothing asks the question it would answer. The panel wants the turn just played
+  (`last_turn = n`) and the glossary wants where a word was first met
+  (`first_turn`); both are columns already there. What is given up is "which words
+  did turn 5 teach" *after* one of them reappears on turn 40, and no screen asks it.
+- **Filed by `TurnEngine`, not `DeltaApplier`.** The applier decides whether to
+  believe a claim about the world, and a word list makes none. The engine is also
+  the one place that already knows the mode, which is what stops a standard
+  campaign whose game master volunteered a language block from accumulating a
+  glossary nobody asked for.
+- **`times_seen` counts turns, not mentions** — the number a player would recognise
+  as "how often have I seen this". The meaning and kind are overwritten by the newer
+  sighting, being a later judgement made with more of the story in view; `first_turn`
+  never moves, as the only field here recording something that cannot happen twice.
+- **A word with no writing or no meaning is dropped.** An entry the player cannot
+  read or cannot learn from is not vocabulary, and this is a study aid before it is
+  a log.
+- **The briefing asks for reuse.** The glossary's twelve most-met words go in as an
+  `ALREADY TAUGHT` line — coinages excluded, because telling the game master to
+  reuse its own inventions tightens the story around them rather than around the
+  player's Japanese.
+
+It works, against a real game master on the fixture. Two turns produced nine words,
+and the panel for turn 2 showed only turn 2's four. The taught-words line then did
+its job: told `運河・鯨油・滴る・ランプ`, the next scene reused 運河, 鯨油 and ランプ
+rather than reaching for synonyms. That is the glossary steering the story for about
+forty tokens.
+
+**The panel was looked at in a real browser, and two things came back:**
+
+- The glossary total sat beside the heading as `今回の語彙 (48 SO FAR)`, which reads
+  as a claim that this scene taught forty-eight words. This turn's count is beside
+  this turn's heading now, and the total is its own line.
+- The block was last in the panel, under the inventory and the quests. In this mode
+  the words are what the player came for, and the panel is read top-down — putting
+  them below a full bag puts the point of the mode below the fold. It sits directly
+  under the conditions now.
+
+Measured rather than eyeballed, for one that turned out **not** to be a bug: the gap
+between the conditions and the block is 18px against the panel's own 17.6px
+`row-gap`. It reads tight because `⚑ hunted` is a short line above a small uppercase
+heading, and it is spaced exactly like every other block. Left alone.
+
+**Known gap for M7:** at phone width `.panel-block { display: none }`, so the
+vocabulary is not on screen at all — measured, not assumed. That is the existing
+behaviour for every panel block, and it is a worse trade in this mode than in the
+standard one, where `AGENTS.md` already argues that "what am I carrying" must never
+cost a turn. What a phone should show here is a design question for the interface
+pass rather than a bug to patch now.
+
+**The harness in "Looking at the interface without playing a turn" needs one
+correction:** a `file://` page cannot load `app.js`, because ES modules are blocked
+by CORS on that origin — which is why the note there describes hand-filling the DOM
+instead. Serving the scratch copy over `python3 -m http.server` and pointing headless
+Chrome at `127.0.0.1` runs the **real** `app.js` against the **real** stylesheet,
+with `window.fetch` stubbed in an inline script before the module tag. That is
+strictly better than hand-filling, and it is how both findings above were caught.
+
+**M4 is done** — the readings sit over the kanji:
+
+- **`[漢字|かんじ]` becomes `<ruby>`, built here and never sent.** The model supplies
+  a bracket notation and `markdown.js` writes the tags out of text `escapeHTML` has
+  already made safe — the same order bold, links and code have always used. A model
+  that writes a literal `<ruby>` still has it escaped and shown, and there is a test
+  for exactly that, including an `onerror` smuggled through each half of the
+  notation.
+- **After the links**, so a real `[label](url)` is already an `<a>` and cannot be
+  read as a reading; and neither half may contain a bracket or a pipe, so nothing
+  nests and a malformed `[門|` stays on screen as written. Failing visibly beats
+  failing silently — a swallowed notation looks like the game master forgot.
+- **Inside inline code it stays literal**, because code spans are lifted out before
+  any markup is inserted. A scene can quote the notation itself.
+- `rt` is set at 0.55em in `--ink-dim`, a little larger and darker than print
+  convention. Furigana in a novel is set for a reader who mostly does not need it;
+  at N5 every kanji carries one and the reader needs all of them.
+- **`user-select: none` on `rt`**, so copying a sentence gives 門を開ける and not
+  門とうを開ける. A player pasting into a dictionary is the ordinary case here.
+- `.scene p:has(ruby) { line-height: 2.2 }` — ruby adds a storey above the line, and
+  only the paragraphs that carry it are loosened. An English campaign's prose is not
+  spaced out to make room for something it will never contain.
+
+Verified at both ends against a real game master: an N4 scene rendered **36 ruby
+elements** and reads like a book, and an N1 scene came back with **zero** notation
+in it. At N1 the vocabulary block is the only place a reading appears at all, which
+is the level doing its job rather than the renderer.
+
+### The harness note above is wrong below 500px
+
+`--window-size=390` does not give a 390px page. **Chrome clamps its own window to a
+500px minimum**, so the page lays out at 500 and the screenshot is merely *cropped*
+to 390 — which looks exactly like prose overflowing its column, and was read that
+way here for several minutes. Measured:
+
+| `--window-size` | 390 | 450 | 500 | 600 | 820 |
+| --- | --- | --- | --- | --- | --- |
+| `documentElement.clientWidth` | 500 | 500 | 500 | 600 | 820 |
+
+The CDP route with `Emulation.setDeviceMetricsOverride` is one answer. The cheap one
+is an **iframe**: a wrapper page holding `<iframe width="390" src="index.html">`
+gives the inner document a true 390px viewport, and it is same-origin so its
+`scrollWidth`, `clientWidth` and computed styles are all readable from the outer
+page. That is how the narrow layout was actually checked here, and at a real 390 it
+does not overflow: the Japanese wraps, the ruby does not break wrapping, and the
+composer stays on screen.
+
+**M5 is done** — what the player wrote is corrected, quietly:
+
+- **Stored on the turn**, in the `corrections` column migration 4 added. A
+  correction is about one particular turn's input and has no meaning apart from it,
+  which is the argument that gave asides their own table read the other way round.
+- **Outside FTS**, like the glossary and the asides, and there is a test that tries
+  to recall a word planted in a correction and gets nothing. A sentence about the
+  player's grammar under a heading meaning "established earlier here; stay
+  consistent with it" is how a game master ends up narrating a note about a particle.
+- **Under the player's own line, not after the scene.** The dice go below the prose
+  because they are about the prose; a correction is about the line above it. The
+  shared treatment is the thin rule, not the position — and it is a rule down the
+  *left*, because the dice rule separates a scene from what follows while this one
+  attaches to the sentence above it.
+- **`severity` is what lets the interface be quiet.** `fine` gets a green rule and a
+  ✓ and no correction arrow; `grammar` and `wrong` get the mark and the fix. The
+  presence of an entry is not the signal, because a turn written correctly should
+  still be seen to have been looked at.
+- **`Correction` decodes field by field**, so a severity this build does not know
+  costs the severity and not the teaching — the same rule that keeps a check whose
+  stat cannot be read.
+
+Played against a real game master at N4, which is where the last one came from:
+
+> **wrote** ドアが開けます · *grammar*
+> 開ける is transitive and takes を (ドアを開けます = "I open the door"). が pairs with
+> the intransitive 開く (ドアが開きます = "the door opens on its own").
+
+and then, the next turn, written correctly:
+
+> ✓ ドアを開けて、外に出ます。 · *fine*
+> Accurate and natural. You correctly used the transitive verb 開ける with を, linked
+> the actions with the て-form, and marked the destination of 出る with に.
+
+Worth noticing that the second note is the loop closing: the player applied the
+previous turn's correction and the game master said so.
+
+**Found by looking at it, and it would have shipped.** That first correction came
+back with **no `should_be`** — the game master offered two valid sentences rather
+than choosing, because ドアが開けます can become either ドアを開けます or ドアが開きます
+and picking one is guessing at what the player meant. The renderer fell through to
+its `else` branch and put the player's *wrong* sentence on screen in the colour that
+means "this is the correct one" — the worst thing this component could say. There is
+a third branch now: `fix-queried`, underlined rather than struck and dimmed rather
+than endorsed, with the note carrying the teaching. Nothing supersedes the sentence,
+so nothing strikes it out.
+
+**M6 is done** — you write Japanese, and you can ask how:
+
+- **`先生、` reaches the sensei; `Game Master,` still reaches the referee.** Two
+  kinds of aside, because the two questions want opposite briefings. Outside the
+  Japanese mode a `先生、` line falls back to the referee rather than being refused:
+  in an English campaign that is somebody addressing a character, and the referee is
+  who answers about characters.
+- **The boundary rule needed nothing written for Japanese.** `先生、どうやって…` is a
+  question because the boundary is `、`; `先生は市場で本を読んでいる` is an ordinary
+  turn because `は` is a letter. That is the same test that separates `GM, …` from
+  `Gmork the troll swings at me`, working in a language it was never written for,
+  and it works because Japanese has no spaces and the rule never needed them.
+- **A turn must contain Japanese**, and `JapaneseInput` is the whole of that rule —
+  one place, on the server, exactly as `Aside.question` is. The test is script, not
+  correctness: one kana is enough. A rule that judged *how much* Japanese is enough
+  would one day refuse a sentence somebody worked hard on.
+- **Romaji is refused too**, which is a considered disagreement with the Vault's
+  teaching role rather than an oversight — it offers romaji as an N5/N4
+  accessibility option, and accepting it here would mean never learning the kana.
+- **A refusal is a 200, not a 4xx.** Nothing failed. The player wrote in the wrong
+  language and is being told how to write in the right one; an error status files
+  that beside "the turn failed", which is where the things nobody chose go. Their
+  words go back into the composer, because making them retype a sentence would be a
+  second penalty for the same thing.
+- **The sensei briefing carries almost no world at all** — the level, the last
+  scene, the words already taught, and nothing else. No bag, no hostiles, no quests,
+  no ledger, no contract. Every one of those is scene material in front of a model
+  that has spent the campaign writing scenes; it is the argument the aside briefing
+  makes about the ledger, pushed one step further.
+- **Migration 5** puts `kind` on `asides`, defaulting to `world`. Stored rather than
+  re-derived from the question's first word, because the rule lives in
+  `Aside.addressed` and a second copy in a `WHERE` clause is a second copy — and it
+  would be wrong for every aside already on file the moment an address is added.
+  It earns its place in one read: `pendingAsides` is what the *turn* briefing quotes
+  back, and a question about particles has no business there.
+
+The whole loop, played at N4 against a real game master:
+
+```
+> I open the door and walk outside
+  日本語で書いてください。  … ask: start a line with 先生、
+  — no turn played, words back in the box —
+
+> 先生、how do I say 'I hide under the counter'?
+  カウンターの下に隠れます
+  に marks the destination you enter into hiding. 隠れる is intransitive
+  ("to hide oneself"), not 隠す ("to hide an object").
+  — turn counter unmoved: 1 before, 1 after —
+
+> カウンターの下に隠れます
+  あなたは[素早|すばや]く[身|み]をかがめて、カウンターの[下|した]の…
+  ✓ fine — you correctly marked the target of the hiding action with に
+```
+
+Somebody who could not phrase a move learned how and then played it, without
+spending a turn on the lesson. And turn 2's briefing file was checked for the
+sensei's question afterwards: it is not in it.
+
+Migration 5 has run against a copy of the live campaign, straight from version 3 in
+one pass: `user_version = 5`, `integrity_check` clean, all 20 turns, 25 entities and
+2 checks intact, `kind` defaulting to `world`.
+
+**M7 is done, and so is the mode** — the interface, read in a real browser:
+
+- **The glossary dialog** is the fifth thing the panel opens, sharing the one
+  `<dialog>` the other four already share. Words newest-met first, each with the
+  turn it was first met on — which is what makes it a history rather than a pile,
+  and what lets a doubtful gloss be checked against the scene that produced it.
+- **The level control sits with the words, not in the panel foot.** The foot is the
+  set of ways out and ways to read, and it took a real bug to get its two rows
+  right; a dial belongs beside what it governs. Changing it writes the row, records
+  a `level` **world event** — the one setting that marks something the player did
+  rather than something the service was configured to do — and broadcasts a sheet.
+  No engine is dropped, unlike a settings change: the level is read when a briefing
+  is assembled, so there is nothing cached to invalidate.
+- **Japanese chrome over English, never instead of it.** `ここ Here`, `持ち物
+  Carrying`, `あなた You`. The HTML stays the English source of truth and the script
+  puts the Japanese in front of it, so nothing is translated twice.
+- **Leave and Settings stay English, deliberately.** Everything *about* the game is
+  translated; the two ways out are not. They are what somebody reaches for when they
+  are lost, and this interface has already paid once for making one of those hard to
+  find. There is a test that says so, so it reads as a decision rather than an
+  oversight.
+- **The phone shows the words.** `.panel-block { display: none }` at narrow widths
+  was the right call for every other block and the wrong one for this: it hid the
+  point of the mode. The block is shown and *compacted* instead — meanings and
+  totals drop away, the writings and readings stay as a wrapping row, and 語彙集
+  beside it opens the rest.
+
+Driven with CDP against the live service at N4, at 1280px and at a true 390px, with
+`Log.enable` on: **no console errors at either width, no horizontal overflow, 81
+ruby elements, and the bag count survived the chrome rewriting its own heading.**
+
+**The three creation screens have now been looked at** — the gap `What is not built
+yet` has carried for four phases. The world wizard renders correctly, choosing
+MugenMonogatari reveals the six level chips, and nothing overflows. That entry can
+come off the list.
+
+Worth recording rather than fixing: on a 390px phone the panel strip now takes about
+a third of the screen — vitals, stats, the words, the level row and two rows of foot
+buttons — and the prose gets the rest. That is the cost of the previous point, and
+the trade the mode asks for; if it grates in real play, the compacted list is the
+thing to cut down first.
+
+### The CDP driver
+
+`AGENTS.md` describes this route and nobody had written it down as a file. It is
+about sixty lines of Node with no dependencies, and the three things that are not
+obvious: `Network.setExtraHTTPHeaders` carries the Basic credentials, because Chrome
+will not take them from a URL; `Emulation.setDeviceMetricsOverride` is the only way
+to a viewport below 500px, since Chrome clamps its own windows; and `Log.enable` is
+the half a screenshot cannot show — it is how you know the page had no console
+errors while it looked fine.
+
 ## What is not built yet
 
 Stated plainly, because these are the things a reader will otherwise assume work:
@@ -126,16 +484,24 @@ Stated plainly, because these are the things a reader will otherwise assume work
   so restoring is copying it over the data root — but that is a sentence in a
   document rather than something the software does, and the one occasion it
   matters is the one occasion nobody wants to read a document.
-- **The visual pass is partial.** Six screens exist; the play view, its four
-  dialogs, the Settings page and the narrow layout have been looked at in a real
-  browser. The three creation screens have not.
-- **agy reads the operator's own `~/.claude/CLAUDE.md`.** Found when the game
-  master called the player by the name that file asks for, in the middle of a
-  1920s noir campaign. It affects every call this project makes; it is only
-  *visible* in an aside, which is the one place the game master addresses the
-  player rather than narrating at them. The aside briefing pushes back — open
-  with the answer, no form of address — and does not always win. `agy` has no
-  flag for it.
+- ~~**The visual pass is partial.**~~ **Done.** Every screen has now been looked at
+  in a real browser, the three creation screens included — the world wizard was
+  driven with CDP during M7 and renders correctly at 1100px, with the mode chips
+  revealing the level question and nothing overflowing. What has *not* been seen is
+  the draft-review and character screens under a Japanese campaign's content, since
+  creation itself stays in English by design.
+- **agy reads the operator's own `~/.claude/CLAUDE.md`,** so the game master
+  addresses the player by the name that file asks for. Recorded here for four
+  phases as a leak to be fixed; **the Commander has ruled that in an aside it is
+  wanted.** Being named when you step out of the story reads as the two of you
+  sitting at a table with the game between you, which is what a game master at a
+  table does.
+  So the remaining rule is narrower and better: **narration is second person and
+  has no slot for a name.** A form of address inside a scene is a voice from
+  outside the world and is still wrong. The aside briefing's "use no form of
+  address" line is now working against its reader and should come out —
+  `Briefing.swift`, one line, noted in `PRD-MugenMonogatari.md` §12 rather than
+  done quietly in a phase that was about something else.
 
 ## The interface
 
@@ -194,9 +560,11 @@ world and playing turns from the LAN address.
 | `GET /api/campaigns/:slug/history` | Past turns with their checks, and the asides that sit between them |
 | `GET /api/campaigns/:slug/sheet` | The side panel |
 | `GET /api/campaigns/:slug/bible` | The world, readable in full |
-| `POST /api/campaigns/:slug/turn` | Play — **or ask**. A line beginning "Game Master," is answered without the story moving. `kind` says which happened |
+| `POST /api/campaigns/:slug/turn` | Play — **or ask**, **or be handed back**. "Game Master," is answered without the story moving; "先生、" reaches the sensei; a turn with no Japanese in a MugenMonogatari campaign is refused. `kind` is `turn`, `aside` or `refused` |
 | `GET /api/campaigns/:slug/character` | Who you are. Kept off `/sheet`, which is pushed every turn |
 | `GET /api/campaigns/:slug/story` | The story so far — the briefing's own recap, read back |
+| `GET /api/campaigns/:slug/glossary` | Every word a MugenMonogatari campaign has taught. Empty, not 404, for a standard one |
+| `PUT /api/campaigns/:slug/level` | Raise or lower the JLPT level mid-campaign. Records a world event and returns the sheet |
 | `GET /api/campaigns/:slug/rewind` | Where a rewind could go, and what each would cost |
 | `POST /api/campaigns/:slug/rewind` | Takes the turns back. 409 if that snapshot is gone |
 | `GET /api/campaigns/:slug/export` | `?scope=campaign\|world\|character`. A download, named by the server |
@@ -467,6 +835,7 @@ clicked through end to end against a live game.
 | `Sources/AdventureCore/Game/Progression.swift` | XP, levels, damage, and what dying costs |
 | `Sources/AdventureCore/Game/Models.swift`, `Bible.swift` | The world's types. `Bible.digest` is the load-bearing field |
 | `Sources/AdventureCore/Store/CampaignSchema.swift` | **The whole shape of a campaign, in one migration** |
+| `Sources/AdventureCore/Game/JapaneseLevel.swift` | **The game mode, and the whole of what a JLPT level means.** Data, not prompt prose — see `PRD-MugenMonogatari.md` |
 | `Sources/AdventureCore/Store/CampaignStore*.swift` | One actor per campaign database, on a serial queue |
 | `Sources/AdventureCore/Backends/Agy*.swift` | The agy CLI contract. Copied from SwiftBlade; do not re-derive |
 | `Sources/AdventureCore/Process/` | Subprocess plumbing, deadlines, orphan sweeping. Copied |

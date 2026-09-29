@@ -110,6 +110,67 @@ func addCampaignRoutes(to router: some RouterMethods<AdventureRequestContext>, s
         )
     }
 
+    // MARK: - MugenMonogatari
+
+    router.get("/api/campaigns/:slug/glossary") { _, context -> API.GlossaryView in
+        let slug = try context.parameters.require("slug")
+        let store = try await services.store(for: slug)
+
+        // An empty glossary rather than a 404 for a standard campaign. The dialog
+        // that opens this is only on screen in the other mode, so reaching here at
+        // all means something is confused — and answering "nothing" is a state the
+        // browser already renders, where an error is a dead end in the middle of a
+        // game.
+        guard try await store.campaign().mode.teachesLanguage else {
+            return Present.glossary([])
+        }
+        return Present.glossary(try await store.glossary())
+    }
+
+    /// Changing the level mid-campaign, which is the point of the mode.
+    ///
+    /// Deliberately not on the Settings page. Settings holds service-wide tunables
+    /// that are the same for every campaign; this belongs to one story and changes
+    /// in the middle of a scene, and putting it there would mean leaving the scene
+    /// to reach it.
+    ///
+    /// No engine is dropped, unlike a settings change: the level is read from the
+    /// campaign row when a briefing is assembled, so the next turn picks it up with
+    /// nothing cached to invalidate.
+    router.put("/api/campaigns/:slug/level") { request, context -> API.Sheet in
+        let slug = try context.parameters.require("slug")
+        let body = try await request.decode(as: API.LevelRequest.self, context: context)
+        let store = try await services.store(for: slug)
+        var campaign = try await store.campaign()
+
+        guard campaign.mode.teachesLanguage else {
+            throw HTTPError(.conflict, message: "This campaign is not played in a language.")
+        }
+        guard let level = JapaneseLevel(rawValue: body.level) else {
+            throw HTTPError(.badRequest, message: "'\(body.level)' is not a level.")
+        }
+
+        let previous = campaign.jlptLevel
+        campaign.jlptLevel = level
+        try await store.save(campaign)
+
+        // Recorded in the world's own memory rather than only in a column, because
+        // this is the one setting that marks something the *player* did rather than
+        // something the service was configured to do. It is the milestone the whole
+        // mode exists for, and a campaign should be able to say when it happened.
+        if previous != level, campaign.turn > 0 {
+            try await store.record(WorldEvent(
+                turn: campaign.turn,
+                kind: "level",
+                description: "The story moved from JLPT \(previous.label) to \(level.label)."
+            ))
+        }
+
+        let sheet = try await Routes.sheet(store: store)
+        await services.events.broadcast(.encode(sheet, as: .sheet))
+        return sheet
+    }
+
     // MARK: - Rewind
 
     router.get("/api/campaigns/:slug/rewind") { _, context -> API.RewindPoints in
@@ -189,6 +250,16 @@ enum Routes {
             ? nil
             : try await store.entity(id: character.locationID)
 
+        // Two reads a standard campaign has no reason to make. The glossary is
+        // empty there and always will be, so asking would be two round trips on
+        // every turn to be told nothing — and the mode is on the row already.
+        let vocabulary = campaign.mode.teachesLanguage
+            ? try await store.vocabulary(forTurn: campaign.turn)
+            : []
+        let glossaryCount = campaign.mode.teachesLanguage
+            ? try await store.glossaryCount()
+            : 0
+
         return Present.sheet(
             character: character,
             campaign: campaign,
@@ -198,7 +269,9 @@ enum Routes {
             present: character.locationID.isEmpty
                 ? []
                 : try await store.entitiesPresent(at: character.locationID),
-            quests: try await store.quests(state: .open)
+            quests: try await store.quests(state: .open),
+            vocabulary: vocabulary,
+            glossaryCount: glossaryCount
         )
     }
 }

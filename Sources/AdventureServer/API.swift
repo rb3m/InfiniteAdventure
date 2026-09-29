@@ -63,6 +63,32 @@ public enum API {
         public let present: [Present]
         public let quests: [QuestSummary]
         public let deaths: Int
+        /// The mode, so the browser knows whether to show a vocabulary block at
+        /// all rather than inferring it from the block being empty — which is also
+        /// what a Japanese turn that taught nothing new looks like.
+        public let mode: String
+        /// Empty outside a Japanese campaign.
+        public let jlptLevel: String
+        /// The words the last turn surfaced. Replaced wholesale each turn, and
+        /// carried on the sheet rather than on an event of its own because it
+        /// changes exactly when the sheet changes — a second event would be a
+        /// second thing to keep in step.
+        public let vocabulary: [Word]
+        /// How many words this campaign has taught in total, for the glossary
+        /// control's count. The list itself is a separate read; the panel is a
+        /// glance and five hundred words is not one.
+        public let glossaryCount: Int
+
+        public struct Word: Codable, Sendable {
+            public let written: String
+            public let reading: String
+            public let meaning: String
+            /// real | loanword | coined. The browser styles a coinage differently,
+            /// because a word this world invented is worth reading and not worth
+            /// memorising.
+            public let kind: String
+            public let timesSeen: Int
+        }
 
         public struct StatValue: Codable, Sendable {
             public let key: String
@@ -107,6 +133,23 @@ public enum API {
         public let death: Death?
         public let elapsedMilliseconds: Int
         public let briefingTokens: Int
+        /// What the sensei made of the Japanese the player wrote. Empty outside
+        /// MugenMonogatari, and empty on a turn there was nothing to say about.
+        ///
+        /// Travels on the scene rather than on an event of its own because it
+        /// belongs under the player's own line, which the browser draws when it
+        /// draws the scene — a second event would arrive after the prose and have
+        /// to find its way back up to it.
+        public let corrections: [Correction]
+
+        public struct Correction: Codable, Sendable {
+            public let wrote: String
+            public let shouldBe: String
+            public let note: String
+            /// fine | nuance | grammar | wrong. `fine` is what lets the interface
+            /// be quiet: a sentence written correctly gets a mark, not a lecture.
+            public let severity: String
+        }
 
         public struct CheckResult: Codable, Sendable {
             public let stat: String
@@ -149,19 +192,37 @@ public enum API {
     /// back null. Whether the story advanced is the single most important thing
     /// this response says, and a reader should not have to deduce it.
     public struct TurnOutcome: ResponseEncodable {
-        /// "turn" or "aside".
+        /// "turn", "aside" or "refused".
         public let kind: String
         public let scene: Scene?
         public let sheet: Sheet?
         public let aside: AsideView?
+        public let refusal: RefusalView?
 
         public static func played(scene: Scene, sheet: Sheet) -> TurnOutcome {
-            TurnOutcome(kind: "turn", scene: scene, sheet: sheet, aside: nil)
+            TurnOutcome(kind: "turn", scene: scene, sheet: sheet, aside: nil, refusal: nil)
         }
 
         public static func answered(_ aside: AsideView) -> TurnOutcome {
-            TurnOutcome(kind: "aside", scene: nil, sheet: nil, aside: aside)
+            TurnOutcome(kind: "aside", scene: nil, sheet: nil, aside: aside, refusal: nil)
         }
+
+        /// The line was not Japanese, so no turn was played and nothing was spent.
+        ///
+        /// A 200 rather than a 4xx on purpose. Nothing failed: the player wrote in
+        /// the wrong language and is being told how to write in the right one. An
+        /// error status would file it in the browser beside "the turn failed",
+        /// which is where the things nobody chose go.
+        public static func refused(_ refusal: RefusalView) -> TurnOutcome {
+            TurnOutcome(kind: "refused", scene: nil, sheet: nil, aside: nil, refusal: refusal)
+        }
+    }
+
+    /// What the player wrote, and why it was handed back.
+    public struct RefusalView: Codable, Sendable {
+        /// Quoted so the composer can be cleared without the words being lost.
+        public let input: String
+        public let message: String
     }
 
     /// A turn and the sheet it produced, together.
@@ -181,6 +242,36 @@ public enum API {
         /// into `turns`, because they are not turns and a client that treated
         /// them as such would number them.
         public let asides: [AsideView]
+    }
+
+    /// Every word this campaign has taught.
+    ///
+    /// Its own route rather than riding the sheet, because the sheet is pushed on
+    /// every turn and this is five hundred words nobody is looking at most of the
+    /// time. The panel carries the count; the list is fetched when it is opened.
+    public struct GlossaryView: ResponseEncodable, Codable {
+        public let words: [Word]
+        /// Grouped counts, so the dialog can say what it holds without counting in
+        /// the browser — and so "worth learning" and "this world made it up" are
+        /// separable at a glance, which is the whole point of `kind`.
+        public let realCount: Int
+        public let loanwordCount: Int
+        public let coinedCount: Int
+
+        public struct Word: Codable, Sendable {
+            public let written: String
+            public let reading: String
+            public let meaning: String
+            public let kind: String
+            public let level: String
+            public let partOfSpeech: String
+            public let timesSeen: Int
+            public let firstTurn: Int
+        }
+    }
+
+    public struct LevelRequest: Decodable {
+        public let level: String
     }
 
     public struct BibleView: ResponseEncodable, Codable {
@@ -383,6 +474,13 @@ public enum API {
         public let difficulty: String
         public let tone: ToneRequest
         public let wishes: String?
+        /// Optional so that every client written before the mode existed — and
+        /// every `curl` in `AGENTS.md` — still creates a standard campaign rather
+        /// than failing to decode.
+        public let mode: String?
+        /// Ignored unless the mode teaches a language. Clamped on arrival like
+        /// every other number and name a browser sends.
+        public let jlptLevel: String?
 
         public struct ToneRequest: Decodable {
             public let humour: Int

@@ -92,10 +92,27 @@
   <section class="view" id="view-world">
     <div class="masthead">
       <h1>Building a world</h1>
-      <p class="muted">Five questions. Everything after this is invented from them.</p>
+      <p class="muted">Six questions. Everything after this is invented from them.</p>
     </div>
 
     <form id="world-form" class="sheet-form">
+      <!-- First, because it is the only answer on this screen that cannot be
+           changed afterwards. The level below it can be changed at any point
+           mid-campaign; the language the world was narrated in cannot. -->
+      <fieldset>
+        <legend>Which game?</legend>
+        <div class="chips" id="mode-chips"></div>
+      </fieldset>
+
+      <!-- Shown only for a mode that teaches a language, so a standard campaign
+           is never asked a question that means nothing to it. -->
+      <fieldset id="level-field" hidden>
+        <legend>Starting level</legend>
+        <p class="hint">A ceiling, not a target. Change it whenever you like,
+          mid-scene — nothing already narrated is rewritten.</p>
+        <div class="chips" id="level-chips"></div>
+      </fieldset>
+
       <fieldset>
         <legend>What kind of world?</legend>
         <div class="chips" id="genre-chips"></div>
@@ -251,21 +268,43 @@
       <div class="stats" id="panel-stats"></div>
       <p class="conditions" id="panel-conditions"></p>
 
+      <!-- MugenMonogatari only, and hidden outright otherwise rather than shown
+           empty: an empty block in a standard campaign promises a feature that is
+           not coming.
+
+           Above Here and Carrying deliberately. The panel is read top-down, and in
+           this mode the words are what the player came for — putting them under a
+           full inventory is putting the point of the mode below the fold. -->
+      <section class="panel-block" id="vocab-block" hidden>
+        <h3>今回の語彙 <small>this turn</small> <span class="count" id="vocab-count"></span></h3>
+        <dl id="panel-vocab" class="vocab"></dl>
+        <p class="glossary-total" id="vocab-total"></p>
+        <!-- With the language rather than in the panel foot. The foot is the set of
+             ways out and ways to read, and it took a real bug to get its two rows
+             right; this is a dial that belongs beside the words it governs. -->
+        <div class="level-row">
+          <label for="level-select">級</label>
+          <select id="level-select"></select>
+          <button type="button" class="ghost small" id="show-glossary">語彙集</button>
+        </div>
+      </section>
+
       <section class="panel-block">
-        <h3>Here</h3>
+        <h3><span id="panel-here-heading">Here</span></h3>
         <p id="panel-location" class="muted">—</p>
         <ul id="panel-present" class="tight"></ul>
       </section>
 
       <section class="panel-block">
-        <h3>Carrying <span class="count" id="bag-count"></span></h3>
+        <h3><span id="panel-bag-heading">Carrying</span> <span class="count" id="bag-count"></span></h3>
         <ul id="panel-bag" class="tight"></ul>
       </section>
 
       <section class="panel-block" id="quest-block">
-        <h3>On the table</h3>
+        <h3><span id="panel-quests-heading">On the table</span></h3>
         <ul id="panel-quests" class="tight"></ul>
       </section>
+
 
       <!-- The panel is a glance. Everything that needs more than a glance is a
            dialog over the game rather than a screen away from it, so reading who

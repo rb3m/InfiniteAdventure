@@ -47,6 +47,19 @@ function renderInline(raw) {
   text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,
     (_, lead, url) => `${lead}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
 
+  // Furigana: [漢字|かんじ] becomes ruby.
+  //
+  // **After escaping, and the tags are written here rather than sent.** The model
+  // never supplies HTML — it supplies a bracket notation, and this line builds the
+  // markup out of text `escapeHTML` has already made safe. A model that writes a
+  // literal <ruby> still has it escaped and displayed, which is the correct
+  // behaviour and must stay the correct behaviour. See PRD-MugenMonogatari.md §5.1.
+  //
+  // After the links, so a genuine [label](url) is already an <a> and cannot be
+  // mistaken for a reading; and neither half may contain a bracket or a pipe, so
+  // there is nothing to nest and a malformed [漢字| simply stays as it was typed.
+  text = text.replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g, "<ruby>$1<rt>$2</rt></ruby>");
+
   text = text.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
   text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   text = text.replace(/(^|[^\w*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
