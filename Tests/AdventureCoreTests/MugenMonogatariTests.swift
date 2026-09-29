@@ -184,6 +184,183 @@ struct MugenMonogatariTests {
         }
     }
 
+    // MARK: - The briefing
+
+    /// A world the size the real ones are, so the floor measured below is the floor
+    /// that actually happens rather than the floor an empty fixture reports.
+    private func realisticWorld() -> (Bible, Character, Entity, Entity, [InventoryItem]) {
+        var bible = Bible()
+        bible.digest = String(repeating: "soot-choked harbour bootleg rye derricks fog ", count: 16)
+        bible.rulesOfTheWorld = String(repeating: "no magic only money and leverage ", count: 14)
+        bible.statLabels = ["might": "Muscle", "wits": "Smarts", "charm": "Charisma", "guile": "Moxie"]
+
+        var character = Character()
+        character.name = "Kestrel"
+        character.stats = Stats(might: 4, wits: 6, charm: 3, guile: 5)
+        character.conditions = ["hunted"]
+        character.locationID = "loc_blind_flue"
+
+        var here = Entity(id: "loc_blind_flue", kind: .place, name: "The Blind Flue")
+        here.summary = String(repeating: "a dry soot conduit humming with pneumatic pipes ", count: 4)
+        var npc = Entity(id: "npc_watchman", kind: .npc, name: "Sluice Watchman")
+        npc.summary = String(repeating: "a constable with a bullseye lantern ", count: 3)
+
+        return (bible, character, here, npc, (1...8).map { InventoryItem(item: "item \($0)", quantity: 1) })
+    }
+
+    private func floor(for mode: GameMode, level: JapaneseLevel = .n5) -> Briefing {
+        let (bible, character, here, npc, bag) = realisticWorld()
+        var campaign = Campaign(slug: "basin")
+        campaign.mode = mode
+        campaign.jlptLevel = level
+        campaign.currencyName = "clams"
+
+        // Nothing droppable supplied at all, so what comes back is exactly the set
+        // of sections the trimmer is not allowed to touch.
+        return BriefingBuilder().build(
+            BriefingBuilder.Inputs(
+                campaign: campaign, bible: bible, character: character,
+                location: here, present: [npc], quests: [], inventory: bag,
+                recentTurns: [], recaps: [], recalled: [], playerInput: "門を開けます"
+            ),
+            ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12, 4, 17])
+        )
+    }
+
+    @Test("Neither mode's never-dropped sections exceed the lowest budget somebody can set")
+    func floorsFitUnderTheSettableBudget() {
+        // The test PRD.md §6.2 wishes had existed. The budget was once below what
+        // could not be dropped, so the trimmer discarded the story recap on turn
+        // two of a real game — and this mode walked straight back into it by adding
+        // a second section that can never be dropped. Measured, both times.
+        let settable = Configuration.Briefing.budgetBounds.lowerBound
+
+        for mode in GameMode.allCases {
+            let briefing = floor(for: mode)
+            #expect(briefing.dropped.isEmpty)
+            #expect(
+                briefing.estimatedTokens < settable,
+                Comment(rawValue: "\(mode.rawValue) cannot drop \(briefing.estimatedTokens) tokens, "
+                    + "but the budget may be set as low as \(settable)")
+            )
+        }
+    }
+
+    @Test("The language section is what the Japanese floor costs, and it is never dropped")
+    func theLanguageSectionIsNeverDropped() {
+        let standard = floor(for: .standard).estimatedTokens
+        let japanese = floor(for: .japanese).estimatedTokens
+
+        // Around 700 tokens. Asserted as a band rather than a number so ordinary
+        // rewording does not fail the test, but a section that doubles does.
+        #expect(japanese > standard)
+        #expect(japanese - standard > 400)
+        #expect(japanese - standard < 1200)
+
+        // Even squeezed to the legal minimum, the language section survives: a
+        // briefing that loses it produces a scene in English, which is not a
+        // degraded turn but the wrong game.
+        let (bible, character, here, npc, bag) = realisticWorld()
+        var campaign = Campaign(slug: "basin")
+        campaign.mode = .japanese
+        var squeezed = Configuration.Briefing()
+        squeezed.tokenBudget = Configuration.Briefing.budgetBounds.lowerBound
+
+        let briefing = BriefingBuilder(configuration: squeezed).build(
+            BriefingBuilder.Inputs(
+                campaign: campaign, bible: bible, character: character,
+                location: here, present: [npc], quests: [],
+                inventory: bag,
+                recentTurns: (1...20).map { turn in
+                    var past = Turn(n: turn)
+                    past.playerInput = "門を開けます"
+                    past.narration = String(repeating: "長い場面がここにあります。", count: 40)
+                    past.summary = "門を開けた。"
+                    return past
+                },
+                recaps: [], recalled: [], playerInput: "門を開けます"
+            ),
+            ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12, 4, 17])
+        )
+
+        #expect(briefing.text.contains("LANGUAGE"))
+        #expect(briefing.text.contains("カタカナ"))
+        #expect(!briefing.dropped.isEmpty, "a 20-turn history at the minimum budget should have been trimmed")
+        #expect(!briefing.dropped.contains("language"))
+    }
+
+    @Test("A standard campaign is told nothing about Japanese at all")
+    func standardCampaignsAreUntouched() {
+        let briefing = floor(for: .standard)
+
+        // PRD-MugenMonogatari.md §9 is a list of what this mode leaves alone, and a
+        // list like that is a claim. This is the claim, tested.
+        for trace in ["LANGUAGE", "カタカナ", "JLPT", "furigana", "vocabulary", "corrections", "language"] {
+            #expect(!briefing.text.contains(trace), Comment(rawValue: "a standard briefing mentioned '\(trace)'"))
+        }
+        #expect(briefing.text.contains("150-350 words"))
+    }
+
+    @Test("The level reaches the briefing, and changing it changes the briefing")
+    func theLevelReachesTheBriefing() {
+        let n5 = floor(for: .japanese, level: .n5).text
+        let n1 = floor(for: .japanese, level: .n1).text
+
+        #expect(n5.contains("JLPT N5"))
+        #expect(n5.contains("EVERY kanji"))
+        #expect(n5.contains("150-250 characters"))
+
+        #expect(n1.contains("JLPT N1"))
+        #expect(n1.contains("Do not add readings"))
+        #expect(n1.contains("400-600 characters"))
+
+        // A word count does not survive translation into a language with no spaces.
+        #expect(!n5.contains("150-350 words"))
+    }
+
+    @Test("Both voices are named, and the story is told not to punish a mistake")
+    func theTwoVoicesAreSeparated() {
+        let text = floor(for: .japanese).text
+
+        // The risk the one-call design carries: a game master told to teach starts
+        // teaching inside the prose. The instruction against it is the mitigation,
+        // so its absence is worth failing a build over.
+        #expect(text.contains("THE TWO VOICES ARE SEPARATE"))
+        #expect(text.contains("never breaks to teach"))
+        // And a wrong particle must never cost the player the scene.
+        #expect(text.lowercased().contains("what they meant"))
+    }
+
+    @Test("An opening scene is told there is nothing to correct")
+    func openingSceneAsksForNoCorrections() {
+        let (bible, character, here, npc, bag) = realisticWorld()
+        var campaign = Campaign(slug: "basin")
+        campaign.mode = .japanese
+
+        func briefing(playerInput: String) -> String {
+            BriefingBuilder().build(
+                BriefingBuilder.Inputs(
+                    campaign: campaign, bible: bible, character: character,
+                    location: here, present: [npc], quests: [], inventory: bag,
+                    recentTurns: [], recaps: [], recalled: [], playerInput: playerInput
+                ),
+                ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12])
+            ).text
+        }
+
+        // Found by playing it. The opening scene is `TurnEngine.play("")`, so the
+        // prompt reads "Open the scene." — and the game master dutifully corrected
+        // *that*, returning a note on the server's own instruction with severity
+        // "fine", offered to the player as though they had written it.
+        let opening = briefing(playerInput: "")
+        #expect(opening.contains("omit it entirely"))
+        #expect(opening.contains("has not written anything yet"))
+
+        let ordinary = briefing(playerInput: "門を開けます")
+        #expect(!ordinary.contains("omit it entirely"))
+        #expect(ordinary.contains("what was wrong with the Japanese the player wrote"))
+    }
+
     @Test("Free states no ceiling, and still asks for some readings")
     func freeIsNotUnhelpful() {
         let block = JapaneseLevel.free.briefingBlock()

@@ -131,8 +131,62 @@ decisions taken with the Commander, and the risks.
   `japanese N4`. The bible it drafted was entirely English, with names like
   `Mickey "Tallow" Coyle` — correct for M1, and a good picture of what M2 is for.
 
-M2 puts the level into the briefing and the language block into the delta, and is
-where this stops being plumbing. Build order and reasoning are in the PRD's §10.
+**M2 is done** — the game master speaks Japanese:
+
+- **The `language` section** goes in beside the tone dial, because it is the same
+  kind of instruction, and it carries **no `dropOrder`** so the trimmer can never
+  take it: a briefing that loses it produces a scene in English, which is not a
+  thinner turn but the wrong game.
+- **`Delta.Language`** parses the vocabulary and the corrections, field by field at
+  every level, so one unrecognised `kind` costs the kind and not the word.
+- **A word count does not survive the trip into Japanese.** There are no spaces, so
+  "250 words" is a number the model has to invent a way to measure. Japanese scenes
+  are specified in characters, narrowing at the low levels because a scene of
+  one-clause sentences says as much in fewer of them.
+- **The budget floor rose from 2,500 to 3,500**, because a second never-droppable
+  section walked straight back into the bug §6.2 records. Measured, not reasoned:
+  the never-droppable floor is **2,001 tokens standard, 2,703 Japanese**, so 2,500
+  was below what one mode cannot drop. A test now measures both and asserts they
+  fit, so a third section cannot do this again quietly.
+
+Demonstrated against a real game master, on the hand-written fixture at N5 and
+then at N2:
+
+```
+N5:  ここは[川|かわ]のそばの[店|みせ]、ドラウンド・チャンドラーです。
+     [外|そと]で[黒|くろ]い[水|みず]の[音|おと]がします。
+
+N2:  カウンターに滑り出された黄ばんだ[羊皮紙|ようひし]には、青いインクで奇妙な
+     [紋章|もんしょう]が記されている。……特殊な[符丁|ふちょう]に違いなかった。
+```
+
+One clause and furigana on every kanji at N5; multi-clause, `～に違いなかった` and
+`～つつ` — both named in the N2 block — and readings only on the rare kanji at N2.
+Raising the level mid-campaign showed up in the very next briefing file, which is
+what M2 was for. The `kind` field separated ランプ (`loanword`) from
+ドラウンド・チャンドラー and アイヴォリー・ハンド (`coined`, and in katakana), which is
+§6.4 working: script alone cannot carry that, because ベッド is katakana and real.
+
+A correction came back in the register the Vault's teaching role asks for — what
+the *parts* are doing, not merely what to write:
+
+> **wrote** 紙が読みます · **should be** 紙を読みます · *grammar*
+> が marks the subject, so 紙が読みます sounds like "the paper reads". 読む is
+> transitive, so を marks the paper as its object.
+
+And correct Japanese came back as `severity: "fine"` with a nuance note rather than
+a correction, which is what stops the interface lecturing somebody who was right.
+
+**Found by playing it:** on the opening scene there is no player input — it is
+`TurnEngine.play("")` — and the game master corrected the *prompt*, returning a
+note on "Open the scene." as though the player had written it. The briefing now
+says there is nothing to correct on that turn.
+
+**Not yet stored.** M2 parses the language block; nothing writes it. The
+`corrections` column and the `glossary` table are still empty after a played
+Japanese turn, by design — M3 stores the vocabulary and M5 the corrections.
+
+M3 is vocabulary storage and the panel block. Build order is in the PRD's §10.
 
 ## What is not built yet
 

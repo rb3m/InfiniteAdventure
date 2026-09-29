@@ -98,7 +98,7 @@ public struct BriefingBuilder: Sendable {
         // Assembled as (section, droppable) so trimming is one pass over a list
         // rather than a chain of conditionals that has to be re-read to work out
         // what actually survives.
-        let sections: [Section] = [
+        var sections: [Section] = [
             Section("rules", rules(inputs)),
             Section("tone", tone(inputs.campaign)),
             Section("world", world(inputs.bible, campaign: inputs.campaign)),
@@ -117,9 +117,36 @@ public struct BriefingBuilder: Sendable {
             Section("asides", asides(inputs.asides), dropOrder: 3),
             Section("the story so far", story(inputs.recaps, recentTurns: inputs.recentTurns), dropOrder: 4),
             Section("ledger", ledger.render { inputs.bible.label(for: $0) }),
-            Section("contract", contract()),
+            Section("contract", contract(inputs.campaign.mode)),
             Section("prompt", prompt(inputs)),
         ]
+
+        // Beside the tone dial, because it is the same kind of instruction: a
+        // constraint on the prose, stated before the prose is described. Inserted
+        // by name rather than at an index, so adding a section above it later
+        // cannot move it somewhere that changes its meaning.
+        //
+        // It carries **no `dropOrder`**, so the trimmer can never take it. That is
+        // not a preference. A briefing that loses this section produces a scene in
+        // English, which is not a thinner turn but a different game — so it belongs
+        // with the rules, the ledger and the contract, whose absence breaks a turn
+        // rather than degrading it. What that costs against the budget floor §6.2
+        // records is measured in `MugenMonogatariTests`, not assumed.
+        if inputs.campaign.mode.teachesLanguage,
+           let afterTone = sections.firstIndex(where: { $0.name == "tone" }) {
+            sections.insert(
+                Section("language", language(
+                    inputs.campaign,
+                    // The opening scene is `TurnEngine.play("")`, so there is no
+                    // player Japanese in existence yet. Without being told, the game
+                    // master corrected the *prompt* — it returned a note on "Open
+                    // the scene." with severity "fine", which is a correction of the
+                    // server's own words offered to the player as their own.
+                    hasPlayerInput: !inputs.playerInput.isEmpty
+                )),
+                at: afterTone + 1
+            )
+        }
 
         let trimmed = trim(sections)
 
@@ -224,7 +251,15 @@ public struct BriefingBuilder: Sendable {
         elsewhere applies to this world.
 
         HOW TO WRITE
-        - Second person, present tense. 150-350 words.
+        \(inputs.campaign.mode.teachesLanguage
+            // A word count does not transfer. Japanese has no spaces, and "250
+            // words" asked of a Japanese scene produces either a fragment or an
+            // essay depending on how the model decides to count. Characters are
+            // the unit the language actually has, and the range narrows at the low
+            // levels because a scene of one-clause sentences takes fewer of them
+            // to do the same work.
+            ? "- Second person, present tense. \(inputs.campaign.jlptLevel.sceneLength)."
+            : "- Second person, present tense. 150-350 words.")
         - End on something the player can react to. Never ask "what do you do?".
         - Never speak for the player, decide what they feel, or narrate their choices.
         - Never plan the campaign, reveal a destined ending, or foreshadow a villain
@@ -249,6 +284,59 @@ public struct BriefingBuilder: Sendable {
           and name them in "target". Everything else — sneaking after somebody,
           lying to them, picking their pocket — is "intent": "skill", even when it
           names a person. Only an attack costs anybody health.
+        """
+    }
+
+    /// Everything about the language, in the one section that can never be dropped.
+    ///
+    /// The level itself comes from `JapaneseLevel`, which holds the whole of what a
+    /// level means. What is added here is what the *level* cannot know: the script
+    /// convention for coined words, and the two things the game master is being
+    /// asked to produce beyond a scene.
+    private func language(_ campaign: Campaign, hasPlayerInput: Bool) -> String {
+        """
+        \(campaign.jlptLevel.briefingBlock())
+
+        SCRIPT
+        - Real Japanese words are written as Japanese writes them: 漢字 and かな.
+        - Anything THIS WORLD invented — a creature, a sect, an ore, a place that
+          does not exist — is written in カタカナ, as Japanese already does for what
+          comes from outside it. Do this even when the word sounds Japanese.
+        - A foreign name in a foreign setting is カタカナ too, which is ordinary.
+        - Loanwords that are genuinely in the language (ベッド, コーヒー) stay as they
+          are. They are real words and are not marked as inventions.
+
+        WHAT ELSE TO RETURN
+        Beyond the scene and the usual JSON, a "language" block with two things:
+        - "vocabulary": \(campaign.jlptLevel.vocabularyCount.lowerBound)-\
+        \(campaign.jlptLevel.vocabularyCount.upperBound) words from THIS scene worth \
+        stopping on. Each with its
+          reading, a short English meaning, and "kind": "real" for ordinary
+          Japanese, "loanword" for one already in the language, or "coined" for one
+          this world made up. Getting "kind" right is what lets the player tell
+          which words are worth remembering.
+        \(hasPlayerInput
+            ? """
+            - "corrections": what was wrong with the Japanese the player wrote. Quote
+              their own words in "wrote", give the fix in "should_be", and in "note"
+              explain what the parts of the sentence are doing — which particle, which
+              transitivity, which form — not merely what it should say. If what they
+              wrote was correct, say so with "severity": "fine" and a one-line note.
+            """
+            : """
+            - "corrections": omit it entirely. The player has not written anything yet
+              — this is the opening scene. The instruction above this block is the
+              server's, not theirs, and is not Japanese to be corrected.
+            """)
+
+        THE TWO VOICES ARE SEPARATE
+        - The scene is the world talking. It never mentions grammar, never praises
+          or corrects the player's Japanese, and never breaks to teach.
+        - The "language" block is you talking to the student, in English where
+          English explains it faster.
+        - The player acts on what they MEANT. A sentence with a wrong particle in it
+          still does the thing they were trying to do. Never make the story punish a
+          mistake, and never have a character misunderstand them because of one.
         """
     }
 
@@ -437,7 +525,7 @@ public struct BriefingBuilder: Sendable {
     /// is the direct consequence of the stateless design — there is no thread for
     /// it to be remembered in. It is also the cheapest insurance in the file: a
     /// turn whose block cannot be parsed costs a whole extra call to repair.
-    private func contract() -> String {
+    private func contract(_ mode: GameMode) -> String {
         """
         HOW TO REPLY
         Write the scene. Then, after it, one fenced JSON block and nothing after that.
@@ -463,7 +551,7 @@ public struct BriefingBuilder: Sendable {
           "xp_flags": ["problem_solved"],
           "currency_change": -15,
           "suggested_actions": ["Talk fast", "Go out the window", "Fight"],
-          "scene_tags": ["night", "indoors", "alarm raised"]
+          "scene_tags": ["night", "indoors", "alarm raised"]\(mode.teachesLanguage ? languageExample : "")
         }
         ```
 
@@ -474,6 +562,33 @@ public struct BriefingBuilder: Sendable {
         xp_flags may include: problem_solved · discovery · survived_encounter ·
         quest_completed · new_region. Award nothing yourself; the flag is enough.
         Never write HP, damage or XP numbers into the JSON — those are computed for you.
+        """
+    }
+
+    /// The `language` block, as it appears in the contract's example.
+    ///
+    /// Held here rather than inline so the example above stays one readable object
+    /// for the mode that is not being taught a language — a standard campaign's
+    /// game master should not be reading around a block it will never produce.
+    ///
+    /// The leading comma matters: it closes the line before it, which is the last
+    /// entry of the shared example.
+    private var languageExample: String {
+        """
+        ,
+          "language": {
+            "vocabulary": [
+              {"written": "門", "reading": "とう", "meaning": "gate", "kind": "real",
+               "level": "n5", "part_of_speech": "noun"},
+              {"written": "ヌリガネ", "reading": "ヌリガネ", "kind": "coined",
+               "meaning": "lacquer-iron, an alloy found only in this world"}
+            ],
+            "corrections": [
+              {"wrote": "門を開きます", "should_be": "門を開けます", "severity": "grammar",
+               "note": "開く is intransitive — the gate opens by itself. You are the one \
+        opening it, so it takes 開ける with を."}
+            ]
+          }
         """
     }
 

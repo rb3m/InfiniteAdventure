@@ -691,6 +691,15 @@ play.
   sent. The briefing floor is 2,500 rather than the old 2,000 on purpose: the
   sections a briefing can never drop come to ~2,025 on their own, so a Settings
   page that allowed 2,000 back would silently reintroduce the bug §6.2 records.
+  **Raised again to 3,500** when `PRD-MugenMonogatari.md` added a second
+  never-droppable section: measured against a realistic world, the floor is 2,001
+  tokens for a standard campaign and **2,703 for a Japanese one**, so 2,500 was
+  below what one of the two modes cannot drop — the same bug, through a new door,
+  eight phases later. One number covers both modes because the budget is global
+  configuration and the mode is per campaign, so a setting validated as it is
+  written cannot know which campaigns it will meet. Both floors are now measured
+  by a test rather than reasoned about, which is what should have happened the
+  first time.
 - **The credentials sit outside the mutable configuration.** They are checked on
   every request, so hopping onto an actor for a value that cannot change costs
   something for nothing — and splitting them out is what lets the rest of the

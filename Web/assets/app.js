@@ -1110,7 +1110,11 @@ const SETTINGS = [
     ["shutdownTimeout", "Shutdown grace", 5, 120],
   ]],
   ["The briefing", [
-    ["tokenBudget", "Token budget", 2500, 20000],
+    // Mirrors Configuration.Briefing.budgetBounds. The floor is 3,500 because a
+    // MugenMonogatari campaign's never-droppable sections measure 2,703 tokens
+    // against a standard campaign's 2,001, and a browser offering a number the
+    // server will clamp is a browser telling the player something untrue.
+    ["tokenBudget", "Token budget", 3500, 20000],
     ["verbatimTurns", "Turns quoted in full", 1, 10],
     ["recapWindow", "Turns folded per recap", 4, 50],
     ["chapterWindows", "Recaps folded per chapter", 2, 20],

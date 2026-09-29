@@ -145,6 +145,22 @@ public enum JapaneseLevel: String, Codable, Sendable, CaseIterable {
         }
     }
 
+    /// How long a scene should be, in the unit the language actually has.
+    ///
+    /// Characters, not words. Japanese does not put spaces between words, so a word
+    /// count asked of a Japanese scene is a number the model has to invent a way to
+    /// measure — and it will, differently each turn. The range is narrower at the
+    /// low levels because a scene built from one-clause sentences says as much in
+    /// fewer characters, and because 400 characters of N5 is a wall.
+    public var sceneLength: String {
+        switch self {
+        case .n5: return "About 150-250 characters"
+        case .n4: return "About 200-350 characters"
+        case .n3: return "About 300-450 characters"
+        case .n2, .n1, .free: return "About 400-600 characters"
+        }
+    }
+
     /// How many words to pull out for the player each turn.
     ///
     /// Fewer at the low levels, not more: a beginner's sentence holds fewer words
