@@ -758,6 +758,29 @@ play.
   The lesson is about tests, not about stats: the fixture has never renamed
   anything, so every green test drove the one path no real campaign takes.
 
+  Turns 19 and 20, the first played after the repair, each put a row in `checks`
+  that reconciles exactly against the ledger the game master was handed. It also
+  wrote the canonical key having read `Sinew (might)`, and picked `might` for two
+  actions that are pure force — so the hint is read without being tripped over.
+
+- **A name was required to do anything to an entity, including the one thing that
+  needs only an id.** Found on turn 20, in those same two turns, and found the
+  same way — by reading the rows. The game master shut a gate on a patrol it had
+  introduced a turn earlier: `{"op": "upsert", "id": "npc_weepers_arch_patrol",
+  "present": false}`. Correct, and dropped whole, because `applyEntities` guarded
+  its whole body on a non-empty `name` — and presence is precisely the half that
+  needs none, since the id names a row already on file.
+
+  Nothing was lost this time, by luck: the same turn moved the player elsewhere,
+  and presence is keyed to a location rather than a flag. The case that bites is
+  the player standing still while somebody walks out, leaving the `is at` edge
+  active so the next briefing puts them in the room and the game master narrates
+  someone who left — the contradiction §6.1's presence rule exists to prevent.
+
+  Both findings are the same shape: **a field one operation needs, gating another
+  operation that does not**, and both warned in words that read as the game master
+  being careless when the server had dropped something it could have applied.
+
 ### Known gaps at the end of Phase 7
 
 Worth stating plainly rather than leaving to be discovered:
@@ -868,7 +891,7 @@ Infinite Adventure is finished, for v1, when:
 | --- | --- | --- |
 | 1 | A world and a character can be created from scratch in under ten minutes, and the character could not plausibly exist in a different world's setting. | ✅ Four worlds built end to end; `character_options` is generated per world and creation offers nothing else |
 | 2 | A 50-turn campaign holds together: names, places, grudges and promises all survive, and the GM refers back to something from turn 4 without being prompted. | ⏳ **The one still open**, but no longer only on paper. One real window (turns 1-12) is folded, read back into a real briefing, and judged good prose by a reader coming to it cold. Nothing has been played past turn 18, and the chapter fold at 48 has never been seen |
-| 3 | Every number that mattered can be accounted for from the `checks` and `events` tables. Nothing was fudged. | ⏳ **Reopened.** The machinery is right and was never once reached: the ledger labelled its rows with the bible's renamed stats, so every check the game master declared failed to decode and was dropped in silence. `checks` held **0 rows after 18 played turns**. Fixed — rows now read `Sinew (might)`, a check survives a bad field, and an unreadable one warns — but the claim is unmet until a played campaign produces rows |
+| 3 | Every number that mattered can be accounted for from the `checks` and `events` tables. Nothing was fudged. | ⏳ **Reopened, and now half shown.** It was ticked for five phases on a table holding **0 rows after 18 played turns**: the ledger labelled its rows with the bible's renamed stats, so every declared check failed to decode and was dropped in silence. Fixed — rows read `Sinew (might)`, a check survives a bad field, an unreadable one warns. Turns 19 and 20 each recorded a check that reconciles exactly against the briefing the GM was given (`18+4` vs DC 14 → `+8`, matching the row's `SUCCESS +8`). Both succeeded and neither was an attack, so the FAIL branch and the damage bands remain unwitnessed in the record |
 | 4 | Death happens, costs something, and the story continues. | ✅ `Progression.die`, tested and played |
 | 5 | The service comes back after a reboot of the Mini with the campaign exactly where it was, and the browser reconnects from any machine on the LAN. | ✅ LaunchAgent, and the campaign is on disk rather than in a context window |
 

@@ -521,6 +521,53 @@ struct PresenceTests {
 
         #expect(try await store.entitiesPresent(at: "loc_tavern").isEmpty)
     }
+
+    @Test("Leaving the scene works on an id alone, which is how it is actually written")
+    func departingByIDAlone() async throws {
+        let (store, ledger, dataRoot) = try await stage()
+        defer { try? FileManager.default.removeItem(at: dataRoot.url) }
+
+        var dice = Dice(seed: 1)
+        let applier = DeltaApplier()
+
+        _ = try await applier.apply(try decode("""
+        {"entities": [{"op": "upsert", "kind": "npc", "id": "npc_oona", "name": "Oona Skeat", "present": true}]}
+        """), turn: 1, ledger: ledger, store: store, randomiser: &dice)
+
+        // The test above supplies the name on the way out, and so the name was
+        // required to do anything at all for as long as nobody checked. A real
+        // game master does not repeat it: shutting a gate on a patrol it had
+        // already introduced, it wrote exactly this, and the whole update was
+        // dropped for missing the one field an update does not need.
+        let applied = try await applier.apply(try decode("""
+        {"entities": [{"op": "upsert", "kind": "npc", "id": "npc_oona", "present": false}]}
+        """), turn: 2, ledger: ledger, store: store, randomiser: &dice)
+
+        #expect(try await store.entitiesPresent(at: "loc_tavern").isEmpty)
+        #expect(applied.warnings.isEmpty)
+        // Resolved, not recreated: still one Oona, and still the same row.
+        #expect(try await store.entity(id: "npc_oona")?.name == "Oona Skeat")
+    }
+
+    @Test("An id nobody has heard of cannot be updated into existence")
+    func unknownIDWithNoNameIsRefused() async throws {
+        let (store, ledger, dataRoot) = try await stage()
+        defer { try? FileManager.default.removeItem(at: dataRoot.url) }
+
+        var dice = Dice(seed: 1)
+
+        // Nothing to call it and nothing on file to look up, so there is no row to
+        // update and no name to create one under. Saying so is the whole of the
+        // fix: the warning has to name which of the two was missing, or it sends
+        // the next reader to look at the game master instead of the delta.
+        let applied = try await DeltaApplier().apply(try decode("""
+        {"entities": [{"op": "upsert", "kind": "npc", "id": "npc_nobody", "present": true}]}
+        """), turn: 1, ledger: ledger, store: store, randomiser: &dice)
+
+        #expect(try await store.entity(id: "npc_nobody") == nil)
+        #expect(applied.warnings.count == 1)
+        #expect(applied.warnings.first?.contains("npc_nobody") == true)
+    }
 }
 
 

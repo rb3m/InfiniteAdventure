@@ -106,7 +106,7 @@ a version-2 database wound back by hand, then opened by the binary for real.
 
 Stated plainly, because these are the things a reader will otherwise assume work:
 
-- **No campaign has been played past turn 18.** One real window is folded —
+- **No campaign has been played past turn 20.** One real window is folded —
   turns 1-12 of `demo`, in 751 characters — and it has been read back into a real
   briefing *and* read by the Commander, who judged it to do the job it exists
   for: it says what you would need to know coming back after a long pause. That
@@ -115,6 +115,13 @@ Stated plainly, because these are the things a reader will otherwise assume work
   against fabricated recaps — the arithmetic is tested, the prose it produces has
   never been seen. `PRD.md` §13's second acceptance test wants fifty turns and is
   the one still unmet.
+- **Only a *successful* check has ever been recorded.** `checks` held nothing at
+  all until turn 19 — see the ledger finding below — and turns 19 and 20 both put
+  a row in it that reconciles exactly against the briefing the game master read.
+  Both succeeded, and neither was an attack. So the FAIL branch, the damage bands
+  and `Progression.apply(damage:)` are still covered only by tests and have never
+  once run on a real turn. The next honest milestone for `PRD.md` §13's third
+  criterion is a fight that goes badly.
 - **Nothing restores a backup.** A backup is a directory of campaign databases,
   so restoring is copying it over the data root — but that is a sentence in a
   document rather than something the software does, and the one occasion it
@@ -199,7 +206,7 @@ world and playing turns from the LAN address.
 | `GET /api/backups` · `POST /api/backups` | List them, or take one now |
 | `GET /api/events` | SSE: `scene`, `aside`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping`. **No `sheet` follows an `aside`** — nothing on it changed |
 
-## Sixteen things found by playing, not by reviewing
+## Seventeen things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back. Three of
 them are the interface, and they came back the first time anyone opened it in a
@@ -248,6 +255,33 @@ rendered, declared against, and resolved end to end. The fixture has never renam
 anything, which is precisely why eight phases of green tests meant nothing here.
 Anyone touching `OutcomeLedger.render`, `Bible.label(for:)` or `Delta.Check`
 should assume this bug is still reachable and check the live briefings.
+
+**A name was required to do anything to an entity, including the one thing that
+needs only an id.** Found on turn 20, in the first two turns played after the
+ledger fix above — and found the same way, by reading the rows rather than the
+prose. The game master shut a damper-gate on a patrol it had introduced a turn
+earlier and wrote `{"op": "upsert", "id": "npc_weepers_arch_patrol", "present":
+false}`: correct, economical, and dropped whole, because `applyEntities` guarded
+its entire body on a non-empty `name`. Presence is the half that needs no name at
+all — the id was right there, and the row it names was on file.
+
+No harm landed, and only by luck: the same turn moved the player somewhere else,
+and presence is keyed to a location rather than a flag, so the patrol's `is at`
+edge stayed true where it was. The case that bites is the player standing still
+while somebody walks out — the edge stays active, the next briefing lists them in
+the room, and the game master narrates someone who left. Exactly what "presence is
+explicit, not inferred from mention" exists to prevent.
+
+It resolves by id when there is no name now, and only insists on a name when it is
+actually about to *create* somebody. Two warnings instead of one, because "no name
+and no such entity" and "no name and no id either" send a reader to different
+places. `DeltaApplier.applyEntities`.
+
+The shape is worth more than the fix: **a field one operation needs gating another
+operation that does not.** That is the second time in two findings — the stat that
+was unreadable took the tier, the target and the intent down with it — and both
+warned in words that sounded like the game master had been careless when the server
+had dropped something it could have applied.
 
 **A skill check is not an attack.** The game master used the check's `target` field
 to mean "who this check is about", so shadowing a man through fog took five HP off
