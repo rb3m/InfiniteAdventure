@@ -249,6 +249,13 @@ public actor TurnEngine {
             } else {
                 try await store.record(vocabulary: words, turn: number)
             }
+
+            // Kept on the turn, and only when there was something of the player's to
+            // correct. The opening scene has no input at all, and a turn whose input
+            // was English — which M6 will refuse outright — has no Japanese in it
+            // either; in both cases an empty list is the honest record, and a warning
+            // about it would be the server complaining that nothing was wrong.
+            turn.corrections = input.isEmpty ? [] : (delta.language?.corrections ?? [])
         }
 
         campaign.turn = number

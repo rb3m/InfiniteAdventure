@@ -569,6 +569,12 @@ function renderScene(scene, { quiet = false } = {}) {
 
   if (scene.playerInput) {
     scenes.append(el("p", "said", scene.playerInput));
+    // Under the player's own line rather than after the scene, because it is about
+    // that line. The dice go below the prose because they are about the prose; the
+    // shared treatment is the thin rule, not the position.
+    for (const correction of scene.corrections || []) {
+      scenes.append(renderCorrection(correction));
+    }
   }
 
   const article = el("article", "scene");
@@ -586,6 +592,49 @@ function renderScene(scene, { quiet = false } = {}) {
   }
 
   if (!quiet) scrollToEnd(true);
+}
+
+/// What the sensei made of the player's Japanese.
+///
+/// Quiet when there is nothing to fix. A turn written correctly earns a mark and a
+/// note, never a correction arrow pointing at the sentence it already got right —
+/// which is the whole reason `severity` exists rather than the presence of the
+/// entry being the signal.
+///
+/// Everything here goes through `el`, which sets `textContent`. The note is written
+/// by a model seconds earlier and quotes the player's own words back; nothing in it
+/// may reach the page as markup.
+function renderCorrection(correction) {
+  const severity = correction.severity || "fine";
+  const row = el("div", `fix fix-${severity}`);
+
+  const head = el("p", "fix-head");
+  head.append(el("span", "fix-mark", severity === "fine" ? "✓" : "✎"));
+
+  const replaced = correction.shouldBe && correction.shouldBe !== correction.wrote;
+
+  if (severity === "fine") {
+    // Nothing to replace, and an arrow from the sentence to itself would read as a
+    // correction that changed nothing — worse than silence, because the player stops
+    // to look for the difference.
+    head.append(el("span", "fix-fixed", correction.wrote));
+  } else if (replaced) {
+    head.append(el("span", "fix-wrote", correction.wrote));
+    head.append(el("span", "fix-arrow", "→"));
+    head.append(el("span", "fix-fixed", correction.shouldBe));
+  } else {
+    // Something is wrong and the game master offered no single replacement. It does
+    // this when there are two valid readings — ドアが開けます can become ドアを開けます
+    // or ドアが開きます, and choosing for the player would be guessing at what they
+    // meant. Found by playing it: rendering this branch as `fix-fixed` put the
+    // player's *wrong* sentence on screen in the colour that means "this is the
+    // correct one", which is the worst thing this component could say.
+    head.append(el("span", "fix-queried", correction.wrote));
+  }
+
+  row.append(head);
+  row.append(el("p", "fix-note", correction.note));
+  return row;
 }
 
 /// The thin rule under a scene: the dice, and what they cost.

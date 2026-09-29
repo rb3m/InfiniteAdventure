@@ -261,6 +261,18 @@ public struct Turn: Codable, Sendable, Equatable {
     public var chapter: Int = 1
     public var elapsedMilliseconds: Int = 0
     public var createdAt: Date = Date()
+    /// What was wrong — or right — with the Japanese the player wrote this turn.
+    ///
+    /// Empty in every mode but MugenMonogatari, and empty there too on a turn the
+    /// player got right in a way the game master had nothing to add to. It lives on
+    /// the turn rather than in a table of its own because a correction is *about*
+    /// one particular turn's input and has no meaning apart from it — the mirror of
+    /// the argument that gave asides their own table, read the other way.
+    ///
+    /// Deliberately outside `search`, like the glossary and the asides: a sentence
+    /// about the player's grammar is not a sentence about the world, and the FTS
+    /// index means "established earlier here; stay consistent with it".
+    public var corrections: [Delta.Language.Correction] = []
 
     public init(n: Int) {
         self.n = n

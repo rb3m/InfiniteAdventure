@@ -329,6 +329,21 @@ public actor CampaignStore {
         (try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String]) as? [String] ?? []
     }
 
+    /// Any `Codable` list, for a column that holds one.
+    ///
+    /// Separate from the `[String]` version rather than replacing it: that one goes
+    /// through `JSONSerialization` and cannot fail on the shapes it is given, and
+    /// rewriting a working path to share a line of code is how a warnings column
+    /// starts silently coming back empty.
+    static func encodeJSON<Value: Encodable>(_ values: [Value]) -> String {
+        guard let data = try? JSONEncoder().encode(values) else { return "[]" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func decodeJSON<Value: Decodable>(_ raw: String, as type: [Value].Type) -> [Value] {
+        (try? JSONDecoder().decode(type, from: Data(raw.utf8))) ?? []
+    }
+
     static func encode(_ values: [String: String]) -> String {
         guard let data = try? JSONSerialization.data(withJSONObject: values) else { return "{}" }
         return String(decoding: data, as: UTF8.self)

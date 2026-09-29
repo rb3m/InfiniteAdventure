@@ -294,8 +294,55 @@ page. That is how the narrow layout was actually checked here, and at a real 390
 does not overflow: the Japanese wraps, the ruby does not break wrapping, and the
 composer stays on screen.
 
-M5 is corrections: the rule, storage on the turn row, and the thin rule under the
-player's own line. Build order is in the PRD's §10.
+**M5 is done** — what the player wrote is corrected, quietly:
+
+- **Stored on the turn**, in the `corrections` column migration 4 added. A
+  correction is about one particular turn's input and has no meaning apart from it,
+  which is the argument that gave asides their own table read the other way round.
+- **Outside FTS**, like the glossary and the asides, and there is a test that tries
+  to recall a word planted in a correction and gets nothing. A sentence about the
+  player's grammar under a heading meaning "established earlier here; stay
+  consistent with it" is how a game master ends up narrating a note about a particle.
+- **Under the player's own line, not after the scene.** The dice go below the prose
+  because they are about the prose; a correction is about the line above it. The
+  shared treatment is the thin rule, not the position — and it is a rule down the
+  *left*, because the dice rule separates a scene from what follows while this one
+  attaches to the sentence above it.
+- **`severity` is what lets the interface be quiet.** `fine` gets a green rule and a
+  ✓ and no correction arrow; `grammar` and `wrong` get the mark and the fix. The
+  presence of an entry is not the signal, because a turn written correctly should
+  still be seen to have been looked at.
+- **`Correction` decodes field by field**, so a severity this build does not know
+  costs the severity and not the teaching — the same rule that keeps a check whose
+  stat cannot be read.
+
+Played against a real game master at N4, which is where the last one came from:
+
+> **wrote** ドアが開けます · *grammar*
+> 開ける is transitive and takes を (ドアを開けます = "I open the door"). が pairs with
+> the intransitive 開く (ドアが開きます = "the door opens on its own").
+
+and then, the next turn, written correctly:
+
+> ✓ ドアを開けて、外に出ます。 · *fine*
+> Accurate and natural. You correctly used the transitive verb 開ける with を, linked
+> the actions with the て-form, and marked the destination of 出る with に.
+
+Worth noticing that the second note is the loop closing: the player applied the
+previous turn's correction and the game master said so.
+
+**Found by looking at it, and it would have shipped.** That first correction came
+back with **no `should_be`** — the game master offered two valid sentences rather
+than choosing, because ドアが開けます can become either ドアを開けます or ドアが開きます
+and picking one is guessing at what the player meant. The renderer fell through to
+its `else` branch and put the player's *wrong* sentence on screen in the colour that
+means "this is the correct one" — the worst thing this component could say. There is
+a third branch now: `fix-queried`, underlined rather than struck and dimmed rather
+than endorsed, with the note carrying the teaching. Nothing supersedes the sentence,
+so nothing strikes it out.
+
+M6 is the hatch: `先生、` recognised as a question, the Japanese-required rule, and
+the sensei briefing. Build order is in the PRD's §10.
 
 ## What is not built yet
 

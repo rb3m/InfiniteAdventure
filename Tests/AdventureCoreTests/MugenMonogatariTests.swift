@@ -309,6 +309,105 @@ struct MugenMonogatariTests {
         #expect(!text(taught: []).contains("ALREADY TAUGHT"))
     }
 
+    // MARK: - Corrections
+
+    private func correction(
+        _ wrote: String, _ shouldBe: String, _ note: String, _ severity: Delta.Severity
+    ) -> Delta.Language.Correction {
+        var correction = Delta.Language.Correction()
+        correction.wrote = wrote
+        correction.shouldBe = shouldBe
+        correction.note = note
+        correction.severity = severity
+        return correction
+    }
+
+    @Test("Corrections survive the turn row, which is the only thing a column is for")
+    func correctionsRoundTrip() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        var turn = Turn(n: 7)
+        turn.playerInput = "紙が読みます"
+        turn.narration = "あなたは紙を読む。"
+        turn.corrections = [
+            correction("紙が読みます", "紙を読みます",
+                       "が marks the subject, so this reads as though the paper does the reading.",
+                       .grammar),
+            correction("男に聞きます", "男に聞きます", "Correct — に marks the person asked.", .fine),
+        ]
+        try await store.record(turn)
+
+        let read = try await store.turn(7)
+        #expect(read?.corrections.count == 2)
+        #expect(read?.corrections.first?.wrote == "紙が読みます")
+        #expect(read?.corrections.first?.shouldBe == "紙を読みます")
+        #expect(read?.corrections.first?.severity == .grammar)
+        // The second is the quiet one: correct Japanese, kept so the player can see
+        // it was looked at rather than skipped.
+        #expect(read?.corrections.last?.severity == .fine)
+    }
+
+    @Test("A turn with nothing to correct reads back as an empty list, not as a failure")
+    func noCorrectionsIsFine() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        var turn = Turn(n: 1)
+        turn.narration = "門が開く。"
+        try await store.record(turn)
+
+        #expect(try await store.turn(1)?.corrections.isEmpty == true)
+    }
+
+    @Test("A correction whose severity this build does not know still arrives")
+    func unknownSeverityDoesNotLoseTheCorrection() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        var turn = Turn(n: 1)
+        turn.playerInput = "門を開けます"
+        try await store.record(turn)
+
+        // A future build's word, written into the column by hand. `Correction`
+        // decodes field by field, so the severity is lost and the teaching is not —
+        // the same rule that keeps a check when its stat cannot be read.
+        try await store.write { database in
+            try database.execute("""
+                UPDATE turns SET corrections =
+                  '[{"wrote":"門を開けます","should_be":"門を開けます","note":"Fine.","severity":"splendid"}]'
+                 WHERE n = 1;
+                """)
+        }
+
+        let read = try await store.turn(1)
+        #expect(read?.corrections.count == 1)
+        #expect(read?.corrections.first?.note == "Fine.")
+        #expect(read?.corrections.first?.severity == nil)
+    }
+
+    @Test("Corrections are not reachable from the world's own memory")
+    func correctionsAreOutsideTheIndex() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        var turn = Turn(n: 1)
+        turn.playerInput = "門が読みます"
+        turn.narration = "門が開く。"
+        turn.summary = "門を開けた。"
+        turn.corrections = [
+            correction("門が読みます", "門を読みます", "ジャバウォック is the word being checked for.", .grammar),
+        ]
+        try await store.record(turn)
+
+        // A sentence about the player's grammar is not a sentence about the world.
+        // Recalled into a later briefing it would sit under a heading meaning
+        // "established earlier here; stay consistent with it" — which is how a
+        // game master ends up narrating a note about a particle.
+        let hits = try await store.recall("ジャバウォック", limit: 5)
+        #expect(hits.isEmpty)
+    }
+
     // MARK: - The level as an instruction
 
     @Test("Every level states a ceiling, and says what it must not reach for")

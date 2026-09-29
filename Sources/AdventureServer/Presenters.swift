@@ -199,7 +199,7 @@ enum Present {
             turn: 0, playerInput: "", narration: "", summary: "", status: "new",
             warnings: [], suggestedActions: [], check: nil,
             damageDealt: 0, damageTaken: 0, xpAwarded: 0, levelsGained: 0,
-            death: nil, elapsedMilliseconds: 0, briefingTokens: 0
+            death: nil, elapsedMilliseconds: 0, briefingTokens: 0, corrections: []
         )
     }
 
@@ -243,7 +243,24 @@ enum Present {
                 )
             },
             elapsedMilliseconds: turn.elapsedMilliseconds,
-            briefingTokens: briefingTokens
+            briefingTokens: briefingTokens,
+            // A correction with nothing to show is dropped here rather than in the
+            // browser. `wrote` is the player's own words quoted back and the note is
+            // the whole of the teaching, so an entry missing either is a rule with
+            // no subject — and the interface would render an empty line for it.
+            corrections: turn.corrections.compactMap { correction in
+                guard let wrote = correction.wrote, !wrote.isEmpty,
+                      let note = correction.note, !note.isEmpty
+                else { return nil }
+
+                return API.Scene.Correction(
+                    wrote: wrote,
+                    // Absent means "no change needed", which is what `fine` says.
+                    shouldBe: correction.shouldBe ?? "",
+                    note: note,
+                    severity: (correction.severity ?? .fine).rawValue
+                )
+            }
         )
     }
 

@@ -325,6 +325,43 @@ rt {
   flex-wrap: wrap;
 }
 
+/* The sensei's note on what the player wrote. Sits under their own line, in the
+   prose column, with a rule down the left rather than across the top: the dice rule
+   separates a scene from what follows it, where this one *attaches* to the sentence
+   above it. See PRD-MugenMonogatari.md §7.2. */
+.fix {
+  max-width: var(--measure);
+  margin: -0.6rem auto 1.4rem;
+  padding: 0.1rem 1.5rem 0.1rem calc(1.5rem - 2px);
+  border-left: 2px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--ink-dim);
+}
+.fix-head { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }
+.fix-note { margin: 0.15rem 0 0; color: var(--ink-faint); font-size: 0.78rem; }
+.fix-mark { font-size: 0.9rem; }
+/* The player's own words, shown as superseded rather than as wrong. A strike is
+   enough; red as well would be a scolding. */
+.fix-wrote { text-decoration: line-through; color: var(--ink-faint); }
+.fix-arrow { color: var(--ink-faint); }
+.fix-fixed { color: var(--ink); }
+/* Queried, not replaced: the game master found something wrong but offered no single
+   fix, because more than one correct sentence was available and picking one would be
+   guessing at what the player meant. Not struck — nothing supersedes it — and not in
+   `--ink`, which is the tone this component uses for "this is the right one". */
+.fix-queried { color: var(--ink-dim); text-decoration: underline wavy var(--accent); text-underline-offset: 0.25em; }
+
+/* Severity is carried by the rule down the left, which is the quietest place a
+   colour can live: visible when looked for, invisible while reading the story. */
+.fix-fine { border-left-color: var(--good); }
+.fix-fine .fix-mark { color: var(--good); }
+.fix-nuance { border-left-color: var(--accent); }
+.fix-nuance .fix-mark { color: var(--accent); }
+.fix-grammar { border-left-color: var(--accent); }
+.fix-grammar .fix-mark { color: var(--accent); }
+.fix-wrong { border-left-color: var(--bad); }
+.fix-wrong .fix-mark { color: var(--bad); }
+
 .roll .ok { color: var(--good); }
 .roll .fail { color: var(--bad); }
 .roll .hurt { color: var(--bad); }

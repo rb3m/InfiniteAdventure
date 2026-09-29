@@ -9,13 +9,14 @@ extension CampaignStore {
         try await write { database in
             try database.prepare("""
                 INSERT INTO turns (n, player_input, narration, summary, delta_json, briefing_file,
-                                   status, warnings, chapter, elapsed_ms, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                   status, warnings, chapter, elapsed_ms, created_at, corrections)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (n) DO UPDATE SET
                     player_input = excluded.player_input, narration = excluded.narration,
                     summary = excluded.summary, delta_json = excluded.delta_json,
                     briefing_file = excluded.briefing_file, status = excluded.status,
-                    warnings = excluded.warnings, elapsed_ms = excluded.elapsed_ms;
+                    warnings = excluded.warnings, elapsed_ms = excluded.elapsed_ms,
+                    corrections = excluded.corrections;
                 """)
                 .bind(turn.n, at: 1)
                 .bind(turn.playerInput, at: 2)
@@ -28,6 +29,7 @@ extension CampaignStore {
                 .bind(turn.chapter, at: 9)
                 .bind(turn.elapsedMilliseconds, at: 10)
                 .bind(Self.timestamp(turn.createdAt), at: 11)
+                .bind(Self.encodeJSON(turn.corrections), at: 12)
                 .run()
 
             // Narration is indexed under the turn's own summary as its name, so a
@@ -49,7 +51,7 @@ extension CampaignStore {
         try await read { database in
             let statement = try database.prepare("""
                 SELECT n, player_input, narration, summary, delta_json, briefing_file,
-                       status, warnings, chapter, elapsed_ms, created_at
+                       status, warnings, chapter, elapsed_ms, created_at, corrections
                 FROM turns WHERE n BETWEEN ? AND ? ORDER BY n;
                 """)
                 .bind(from, at: 1)
@@ -66,7 +68,7 @@ extension CampaignStore {
         try await read { database in
             let statement = try database.prepare("""
                 SELECT n, player_input, narration, summary, delta_json, briefing_file,
-                       status, warnings, chapter, elapsed_ms, created_at
+                       status, warnings, chapter, elapsed_ms, created_at, corrections
                 FROM turns ORDER BY n DESC LIMIT ?;
                 """)
                 .bind(limit, at: 1)
@@ -81,7 +83,7 @@ extension CampaignStore {
         try await read { database in
             let statement = try database.prepare("""
                 SELECT n, player_input, narration, summary, delta_json, briefing_file,
-                       status, warnings, chapter, elapsed_ms, created_at
+                       status, warnings, chapter, elapsed_ms, created_at, corrections
                 FROM turns WHERE n = ?;
                 """)
                 .bind(n, at: 1)
@@ -370,6 +372,7 @@ extension CampaignStore {
         turn.chapter = statement.int(at: 8)
         turn.elapsedMilliseconds = statement.int(at: 9)
         turn.createdAt = date(statement.text(at: 10))
+        turn.corrections = decodeJSON(statement.text(at: 11), as: [Delta.Language.Correction].self)
         return turn
     }
 }

@@ -133,6 +133,23 @@ public enum API {
         public let death: Death?
         public let elapsedMilliseconds: Int
         public let briefingTokens: Int
+        /// What the sensei made of the Japanese the player wrote. Empty outside
+        /// MugenMonogatari, and empty on a turn there was nothing to say about.
+        ///
+        /// Travels on the scene rather than on an event of its own because it
+        /// belongs under the player's own line, which the browser draws when it
+        /// draws the scene — a second event would arrive after the prose and have
+        /// to find its way back up to it.
+        public let corrections: [Correction]
+
+        public struct Correction: Codable, Sendable {
+            public let wrote: String
+            public let shouldBe: String
+            public let note: String
+            /// fine | nuance | grammar | wrong. `fine` is what lets the interface
+            /// be quiet: a sentence written correctly gets a mark, not a lecture.
+            public let severity: String
+        }
 
         public struct CheckResult: Codable, Sendable {
             public let stat: String
