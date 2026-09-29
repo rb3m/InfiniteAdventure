@@ -260,7 +260,23 @@ public actor TurnEngine {
             // was English — which M6 will refuse outright — has no Japanese in it
             // either; in both cases an empty list is the honest record, and a warning
             // about it would be the server complaining that nothing was wrong.
-            turn.corrections = input.isEmpty ? [] : (delta.language?.corrections ?? [])
+            // Verified against what the player actually typed, not believed. The
+            // delta is proposed and never trusted, and a correction is the one kind
+            // of claim where being wrong teaches the wrong thing: found in real play
+            // on turn 2, where the game master quoted お金かない — か without dakuten —
+            // and explained the mistake at length, when the player had written お金がない
+            // correctly. A study tool that invents errors is worse than one that
+            // misses them, because the player cannot tell and has no reason to doubt.
+            let (kept, invented) = Self.verify(
+                delta.language?.corrections ?? [], against: input
+            )
+            turn.corrections = kept
+            for quoted in invented {
+                turn.warnings.append(
+                    "The game master corrected \"\(quoted)\", which is not in what you wrote. "
+                    + "It was dropped."
+                )
+            }
         }
 
         campaign.turn = number
@@ -346,6 +362,39 @@ public actor TurnEngine {
     /// Recall is keyed on the player's input *plus* the last two turns' prose, so
     /// a follow-up like "ask him about it" — which names nothing at all — still
     /// retrieves the person and the subject the previous scene established.
+    /// Splits corrections into the ones quoting the player and the ones that are not.
+    ///
+    /// Whitespace is normalised out of both sides before comparing, because a model
+    /// quoting a sentence back drops or adds a space often and means nothing by it.
+    /// Nothing else is normalised: the whole point is to catch a character the player
+    /// did not type, and か is not が however leniently it is read.
+    ///
+    /// A correction with no `wrote` at all is kept. It cannot be checked, and the
+    /// note may still be worth reading — `Present.scene` drops the ones with nothing
+    /// to show.
+    static func verify(
+        _ corrections: [Delta.Language.Correction], against input: String
+    ) -> (kept: [Delta.Language.Correction], invented: [String]) {
+        let said = input.filter { !$0.isWhitespace }
+
+        var kept: [Delta.Language.Correction] = []
+        var invented: [String] = []
+
+        for correction in corrections {
+            guard let quoted = correction.wrote, !quoted.isEmpty else {
+                kept.append(correction)
+                continue
+            }
+            if said.contains(quoted.filter { !$0.isWhitespace }) {
+                kept.append(correction)
+            } else {
+                invented.append(quoted)
+            }
+        }
+
+        return (kept, invented)
+    }
+
     private func gather(
         input: String, campaign: Campaign, deck: [Int], asideKind: Aside.Kind = .world
     ) async throws -> (inputs: BriefingBuilder.Inputs, ledger: OutcomeLedger) {

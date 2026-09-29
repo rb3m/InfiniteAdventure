@@ -434,6 +434,16 @@ Migration 5 has run against a copy of the live campaign, straight from version 3
 one pass: `user_version = 5`, `integrity_check` clean, all 20 turns, 25 entities and
 2 checks intact, `kind` defaulting to `world`.
 
+**Known and not fixed: `should_be` is often missing.** The contract asks for the
+whole corrected sentence on every correction, and says so twice including a worked
+example of a multi-fault sentence. In real play the game master still omits it
+whenever more than one thing is wrong, preferring to explain the parts in the note —
+three separate strengthenings of the wording did not change it. The note does contain
+the fix inline, and `fix-queried` renders the absence correctly rather than showing
+the player's wrong sentence as the right one, so it degrades rather than misleads.
+Worth revisiting on the API path, where a schema can require a field that a prompt
+can only ask for.
+
 **M7 is done, and so is the mode** — the interface, read in a real browser:
 
 - **The glossary dialog** is the fifth thing the panel opens, sharing the one
@@ -499,13 +509,13 @@ Stated plainly, because these are the things a reader will otherwise assume work
   against fabricated recaps — the arithmetic is tested, the prose it produces has
   never been seen. `PRD.md` §13's second acceptance test wants fifty turns and is
   the one still unmet.
-- **Only a *successful* check has ever been recorded.** `checks` held nothing at
-  all until turn 19 — see the ledger finding below — and turns 19 and 20 both put
-  a row in it that reconciles exactly against the briefing the game master read.
-  Both succeeded, and neither was an attack. So the FAIL branch, the damage bands
-  and `Progression.apply(damage:)` are still covered only by tests and have never
-  once run on a real turn. The next honest milestone for `PRD.md` §13's third
-  criterion is a fight that goes badly.
+- ~~**Only a *successful* check has ever been recorded.**~~ **A check has now
+  failed on a real turn.** The Commander's first MugenMonogatari campaign, turn 2:
+  `charm / standard, d20 7 + 6 = 13 vs DC 14, margin −1, failed`. The FAIL branch
+  has run. What still has not is an **attack** — every recorded check in the
+  project's history has been a skill check, so the damage bands and
+  `Progression.apply(damage:)` remain covered only by tests. `PRD.md` §13's third
+  criterion wants a fight that goes badly.
 - **Nothing restores a backup.** A backup is a directory of campaign databases,
   so restoring is copying it over the data root — but that is a sentence in a
   document rather than something the software does, and the one occasion it
@@ -600,7 +610,7 @@ world and playing turns from the LAN address.
 | `GET /api/backups` · `POST /api/backups` | List them, or take one now |
 | `GET /api/events` | SSE: `scene`, `aside`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping`. **No `sheet` follows an `aside`** — nothing on it changed |
 
-## Seventeen things found by playing, not by reviewing
+## Eighteen things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back. Three of
 them are the interface, and they came back the first time anyone opened it in a
@@ -609,6 +619,39 @@ opening it. Two came back the first time a recap was folded and a world imported
 for real. The sixteenth came back from nothing at all — from *reading the tables*
 after eighteen turns, which no test and no played turn had ever prompted anybody
 to do.
+
+**The game master invented a mistake the player had not made, and taught it.**
+Found by reading the rows of the Commander's first MugenMonogatari campaign. On
+turn 2 it quoted `お金かない` — か, U+304B, no dakuten — and explained at length that
+the player had forgotten the voicing mark. They had typed `お金がない`, U+304C,
+correctly. Four of the five corrections in that campaign were sound; this one was
+about a sentence that did not exist.
+
+For a study tool this is the worst class of failure there is, and worse than the
+inverse: a missed error leaves the player where they were, while an invented one
+moves them backwards, and they have no way to tell which they are being given.
+
+The fix is the project's own rule applied to a place it had not reached. **The delta
+is proposed, never trusted** — so `TurnEngine.verify` now checks each correction's
+`wrote` against what the player actually typed, and drops the ones that quote
+something else with a warning naming the phantom. The contract also says the quote
+must be copied character for character rather than re-typed from memory.
+
+**And the check very nearly false-positived on its first real test.** A quote came
+back as か + U+3099 COMBINING VOICED SOUND MARK where the input held が as one
+character — identical text in a different normal form, and indistinguishable at a
+glance from the か/が substitution above. Swift compares `String`s by canonical
+equivalence, so it passes for free; there is a test for it because it will not
+survive anyone moving the comparison onto `utf8` or `unicodeScalars`, and the
+breakage would be silent — real teaching dropped as invented.
+
+**Suggested actions were in English, and they fill the composer.** Five turns of
+`["Pay the docking fee", "Draw your flechette pistol", …]` in a campaign where a
+turn without Japanese in it is refused — so every suggestion was a button that
+handed the player something the game would then hand straight back. Not a cosmetic
+miss: M6 made it a functional break and nothing connected the two. The language
+section says so now, in those terms. They come back as `紙を見ます`・`男と話します`,
+short, in ます form, ready to type.
 
 **The ledger asked for one word and the contract wanted another, and nobody
 noticed for eight phases.** `OutcomeLedger.render` labels its rows with the

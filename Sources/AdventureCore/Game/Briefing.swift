@@ -413,11 +413,24 @@ public struct BriefingBuilder: Sendable {
           which words are worth remembering.
         \(hasPlayerInput
             ? """
-            - "corrections": what was wrong with the Japanese the player wrote. Quote
-              their own words in "wrote", give the fix in "should_be", and in "note"
-              explain what the parts of the sentence are doing — which particle, which
-              transitivity, which form — not merely what it should say. If what they
-              wrote was correct, say so with "severity": "fine" and a one-line note.
+            - "corrections": what was wrong with the Japanese the player wrote.
+              - "wrote" must be **copied exactly** from what the player typed, character
+                for character. Never re-type it from memory and never fix a typo while
+                quoting it: a correction of words they did not write teaches a mistake
+                they did not make, and the server drops it.
+              - "should_be" is **the whole sentence, rewritten correctly**, ready for
+                the player to type as their next turn. Give it for every correction —
+                including when several things are wrong at once, in which case fix them
+                all in the one sentence. A note that explains three problems without
+                showing the finished sentence leaves the player to assemble it, which is
+                the part they cannot yet do.
+                Leave it out ONLY when two different sentences would both be correct and
+                choosing one would be guessing at what they meant — then give both in
+                the note.
+              - "note" explains what the parts are doing: which particle, which
+                transitivity, which form. Not merely what it should say.
+              - If what they wrote was correct, say so with "severity": "fine" and a
+                one-line note, and leave "should_be" out.
             """
             : """
             - "corrections": omit it entirely. The player has not written anything yet
@@ -430,7 +443,15 @@ public struct BriefingBuilder: Sendable {
         The player has met these words in this campaign; prefer them over synonyms
         they have not seen: \(taught.joined(separator: "・"))
 
-        """)THE TWO VOICES ARE SEPARATE
+        """)SUGGESTED ACTIONS ARE IN JAPANESE
+        The three or four "suggested_actions" are written **in Japanese, at this
+        level**, and are ready to be typed as a turn exactly as they stand. They fill
+        the player's input box when tapped, and a turn that is not in Japanese is
+        refused — so an English suggestion is a button that hands the player something
+        the game will not accept. Keep them short, in the plain or ます form, the way a
+        player would type them.
+
+        THE TWO VOICES ARE SEPARATE
         - The scene is the world talking. It never mentions grammar, never praises
           or corrects the player's Japanese, and never breaks to teach.
         - The "language" block is you talking to the student, in English where
@@ -687,7 +708,12 @@ public struct BriefingBuilder: Sendable {
             "corrections": [
               {"wrote": "門を開きます", "should_be": "門を開けます", "severity": "grammar",
                "note": "開く is intransitive — the gate opens by itself. You are the one \
-        opening it, so it takes 開ける with を."}
+        opening it, so it takes 開ける with を."},
+              {"wrote": "お金がない、けど 中で払ういます",
+               "should_be": "お金がありませんが、中で払います",
+               "severity": "grammar",
+               "note": "Two things. 払う is godan, so the polite form is 払います, not \
+        払ういます. And けど is casual — が joins the two halves in the same register as ます."}
             ]
           }
         """

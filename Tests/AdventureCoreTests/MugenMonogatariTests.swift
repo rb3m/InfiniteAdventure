@@ -408,6 +408,118 @@ struct MugenMonogatariTests {
         #expect(hits.isEmpty)
     }
 
+    @Test("A correction quoting words the player never wrote is dropped")
+    func inventedCorrectionsAreRefused() {
+        // Found in real play, on turn 2 of the Commander's first campaign. The game
+        // master quoted お金かない — か without dakuten — and explained the mistake at
+        // length. The player had written お金がない, correctly. A study tool that
+        // invents errors is worse than one that misses them: the player cannot tell,
+        // and has no reason to doubt the teacher.
+        let typed = "お金がない、けど 中で借金を回収したら支払ういます"
+
+        let (kept, invented) = TurnEngine.verify([
+            correction("お金かない", "お金がない", "You typed か without dakuten.", .grammar),
+            correction("支払ういます", "支払います", "支払う is godan; the ます-form is 支払います.", .grammar),
+        ], against: typed)
+
+        #expect(kept.count == 1)
+        #expect(kept.first?.wrote == "支払ういます")
+        #expect(invented == ["お金かない"])
+    }
+
+    @Test("Quoting is compared without whitespace, and on nothing else")
+    func verificationIsLenientAboutSpacingOnly() {
+        let typed = "お金がない、けど 中で借金を回収した"
+
+        // A model re-quoting a sentence drops or adds a space often and means nothing
+        // by it, so spacing is normalised out of both sides.
+        let (spaced, _) = TurnEngine.verify(
+            [correction("けど中で借金を", "", "…", .nuance)], against: typed)
+        #expect(spaced.count == 1)
+
+        // Nothing else is normalised. That is the whole point: か is not が however
+        // leniently the comparison is read.
+        let (swapped, invented) = TurnEngine.verify(
+            [correction("お金かない", "", "…", .grammar)], against: typed)
+        #expect(swapped.isEmpty)
+        #expect(invented.count == 1)
+    }
+
+    @Test("A quote in a different normal form is the same quote")
+    func normalisationDoesNotLookLikeAnInventedError() {
+        // Found while testing the check above: a game master quoted the player's
+        // sentence back with か + COMBINING KATAKANA-HIRAGANA VOICED SOUND MARK where
+        // the player had typed が as a single character. Identical text, different
+        // normal form — and it looked exactly like the か/が substitution the check
+        // exists to catch.
+        //
+        // Swift compares Strings by canonical equivalence, so this passes for free.
+        // The test is here because it will not survive anyone "optimising" the
+        // comparison onto `utf8` or `unicodeScalars`, and the failure would be
+        // silent: legitimate teaching quietly dropped as invented.
+        let typed = "お金がない"                       // が  U+304C
+        let quoted = "お金か\u{3099}ない"              // か U+304B + combining mark
+
+        let (kept, invented) = TurnEngine.verify(
+            [correction(quoted, "お金がありません", "…", .nuance)], against: typed)
+        #expect(kept.count == 1)
+        #expect(invented.isEmpty)
+
+        // And the substitution it is actually guarding against still fails, so the
+        // leniency above has not swallowed the rule.
+        let (dropped, caught) = TurnEngine.verify(
+            [correction("お金かない", "お金がない", "…", .grammar)], against: typed)
+        #expect(dropped.isEmpty)
+        #expect(caught == ["お金かない"])
+    }
+
+    @Test("A correction with nothing quoted is kept, because it cannot be checked")
+    func uncheckableCorrectionsSurvive() {
+        var bare = Delta.Language.Correction()
+        bare.note = "Your particles were fine throughout."
+        bare.severity = .fine
+
+        let (kept, invented) = TurnEngine.verify([bare], against: "門を開けます")
+        #expect(kept.count == 1)
+        #expect(invented.isEmpty)
+    }
+
+    @Test("The contract asks for Japanese suggestions and for the quote to be exact")
+    func theContractSaysBothThings() {
+        let (bible, character, here, npc, bag) = realisticWorld()
+        var campaign = Campaign(slug: "basin")
+        campaign.mode = .japanese
+
+        let briefing = BriefingBuilder().build(BriefingBuilder.Inputs(
+            campaign: campaign, bible: bible, character: character,
+            location: here, present: [npc], quests: [], inventory: bag,
+            recentTurns: [], recaps: [], recalled: [], playerInput: "門を開けます"
+        ), ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12])).text
+
+        // A suggestion fills the composer, and a turn that is not Japanese is refused
+        // — so an English suggestion is a button that hands the player something the
+        // game will not take. Found in real play: every suggestion for five turns.
+        #expect(briefing.contains("SUGGESTED ACTIONS ARE IN JAPANESE"))
+        #expect(briefing.contains("refused"))
+
+        // And the quote has to be the player's own characters, because the server
+        // will now drop it if it is not.
+        #expect(briefing.contains("copied exactly"))
+        // The whole sentence, not a list of what was wrong with it. Assembling the
+        // fix from three notes is the part the player cannot yet do.
+        #expect(briefing.contains("the whole sentence, rewritten correctly"))
+
+        // A standard campaign is told none of it.
+        var plain = campaign
+        plain.mode = .standard
+        let english = BriefingBuilder().build(BriefingBuilder.Inputs(
+            campaign: plain, bible: bible, character: character,
+            location: here, present: [npc], quests: [], inventory: bag,
+            recentTurns: [], recaps: [], recalled: [], playerInput: "I open the gate"
+        ), ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12])).text
+        #expect(!english.contains("SUGGESTED ACTIONS ARE IN JAPANESE"))
+    }
+
     // MARK: - The hatch, and the rule that can refuse a turn
 
     @Test("先生 reaches the sensei and Game Master reaches the referee")
