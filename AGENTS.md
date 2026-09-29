@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: eight phases done and deployed
+## Status: eight phases and a second game mode, all deployed
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -102,13 +102,39 @@ at `user_version = 3` with the `asides` table present, all 18 turns, 23 entities
 and 35 facts intact. Before it ran it had the same two rehearsals as migration 2:
 a version-2 database wound back by hand, then opened by the binary for real.
 
-## Built, not deployed: MugenMonogatari (無限物語)
+## MugenMonogatari (無限物語) — built, merged and live
 
-A second **game mode**, on the `mugen-monogatari` branch. **All seven milestones are
-done and none of it is on the Mini.** It carries **two unrun migrations** — 4 and 5 —
-which will apply together on the first deploy, and which deserve the same three-way
-rehearsal migrations 2 and 3 got: by hand against a copy, then through the binary
-against that copy, and only then the live one.
+A second **game mode**, merged to `main` and **deployed on the Mini**. All seven
+milestones are done.
+
+**Migrations 4 and 5 have run on the live campaign**, and they had the full three-way
+rehearsal migrations 2 and 3 got — plus a fourth step worth keeping:
+
+1. Each migration run separately against a copy of the live campaign, pulled through
+   the backup API, during the milestone that wrote it.
+2. Both together, 3 → 5 in one pass, against a fresh copy using the **release**
+   binary — the one that was about to ship, not the debug one that wrote them.
+3. That migrated copy **served**, and its sheet, history, story and glossary routes
+   all fetched, because a database that migrates is not the same claim as a database
+   the application can still read.
+4. Then the live one, **with the service stopped**, so the CLI was the only writer
+   rather than racing whatever the browser happened to ask for.
+
+It ends at `user_version = 5`, `integrity_check` clean, with all 20 turns, 25
+entities, 35 facts, 2 checks and 1 recap intact and `demo` still a `standard`
+campaign — which is `PRD-MugenMonogatari.md` §9's claim, checked on the one database
+that would have mattered.
+
+The pre-deploy copy is on the Mini at `~/InfiniteAdventure-pre-mugen-20260929-0454`,
+taken with the service stopped for the `-wal` reason in the traps below. Its
+`campaign.sqlite3` is 417 KB with a 0-byte `-wal` beside it, which is what a clean
+stop looks like and what makes the copy worth having.
+
+**The migration fires when a campaign is first opened, not when the service starts.**
+Deploying and then checking `user_version` immediately shows the *old* number and
+looks like a failed migration; nothing has asked for a campaign yet. `infinite
+campaigns` is the way to make it happen on purpose — which is most of why that
+command opens every store.
 
 Same schema, store, turn engine, ledger, rewind and export; what changes is that
 the narration is Japanese at a JLPT level the player sets and can raise
@@ -1124,10 +1150,16 @@ launchctl kickstart -k gui/501/com.example.infiniteadventure   # restart
 tail -f ~/Library/Logs/InfiniteAdventure/infinite.err.log        # on the server
 ```
 
-All eight phases are built and deployed. Before a deploy that carries a schema
-migration, take a copy first — and take it with the service *stopped*, for the
-`-wal` reason in the traps above. `infinite backup` does the right thing while it
-is running; `cp` does not.
+All eight phases and the MugenMonogatari mode are built and deployed. Before a
+deploy that carries a schema migration, take a copy first — and take it with the
+service *stopped*, for the `-wal` reason in the traps above. `infinite backup` does
+the right thing while it is running; `cp` does not.
+
+And remember the migration runs when a campaign is first **opened**, not when the
+service starts: check `user_version` straight after a deploy and it will still show
+the old one. `ssh <host> '~/Applications/InfiniteAdventure/infinite campaigns'` with
+the service stopped makes it happen deliberately, under a single writer, where it
+can be checked before anybody plays a turn.
 
 ## Running it
 
