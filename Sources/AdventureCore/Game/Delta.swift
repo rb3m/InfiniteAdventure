@@ -263,8 +263,11 @@ public struct Delta: Codable, Sendable, Equatable {
     /// `fine` exists so the interface can be quiet. A turn written correctly should
     /// get a small mark and not a lecture, and only the game master can tell the
     /// difference between "unusual but correct" and "wrong".
+    /// `spelling` was added after a real game master reached for it unprompted —
+    /// もいました for おもいました is not a grammar mistake and calling it one teaches
+    /// the wrong lesson about what went wrong.
     public enum Severity: String, Codable, Sendable, CaseIterable {
-        case fine, nuance, grammar, wrong
+        case fine, nuance, spelling, grammar, wrong
     }
 
     public init() {}

@@ -434,16 +434,6 @@ Migration 5 has run against a copy of the live campaign, straight from version 3
 one pass: `user_version = 5`, `integrity_check` clean, all 20 turns, 25 entities and
 2 checks intact, `kind` defaulting to `world`.
 
-**Known and not fixed: `should_be` is often missing.** The contract asks for the
-whole corrected sentence on every correction, and says so twice including a worked
-example of a multi-fault sentence. In real play the game master still omits it
-whenever more than one thing is wrong, preferring to explain the parts in the note —
-three separate strengthenings of the wording did not change it. The note does contain
-the fix inline, and `fix-queried` renders the absence correctly rather than showing
-the player's wrong sentence as the right one, so it degrades rather than misleads.
-Worth revisiting on the API path, where a schema can require a field that a prompt
-can only ask for.
-
 **M7 is done, and so is the mode** — the interface, read in a real browser:
 
 - **The glossary dialog** is the fifth thing the panel opens, sharing the one
@@ -610,7 +600,7 @@ world and playing turns from the LAN address.
 | `GET /api/backups` · `POST /api/backups` | List them, or take one now |
 | `GET /api/events` | SSE: `scene`, `aside`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping`. **No `sheet` follows an `aside`** — nothing on it changed |
 
-## Eighteen things found by playing, not by reviewing
+## Twenty things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back. Three of
 them are the interface, and they came back the first time anyone opened it in a
@@ -644,6 +634,29 @@ glance from the か/が substitution above. Swift compares `String`s by canonica
 equivalence, so it passes for free; there is a test for it because it will not
 survive anyone moving the comparison onto `utf8` or `unicodeScalars`, and the
 breakage would be silent — real teaching dropped as invented.
+
+**A severity nobody anticipated rendered as approval.** A real game master reached
+for `"severity": "spelling"` — for もいました where おもいました was meant — which was
+not one of the four cases this build knew. It decoded to nil, the presenter defaulted
+nil to `fine`, and the interface put a **green tick over a misspelling**, telling the
+player they had got right the very thing being corrected.
+
+`spelling` is a case now, because it is a real category and calling it grammar
+teaches the wrong lesson about what went wrong. But the rule the fallback encodes is
+the general one: **`fine` is the only severity that tells the player they were right,
+so it is the only one that must never be guessed.** An unreadable severity defaults
+to `grammar` — a correction that says less than it meant, rather than one that says
+the opposite.
+
+**`should_be` was never missing; the query was wrong.** Written down because the
+wrong conclusion was reported before the right one, and the mistake is easy to repeat:
+the stored column holds **camelCase** keys, because `encodeJSON` uses a plain
+`JSONEncoder`, while the game master's own delta in `delta_json` holds **snake_case**,
+because that is what the contract asks for and `convertFromSnakeCase` handles on the
+way in. Querying `json_extract(corrections, '$[0].should_be')` returns null and looks
+exactly like a model that will not fill the field in; the key is `shouldBe`. Three
+rewordings of the contract were spent chasing a field that was arriving correctly the
+whole time.
 
 **Suggested actions were in English, and they fill the composer.** Five turns of
 `["Pay the docking fee", "Draw your flechette pistol", …]` in a campaign where a

@@ -362,6 +362,8 @@ rt {
    colour can live: visible when looked for, invisible while reading the story. */
 .fix-fine { border-left-color: var(--good); }
 .fix-fine .fix-mark { color: var(--good); }
+.fix-spelling { border-left-color: var(--accent); }
+.fix-spelling .fix-mark { color: var(--accent); }
 .fix-nuance { border-left-color: var(--accent); }
 .fix-nuance .fix-mark { color: var(--accent); }
 .fix-grammar { border-left-color: var(--accent); }

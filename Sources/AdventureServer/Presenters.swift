@@ -258,7 +258,14 @@ enum Present {
                     // Absent means "no change needed", which is what `fine` says.
                     shouldBe: correction.shouldBe ?? "",
                     note: note,
-                    severity: (correction.severity ?? .fine).rawValue
+                    // **Never `fine`.** A severity this build cannot read means the
+                    // game master used a word we do not know — and `fine` is the one
+                    // value that tells the player they were *right*, which is the one
+                    // claim that must never be guessed. Found when a game master
+                    // returned "spelling": the entry rendered with a green tick over
+                    // a misspelling. `spelling` is in the enum now; the fallback is
+                    // what protects the next word nobody anticipated.
+                    severity: (correction.severity ?? .grammar).rawValue
                 )
             }
         )

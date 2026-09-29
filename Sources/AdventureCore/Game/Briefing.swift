@@ -414,19 +414,20 @@ public struct BriefingBuilder: Sendable {
         \(hasPlayerInput
             ? """
             - "corrections": what was wrong with the Japanese the player wrote.
-              - "wrote" must be **copied exactly** from what the player typed, character
-                for character. Never re-type it from memory and never fix a typo while
-                quoting it: a correction of words they did not write teaches a mistake
-                they did not make, and the server drops it.
-              - "should_be" is **the whole sentence, rewritten correctly**, ready for
-                the player to type as their next turn. Give it for every correction —
-                including when several things are wrong at once, in which case fix them
-                all in the one sentence. A note that explains three problems without
-                showing the finished sentence leaves the player to assemble it, which is
-                the part they cannot yet do.
-                Leave it out ONLY when two different sentences would both be correct and
-                choosing one would be guessing at what they meant — then give both in
-                the note.
+              **One entry per problem.** If three things are wrong, that is three
+              entries, each taking one of them — not one entry explaining three. A
+              learner fixes one thing at a time, and a note that runs "1) … 2) … 3) …"
+              is three lessons with one heading.
+              - "wrote" is **copied exactly** from what the player typed, character for
+                character — just the fragment this one entry is about, not the whole
+                sentence. Never re-type it from memory and never tidy it while quoting:
+                a correction of words they did not write teaches a mistake they did not
+                make, and the server drops it.
+              - "should_be" is that same fragment, corrected. It is short, because the
+                entry is about one thing: 支払ういます becomes 支払います, お金が becomes
+                お金を. Leave it out only when two different corrections would both be
+                right and choosing one would be guessing at what they meant — then give
+                both in the note.
               - "note" explains what the parts are doing: which particle, which
                 transitivity, which form. Not merely what it should say.
               - If what they wrote was correct, say so with "severity": "fine" and a
@@ -709,11 +710,12 @@ public struct BriefingBuilder: Sendable {
               {"wrote": "門を開きます", "should_be": "門を開けます", "severity": "grammar",
                "note": "開く is intransitive — the gate opens by itself. You are the one \
         opening it, so it takes 開ける with を."},
-              {"wrote": "お金がない、けど 中で払ういます",
-               "should_be": "お金がありませんが、中で払います",
-               "severity": "grammar",
-               "note": "Two things. 払う is godan, so the polite form is 払います, not \
-        払ういます. And けど is casual — が joins the two halves in the same register as ます."}
+              {"wrote": "払ういます", "should_be": "払います", "severity": "grammar",
+               "note": "払う is godan: the stem is 払い, so the polite form is 払います. \
+        ういます attaches ます to the dictionary form, which no verb does."},
+              {"wrote": "けど", "should_be": "が", "severity": "nuance",
+               "note": "けど is casual and the rest of your sentence is polite. が joins \
+        two halves in the same register."}
             ]
           }
         """

@@ -473,6 +473,22 @@ struct MugenMonogatariTests {
         #expect(caught == ["お金かない"])
     }
 
+    @Test("A severity this build cannot read is never shown as approval")
+    func unknownSeverityIsNotFine() {
+        // Found by reading what a real game master sent: it used "spelling" for
+        // もいました → おもいました, which is not one of the four this build knew. The
+        // severity decoded to nil, the presenter defaulted it to `fine`, and the
+        // interface put a green tick over a misspelling — telling the player they had
+        // got right the very thing being corrected.
+        //
+        // `spelling` is a case now. The rule the fallback encodes is the general one:
+        // `fine` is the only severity that tells the player they were right, so it is
+        // the only one that must never be guessed.
+        #expect(Delta.Severity(rawValue: "spelling") == .spelling)
+        #expect(Delta.Severity(rawValue: "calligraphy") == nil)
+        #expect(Delta.Severity.allCases.first == .fine)
+    }
+
     @Test("A correction with nothing quoted is kept, because it cannot be checked")
     func uncheckableCorrectionsSurvive() {
         var bare = Delta.Language.Correction()
@@ -505,9 +521,10 @@ struct MugenMonogatariTests {
         // And the quote has to be the player's own characters, because the server
         // will now drop it if it is not.
         #expect(briefing.contains("copied exactly"))
-        // The whole sentence, not a list of what was wrong with it. Assembling the
-        // fix from three notes is the part the player cannot yet do.
-        #expect(briefing.contains("the whole sentence, rewritten correctly"))
+        // One entry per problem, each with its own short fix. The Commander's
+        // ruling: when several things are wrong it is better to take them one at a
+        // time, which is also why `corrections` was an array all along.
+        #expect(briefing.contains("One entry per problem"))
 
         // A standard campaign is told none of it.
         var plain = campaign
