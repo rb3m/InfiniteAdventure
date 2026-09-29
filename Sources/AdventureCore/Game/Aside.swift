@@ -38,6 +38,30 @@ public struct Aside: Codable, Sendable, Equatable {
 
     // MARK: - Recognising one
 
+    /// Who is being addressed, which decides what gets briefed rather than
+    /// whether anything happens — nothing happens either way.
+    ///
+    /// Two kinds rather than one because the two questions want opposite
+    /// briefings. "How big is the box" needs the world and no ledger; "how do I
+    /// say I hide under the bed" needs the language and **no world state at
+    /// all** — a briefing that carries the scene's hostiles in front of a model
+    /// that has spent the campaign writing scenes is an invitation to write
+    /// another. See `PRD-MugenMonogatari.md` §8.3.
+    ///
+    /// It is also what keeps the two out of each other's briefings. A world
+    /// aside is quoted back at the game master so it cannot contradict itself;
+    /// a question about particles quoted there would be a sentence about
+    /// Japanese sitting under a heading that means "you said this about the
+    /// world a minute ago".
+    public enum Kind: String, Codable, Sendable, CaseIterable {
+        /// Addressed to the referee, about the world.
+        case world
+        /// Addressed to the sensei, about the language. MugenMonogatari only.
+        case sensei
+    }
+
+    public var kind: Kind = .world
+
     /// The forms of address that mean "this is a question, not a move".
     ///
     /// Deliberately short, and deliberately not `narrator` or `storyteller`:
@@ -49,6 +73,20 @@ public struct Aside: Codable, Sendable, Equatable {
         "game master", "gamemaster", "game-master",
         "gm", "dm", "ooc", "out of character",
     ]
+
+    /// The forms of address that reach the sensei instead.
+    ///
+    /// `先生` needs no boundary rule written for it — the existing one already
+    /// works, and that is worth recording because it was not designed to. The
+    /// address must be followed by something that is not a letter, so `先生、どう
+    /// やって…` is a question and `先生は市場で本を読んでいる` is an ordinary turn
+    /// about a teacher in a market, because `は` is a letter. Japanese has no
+    /// spaces and the rule never needed them.
+    ///
+    /// `sensei` in Latin is here for a real state: on day one the player may not
+    /// yet be able to type kana at all, and the first thing they will want to ask
+    /// is how.
+    static let senseiAddresses = ["先生", "せんせい", "sensei"]
 
     /// The question inside an out-of-character address, or `nil` for an ordinary
     /// turn.
@@ -63,6 +101,26 @@ public struct Aside: Codable, Sendable, Equatable {
     /// laughs" is a turn. A bare address with nothing after it is not a
     /// question either; there is nothing to answer.
     public static func question(in input: String) -> String? {
+        addressed(in: input)?.question
+    }
+
+    /// The question and who it is for, or `nil` for an ordinary turn.
+    ///
+    /// The sensei list is checked first. Nothing on the two lists collides today,
+    /// and ordering it this way means that if something ever does, the language
+    /// reading wins in the one mode where both are live — which is the mode whose
+    /// player is most likely to have meant it.
+    public static func addressed(in input: String) -> (kind: Kind, question: String)? {
+        if let question = question(in: input, addresses: senseiAddresses) {
+            return (.sensei, question)
+        }
+        if let question = question(in: input, addresses: addresses) {
+            return (.world, question)
+        }
+        return nil
+    }
+
+    private static func question(in input: String, addresses: [String]) -> String? {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         let lowered = trimmed.lowercased()
 

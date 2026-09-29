@@ -192,19 +192,37 @@ public enum API {
     /// back null. Whether the story advanced is the single most important thing
     /// this response says, and a reader should not have to deduce it.
     public struct TurnOutcome: ResponseEncodable {
-        /// "turn" or "aside".
+        /// "turn", "aside" or "refused".
         public let kind: String
         public let scene: Scene?
         public let sheet: Sheet?
         public let aside: AsideView?
+        public let refusal: RefusalView?
 
         public static func played(scene: Scene, sheet: Sheet) -> TurnOutcome {
-            TurnOutcome(kind: "turn", scene: scene, sheet: sheet, aside: nil)
+            TurnOutcome(kind: "turn", scene: scene, sheet: sheet, aside: nil, refusal: nil)
         }
 
         public static func answered(_ aside: AsideView) -> TurnOutcome {
-            TurnOutcome(kind: "aside", scene: nil, sheet: nil, aside: aside)
+            TurnOutcome(kind: "aside", scene: nil, sheet: nil, aside: aside, refusal: nil)
         }
+
+        /// The line was not Japanese, so no turn was played and nothing was spent.
+        ///
+        /// A 200 rather than a 4xx on purpose. Nothing failed: the player wrote in
+        /// the wrong language and is being told how to write in the right one. An
+        /// error status would file it in the browser beside "the turn failed",
+        /// which is where the things nobody chose go.
+        public static func refused(_ refusal: RefusalView) -> TurnOutcome {
+            TurnOutcome(kind: "refused", scene: nil, sheet: nil, aside: nil, refusal: refusal)
+        }
+    }
+
+    /// What the player wrote, and why it was handed back.
+    public struct RefusalView: Codable, Sendable {
+        /// Quoted so the composer can be cleared without the words being lost.
+        public let input: String
+        public let message: String
     }
 
     /// A turn and the sheet it produced, together.

@@ -67,8 +67,18 @@ struct Play {
             // The same rule the browser gets, from the same function. A terminal
             // that treated "Game Master, ..." as a move would be a second answer
             // to the one question this codebase decides in exactly one place.
-            if let question = Aside.question(in: input) {
-                try await ask(question, verbose: verbose)
+            if let addressed = Aside.addressed(in: input) {
+                let campaign = try await store.campaign()
+                let kind = campaign.mode.teachesLanguage ? addressed.kind : .world
+                try await ask(addressed.question, kind: kind, verbose: verbose)
+                continue
+            }
+
+            // Same rule, same function, same reason. A terminal that played an
+            // English turn where the browser refused one would be a second answer
+            // to a question this codebase decides in exactly one place.
+            if try await store.campaign().mode.teachesLanguage, JapaneseInput.refuses(input) {
+                print("\n\(Ink.dim)\(JapaneseInput.refusal)\(Ink.reset)\n")
                 continue
             }
 
@@ -76,11 +86,11 @@ struct Play {
         }
     }
 
-    private func ask(_ question: String, verbose: Bool) async throws {
+    private func ask(_ question: String, kind: Aside.Kind, verbose: Bool) async throws {
         let spinner = Spinner()
         await spinner.start()
 
-        let aside = try await engine.ask(question) { message in
+        let aside = try await engine.ask(question, kind: kind) { message in
             guard verbose else { return }
             await spinner.note(message)
         }

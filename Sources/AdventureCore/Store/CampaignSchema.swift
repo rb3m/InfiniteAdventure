@@ -13,7 +13,7 @@ enum CampaignSchema {
 
     /// Bump this and add a case to `migrations` for every change. Never edit an
     /// existing migration — a database out there has already run it.
-    static let currentVersion: Int32 = 4
+    static let currentVersion: Int32 = 5
 
     static func migrate(_ database: SQLiteDatabase) throws {
         let from = database.userVersion
@@ -32,8 +32,29 @@ enum CampaignSchema {
     }
 
     private static let migrations: [Int32: String] = [
-        1: version1, 2: version2, 3: version3, 4: version4,
+        1: version1, 2: version2, 3: version3, 4: version4, 5: version5,
     ]
+
+    // MARK: - Version 5
+
+    /// Who an aside was addressed to.
+    ///
+    /// Stored rather than re-derived from the question's first word, because the
+    /// rule that decides it lives in `Aside.addressed` and a second copy in a
+    /// `WHERE` clause is a second copy. It would also be wrong the moment an
+    /// address is added to that list, for every aside already on file.
+    ///
+    /// The column earns its place in one read: `pendingAsides` is what the *turn*
+    /// briefing quotes back so the game master cannot contradict an answer it gave
+    /// a minute ago — and a question about particles has no business there. It
+    /// would arrive under a heading meaning "you said this about the world", which
+    /// is the same mistake the FTS exclusions exist to prevent, one layer up.
+    ///
+    /// `world` is the default, so every aside already taken stays what it was.
+    private static let version5 = """
+    ALTER TABLE asides ADD COLUMN kind TEXT NOT NULL DEFAULT 'world';
+    CREATE INDEX asides_kind ON asides (kind, after_turn, id);
+    """
 
     // MARK: - Version 4
 

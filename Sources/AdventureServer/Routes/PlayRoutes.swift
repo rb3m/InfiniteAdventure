@@ -27,11 +27,30 @@ func addPlayRoutes(to router: some RouterMethods<AdventureRequestContext>, servi
         // A question before the scene has ever been opened has nothing to be
         // asked about, and answering it would brief the game master on a world
         // the player has not yet seen a word of.
-        if let question = Aside.question(in: body.input) {
+        if let addressed = Aside.addressed(in: body.input) {
             guard campaign.turn > 0 else {
                 throw HTTPError(.conflict, message: "The story has not started yet. Say what you do first.")
             }
-            return try await answer(question, engine: engine, events: events)
+            // The sensei has nothing to say in a campaign that is not being played
+            // in a language. Falling back to the game master is right rather than
+            // refusing: "先生、" in an English campaign is somebody addressing a
+            // character, and the referee is who answers about characters.
+            let kind = campaign.mode.teachesLanguage ? addressed.kind : .world
+            return try await answer(addressed.question, kind: kind, engine: engine, events: events)
+        }
+
+        // Refused rather than played, and refused *here* — one place, on the server,
+        // exactly as the aside rule is. Whether a line advances the story is
+        // mechanical, and this codebase does not let the model decide those.
+        //
+        // It is not an error: the player has done nothing wrong, they have written
+        // the wrong language, and the reply tells them the way through. A 4xx would
+        // put it in the browser's failure path beside "the turn failed", which is
+        // where the things that are nobody's fault go.
+        if campaign.mode.teachesLanguage, JapaneseInput.refuses(body.input) {
+            return API.TurnOutcome.refused(
+                API.RefusalView(input: body.input, message: JapaneseInput.refusal)
+            )
         }
 
         await events.clearMonologue()
@@ -116,6 +135,7 @@ func addPlayRoutes(to router: some RouterMethods<AdventureRequestContext>, servi
 /// something had.
 private func answer(
     _ question: String,
+    kind: Aside.Kind,
     engine: TurnEngine,
     events: EventHub
 ) async throws -> API.TurnOutcome {
@@ -124,7 +144,7 @@ private func answer(
 
     let aside: Aside
     do {
-        aside = try await engine.ask(question) { message in
+        aside = try await engine.ask(question, kind: kind) { message in
             await events.broadcast(.monologue(message))
         }
     } catch {

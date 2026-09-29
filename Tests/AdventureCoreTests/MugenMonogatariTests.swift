@@ -408,6 +408,151 @@ struct MugenMonogatariTests {
         #expect(hits.isEmpty)
     }
 
+    // MARK: - The hatch, and the rule that can refuse a turn
+
+    @Test("先生 reaches the sensei and Game Master reaches the referee")
+    func addressesGoToDifferentPeople() {
+        #expect(Aside.addressed(in: "先生、「隠れる」はどう使いますか。")?.kind == .sensei)
+        #expect(Aside.addressed(in: "せんせい、これはなんですか")?.kind == .sensei)
+        // Day one: the player may not be able to type kana yet, and the first thing
+        // they will want to ask is how.
+        #expect(Aside.addressed(in: "sensei, how do I say 'I hide under the bed'?")?.kind == .sensei)
+
+        #expect(Aside.addressed(in: "Game Master, how big is the box?")?.kind == .world)
+        #expect(Aside.addressed(in: "GM: is the door locked?")?.kind == .world)
+    }
+
+    @Test("The boundary rule already worked in Japanese, which it was not written for")
+    func theBoundaryRuleSurvivesJapanese() {
+        // 先生、どうやって… is a question: the boundary is 、, which is not a letter.
+        #expect(Aside.addressed(in: "先生、どうやって言いますか")?.question == "どうやって言いますか")
+
+        // 先生は市場で本を読んでいる is an ordinary turn about a teacher in a market,
+        // because the boundary is は — a letter. Japanese has no spaces and the rule
+        // never needed them. This is the same test that separates "GM, ..." from
+        // "Gmork the troll swings at me", arriving in a language it never saw.
+        #expect(Aside.addressed(in: "先生は市場で本を読んでいる") == nil)
+        #expect(Aside.addressed(in: "先生を探します") == nil)
+
+        // And an address with nothing after it is not a question; there is nothing
+        // to answer.
+        #expect(Aside.addressed(in: "先生、") == nil)
+    }
+
+    @Test("What counts as Japanese is script, not correctness")
+    func japaneseIsScriptNotGrammar() {
+        #expect(JapaneseInput.containsJapanese("門を開けます"))
+        #expect(JapaneseInput.containsJapanese("ドアをあけます"))
+        #expect(JapaneseInput.containsJapanese("ひらく"))
+        // One character is enough. A rule that judged *how much* Japanese is enough
+        // would one day refuse a sentence somebody worked hard on.
+        #expect(JapaneseInput.containsJapanese("I open the 門"))
+        #expect(JapaneseInput.containsJapanese("ｱ"))
+
+        #expect(!JapaneseInput.containsJapanese("I open the door"))
+        // Romaji is Latin, and refusing it is the decision in PRD-MugenMonogatari
+        // §8.1 rather than an oversight: accepting it means never learning the kana.
+        #expect(!JapaneseInput.containsJapanese("doa wo akemasu"))
+        #expect(!JapaneseInput.containsJapanese("123 !?"))
+    }
+
+    @Test("A turn without Japanese is refused, and the three things that are not turns are not")
+    func refusalAppliesOnlyToTurns() {
+        #expect(JapaneseInput.refuses("I open the door"))
+        #expect(JapaneseInput.refuses("doa wo akemasu"))
+        #expect(!JapaneseInput.refuses("ドアを開けます"))
+
+        // The opening scene. The player did not write it.
+        #expect(!JapaneseInput.refuses(""))
+        #expect(!JapaneseInput.refuses("   "))
+
+        // The hatch is exempt, and it has to be: it exists so somebody who cannot
+        // yet phrase a move can ask how, and a hatch that must itself be phrased in
+        // Japanese is a locked door with the key behind it.
+        #expect(!JapaneseInput.refuses("sensei, how do I say 'I hide'?"))
+        #expect(!JapaneseInput.refuses("Game Master, how big is the box?"))
+    }
+
+    @Test("The refusal says how to get through it, not only that the door is shut")
+    func theRefusalOffersTheWayOut() {
+        #expect(JapaneseInput.refusal.contains("日本語"))
+        // A refusal that only says no leaves a player who cannot phrase their move
+        // with nowhere to go, which is how a study tool becomes a wall.
+        #expect(JapaneseInput.refusal.contains("先生、"))
+        // And it says the bar is script, not correctness, because a beginner will
+        // otherwise assume they have to be right before they may play.
+        #expect(JapaneseInput.refusal.lowercased().contains("does not have to be correct"))
+    }
+
+    @Test("A sensei aside is never quoted at the game master, nor the other way round")
+    func thetwoKindsStayOutOfEachOthersBriefings() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        var world = Aside(afterTurn: 4, question: "GM, how big is the box?")
+        world.answer = "About the size of a hat box."
+        try await store.record(world)
+
+        var sensei = Aside(afterTurn: 4, question: "先生、「隠れる」はどう使いますか。")
+        sensei.kind = .sensei
+        sensei.answer = "隠れる is intransitive — you hide yourself."
+        try await store.record(sensei)
+
+        // The turn briefing quotes world asides so the game master cannot contradict
+        // an answer it gave a minute ago. A question about particles arriving there
+        // would sit under a heading meaning "you said this about the world".
+        let forTheTurn = try await store.pendingAsides(after: 4)
+        #expect(forTheTurn.count == 1)
+        #expect(forTheTurn.first?.kind == .world)
+
+        let forTheSensei = try await store.pendingAsides(after: 4, kind: .sensei)
+        #expect(forTheSensei.count == 1)
+        #expect(forTheSensei.first?.kind == .sensei)
+
+        // Both are still in the record, which is a different question from what gets
+        // briefed. The history shows everything that was asked.
+        #expect(try await store.asides(from: 0).count == 2)
+    }
+
+    @Test("The sensei briefing carries the language and pointedly not the world")
+    func theSenseiBriefingHasNoWorldState() {
+        let (bible, character, here, npc, bag) = realisticWorld()
+        var campaign = Campaign(slug: "basin")
+        campaign.mode = .japanese
+        campaign.jlptLevel = .n4
+
+        var quest = Quest(id: "q_ledger", title: "The Ivory Ledger")
+        quest.notes = "The vault is not the way in"
+
+        var past = Turn(n: 12)
+        past.narration = "[門|とう]が開く。ヌリガネの匂いがする。"
+
+        let briefing = BriefingBuilder().buildSensei(BriefingBuilder.Inputs(
+            campaign: campaign, bible: bible, character: character,
+            location: here, present: [npc], quests: [quest], inventory: bag,
+            recentTurns: [past], recaps: [], recalled: [],
+            taughtWords: ["門", "水"], playerInput: "「隠れる」はどう使いますか"
+        )).text
+
+        // What it is for.
+        #expect(briefing.contains("Japanese teacher"))
+        #expect(briefing.contains("JLPT N4"))
+        #expect(briefing.contains("隠れる"))
+        // The scene, for a question that means "that thing in front of me".
+        #expect(briefing.contains("[門|とう]が開く"))
+
+        // And what it deliberately has not got. Every one of these is scene material
+        // in front of a model that has spent the campaign writing scenes — the same
+        // argument the aside briefing makes about the ledger, one step further.
+        #expect(!briefing.contains("Sluice Watchman"))
+        #expect(!briefing.contains("The Ivory Ledger"))
+        #expect(!briefing.contains("OUTCOME LEDGER"))
+        #expect(!briefing.contains("HOW TO REPLY"))
+        #expect(!briefing.contains("item 1"))
+        // It must not invite a scene, and it says so in as many words.
+        #expect(briefing.contains("not narrating"))
+    }
+
     // MARK: - The level as an instruction
 
     @Test("Every level states a ceiling, and says what it must not reach for")

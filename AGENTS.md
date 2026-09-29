@@ -341,8 +341,70 @@ a third branch now: `fix-queried`, underlined rather than struck and dimmed rath
 than endorsed, with the note carrying the teaching. Nothing supersedes the sentence,
 so nothing strikes it out.
 
-M6 is the hatch: `先生、` recognised as a question, the Japanese-required rule, and
-the sensei briefing. Build order is in the PRD's §10.
+**M6 is done** — you write Japanese, and you can ask how:
+
+- **`先生、` reaches the sensei; `Game Master,` still reaches the referee.** Two
+  kinds of aside, because the two questions want opposite briefings. Outside the
+  Japanese mode a `先生、` line falls back to the referee rather than being refused:
+  in an English campaign that is somebody addressing a character, and the referee is
+  who answers about characters.
+- **The boundary rule needed nothing written for Japanese.** `先生、どうやって…` is a
+  question because the boundary is `、`; `先生は市場で本を読んでいる` is an ordinary
+  turn because `は` is a letter. That is the same test that separates `GM, …` from
+  `Gmork the troll swings at me`, working in a language it was never written for,
+  and it works because Japanese has no spaces and the rule never needed them.
+- **A turn must contain Japanese**, and `JapaneseInput` is the whole of that rule —
+  one place, on the server, exactly as `Aside.question` is. The test is script, not
+  correctness: one kana is enough. A rule that judged *how much* Japanese is enough
+  would one day refuse a sentence somebody worked hard on.
+- **Romaji is refused too**, which is a considered disagreement with the Vault's
+  teaching role rather than an oversight — it offers romaji as an N5/N4
+  accessibility option, and accepting it here would mean never learning the kana.
+- **A refusal is a 200, not a 4xx.** Nothing failed. The player wrote in the wrong
+  language and is being told how to write in the right one; an error status files
+  that beside "the turn failed", which is where the things nobody chose go. Their
+  words go back into the composer, because making them retype a sentence would be a
+  second penalty for the same thing.
+- **The sensei briefing carries almost no world at all** — the level, the last
+  scene, the words already taught, and nothing else. No bag, no hostiles, no quests,
+  no ledger, no contract. Every one of those is scene material in front of a model
+  that has spent the campaign writing scenes; it is the argument the aside briefing
+  makes about the ledger, pushed one step further.
+- **Migration 5** puts `kind` on `asides`, defaulting to `world`. Stored rather than
+  re-derived from the question's first word, because the rule lives in
+  `Aside.addressed` and a second copy in a `WHERE` clause is a second copy — and it
+  would be wrong for every aside already on file the moment an address is added.
+  It earns its place in one read: `pendingAsides` is what the *turn* briefing quotes
+  back, and a question about particles has no business there.
+
+The whole loop, played at N4 against a real game master:
+
+```
+> I open the door and walk outside
+  日本語で書いてください。  … ask: start a line with 先生、
+  — no turn played, words back in the box —
+
+> 先生、how do I say 'I hide under the counter'?
+  カウンターの下に隠れます
+  に marks the destination you enter into hiding. 隠れる is intransitive
+  ("to hide oneself"), not 隠す ("to hide an object").
+  — turn counter unmoved: 1 before, 1 after —
+
+> カウンターの下に隠れます
+  あなたは[素早|すばや]く[身|み]をかがめて、カウンターの[下|した]の…
+  ✓ fine — you correctly marked the target of the hiding action with に
+```
+
+Somebody who could not phrase a move learned how and then played it, without
+spending a turn on the lesson. And turn 2's briefing file was checked for the
+sensei's question afterwards: it is not in it.
+
+Migration 5 has run against a copy of the live campaign, straight from version 3 in
+one pass: `user_version = 5`, `integrity_check` clean, all 20 turns, 25 entities and
+2 checks intact, `kind` defaulting to `world`.
+
+M7 is the last one: the glossary dialog, the level control in the panel, and the
+chrome. Build order is in the PRD's §10.
 
 ## What is not built yet
 

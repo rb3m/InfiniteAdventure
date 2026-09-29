@@ -168,6 +168,92 @@ public struct BriefingBuilder: Sendable {
         )
     }
 
+    /// The briefing behind a question put to the sensei.
+    ///
+    /// **Almost nothing about the world is in it, and that is the design.** The
+    /// player is asking how to say something; the hostiles in the room, the bag,
+    /// the quests and the recalled facts are all irrelevant to that and all of them
+    /// are scene material. `PRD-MugenMonogatari.md` §8.3: a briefing that carries
+    /// world state in front of a model that has spent the campaign writing scenes
+    /// will eventually be narrated at. The same argument the aside briefing makes
+    /// about the ledger, pushed one step further.
+    ///
+    /// What it does carry is the level — so the answer is pitched where the player
+    /// is — the last scene for context, and the words already taught, so the sensei
+    /// answers in vocabulary the player has met rather than reaching past it.
+    public func buildSensei(_ inputs: Inputs) -> AsideBriefing {
+        let sections: [Section] = [
+            Section("rules", senseiRules()),
+            Section("language", language(inputs.campaign, taught: inputs.taughtWords, hasPlayerInput: false)),
+            // One scene, not three, and only for context: "how do I say that" usually
+            // means "that thing in front of me". Dropped first when the budget bites,
+            // because the question is nearly always answerable without it.
+            Section("scene", lastScene(inputs.recentTurns), dropOrder: 1),
+            Section("asides", senseiAsides(inputs.asides), dropOrder: 2),
+            Section("question", askedPrompt(inputs.playerInput)),
+        ]
+
+        let trimmed = trim(sections)
+
+        return AsideBriefing(
+            text: trimmed.text,
+            estimatedTokens: Briefing.estimateTokens(trimmed.text),
+            dropped: trimmed.dropped
+        )
+    }
+
+    /// The rules for answering a question about the language.
+    ///
+    /// Short, and every line of it is about *not* writing a scene, for the reason
+    /// `asideRules` gives: the failure to guard against is not misunderstanding, it
+    /// is the model doing what it has done on every other call in this campaign.
+    private func senseiRules() -> String {
+        """
+        SYSTEM PROMPT:
+        You are a Japanese teacher. The student is playing a text adventure in
+        Japanese and has stopped to ask you something. You are not the game master
+        and you are not narrating.
+
+        HOW TO ANSWER
+        - Answer the question and nothing else. Do not describe the scene, do not
+          continue the story, do not invent anything about the world.
+        - Nothing you say happens. Time does not pass. Nobody in the story hears it.
+        - Give the Japanese, the reading, and what each part is doing — which
+          particle, which form, why that verb and not its pair. A translation on its
+          own teaches the sentence; the structure teaches the next one too.
+        - English is welcome in your explanation. It is faster, and the student is
+          here to read Japanese in the story, not in the footnotes.
+        - If the student asks for a sentence, give it to them ready to type.
+        - Be brief. Two or three sentences of explanation, not a lesson.
+        - No JSON. No fenced block. Prose only.
+        """
+    }
+
+    /// The last scene, for a question that means "that thing in front of me".
+    private func lastScene(_ turns: [Turn]) -> String {
+        guard let last = turns.last, !last.narration.isEmpty else { return "" }
+        return """
+        THE SCENE THE STUDENT IS LOOKING AT
+        \(Self.condense(last.narration, to: 700))
+        """
+    }
+
+    /// What the sensei has already been asked since the last turn.
+    ///
+    /// Its own renderer rather than `asides`, because that one frames them as things
+    /// the game master *said about the world* — which is exactly the wrong heading
+    /// for a question about a particle.
+    private func senseiAsides(_ asides: [Aside]) -> String {
+        guard !asides.isEmpty else { return "" }
+
+        var lines = ["ALREADY ASKED, THIS SITTING"]
+        for aside in asides {
+            lines.append("- They asked: \(Self.condense(aside.question, to: 200))")
+            lines.append("  You answered: \(Self.condense(aside.answer, to: 400))")
+        }
+        return lines.joined(separator: "\n")
+    }
+
     /// The briefing behind an out-of-character answer.
     ///
     /// The same world, described the same way, with three things deliberately

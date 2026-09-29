@@ -564,6 +564,20 @@ function renderAside(aside) {
   $("scenes").append(block);
 }
 
+/// A turn that was handed back rather than played.
+///
+/// Built like an aside and not like a scene, because it is the same kind of event:
+/// the story did not move. It says so in the same words, for the same reason — the
+/// one thing it has to communicate before it is read is that nothing was spent.
+function renderRefusal(refusal) {
+  const block = el("div", "aside refused");
+  block.append(el("p", "aside-question", refusal.input));
+  block.append(el("p", "aside-answer", refusal.message));
+  block.append(el("p", "aside-note", "No turn was played — your words are back in the box."));
+  $("scenes").append(block);
+  scrollToEnd(true);
+}
+
 function renderScene(scene, { quiet = false } = {}) {
   const scenes = $("scenes");
 
@@ -826,8 +840,22 @@ $("turn-form").addEventListener("submit", async (event) => {
     // what the stream does not carry. An aside carries nothing: the suggestions
     // standing under the composer still belong to the last real turn, and
     // clearing or replacing them would be the scene moving.
-    if (result.kind === "turn") renderSuggestions(result.scene.suggestedActions || []);
-    else renderSuggestions(standing);
+    if (result.kind === "turn") {
+      renderSuggestions(result.scene.suggestedActions || []);
+    } else if (result.kind === "refused") {
+      // Not broadcast, because nothing happened for anyone else to see. The words
+      // go back into the composer rather than being cleared: the player wrote a
+      // sentence and is being asked to write it in another language, and making
+      // them retype it first would be a second penalty for the same thing.
+      renderRefusal(result.refusal);
+      const box = $("turn-input");
+      box.value = result.refusal.input;
+      resize(box);
+      box.focus();
+      renderSuggestions(standing);
+    } else {
+      renderSuggestions(standing);
+    }
   }, { restore: text, suggestions: standing });
 });
 

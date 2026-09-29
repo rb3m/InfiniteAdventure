@@ -349,6 +349,13 @@ rt {
    fix, because more than one correct sentence was available and picking one would be
    guessing at what the player meant. Not struck — nothing supersedes it — and not in
    `--ink`, which is the tone this component uses for "this is the right one". */
+/* A turn handed back. Built on `.aside` because it is the same kind of event —
+   nothing moved — and tinted only on its rule, so it reads as a reply rather than
+   as an error. Errors in this interface are `.warning`, and this is not one: the
+   player did nothing wrong except write in the wrong language. */
+.aside.refused { border-left-color: var(--accent); }
+.aside.refused .aside-answer { white-space: pre-line; }
+
 .fix-queried { color: var(--ink-dim); text-decoration: underline wavy var(--accent); text-underline-offset: 0.25em; }
 
 /* Severity is carried by the rule down the left, which is the quietest place a
