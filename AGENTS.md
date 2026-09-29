@@ -29,28 +29,42 @@ declares what changed in a JSON block — which is **proposed, never trusted**.
 ## Where it stands
 
 Eight phases and all seven MugenMonogatari milestones are **built, merged and live**
-on `m1` at http://<server>:6868. Schema is at `user_version = 5`.
+on `m1` at http://<server>:6868.
 
-Two campaigns exist: `demo` (standard, 20 turns) and a Japanese one being played now.
-
-The machine is the record and this file is a description of it. When they disagree,
-believe the machine — it has happened:
+**Anything countable is deliberately not written here.** How many campaigns there
+are, how many turns each has played, what schema version the live data is at — every
+one of those rots the next time somebody plays, and a stale number in an orientation
+document is worse than no number, because it is believed. This file opened a session
+claiming Phase 8 was undeployed; it had been live for three weeks. Ask instead:
 
 ```sh
-ssh m1 'ls -la ~/Applications/InfiniteAdventure'
+ssh m1 '~/Applications/InfiniteAdventure/infinite campaigns'   # mode, level, turn, stage
+curl -sf http://<server>:6868/api/health                  # is it up
+git log --oneline -5                                            # what shipped last
+```
+
+And when the code and this file disagree about how something works, the code is
+right. The schema version lives in `CampaignSchema.currentVersion`; the live
+databases should match it, and `infinite campaigns` is what makes them.
+
+Three deeper checks, for when a deploy is in doubt:
+
+```sh
+ssh m1 'ls -la ~/Applications/InfiniteAdventure'               # when the binary shipped
 md5 -q Web/index.html && ssh m1 'md5 -q ~/Applications/InfiniteAdventure/Web/index.html'
 ssh m1 'sqlite3 "$HOME/Library/Application Support/InfiniteAdventure/campaigns/demo/campaign.sqlite3" "PRAGMA user_version;"'
-curl -sf http://<server>:6868/api/health
 ```
 
 ## What is not done, and what to do next
 
 In the order they are worth doing:
 
-1. **No campaign has passed turn 20.** The first chapter fold lands at **turn 48** and
-   has only ever run against fabricated recaps — the arithmetic is tested, the prose
-   it produces has never been read. `PRD.md` §13's second acceptance test wants fifty
-   turns and is the one still unmet. This needs playing, not coding.
+1. **No campaign has reached turn 48**, where the first chapter fold lands — four
+   windows of twelve, so the number is a constant of the design rather than a count of
+   anything. The fold has only ever run against fabricated recaps: the arithmetic is
+   tested, the prose it produces has never been read. `PRD.md` §13's second acceptance
+   test wants fifty turns and is the one still unmet. Needs playing, not coding, and
+   `infinite campaigns` says how far off it is.
 2. **No attack has ever been resolved on a real turn.** A check has now failed
    (margin −1, turn 2 of the Japanese campaign), so the FAIL branch has run — but
    every recorded check in the project's history is a skill check, so the damage
