@@ -99,9 +99,15 @@ struct DeltaParserTests {
 
     @Test("A stat or tier that is not one loses that field, not the delta")
     func badEnumeratesDegradeGracefully() {
-        // Decoding `check` fails on the bogus stat, but `check` is optional, so
-        // the rest of the delta must still arrive. Anything else would throw away
+        // The rest of the delta must still arrive — anything else would throw away
         // a whole turn's inventory over one wrong word.
+        //
+        // And the check itself must survive its own bad field, which is what this
+        // test used to assert the opposite of. A bogus stat took the tier, the
+        // target and the intent down with it, so a check that could not be *read*
+        // reached `DeltaApplier` as a nil and was indistinguishable from a turn
+        // that needed no check at all. That is how eighteen played turns came to
+        // record no rolls whatsoever while every warning list stayed empty.
         let reply = """
         Scene.
 
@@ -112,6 +118,11 @@ struct DeltaParserTests {
         """
         let result = DeltaParser.parse(reply)
         #expect(result.delta?.inventory?.first?.item == "rope")
-        #expect(result.delta?.check == nil)
+
+        let check = result.delta?.check
+        #expect(check != nil)
+        #expect(check?.stat == nil)
+        #expect(check?.unreadableStat == "strength")
+        #expect(check?.tier == .hard)
     }
 }

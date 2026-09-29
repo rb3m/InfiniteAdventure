@@ -99,7 +99,18 @@ public struct DeltaApplier: Sendable {
         character: inout Character,
         into applied: inout Applied
     ) async throws {
-        guard let declared = delta.check, let stat = declared.stat, let tier = declared.tier else { return }
+        guard let declared = delta.check else { return }
+
+        // A check that could not be *read* is not the same as a turn that needed
+        // no check, and for eighteen real turns the two were indistinguishable —
+        // both arrived here as a nil and left through a silent return. Whenever a
+        // check was declared and something about it is unusable, say so: this is
+        // the one table whose value is that nothing in it was fudged, and a turn
+        // that quietly recorded no roll is how it came to hold nothing at all.
+        guard let stat = declared.stat, let tier = declared.tier else {
+            applied.warnings.append(Self.unreadable(declared))
+            return
+        }
 
         let slot = declared.slot ?? 1
         guard let outcome = ledger.outcome(slot: slot, stat: stat, tier: tier) else {
@@ -171,6 +182,25 @@ public struct DeltaApplier: Sendable {
         }
     }
 
+    /// Why a declared check could not be resolved, in the words of what was wrong.
+    ///
+    /// Named rather than inlined because the stat case has to say the renamed word
+    /// back: "the stat 'sinew' is not one this game has" is a sentence somebody can
+    /// act on, where "the check could not be read" sends them to the parser.
+    private static func unreadable(_ check: Delta.Check) -> String {
+        let what = check.what.map { " (\($0))" } ?? ""
+
+        if let written = check.unreadableStat {
+            return "The game master declared a check\(what) on '\(written)', which is not one of "
+                + "this game's stats (\(Stat.allCases.map(\.rawValue).joined(separator: ", "))). "
+                + "No check was applied."
+        }
+        if check.stat == nil {
+            return "The game master declared a check\(what) with no stat. No check was applied."
+        }
+        return "The game master declared a check\(what) with no difficulty tier. No check was applied."
+    }
+
     // MARK: - The world
 
     private func applyLocation(
@@ -201,18 +231,40 @@ public struct DeltaApplier: Sendable {
         into applied: inout Applied
     ) async throws {
         for proposed in delta.entities ?? [] {
-            guard let name = proposed.name, !name.isEmpty else {
-                applied.warnings.append("An entity was declared with no name and was ignored.")
+            // A name is what it takes to *create* somebody, and for a while it was
+            // required to do anything at all — so an update to somebody who already
+            // exists was thrown away for lacking the one field it did not need.
+            // Found when the game master shut a gate on a patrol with
+            // `{"id": "npc_weepers_arch_patrol", "present": false}`: correct, and
+            // dropped, because presence needs only the id that was right there.
+            //
+            // Named path first, because matching an existing name is what stops the
+            // same person being created twice under two ids. An unknown name is
+            // created rather than rejected — the game master inventing a character
+            // is the game working.
+            var entity: Entity
+            if let name = proposed.name, !name.isEmpty {
+                let kind = proposed.kind ?? .npc
+                entity = try await store.entity(named: name, kind: kind)
+                    ?? Entity(id: proposed.id ?? Self.slug(name, kind: kind), kind: kind, name: name)
+            } else if let id = proposed.id, !id.isEmpty, let known = try await store.entity(id: id) {
+                // No name, but an id already on file. Everything below this point
+                // needs the row, not the word, and the row is here.
+                entity = known
+            } else if let id = proposed.id, !id.isEmpty {
+                applied.warnings.append(
+                    "An entity was declared as '\(id)' with no name, and no such entity exists. "
+                    + "Nothing was created, because there is nothing to call it."
+                )
+                continue
+            } else {
+                applied.warnings.append("An entity was declared with neither a name nor an id, and was ignored.")
                 continue
             }
 
-            let kind = proposed.kind ?? .npc
-
-            // An unknown id is created, not rejected: the game master inventing a
-            // character is the game working. Matching an existing name first is
-            // what stops the same person being created twice under two ids.
-            let existing = try await store.entity(named: name, kind: kind)
-            var entity = existing ?? Entity(id: proposed.id ?? Self.slug(name, kind: kind), kind: kind, name: name)
+            // The kind of an entity already on file is what is on file. Only a
+            // creation takes it from the delta, which the named path above did.
+            let kind = entity.kind
 
             if let summary = proposed.summary, !summary.isEmpty { entity.summary = summary }
             if let status = proposed.status, !status.isEmpty { entity.status = status }
@@ -225,8 +277,9 @@ public struct DeltaApplier: Sendable {
 
             // Re-read the id: an upsert that matched an existing row keeps the id
             // already on file, and a fact attached to the proposed id would be
-            // orphaned.
-            let storedID = try await store.entity(named: name, kind: kind)?.id ?? entity.id
+            // orphaned. Keyed off the resolved entity's own name rather than the
+            // delta's, which the id path has not got one of.
+            let storedID = try await store.entity(named: entity.name, kind: kind)?.id ?? entity.id
             for fact in proposed.facts ?? [] where !fact.isEmpty {
                 try await store.addFact(fact, to: storedID, turn: turn)
             }

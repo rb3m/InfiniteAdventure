@@ -11,7 +11,21 @@ set -e
 FRAMEWORKS=/Library/Developer/CommandLineTools/Library/Developer/Frameworks
 LIBS=/Library/Developer/CommandLineTools/Library/Developer/usr/lib
 
+# swift-testing's macros are a compiler plugin, and in CommandLineTools they sit
+# one directory deeper than the plugins the build loads by default:
+#
+#   .../swift/host/plugins/libObservationMacros.dylib     <- found automatically
+#   .../swift/host/plugins/testing/libTestingMacros.dylib <- not
+#
+# Without it every @Test and @Suite in the package fails to expand — "plugin for
+# module 'TestingMacros' not found" — which reads like the tests are broken rather
+# than unbuilt, and takes the whole suite down at once including files nobody has
+# touched. Passing the directory explicitly is inert wherever the plugin is
+# already on the search path.
+PLUGINS=/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing
+
 swift test \
+    -Xswiftc -plugin-path -Xswiftc "$PLUGINS" \
     -Xswiftc -F -Xswiftc "$FRAMEWORKS" \
     -Xlinker -F -Xlinker "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$FRAMEWORKS" \

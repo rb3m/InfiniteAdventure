@@ -18,7 +18,7 @@ Every fact worth keeping is in SQLite. Every number that decides an outcome is
 computed in Swift. agy reads a small assembled briefing and writes prose, then
 declares what changed in a JSON block — which is **proposed, never trusted**.
 
-## Status: eight phases done; seven of them deployed
+## Status: eight phases done and deployed
 
 Phase 0 harvested the reusable half of SwiftBlade and got `doctor` finding the agy
 binary. Phase 1 built the schema and the stores. Phase 2 built the turn engine.
@@ -70,9 +70,21 @@ master directly and it will **answer without the story moving**. A line beginnin
 time passes, no dice are drawn, the turn counter stays where it was. It also gave
 the panel foot the two controls it was missing: the way out, and Settings.
 
-Everything through Phase 7 is **live on the Mini** at http://<server>:6868,
-merged to `main` and pushed. **Phase 8 is built and tested but not yet deployed** —
-it carries schema migration 3, so read the deploy note below before shipping it.
+**All eight phases are live on the Mini** at http://<server>:6868, merged to
+`main` and pushed.
+
+This paragraph said for three weeks that Phase 8 was built but not deployed. It
+was wrong: the deploy went out four minutes after the Phase 8 merge, and the
+sentence was simply never corrected. Checking cost four commands and is worth
+preferring to any claim made here — the machine is the record, this file is a
+description of it:
+
+```sh
+ssh m1 'ls -la ~/Applications/InfiniteAdventure'          # when the binary shipped
+md5 -q Web/index.html && ssh m1 'md5 -q ~/Applications/InfiniteAdventure/Web/index.html'
+ssh m1 'sqlite3 "$HOME/Library/Application Support/InfiniteAdventure/campaigns/demo/campaign.sqlite3" "PRAGMA user_version;"'
+curl -sf http://<server>:6868/api/health
+```
 
 The backup scheduler took its first backup within a second of the service coming
 up, which is the "ask the disk, not a timer" rule working on its first real
@@ -85,18 +97,16 @@ live one. It ends at `user_version = 2` with every turn intact and
 `PRAGMA integrity_check` clean. The pre-deploy copy is on the Mini at
 `~/InfiniteAdventure-pre-phase7-<stamp>`.
 
-**Migration 3 has had the first two of those three.** A version-2 database was
-wound back by hand and opened by the binary for real: it lands on
-`user_version = 3` with the `asides` table present, every entity and turn intact
-and `integrity_check` clean. It has not yet run against the live campaign, and
-the same rule applies — take a copy first, with the service *stopped*, for the
-`-wal` reason in the traps below.
+**Migration 3 has run on the live campaign** and ended where it should. `demo` is
+at `user_version = 3` with the `asides` table present, all 18 turns, 23 entities
+and 35 facts intact. Before it ran it had the same two rehearsals as migration 2:
+a version-2 database wound back by hand, then opened by the binary for real.
 
 ## What is not built yet
 
 Stated plainly, because these are the things a reader will otherwise assume work:
 
-- **No campaign has been played past turn 18.** One real window is folded —
+- **No campaign has been played past turn 20.** One real window is folded —
   turns 1-12 of `demo`, in 751 characters — and it has been read back into a real
   briefing *and* read by the Commander, who judged it to do the job it exists
   for: it says what you would need to know coming back after a long pause. That
@@ -105,6 +115,13 @@ Stated plainly, because these are the things a reader will otherwise assume work
   against fabricated recaps — the arithmetic is tested, the prose it produces has
   never been seen. `PRD.md` §13's second acceptance test wants fifty turns and is
   the one still unmet.
+- **Only a *successful* check has ever been recorded.** `checks` held nothing at
+  all until turn 19 — see the ledger finding below — and turns 19 and 20 both put
+  a row in it that reconciles exactly against the briefing the game master read.
+  Both succeeded, and neither was an attack. So the FAIL branch, the damage bands
+  and `Progression.apply(damage:)` are still covered only by tests and have never
+  once run on a real turn. The next honest milestone for `PRD.md` §13's third
+  criterion is a fight that goes badly.
 - **Nothing restores a backup.** A backup is a directory of campaign databases,
   so restoring is copying it over the data root — but that is a sentence in a
   document rather than something the software does, and the one occasion it
@@ -189,13 +206,82 @@ world and playing turns from the LAN address.
 | `GET /api/backups` · `POST /api/backups` | List them, or take one now |
 | `GET /api/events` | SSE: `scene`, `aside`, `sheet`, `monologue`, `busy`, `problem`, `notice`, `ping`. **No `sheet` follows an `aside`** — nothing on it changed |
 
-## Fifteen things found by playing, not by reviewing
+## Seventeen things found by playing, not by reviewing
 
 Worth reading, because each is now a test and each would have come back. Three of
 them are the interface, and they came back the first time anyone opened it in a
 browser rather than driving it with `curl` — which is the whole argument for
 opening it. Two came back the first time a recap was folded and a world imported
-for real.
+for real. The sixteenth came back from nothing at all — from *reading the tables*
+after eighteen turns, which no test and no played turn had ever prompted anybody
+to do.
+
+**The ledger asked for one word and the contract wanted another, and nobody
+noticed for eight phases.** `OutcomeLedger.render` labels its rows with the
+bible's renamed stats, because the renamed word is what makes the right stat
+obvious in a world that uses it. So the noir game master read `Sinew` and declared
+`"stat": "sinew"` — which is not a `Stat`, so the synthesised decoder threw the
+*whole* check away, `DeltaApplier.resolveCheck` returned on its first `guard`
+without a word, and the `checks` table held **zero rows after eighteen played
+turns**. A declared attack on turn 14 dealt no damage to anybody.
+
+Three things had to line up to hide it this long, and each is worth its own
+lesson:
+
+- **The flavour and the wire disagreed in a place where only the model could
+  see.** The ledger the GM reads is assembled at runtime from a bible written at
+  runtime; no fixture renames anything, so every test drove the one path a real
+  campaign never takes. Rows now read `Sinew (might)` and the contract says to
+  write the key.
+- **A field that will not decode took its whole struct with it.** `Delta` decodes
+  field by field for exactly this reason and `Delta.Check` did not, so one bad
+  word cost the tier, the target and the intent as well. `Check` has its own
+  `init(from:)` now, and keeps the word it could not read in `unreadableStat`.
+- **The failure was shaped exactly like the success.** "No check this turn" is
+  the commonest correct outcome — most turns should have no roll in them — so an
+  unreadable check arriving as a nil was indistinguishable from a quiet turn, and
+  `warnings` stayed `[]` on every one of them. A silent `return` in the one
+  routine whose whole purpose is that nothing was fudged. It warns now.
+
+The eighteen played turns are left as they are. The dice that would have decided
+them are gone, and back-filling `checks` now would put invented numbers in the
+only table whose value is that none of them are.
+
+**This is the one finding on the list that is not fully a test.** `DeltaTests`
+covers the decode half — a bad stat keeps its check, and the unreadable word is
+kept — and `MechanicsTests` asserts the ledger prints the declarable key. What is
+*not* covered is the path that actually broke: a bible that renames the stats,
+rendered, declared against, and resolved end to end. The fixture has never renamed
+anything, which is precisely why eight phases of green tests meant nothing here.
+Anyone touching `OutcomeLedger.render`, `Bible.label(for:)` or `Delta.Check`
+should assume this bug is still reachable and check the live briefings.
+
+**A name was required to do anything to an entity, including the one thing that
+needs only an id.** Found on turn 20, in the first two turns played after the
+ledger fix above — and found the same way, by reading the rows rather than the
+prose. The game master shut a damper-gate on a patrol it had introduced a turn
+earlier and wrote `{"op": "upsert", "id": "npc_weepers_arch_patrol", "present":
+false}`: correct, economical, and dropped whole, because `applyEntities` guarded
+its entire body on a non-empty `name`. Presence is the half that needs no name at
+all — the id was right there, and the row it names was on file.
+
+No harm landed, and only by luck: the same turn moved the player somewhere else,
+and presence is keyed to a location rather than a flag, so the patrol's `is at`
+edge stayed true where it was. The case that bites is the player standing still
+while somebody walks out — the edge stays active, the next briefing lists them in
+the room, and the game master narrates someone who left. Exactly what "presence is
+explicit, not inferred from mention" exists to prevent.
+
+It resolves by id when there is no name now, and only insists on a name when it is
+actually about to *create* somebody. Two warnings instead of one, because "no name
+and no such entity" and "no name and no id either" send a reader to different
+places. `DeltaApplier.applyEntities`.
+
+The shape is worth more than the fix: **a field one operation needs gating another
+operation that does not.** That is the second time in two findings — the stat that
+was unreadable took the tier, the target and the intent down with it — and both
+warned in words that sounded like the game master had been careless when the server
+had dropped something it could have applied.
 
 **A skill check is not an attack.** The game master used the check's `target` field
 to mean "who this check is about", so shadowing a man through fog took five HP off
@@ -599,6 +685,18 @@ password base64-encoded, not encrypted. On a single-user LAN that is the accepte
 trade — but the service drives a CLI agent with skip-permissions against the
 filesystem, so it must stay on the LAN.
 
+**Run the tests through `scripts/test.sh`, never a bare `swift test`.** The
+swift-testing macros are a compiler plugin, and CommandLineTools keeps them one
+directory below the plugins the build finds on its own
+(`.../swift/host/plugins/testing/libTestingMacros.dylib`). Without that path every
+`@Test` and `@Suite` in the package fails to expand — `plugin for module
+'TestingMacros' not found`, hundreds of lines of it, naming files nobody has
+touched — so it reads as the suite being broken rather than unbuilt. A CLT update
+in September started this on a project that had last been tested three weeks
+earlier, which is the way it will always arrive: nothing in the repository
+changed. `test.sh` passes `-plugin-path` and is inert where the plugin is already
+found.
+
 **A segfault in the test suite is a stale build before it is anything else.**
 `swift test` after editing across module boundaries can produce a binary that
 dies with `signal 11` inside `swift_retain`, pointing at a test that has nothing
@@ -657,7 +755,7 @@ launchctl kickstart -k gui/501/com.example.infiniteadventure   # restart
 tail -f ~/Library/Logs/InfiniteAdventure/infinite.err.log        # on the server
 ```
 
-All seven phases are built and deployed. Before a deploy that carries a schema
+All eight phases are built and deployed. Before a deploy that carries a schema
 migration, take a copy first — and take it with the service *stopped*, for the
 `-wal` reason in the traps above. `infinite backup` does the right thing while it
 is running; `cp` does not.
