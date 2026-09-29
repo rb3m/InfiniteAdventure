@@ -679,6 +679,51 @@ function renderSheet(sheet) {
   })));
 
   fillList("panel-quests", sheet.quests.map((quest) => ({ text: quest.title, detail: quest.notes })));
+  renderVocabulary(sheet);
+}
+
+/// This turn's words, or nothing at all outside a Japanese campaign.
+///
+/// Driven by `sheet.mode` rather than by whether the list is empty, because a
+/// Japanese turn that taught nothing new has an empty list too — and hiding the
+/// block on those turns would make it flicker in and out as the story went on.
+function renderVocabulary(sheet) {
+  const block = $("vocab-block");
+  if (sheet.mode !== "japanese") {
+    block.setAttribute("hidden", "");
+    return;
+  }
+  block.removeAttribute("hidden");
+
+  // This turn's count beside this turn's heading. The glossary total is a
+  // different number about a different thing and gets its own line — the two sat
+  // together for one screenshot and read as though the scene had taught 48 words.
+  $("vocab-count").textContent = sheet.vocabulary.length ? `(${sheet.vocabulary.length})` : "";
+  $("vocab-total").textContent = sheet.glossaryCount
+    ? `${sheet.glossaryCount} word${sheet.glossaryCount === 1 ? "" : "s"} learned so far`
+    : "";
+
+  const list = $("panel-vocab");
+  list.replaceChildren();
+
+  if (!sheet.vocabulary.length) {
+    const none = el("dd", "muted", "No new words this turn.");
+    list.append(none);
+    return;
+  }
+
+  for (const word of sheet.vocabulary) {
+    // The reading is dropped when it repeats the written form, which is what the
+    // server stores for a word that has no kanji. Showing ランプ ランプ twice is
+    // noise that looks like a bug.
+    const term = el("dt", word.kind === "coined" ? "coined" : null, word.written);
+    if (word.reading && word.reading !== word.written) {
+      term.append(el("span", "reading", word.reading));
+    }
+    if (word.timesSeen > 1) term.append(el("span", "seen", `×${word.timesSeen}`));
+
+    list.append(term, el("dd", null, word.meaning));
+  }
 }
 
 function fillList(id, entries) {

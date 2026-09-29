@@ -135,6 +135,180 @@ struct MugenMonogatariTests {
         #expect(indexed == 0)
     }
 
+    // MARK: - The glossary
+
+    private func word(
+        _ written: String, _ reading: String, _ meaning: String,
+        kind: Delta.WordKind? = nil
+    ) -> Delta.Language.Word {
+        var word = Delta.Language.Word()
+        word.written = written
+        word.reading = reading
+        word.meaning = meaning
+        word.kind = kind
+        return word
+    }
+
+    @Test("A word met again is counted, not duplicated, and keeps the turn it was first met")
+    func metAgainIsCounted() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        try await store.record(vocabulary: [word("門", "とう", "gate")], turn: 4)
+        try await store.record(vocabulary: [word("門", "とう", "gate, gateway")], turn: 40)
+
+        let glossary = try await store.glossary()
+        #expect(glossary.count == 1)
+        #expect(glossary.first?.timesSeen == 2)
+        // The only field here recording something that cannot happen twice.
+        #expect(glossary.first?.firstTurn == 4)
+        #expect(glossary.first?.lastTurn == 40)
+        // A second sighting is a second judgement, made with more of the story in
+        // view, so the newer gloss wins.
+        #expect(glossary.first?.meaning == "gate, gateway")
+    }
+
+    @Test("The same writing with a different reading is a different word")
+    func readingDistinguishesWords() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        // 開く is ひらく and あく, and they are two things to learn. Keying on the
+        // written form alone would have the second one overwrite the first and the
+        // player would never meet it again.
+        try await store.record(vocabulary: [
+            word("開く", "ひらく", "to open (something)"),
+            word("開く", "あく", "to open (by itself)"),
+        ], turn: 1)
+
+        #expect(try await store.glossaryCount() == 2)
+    }
+
+    @Test("A word the player cannot learn from is not stored")
+    func unusableWordsAreDropped() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        let stored = try await store.record(vocabulary: [
+            word("", "とう", "gate"),            // nothing to read
+            word("門", "とう", ""),              // nothing to learn
+            word("  ", " ", "  "),               // whitespace is not content
+            word("門", "とう", "gate"),          // the only real one
+        ], turn: 1)
+
+        #expect(stored == 1)
+        #expect(try await store.glossaryCount() == 1)
+    }
+
+    @Test("A word with no separate reading stores its own writing, so the index still means something")
+    func kanaOnlyWordsKeepAReading() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        var bare = Delta.Language.Word()
+        bare.written = "ランプ"
+        bare.meaning = "lamp"
+        try await store.record(vocabulary: [bare], turn: 1)
+
+        // Not empty: the unique index is on the pair, and a table full of empty
+        // readings would collapse every kana word onto one row per writing — which
+        // is right, but only by accident, and stops being right the moment a
+        // reading arrives later.
+        #expect(try await store.glossary().first?.reading == "ランプ")
+        // Met again, with the reading spelled out this time. Still one word.
+        try await store.record(vocabulary: [word("ランプ", "ランプ", "oil lamp")], turn: 2)
+        #expect(try await store.glossaryCount() == 1)
+        #expect(try await store.glossary().first?.timesSeen == 2)
+    }
+
+    @Test("The panel gets the turn just played, and coinages sink to the bottom of it")
+    func thePanelGetsThisTurn() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        try await store.record(vocabulary: [word("運河", "うんが", "canal")], turn: 1)
+        try await store.record(vocabulary: [
+            word("アイヴォリー・ハンド", "アイヴォリー・ハンド", "a syndicate", kind: .coined),
+            word("階段", "かいだん", "stairs"),
+            word("小舟", "こぶね", "a small boat"),
+        ], turn: 2)
+
+        let panel = try await store.vocabulary(forTurn: 2)
+        #expect(panel.count == 3)
+        #expect(!panel.map(\.written).contains("運河"))
+        // What the player is here to learn goes first; what this world made up is
+        // worth knowing and not worth memorising.
+        #expect(panel.last?.kind == .coined)
+
+        #expect(try await store.vocabulary(forTurn: 1).map(\.written) == ["運河"])
+        // And a turn that taught nothing new has nothing to show, which is a real
+        // state and not an error.
+        #expect(try await store.vocabulary(forTurn: 3).isEmpty)
+    }
+
+    @Test("What the briefing asks to be reused is Japanese, never the world's own inventions")
+    func taughtWordsExcludeCoinages() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        try await store.record(vocabulary: [
+            word("ヌリガネ", "ヌリガネ", "an invented alloy", kind: .coined),
+            word("水", "みず", "water"),
+            word("ランプ", "ランプ", "lamp", kind: .loanword),
+        ], turn: 1)
+        // Met twice, so it should lead.
+        try await store.record(vocabulary: [word("水", "みず", "water")], turn: 2)
+
+        let taught = try await store.mostSeenWords()
+        #expect(taught.first?.written == "水")
+        // Telling the game master to reuse a word it invented would tighten the
+        // story around its own inventions. The line exists to reuse *Japanese*.
+        #expect(!taught.map(\.written).contains("ヌリガネ"))
+        // A real loanword is real vocabulary and stays.
+        #expect(taught.map(\.written).contains("ランプ"))
+    }
+
+    @Test("The glossary reads in the order the player met things")
+    func glossaryReadsInMeetingOrder() async throws {
+        let scratch = Scratch()
+        let store = try await CampaignStore.open(slug: "basin", dataRoot: scratch.dataRoot)
+
+        try await store.record(vocabulary: [word("門", "とう", "gate")], turn: 1)
+        try await store.record(vocabulary: [word("水", "みず", "water")], turn: 2)
+        // The older word, met again. It must not jump to the top: a list that
+        // reshuffles every turn makes the word you saw yesterday unfindable.
+        try await store.record(vocabulary: [word("門", "とう", "gate")], turn: 3)
+
+        #expect(try await store.glossary().map(\.written) == ["水", "門"])
+    }
+
+    @Test("The briefing asks the game master to prefer words the player has already met")
+    func taughtWordsReachTheBriefing() {
+        let (bible, character, here, npc, bag) = realisticWorld()
+        var campaign = Campaign(slug: "basin")
+        campaign.mode = .japanese
+
+        func text(taught: [String]) -> String {
+            BriefingBuilder().build(
+                BriefingBuilder.Inputs(
+                    campaign: campaign, bible: bible, character: character,
+                    location: here, present: [npc], quests: [], inventory: bag,
+                    recentTurns: [], recaps: [], recalled: [],
+                    taughtWords: taught, playerInput: "門を開けます"
+                ),
+                ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12])
+            ).text
+        }
+
+        let with = text(taught: ["運河", "鯨油", "ランプ"])
+        #expect(with.contains("ALREADY TAUGHT"))
+        #expect(with.contains("運河・鯨油・ランプ"))
+
+        // A campaign on its first turn has taught nothing, and a heading over an
+        // empty list is a heading that reads as a mistake.
+        #expect(!text(taught: []).contains("ALREADY TAUGHT"))
+    }
+
     // MARK: - The level as an instruction
 
     @Test("Every level states a ceiling, and says what it must not reach for")
@@ -216,12 +390,17 @@ struct MugenMonogatariTests {
         campaign.currencyName = "clams"
 
         // Nothing droppable supplied at all, so what comes back is exactly the set
-        // of sections the trimmer is not allowed to touch.
+        // of sections the trimmer is not allowed to touch — including the taught-words
+        // line, which an established campaign always has and which therefore belongs
+        // in the floor rather than in the part of the budget that can be given up.
         return BriefingBuilder().build(
             BriefingBuilder.Inputs(
                 campaign: campaign, bible: bible, character: character,
                 location: here, present: [npc], quests: [], inventory: bag,
-                recentTurns: [], recaps: [], recalled: [], playerInput: "門を開けます"
+                recentTurns: [], recaps: [], recalled: [],
+                taughtWords: ["門", "水", "砂糖", "羊皮紙", "紋章", "符丁",
+                              "裏書き", "証文", "店", "男", "紙", "火"],
+                playerInput: "門を開けます"
             ),
             ledger: OutcomeLedger(character: character, difficulty: .standard, hostiles: [npc], deck: [12, 4, 17])
         )

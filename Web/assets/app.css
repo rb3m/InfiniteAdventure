@@ -455,11 +455,75 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 .panel-block .count { color: var(--ink-faint); letter-spacing: 0; }
 #quest-block:has(ul:empty) { display: none; }
+/* Explicit, not left to the cascade. `hidden` is a UA rule with the specificity
+   of a type selector, and `.panel-block` is given a `display` further down for the
+   narrow layout — the same shape of conflict that kept `#boot` on screen over a
+   whole game. The attribute must win wherever it is set. */
+#vocab-block[hidden] { display: none; }
 
 ul.tight { margin: 0; padding: 0; list-style: none; }
 ul.tight li { padding: 0.12rem 0; color: var(--ink-dim); }
 ul.tight li.quest-item { color: var(--accent); }
 ul.tight li small { display: block; color: var(--ink-faint); font-size: 0.78rem; }
+
+/* This turn's vocabulary. A definition list because that is what it is: a term
+   and its gloss, which a screen reader then reads as a pair rather than as two
+   unrelated lines. */
+dl.vocab { margin: 0; }
+dl.vocab dt {
+  /* The written form carries the weight — it is the thing being learnt. Larger
+     than the panel's usual size because kanji at 0.8rem is a smudge, and this is
+     the one place in the interface where the glyph itself is the content. */
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+dl.vocab dd {
+  margin: 0 0 0.45rem;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+/* A word this world invented: worth reading, not worth memorising. Marked rather
+   than hidden, because the player still has to know what it means — see
+   PRD-MugenMonogatari.md 6.4. */
+dl.vocab dt.coined { color: var(--ink-dim); }
+dl.vocab dt.coined::after {
+  content: "coined";
+  margin-left: 0.4rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  vertical-align: 0.25em;
+}
+dl.vocab .reading {
+  margin-left: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+/* How often this word has come up. The only number here that is a measure of
+   study rather than of the story. */
+/* The running total, which is about the campaign rather than about this scene.
+   Its own line for that reason: beside the heading it read as a claim that the
+   turn had taught forty-eight words. */
+.glossary-total {
+  margin: 0.5rem 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+.panel-block h3 small {
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+dl.vocab .seen {
+  margin-left: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  vertical-align: 0.15em;
+}
 
 /* Pinned to the bottom of the panel rather than sitting after the bag. With a
    full inventory the panel scrolls, and a foot that scrolls with it puts the way

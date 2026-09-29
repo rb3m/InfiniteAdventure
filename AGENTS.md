@@ -186,7 +186,69 @@ says there is nothing to correct on that turn.
 `corrections` column and the `glossary` table are still empty after a played
 Japanese turn, by design — M3 stores the vocabulary and M5 the corrections.
 
-M3 is vocabulary storage and the panel block. Build order is in the PRD's §10.
+**M3 is done** — the words are kept, and they reach the panel:
+
+- **No `turn_vocabulary` join table, deliberately.** A word belongs to the glossary
+  once and is met many times, so the normalised shape is a row per appearance — and
+  nothing asks the question it would answer. The panel wants the turn just played
+  (`last_turn = n`) and the glossary wants where a word was first met
+  (`first_turn`); both are columns already there. What is given up is "which words
+  did turn 5 teach" *after* one of them reappears on turn 40, and no screen asks it.
+- **Filed by `TurnEngine`, not `DeltaApplier`.** The applier decides whether to
+  believe a claim about the world, and a word list makes none. The engine is also
+  the one place that already knows the mode, which is what stops a standard
+  campaign whose game master volunteered a language block from accumulating a
+  glossary nobody asked for.
+- **`times_seen` counts turns, not mentions** — the number a player would recognise
+  as "how often have I seen this". The meaning and kind are overwritten by the newer
+  sighting, being a later judgement made with more of the story in view; `first_turn`
+  never moves, as the only field here recording something that cannot happen twice.
+- **A word with no writing or no meaning is dropped.** An entry the player cannot
+  read or cannot learn from is not vocabulary, and this is a study aid before it is
+  a log.
+- **The briefing asks for reuse.** The glossary's twelve most-met words go in as an
+  `ALREADY TAUGHT` line — coinages excluded, because telling the game master to
+  reuse its own inventions tightens the story around them rather than around the
+  player's Japanese.
+
+It works, against a real game master on the fixture. Two turns produced nine words,
+and the panel for turn 2 showed only turn 2's four. The taught-words line then did
+its job: told `運河・鯨油・滴る・ランプ`, the next scene reused 運河, 鯨油 and ランプ
+rather than reaching for synonyms. That is the glossary steering the story for about
+forty tokens.
+
+**The panel was looked at in a real browser, and two things came back:**
+
+- The glossary total sat beside the heading as `今回の語彙 (48 SO FAR)`, which reads
+  as a claim that this scene taught forty-eight words. This turn's count is beside
+  this turn's heading now, and the total is its own line.
+- The block was last in the panel, under the inventory and the quests. In this mode
+  the words are what the player came for, and the panel is read top-down — putting
+  them below a full bag puts the point of the mode below the fold. It sits directly
+  under the conditions now.
+
+Measured rather than eyeballed, for one that turned out **not** to be a bug: the gap
+between the conditions and the block is 18px against the panel's own 17.6px
+`row-gap`. It reads tight because `⚑ hunted` is a short line above a small uppercase
+heading, and it is spaced exactly like every other block. Left alone.
+
+**Known gap for M7:** at phone width `.panel-block { display: none }`, so the
+vocabulary is not on screen at all — measured, not assumed. That is the existing
+behaviour for every panel block, and it is a worse trade in this mode than in the
+standard one, where `AGENTS.md` already argues that "what am I carrying" must never
+cost a turn. What a phone should show here is a design question for the interface
+pass rather than a bug to patch now.
+
+**The harness in "Looking at the interface without playing a turn" needs one
+correction:** a `file://` page cannot load `app.js`, because ES modules are blocked
+by CORS on that origin — which is why the note there describes hand-filling the DOM
+instead. Serving the scratch copy over `python3 -m http.server` and pointing headless
+Chrome at `127.0.0.1` runs the **real** `app.js` against the **real** stylesheet,
+with `window.fetch` stubbed in an inline script before the module tag. That is
+strictly better than hand-filling, and it is how both findings above were caught.
+
+M4 is furigana: the notation in `markdown.js`, the ruby CSS, and the escaping test.
+Build order is in the PRD's §10.
 
 ## What is not built yet
 

@@ -267,6 +267,35 @@ public struct Turn: Codable, Sendable, Equatable {
     }
 }
 
+/// One word this campaign has taught, and how often the player has met it.
+///
+/// Held once per `(written, reading)` pair rather than once per appearance, because
+/// 開く is ひらく and あく and they are two words to learn, while 門 met on turn 4 and
+/// again on turn 40 is one word met twice.
+///
+/// `timesSeen`, `firstTurn` and `lastTurn` are what make this a record of study
+/// rather than a list of things a model once said. `lastTurn` is also how the panel
+/// knows which words belong to the turn just played — see `CampaignStore.vocabulary`.
+public struct GlossaryWord: Codable, Sendable, Equatable {
+    public var written: String
+    public var reading: String = ""
+    public var meaning: String = ""
+    /// Whether this is the language or something the world made up. The one field a
+    /// study aid must not get wrong; see `PRD-MugenMonogatari.md` §6.4.
+    public var kind: Delta.WordKind = .real
+    /// The level the game master judged it at. A claim, not a fact, and stored as
+    /// the string it arrived as so a level this build does not know is not lost.
+    public var level: String = ""
+    public var partOfSpeech: String = ""
+    public var timesSeen: Int = 1
+    public var firstTurn: Int = 0
+    public var lastTurn: Int = 0
+
+    public init(written: String) {
+        self.written = written
+    }
+}
+
 /// One resolved check, with everything needed to recompute it from scratch.
 public struct CheckRecord: Codable, Sendable, Equatable {
     public var turn: Int

@@ -14,7 +14,9 @@ enum Present {
         inventory: [InventoryItem],
         location: Entity?,
         present: [Entity],
-        quests: [Quest]
+        quests: [Quest],
+        vocabulary: [GlossaryWord] = [],
+        glossaryCount: Int = 0
     ) -> API.Sheet {
         API.Sheet(
             name: character.name,
@@ -41,7 +43,18 @@ enum Present {
             locationSummary: location?.summary ?? "",
             present: present.map { API.Sheet.Present(id: $0.id, name: $0.name, summary: $0.summary) },
             quests: quests.map { API.Sheet.QuestSummary(id: $0.id, title: $0.title, notes: $0.notes) },
-            deaths: character.deaths
+            deaths: character.deaths,
+            mode: campaign.mode.rawValue,
+            // Empty rather than "n5" outside the mode, so nothing downstream can
+            // read a level off a campaign that has not got one.
+            jlptLevel: campaign.mode.teachesLanguage ? campaign.jlptLevel.rawValue : "",
+            vocabulary: vocabulary.map {
+                API.Sheet.Word(
+                    written: $0.written, reading: $0.reading, meaning: $0.meaning,
+                    kind: $0.kind.rawValue, timesSeen: $0.timesSeen
+                )
+            },
+            glossaryCount: glossaryCount
         )
     }
 

@@ -231,6 +231,26 @@ public actor TurnEngine {
             + [snapshotWarning].compactMap { $0 }
         turn.status = applied.died ? "death" : "ok"
 
+        // Filed here rather than in `DeltaApplier`, because the applier's job is to
+        // decide whether to believe a claim about the world and a vocabulary list
+        // makes none. It is also the one place that knows the mode without reading
+        // the campaign row a second time — and gating on the mode is what stops a
+        // standard campaign whose game master volunteered a language block from
+        // quietly accumulating a glossary nobody asked for.
+        //
+        // A language block that fails to arrive in a mode that wanted one is a
+        // warning, not a failure. The scene is written and read; losing it over a
+        // missing word list would be the worst outcome available, exactly as it is
+        // for a missing delta.
+        if campaign.mode.teachesLanguage {
+            let words = delta.language?.vocabulary ?? []
+            if words.isEmpty {
+                turn.warnings.append("The game master returned no vocabulary for this turn.")
+            } else {
+                try await store.record(vocabulary: words, turn: number)
+            }
+        }
+
         campaign.turn = number
         campaign.playedAt = Date()
         if campaign.stage != .playing { campaign.stage = .playing }
@@ -366,6 +386,11 @@ public actor TurnEngine {
             // overtaken by a scene or was never about the world; quoting it
             // forever would make an aside a second, permanent story channel.
             asides: try await store.pendingAsides(after: campaign.turn),
+            // Read only in the mode that has any, so a standard campaign does not
+            // pay a query per turn to be handed an empty list.
+            taughtWords: campaign.mode.teachesLanguage
+                ? try await store.mostSeenWords(limit: 12).map(\.written)
+                : [],
             playerInput: input
         )
 

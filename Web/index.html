@@ -268,6 +268,19 @@
       <div class="stats" id="panel-stats"></div>
       <p class="conditions" id="panel-conditions"></p>
 
+      <!-- MugenMonogatari only, and hidden outright otherwise rather than shown
+           empty: an empty block in a standard campaign promises a feature that is
+           not coming.
+
+           Above Here and Carrying deliberately. The panel is read top-down, and in
+           this mode the words are what the player came for — putting them under a
+           full inventory is putting the point of the mode below the fold. -->
+      <section class="panel-block" id="vocab-block" hidden>
+        <h3>今回の語彙 <small>this turn</small> <span class="count" id="vocab-count"></span></h3>
+        <dl id="panel-vocab" class="vocab"></dl>
+        <p class="glossary-total" id="vocab-total"></p>
+      </section>
+
       <section class="panel-block">
         <h3>Here</h3>
         <p id="panel-location" class="muted">—</p>
@@ -283,6 +296,7 @@
         <h3>On the table</h3>
         <ul id="panel-quests" class="tight"></ul>
       </section>
+
 
       <!-- The panel is a glance. Everything that needs more than a glance is a
            dialog over the game rather than a screen away from it, so reading who

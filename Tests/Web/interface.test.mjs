@@ -61,7 +61,7 @@ test("every class the script applies is styled", () => {
                       "field", "fields", "passage-turns", "dialog-actions",
                       "rewind-list", "rewind-point", "export-row", "export-links",
                       "export-link", "aside", "aside-question", "aside-answer",
-                      "aside-note"]) {
+                      "aside-note", "vocab", "coined", "reading", "seen", "glossary-total"]) {
     assert.ok(css.includes(`.${name}`), `.${name} is applied by app.js but never styled`);
   }
 });

@@ -69,6 +69,13 @@ public struct BriefingBuilder: Sendable {
         /// and framed, in the section itself, as things it *said* rather than
         /// things that happened. See `Aside`.
         public var asides: [Aside]
+        /// Words this campaign has already taught, most-met first.
+        ///
+        /// Written forms only. The briefing asks the game master to reuse them, and
+        /// it does not need the readings or the glosses to do that — it knows what
+        /// the words mean. Sending them would be the same budget spent to tell the
+        /// game master something it told the server.
+        public var taughtWords: [String]
         /// What the player typed. The question, on the aside path.
         public var playerInput: String
 
@@ -77,6 +84,7 @@ public struct BriefingBuilder: Sendable {
             location: Entity?, present: [Entity], quests: [Quest],
             inventory: [InventoryItem], recentTurns: [Turn], recaps: [Recap],
             recalled: [(Entity, [EntityFact])], asides: [Aside] = [],
+            taughtWords: [String] = [],
             playerInput: String
         ) {
             self.campaign = campaign
@@ -90,6 +98,7 @@ public struct BriefingBuilder: Sendable {
             self.recaps = recaps
             self.recalled = recalled
             self.asides = asides
+            self.taughtWords = taughtWords
             self.playerInput = playerInput
         }
     }
@@ -137,6 +146,7 @@ public struct BriefingBuilder: Sendable {
             sections.insert(
                 Section("language", language(
                     inputs.campaign,
+                    taught: inputs.taughtWords,
                     // The opening scene is `TurnEngine.play("")`, so there is no
                     // player Japanese in existence yet. Without being told, the game
                     // master corrected the *prompt* — it returned a note on "Open
@@ -293,7 +303,7 @@ public struct BriefingBuilder: Sendable {
     /// level means. What is added here is what the *level* cannot know: the script
     /// convention for coined words, and the two things the game master is being
     /// asked to produce beyond a scene.
-    private func language(_ campaign: Campaign, hasPlayerInput: Bool) -> String {
+    private func language(_ campaign: Campaign, taught: [String], hasPlayerInput: Bool) -> String {
         """
         \(campaign.jlptLevel.briefingBlock())
 
@@ -329,7 +339,12 @@ public struct BriefingBuilder: Sendable {
               server's, not theirs, and is not Japanese to be corrected.
             """)
 
-        THE TWO VOICES ARE SEPARATE
+        \(taught.isEmpty ? "" : """
+        ALREADY TAUGHT
+        The player has met these words in this campaign; prefer them over synonyms
+        they have not seen: \(taught.joined(separator: "・"))
+
+        """)THE TWO VOICES ARE SEPARATE
         - The scene is the world talking. It never mentions grammar, never praises
           or corrects the player's Japanese, and never breaks to teach.
         - The "language" block is you talking to the student, in English where

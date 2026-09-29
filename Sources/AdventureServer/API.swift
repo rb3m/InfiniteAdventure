@@ -63,6 +63,32 @@ public enum API {
         public let present: [Present]
         public let quests: [QuestSummary]
         public let deaths: Int
+        /// The mode, so the browser knows whether to show a vocabulary block at
+        /// all rather than inferring it from the block being empty — which is also
+        /// what a Japanese turn that taught nothing new looks like.
+        public let mode: String
+        /// Empty outside a Japanese campaign.
+        public let jlptLevel: String
+        /// The words the last turn surfaced. Replaced wholesale each turn, and
+        /// carried on the sheet rather than on an event of its own because it
+        /// changes exactly when the sheet changes — a second event would be a
+        /// second thing to keep in step.
+        public let vocabulary: [Word]
+        /// How many words this campaign has taught in total, for the glossary
+        /// control's count. The list itself is a separate read; the panel is a
+        /// glance and five hundred words is not one.
+        public let glossaryCount: Int
+
+        public struct Word: Codable, Sendable {
+            public let written: String
+            public let reading: String
+            public let meaning: String
+            /// real | loanword | coined. The browser styles a coinage differently,
+            /// because a word this world invented is worth reading and not worth
+            /// memorising.
+            public let kind: String
+            public let timesSeen: Int
+        }
 
         public struct StatValue: Codable, Sendable {
             public let key: String

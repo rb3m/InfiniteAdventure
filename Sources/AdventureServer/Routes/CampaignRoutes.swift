@@ -189,6 +189,16 @@ enum Routes {
             ? nil
             : try await store.entity(id: character.locationID)
 
+        // Two reads a standard campaign has no reason to make. The glossary is
+        // empty there and always will be, so asking would be two round trips on
+        // every turn to be told nothing — and the mode is on the row already.
+        let vocabulary = campaign.mode.teachesLanguage
+            ? try await store.vocabulary(forTurn: campaign.turn)
+            : []
+        let glossaryCount = campaign.mode.teachesLanguage
+            ? try await store.glossaryCount()
+            : 0
+
         return Present.sheet(
             character: character,
             campaign: campaign,
@@ -198,7 +208,9 @@ enum Routes {
             present: character.locationID.isEmpty
                 ? []
                 : try await store.entitiesPresent(at: character.locationID),
-            quests: try await store.quests(state: .open)
+            quests: try await store.quests(state: .open),
+            vocabulary: vocabulary,
+            glossaryCount: glossaryCount
         )
     }
 }
