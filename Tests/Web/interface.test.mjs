@@ -64,7 +64,7 @@ test("every class the script applies is styled", () => {
                       "aside-note", "vocab", "coined", "reading", "seen", "glossary-total",
                       "fix", "fix-head", "fix-note", "fix-mark", "fix-wrote",
                       "fix-arrow", "fix-fixed", "fix-fine", "fix-nuance",
-                      "fix-grammar", "fix-wrong", "fix-queried", "refused"]) {
+                      "fix-grammar", "fix-wrong", "fix-queried", "refused", "level-row"]) {
     assert.ok(css.includes(`.${name}`), `.${name} is applied by app.js but never styled`);
   }
 });
@@ -78,6 +78,31 @@ test("furigana is styled, since the renderer can now emit it", () => {
     "readings must not come along when the prose is copied");
   assert.ok(css.includes(":has(ruby)"),
     "a paragraph carrying furigana needs the line-height for it");
+});
+
+test("the Japanese chrome cannot reach a standard campaign", () => {
+  // PRD-MugenMonogatari.md §9 is a list of what this mode leaves alone, and a list
+  // like that is a claim. `applyChrome` rewrites the panel's own headings in place
+  // and is irreversible within a page load, so the guard in front of it is the only
+  // thing standing between an English campaign and a panel reading ここ.
+  const fn = script.slice(script.indexOf("function renderVocabulary"));
+  const body = fn.slice(0, fn.indexOf("\n}"));
+  const guard = body.indexOf('sheet.mode !== "japanese"');
+  assert.ok(guard > -1, "renderVocabulary no longer checks the mode");
+  assert.ok(body.indexOf("applyChrome()") > guard,
+    "applyChrome must sit behind the mode guard, not in front of it");
+  assert.ok(body.indexOf("return;") > guard && body.indexOf("return;") < body.indexOf("applyChrome()"),
+    "the guard must return before any chrome is applied");
+});
+
+test("the way out stays in English, deliberately", () => {
+  // Leave and Settings are the controls somebody reaches for when they are lost,
+  // and this interface has already paid once for making one of those hard to find.
+  // Everything *about* the game is translated; the two exits are not.
+  const chrome = script.slice(script.indexOf("const CHROME = ["), script.indexOf("const TONE = ["));
+  assert.ok(!chrome.includes("panel-settings"));
+  assert.ok(!chrome.includes('data-goto="campaigns"'));
+  assert.ok(chrome.includes("show-character") && chrome.includes("show-rewind"));
 });
 
 test("the shell loads exactly the two scripts and one stylesheet it has", () => {

@@ -244,6 +244,36 @@ public enum API {
         public let asides: [AsideView]
     }
 
+    /// Every word this campaign has taught.
+    ///
+    /// Its own route rather than riding the sheet, because the sheet is pushed on
+    /// every turn and this is five hundred words nobody is looking at most of the
+    /// time. The panel carries the count; the list is fetched when it is opened.
+    public struct GlossaryView: ResponseEncodable, Codable {
+        public let words: [Word]
+        /// Grouped counts, so the dialog can say what it holds without counting in
+        /// the browser — and so "worth learning" and "this world made it up" are
+        /// separable at a glance, which is the whole point of `kind`.
+        public let realCount: Int
+        public let loanwordCount: Int
+        public let coinedCount: Int
+
+        public struct Word: Codable, Sendable {
+            public let written: String
+            public let reading: String
+            public let meaning: String
+            public let kind: String
+            public let level: String
+            public let partOfSpeech: String
+            public let timesSeen: Int
+            public let firstTurn: Int
+        }
+    }
+
+    public struct LevelRequest: Decodable {
+        public let level: String
+    }
+
     public struct BibleView: ResponseEncodable, Codable {
         public let title: String
         public let premise: String

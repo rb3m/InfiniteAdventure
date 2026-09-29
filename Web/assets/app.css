@@ -580,6 +580,31 @@ dl.vocab .reading {
 }
 /* How often this word has come up. The only number here that is a measure of
    study rather than of the story. */
+/* The level dial and the way into the glossary, sitting with the words they govern
+   rather than in the panel foot — which is the set of ways out and ways to read, and
+   which took a real bug to get its two rows right. */
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.level-row label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+.level-row select {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.3rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.level-row .ghost { margin-left: auto; }
+
 /* The running total, which is about the campaign rather than about this scene.
    Its own line for that reason: beside the heading it read as a claim that the
    turn had taught forty-eight words. */
@@ -794,6 +819,17 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
     align-items: baseline;
   }
   .panel-block { display: none; }
+  /* ...except the words, which are what this mode is for. Every other block is a
+     reference the player can open a dialog for; this one is the thing they came to
+     read, and hiding it on a phone hides the point of the mode. Compacted rather
+     than merely revealed: the meanings go, the writings and readings stay in a
+     wrapping row, and the glossary button beside it opens the rest. */
+  #vocab-block { display: block; }
+  #vocab-block dl.vocab { display: flex; flex-wrap: wrap; gap: 0 0.9rem; }
+  #vocab-block dl.vocab dt { font-size: 0.95rem; }
+  #vocab-block dl.vocab dd { display: none; }
+  #vocab-block .glossary-total { display: none; }
+  #vocab-block h3 small { display: none; }
   .panel-head h2 { font-size: 1rem; }
   .panel-head p { display: none; }
   .vitals { flex: 1; min-width: 8rem; }

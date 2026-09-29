@@ -102,9 +102,14 @@ at `user_version = 3` with the `asides` table present, all 18 turns, 23 entities
 and 35 facts intact. Before it ran it had the same two rehearsals as migration 2:
 a version-2 database wound back by hand, then opened by the binary for real.
 
-## In progress: MugenMonogatari (無限物語)
+## Built, not deployed: MugenMonogatari (無限物語)
 
-A second **game mode**, on the `mugen-monogatari` branch and **not deployed**.
+A second **game mode**, on the `mugen-monogatari` branch. **All seven milestones are
+done and none of it is on the Mini.** It carries **two unrun migrations** — 4 and 5 —
+which will apply together on the first deploy, and which deserve the same three-way
+rehearsal migrations 2 and 3 got: by hand against a copy, then through the binary
+against that copy, and only then the live one.
+
 Same schema, store, turn engine, ledger, rewind and export; what changes is that
 the narration is Japanese at a JLPT level the player sets and can raise
 mid-campaign, each turn's vocabulary reaches the panel, and what the player wrote
@@ -403,8 +408,57 @@ Migration 5 has run against a copy of the live campaign, straight from version 3
 one pass: `user_version = 5`, `integrity_check` clean, all 20 turns, 25 entities and
 2 checks intact, `kind` defaulting to `world`.
 
-M7 is the last one: the glossary dialog, the level control in the panel, and the
-chrome. Build order is in the PRD's §10.
+**M7 is done, and so is the mode** — the interface, read in a real browser:
+
+- **The glossary dialog** is the fifth thing the panel opens, sharing the one
+  `<dialog>` the other four already share. Words newest-met first, each with the
+  turn it was first met on — which is what makes it a history rather than a pile,
+  and what lets a doubtful gloss be checked against the scene that produced it.
+- **The level control sits with the words, not in the panel foot.** The foot is the
+  set of ways out and ways to read, and it took a real bug to get its two rows
+  right; a dial belongs beside what it governs. Changing it writes the row, records
+  a `level` **world event** — the one setting that marks something the player did
+  rather than something the service was configured to do — and broadcasts a sheet.
+  No engine is dropped, unlike a settings change: the level is read when a briefing
+  is assembled, so there is nothing cached to invalidate.
+- **Japanese chrome over English, never instead of it.** `ここ Here`, `持ち物
+  Carrying`, `あなた You`. The HTML stays the English source of truth and the script
+  puts the Japanese in front of it, so nothing is translated twice.
+- **Leave and Settings stay English, deliberately.** Everything *about* the game is
+  translated; the two ways out are not. They are what somebody reaches for when they
+  are lost, and this interface has already paid once for making one of those hard to
+  find. There is a test that says so, so it reads as a decision rather than an
+  oversight.
+- **The phone shows the words.** `.panel-block { display: none }` at narrow widths
+  was the right call for every other block and the wrong one for this: it hid the
+  point of the mode. The block is shown and *compacted* instead — meanings and
+  totals drop away, the writings and readings stay as a wrapping row, and 語彙集
+  beside it opens the rest.
+
+Driven with CDP against the live service at N4, at 1280px and at a true 390px, with
+`Log.enable` on: **no console errors at either width, no horizontal overflow, 81
+ruby elements, and the bag count survived the chrome rewriting its own heading.**
+
+**The three creation screens have now been looked at** — the gap `What is not built
+yet` has carried for four phases. The world wizard renders correctly, choosing
+MugenMonogatari reveals the six level chips, and nothing overflows. That entry can
+come off the list.
+
+Worth recording rather than fixing: on a 390px phone the panel strip now takes about
+a third of the screen — vitals, stats, the words, the level row and two rows of foot
+buttons — and the prose gets the rest. That is the cost of the previous point, and
+the trade the mode asks for; if it grates in real play, the compacted list is the
+thing to cut down first.
+
+### The CDP driver
+
+`AGENTS.md` describes this route and nobody had written it down as a file. It is
+about sixty lines of Node with no dependencies, and the three things that are not
+obvious: `Network.setExtraHTTPHeaders` carries the Basic credentials, because Chrome
+will not take them from a URL; `Emulation.setDeviceMetricsOverride` is the only way
+to a viewport below 500px, since Chrome clamps its own windows; and `Log.enable` is
+the half a screenshot cannot show — it is how you know the page had no console
+errors while it looked fine.
 
 ## What is not built yet
 
@@ -430,9 +484,12 @@ Stated plainly, because these are the things a reader will otherwise assume work
   so restoring is copying it over the data root — but that is a sentence in a
   document rather than something the software does, and the one occasion it
   matters is the one occasion nobody wants to read a document.
-- **The visual pass is partial.** Six screens exist; the play view, its four
-  dialogs, the Settings page and the narrow layout have been looked at in a real
-  browser. The three creation screens have not.
+- ~~**The visual pass is partial.**~~ **Done.** Every screen has now been looked at
+  in a real browser, the three creation screens included — the world wizard was
+  driven with CDP during M7 and renders correctly at 1100px, with the mode chips
+  revealing the level question and nothing overflowing. What has *not* been seen is
+  the draft-review and character screens under a Japanese campaign's content, since
+  creation itself stays in English by design.
 - **agy reads the operator's own `~/.claude/CLAUDE.md`,** so the game master
   addresses the player by the name that file asks for. Recorded here for four
   phases as a leak to be fixed; **the Commander has ruled that in an aside it is
@@ -503,9 +560,11 @@ world and playing turns from the LAN address.
 | `GET /api/campaigns/:slug/history` | Past turns with their checks, and the asides that sit between them |
 | `GET /api/campaigns/:slug/sheet` | The side panel |
 | `GET /api/campaigns/:slug/bible` | The world, readable in full |
-| `POST /api/campaigns/:slug/turn` | Play — **or ask**. A line beginning "Game Master," is answered without the story moving. `kind` says which happened |
+| `POST /api/campaigns/:slug/turn` | Play — **or ask**, **or be handed back**. "Game Master," is answered without the story moving; "先生、" reaches the sensei; a turn with no Japanese in a MugenMonogatari campaign is refused. `kind` is `turn`, `aside` or `refused` |
 | `GET /api/campaigns/:slug/character` | Who you are. Kept off `/sheet`, which is pushed every turn |
 | `GET /api/campaigns/:slug/story` | The story so far — the briefing's own recap, read back |
+| `GET /api/campaigns/:slug/glossary` | Every word a MugenMonogatari campaign has taught. Empty, not 404, for a standard one |
+| `PUT /api/campaigns/:slug/level` | Raise or lower the JLPT level mid-campaign. Records a world event and returns the sheet |
 | `GET /api/campaigns/:slug/rewind` | Where a rewind could go, and what each would cost |
 | `POST /api/campaigns/:slug/rewind` | Takes the turns back. 409 if that snapshot is gone |
 | `GET /api/campaigns/:slug/export` | `?scope=campaign\|world\|character`. A download, named by the server |

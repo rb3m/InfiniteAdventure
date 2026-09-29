@@ -69,6 +69,25 @@ const LEVELS = [
   ["free", "Free — no ceiling at all"],
 ];
 
+/// Japanese over English for the play view's own furniture.
+///
+/// `[id, japanese]`, applied to the heading's text and leaving the English behind it
+/// as a `<small>`. Japanese alone would be right for immersion and wrong for an N5
+/// player who cannot find the way out of a campaign — a lesson this interface has
+/// already paid for once, in a panel foot whose last button was off the screen.
+///
+/// The HTML stays the English source of truth. Nothing here is translated twice, and
+/// a standard campaign never runs any of it.
+const CHROME = [
+  ["panel-here-heading", "ここ"],
+  ["panel-bag-heading", "持ち物"],
+  ["panel-quests-heading", "課題"],
+  ["show-character", "あなた"],
+  ["show-story", "物語"],
+  ["show-bible", "世界"],
+  ["show-rewind", "巻き戻し"],
+];
+
 const TONE = [
   ["humour", "Humour", 4],
   ["grit", "Grit", 5],
@@ -564,6 +583,58 @@ function renderAside(aside) {
   $("scenes").append(block);
 }
 
+/// Puts the Japanese in front of the English, once.
+///
+/// Idempotent by checking for the mark it leaves: `renderVocabulary` runs on every
+/// sheet, which is every turn, and a function that appended each time would have the
+/// panel reading ここここここ by turn five.
+function applyChrome() {
+  for (const [id, japanese] of CHROME) {
+    const node = $(id);
+    if (!node || node.dataset.chrome) continue;
+    const english = node.textContent;
+    node.dataset.chrome = "done";
+    node.textContent = `${japanese} `;
+    node.append(el("small", null, english));
+  }
+}
+
+const LEVEL_ORDER = ["n5", "n4", "n3", "n2", "n1", "free"];
+
+function fillLevels(current) {
+  const select = $("level-select");
+  if (select.dataset.filled) {
+    select.value = current;
+    return;
+  }
+
+  select.dataset.filled = "done";
+  for (const value of LEVEL_ORDER) {
+    const option = el("option", null, value === "free" ? "自由" : value.toUpperCase());
+    option.value = value;
+    select.append(option);
+  }
+  select.value = current;
+
+  select.addEventListener("change", async () => {
+    const chosen = select.value;
+    try {
+      // The sheet comes back from the write and also over SSE. This one is what
+      // repaints the tab that made the change; the broadcast is for the others.
+      renderSheet(await api(`/api/campaigns/${state.campaign}/level`, {
+        method: "PUT",
+        body: JSON.stringify({ level: chosen }),
+      }));
+      setStatus(`Level ${chosen.toUpperCase()} — from the next turn on.`);
+    } catch (error) {
+      // Put the control back where the server still is, rather than leaving it
+      // showing a level the campaign is not at.
+      select.value = state.sheet ? state.sheet.jlptLevel : chosen;
+      setStatus(error.message);
+    }
+  });
+}
+
 /// A turn that was handed back rather than played.
 ///
 /// Built like an aside and not like a scene, because it is the same kind of event:
@@ -757,6 +828,8 @@ function renderVocabulary(sheet) {
     return;
   }
   block.removeAttribute("hidden");
+  applyChrome();
+  fillLevels(sheet.jlptLevel);
 
   // This turn's count beside this turn's heading. The glossary total is a
   // different number about a different thing and gets its own line — the two sat
@@ -1050,6 +1123,42 @@ $("show-character").addEventListener("click", () => openDialog("You", async () =
 }));
 
 // ── The story so far ─────────────────────────────────────────────────
+
+$("show-glossary").addEventListener("click", () => openDialog("語彙集 · Everything this world has taught", async () => {
+  const glossary = await api(`/api/campaigns/${state.campaign}/glossary`);
+  const body = el("div");
+
+  if (!glossary.words.length) {
+    body.append(el("p", "muted", "Nothing yet. Words appear here as the story uses them."));
+    return body;
+  }
+
+  // Said in one line rather than made into three lists. The split that matters is
+  // which words are worth committing to memory, and a reader can see that from the
+  // marks below without the page being reorganised around it.
+  const counts = [];
+  if (glossary.realCount) counts.push(`${glossary.realCount} Japanese`);
+  if (glossary.loanwordCount) counts.push(`${glossary.loanwordCount} loanwords`);
+  if (glossary.coinedCount) counts.push(`${glossary.coinedCount} this world invented`);
+  body.append(el("p", "muted", counts.join(" · ")));
+
+  const list = el("dl", "vocab");
+  for (const word of glossary.words) {
+    const term = el("dt", word.kind === "coined" ? "coined" : null, word.written);
+    if (word.reading && word.reading !== word.written) {
+      term.append(el("span", "reading", word.reading));
+    }
+    if (word.timesSeen > 1) term.append(el("span", "seen", `×${word.timesSeen}`));
+    // Where it was first met, which is what makes the list readable as a history
+    // rather than as a pile — and what lets a doubtful gloss be checked against the
+    // scene that produced it.
+    term.append(el("span", "seen", `turn ${word.firstTurn}`));
+
+    list.append(term, el("dd", null, word.meaning));
+  }
+  body.append(list);
+  return body;
+}));
 
 $("show-story").addEventListener("click", () => openDialog("The story so far", async () => {
   const story = await api(`/api/campaigns/${state.campaign}/story`);

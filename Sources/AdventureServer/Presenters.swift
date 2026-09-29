@@ -292,6 +292,21 @@ enum Present {
         return Array(actions.prefix(4))
     }
 
+    static func glossary(_ words: [GlossaryWord]) -> API.GlossaryView {
+        API.GlossaryView(
+            words: words.map {
+                API.GlossaryView.Word(
+                    written: $0.written, reading: $0.reading, meaning: $0.meaning,
+                    kind: $0.kind.rawValue, level: $0.level, partOfSpeech: $0.partOfSpeech,
+                    timesSeen: $0.timesSeen, firstTurn: $0.firstTurn
+                )
+            },
+            realCount: words.filter { $0.kind == .real }.count,
+            loanwordCount: words.filter { $0.kind == .loanword }.count,
+            coinedCount: words.filter { $0.kind == .coined }.count
+        )
+    }
+
     static func campaign(_ campaign: Campaign, character: Character) -> API.CampaignSummary {
         API.CampaignSummary(
             slug: campaign.slug,
