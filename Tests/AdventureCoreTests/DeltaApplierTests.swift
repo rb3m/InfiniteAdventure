@@ -574,6 +574,81 @@ struct PresenceTests {
 @Suite("Attack intent")
 struct AttackIntentTests {
 
+    @Test("The game master cannot set an entity's health, and is told so")
+    func healthIsTheServersAlone() async throws {
+        let dataRoot = DataRoot(url: URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("infinite-hp-\(UUID().uuidString)", isDirectory: true))
+        defer { try? FileManager.default.removeItem(at: dataRoot.url) }
+
+        let store = try await CampaignStore.open(slug: "malm", dataRoot: dataRoot)
+        var character = try await store.character()
+        character.stats = Stats(might: 7, wits: 5, charm: 5, guile: 5)
+        character.locationID = "loc_ditch"
+        try await store.save(character)
+        try await store.upsert(Entity(id: "loc_ditch", kind: .place, name: "The ditch"), turn: 0)
+
+        var ned = Entity(id: "npc_ned", kind: .npc, name: "Beadle Ned")
+        ned.attributes = ["threat": "1", "hp": "8"]
+        try await store.upsert(ned, turn: 1)
+
+        let ledger = OutcomeLedger(character: character, difficulty: .standard, hostiles: [ned], deck: [10])
+        var dice = Dice(seed: 3)
+
+        // Turn 26 of a real campaign, in miniature. The server had beaten Ned down
+        // to 8; an ordinary upsert wrote him back up to 14 and healed him mid-fight,
+        // and nothing warned, because merging what the delta proposed was exactly
+        // what the applier did.
+        let applied = try await DeltaApplier().apply(try decode("""
+        {"entities": [{"op": "upsert", "kind": "npc", "id": "npc_ned", "name": "Beadle Ned",
+                       "attributes": {"threat": "1", "hp": "14", "mood": "furious"}}]}
+        """), turn: 26, ledger: ledger, store: store, randomiser: &dice)
+
+        let after = try await store.entity(id: "npc_ned")
+        #expect(after?.hp == 8, "health is the server's to compute, and it was overwritten")
+        // Everything else the game master said about him is still characterisation
+        // and still applies. Only the one number is taken away.
+        #expect(after?.attributes["mood"] == "furious")
+        #expect(after?.threat == 1)
+
+        // Silent is the half that made it a bug rather than a quirk.
+        #expect(applied.warnings.count == 1)
+        #expect(applied.warnings.first?.contains("Beadle Ned") == true)
+        #expect(applied.warnings.first?.contains("14") == true)
+    }
+
+    @Test("A hostile the game master invents still gets health, derived from its threat")
+    func newHostilesGetHealthFromThreat() async throws {
+        let dataRoot = DataRoot(url: URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("infinite-hp2-\(UUID().uuidString)", isDirectory: true))
+        defer { try? FileManager.default.removeItem(at: dataRoot.url) }
+
+        let store = try await CampaignStore.open(slug: "malm", dataRoot: dataRoot)
+        var character = try await store.character()
+        character.stats = Stats(might: 7, wits: 5, charm: 5, guile: 5)
+        character.locationID = "loc_ditch"
+        try await store.save(character)
+        try await store.upsert(Entity(id: "loc_ditch", kind: .place, name: "The ditch"), turn: 0)
+
+        let ledger = OutcomeLedger(character: character, difficulty: .standard, hostiles: [], deck: [18])
+        var dice = Dice(seed: 3)
+
+        // Taking `hp` away must not leave a new hostile with none. Threat is the
+        // dial the game master has, and `10 + threat * 6` is what the ledger has
+        // always derived from it — so a threat-3 knight starts at 28 and takes a
+        // heavy blow down to 14.
+        _ = try await DeltaApplier().apply(try decode("""
+        {"entities": [{"op": "upsert", "kind": "npc", "id": "npc_guy", "name": "Sir Guy",
+                       "present": true, "attributes": {"threat": "3", "hp": "200"}}],
+         "check": {"slot": 1, "stat": "might", "tier": "easy", "intent": "attack",
+                   "target": "npc_guy", "what": "striking Sir Guy"}}
+        """), turn: 1, ledger: ledger, store: store, randomiser: &dice)
+
+        let guy = try await store.entity(id: "npc_guy")
+        #expect(guy?.threat == 3)
+        // 10 + 3*6 = 28, not the 200 the game master asked for.
+        #expect(guy?.hp != nil && guy!.hp! < 28)
+    }
+
     @Test("Naming somebody in a skill check does not hurt them")
     func skillChecksDoNoDamage() async throws {
         let dataRoot = DataRoot(url: URL(fileURLWithPath: NSTemporaryDirectory())

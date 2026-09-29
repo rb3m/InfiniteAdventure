@@ -664,7 +664,7 @@ public struct BriefingBuilder: Sendable {
           "location": {"id": "loc_cellar", "name": "The cellar", "summary": "...", "moved": true},
           "entities": [{"op": "upsert", "kind": "npc", "id": "npc_kestrel", "name": "Kestrel",
                         "summary": "House guard, insomniac", "importance": 2, "present": true,
-                        "attributes": {"threat": "2", "hp": "18"},
+                        "attributes": {"threat": "2"},
                         "facts": ["Recognised the player from the docks"]}],
           "relations": [{"subject": "npc_kestrel", "verb": "suspects", "object": "player"}],
           "inventory": [{"op": "remove", "item": "brass picks", "qty": 1}],
@@ -685,6 +685,9 @@ public struct BriefingBuilder: Sendable {
         xp_flags may include: problem_solved · discovery · survived_encounter ·
         quest_completed · new_region. Award nothing yourself; the flag is enough.
         Never write HP, damage or XP numbers into the JSON — those are computed for you.
+        That includes an entity's "hp": say how dangerous somebody is with "threat"
+        (1-5) and their health is worked out and tracked from it. An "hp" you write
+        is discarded, and writing one on somebody already wounded would heal them.
         """
     }
 

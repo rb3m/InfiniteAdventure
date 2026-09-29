@@ -59,16 +59,24 @@ ssh m1 'sqlite3 "$HOME/Library/Application Support/InfiniteAdventure/campaigns/d
 
 In the order they are worth doing:
 
-1. **No campaign has reached turn 48**, where the first chapter fold lands — four
-   windows of twelve, so the number is a constant of the design rather than a count of
-   anything. The fold has only ever run against fabricated recaps: the arithmetic is
-   tested, the prose it produces has never been read. `PRD.md` §13's second acceptance
-   test wants fifty turns and is the one still unmet. Needs playing, not coding, and
-   `infinite campaigns` says how far off it is.
-2. **No attack has ever been resolved on a real turn.** A check has now failed
-   (margin −1, turn 2 of the Japanese campaign), so the FAIL branch has run — but
-   every recorded check in the project's history is a skill check, so the damage
-   bands and `Progression.apply(damage:)` remain tested and unwitnessed.
+1. ~~**No campaign has reached turn 48.**~~ **Done, and it works.** A campaign has
+   passed it: four windows folded, then a chapter covering all forty-eight, and the
+   prose was read and judged to do its job — named people, live obligations, ending on
+   the situation actually in play. The briefing carries the chapter and has dropped
+   the four windows it folded, which is the rule about not saying one thing twice at
+   two resolutions, confirmed in the wild. `PRD.md` §13's second acceptance test is
+   met. What has *not* been seen is a second chapter, at turn 96.
+
+   One judgement worth revisiting rather than a defect: the recap reads like a
+   **docket** — comma-chained, very high facts-per-word. That is close to ideal for a
+   briefing and less good for the "story so far" dialog a player reads, and they are
+   the same text on purpose (`PRD.md` §9). If it reads badly as a player, that
+   decision is the thing to change, not the chronicler.
+2. ~~**No attack has ever been resolved on a real turn.**~~ **Done.** Four attacks
+   resolved in the long campaign, and an NPC died of the accumulated damage — the FAIL
+   branch, the damage bands and entity death are all witnessed now, with the audit
+   trail to recompute them from. What remains unseen is the *player* dying:
+   `Progression.die` and the whole §5.4 toll have still never run outside a test.
 3. **Nothing restores a backup.** A backup is a directory of campaign databases, so
    restoring is copying it over the data root — a sentence in a document rather than
    something the software does, and the one occasion it matters is the one occasion
@@ -168,6 +176,19 @@ service first and check the file grew.
 Checking `user_version` straight after a deploy shows the *old* number and looks like
 a failed migration. `infinite campaigns` with the service stopped makes it happen
 deliberately, under a single writer, where it can be checked before anyone plays.
+
+**An example in the contract outranks a rule in the contract.** The output contract
+told agy `Never write HP, damage or XP numbers into the JSON` — and three lines above
+it, the worked example showed an entity carrying `"attributes": {"threat": "2", "hp":
+"18"}`. The game master followed the example, which is the right thing for it to do,
+and the applier merged what it proposed, so a beadle the server had beaten down to 8
+was written back up to 14 mid-fight and silently healed. Found by reconciling a live
+campaign's entity HP against its own `checks` table, forty turns later.
+
+Both halves are fixed — the example no longer shows an `hp`, and `applyEntities`
+strips one and warns — but the lesson generalises: **when a prompt demonstrates
+something it also forbids, the demonstration wins.** Anything added to that example
+is an instruction, whether or not it was meant as one.
 
 **The hand-written fixture never renames the stats.** The bible renames them per
 world, so a green test suite can be driving the one path no real campaign takes.

@@ -269,7 +269,30 @@ public struct DeltaApplier: Sendable {
             if let summary = proposed.summary, !summary.isEmpty { entity.summary = summary }
             if let status = proposed.status, !status.isEmpty { entity.status = status }
             if let importance = proposed.importance { entity.importance = importance.clamped(to: 1...3) }
-            if let attributes = proposed.attributes {
+            if var attributes = proposed.attributes {
+                // `hp` is the server's number and nobody else's. The game master
+                // sets `threat`, which is characterisation — how dangerous is this
+                // person — and health is derived from it and then tracked by
+                // `resolveCheck`, which is the only thing allowed to move it.
+                //
+                // Found on turn 26 of a real campaign: a beadle the server had
+                // beaten down to 8 was written back up to 14 by an upsert, silently
+                // healing him mid-fight. Nothing warned, because merging what the
+                // delta proposed is exactly what this line did.
+                //
+                // The cause was not a disobedient model. The contract's own example
+                // showed an entity carrying `"hp": "18"`, three lines above the
+                // sentence forbidding it — so the briefing demonstrated the thing it
+                // prohibited, and the game master followed the example, which is the
+                // right thing for it to do. The example is fixed; this is the guard
+                // that should have been here anyway, because a rule the server does
+                // not enforce is a rule the server does not have.
+                if let claimed = attributes.removeValue(forKey: "hp") {
+                    applied.warnings.append(
+                        "The game master set \(entity.name)'s health to \(claimed). "
+                        + "Health is the server's to compute, so it was ignored."
+                    )
+                }
                 entity.attributes.merge(attributes) { _, new in new }
             }
 
