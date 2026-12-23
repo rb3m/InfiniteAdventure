@@ -231,6 +231,31 @@ the server use one rule for slopes, and a place that can only be reached over a 
 
 **No model calls in either step.** A recipe may one day say how hilly its kind of land is, and code does the rest.
 
+### 5.8 Containers, trade and making
+
+*Agreed with the Commander on 2026-12-22. Nothing here is built yet.*
+
+**What there is today.** Alderweir's houses are full of chests, casks, boxes and tools that cannot be opened or used, and money is
+one object, "a purse of county silver", with no amount. The original game has a real sum of money and a bag, but no
+prices, containers or making.
+
+**Code keeps the goods, the money and the prices. The game master plays the people.** Three steps, in this order:
+
+| Step | What | Rules |
+| --- | --- | --- |
+| **1. Containers** | Open the chests and cupboards that are already drawn; put things in as well as take them out | Contents come from the seed, are saved once seen, and are secret until opened. Some are locked, with a key somewhere. Taking what is not yours is theft: whoever sees it talks, as they do now of any deed |
+| **2. Trade** | Coins that are counted, and a price for everything | Sellers own real stock, which runs out and is made again by the day. Payment and goods change hands together or not at all. Haggling is talk: dice and how the seller feels about you set the lowest price, and the game master never picks a number. Bartering uses the same values |
+| **3. Making** | Make or improve a thing with the right materials, in the right place, taking time | Weirford has a forge, an anvil, a loom, an oven and a workbench. Skill and dice decide the quality: poor, sound or fine. A craftsman can be paid to do it instead |
+
+**Quick and cheap:** opening, storing, paying the asking price and making a known thing are code, with no model call. Only
+haggling and odd attempts, such as a lantern from a bottle and a candle stub, take a turn.
+
+**It must not become bookkeeping.** One kind of coin, few materials, no weights to count and nothing that wears out. Each step
+should feed the story: a debt, a theft or a rare part is something for a faction to act on.
+
+**A gap to avoid, found in the original:** there, money and goods are changed separately, and money stops at zero. Somebody
+with 5 coins can buy a 100-coin sword, and end with the sword and no coins. It is not fixed there yet.
+
 ---
 
 ## 6. A turn
@@ -398,6 +423,9 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
 | **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | Not run. No model calls |
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
+| **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | Not run. No model calls |
+| **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |
+| **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -415,8 +443,9 @@ test's detailed rules are written down before it runs, as for A and A2.
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
+**L comes before M, and M before N.** Each goes ahead only if the one before it was worth having.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.
-**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to K starts until the
+**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to N starts until the
 Commander calls its phase; world generation and the interface come first. **If H fails,** it gets one revision; after
 that, keep today's shapes and try free ready-made models instead of spending more on recipes.
 **If F fails,** it gets one revision and one more run. If that fails too, stop: a world the story
@@ -429,6 +458,7 @@ cannot describe truthfully is not worth drawing in 3D.
 | **3 · Stir** | Factions, rumours and purposes | Yes |
 | **4 · Walk** | The 3D view, and the everyday layer; hills after test J, mountains after test K | Yes: the game itself |
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
+| **6 · Own** | Containers, then trade, then making, after tests L, M and N | Yes |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.
@@ -467,6 +497,8 @@ free.
 
 **Insides are a lot of work.** A forest, a town and a ship need different ones. *Mitigation:* start
 with one region, and draw unknown kinds as the nearest known one, logged.
+
+**It turns into bookkeeping,** or into a way to print money. *Mitigation:* the limits in §5.8, goods that run out, and tests L to N.
 
 **Slopes break what was proved on the flat.** Doors, bridges, yards and tunnel mouths all assume level ground.
 *Mitigation:* step 1 moves nothing on the map, code checks that everything stands on the ground, and step 2 runs test E's checks again.
