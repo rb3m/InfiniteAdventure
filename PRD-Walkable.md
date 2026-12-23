@@ -239,13 +239,13 @@ the server use one rule for slopes, and a place that can only be reached over a 
 one object, "a purse of county silver", with no amount. The original game has a real sum of money and a bag, but no
 prices, containers or making.
 
-**Code keeps the goods, the money and the prices. The game master plays the people.** Three steps, in this order:
+**Code keeps the goods, the money and the prices. The game master plays the people.** Three steps, in this order, with stats (§5.9) between the first and the second:
 
 | Step | What | Rules |
 | --- | --- | --- |
 | **1. Containers** | Open the chests and cupboards that are already drawn; put things in as well as take them out | Contents come from the seed, are saved once seen, and are secret until opened. Some are locked, with a key somewhere. Taking what is not yours is theft: whoever sees it talks, as they do now of any deed |
-| **2. Trade** | Coins that are counted, and a price for everything | Sellers own real stock, which runs out and is made again by the day. Payment and goods change hands together or not at all. Haggling is talk: dice and how the seller feels about you set the lowest price, and the game master never picks a number. Bartering uses the same values |
-| **3. Making** | Make or improve a thing with the right materials, in the right place, taking time | Weirford has a forge, an anvil, a loom, an oven and a workbench. Skill and dice decide the quality: poor, sound or fine. A craftsman can be paid to do it instead |
+| **2. Trade** | Coins that are counted, and a price for everything | Sellers own real stock, which runs out and is made again by the day. Payment and goods change hands together or not at all. Haggling is talk: dice, your Charm (§5.9) and how the seller feels about you set the lowest price, and the game master never picks a number. Bartering uses the same values |
+| **3. Making** | Make or improve a thing with the right materials, in the right place, taking time | Weirford has a forge, an anvil, a loom, an oven and a workbench. Stats and dice decide the quality: poor, sound or fine. A craftsman can be paid to do it instead |
 
 **Quick and cheap:** opening, storing, paying the asking price and making a known thing are code, with no model call. Only
 haggling and odd attempts, such as a lantern from a bottle and a candle stub, take a turn.
@@ -255,6 +255,25 @@ should feed the story: a debt, a theft or a rare part is something for a faction
 
 **A gap to avoid, found in the original:** there, money and goods are changed separately, and money stops at zero. Somebody
 with 5 coins can buy a 100-coin sword, and end with the sword and no coins. It is not fixed there yet.
+
+### 5.9 Stats, fighting and weapons
+
+*Agreed with the Commander on 2026-12-22. Nothing here is built yet.*
+
+**What there is today.** Alderweir has a stand-in: no stats, four states of health, and a flat 55% chance of winning a blow against
+anybody. The original has four stats, health points and levels (`PRD.md` §5). In neither does it matter what you hit somebody
+with. What Alderweir does well is what follows: people stay hurt or dead, factions turn on you, and word gets round.
+
+| Part | Rule |
+| --- | --- |
+| **Stats and dice** | The original's, brought over rather than invented again: Might, Wits, Charm and Guile, renamed by genre, against its ladder of difficulties. They serve haggling, locks and making as well as fighting |
+| **Other people** | Each has a simple strength, weak, able or dangerous, that follows from who they are and can be guessed by looking |
+| **Objects as weapons** | Three levels, set by code when a thing is made: no use (a feather), handy (a poker, a bottle), a real weapon (a sword, a pistol). A better one hits harder. Carried openly, it makes people wary |
+| **Who starts it** | Others may too. A faction that hates you can send somebody, and you can fight, run, talk or pay |
+| **What follows** | As now: wounds last, a loss leaves you hurt and poorer but never ends the game, and people hear of it |
+
+**A fight stays turn by turn and in words,** one model call a turn, with the dice rolled first. Fighting in real time would need animation and is
+not planned. Anything stronger than bare hands comes from the object's record, never from the game master's say-so.
 
 ---
 
@@ -426,6 +445,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | Not run. No model calls |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
+| **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | Not run. About fifteen turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -443,9 +463,10 @@ test's detailed rules are written down before it runs, as for A and A2.
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
-**L comes before M, and M before N.** Each goes ahead only if the one before it was worth having.
+**The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
+ahead only if the one before was worth having.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.
-**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to N starts until the
+**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to O starts until the
 Commander calls its phase; world generation and the interface come first. **If H fails,** it gets one revision; after
 that, keep today's shapes and try free ready-made models instead of spending more on recipes.
 **If F fails,** it gets one revision and one more run. If that fails too, stop: a world the story
@@ -458,7 +479,7 @@ cannot describe truthfully is not worth drawing in 3D.
 | **3 · Stir** | Factions, rumours and purposes | Yes |
 | **4 · Walk** | The 3D view, and the everyday layer; hills after test J, mountains after test K | Yes: the game itself |
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
-| **6 · Own** | Containers, then trade, then making, after tests L, M and N | Yes |
+| **6 · Own** | Containers, then stats and fighting, then trade, then making, after tests L, O, M and N | Yes |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.
