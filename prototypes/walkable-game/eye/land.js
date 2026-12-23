@@ -87,7 +87,8 @@ export class Land {
       const hex = await fetch(`/land/${id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!hex) { this.#asked.delete(id); continue; }
       this.#build(hex); added = true;
-      await new Promise(requestAnimationFrame);
+      // One piece a frame, but a tab out of sight has no frames and must not wait for them.
+      await new Promise((done) => { requestAnimationFrame(done); setTimeout(done, 100); });
     }
     return added;
   }
