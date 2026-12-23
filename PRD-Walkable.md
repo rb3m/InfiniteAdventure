@@ -199,6 +199,38 @@ Touch an everyday thing and it becomes story: a barrel you moved stays moved.
 **This needs a day, and the game has none.** Resting, travelling or the story moves it on; otherwise
 it advances every 15 turns or so (a guess, to tune).
 
+### 5.7 Hills and mountains
+
+*Agreed with the Commander on 2026-12-22, for the terrain phase. Nothing here is built yet.*
+
+**The land already has heights; the 3D view draws it flat.** The builder decides which way the water runs
+first and shapes the ground round it. In Alderweir, seed 10001 *(measured)*: sampled ground lies between about 10 and
+47 m, the creek falls from 34 to 8 m, roads slope 2% as a rule and 11% at worst, and the ground under a building
+falls half a metre as a rule and 1.2 m at worst.
+
+**Step 1: draw the hills that are there.** Nothing moves on the map, so stories already begun are safe.
+
+- Ground, water, roads and bridges follow the heights, and the creek runs quicker where it drops.
+- A building has a level floor on a stone base, with a step or two at the door. Insides do not change.
+- Trees, people, fences and loose things stand on the ground, near and far.
+- Whatever a hill hides is not in sight, and the game master is not told that it is.
+
+**Step 2: mountains, for new regions only.** Here the land decides what may be where:
+
+| | Rule |
+| --- | --- |
+| Water | Still first, with the land shaped round it. Steep streams, falls, and lakes in hollows. Never uphill |
+| Buildings | Only on ground level enough, or on a terrace cut for them |
+| Roads and paths | Go round by the gentler way, and so zigzag up a hillside |
+| Trees | Thinner with height; none on a cliff |
+| Animals | Each kind has a slope it can manage: a goat more than a cow |
+| The player | Gentle ground as now, steep ground slower, a cliff not at all |
+
+**What stops you must look as if it would.** The invisible barrier of 2026-12-22 came from a rule that nobody could see. The page and
+the server use one rule for slopes, and a place that can only be reached over a cliff is a broken promise.
+
+**No model calls in either step.** A recipe may one day say how hilly its kind of land is, and code does the rest.
+
 ---
 
 ## 6. A turn
@@ -364,6 +396,8 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **B · The portraits** | Do illustrations suit the world and stay consistent? | The Commander says so; time and cost are known | **Passed**: the Commander says they belong. The automatic judge failed its own check and was not counted |
 | **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | Not run |
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
+| **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | Not run. No model calls |
+| **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -381,8 +415,9 @@ test's detailed rules are written down before it runs, as for A and A2.
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
-**H comes before I:** it is quicker, and shows whether shape recipes work at all. Neither starts until the
-Commander calls that phase; world generation and the interface come first. **If H fails,** it gets one revision; after
+**J comes before K**, and K only if the Commander still wants mountains after walking the hills.
+**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to K starts until the
+Commander calls its phase; world generation and the interface come first. **If H fails,** it gets one revision; after
 that, keep today's shapes and try free ready-made models instead of spending more on recipes.
 **If F fails,** it gets one revision and one more run. If that fails too, stop: a world the story
 cannot describe truthfully is not worth drawing in 3D.
@@ -392,7 +427,7 @@ cannot describe truthfully is not worth drawing in 3D.
 | **1 · World** | Region sketch, recipes, builder with insides, ground database, a flat map to look at | A map to explore |
 | **2 · Tell** | Turns played on that map in text, with dice, checks and the day | Yes: a text game that never loses a door |
 | **3 · Stir** | Factions, rumours and purposes | Yes |
-| **4 · Walk** | The 3D view, and the everyday layer | Yes: the game itself |
+| **4 · Walk** | The 3D view, and the everyday layer; hills after test J, mountains after test K | Yes: the game itself |
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
@@ -432,6 +467,9 @@ free.
 
 **Insides are a lot of work.** A forest, a town and a ship need different ones. *Mitigation:* start
 with one region, and draw unknown kinds as the nearest known one, logged.
+
+**Slopes break what was proved on the flat.** Doors, bridges, yards and tunnel mouths all assume level ground.
+*Mitigation:* step 1 moves nothing on the map, code checks that everything stands on the ground, and step 2 runs test E's checks again.
 
 **Shape recipes come out wrong.** Models drew maps badly in test A, though a hinge is far simpler than a
 landscape. *Mitigation:* code checks size, joins and gaps, a person looks at a sheet of pictures before a set is used, and test H.
