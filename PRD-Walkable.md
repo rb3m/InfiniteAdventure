@@ -275,6 +275,33 @@ with. What Alderweir does well is what follows: people stay hurt or dead, factio
 **A fight stays turn by turn and in words,** one model call a turn, with the dice rolled first. Fighting in real time would need animation and is
 not planned. Anything stronger than bare hands comes from the object's record, never from the game master's say-so.
 
+### 5.10 Companions, and Old Barnaby's kick
+
+*Agreed with the Commander on 2026-12-22. Nothing here is built yet.*
+
+**Where it comes from.** In one of the Commander's text stories, Old Barnaby the donkey is talked into kicking an
+attacker, and sends him flying. The original has no party: the game master just keeps mentioning whoever is along, so
+nothing guarantees that they are still there.
+
+**A companion is somebody whose place is "with you".** Everybody already has a place by the clock, which can be overridden.
+
+| Part | Rule |
+| --- | --- |
+| **Joining** | You ask. They decide by how they feel about you, what they want and what their faction thinks; some want paying |
+| **Travelling** | They walk behind you, come through doors, and wait where they are told |
+| **Helping** | Each brings something of their own: strength, a trade, knowing the country |
+| **A mind of their own** | They object, quarrel with each other, and leave if you cross them |
+| **How many** | At most two people and one animal. Everybody present makes the briefing longer and easier to muddle |
+
+**Animals can be asked to do things.** Each kind has a strength, a temper and a few things it can do, and the player thinks of the use. The rule is
+never "donkeys kick this man", so uses nobody planned for work too. Persuading an animal is a roll, and a carrot helps.
+
+**A blow can move somebody.** Code picks a clear spot a few metres back, puts them there and leaves them hurt; the 3D view shows them thrown.
+They cannot go through a wall, and land in the creek only if it is behind them. Shoving, tripping and throwing use the same rule. The game master tells it and never
+says where they land.
+
+**What it needs first:** stats and fighting (§5.9), people who are seen to walk along with you, and for Barnaby, animals in the world. A plain-looking donkey will do to begin with.
+
 ---
 
 ## 6. A turn
@@ -446,6 +473,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | Not run. About fifteen turns |
+| **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -464,9 +492,9 @@ test's detailed rules are written down before it runs, as for A and A2.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
 **The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
-ahead only if the one before was worth having.
+ahead only if the one before was worth having. P needs O, and may come before or after trade; animals join once the world has them.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.
-**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to O starts until the
+**H comes before I:** it is quicker, and shows whether shape recipes work at all. None of H to P starts until the
 Commander calls its phase; world generation and the interface come first. **If H fails,** it gets one revision; after
 that, keep today's shapes and try free ready-made models instead of spending more on recipes.
 **If F fails,** it gets one revision and one more run. If that fails too, stop: a world the story
@@ -480,6 +508,7 @@ cannot describe truthfully is not worth drawing in 3D.
 | **4 · Walk** | The 3D view, and the everyday layer; hills after test J, mountains after test K | Yes: the game itself |
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
 | **6 · Own** | Containers, then stats and fighting, then trade, then making, after tests L, O, M and N | Yes |
+| **7 · Travel together** | Companions, then animals that help, after test P | Yes |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.
@@ -518,6 +547,9 @@ free.
 
 **Insides are a lot of work.** A forest, a town and a ship need different ones. *Mitigation:* start
 with one region, and draw unknown kinds as the nearest known one, logged.
+
+**Companions muddle the telling,** with words given to the wrong person, or somebody forgotten. *Mitigation:* the limit on how many,
+code that knows who is there, and test P.
 
 **It turns into bookkeeping,** or into a way to print money. *Mitigation:* the limits in §5.8, goods that run out, and tests L to N.
 
