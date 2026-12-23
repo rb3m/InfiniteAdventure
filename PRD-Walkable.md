@@ -306,6 +306,38 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
   2026-12-22)*. So the story lives on the M1 and any computer can pick it up. Making the largest places
   there has not been timed; on the M4 the city took 0.1 s and the Mallard 1.4 s *(measured)*.
 
+### Things and bodies that look like what they are
+
+*Agreed with the Commander on 2026-12-22, for the characters phase. Nothing here is built or tried yet.*
+
+Today every object and person is put together from spheres, boxes and tubes, and people look like chess
+pieces. The aim is about *Vice City* (2002): simple shapes, outlines you recognise, good painted
+textures. A hinge should look like a hinge, and coal like coal. Not realism.
+
+**Things come from shape recipes.** Code gets a few more ways to make a shape: cut from an outline, turned as
+on a lathe, chipped or worn, bent or twisted. A recipe says how to use them, such as *two plates, five
+holes, one pin, rusted iron*. A model writes it once and code draws it from then on. The same method
+serves any genre, with no packs to buy and no clash of styles.
+
+**People come from a few shared bodies.** One jointed body each for men and women, stretched to be thin,
+stout, old or tall; clothes as separate pieces with painted textures; a face that matches the portrait; and ready-made
+movements for walking, sitting, talking and working. Animals would work the same way, and the world must place
+them before anything draws them, so that the game master knows of them too.
+
+**Quick and cheap to build is a requirement, not a hope:**
+
+| Limit | Why |
+| --- | --- |
+| No model call while playing. Recipes are written when a campaign is made, about ten to a call, and shared by every campaign that has the same thing | Turns stay as fast and cheap as now |
+| One retry for a bad recipe, then today's plain shape | A missing hinge never holds up a game |
+| Textures made by code, as now, not painted by a picture tool | No cost for each object or villager |
+| Bodies and movements are free ones that may be published (CC0 or similar), not made by us | Modelling and animating people is slow, skilled work |
+| Only what gets looked at closely: things you can pick up first, then furniture | Most of the region is seen from afar |
+| No drop in smoothness in a full village | It runs in a browser |
+
+**Outside 3D generators are the fallback**, for the odd thing no recipe can manage, such as a carved idol. The good ones cost
+money or need more memory than the M4 has, so none is assumed.
+
 ### What it costs
 
 | Work | Cost |
@@ -315,6 +347,7 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 | A rewrite | One more call, so another 30 s or so |
 | A recipe | One call per kind of area, not measured |
 | A portrait | About 40 s in the background, and a quarter of one percent of Codex's five-hour allowance *(measured, roughly)* |
+| Shape recipes | Aim: one call for ten things, once. Not measured |
 
 ---
 
@@ -329,6 +362,8 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **F · The telling** | Can the game master tell what can be done, and what is happening? 40 turns in each of two regions, read by a separate judge | In **each** region: at most 1 of 16 impossible things allowed, 1 of 12 possible things refused, 1 of 12 happenings missed, 2 false turns, 1 secret, 4 rewrites | **Passed on run 2.** 2.2 million agy tokens |
 | **G · The factions** | Does a story appear without a plot? | The Commander plays 30 turns and wants to go on | **Passed** after 15 of the 30 turns: the Commander chose to go on. About 30 s a turn, or 13 s with Helium at low effort |
 | **B · The portraits** | Do illustrations suit the world and stay consistent? | The Commander says so; time and cost are known | **Passed**: the Commander says they belong. The automatic judge failed its own check and was not counted |
+| **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | Not run |
+| **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -346,6 +381,9 @@ test's detailed rules are written down before it runs, as for A and A2.
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
+**H comes before I:** it is quicker, and shows whether shape recipes work at all. Neither starts until the
+Commander calls that phase; world generation and the interface come first. **If H fails,** it gets one revision; after
+that, keep today's shapes and try free ready-made models instead of spending more on recipes.
 **If F fails,** it gets one revision and one more run. If that fails too, stop: a world the story
 cannot describe truthfully is not worth drawing in 3D.
 
@@ -355,7 +393,7 @@ cannot describe truthfully is not worth drawing in 3D.
 | **2 · Tell** | Turns played on that map in text, with dice, checks and the day | Yes: a text game that never loses a door |
 | **3 · Stir** | Factions, rumours and purposes | Yes |
 | **4 · Walk** | The 3D view, and the everyday layer | Yes: the game itself |
-| **5 · Meet** | Looks, varied figures, names, portraits | Yes |
+| **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.
@@ -394,6 +432,9 @@ free.
 
 **Insides are a lot of work.** A forest, a town and a ship need different ones. *Mitigation:* start
 with one region, and draw unknown kinds as the nearest known one, logged.
+
+**Shape recipes come out wrong.** Models drew maps badly in test A, though a hinge is far simpler than a
+landscape. *Mitigation:* code checks size, joins and gaps, a person looks at a sheet of pictures before a set is used, and test H.
 
 **The M1 is small,** and turns drive an agent with its permissions skipped. *Mitigation:* one model
 call at a time, no drawing on the server, the existing password and LAN-only rule, and refusing
