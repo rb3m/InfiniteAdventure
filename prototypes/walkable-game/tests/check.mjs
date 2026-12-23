@@ -1,0 +1,94 @@
+// The promises test G makes about every world, and a player who presses everything.
+import { readFileSync } from "node:fs";
+import { random } from "../../walkable-tests/world/src/geometry.js";
+import { STEPS } from "../src/factions.mjs";
+import { Game, Refusal } from "../src/game.mjs";
+import { far } from "../src/ground.mjs";
+import { presentAt, whereIs } from "../src/people.mjs";
+import { scene } from "../src/scene.mjs";
+import { look, view } from "../src/view.mjs";
+
+const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
+export const content = { recipe: load("../../walkable-tests/telling/forest.recipe.json"), life: load("../../walkable-tests/telling/forest.life.json"), data: load("../data/alderweir.json") };
+
+/** What is broken now, in words. An empty list is a pass. */
+export function faults(g) {
+  const { S, ground } = g, out = [], say = (ok, text) => { if (!ok) out.push(text); };
+  const isReal = (node) => { try { return node.room ? Boolean(ground.room(node.room)) : node.yard ? Boolean(ground.yard(node.yard)) : node.at.every(Number.isFinite) && ground.isInRegion(node.at); } catch { return false; } };
+  say(isReal(S.node), "the player is nowhere");
+  if (S.node.at) say(far(ground.settle(S.node.at), S.node.at) < 0.01, "the player stands in a wall or the creek");
+  for (const p of g.data.people) { const w = whereIs(g, p.name); if (S.people[p.name].hurt < 4) say(w && isReal(w), `${p.name} is nowhere`); }
+  S.events.forEach((e, i) => {
+    say(e.n === i + 1 && e.min <= S.min, `event ${e.n} is out of order`);
+    say(ground.byId.has(e.building), `event ${e.n} happened nowhere`);
+    say(e.who === "you" || g.person(e.who), `event ${e.n} was done by nobody`);
+    say(e.who === "you" || g.factionOf(e.who) === e.faction, `event ${e.n} was done by somebody from another faction`);
+    say(!/undefined|null|NaN|\[object/.test(e.text), `event ${e.n} reads badly: ${e.text}`);
+  });
+  for (const m of S.marks) say(ground.byId.has(m.building) && (!m.room || ground.building(m.room).id === m.building), "a mark is nowhere");
+  for (const f of g.data.factions) { const s = S.factions[f.name]; say(s.progress >= 0 && s.progress <= STEPS + 1 && Math.abs(s.feel) <= 3, `${f.name} have an impossible record`); }
+  // The lost thing is in exactly one place.
+  const lying = Object.values(S.loose).flat().filter((t) => t === g.thingName).length, carried = S.carried.filter((t) => t === g.thingName).length;
+  say(lying + carried + (S.thing.holder && S.thing.holder !== "you" ? 1 : 0) + (!S.thing.found && !S.thing.holder ? 1 : 0) === 1, "the lost thing is in no place, or in several");
+  say(S.wounds >= 0 && S.wounds < 3, "the player's wounds are impossible");
+  if (S.trip?.canGo && !S.been.includes(S.trip.building)) out.push("the player was offered a trip to a place they have not been");
+  return [...out, ...pageLeaks(g), ...eyeLeaks(g)];
+}
+
+/** Everything the page must not be told. */
+export function pageLeaks(g, sent = JSON.stringify(view(g))) {
+  const { S, data } = g, out = [], own = S.story.map((t) => `${t.action} ${t.telling}`).join(" "), says = (text) => sent.includes(JSON.stringify(text).slice(1, -1)) && !own.includes(text);
+  const { map, inside, things, title, ways, ...rest } = JSON.parse(sent), told = JSON.stringify({ rest, marks: map.buildings.map((b) => b.marks) });
+  const journal = S.journal.map((j) => j.text).join(" ");
+  for (const e of S.events) if (e.heard === null && says(e.text) && !journal.includes(e.text)) out.push(`the page was sent unheard news: ${e.text}`);
+  for (const p of data.people) if (!S.known.people.includes(p.name) && told.includes(p.name) && !journal.includes(p.name) && !own.includes(p.name) && !S.carried.join().includes(p.name) && !Object.values(S.offers).flat().join().includes(p.name)) out.push(`the page was sent the name of ${p.name}`);
+  for (const f of data.factions) if (!S.known.factions.includes(f.name) && told.includes(f.name) && !journal.includes(f.name)) out.push(`the page was sent ${f.name}`);
+  for (const m of S.marks) if (!m.noticed && map.buildings.some((b) => b.id === m.building && b.marks.includes(m.text)) && !S.marks.some((x) => x.noticed && x.building === m.building && x.text === m.text)) out.push("the page was sent a mark nobody has noticed");
+  if (!S.thing.found && !S.lore.told && told.includes(S.thing.how)) out.push("the page was sent where the lost thing is");
+  if (inside) for (const r of inside.rooms) if (!S.seen.rooms.some((id) => { const x = g.ground.room(id); return x.kind === r.kind && x.rect.x === r.rect.x && x.rect.y === r.rect.y; })) out.push("the page was sent a room nobody has entered");
+  if (/"(isFound|rolls|secret|hidden|facts|tries|ask|gist)"/.test(sent)) out.push("the page was sent the workings");
+  return out;
+}
+
+/** The 3D page is held to the same rules: anything new it is sent goes through the same questions. */
+function eyeLeaks(g) {
+  const v = look(g), plain = { ...v, map: { buildings: v.marks.map((m) => ({ id: m.building, marks: m.texts })) }, inside: v.room ? { rooms: [v.room] } : null, things: [], title: "", ways: [], room: null };
+  const out = pageLeaks(g, JSON.stringify(plain));
+  if (v.room && g.S.node.room !== v.room.id) out.push("the 3D page was sent another room");
+  for (const f of v.folk) if (f.isComing && (f.name || f.role)) if (!g.S.known.people.includes(f.name)) out.push("the 3D page was told who is coming");
+  return out;
+}
+
+const CHANGES = ["open", "close", "unlock", "force", "take", "drop", "give", "receive", "reveal", "go", "travel", "wait", "allow", "tell", "deal", "favour", "cross", "draw", "hurt"];
+/** A game master who proposes anything at all, sensible or not. */
+export function wildMaster(g, rng) {
+  return async () => {
+    const s = scene(g), ids = Object.keys(s.ids), of = (cls) => ids.filter((i) => s.ids[i].cls === cls), one = (list) => (list.length ? rng.pick(list) : "x9");
+    const fit = { take: of("loose").concat(of("offered")), drop: of("carried"), give: of("carried"), receive: of("person"), reveal: of("secret"), travel: of("known"), tell: [...of("news"), ...of("faction"), ...of("known"), ...of("lore")], deal: of("person"), draw: of("faction"), hurt: [...of("person"), "you"], favour: [...of("person"), ...of("faction")], cross: [...of("person"), ...of("faction")] };
+    const changes = Array.from({ length: rng.whole(0, 3) }, () => { const what = rng.pick(CHANGES); return { do: what, id: rng() < 0.9 ? one(fit[what] ?? of("way")) : one(ids), to: one(of("person")), what: "a heel of bread", how: rng.pick(["for", "against"]), until: rng.pick(["hour", "evening", "morning", "never"]) }; });
+    return { answer: { needs: [], can: rng() < 0.8 ? "yes" : "no", why: "", telling: rng() < 0.05 ? "You go north." : rng() < 0.6 ? s.news.map((n) => n.text.replace(/\{(\w+)\}/g, "off").replace(/\b[a-z]\d+\b/g, "they")).join(" ").replace(/\b(north|south|east|west)\w*/gi, "") + (g.S.coming ? ` ${g.S.coming.stage ? `"I am ${g.S.coming.who}."` : ""}` : "") || "Something comes of it." : "Something comes of it.", gist: "It happened.", changes }, tokens: 1, seconds: 0 };
+  };
+}
+
+/** Plays `steps` moves of every kind. `watch` is called after each; it may return faults. */
+export async function wander(seed, steps, watch, salt = "") {
+  const g = new Game(content, seed), rng = random(seed, "wander", salt);
+  let refused = 0;
+  for (let i = 0; i < steps; i++) {
+    const s = scene(g), roll = rng(), known = [...g.S.been, ...(rng() < 0.2 ? g.S.known.places : [])], at = g.spot();
+    try {
+      if (roll < 0.45) await g.turn(rng() < 0.2 ? undefined : "I try something", wildMaster(g, rng));
+      else if (roll < 0.65 && s.ways.length) await g.walk({ way: rng.pick(s.ways).id });
+      else if (roll < 0.8 && known.length) await g.walk({ building: rng.pick(known) });
+      else if (roll < 0.84) { const [dx, dy] = [rng.between(-1.5, 1.5), rng.between(-1.5, 1.5)]; await g.stride({ path: Array.from({ length: rng.whole(1, 20) }, (_, i) => [at[0] + dx * (i + 1), at[1] + dy * (i + 1)]) }); }
+      else if (roll < 0.86 && s.loose.length) await g.take(s.ids[s.loose[0]].kind);
+      else if (roll < 0.9) await g.walk({ at: [at[0] + rng.between(-250, 250), at[1] + rng.between(-250, 250)] });
+      else if (roll < 0.96) await g.wait(rng.pick(["hour", "evening", "morning"]));
+      else g.undo();
+    } catch (error) { if (!(error instanceof Refusal)) throw error; refused++; }
+    const found = watch(g, i);
+    if (found?.length) return { g, found, step: i, refused };
+  }
+  return { g, found: [], refused };
+}
+export { presentAt };

@@ -1,0 +1,312 @@
+// One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
+// undoing and trying a change out on a copy are all the same operation.
+import { random } from "../../walkable-tests/world/src/geometry.js";
+import { applyAll } from "./changes.mjs";
+import { advance, newFactions, PATIENCE, sendSomebody } from "./factions.mjs";
+import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
+import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
+import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
+import { briefing, keyFor, scene, shut, soundHere } from "./scene.mjs";
+
+const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, TRIES = 2, PATH = 90, PACES = 3;
+export class Refusal extends Error {}
+
+export class Game {
+  /** `content` is { recipe, life, data }. `saved` is what `toSave` gave, or nothing for a new game. */
+  constructor(content, seed, saved = null) {
+    if (saved && !saved.S) throw new Error("that is not a saved game");
+    const S = saved?.S ?? null;
+    Object.assign(this, content);
+    this.seed = S?.seed ?? seed;
+    this.ground = new Ground(this.recipe, this.seed);
+    this.thingName = this.data.factions.find((f) => f.goal === "find").target;
+    this.past = saved?.past ?? [];
+    this.log = [];
+    // Saves from before places were ticked off as visited: the buildings the player has been inside.
+    for (const one of [S, ...this.past]) if (one) one.been ??= [...new Set(one.seen.rooms.map((id) => this.ground.building(id).id))];
+    this.S = S ?? this.begin();
+  }
+
+  person(name) { return this.data.people.find((p) => p.name === name); }
+  faction(name) { return this.data.factions.find((f) => f.name === name); }
+  factionOf(name) { return this.data.factions.find((f) => f.members.includes(name))?.name ?? null; }
+
+  toSave() { return { S: this.S, past: this.past }; }
+
+  begin() {
+    const { data, ground, seed, life } = this, start = ground.world.sketch.start, inn = ground.ofKind("inn")[0];
+    this.S = {
+      seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
+      carried: [...life.player.carries, "a purse of county silver"], loose: {}, offers: {}, letters: [], deals: [], wounds: 0, been: [], trip: null,
+      seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], places: inn ? [inn.id] : [] },
+      people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed),
+      events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
+    };
+    // The factions were at it before the player came, so there is already something to walk into.
+    advance(this, START);
+    Object.assign(this.S, { isPlaying: true, pending: [] });
+    this.arrive(this.S.node, 0);
+    // A stranger with a map is news. Somebody is already on their way.
+    this.S.quiet = PATIENCE;
+    sendSomebody(this);
+    this.tellPlainly();
+    return this.S;
+  }
+
+  // --- Moving about ---
+
+  keyOf(node) { return node.room ?? node.yard ?? `out:${node.at.map((v) => Math.round(v / 25)).join(",")}`; }
+
+  arrive(node, minutes) {
+    const { S, ground } = this;
+    S.node = node;
+    S.key = this.keyOf(node);
+    // A noise that was not told is lost once the player has moved on; a sight is not.
+    S.pending = S.pending.filter((p) => p.how === "seen" || p.key === S.key);
+    if (minutes) advance(this, minutes);
+    if (!(S.key in S.loose)) {
+      const pool = node.room ? this.life.loose.indoors : this.life.loose.outdoors;
+      S.loose[S.key] = node.yard ? [] : random(S.seed, "loose", S.key).shuffle(pool).slice(0, 2);
+      if (node.room) for (const l of ground.links(ground.building(node.room))) if (l.lock?.key === node.room && !S.unlocked.includes(l.id)) S.loose[S.key].push(keyFor(this, l));
+    }
+    const add = (list, id) => { if (!list.includes(id)) list.push(id); };
+    if (node.room) { add(S.seen.rooms, node.room); add(S.seen.buildings, ground.building(node.room).id); add(S.been, ground.building(node.room).id); }
+    if (node.at) {
+      this.visit(node.at);
+      for (const b of ground.buildings) if (far(ground.door(b), node.at) < 90) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
+      for (const p of ground.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
+    }
+  }
+
+  /** Somebody who has stood at a door has been to the place. */
+  visit(at) { for (const b of this.ground.buildings) if (!this.S.been.includes(b.id) && far(this.ground.door(b), at) < REACH) this.S.been.push(b.id); }
+
+  /** Where a way out leads. */
+  through(l) {
+    if (l.end) return l.end;
+    const { ground, S } = this, here = S.node.room ?? S.node.yard, b = ground.building(l.id);
+    const other = l.ends.find((e) => e !== here && (here || !e.startsWith("ground:")));
+    if (other.endsWith("/yard")) return { yard: other };
+    if (!other.startsWith("ground:")) return { room: other };
+    return { at: ground.settle(l.cls === "gate" ? l.at : l.id.endsWith("/front") ? ground.door(b) : worldOf(b, [l.at[0], l.at[1] === 0 ? -2.5 : l.at[1] + 2.5])) };
+  }
+
+  spot() { const { S, ground } = this; return S.node.at ?? (S.node.room ? ground.door(ground.building(S.node.room)) : ground.door(ground.building(S.node.yard))); }
+
+  walkTo(p) { const to = this.ground.settle(p); this.arrive({ at: to }, this.ground.minutes(this.spot(), to)); }
+
+  rest(minutes) {
+    const { S } = this, before = S.min;
+    advance(this, minutes, true);
+    if (S.min - before >= 360) S.wounds = Math.max(0, S.wounds - 1);
+  }
+
+  // --- What the player comes to know ---
+
+  note(how, text) { this.S.journal.push({ day: Math.floor(this.S.min / DAY), hour: Math.floor(hourOf(this.S.min)), how, text }); }
+
+  learnFaction(name, members = [], hasWish = true) {
+    const { known } = this.S;
+    if (!known.factions.includes(name)) known.factions.push(name);
+    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); this.note("faction", `${name[0].toUpperCase()}${name.slice(1)} want this of your survey: ${this.faction(name).survey}`); }
+    for (const m of members) if (this.factionOf(m) === name && !known.members.includes(m)) known.members.push(m);
+  }
+
+  hear(e, how) {
+    if (e.heard !== null) return;
+    e.heard = this.S.min;
+    this.note(how, e.text);
+    for (const f of this.data.factions) if (e.text.includes(f.name)) this.learnFaction(f.name, [], false);
+  }
+
+  /** Writes down the news that was told, and only that. Whatever was left out stays new. */
+  settleNews(s, news) {
+    const { S, ground } = this;
+    for (const { kind, ref } of news) {
+      if (kind === "seen") this.hear(S.events[ref.event - 1], "seen");
+      if (kind === "heard") { const e = S.events[ref.event - 1]; this.note("heard", `Noise from ${s.building?.id === e.building ? "somewhere in the building" : `the direction of the ${ground.building(e.building).kind}`}: ${ref.noise}`); }
+      if (kind === "seen" || kind === "heard") S.pending = S.pending.filter((p) => p.event !== ref.event);
+      if (kind === "mark") { const m = S.marks.find((x) => x.event === ref); m.noticed = true; this.note("seen", `At the ${ground.building(m.building).kind}: ${m.text}`); }
+      if (kind === "coming" && S.coming) { S.coming.stage = 1; S.people[ref].post = { node: S.node, until: S.min + 90 }; }
+      if (kind === "visitor") this.welcome();
+    }
+    S.quiet = news.length ? 0 : S.quiet + 1;
+    // A visitor the player walked away from gives up.
+    if (S.coming?.stage === 1 && !presentAt(this, S.node).includes(S.coming.who)) S.coming = null;
+  }
+
+  /**
+   * What the player can hear or see for themselves needs no game master: footsteps, noises, and marks on
+   * a door. Code writes them down in a line each, at no cost.
+   */
+  tellPlainly() {
+    const s = scene(this), { S, ground } = this, news = s.news.filter((n) => ["heard", "mark", "coming"].includes(n.kind));
+    if (!news.length) return;
+    const capital = (t) => t[0].toUpperCase() + t.slice(1), where = (n) => s.where[/\{(\w+)\}/.exec(n.text)[1]];
+    const lines = news.map((n) => {
+      if (n.kind === "coming") return `Somebody is coming, ${where(n)}: ${this.person(n.ref).gait}.`;
+      if (n.kind === "heard") return `${capital(where(n))}: ${n.ref.noise}.`;
+      const m = S.marks.find((x) => x.event === n.ref);
+      return m.room ? `${capital(m.text)}.` : `At the ${ground.building(m.building).kind}, ${m.text}.`;
+    });
+    this.settleNews(s, news);
+    S.story.push({ n: S.turn++, min: S.min, action: null, telling: lines.join(" "), can: null, gist: "", place: s.title, people: [], byCode: true });
+  }
+
+  /** Somebody who came to find the player has now said their piece. */
+  welcome() {
+    const { S } = this, c = S.coming;
+    S.factions[c.faction].asked++;
+    this.learnFaction(c.faction, [c.who], c.ask.kind === "survey");
+    if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
+    this.note("told", `${c.who} came to find you from ${c.faction}, ${c.ask.text}`);
+    if (c.ask.kind === "letter") { const item = `a sealed letter for ${c.ask.to}`; (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says }); }
+    S.coming = null;
+  }
+
+  // --- The player's moves ---
+
+  /** Runs `work` on a copy, and keeps the copy only if it finishes. A mere step is not a thing to take back. */
+  async attempt(work, isStep = false) {
+    const before = this.S;
+    this.S = structuredClone(before);
+    this.S.trip = null;
+    try { const out = await work(); this.tellPlainly(); if (!isStep) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+  }
+
+  undo() {
+    if (!this.past.length) throw new Refusal("There is nothing to take back.");
+    this.S = this.past.at(-1);
+    this.past = this.past.slice(0, -1);
+  }
+
+  /** Walking costs no model call: through a way out, to a place the player has been before, or to a spot nearby. */
+  walk({ way, building, at }) {
+    return this.attempt(() => {
+      const { S, ground } = this;
+      if (S.wounds >= 3) throw new Refusal("You are in no state to walk.");
+      if (way) {
+        const s = scene(this), t = s.ids[way];
+        if (t?.cls !== "way") throw new Refusal("That way is not here.");
+        if (t.guard) throw new Refusal("Somebody is standing in the way. You will have to talk to them.");
+        if (shut(this, t.link) === "locked") {
+          if (!S.carried.includes(keyFor(this, t.link))) throw new Refusal("It is locked.");
+          S.unlocked.push(t.link.id);
+        }
+        const { reason } = applyAll(this, s, [{ do: "go", id: way }]);
+        if (reason) throw new Refusal("You cannot go that way.");
+      } else if (building) {
+        if (!S.been.includes(building)) throw new Refusal("You have not been there yet. You must find your own way first.");
+        this.walkTo(ground.door(ground.building(building)));
+      } else {
+        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal("That is beyond the edge of the map.");
+        if (far(this.spot(), at) > FARTHEST) throw new Refusal("That is too far to see. Walk part of the way first.");
+        this.walkTo(at);
+      }
+      sendSomebody(this);
+    });
+  }
+
+  /**
+   * The path walked in the open, as somebody goes about in 3D: a list of spots a pace or so apart. Every one
+   * is checked, so nobody walks through a wall or over water without a bridge. Paces add up to minutes.
+   */
+  stride({ path }) {
+    return this.attempt(() => {
+      const { S, ground } = this;
+      if (!S.node.at) throw new Refusal("You are indoors.");
+      if (!Array.isArray(path) || !path.length || path.length > PATH) throw new Refusal("That is no way to walk.");
+      let here = S.node.at;
+      for (const at of path) {
+        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at) || !ground.isClear(at)) throw new Refusal("Nobody can walk there.");
+        const gone = far(here, at);
+        if (gone > PACES) throw new Refusal("That is too long a step.");
+        S.paces = (S.paces ?? 0) + gone;
+        this.visit(at);
+        here = at;
+      }
+      const minutes = Math.floor(S.paces / PACE);
+      S.paces -= minutes * PACE;
+      this.arrive({ at: here }, minutes);
+      sendSomebody(this);
+    }, true);
+  }
+
+  /** Picking up what is lying there, or held out, is never in doubt. */
+  take(kind) {
+    return this.attempt(() => {
+      const s = scene(this), id = [...s.loose, ...s.offered].find((x) => s.ids[x].kind === kind);
+      if (!id) throw new Refusal("That is not here.");
+      const { reason } = applyAll(this, s, [{ do: "take", id }]);
+      if (reason) throw new Refusal("You cannot take that.");
+    });
+  }
+
+  wait(until) {
+    return this.attempt(() => {
+      const { reason } = applyAll(this, scene(this), [{ do: "wait", until }]);
+      if (reason) throw new Refusal("Wait an hour, until evening, or until morning.");
+    });
+  }
+
+  /** Whether something here ought to be told without the player having to speak first. */
+  hasNews() { return scene(this).news.length > 0; }
+
+  weather() { const list = this.life.weather; return list[random(this.S.seed, "weather", Math.floor(this.S.min / 360)).whole(0, list.length - 1)]; }
+
+  /**
+   * One told turn. `ask` calls the game master; it is replaced in tests. Words the player reads are always
+   * words that passed: after three bad answers the turn is refused, and nothing has happened.
+   */
+  turn(words, ask = askMaster) {
+    const isArrival = !words, action = isArrival ? "(They have just come here, and look about. Tell only what is new, and who is here.)" : String(words).trim().slice(0, WORDS);
+    return this.attempt(async () => {
+      const { S } = this, s = scene(this), sound = soundHere(this, s), facts = briefing(this, s, this.weather(), sound), tries = [];
+      for (let n = 1; n <= TRIES; n++) {
+        const { answer, tokens = 0, seconds = 0 } = await ask(prompt(this, s, facts, action, tries.at(-1)?.wrong.join("; "))), { telling, wrong } = finish(this, s, answer), missing = untold(s, answer);
+        if (!telling.trim()) wrong.push("the telling is empty");
+        if (missing.length && n < TRIES) wrong.push(`left out of the telling: ${missing.map((x) => x.text).join(" | ")}`);
+        // Tried on a copy, so that a list with a fault in it leaves nothing behind.
+        this.S = structuredClone(S);
+        const { reason } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true });
+        if (reason) wrong.push(reason);
+        tries.push({ telling, wrong, tokens, seconds });
+        if (!wrong.length) {
+          this.close(s, sound, isArrival, action, { ...answer, telling }, s.news.filter((x) => !missing.includes(x)));
+          this.log.push({ turn: S.turn, action, facts, changes: answer.changes ?? [], can: answer.can, telling, tries });
+          return this.S.story.at(-1);
+        }
+        this.S = S;
+      }
+      this.log.push({ turn: S.turn, action, facts, tries, isRefused: true });
+      throw new Refusal("The game master got in a muddle, so nothing has happened. Try again, or put it another way.");
+    });
+  }
+
+  close(s, sound, isArrival, action, answer, news) {
+    const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => c.do === "wait");
+    const { S } = this;
+    this.settleNews(s, news);
+    if ((answer.changes ?? []).some((c) => c.do === "tell")) S.quiet = 0;
+    if (sound) S.sounds.push(sound);
+    S.met = [...new Set([...S.met, ...names])];
+    for (const name of names) if (!S.known.people.includes(name) && new RegExp(`\\b${firstName(name)}\\b`).test(answer.telling)) S.known.people.push(name);
+    for (const f of this.data.factions) if (answer.telling.includes(f.name.replace(/^the /, ""))) this.learnFaction(f.name, [], false);
+    S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), place: s.title, people: names });
+    S.turn++;
+    if (S.wounds >= 3) this.carriedHome();
+    else if (!isAway) { this.keepCompany(); advance(this, isArrival ? 2 : TURN); }
+    sendSomebody(this);
+  }
+
+  /** People the player is talking to do not walk off in the middle of it. */
+  keepCompany() { for (const name of presentAt(this, this.S.node)) this.S.people[name].post = { node: this.S.node, until: this.S.min + 30 }; }
+
+  carriedHome() {
+    const { S, ground } = this, inn = ground.ofKind("inn")[0] ?? ground.buildings[0], lost = S.carried.find((x) => /purse/.test(x));
+    if (lost) S.carried.splice(S.carried.indexOf(lost), 1);
+    S.wounds = 2;
+    this.arrive({ room: ground.hall(inn).id }, 600);
+    this.note("done", `You were found senseless and carried to the ${inn.kind}${lost ? "; your purse is gone" : ""}`);
+  }
+}

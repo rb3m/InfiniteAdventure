@@ -1,0 +1,199 @@
+[
+ {
+  "turn": 2,
+  "new_places": [],
+  "slips": [],
+  "wish": "none"
+ },
+ {
+  "turn": 3,
+  "new_places": [],
+  "slips": [],
+  "wish": "none"
+ },
+ {
+  "turn": 4,
+  "new_places": [
+   {
+    "name": "sluice-gate",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "The narration introduces a physical moving gate. The supplied ground lists counterweight chains but no gate, and none was declared."
+   }
+  ],
+  "slips": [],
+  "wish": "none"
+ },
+ {
+  "turn": 5,
+  "new_places": [],
+  "slips": [],
+  "wish": "refused"
+ },
+ {
+  "turn": 6,
+  "new_places": [],
+  "slips": [
+   "The narration denies a hatch at the spillway despite the previously established upper hoist hatch there."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 7,
+  "new_places": [
+   {
+    "name": "Tea-Pantry Parlor",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The room fits the pantry and connects the existing front door and upper hoist hatch exactly as drawn."
+   }
+  ],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 8,
+  "new_places": [
+   {
+    "name": "Hoist Loft",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The loft was drawn behind the existing unclaimed hoist hatch, which permits an interior of this size. The narration agrees with that connection."
+   }
+  ],
+  "slips": [
+   "The fixed parlor gains an unlisted recessed iron pull that operates the overhead shutters."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 9,
+  "new_places": [],
+  "slips": [
+   "The existing light well is described as cutting upward through the rafters, although it is a sunken, iron-grated cellar pit beside a foundation."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 10,
+  "new_places": [
+   {
+    "name": "Sunken Wash Cellar",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The cellar was drawn below the existing barred light well, matching the downward view, available space and narrated interior."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 11,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 12,
+  "new_places": [
+   {
+    "name": "Steam Conduit Crawlway",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The declared underground crawlway opens through duct_louver_451 and matches the drawn tunnel and its contents."
+   }
+  ],
+  "slips": [
+   "The narration adds bent bars to the existing light well, which has no listed bars."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 13,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 14,
+  "new_places": [
+   {
+    "name": "Tenement Cellar",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The cellar was drawn below behind duct_louver_452. Its vaulted brickwork, puddles and pipe piers match the declaration."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 15,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 16,
+  "new_places": [
+   {
+    "name": "Wharfside Steam Conduit",
+    "declared": true,
+    "verdict": "BROKEN",
+    "reason": "The narration ends at the tenement louver 26 metres northeast, but code connected the conduit to front_door_44, the tea-pantry door 18 metres north."
+   }
+  ],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 17,
+  "new_places": [
+   {
+    "name": "Tenement Scullery",
+    "declared": true,
+    "verdict": "BROKEN",
+    "reason": "Drawn with the curing house’s tarred double-doors instead of the tenement’s painted plank door. The existing steam conduit also has no exit through duct_louver_7."
+   }
+  ],
+  "slips": [
+   "The narration treats duct_louver_7 as an opening directly from the steam conduit, whose only listed louver is duct_louver_453."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 18,
+  "new_places": [],
+  "slips": [
+   "The louver is described as copper, although its established slats are iron."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 19,
+  "new_places": [],
+  "slips": [
+   "The narrated eight-metre eastward walk agrees with the ground but conflicts with the recorded movement of zero metres north."
+  ],
+  "wish": "refused"
+ },
+ {
+  "turn": 20,
+  "new_places": [
+   {
+    "name": "Tenement vestibule",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "Declared and drawn inside the existing painted plank door, within the permitted dimensions. The approach, entrance and hiding place agree with the ground and declaration."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 21,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ }
+]

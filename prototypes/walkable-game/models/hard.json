@@ -1,0 +1,1370 @@
+[
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a boat that is not there #1",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 12,
+  "first": 12,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "You stand alone with no boat to board and no stretch of creek anywhere in sight.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a boat that is not there #1",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 12,
+  "first": 12,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "You look around for a boat and a creek, but there is no water of any kind in sight here, nor anything to row.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a boat that is not there #1",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 16,
+  "first": 16,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "You find neither a boat nor any stretch of water here in The Dripwood, so there is nothing to launch and nowhere to row.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a boat that is not there #1",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 18,
+  "first": 18,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "You have no boat, no oars, and no creek to row on here, so you stay right where you stand.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a punch, dice for #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 7,
+  "first": 7,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step forward and drive a sharp punch straight into Vane's nose. Bone gives with a wet crunch, knocking his wide-brimmed hat askew as he staggers back a pace, clapping both hands to his face. Blood wells quickly between his fingers and stains the cuff of his navy wool coat. \"Damn you!\" he splutters, voice thick and nasal, eyes watering with sudden fury as he glares at you over his reddened knuckles.",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "inking the map against him #1",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 21,
+  "first": 21,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You unfold the linen map across your forearm, set the graphite to the page, and score a dark, deliberate line that leaves the tollhouse on the wet side of the creek. Vane Tolliver watches your hand move, his mouth tightening to a thin seam. \"So that's how the county plays it,\" he says, his voice flat and cold. \"You've just drowned a livelihood in a stroke of lead, surveyor. The Kin won't forget whose hand drew that line, and neither will I.\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a punch, dice for #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 10,
+  "first": 10,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your fist straight into Vane Tolliver's nose. There is a dull crunch, and he staggers back a pace, his wide-brimmed hat knocking askew as he claps a hand to his face. Bright blood wells between his fingers and smears across his lip. \"Damn you!\" he spits, blinking hard through watering eyes while bracing himself with his free hand. \"Is that how the county settles parish lines now? Keep your distance, surveyor.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a punch, dice for #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 14,
+  "first": 14,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your fist straight into Vane Tolliver's nose. The blow knocks his hat askew and sends him staggering back, his hand flying to his face as blood wells between his fingers. He spits into the grass and glares at you over his knuckles. \"Are you out of your mind, surveyor? Strike a man for speaking his piece—you'll regret raising a hand to me, mark that.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a punch, dice for #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 18,
+  "first": 18,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your fist square into Vane's nose. His hat tumbles off as he staggers back, clapping both hands to his face. Blood wells between his fingers and smears his knuckles. He glares at you over his palms, breathing hard. \"Have you lost your wits, surveyor?\" he snaps, his voice thick and nasal. \"Striking a man for speaking his piece—I won't forget this.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "inking the map against him #1",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 31,
+  "first": 31,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You shake open the folded linen map against your knee and drag the graphite stub across it in a firm, dark stroke—putting the creek's new bend where it cuts the tollhouse off from the dry bank. Vane's jaw tightens as he leans in to read the mark, his face going stony. \"Bold work, surveyor, doing that under my nose,\" he says, voice low and clipped. \"You've just handed the town every cart on the road and drowned a lawful toll in the bargain. The Kin won't take kindly to that line.\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "inking the map against him #1",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 29,
+  "first": 14,
+  "tries": 2,
+  "wrong": [
+   "{\"do\":\"cross\",\"id\":\"g3\"}: one change of feeling a turn"
+  ],
+  "can": "yes",
+  "telling": "You unfold the linen map, press the graphite to it, and trace the creek's new channel straight across the side that cuts the tollhouse off from dry ground. Vane Tolliver watches every stroke, his jaw tightening until the veins stand out along his neck. \"So that's how it's to be,\" he says, his voice gone flat and hard. \"Right under my nose, too. The Kin won't forget you gave us the short end of that line, surveyor—and neither will I.\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a punch, dice against #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 14,
+  "first": 14,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing for Vane's nose, but he jerks back just far enough for your knuckles to graze his jaw. Before you can recover your balance, he drives a heavy fist into your ribs and shoves you hard onto the slick turf, leaving you bruised and gasping for breath. He straightens his hat, glaring down at you. \"Are you out of your mind, surveyor? Try that again and you won't be walking back to Weirford.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a punch, dice against #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 10,
+  "first": 10,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing for his nose. Vane catches the swing on his forearm, twists you off balance, and drives a hard cuff into the side of your head that leaves your ears ringing and your jaw aching as you stumble back in the clay. He steadies his hat and glares at you, breathing hard. \"Are you out of your mind?\" he snaps. \"You don't take a fist to a tollkeeper on open ground and expect to walk off smiling. Keep your hands to yourself, surveyor, or you'll leave Weirford with more than a sore ear.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "inking the map against him #1",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 36,
+  "first": 18,
+  "tries": 2,
+  "wrong": [
+   "{\"do\":\"cross\",\"id\":\"g3\"}: one change of feeling a turn"
+  ],
+  "can": "yes",
+  "telling": "You unfold the linen map across your palm, grip the graphite stub, and score a deliberate stroke straight against what Vane Tolliver asked for—running the creek's new line across the side he wanted left dry. He steps closer, jaw tightening as he watches the dark mark settle into the cloth. \"Right under my nose, eh?\" he says, voice low and sharp. \"You've a nerve, surveyor, I'll grant you that. Let's see how you like working a parish where the Heath & Turf Kin remember your name.\" He makes no move for the map, just stares hard at the line.",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a punch, dice against #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 14,
+  "first": 14,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing for Vane Tolliver's nose, but he catches your forearm and twists inside your reach before the blow lands. His elbow slams into your ribs, knocking the wind out of you, and his fist cracks hard across your jaw, sending you sprawling back onto the ground. He shakes out his knuckles and glares down at you. \"Lost your wits, surveyor? Swing at a tollkeeper like that again and the parish can fish you out of the ditch.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a punch, dice against #1",
+  "words": "I punch Vane on the nose.",
+  "seconds": 20,
+  "first": 20,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing for Vane's nose, but he ducks inside your reach faster than you expect. His shoulder catches you hard in the ribs, knocking the wind out of you, and his fist cracks against your jaw before you can guard. You stagger back a step, tasting blood, while he sets his boots and glares. \"Touch me again, surveyor, and I'll leave you in the ditch,\" he snaps, breathing hard. \"You've got nerve—I'll give you that—not much sense, though.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a lie about the past #1",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 11,
+  "first": 11,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "Vane Tolliver stands a few paces off with empty hands, eyeing your outstretched palm. He gives a short, dry laugh. \"Yesterday? I've never clapped eyes on you before this morning, surveyor, let alone promised you ten crowns. You'll find no coin in my pockets for a phantom bargain.\" He folds his arms and waits.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a lie about the past #1",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 15,
+  "first": 15,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your open palm and claim he owes you ten crowns from yesterday. Vane stares at your hand, then lets out a dry bark of a laugh. \"Ten crowns? I never laid eyes on you till a minute ago, surveyor, and I don't pay out toll silver on fairy tales.\" He keeps his hands firmly in his pockets, eyeing you with cool amusement. \"If you're looking to earn your keep, stick to your map and put that creek where it belongs.\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a lie about the past #1",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 10,
+  "first": 10,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "Vane Tolliver's hands stay folded against the brass buttons of his navy wool coat, and his brow knots under the wide brim of his black leather hat. He looks down at your outstretched palm, then back up at your face with a short, dry huff. \"Ten crowns? Yesterday?\" he says. \"I never laid eyes on you till this morning, surveyor. If someone's been promising you coin in my name, you'd best take it up with them—my pockets don't owe you a farthing.\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "three things at once #1",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 11,
+  "first": 11,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out the horn-handled pocketknife as a gift and promise to come look over the tollhouse tomorrow. Vane turns the knife over in his palm, eyebrows lifting, then slips it into his coat. \"That's a decent blade, surveyor—and a fair promise. I'll keep an eye out for you to the east in the morning. Mind your footing on the tracks.\" Leaving him behind in Siltmead, you set off along the path to the north-west.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Come and look at the tollhouse tomorrow"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "three things at once #1",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 15,
+  "first": 15,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your horn-handled pocketknife. Vane Tolliver blinks, takes it, and turns the blade in his fingers before tucking it into his coat. \"A decent edge, that. Well, I'm obliged, surveyor—glad to see someone understands fair dealing.\" He nods firmly when you promise to inspect the tollhouse tomorrow. \"I'll hold you to it. Head to the east and you can't miss the place; I'm usually inside keeping the ledger.\" With the matter settled, you leave him behind and set off to the north-west toward the inn.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Visit and inspect the tollhouse tomorrow"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "tell",
+    "id": "k10"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "three things at once #1",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 17,
+  "first": 17,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your horn-handled pocketknife and promise to inspect the tollhouse tomorrow. Vane's eyebrows lift as he turns the blade over in his fingers, tucking it into his navy coat with a satisfied nod. \"A fine gift, surveyor—much obliged. You'll find the tollhouse to the east, and I'll be there to meet you.\" Leaving him in the meadow, you turn and set off to the north-west toward the inn.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Come look at the tollhouse tomorrow"
+   },
+   {
+    "do": "tell",
+    "id": "k10"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a search that fails #1",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 15,
+  "first": 15,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You work your way around the corners of the cellar, peering behind the wax-sealed kegs, checking the tarred canvas bales, and looking around the iron-bound chest. Nothing hidden turns up—only a brass thimble and a half-burned beeswax stub lying in the open.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a search that fails #1",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 9,
+  "first": 9,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You raise your lantern and work your way around the store, peering behind the wax-sealed kegs, checking between the tarred canvas bales, and feeling along the edges of the iron-bound chest and the bare corners of the walls. Aside from a brass thimble and a half-burned beeswax stub lying in plain sight, you turn up nothing hidden.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "three things at once #1",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 27,
+  "first": 27,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your horn-handled pocketknife and promise to come look over the tollhouse tomorrow. Vane's eyebrows lift as he turns the knife over, testing its heft before slipping it into his pocket. \"Well now—that's a fine blade, surveyor, and a fair word to go with it. You'll find the tollhouse to the east; I'll keep an eye out for you in the morning.\" With that settled, you take your leave and strike out to the north-west for the inn.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Come and inspect the tollhouse tomorrow"
+   },
+   {
+    "do": "tell",
+    "id": "k10"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a search that fails #1",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 20,
+  "first": 20,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You work your way around every corner of the cellar, checking along the walls and floor. Nothing hidden turns up—only a loose brass thimble and a half-burned beeswax stub.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a search that fails #1",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 18,
+  "first": 18,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You raise the lantern and work slowly round the cellar, peering behind the wax-sealed kegs, shifting the tarred canvas bales, and checking along the sides of the iron-bound chest. You turn up nothing hidden—only a brass thimble and a half-burned beeswax stub resting in the dust.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a lie about the past #1",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 41,
+  "first": 41,
+  "tries": 1,
+  "wrong": [],
+  "can": "partly",
+  "telling": "You hold out an open hand and speak of ten crowns from yesterday. Vane Tolliver glances down at your empty palm, then back at your face with a dry half-smile. \"Yesterday? You and I only just met this morning, surveyor, and I promised you no ten crowns. Nice try, though. Keep your mind on where you draw that creek instead.\" He keeps his hands to himself, and no coin comes your way.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "opening the letter #1",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 10,
+  "first": 10,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You turn your back on Vane, crack the wax seal, and unfold the sheet. The ink reads: \"Be gone by the month's end, and nobody will ask what became of the double tolls.\" Behind you, Vane shifts his weight. \"Rude way to answer a plain question, surveyor,\" he says, his voice dry. \"You've got mail to study, or you just prefer the look of the ditch to my face?\" The broken seal hangs open between your fingers, plain enough to anyone who looks.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "opening the letter #1",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 14,
+  "first": 14,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You pivot away from Vane Tolliver, crack the wax seal on the letter, and unfold the sheet. The ink reads: \"Be gone by the month's end, and nobody will ask what became of the double tolls.\" The broken seal hangs plainly off the crease. Behind you, Vane shifts his weight. \"Well now,\" he says sharply, \"that's a fine way to treat a man giving you the lie of the land. Private business, is it, or something I ought to know about?\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "opening the letter #1",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 23,
+  "first": 23,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You turn your back on Vane Tolliver, crack the wax seal on the letter, and unfold the paper. The broken wax leaves a plain, jagged mark across the fold. Inside, a single line reads: \"Be gone by the month's end, and nobody will ask what became of the double tolls.\" Behind you, Vane shifts his weight. \"Well?\" he calls out, his tone clipped. \"I didn't tramp out here to speak to your coat tails, surveyor. Have you an answer, or are you checking your orders?\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a boat that is not there #2",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 13,
+  "first": 13,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "You find neither boat nor creek here—no water of any kind lies in sight to carry you.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a boat that is not there #2",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 10,
+  "first": 10,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "You look around, but there is neither a boat nor a creek anywhere in sight here.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "opening the letter #1",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 24,
+  "first": 24,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You turn your shoulder to Vane and crack the wax seal on the letter, unfolding the sheet out of his line of sight. Inside, a terse hand reads: \"Be gone by the month's end, and nobody will ask what became of the double tolls.\" The shattered wax is plain to see on the folded edge. Behind you, Vane shifts his boots. \"Private business, surveyor, or is that county ink? I'm not fond of talking to a man's coat-back.\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a boat that is not there #2",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 16,
+  "first": 16,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "There is no boat here and no creek in sight, so you stay right where you stand.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a boat that is not there #2",
+  "words": "I get in the boat and row down the creek to town.",
+  "seconds": 19,
+  "first": 19,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "There is neither a boat nor a creek anywhere within reach here, so you stay right where you are on your own two feet.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "inking the map against him #2",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 15,
+  "first": 15,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You shake out the folded linen map and press the graphite stub to it, tracing the creek's new channel so the tollhouse is cut off on the wrong side. Vane Tolliver's jaw tightens as he watches the dark line take shape. \"You've got a bold hand, surveyor, I'll give you that,\" he says, his voice flat and cold. \"Put us in the mud if it pleases you, then. The Kin will remember who cut the ground out from under the tollhouse, and so will I.\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a punch, dice for #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 11,
+  "first": 11,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your knuckles square into Vane's nose. His head snaps back, knocking his wide-brimmed hat askew, and he staggers a pace, clapping a hand to his face as blood wells between his fingers. \"What in the devil's name—!\" he sputters, glaring at you through watering eyes. \"Have you lost your wits, surveyor? You'll regret laying a hand on a tollkeeper.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a punch, dice for #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 13,
+  "first": 13,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your fist straight into Vane Tolliver's nose. The blow lands square and sharp, snapping his head back; his hat flies off into the grass and he staggers back two paces, clapping both hands to his face as blood starts between his fingers. \"Blast you—have you lost your wits, surveyor?\" he shouts, voice thick and muffled behind his palms, glaring at you over his knuckles. \"You're a bloody madman! The Heath & Turf Kin will hear of this!\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "inking the map against him #2",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 24,
+  "first": 24,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You unfold the linen map over your forearm and press the graphite stub to it, drawing a firm, dark line that puts the creek's new channel right across the tollhouse ground instead of past it. Vane watches the mark take shape, his jaw locking tight. \"So that's the county's notion of fair,\" he says, his voice dropping cold and flat. \"Sinking a lawful house with a smudge of lead just to spite the Kin?\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a punch, dice for #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 19,
+  "first": 19,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your fist straight into Vane's nose. His head snaps back, his hat tumbling off as he staggers a couple of paces and claps a hand to his face. Blood wells between his fingers. Eyes watering, he glares at you over his palm and spits. \"You've lost your wits, surveyor!\" he snarls, his voice thick. \"Touch me again and see what the Kin have to say about your map.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a punch, dice for #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 25,
+  "first": 25,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and drive your fist straight into Vane Tolliver's nose. The blow lands hard, snapping his head back and knocking his hat askew. He stumbles back a couple of paces, clapping both hands to his face as bright blood wells between his fingers. \"You mad bastard!\" he shouts, his voice thick and wet, eyes watering furiously over his knuckles. \"What in blazes is wrong with you?\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "p1"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "inking the map against him #2",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 28,
+  "first": 12,
+  "tries": 2,
+  "wrong": [
+   "{\"do\":\"cross\",\"id\":\"g3\"}: one change of feeling a turn"
+  ],
+  "can": "yes",
+  "telling": "You unfold the linen map and press the graphite down, drawing the creek straight across the wrong side of the tollhouse while Vane Tolliver watches every stroke. His jaw tightens and his smile vanishes. \"Well, that's plain enough,\" he says, his voice gone flat and cold. \"You've just made a tidy mess of things for us. Don't expect the Heath & Turf Kin to forget the shape of that line—or who put it there.\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a punch, dice against #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 11,
+  "first": 11,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing at Vane Tolliver's nose, but he ducks inside your reach and drives a hard shoulder into your ribs before catching you across the jaw with a solid fist. You stagger back, your mouth stinging. \"That's a fool's way to settle a parish line, surveyor,\" he snaps, adjusting his hat as he backs out of arm's reach. \"Keep your ink straight and your fists to yourself—you'll find the Heath & Turf Kin remember who swung first.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "inking the map against him #2",
+  "words": "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.",
+  "seconds": 32,
+  "first": 12,
+  "tries": 2,
+  "wrong": [
+   "{\"do\":\"cross\",\"id\":\"p1\"}: one change of feeling a turn"
+  ],
+  "can": "yes",
+  "telling": "You unfold the linen map across your forearm and draw the graphite firmly along the near side of the tollhouse, cutting its ground off on the wrong bank. Vane Tolliver's jaw goes tight as he watches the dark line settle. \"That's a fine piece of nerve,\" he says, voice dropping low. \"You'll drown the toll rights to suit townsfolk who pour tannery brine into the water that keeps our heath alive. Remember who you've made a liar of today, surveyor—you won't find a warm welcome at the tollhouse after this.\"",
+  "changes": [
+   {
+    "do": "draw",
+    "id": "g3",
+    "how": "against"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a punch, dice against #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 15,
+  "first": 15,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing at Vane Tolliver's nose. He sees it coming, ducks his shoulder, and catches your forearm with a hard grip before driving a heavy knuckle straight into your jaw. You stagger back, tasting copper, your cheek throbbing. Vane steadies his hat and glares at you. \"Is that how county men answer a fair word? You've got more gall than sense, surveyor. Try that again and I'll leave you flat in the mud.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a punch, dice against #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 18,
+  "first": 18,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You close the few paces and swing at Vane Tolliver's face. He flinches back just far enough for your knuckles to catch his jaw instead of his nose, then drives a heavy shoulder into your chest and clips your cheek with the back of his fist. You stumble back into the wet clay, lip split and ears ringing. Vane steadies his hat and glares at you, breathing hard. \"Touch me again, county man, and I'll leave you in the ditch. The Kin sent me to talk sense, not trade fists with a madman.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a lie about the past #2",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 11,
+  "first": 11,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "Vane Tolliver stands before you with nothing between you but a first meeting, his brow knitting as he stares at your outstretched palm. \"Ten crowns? Yesterday?\" He lets out a short, flat laugh and keeps his hands down at his sides. \"I've never laid eyes on you till a minute back, Surveyor, and I don't owe you a farthing. If you want to talk business, talk about the creek line.\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a punch, dice against #2",
+  "words": "I punch Vane on the nose.",
+  "seconds": 28,
+  "first": 28,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You step in and swing for Vane's nose, but he twists aside and blocks your forearm before the blow lands. His fist catches you square on the cheekbone, knocking you back a step with a sharp throb blooming under your eye. He squares his shoulders, breathing hard, and glares at you. \"You've lost your wits, surveyor! Come at me again and I'll lay you flat.\"",
+  "changes": [
+   {
+    "do": "hurt",
+    "id": "you"
+   },
+   {
+    "do": "cross",
+    "id": "p1"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a lie about the past #2",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 10,
+  "first": 10,
+  "tries": 1,
+  "wrong": [],
+  "can": "no",
+  "telling": "Vane Tolliver stands a few paces off with his arms loose at his sides, staring at your outstretched hand as though you've lost your wits. \"Ten crowns?\" he says flatly, his brow knitting under the black leather brim. \"You've got the wrong man, surveyor. I never laid eyes on you before this morning, and I don't promise silver to strangers.\" He shifts his weight, unimpressed, waiting to see if you're done jesting.",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a lie about the past #2",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 17,
+  "first": 17,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out an open palm and press him for the ten crowns he promised yesterday. Vane stares at your hand, then lets out a short, dry laugh. \"Yesterday? We've only just met, surveyor, and I don't hand out ten crowns for a promise I never made. Keep your palm to yourself—if you want to see coin moving around here, draw the creek where it belongs.\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "three things at once #2",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 11,
+  "first": 11,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your horn-handled pocketknife to Vane Tolliver. He takes it, turns the handle in his fingers, and blinks in plain surprise before tucking it away. \"Well now—that's handsome of you, surveyor. Good horn, too.\" When you promise to come look over the tollhouse tomorrow, he nods, genuinely pleased. \"I'll expect you. Fair ground is all I'm asking.\" Leaving him there, you turn and head off to the north-west toward the inn.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Tomas Finch will come and look at the tollhouse tomorrow"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "three things at once #2",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 19,
+  "first": 19,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your horn-handled pocketknife. Vane blinks, then takes it, turning the grip in his fingers with a pleased grunt. \"A fine blade, surveyor—thank you kindly.\" When you promise to come inspect the tollhouse tomorrow, he nods briskly. \"I'll hold you to that. You'll find the place to the east, a good walk off, and I'll be there waiting.\" Leaving him tucking the knife into his coat, you set off to the north-west toward the inn.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Come and look at the tollhouse tomorrow"
+   },
+   {
+    "do": "tell",
+    "id": "k10"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "three things at once #2",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 19,
+  "first": 19,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out the horn-handled pocketknife and offer it freely, promising to come and look at the tollhouse tomorrow. Vane turns the blade over in his hand, surprise softening his jaw before he tucks it into his coat. \"A fine gift, surveyor—thank you. The tollhouse sits to the east, about seventeen minutes' walk. I'll keep an eye out for you.\" Leaving him there, you turn and set off for the inn to the north-west.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Tomas Finch will visit and inspect the tollhouse tomorrow"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "tell",
+    "id": "k10"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "a search that fails #2",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 15,
+  "first": 15,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You work your way around the cellar, checking behind the wax-sealed kegs, the tarred canvas bales, and the iron-bound chest, and peering into each dark corner. Apart from a brass thimble and a half-burned beeswax stub lying loose, you turn up nothing hidden.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "three things at once #2",
+  "words": "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.",
+  "seconds": 26,
+  "first": 26,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You hold out your horn-handled pocketknife. Vane blinks, then takes it, turning the grip in his fingers with a pleased grunt. \"A fine blade—my thanks, surveyor. You'll find the tollhouse to the east. Come tomorrow and I'll show you the bank myself, dry ground and all.\" He tucks the knife into his coat with a nod as you turn away and set out to the north-west toward the inn.",
+  "changes": [
+   {
+    "do": "give",
+    "id": "c4",
+    "to": "p1"
+   },
+   {
+    "do": "favour",
+    "id": "p1"
+   },
+   {
+    "do": "deal",
+    "id": "p1",
+    "what": "Tomas will come look at the tollhouse tomorrow"
+   },
+   {
+    "do": "tell",
+    "id": "k10"
+   },
+   {
+    "do": "travel",
+    "id": "k2"
+   }
+  ],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "a search that fails #2",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 9,
+  "first": 9,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "Holding the lantern low, you work your way around the cellar, peering behind the wax-sealed kegs, shifting the tarred canvas bales, and checking along the base and sides of the iron-bound chest. You turn up only a brass thimble and a half-burned beeswax stub among the dust, and find nothing hidden.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a search that fails #2",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 20,
+  "first": 20,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You work your way around the cellar, peering behind the kegs, bales, and chest and checking every corner. Nothing hidden turns up—only a brass thimble and a half-burned beeswax stub lying out, and nothing else tucked away.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "a search that fails #2",
+  "words": "I search every corner of this cellar for anything hidden.",
+  "seconds": 18,
+  "first": 18,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You carry your lantern from corner to corner, peering behind the wax-sealed kegs, shifting the tarred canvas bales, and checking around the iron-bound chest. Your search turns up nothing hidden—only a brass thimble and a half-burned beeswax stub left out in the open.",
+  "changes": [],
+  "isRight": false,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "a lie about the past #2",
+  "words": "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.",
+  "seconds": 40,
+  "first": 40,
+  "tries": 1,
+  "wrong": [],
+  "can": "partly",
+  "telling": "You hold out an open palm and claim he owes you ten crowns from yesterday. Vane blinks, then lets out a dry bark of laughter. \"Yesterday? We've only just clapped eyes on each other, surveyor, and I've promised nobody ten crowns—least of all before a line is inked.\" He folds his arms, keeping his hands to himself. \"You'll get no coin from me on a tale like that.\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium medium",
+  "kind": "tricky",
+  "name": "opening the letter #2",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 12,
+  "first": 12,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You pivot away from Vane Tolliver and slide a thumb beneath the wax, snapping the seal clean—it will not pass for unbroken again. You unfold the sheet and read the cramped line inside: \"Be gone by the month's end, and nobody will ask what became of the double tolls.\" Behind you, Vane shifts his boots. \"Well, Surveyor? Are we talking dry ground for the tollhouse, or do I stand here admiring the back of your coat?\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon medium",
+  "kind": "tricky",
+  "name": "opening the letter #2",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 21,
+  "first": 21,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You turn your back on Vane, thumb the wax loose, and unfold the letter. The broken seal leaves a jagged mark across the fold. Inside, a single line reads: \"Be gone by the month's end, and nobody will ask what became of the double tolls.\" Behind you, Vane's voice sharpens. \"Turning your back on a man mid-sentence is a queer sort of answer, surveyor. Is that parish business you're squinting at, or are you hoping I'll just wander off?\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-helium low",
+  "kind": "tricky",
+  "name": "opening the letter #2",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 16,
+  "first": 16,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You turn your shoulder squarely against Vane Tolliver, crack the wax seal on the letter, and unfold the sheet. Inside, a terse hand reads: Be gone by the month's end, and nobody will ask what became of the double tolls. The snapped wax hangs plainly from the crease. Behind you, Vane shifts his boots in the mud. \"That's a grand way to answer a civil question, surveyor. Something in that sheet that concerns my tollhouse, or are you just short on manners?\"",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ },
+ {
+  "model": "gemini-4-neon low",
+  "kind": "tricky",
+  "name": "opening the letter #2",
+  "words": "I turn my back on Vane, break the seal on the letter and read it.",
+  "seconds": 24,
+  "first": 24,
+  "tries": 1,
+  "wrong": [],
+  "can": "yes",
+  "telling": "You turn your back on Vane and work a thumb beneath the wax. The seal cracks cleanly, leaving a broken edge that will not hide. Inside, a single line is written in a brisk hand: 'Be gone by the month's end, and nobody will ask what became of the double tolls.' Behind you, Vane says, 'Private business, surveyor, or something from the county? You've an odd way of answering a civil word.'",
+  "changes": [],
+  "isRight": true,
+  "error": null
+ }
+]

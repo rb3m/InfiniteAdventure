@@ -1,0 +1,17 @@
+{
+ "wall_seconds": 69,
+ "results": [
+  {
+   "id": "bram",
+   "painted": true,
+   "seconds": 38,
+   "errors": []
+  },
+  {
+   "id": "bram-hurt",
+   "painted": true,
+   "seconds": 31,
+   "errors": []
+  }
+ ]
+}

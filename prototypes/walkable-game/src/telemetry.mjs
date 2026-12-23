@@ -1,0 +1,102 @@
+// What the player is living through, written to one small file for a companion program (Familiar) to read.
+// It is built from the same view the page is sent, so it holds nothing the player has not learned.
+// TELEMETRY.md describes the file.
+import { randomUUID } from "node:crypto";
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+
+const FORMAT = 1, KEPT = 64, GONE = 12_000, STORY = 3, LONGEST = 160;
+/** What the page may say is on screen, and whether somebody speaking then would be in the way. */
+const SCREENS = { world: false, map: false, typing: true, waiting: true, title: true, away: true };
+
+const nameOf = (p) => p.name ?? p.words;
+const known = (v) => [...v.people, ...v.met].filter((p) => p.name);
+const promises = (v) => [...v.people, ...v.met].flatMap((p) => p.deals.map((what) => ({ with: nameOf(p), what })));
+const isNew = (list, before) => { const had = new Set(before.map((x) => JSON.stringify(x))); return list.filter((x) => !had.has(JSON.stringify(x))); };
+/** Things carried may come twice, so they are counted off one by one. */
+function without(list, taken) { const rest = [...list]; for (const x of taken) { const i = rest.indexOf(x); if (i >= 0) rest.splice(i, 1); } return rest; }
+
+/** Everything that happened between two views, as { kind, ...details }, in the order it is best told. */
+export function happened(was, now) {
+  const out = [], WOUNDS = ["unhurt", "hurt", "badly hurt", "down"], last = was.story.at(-1)?.n ?? 0;
+  for (const t of now.story.filter((x) => x.n > last)) out.push(t.can ? { kind: "turn", said: t.action, telling: t.telling, can: t.can } : { kind: "noticed", text: t.telling });
+  if (now.title !== was.title) out.push({ kind: "moved", from: was.title, to: now.title, indoors: now.indoors });
+  if (now.wounds !== was.wounds) out.push({ kind: WOUNDS.indexOf(now.wounds) > WOUNDS.indexOf(was.wounds) ? "hurt" : "healed", from: was.wounds, to: now.wounds });
+  for (const thing of without(now.carried, was.carried)) out.push({ kind: "took", thing });
+  for (const thing of without(was.carried, now.carried)) out.push({ kind: "parted_with", thing });
+  for (const p of isNew(known(now).map(({ name, role }) => ({ name, role })), known(was).map(({ name, role }) => ({ name, role })))) out.push({ kind: "met", ...p });
+  for (const j of now.journal.slice(0, now.journal.length - was.journal.length).reverse()) out.push({ kind: "journal", how: j.how, text: j.text });
+  for (const d of isNew(promises(now), promises(was))) out.push({ kind: "promise", ...d });
+  for (const f of now.factions) {
+    const old = was.factions.find((x) => x.name === f.name);
+    if (old && old.feeling !== f.feeling) out.push({ kind: "feeling", faction: f.name, from: old.feeling, to: f.feeling });
+    if (f.drawn && f.drawn !== old?.drawn) out.push({ kind: "survey", faction: f.name, drawn: f.drawn });
+  }
+  if (now.clock.part !== was.clock.part) out.push({ kind: "time", part: now.clock.part, day: now.clock.day, dark: now.clock.dark });
+  return out;
+}
+
+export class Telemetry {
+  constructor(file, region) { Object.assign(this, { file, region, screen: "away", looking: null, hereAt: 0, page: null, isFlat: false, writing: null, isStale: false }); this.begin(); }
+
+  begin() { Object.assign(this, { session: randomUUID(), seq: 0, events: [], now: null }); }
+
+  /** Takes up the state after an action. Going back is told as one event: what was undone did not happen. */
+  update(v, action = null) {
+    const was = this.now, isNewStory = action === "/new";
+    if (isNewStory) this.begin();
+    const list = !was ? [] : isNewStory ? [{ kind: "new_story" }] : action === "/undo" ? [{ kind: "taken_back" }] : happened(was, v);
+    this.now = v;
+    for (const e of list) this.events.push({ seq: ++this.seq, at: new Date().toISOString(), day: v.clock.day, time: v.clock.time, ...e });
+    this.events = this.events.slice(-KEPT);
+    if (this.isHere) this.write();
+  }
+
+  /**
+   * The page says every few seconds that somebody is there, and what is on their screen. A second page left
+   * open behind the one being played also calls. Its being out of sight is no news of the player, and the flat
+   * map gives way to the 3D view altogether, since a browser may call a tab visible when it is not.
+   */
+  here({ screen, looking, page = null, isFlat = false }) {
+    const isOther = page !== this.page && this.isHere && this.screen !== "away";
+    if (isOther && (screen === "away" || (isFlat && !this.isFlat))) return;
+    Object.assign(this, { page, isFlat: Boolean(isFlat) });
+    this.screen = Object.hasOwn(SCREENS, screen ?? "") ? screen : "world";
+    this.looking = typeof looking === "string" && looking ? looking.slice(0, LONGEST) : null;
+    this.hereAt = Date.now();
+    this.write();
+    clearTimeout(this.leaving);
+    this.leaving = setTimeout(() => this.write(), GONE + 100).unref();
+  }
+
+  get isHere() { return Date.now() - this.hereAt < GONE; }
+
+  snapshot() {
+    const v = this.now, { inside } = v;
+    return {
+      format: FORMAT, game: "infinite-adventure", session_id: this.session, written_at: new Date().toISOString(),
+      connected: this.isHere, screen: this.isHere ? this.screen : "away", quiet: !this.isHere || SCREENS[this.screen],
+      story: { region: this.region.name, about: this.region.sentence, seed: v.seed, turn: v.turn },
+      player: { name: this.region.player, who: this.region.who, wounds: v.wounds, carried: v.carried },
+      clock: v.clock, weather: v.weather,
+      place: { title: v.title, look: v.look, indoors: v.indoors, building: inside?.kind ?? null, floor: inside?.floor ?? null, at_m: v.at },
+      looking_at: this.looking,
+      people_here: v.people.map((p) => ({ name: p.name, looks: p.words, role: p.role, faction: p.faction, state: p.state || null })),
+      question: v.trip?.canGo ? v.trip.words : null,
+      recent: v.story.slice(-STORY).map((t) => ({ said: t.action, telling: t.telling, can: t.can, place: t.place, day: t.clock.day, time: t.clock.time })),
+      factions: v.factions, promises: promises(v), events: this.events,
+    };
+  }
+
+  /** Written beside the file and moved over it, so a reader never sees half. Trouble here never reaches the game. */
+  write() {
+    if (!this.now) return;
+    this.isStale = true;
+    this.writing ??= (async () => {
+      try {
+        await mkdir(dirname(this.file), { recursive: true });
+        while (this.isStale) { this.isStale = false; await writeFile(`${this.file}.new`, JSON.stringify(this.snapshot(), null, 1)); await rename(`${this.file}.new`, this.file); }
+      } catch (error) { console.error(`telemetry: ${error.message}`); } finally { this.writing = null; }
+    })();
+  }
+}

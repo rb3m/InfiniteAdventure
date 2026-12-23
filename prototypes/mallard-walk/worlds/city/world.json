@@ -1,0 +1,730 @@
+{
+ "campaign": "demo",
+ "setting": "city",
+ "seed": 1888,
+ "generator": 2,
+ "as_of_turn": 18,
+ "when": "night, foggy, after rain",
+ "world": "gaslamp fantasy, soot, brine, municipal pipes, petty bureaucracy and wet dread",
+ "places": [
+  {
+   "id": "loc_barmouth_sluice_arch_four",
+   "name": "Under Archway Four, Barmouth Sluices",
+   "summary": "Greasy stone steps above the sucking low-tide outflow, sheltered under dripping brickwork beneath an iron inspection catwalk.",
+   "archetype": "quay",
+   "size": [
+    12.0,
+    6.0
+   ],
+   "level": "lower",
+   "people": [
+    {
+     "name": "Barnaby Clout",
+     "note": "Night sluice-tender smelling of caraway gin",
+     "look": {
+      "build": 1.1,
+      "height": 1.78,
+      "coat": "#3a3f38",
+      "hat": "cap"
+     }
+    }
+   ],
+   "ground": "ashlar",
+   "walls": "brick",
+   "wear": 0.78,
+   "wetness": 0.9,
+   "light": {
+    "time": "night",
+    "fog": 0.75,
+    "colour": "#7a8b7e"
+   },
+   "props": [
+    {
+     "kind": "catwalk",
+     "count": 1,
+     "zone": "centre",
+     "material": "iron",
+     "note": "Rusted iron inspection catwalk bolted high beneath the dripping brick vault."
+    },
+    {
+     "kind": "railing",
+     "count": 2,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Slick iron safety railings guarding the dark water drop along the quay."
+    },
+    {
+     "kind": "damper_gate",
+     "count": 1,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Heavy sluice damper gate encrusted with pale brine and wet soot."
+    },
+    {
+     "kind": "valve",
+     "count": 3,
+     "zone": "edge",
+     "material": "copper",
+     "note": "Tarnished copper wheel valves protruding from damp brickwork above the outflow."
+    },
+    {
+     "kind": "pipe",
+     "count": 4,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Sweating municipal iron pipes weeping rust-stained condensation along the vault wall."
+    },
+    {
+     "kind": "grate",
+     "count": 2,
+     "zone": "scattered",
+     "material": "iron",
+     "note": "Clogged iron drain grates choked with river silt and sodden ash."
+    },
+    {
+     "kind": "lamp",
+     "count": 2,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Caged gaslamps sputtering behind salt-clouded glass near the archway mouth."
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Enamel municipal notice warning of tide surges and unauthorized sluice tampering."
+    },
+    {
+     "kind": "puddle",
+     "count": 5,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Oily brackish puddles pooling in worn hollows along the stone walkway."
+    },
+    {
+     "kind": "rat",
+     "count": 3,
+     "zone": "corner",
+     "material": "soot",
+     "note": "Slick dark rats nosing around the base of a damp brick pier."
+    },
+    {
+     "kind": "rope",
+     "count": 2,
+     "zone": "corner",
+     "material": "cloth",
+     "note": "Frayed mooring ropes coiled stiffly beside a corroded iron ring."
+    },
+    {
+     "kind": "bucket",
+     "count": 2,
+     "zone": "corner",
+     "material": "iron",
+     "note": "Dented inspection buckets holding stagnant brine and tallow stubs."
+    }
+   ],
+   "missing": [
+    "tide-level depth gauge",
+    "barnacles and wet algae",
+    "chained inspection ledger"
+   ]
+  },
+  {
+   "id": "loc_iron_weir_lane",
+   "name": "Iron-Weir Lane",
+   "summary": "A narrow alley of weeping brick tenements above the sluices, choked with coal fog and shuddering municipal pipes.",
+   "archetype": "street",
+   "size": [
+    5,
+    22.0
+   ],
+   "level": "upper",
+   "people": [
+    {
+     "name": "Aproned Stranger",
+     "note": "Hooded figure in a heavy rubberized apron waiting in a tenement entryway with an oilcloth sack.",
+     "look": {
+      "build": 1.05,
+      "height": 1.82,
+      "coat": "#2b2d2f",
+      "hat": "hood"
+     }
+    }
+   ],
+   "ground": "cobble",
+   "walls": "brick",
+   "wear": 0.85,
+   "wetness": 0.9,
+   "light": {
+    "time": "night",
+    "fog": 0.85,
+    "colour": "#5c7068"
+   },
+   "props": [
+    {
+     "kind": "steam_main",
+     "count": 2,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Shuddering, riveted municipal steam mains bolted along weeping brick walls."
+    },
+    {
+     "kind": "pipe",
+     "count": 6,
+     "zone": "edge",
+     "material": "copper",
+     "note": "Tarnished copper feeder pipes sweating condensation beside tenement foundations."
+    },
+    {
+     "kind": "valve",
+     "count": 4,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Heavy iron pressure wheels stamped with municipal inspection tags."
+    },
+    {
+     "kind": "lamp",
+     "count": 3,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Soot-rimmed gaslamps casting weak amber pools through coal fog."
+    },
+    {
+     "kind": "puddle",
+     "count": 5,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Oily rainwater puddles reflecting sickly gaslight between slick cobbles."
+    },
+    {
+     "kind": "grate",
+     "count": 3,
+     "zone": "centre",
+     "material": "iron",
+     "note": "Rusted iron storm grates venting warm, brine-scented steam from below."
+    },
+    {
+     "kind": "sign",
+     "count": 2,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Enamelled municipal notices warning of unscheduled pressure discharges."
+    },
+    {
+     "kind": "catwalk",
+     "count": 1,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Narrow overhead iron maintenance gantry spanning between upper tenement windows."
+    },
+    {
+     "kind": "washing_line",
+     "count": 2,
+     "zone": "scattered",
+     "material": "cloth",
+     "note": "Damp, soot-greyed laundry sagging between high tenement shutters."
+    },
+    {
+     "kind": "rat",
+     "count": 3,
+     "zone": "corner",
+     "material": "soot",
+     "note": "Slick, soot-darkened wharf rats scurrying along the wet brickwork."
+    },
+    {
+     "kind": "barrel",
+     "count": 2,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Sodden timber brine casks wedged beneath an overflowing downspout."
+    }
+   ],
+   "missing": [
+    "salt-crust efflorescence weeping from mortar",
+    "shuddering pipe vibration",
+    "sodden bureaucratic notices"
+   ]
+  },
+  {
+   "id": "loc_sluicegate_causeway",
+   "name": "Sluicegate Causeway - Pneumatic Kiosk",
+   "summary": "A greasy four-lane thoroughfare beneath shuddering steam mains; crouched in the shadow of a rattling pneumatic kiosk.",
+   "archetype": "street",
+   "size": [
+    28.0,
+    12.0
+   ],
+   "level": "upper",
+   "people": [
+    {
+     "name": "Night Constables",
+     "note": "Municipal watchmen in oilskin capes with galvanic lanterns, distracted by noises down the causeway.",
+     "look": {
+      "build": 1.15,
+      "height": 1.83,
+      "coat": "#1f2a38",
+      "hat": "brim"
+     }
+    },
+    {
+     "name": "Deputy Docketeer Gudgeon",
+     "note": "Waterboard clerk concussed on the kiosk floor as the harbor purge hits",
+     "look": {
+      "build": 0.9,
+      "height": 1.68,
+      "coat": "#4a4e54",
+      "hat": "cap"
+     }
+    }
+   ],
+   "ground": "cobble",
+   "walls": "brick",
+   "wear": 0.75,
+   "wetness": 0.85,
+   "light": {
+    "time": "night",
+    "fog": 0.75,
+    "colour": "#c89d54"
+   },
+   "props": [
+    {
+     "kind": "kiosk",
+     "count": 1,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Rattling pneumatic dispatch kiosk bolted to the kerb, slots crusted with salt."
+    },
+    {
+     "kind": "steam_main",
+     "count": 2,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Overhead shuddering steam mains dripping hot condensation onto the thoroughfare."
+    },
+    {
+     "kind": "pipe",
+     "count": 6,
+     "zone": "edge",
+     "material": "copper",
+     "note": "Sweating pneumatic tubes snaking down the soot-stained wall into the kiosk."
+    },
+    {
+     "kind": "valve",
+     "count": 3,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Seized pressure-relief valves weeping grey steam beside numbered municipal plates."
+    },
+    {
+     "kind": "lamp",
+     "count": 4,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Soot-dimmed gaslamps casting jaundiced halos through the drifting river fog."
+    },
+    {
+     "kind": "grate",
+     "count": 4,
+     "zone": "scattered",
+     "material": "iron",
+     "note": "Sunken storm grates choked with slick black mud and brine runoff."
+    },
+    {
+     "kind": "puddle",
+     "count": 8,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Oil-slicked rainwater puddles reflecting pale gaslight between the greasy cobbles."
+    },
+    {
+     "kind": "sign",
+     "count": 2,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Chipped municipal tariff boards warning against unauthorized pneumatic dispatch use."
+    },
+    {
+     "kind": "railing",
+     "count": 3,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Salt-pitted guard railings bordering the slick kerb along the causeway."
+    },
+    {
+     "kind": "crate",
+     "count": 3,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Sodden dispatch crates stamped with faded seals stacked against the wall."
+    },
+    {
+     "kind": "rat",
+     "count": 4,
+     "zone": "corner",
+     "material": "soot",
+     "note": "Slick-furred wharf rats nosing around the warm base of a pipe."
+    }
+   ],
+   "missing": [
+    "pneumatic canisters",
+    "peeling bureaucratic notices",
+    "oil slicks"
+   ]
+  },
+  {
+   "id": "loc_lower_sluice_walkway",
+   "name": "Lower Sluice Walkway - Weepers' Arch",
+   "summary": "Greasy timber gangway beneath weeping brick arches and shuddering steam mains, enveloped in sulfurous fog.",
+   "archetype": "quay",
+   "size": [
+    24.0,
+    4
+   ],
+   "level": "lower",
+   "people": [
+    {
+     "name": "Sluice-Watchman",
+     "note": "Municipal watchman in gutta-percha overalls, scalded and blowing an alarm horn at Weepers' Arch",
+     "look": {
+      "build": 1.15,
+      "height": 1.8,
+      "coat": "#3d352e",
+      "hat": "brim"
+     }
+    },
+    {
+     "name": "Weepers' Arch Night Watch",
+     "note": "Waterboard constables with bullseye lanterns closing in on Archway Seven following the horn alarm.",
+     "look": {
+      "build": 1.1,
+      "height": 1.81,
+      "coat": "#1c2833",
+      "hat": "brim"
+     }
+    }
+   ],
+   "ground": "timber",
+   "walls": "brick",
+   "wear": 0.85,
+   "wetness": 0.95,
+   "light": {
+    "time": "night",
+    "fog": 0.9,
+    "colour": "#7a8248"
+   },
+   "props": [
+    {
+     "kind": "steam_main",
+     "count": 2,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Shuddering riveted mains weeping scalding condensation along the brick vault."
+    },
+    {
+     "kind": "pipe",
+     "count": 5,
+     "zone": "edge",
+     "material": "copper",
+     "note": "Verdigris-streaked feeder pipes bolted beside the walkway."
+    },
+    {
+     "kind": "valve",
+     "count": 4,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Seized wheel valves crusted with pale brine and soot."
+    },
+    {
+     "kind": "railing",
+     "count": 6,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Slick iron stanchions guarding the drop into dark sluice water."
+    },
+    {
+     "kind": "lamp",
+     "count": 3,
+     "zone": "scattered",
+     "material": "copper",
+     "note": "Dim gaslamp halos choked by thick sulfurous fog."
+    },
+    {
+     "kind": "puddle",
+     "count": 6,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Oily rainwater pools reflecting sickly yellow gaslight on warped planks."
+    },
+    {
+     "kind": "grate",
+     "count": 3,
+     "zone": "centre",
+     "material": "iron",
+     "note": "Rusted floor grates venting warm, briny steam from below."
+    },
+    {
+     "kind": "sign",
+     "count": 2,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Enamel municipal plaque warning of unscheduled pressure discharges."
+    },
+    {
+     "kind": "bucket",
+     "count": 2,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Slop buckets catching steady black drips from the archways."
+    },
+    {
+     "kind": "rat",
+     "count": 3,
+     "zone": "scattered",
+     "material": "soot",
+     "note": "Damp, soot-matted rats skulking behind the steam flanges."
+    }
+   ],
+   "missing": [
+    "mineral efflorescence on weeping mortar",
+    "hissing steam jets from leaking gaskets",
+    "grease sheen on timber planks"
+   ]
+  },
+  {
+   "id": "loc_archway_seven",
+   "name": "Archway Seven - Blind Flue Entrance",
+   "summary": "Salt-crusted brick alcove where a soot-choked iron damper-gate seals the disused flue beneath shuddering pneumatic lines.",
+   "archetype": "alcove",
+   "size": [
+    5.0,
+    5.0
+   ],
+   "level": "lower",
+   "people": [],
+   "ground": "cobble",
+   "walls": "brick",
+   "wear": 0.85,
+   "wetness": 0.25,
+   "light": {
+    "time": "night",
+    "fog": 0.75,
+    "colour": "#5f6e62"
+   },
+   "props": [
+    {
+     "kind": "damper_gate",
+     "count": 1,
+     "zone": "edge",
+     "material": "iron",
+     "note": "soot-choked iron damper-gate wedged shut over the disused flue"
+    },
+    {
+     "kind": "pipe",
+     "count": 4,
+     "zone": "edge",
+     "material": "copper",
+     "note": "shuddering pneumatic lines bolted along the upper brickwork"
+    },
+    {
+     "kind": "valve",
+     "count": 3,
+     "zone": "edge",
+     "material": "iron",
+     "note": "seized shutoff wheels crusted in pale brine deposits"
+    },
+    {
+     "kind": "steam_main",
+     "count": 1,
+     "zone": "edge",
+     "material": "iron",
+     "note": "wrapped municipal steam main trembling near the vaulted ceiling"
+    },
+    {
+     "kind": "lamp",
+     "count": 1,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "sputtering municipal gaslamp haloed in drifting night fog"
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "flaking enamel notice forbidding unauthorized flue entry"
+    },
+    {
+     "kind": "heap",
+     "count": 2,
+     "zone": "corner",
+     "material": "soot",
+     "note": "collapsed mounds of oily black soot swept from the brickwork"
+    },
+    {
+     "kind": "grate",
+     "count": 1,
+     "zone": "centre",
+     "material": "iron",
+     "note": "sunken floor drain clogged with wet ash and grit"
+    },
+    {
+     "kind": "bucket",
+     "count": 2,
+     "zone": "corner",
+     "material": "iron",
+     "note": "dented ash buckets brimming with damp cinders"
+    },
+    {
+     "kind": "rat",
+     "count": 3,
+     "zone": "scattered",
+     "material": "soot",
+     "note": "sleek soot-stained rats nosing along the mortar joints"
+    }
+   ],
+   "missing": [
+    "salt crust efflorescence",
+    "pneumatic pressure gauges",
+    "stamped inspection lead seals"
+   ]
+  },
+  {
+   "id": "loc_blind_flue",
+   "name": "The Blind Flue",
+   "summary": "A suffocatingly dry, soot-choked conduit sealed behind Archway Seven, humming with the mechanical clatter of pneumatic transit pipes.",
+   "archetype": "flue",
+   "size": [
+    18.0,
+    2.0
+   ],
+   "level": "lower",
+   "people": [],
+   "ground": "soot",
+   "walls": "brick",
+   "wear": 0.85,
+   "wetness": 0.05,
+   "light": {
+    "time": "night",
+    "fog": 0.7,
+    "colour": "#8a6e4b"
+   },
+   "props": [
+    {
+     "kind": "pipe",
+     "count": 8,
+     "zone": "edge",
+     "material": "copper",
+     "note": "Clattering pneumatic transit tubes bolted in twin rows along the low wall."
+    },
+    {
+     "kind": "valve",
+     "count": 4,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Seized iron shutoff wheels crusted in dry grey ash."
+    },
+    {
+     "kind": "damper_gate",
+     "count": 2,
+     "zone": "centre",
+     "material": "iron",
+     "note": "Heavy slotted flue dampers wedged half-open across the narrow passage."
+    },
+    {
+     "kind": "lamp",
+     "count": 2,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Caged lamps guttering weakly behind soot-clouded glass."
+    },
+    {
+     "kind": "sign",
+     "count": 2,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Stamped municipal notice plates warning of pneumatic dispatch hours."
+    },
+    {
+     "kind": "heap",
+     "count": 5,
+     "zone": "scattered",
+     "material": "soot",
+     "note": "Soft drifts of dry black ash kicked against the base."
+    },
+    {
+     "kind": "grate",
+     "count": 3,
+     "zone": "centre",
+     "material": "iron",
+     "note": "Clogged floor vents choked with caked clinker and dead cinders."
+    },
+    {
+     "kind": "bucket",
+     "count": 2,
+     "zone": "corner",
+     "material": "iron",
+     "note": "Dented ash buckets brimming with grey sweepings."
+    },
+    {
+     "kind": "rat",
+     "count": 3,
+     "zone": "scattered",
+     "material": "soot",
+     "note": "Ash-dusted rats nosing through dry grit near the warm pipes."
+    },
+    {
+     "kind": "shelf",
+     "count": 1,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Warped tally rack holding brittle dispatch slips."
+    }
+   ],
+   "missing": [
+    "pneumatic dispatch canisters",
+    "chalk tally marks",
+    "ash shovel"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "loc_barmouth_sluice_arch_four",
+   "to": "loc_iron_weir_lane",
+   "side": "N",
+   "via": "steps",
+   "why": "Hauled the specimen box up the greasy stone steps from the sluice outflow into Iron-Weir Lane."
+  },
+  {
+   "from": "loc_iron_weir_lane",
+   "to": "loc_sluicegate_causeway",
+   "side": "N",
+   "via": "gap",
+   "why": "Broke out of the narrow tenement alley onto the four-lane Sluicegate Causeway."
+  },
+  {
+   "from": "loc_sluicegate_causeway",
+   "to": "loc_lower_sluice_walkway",
+   "side": "E",
+   "via": "steps",
+   "why": "Descended from the pneumatic kiosk on the upper causeway into the fog of the Lower Sluice Walkway to escape the harbor-wash purge."
+  },
+  {
+   "from": "loc_lower_sluice_walkway",
+   "to": "loc_archway_seven",
+   "side": "E",
+   "via": "gap",
+   "why": "Fled along the timber gantry to the brick alcove at Archway Seven."
+  },
+  {
+   "from": "loc_archway_seven",
+   "to": "loc_blind_flue",
+   "side": "E",
+   "via": "hatch",
+   "why": "Wrenched open the iron damper-gate and scrambled through the crawl-slit into the dry Blind Flue.",
+   "shut": true
+  }
+ ],
+ "player": "Sable, a mudlark in hobnail boots and rags. Carries a triangular iron key, a lead-lined Waterboard specimen box holding a ticking hydraulic lung, and an emptied dispatch canister."
+}

@@ -1,0 +1,133 @@
+// Test G: serves the page and plays the turns, on this machine only.
+//
+//     node prototypes/walkable-game/serve.mjs [seed]      then http://localhost:6873
+//
+// The page says what the player does and nothing else. What is true is decided here.
+import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Game, Refusal } from "./src/game.mjs";
+import { ask as askMaster } from "./src/master.mjs";
+import { Painter } from "./src/painter.mjs";
+import { Telemetry } from "./src/telemetry.mjs";
+import { land, look, region, view } from "./src/view.mjs";
+
+// Everything the 3D page may load, by name. Nothing else on disk is served.
+const FILES = {
+  "/walk": "walk.html", "/look.json": "data/look.json",
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "things"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
+  ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
+};
+const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, MOST_BODY = 4096, SEED = 10001;
+const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
+export const content = async () => ({ recipe: await load("../walkable-tests/telling/forest.recipe.json"), life: await load("../walkable-tests/telling/forest.life.json"), data: await load("data/alderweir.json") });
+class Fault extends Error { constructor(status, message) { super(message); this.status = status; } }
+
+export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter = new Painter(join(folder, "portraits")) } = {}) {
+  const parts = await content(), path = join(folder, "game.json"), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+  const saved = await readFile(path, "utf8").then(JSON.parse, (error) => { if (error.code === "ENOENT") return null; throw error; });
+  let game = new Game(parts, seed, saved), isBusy = false, shown = { map: view(game), eye: look(game) };
+  const telemetry = new Telemetry(join(folder, "telemetry.json"), region(game));
+  telemetry.update(shown.map);
+
+  async function save(one) {
+    await mkdir(folder, { recursive: true });
+    await writeFile(`${path}.new`, JSON.stringify(one.toSave()));
+    await rename(`${path}.new`, path);
+  }
+  /** What the game master was told and answered, one line a turn, for finding out why something was said. */
+  async function keepLog() {
+    const lines = game.log.splice(0).map((t) => `${JSON.stringify({ seed: game.seed, ...t })}\n`).join("");
+    if (lines) await appendFile(join(folder, "turns.jsonl"), lines).catch((error) => console.error(error));
+  }
+  const paintThose = (names) => { for (const n of names) { const one = game.S.people[n]; painter.want(game.person(n), game.seed); if (one.hurt) painter.want(game.person(n), game.seed, true); } };
+
+  const actions = {
+    "/turn": async ({ words }) => {
+      if (words !== undefined && (typeof words !== "string" || !words.trim())) throw new Fault(400, "Say what you do.");
+      const told = await game.turn(words, ask);
+      return () => paintThose(told.people);
+    },
+    "/walk": async (body) => { await game.walk(body); },
+    "/stride": async (body) => { await game.stride(body); },
+    "/take": async ({ kind }) => { await game.take(String(kind)); },
+    "/wait": async ({ until }) => { await game.wait(until); },
+    "/undo": () => { game.undo(); },
+    "/new": async ({ seed: wanted }) => {
+      const n = wanted === undefined ? game.seed : wanted;
+      if (!Number.isInteger(n) || n < 1 || n > 999_999) throw new Fault(400, "A seed is a whole number up to 999999.");
+      const next = new Game(parts, n);
+      // The old story is kept beside the new one, never thrown away.
+      await mkdir(folder, { recursive: true });
+      await writeFile(join(folder, `game-${game.seed}-${Date.now()}.json`), JSON.stringify(game.toSave()));
+      game = next;
+    },
+  };
+
+  async function post(request, name) {
+    // Any web page can send a request to localhost, and this one starts an agent. Only our own page may.
+    if (!hosts.some((host) => request.headers.origin === `http://${host}`)) throw new Fault(403, "Not from here.");
+    if (!request.headers["content-type"]?.startsWith("application/json")) throw new Fault(415, "JSON only.");
+    if (name !== "/here" && !Object.hasOwn(actions, name)) throw new Fault(404, "No such thing.");
+    let text = "";
+    for await (const part of request) { text += part; if (text.length > MOST_BODY) throw new Fault(413, "That is too long."); }
+    let body;
+    try { body = JSON.parse(text || "{}"); } catch { throw new Fault(400, "That was not JSON."); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Fault(400, "That was not JSON.");
+    // Saying one is still there is not a move, so it may come at any time.
+    if (name === "/here") { telemetry.here(body); return {}; }
+    if (isBusy) throw new Fault(409, "The last turn is still being told.");
+    isBusy = true;
+    // Nothing counts until it is on disk: if saving fails, the game in memory goes back too.
+    const before = { game, S: game.S, past: game.past };
+    try {
+      const after = await actions[name](body);
+      const next = { map: view(game), eye: look(game) };
+      await save(game);
+      shown = next;
+      // Past this point the turn has happened, so nothing may fail it.
+      try { after?.(); telemetry.update(shown.map, name); } catch (error) { console.error(error); }
+      return shown[body.eye ? "eye" : "map"];
+    } catch (error) {
+      game = before.game;
+      Object.assign(game, { S: before.S, past: before.past });
+      throw error;
+    } finally { await keepLog(); isBusy = false; }
+  }
+
+  async function get(name) {
+    if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
+    if (name === "/region") return ["application/json", JSON.stringify(region(game))];
+    if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, isBusy })];
+    if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, isBusy })];
+    const hex = /^\/land\/(-?\d),(-?\d)$/.exec(name);
+    if (hex) { const l = land(game, `${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "Too far to see."); return ["application/json", JSON.stringify(l)]; }
+    if (Object.hasOwn(FILES, name)) return [name.endsWith(".js") ? "text/javascript" : name.endsWith(".json") ? "application/json" : "text/html", await readFile(join(HERE, FILES[name]))];
+    const face = /^\/portrait\/(\d{1,2})(-hurt)?$/.exec(name), person = face && parts.data.people[+face[1]];
+    // Only faces the player has met; asking for another is the same as asking for nothing.
+    if (!person || !game.S.met.includes(person.name)) throw new Fault(404, "No such thing.");
+    try { return ["image/jpeg", await readFile(painter.file(game.seed, person.name, Boolean(face[2])))]; } catch { throw new Fault(404, "Not painted yet."); }
+  }
+
+  return createServer(async (request, response) => {
+    const send = (status, type, body) => response.writeHead(status, { "content-type": type.startsWith("image") ? type : `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff" }).end(body);
+    try {
+      if (!hosts.includes(request.headers.host)) throw new Fault(403, "Not from here.");
+      const { pathname } = new URL(request.url, "http://localhost");
+      if (request.method === "POST") return send(200, "application/json", JSON.stringify(await post(request, pathname)));
+      if (request.method !== "GET") throw new Fault(405, "No.");
+      return send(200, ...(await get(pathname)));
+    } catch (error) {
+      if (!(error instanceof Fault) && !(error instanceof Refusal)) console.error(error);
+      const status = error.status ?? (error instanceof Refusal ? 422 : 500);
+      return send(status, "application/json", JSON.stringify({ error: status === 500 ? (/game master/.test(error.message) ? error.message : "Something broke. Nothing has changed.") : error.message }));
+    }
+  });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const server = await makeServer({ seed: Number(process.argv[2]) || SEED });
+  server.listen(PORT, "127.0.0.1", () => console.log(`http://localhost:${PORT}`));
+}

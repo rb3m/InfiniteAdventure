@@ -1,0 +1,2422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alderweir: five regions from one recipe</title>
+<style>
+:root { --ink:#22302a; --soft:#5d6b62; --paper:#f3f4ee; --line:#cfd5c8; --accent:#8a3b1e; }
+* { box-sizing:border-box; } html,body { height:100%; margin:0; }
+body { font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--paper); display:grid; grid-template:auto 1fr / 1fr 340px; }
+header { grid-column:1/3; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
+h1 { font-size:18px; margin:0 8px 0 0; } button { font:inherit; padding:5px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:inherit; cursor:pointer; }
+button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); } button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#map { width:100%; height:100%; display:block; cursor:grab; touch-action:none; } main { position:relative; min:0; overflow:hidden; }
+.zoom { position:absolute; right:12px; bottom:12px; display:flex; gap:6px; }
+aside { border-left:1px solid var(--line); overflow:auto; padding:14px 16px; background:#fff; } h2 { font-size:17px; margin:0 0 4px; } h3 { font-size:14px; margin:16px 0 4px; }
+p { margin:4px 0 8px; } .soft { color:var(--soft); } ul { padding-left:18px; margin:4px 0; } li { margin:2px 0; } svg { width:100%; display:block; background:#faf9f4; border:1px solid var(--line); border-radius:4px; }
+@media (max-width:760px) { body { grid-template:auto 55vh auto / 1fr; } header,aside { grid-column:1; } aside { border-left:0; border-top:1px solid var(--line); } }
+</style></head><body>
+<header><h1 id="name"></h1><span id="seeds" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="other">Another region</button><label><input type="checkbox" id="secrets"> Show secrets</label></header>
+<main><canvas id="map" aria-label="Map of the region"></canvas><div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="all">Whole region</button><button id="town">Town</button></div></main>
+<aside id="side"></aside>
+<script>
+const { hash, random, clamp, cm, point, noise, length, distance, lerp, direction, toSegment, segmentsCross, segments, walkAlong, round, simplify, corners, outOf, toBox, keepsOff, apart, Grid, route } = (() => {
+// Plane geometry and seeded numbers. Only + - * / and square roots, which every browser
+// computes alike; sines and powers may differ in the last digit and would split worlds apart.
+
+function hash(...values) {
+  let h = 0x811c9dc5;
+  for (const value of values) {
+    const text = String(value);
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    h = Math.imul(h ^ 0x2c, 0x01000193);
+  }
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+function random(...seed) {
+  let state = hash(...seed);
+  const next = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  next.between = (low, high) => low + (high - low) * next();
+  next.whole = (low, high) => low + Math.floor(next() * (high - low + 1));
+  next.pick = (list) => list[Math.floor(next() * list.length)];
+  next.shuffle = (list) => {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(next() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+  return next;
+}
+
+const smooth = (t) => t * t * (3 - 2 * t);
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+const cm = (v) => Math.round(v * 100) / 100;
+const point = ([x, y]) => [cm(x), cm(y)];
+
+function lattice(seed, x, y) {
+  let h = Math.imul(x, 0x1f123bb5) ^ Math.imul(y, 0x5f356495) ^ seed;
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+
+/** Smooth noise in [0, 1). */
+function noise(seed, x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = smooth(x - ix), fy = smooth(y - iy);
+  const low = lattice(seed, ix, iy) * (1 - fx) + lattice(seed, ix + 1, iy) * fx;
+  const high = lattice(seed, ix, iy + 1) * (1 - fx) + lattice(seed, ix + 1, iy + 1) * fx;
+  return low * (1 - fy) + high * fy;
+}
+
+const length = (x, y) => Math.sqrt(x * x + y * y);
+const distance = (a, b) => length(a[0] - b[0], a[1] - b[1]);
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+/** A random direction, without trigonometry. */
+function direction(rng) {
+  for (;;) {
+    const x = rng.between(-1, 1), y = rng.between(-1, 1), r = length(x, y);
+    if (r > 0.1 && r < 1) return [x / r, y / r];
+  }
+}
+
+function toSegment(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], run = dx * dx + dy * dy;
+  const t = run ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / run, 0, 1) : 0;
+  return { t, away: length(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t) };
+}
+
+function segmentsCross(a, b, c, d) {
+  const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
+const segments = (line) => line.slice(1).map((b, i) => [line[i], b]);
+
+/** Points along a line, no more than `step` apart, each with its direction. */
+function walkAlong(line, step) {
+  const out = [];
+  for (const [a, b] of segments(line)) {
+    const run = distance(a, b), n = Math.max(1, Math.ceil(run / step));
+    if (run === 0) continue;
+    const dir = [(b[0] - a[0]) / run, (b[1] - a[1]) / run];
+    for (let i = 0; i < n; i++) out.push({ at: lerp(a, b, i / n), dir });
+  }
+  if (out.length) out.push({ at: line[line.length - 1], dir: out[out.length - 1].dir });
+  return out;
+}
+
+/** Rounds corners, keeping both ends. */
+function round(line, times = 1) {
+  for (let k = 0; k < times; k++) {
+    const out = [line[0]];
+    for (const [a, b] of segments(line)) out.push(lerp(a, b, 0.25), lerp(a, b, 0.75));
+    out.push(line[line.length - 1]);
+    line = out;
+  }
+  return line;
+}
+
+/** Drops points that hardly change the line. */
+function simplify(line, slack) {
+  if (line.length < 3) return line;
+  const a = line[0], b = line[line.length - 1];
+  let worst = 0, at = 0;
+  for (let i = 1; i < line.length - 1; i++) {
+    const { away } = toSegment(line[i], a, b);
+    if (away > worst) [worst, at] = [away, i];
+  }
+  if (worst <= slack) return [a, b];
+  return [...simplify(line.slice(0, at + 1), slack).slice(0, -1), ...simplify(line.slice(at), slack)];
+}
+
+/** An oriented box: centre, unit direction along its width, width, depth. */
+function corners({ at, dir, w, d }) {
+  const [x, y] = at, [ux, uy] = dir, [vx, vy] = [-uy, ux];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + (ux * w * i + vx * d * j) / 2, y + (uy * w * i + vy * d * j) / 2]);
+}
+
+/** From a box's own coordinates (x along the front, y inwards from it) to the world's. */
+function outOf(box, x, y) {
+  const [ux, uy] = box.dir, [vx, vy] = [-uy, ux], i = x - box.w / 2, j = y - box.d / 2;
+  return [box.at[0] + ux * i + vx * j, box.at[1] + uy * i + vy * j];
+}
+
+/** How far a point is outside an oriented box; 0 within it. */
+function toBox(b, p) {
+  const dx = p[0] - b.at[0], dy = p[1] - b.at[1], [ux, uy] = b.dir;
+  return length(Math.max(0, Math.abs(dx * ux + dy * uy) - b.w / 2), Math.max(0, Math.abs(dy * ux - dx * uy) - b.d / 2));
+}
+
+/** Whether a line keeps at least `room` metres from a box. Measured every half metre, so allow a little. */
+function keepsOff(line, b, room) {
+  const reach = length(b.w, b.d) / 2 + room;
+  return segments(line).every(([p, q]) => toSegment(b.at, p, q).away > reach || walkAlong([p, q], 0.5).every(({ at }) => toBox(b, at) >= room));
+}
+
+/** Whether two oriented boxes keep at least `room` metres apart (separating axes). */
+function apart(a, b, room) {
+  const [P, Q] = [corners(a), corners(b)];
+  return [a.dir, [-a.dir[1], a.dir[0]], b.dir, [-b.dir[1], b.dir[0]]].some(([x, y]) => {
+    const p = P.map((c) => c[0] * x + c[1] * y), q = Q.map((c) => c[0] * x + c[1] * y);
+    return Math.max(...p) + room <= Math.min(...q) || Math.max(...q) + room <= Math.min(...p);
+  });
+}
+
+/** A square grid over a box of ground, holding small numbers. */
+class Grid {
+  constructor([x0, y0, x1, y1], step) {
+    Object.assign(this, { x0, y0, step, nx: Math.ceil((x1 - x0) / step) + 1, ny: Math.ceil((y1 - y0) / step) + 1 });
+    this.cells = new Uint8Array(this.nx * this.ny);
+  }
+  index(x, y) {
+    const i = Math.round((x - this.x0) / this.step), j = Math.round((y - this.y0) / this.step);
+    return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? -1 : j * this.nx + i;
+  }
+  at(x, y) {
+    const k = this.index(x, y);
+    return k < 0 ? 255 : this.cells[k];
+  }
+  place(k) { return [this.x0 + (k % this.nx) * this.step, this.y0 + Math.floor(k / this.nx) * this.step]; }
+
+  /** Sets a flag on every cell within `reach` of a line. */
+  stroke(line, reach, flag) {
+    for (const [a, b] of segments(line)) {
+      const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - reach - this.x0) / this.step));
+      const i1 = Math.min(this.nx - 1, Math.ceil((Math.max(a[0], b[0]) + reach - this.x0) / this.step));
+      const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - reach - this.y0) / this.step));
+      const j1 = Math.min(this.ny - 1, Math.ceil((Math.max(a[1], b[1]) + reach - this.y0) / this.step));
+      for (let j = j0; j <= j1; j++) {
+        for (let i = i0; i <= i1; i++) {
+          if (toSegment([this.x0 + i * this.step, this.y0 + j * this.step], a, b).away <= reach) this.cells[j * this.nx + i] |= flag;
+        }
+      }
+    }
+  }
+
+  /** Sets a flag on every cell of an oriented box, grown by `extra`. */
+  fill(box, extra, flag) {
+    const reach = length(box.w / 2 + extra, box.d / 2 + extra), [ux, uy] = box.dir;
+    for (let y = box.at[1] - reach; y <= box.at[1] + reach; y += this.step) {
+      for (let x = box.at[0] - reach; x <= box.at[0] + reach; x += this.step) {
+        const k = this.index(x, y);
+        if (k < 0) continue;
+        const [px, py] = this.place(k), dx = px - box.at[0], dy = py - box.at[1];
+        if (Math.abs(dx * ux + dy * uy) <= box.w / 2 + extra && Math.abs(dy * ux - dx * uy) <= box.d / 2 + extra) this.cells[k] |= flag;
+      }
+    }
+  }
+
+  /** Whether an oriented box is clear of every flag in `flags`. */
+  clear(box, flags) {
+    const nx = Math.ceil(box.w / 1.5), ny = Math.ceil(box.d / 1.5);
+    for (let j = 0; j <= ny; j++) {
+      for (let i = 0; i <= nx; i++) {
+        const [x, y] = outOf(box, (box.w * i) / nx, (box.d * j) / ny);
+        if (this.at(x, y) & flags) return false;
+      }
+    }
+    return true;
+  }
+}
+
+/**
+ * The cheapest way over a grid of ground. `cost(k)` is the price of a cell, or 0 if it is shut.
+ * `done(k)` says whether a cell is journey's end. Returns points, or null.
+ */
+function route(grid, from, cost, done) {
+  const { nx, ny } = grid, start = grid.index(...from), best = new Float64Array(nx * ny).fill(Infinity), back = new Int32Array(nx * ny).fill(-1);
+  const heap = [[0, start]];
+  const push = (item) => {
+    let i = heap.push(item) - 1;
+    while (i > 0) {
+      const up = (i - 1) >> 1;
+      if (heap[up][0] <= heap[i][0]) break;
+      [heap[up], heap[i]] = [heap[i], heap[up]];
+      i = up;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ;) {
+        let low = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[low][0]) low = c;
+        if (low === i) break;
+        [heap[low], heap[i]] = [heap[i], heap[low]];
+        i = low;
+      }
+    }
+    return top;
+  };
+  best[start] = 0;
+  while (heap.length) {
+    const [spent, k] = pop();
+    if (spent > best[k]) continue;
+    if (done(k)) {
+      const out = [];
+      for (let c = k; c >= 0; c = back[c]) out.push(grid.place(c));
+      return out.reverse();
+    }
+    const i = k % nx, j = (k - i) / nx;
+    for (let dj = -1; dj <= 1; dj++) {
+      for (let di = -1; di <= 1; di++) {
+        if ((!di && !dj) || i + di < 0 || j + dj < 0 || i + di >= nx || j + dj >= ny) continue;
+        const n = (j + dj) * nx + i + di, price = cost(n);
+        if (!price) continue;
+        const total = spent + price * (di && dj ? 1.4142135623730951 : 1);
+        if (total < best[n]) {
+          best[n] = total;
+          back[n] = k;
+          push([total, n]);
+        }
+      }
+    }
+  }
+  return null;
+}
+
+return { hash, random, clamp, cm, point, noise, length, distance, lerp, direction, toSegment, segmentsCross, segments, walkAlong, round, simplify, corners, outOf, toBox, keepsOff, apart, Grid, route };
+})();
+const { ACROSS, hexName, centre, insideHex, box, sketch, toWater, bridge, groundAt } = (() => {
+// The region sketch: which ground lies where, the whole creek, and every road and path.
+// It is drawn before anything else, so that no place depends on the way you came.
+
+const ACROSS = 500;                       // a hex, flat side to flat side, in metres
+const ROWS = ACROSS * 0.8660254037844386, CORNER = ACROSS * 0.5773502691896258;
+const STEPS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+const RADIUS = 2, WATER = 1, BANK = 2, PATH = 4;
+
+const hexName = (q, r) => `${q},${r}`;
+const centre = (q, r) => [ACROSS * (q + r / 2), ROWS * r];
+
+/** How far a point is inside a hex's edge; negative when outside. */
+function insideHex([cx, cy], [x, y]) {
+  const dx = Math.abs(x - cx), dy = Math.abs(y - cy);
+  return ACROSS / 2 - Math.max(dx, dx * 0.5 + dy * 0.8660254037844386);
+}
+
+function box([cx, cy], extra) {
+  return [cx - ACROSS / 2 - extra, cy - CORNER - extra, cx + ACROSS / 2 + extra, cy + CORNER + extra];
+}
+
+/** A point on the shared edge of two neighbours: `shift` metres along it from the middle. */
+function onEdge(a, step, shift) {
+  const [cx, cy] = a.centre, [nx, ny] = centre(a.q + STEPS[step][0], a.r + STEPS[step][1]);
+  const ux = (nx - cx) / ACROSS, uy = (ny - cy) / ACROSS;
+  return [(cx + nx) / 2 - uy * shift, (cy + ny) / 2 + ux * shift];
+}
+
+/** The same edge has one name whichever side you stand on. */
+const edgeName = (a, b) => [a, b].sort().join("|");
+
+function sketch(recipe, seed) {
+  for (let salt = 0; salt < 200; salt++) {
+    const made = attempt(recipe, seed, salt);
+    if (made) return made;
+  }
+  throw new Error(`no region could be drawn for seed ${seed}`);
+}
+
+function attempt(recipe, seed, salt) {
+  const rng = random(seed, "sketch", salt), hexes = [], byName = {};
+  for (let r = -RADIUS; r <= RADIUS; r++) {
+    for (let q = -RADIUS; q <= RADIUS; q++) {
+      if (Math.abs(q + r) > RADIUS) continue;
+      const hex = { id: hexName(q, r), q, r, centre: centre(q, r) };
+      hexes.push(hex);
+      byName[hex.id] = hex;
+    }
+  }
+  const beside = (hex, step) => byName[hexName(hex.q + STEPS[step][0], hex.r + STEPS[step][1])];
+  const neighbours = (hex) => STEPS.map((_, step) => ({ step, hex: beside(hex, step) })).filter((n) => n.hex);
+  const rim = hexes.filter((h) => neighbours(h).length < 6);
+  const outward = (hex) => STEPS.map((_, step) => step).filter((step) => !beside(hex, step));
+
+  // --- Which way the water runs: every hex drains into one nearer the outlet ---
+  const outlet = rng.pick(rim), level = { [outlet.id]: cm(rng.between(8, 14)) }, drains = {}, open = [[0, outlet]];
+  while (open.length) {
+    open.sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1));
+    const [, hex] = open.shift();
+    for (const { hex: next } of neighbours(hex)) {
+      if (level[next.id] !== undefined) continue;
+      level[next.id] = cm(level[hex.id] + rng.between(2, 7));
+      drains[next.id] = hex.id;
+      open.push([level[next.id] + rng.between(0, 9), next]);
+    }
+  }
+  const downstream = (id) => (id ? [id, ...downstream(drains[id])] : []);
+  const longest = Math.max(...hexes.map((h) => downstream(h.id).length));
+  const spring = rng.pick(hexes.filter((h) => downstream(h.id).length >= Math.max(4, longest - 1)));
+  if (!spring) return null;
+  const main = downstream(spring.id);
+
+  // --- The town: where a road can come in on one bank and leave on the other ---
+  const stepTo = (a, b) => STEPS.findIndex((_, step) => beside(byName[a], step)?.id === b);
+  const outStep = rng.pick(outward(outlet));
+  const banks = (id) => {
+    const at = main.indexOf(id), inn = stepTo(id, main[at - 1]), out = at === main.length - 1 ? outStep : stepTo(id, main[at + 1]);
+    const left = [], right = [];
+    for (let s = (inn + 1) % 6; s !== out; s = (s + 1) % 6) left.push(s);
+    for (let s = (out + 1) % 6; s !== inn; s = (s + 1) % 6) right.push(s);
+    return [left, right].map((side) => side.filter((s) => beside(byName[id], s)));
+  };
+  const sites = main.slice(1).filter((id) => banks(id).every((side) => side.length) && neighbours(byName[id]).length === 6);
+  if (!sites.length) return null;
+  const town = byName[rng.pick(sites)];
+
+  // --- The creek ---
+  const joins = main.slice(1, -1).filter((id) => id !== town.id);
+  const others = hexes.filter((h) => !main.includes(h.id) && joins.includes(downstream(h.id).find((id) => main.includes(id))));
+  const second = others.length && rng() < 0.75 ? rng.pick(others) : null;
+  const side = {}, sideOf = (a, b) => (side[edgeName(a, b)] ??= rng() < 0.5 ? -1 : 1);
+  const heart = Object.fromEntries(hexes.map((h) => {
+    const [ux, uy] = direction(rng), far = rng.between(10, 60);
+    return [h.id, [h.centre[0] + ux * far, h.centre[1] + uy * far]];
+  }));
+  // An edge is measured from the hex whose name comes first, so both sides find the same point.
+  const crossing = (a, b, shift) => {
+    const [first, last] = [a, b].sort();
+    return onEdge(byName[first], stepTo(first, last), shift);
+  };
+  const shiftOf = {}, waterShift = (a, b) => (shiftOf[edgeName(a, b)] ??= sideOf(a, b) * rng.between(15, 70));
+  const course = (ids, end) => {
+    const marks = [{ at: heart[ids[0]], water: level[ids[0]] + 1 }];
+    ids.slice(1).forEach((id, i) => {
+      marks.push({ at: crossing(ids[i], id, waterShift(ids[i], id)), water: (level[ids[i]] + level[id]) / 2 });
+      marks.push({ at: heart[id], water: level[id] });
+    });
+    if (end) marks.push(end);
+    return marks;
+  };
+  const outAt = onEdge(outlet, outStep, sideOf(outlet.id, `out${outStep}`) * rng.between(15, 70));
+  const width = cm(rng.between(...recipe.region.creek.width));
+  const bend = (marks, line, amount) => {
+    const out = [];
+    marks.slice(1).forEach((b, i) => {
+      const a = marks[i], run = distance(a.at, b.at), n = Math.max(2, Math.round(run / 14)), [ux, uy] = [(b.at[0] - a.at[0]) / run, (b.at[1] - a.at[1]) / run];
+      for (let k = 0; k < n; k++) {
+        const t = k / n, off = (noise(hash(seed, "bend", salt, line), i * 7 + t * 3.5, 0.5) - 0.5) * 4 * t * (1 - t) * run * amount;
+        out.push([...lerp(a.at, b.at, t).map((v, c) => v + (c ? ux : -uy) * off), a.water + (b.water - a.water) * t]);
+      }
+    });
+    const end = marks[marks.length - 1];
+    out.push([...end.at, end.water]);
+    // Rounding averages neighbours, so heights that only fall go on only falling.
+    let line3 = out;
+    for (let k = 0; k < 2; k++) {
+      const next = [line3[0]];
+      for (let i = 1; i < line3.length; i++) for (const t of [0.25, 0.75]) next.push(line3[i].map((v, c) => line3[i - 1][c] + (v - line3[i - 1][c]) * t));
+      next.push(line3[line3.length - 1]);
+      line3 = next;
+    }
+    return line3;
+  };
+  const creek = [];
+  for (let amount = 0.6; ; amount *= 0.7) {
+    creek.length = 0;
+    const first = bend(course(main, { at: outAt, water: level[outlet.id] - 1 }), "main", amount);
+    creek.push({ id: "creek", width, points: first });
+    if (second) {
+      const ids = downstream(second.id), join = ids.findIndex((id) => main.includes(id)), marks = course(ids.slice(0, join + 1));
+      const heartAt = heart[ids[join]], meet = first.reduce((best, p) => (distance(p, heartAt) < distance(best, heartAt) ? p : best));
+      marks[marks.length - 1] = { at: [meet[0], meet[1]], water: meet[2] };
+      for (let i = marks.length - 2; i >= 0; i--) marks[i].water = Math.max(marks[i].water, marks[i + 1].water + 0.2);
+      creek.push({ id: "brook", width: cm(width * 0.6), points: bend(marks, "brook", amount) });
+    }
+    if (!tangled(creek)) break;
+    if (amount < 0.02) return null;
+  }
+  for (const reach of creek) reach.points = reach.points.map((p) => p.map(cm));
+  if (creek[1]) creek[1].points[creek[1].points.length - 1] = creek[0].points.reduce((best, p) => (distance(p, creek[1].points.at(-1)) < distance(best, creek[1].points.at(-1)) ? p : best));
+
+  // --- What kind of ground ---
+  const kinds = { [town.id]: "town" };
+  for (const { hex } of rng.shuffle(neighbours(town)).slice(0, rng.whole(2, 3))) kinds[hex.id] = "farmland";
+  let moor = rng.pick(rim.filter((h) => !kinds[h.id]));
+  for (let n = rng.whole(2, 5); n > 0 && moor; n--) {
+    kinds[moor.id] = "heath";
+    moor = rng.pick(neighbours(moor).map((x) => x.hex).filter((h) => !kinds[h.id]));
+  }
+  for (const h of hexes) h.kind = kinds[h.id] ??= "forest";
+
+  // --- Roads: through the town, over the creek, out of the region at both ends ---
+  const links = new Map(), exits = [];
+  const link = (a, b, cls) => links.has(edgeName(a, b)) || links.set(edgeName(a, b), { a, b, cls });
+  const [left, right] = banks(town.id), used = new Set([town.id]), beyond = rng.shuffle(recipe.region.beyond);
+  const leave = (hex, cls) => {
+    const steps = outward(hex).filter((s) => !(hex === outlet && s === outStep) && !exits.some((e) => e.hex === hex.id));
+    if (steps.length) exits.push({ hex: hex.id, step: rng.pick(steps), cls, to: beyond[exits.length % beyond.length] });
+    return steps.length > 0;
+  };
+  for (const way of [left, right]) {
+    let here = beside(town, rng.pick(way)), last = town;
+    if (used.has(here.id)) return null;
+    for (;;) {
+      used.add(here.id);
+      link(last.id, here.id, "road");
+      if (outward(here).length && leave(here, "road")) break;
+      const on = neighbours(here).map((n) => n.hex).filter((h) => !used.has(h.id) && neighbours(h).length <= neighbours(here).length);
+      if (!on.length) return null;
+      [last, here] = [here, rng.pick(on)];
+    }
+  }
+  const joined = new Set([town.id]);
+  const spread = () => {
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const { a, b } of links.values()) if (joined.has(a) !== joined.has(b)) { joined.add(a); joined.add(b); grew = true; }
+    }
+  };
+  for (spread(); joined.size < hexes.length; spread()) {
+    const gaps = hexes.filter((h) => joined.has(h.id)).flatMap((h) => neighbours(h).filter((n) => !joined.has(n.hex.id)).map((n) => [h.id, n.hex.id]));
+    link(...rng.pick(gaps), "path");
+  }
+  for (let n = rng.whole(2, 5); n > 0; n--) {
+    const h = rng.pick(hexes);
+    link(h.id, rng.pick(neighbours(h)).hex.id, "path");
+  }
+  for (let n = rng.whole(1, 2); n > 0; n--) leave(rng.pick(rim), "path");
+
+  // --- Drawing them ---
+  const hubs = {}, grids = {}, water = creek.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, half: c.width / 2 })));
+  for (const h of hexes) {
+    const grid = grids[h.id] = new Grid(box(h.centre, 18), 6);
+    for (const c of creek) {
+      grid.stroke(c.points, c.width / 2 + 16, BANK);
+      grid.stroke(c.points, c.width / 2 + 4, WATER);
+    }
+    for (let i = 0; !hubs[h.id]; i++) {
+      const [ux, uy] = direction(rng), far = rng.between(0, 60 + i * 2), p = [h.centre[0] + ux * far, h.centre[1] + uy * far];
+      if (!(grid.at(...p) & BANK)) hubs[h.id] = point(p);
+    }
+  }
+  const bumps = hash(seed, "ways", salt);
+  const leg = (hex, from, attempt) => {
+    const grid = grids[hex.id], goal = grid.index(...hubs[hex.id]), wet = 14 + attempt * 14;
+    const found = route(grid, from, (k) => {
+      const c = grid.cells[k], p = grid.place(k);
+      if (insideHex(hex.centre, p) < -12) return 0;
+      const rough = 1 + 1.6 * noise(bumps, p[0] / 70 + attempt * 31, p[1] / 70) + (insideHex(hex.centre, p) < 12 ? 6 : 0);
+      return rough * (c & WATER ? wet : c & BANK ? 3 : c & PATH ? 0.55 : 1);
+    }, (k) => k === goal);
+    return found && [from, ...found.slice(1, -1), hubs[hex.id]];
+  };
+  const paths = [];
+  const lay = (id, cls, ends, make) => {
+    const wide = cls === "road" ? 5 : 2.5;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const raw = make(attempt);
+      const drawn = raw && bridge(round(simplify(raw, 4), 2).map(point), wide, water);
+      if (!drawn) continue;
+      paths.push({ id, cls, width: wide, ends, points: drawn.points, bridges: drawn.bridges });
+      return drawn.points;
+    }
+    return null;
+  };
+  // Paths near the water's crossing point take the other half of the edge.
+  const pathShift = (a, b) => -sideOf(a, b) * rng.between(45, 90);
+  for (const { a, b, cls } of links.values()) {
+    const at = crossing(a, b, pathShift(a, b));
+    const line = lay(`${cls}:${a}>${b}`, cls, [a, b], (n) => {
+      const one = leg(byName[a], at, n), two = leg(byName[b], at, n);
+      return one && two && [...one.reverse(), ...two.slice(1)];
+    });
+    if (!line) return null;
+    for (const id of [a, b]) grids[id].stroke(line, 4, PATH);
+  }
+  for (const e of exits) {
+    const hex = byName[e.hex], at = onEdge(hex, e.step, -sideOf(e.hex, `out${e.step}`) * rng.between(45, 90));
+    e.id = `exit:${e.hex}:${e.step}`;
+    const line = lay(e.id, e.cls, [e.hex, e.id], (n) => leg(hex, at, n)?.reverse());
+    if (!line) return null;
+    e.at = line[line.length - 1];
+    grids[e.hex].stroke(line, 4, PATH);
+  }
+
+  // --- The one-of-a-kind buildings: which hex has each ---
+  const only = {};
+  for (const kind of ["farmland", "forest", "heath"]) {
+    const here = hexes.filter((h) => h.kind === kind);
+    if (here.length) recipe.kinds[kind].buildings.forEach((b, i) => { if (b.how_many === "one") (only[rng.pick(here).id] ??= []).push(i); });
+  }
+  const start = rng.pick(hexes.filter((h) => h.kind === "forest"));
+  return { seed, spring: { at: point(heart[spring.id]), water: cm(level[spring.id] + 1) }, hexes: hexes.map(({ id, q, r, centre: c, kind }) => ({ id, q, r, centre: point(c), kind, hub: hubs[id], only: only[id] ?? [] })), creek, paths, exits, town: town.id, start: { hex: start.id, at: hubs[start.id] } };
+}
+
+/** Whether any two stretches of water cross. A brook may only touch where it joins. */
+function tangled(creek) {
+  const all = creek.flatMap((c, n) => segments(c.points).map(([a, b], i, list) => ({ a, b, n, i, last: n === 1 && i > list.length - 3 })));
+  // A brook comes in at an angle: it never runs along the creek on its way to joining it.
+  if (creek[1]) {
+    const join = creek[1].points[creek[1].points.length - 1], apart = (creek[0].width + creek[1].width) / 2 + 2;
+    for (const p of creek[1].points) {
+      const far = distance(p, join), away = Math.min(...segments(creek[0].points).map(([a, b]) => toSegment(p, a, b).away));
+      if (away < Math.min(apart, far * 0.4)) return true;
+    }
+  }
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      const p = all[i], q = all[j];
+      if (Math.abs(p.a[0] - q.a[0]) > 60 || Math.abs(p.a[1] - q.a[1]) > 60) continue;
+      if (segmentsCross(p.a, p.b, q.a, q.b) && !q.last) return true;
+      if (p.n === q.n && q.i - p.i > 12 && distance(p.a, q.a) < 16) return true;   // no hairpins
+    }
+  }
+  return false;
+}
+
+/** How far a point is from the water's edge: negative in the water. */
+function toWater(p, water) {
+  let best = Infinity;
+  for (const { a, b, half } of water) best = Math.min(best, toSegment(p, a, b).away - half);
+  return best;
+}
+
+/**
+ * Puts a straight deck wherever a way meets the water. Returns the way and its bridges, or
+ * null if it runs along the water, or ends in it.
+ */
+function bridge(line, wide, water) {
+  const [x0, x1] = [Math.min(...line.map((p) => p[0])) - 20, Math.max(...line.map((p) => p[0])) + 20];
+  const [y0, y1] = [Math.min(...line.map((p) => p[1])) - 20, Math.max(...line.map((p) => p[1])) + 20];
+  const near = water.filter(({ a, b }) => Math.max(a[0], b[0]) > x0 && Math.min(a[0], b[0]) < x1 && Math.max(a[1], b[1]) > y0 && Math.min(a[1], b[1]) < y1);
+  if (!near.length) return { points: line, bridges: [] };
+  const steps = walkAlong(line, 1).map((s) => s.at), margin = wide / 2 + 0.8, out = [], bridges = [];
+  const wet = steps.map((p) => toWater(p, near) < margin);
+  if (wet[0] || wet[wet.length - 1]) return null;
+  for (let i = 0; i < steps.length; i++) {
+    if (!wet[i]) { out.push(steps[i]); continue; }
+    let j = i;
+    while (wet[j]) j++;
+    const a = steps[Math.max(0, i - 1)], b = steps[j], half = Math.max(...near.map((w) => w.half));
+    // It must cross the water, and squarely enough: at 30 degrees or more.
+    const over = near.filter((w) => segmentsCross(a, b, w.a, w.b)), run = distance(a, b);
+    const square = over.some((w) => Math.abs((w.b[0] - w.a[0]) * (b[1] - a[1]) - (w.b[1] - w.a[1]) * (b[0] - a[0])) >= 0.5 * run * distance(w.a, w.b));
+    if (!square || distance(a, b) > half * 4 + wide + 8) return null;
+    bridges.push({ from: point(a), to: point(b), width: cm(wide + 0.6) });
+    i = j - 1;
+  }
+  const kept = [];
+  let from = 0;
+  // Thin the points again, but never across a bridge, or the deck would no longer be under the way.
+  const ends = bridges.flatMap((b) => [b.from, b.to]).map((p) => out.findIndex((q) => distance(point(q), p) < 0.001));
+  for (const end of [...ends, out.length - 1]) {
+    const part = simplify(out.slice(from, end + 1), 0.3);
+    kept.push(...(kept.length ? part.slice(1) : part));
+    from = end;
+  }
+  return { points: kept.map(point), bridges };
+}
+
+/** The height of the ground: a valley around the water, with hills growing away from it. */
+function groundAt(sk, p) {
+  let sum = 0, weight = 0, near = Infinity, bank = -Infinity;
+  for (const c of sk.creek) {
+    for (let i = 0; i < c.points.length; i++) {
+      const [x, y, water] = c.points[i];
+      // Near the water the ground is a bank, and stands above that water whatever lies lower down.
+      if (i && Math.abs(x - p[0]) < 60 && Math.abs(y - p[1]) < 60) {
+        const from = c.points[i - 1], { t, away } = toSegment(p, from, c.points[i]);
+        if (away < c.width / 2 + 16) bank = Math.max(bank, from[2] + (water - from[2]) * t + 0.3);
+      }
+      const d = length(x - p[0], y - p[1]), w = 1 / ((d * d + 9) * (d * d + 9));
+      near = Math.min(near, d);
+      sum += w * (water + 0.7 + 0.045 * Math.min(d, 260));
+      weight += w;
+    }
+  }
+  return cm(Math.max(bank, sum / weight + 9 * (noise(hash(sk.seed, "hills"), p[0] / 160, p[1] / 160) - 0.35) * clamp((near - 25) / 120, 0, 1)));
+}
+
+return { ACROSS, hexName, centre, insideHex, box, sketch, toWater, bridge, groundAt };
+})();
+const { inside, roundRect } = (() => {
+// The inside of one building: floors, rooms, doors, stairs, furniture, locks and hidden things.
+// It depends only on the building's own record, so it can be asked for at any time.
+
+const LEAST = 2.5, CELL = 0.25;              // the narrowest room; the grid furniture is tried on
+const right = (r) => r.x + r.w, top = (r) => r.y + r.d;
+const overlap = (a, b, gap = 0) => a.x < right(b) + gap && right(a) > b.x - gap && a.y < top(b) + gap && top(a) > b.y - gap;
+const within = (a, b, gap = 0) => a.x >= b.x + gap - 1e-9 && right(a) <= right(b) - gap + 1e-9 && a.y >= b.y + gap - 1e-9 && top(a) <= top(b) - gap + 1e-9;
+
+/** Cuts a floor into rooms. `clearOf` are places on the outer walls a new wall must not meet. */
+function rooms(rng, floor, wanted, clearOf) {
+  const out = [floor];
+  for (let tries = 0; out.length < wanted && tries < 30; tries++) {
+    const at = out.reduce((best, r, i) => (r.w * r.d > out[best].w * out[best].d ? i : best), 0), r = out[at];
+    const upright = r.w >= r.d ? rng() < 0.85 : rng() < 0.15, run = upright ? r.w : r.d;
+    if (run < LEAST * 2) { if ((upright ? r.d : r.w) < LEAST * 2) break; continue; }
+    const cut = Math.round(rng.between(LEAST, run - LEAST) * 2) / 2;
+    if (cut < LEAST || run - cut < LEAST) continue;
+    // A new wall must not meet an outside door.
+    if (clearOf.some((d) => (upright && !d.upright && (d.y === r.y || d.y === top(r)) && Math.abs(d.x - r.x - cut) < 1) || (!upright && d.upright && (d.x === r.x || d.x === right(r)) && Math.abs(d.y - r.y - cut) < 1))) continue;
+    out.splice(at, 1, ...(upright
+      ? [{ ...r, w: cut }, { ...r, x: r.x + cut, w: r.w - cut }]
+      : [{ ...r, d: cut }, { ...r, y: r.y + cut, d: r.d - cut }]));
+  }
+  return out;
+}
+
+/** The wall two rooms share, if a door fits in it. */
+function sharedWall(a, b) {
+  const upright = right(a) === b.x || right(b) === a.x, level = top(a) === b.y || top(b) === a.y;
+  if (upright) {
+    const low = Math.max(a.y, b.y), high = Math.min(top(a), top(b));
+    if (high - low >= 1.5) return { x: right(a) === b.x ? b.x : a.x, low, high, upright: true };
+  }
+  if (level) {
+    const low = Math.max(a.x, b.x), high = Math.min(right(a), right(b));
+    if (high - low >= 1.5) return { y: top(a) === b.y ? b.y : a.y, low, high, upright: false };
+  }
+  return null;
+}
+
+/** The floor a door needs clear on both sides. */
+const swing = (d) => (d.upright ? { x: d.x - 1, y: d.y - 0.5, w: 2, d: 1 } : { x: d.x - 0.5, y: d.y - 1, w: 1, d: 2 });
+
+/** Doors joining every room on a floor: enough for one way round, and sometimes one more. */
+function doors(rng, list, taken) {
+  const walls = [];
+  list.forEach((a, i) => list.slice(i + 1).forEach((b, k) => {
+    const wall = sharedWall(a, b);
+    if (wall) walls.push({ a: i, b: i + 1 + k, wall });
+  }));
+  const group = list.map((_, i) => i), out = [];
+  for (const { a, b, wall } of rng.shuffle(walls)) {
+    if (group[a] === group[b] && rng() > 0.2) continue;
+    const spots = [];
+    for (let t = wall.low + 0.75; t <= wall.high - 0.75; t += 0.25) {
+      const d = wall.upright ? { x: wall.x, y: t, upright: true } : { x: t, y: wall.y, upright: false };
+      if (![...taken, ...out.map(swing)].some((s) => overlap(swing(d), s))) spots.push(d);
+    }
+    if (!spots.length) continue;
+    out.push({ ...rng.pick(spots), a, b });
+    const [from, to] = [group[b], group[a]];
+    group.forEach((g, i) => { if (g === from) group[i] = to; });
+  }
+  return group.every((g) => g === group[0]) ? out : null;
+}
+
+/** Somewhere a flight of stairs fits in a room on each of two floors. */
+function stair(rng, below, above, taken) {
+  const spots = [];
+  below.forEach((a, i) => above.forEach((b, j) => {
+    for (const [w, d] of [[1, 2.5], [2.5, 1]]) {
+      const x0 = Math.max(a.x, b.x), x1 = Math.min(right(a), right(b)) - w, y0 = Math.max(a.y, b.y), y1 = Math.min(top(a), top(b)) - d;
+      // Against a wall on one floor at least, so that it does not stand in the middle of both.
+      for (let y = y0; y <= y1; y += 0.5) {
+        for (let x = x0; x <= x1; x += 0.5) {
+          const s = { x, y, w, d };
+          const walled = [a, b].some((r) => x === r.x || y === r.y || x + w === right(r) || y + d === top(r));
+          if (!walled || taken.some((t) => overlap(s, t))) continue;
+          // You step on at one end and off at the other, so each floor needs room at its own end.
+          for (const end of [0, 1]) {
+            const [on, off] = [foot(s, end), foot(s, 1 - end)];
+            if (within(on, a) && within(off, b) && ![on, off].some((f) => taken.some((t) => overlap(f, t)))) spots.push({ ...s, a: i, b: j, end });
+          }
+        }
+      }
+    }
+  }));
+  return spots.length ? rng.pick(spots) : null;
+}
+
+/** Whether somebody half a metre wide can get from every target to every other. */
+function passable(room, solids, targets, touch = [], arm = 0.1) {
+  const nx = Math.round(room.w / CELL), ny = Math.round(room.d / CELL), shut = new Uint8Array(nx * ny);
+  for (const s of solids) {
+    const i1 = Math.min(nx, Math.ceil((right(s) - room.x) / CELL)), j1 = Math.min(ny, Math.ceil((top(s) - room.y) / CELL));
+    for (let j = Math.max(0, Math.floor((s.y - room.y) / CELL)); j < j1; j++) for (let i = Math.max(0, Math.floor((s.x - room.x) / CELL)); i < i1; i++) shut[j * nx + i] = 1;
+  }
+  const free = (i, j) => i >= 0 && j >= 0 && i < nx - 1 && j < ny - 1 && !shut[j * nx + i] && !shut[j * nx + i + 1] && !shut[(j + 1) * nx + i] && !shut[(j + 1) * nx + i + 1];
+  const seen = new Uint8Array(nx * ny), queue = [];
+  const stand = (t) => {
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (free(i, j) && within({ x: room.x + i * CELL, y: room.y + j * CELL, w: 0.5, d: 0.5 }, t)) return j * nx + i;
+    return -1;
+  };
+  const marks = targets.map(stand);
+  if (marks.includes(-1)) return false;
+  if (!marks.length) return true;
+  queue.push(marks[0]);
+  seen[marks[0]] = 1;
+  while (queue.length) {
+    const k = queue.pop(), i = k % nx, j = (k - i) / nx;
+    for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (free(a, b) && !seen[b * nx + a]) { seen[b * nx + a] = 1; queue.push(b * nx + a); }
+  }
+  const at = (test) => {
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (seen[j * nx + i] && test({ x: room.x + i * CELL, y: room.y + j * CELL, w: 0.5, d: 0.5 })) return true;
+    return false;
+  };
+  return targets.every((t) => at((me) => within(me, t))) && touch.every((t) => at((me) => overlap(me, t, arm)));
+}
+
+/** The floor kept free at one of a stair's short ends. */
+const foot = (s, end) => (s.w > s.d ? { x: end ? right(s) : s.x - 0.75, y: s.y, w: 0.75, d: 1 } : { x: s.x, y: end ? top(s) : s.y - 0.75, w: 1, d: 0.75 });
+
+/** Where you stand to go through a door (both sides of it), or to take a stair. */
+const step = (d) => ({ x: d.x - 0.5, y: d.y - 0.5, w: 1, d: 1 });
+const ends = (s) => (s.w > s.d ? [{ x: s.x - 0.5, y: s.y, w: 0.5, d: 1 }, { x: right(s), y: s.y, w: 0.5, d: 1 }] : [{ x: s.x, y: s.y - 0.5, w: 1, d: 0.5 }, { x: s.x, y: top(s), w: 1, d: 0.5 }]);
+
+function furnish(rng, room, names, taken, targets) {
+  const solids = [];
+  for (const name of names) {
+    for (let tries = 0; tries < 12; tries++) {
+      const long = rng.whole(2, 6) * 0.25 + 0.25, deep = rng.whole(2, 3) * 0.25, side = rng.whole(0, 3), flat = side % 2 === 0;
+      const w = flat ? long : deep, d = flat ? deep : long;
+      if (room.w - w < 0.5 || room.d - d < 0.5) continue;
+      const slide = (run) => Math.round(rng.between(0, run) * 4) / 4;
+      const piece = { kind: name, x: side === 1 ? right(room) - w : flat ? room.x + slide(room.w - w) : room.x, y: side === 2 ? top(room) - d : flat ? room.y : room.y + slide(room.d - d), w, d };
+      if ([...taken, ...solids].some((t) => overlap(piece, t)) || !passable(room, [...taken.filter((t) => t.solid), ...solids, piece], targets, [...solids, piece])) continue;
+      solids.push(piece);
+      break;
+    }
+  }
+  return solids;
+}
+
+function inside(recipe, seed, building) {
+  for (let salt = 0; salt < 60; salt++) {
+    const made = attempt(recipe, seed, building, salt);
+    if (made) return made;
+  }
+  throw new Error(`no inside fits ${building.id}`);
+}
+
+function attempt(recipe, seed, b, salt) {
+  const rng = random(seed, b.id, "inside", salt), spec = recipe.kinds[b.ground].buildings[b.recipe], ease = Math.max(0, 1 - salt / 40);
+  const outer = [b.front, ...(b.back ? [b.back] : [])].map((d) => ({ ...d, upright: false }));
+  const floor = { x: 0, y: 0, w: b.w, d: b.d }, name = (list, n) => rng.shuffle(list).slice(0, n);
+  const plan = [{ code: "g", name: "ground floor", list: rooms(rng, floor, Math.max(1, Math.round(spec.rooms.length * ease)), outer), kinds: [spec.rooms[0], ...name(spec.rooms.slice(1), 9)] }];
+  // The recipe's first room is the one the front door opens into: a taproom, not a scullery.
+  const hall = plan[0].list.findIndex((r) => r.y === 0 && b.front.x > r.x && b.front.x < right(r));
+  plan[0].list.unshift(...plan[0].list.splice(hall, 1));
+  if (b.upper) plan.push({ code: "u", name: "upper floor", list: rooms(rng, floor, Math.max(1, Math.round(rng.whole(1, spec.upper.length) * ease)), []), kinds: name(spec.upper, 9) });
+  if (b.cellar) plan.push({ code: "c", name: "cellar", list: rooms(rng, b.cellar, ease > 0.5 ? rng.whole(1, 2) : 1, b.cellar.exit ? [b.cellar.exit] : []), kinds: name(recipe.cellar_rooms.map((c) => c.kind), 9) });
+  const [ground] = plan, swings = outer.map(swing), stairs = [], flights = {};
+  for (const [code, kinds] of [["u", recipe.stairs], ["c", recipe.cellar_stairs]]) {
+    const other = plan.find((f) => f.code === code);
+    if (!other) continue;
+    // The clear floor before a stair counts as taken too, so two flights never block each other.
+    const taken = [...swings, ...(code === "c" && b.cellar.exit ? [swing(b.cellar.exit)] : []), ...stairs.flatMap((s) => [s, foot(s, 0), foot(s, 1)])];
+    const s = stair(rng, ground.list, other.list, taken);
+    if (!s) return null;
+    stairs.push({ ...s, code, kind: rng.pick(kinds) });
+    flights[code] = s;
+  }
+  const out = { id: b.id, rooms: [], links: [] }, reach = {}, roomId = (code, i) => `${b.id}/${code}${i}`;
+  for (const f of plan) {
+    const here = stairs.filter((s) => f.code === "g" || s.code === f.code);
+    f.taken = here.map(({ x, y, w, d }) => ({ x, y, w, d, solid: true }));
+    f.doors = f.list.length > 1 ? doors(rng, f.list, [...f.taken, ...(f.code === "g" ? swings : f.code === "c" && b.cellar.exit ? [swing(b.cellar.exit)] : [])]) : [];
+    if (!f.doors) return null;
+    f.doors.forEach((d) => out.links.push({ id: "", cls: "door", kind: rng.pick(recipe.doors.inside), ends: [roomId(f.code, d.a), roomId(f.code, d.b)], at: [d.x, d.y], upright: d.upright, floor: f.code, lock: null }));
+  }
+  for (const s of stairs) out.links.push({ id: "", cls: "stair", kind: s.kind, ends: [roomId("g", s.a), roomId(s.code, s.b)], rect: { x: s.x, y: s.y, w: s.w, d: s.d }, stand: { [roomId("g", s.a)]: ends(s)[s.end], [roomId(s.code, s.b)]: ends(s)[1 - s.end] }, lock: null });
+  const holds = (r, d) => d.x > r.x && d.x < right(r) && (d.y === r.y || d.y === top(r));
+  out.links.push({ id: "front", cls: "door", kind: b.front.kind, ends: [roomId("g", ground.list.findIndex((r) => holds(r, b.front))), b.front.to], at: [b.front.x, b.front.y], upright: false, floor: "g", outside: true, lock: null });
+  if (b.back) out.links.push({ id: "back", cls: "door", kind: b.back.kind, ends: [roomId("g", ground.list.findIndex((r) => holds(r, b.back))), b.back.to], at: [b.back.x, b.back.y], upright: false, floor: "g", outside: true, lock: null });
+  if (b.cellar?.exit) {
+    const e = b.cellar.exit, list = plan.find((f) => f.code === "c").list;
+    const at = list.findIndex((r) => (e.upright ? (e.x === r.x || e.x === right(r)) && e.y > r.y && e.y < top(r) : holds(r, e)));
+    out.links.push({ id: "secret", cls: "concealed door", kind: recipe.tunnel.kind, ends: [roomId("c", at), e.to], at: [e.x, e.y], upright: e.upright, floor: "c", lock: null });
+  }
+  out.links.forEach((l, i) => { l.id = `${b.id}/${l.id || `way${i}`}`; });
+
+  for (const f of plan) {
+    f.list.forEach((r, i) => {
+      const id = roomId(f.code, i), kind = f.kinds[i % f.kinds.length], mine = out.links.filter((l) => l.ends.includes(id));
+      const clear = mine.filter((l) => l.at).map((l) => swing({ x: l.at[0], y: l.at[1], upright: l.upright }));
+      const flightsHere = mine.filter((l) => l.rect).map((l) => l.rect), choose = mine.filter((l) => l.rect).map((l) => l.stand[id]);
+      const list = f.code === "c" ? recipe.cellar_rooms.find((c) => c.kind === kind).furniture : recipe.furniture[kind] ?? [];
+      const targets = [...mine.filter((l) => l.at).map((l) => step({ x: l.at[0], y: l.at[1], upright: l.upright })), ...choose].map((t) => clip(t, r));
+      if (!passable(r, flightsHere, targets)) { out.bad = true; return; }
+      const furniture = furnish(rng, r, list, [...flightsHere.map((s) => ({ ...s, solid: true })), ...clear, ...choose], targets);
+      reach[id] = (p) => passable(r, [...flightsHere, ...furniture], targets, [{ x: p[0], y: p[1], w: 0, d: 0 }], 0.4);
+      out.rooms.push({ id, cls: "room", kind, floor: f.code, rect: { x: r.x, y: r.y, w: r.w, d: r.d }, furniture, ways: mine.map((l) => l.id), hidden: [] });
+    });
+  }
+  if (out.bad) return null;
+  lock(rng, out, b, reach, recipe.doors.no_lock);
+  const places = { cellar: out.rooms.filter((r) => r.floor === "c"), room: out.rooms.filter((r) => r.floor !== "c") };
+  for (const h of recipe.hidden.filter((x) => x.where !== "outdoors")) {
+    if (rng() > 0.07 || !places[h.where]?.length) continue;
+    const room = rng.pick(places[h.where]);
+    const [at, how] = spot(rng, room, out, reach, "in or under the", "under the floor");
+    room.hidden.push({ kind: h.kind, how, at, hard: rng.whole(1, 3) });
+  }
+  return out;
+}
+
+const clip = (a, r) => {
+  const x = Math.max(a.x, r.x), y = Math.max(a.y, r.y);
+  return { x, y, w: Math.min(right(a), right(r)) - x, d: Math.min(top(a), top(r)) - y };
+};
+
+/** Somewhere in a room to keep a thing: at a piece of furniture, or else beside one of its doors. */
+function spot(rng, room, out, reach, by, otherwise) {
+  for (const f of rng.shuffle(room.furniture)) {
+    // Along the middle of the piece, wherever an arm can get to.
+    const long = f.w > f.d, n = Math.round((long ? f.w : f.d) / CELL) - 1;
+    for (const k of rng.shuffle(Array.from({ length: n }, (_, i) => (i + 1) * CELL))) {
+      const at = long ? [f.x + k, f.y + f.d / 2] : [f.x + f.w / 2, f.y + k];
+      if (reach[room.id](at)) return [at, `${by} ${f.kind}`];
+    }
+  }
+  const l = out.links.find((x) => room.ways.includes(x.id)), s = clip(l.at ? step({ x: l.at[0], y: l.at[1] }) : l.stand[room.id], room.rect);
+  return [[s.x + s.w / 2, s.y + s.d / 2], otherwise];
+}
+
+/** Locks some doors, and puts each key where you can get without passing any lock at all. */
+function lock(rng, out, b, reach, never) {
+  const shut = out.links.filter((l) => l.cls === "door" && !never.includes(l.kind) && rng() < (l.outside ? 0.15 : 0.2));
+  if (!shut.length) return;
+  const open = new Set([b.front.to]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const l of out.links) {
+      if (shut.includes(l) || l.cls === "concealed door" || open.has(l.ends[0]) === open.has(l.ends[1])) continue;
+      l.ends.forEach((e) => open.add(e));
+      grew = true;
+    }
+  }
+  const rooms = out.rooms.filter((r) => open.has(r.id));
+  for (const l of shut) {
+    if (!rooms.length || (l.outside && rng() < 0.5)) { l.lock = { key: b.front.to, how: "hidden near the front door", at: [b.front.x, -0.5] }; continue; }
+    const room = rng.pick(rooms), [at, how] = spot(rng, room, out, reach, "by the", "on a nail");
+    l.lock = { key: room.id, how, at };
+  }
+}
+
+const roundRect = (r) => ({ x: cm(r.x), y: cm(r.y), w: cm(r.w), d: cm(r.d) });
+
+return { inside, roundRect };
+})();
+const { build } = (() => {
+// One hex: its buildings, yards, tracks, tunnels, trees and rocks. It reads the sketch and its own
+// seed, and never another hex, so hexes can be built in any order.
+
+const WET = 1, WAY = 2, BUILT = 4, EDGE = 8, CLEARED = 16, UNDER = 32;
+const SOLID = WET | WAY | BUILT | EDGE | CLEARED;
+const SCATTER = 10, RING = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
+
+function build(recipe, sk, id) {
+  const hex = sk.hexes.find((h) => h.id === id), rng = random(sk.seed, "hex", id), spec = recipe.kinds[hex.kind], home = [...hex.centre];
+  const out = { id, kind: hex.kind, ground: `ground:${id}`, buildings: [], yards: [], places: [], tracks: [], tunnels: [], links: [], scatter: [], hidden: [] };
+  const grid = new Grid(box(home, 14), 2), water = sk.creek.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, half: c.width / 2 })));
+  const [x0, y0, x1, y1] = box(home, 40), nearWater = water.filter(({ a, b }) => Math.max(a[0], b[0]) > x0 && Math.min(a[0], b[0]) < x1 && Math.max(a[1], b[1]) > y0 && Math.min(a[1], b[1]) < y1);
+  for (let k = 0; k < grid.cells.length; k++) if (insideHex(home, grid.place(k)) < 6) grid.cells[k] = EDGE;
+  for (const w of nearWater) grid.stroke([w.a, w.b], w.half + 3.5, WET);
+  const ways = sk.paths.filter((p) => p.points.some((q) => insideHex(home, q) > -30));
+  for (const p of ways) grid.stroke(p.points, p.width / 2 + 1.5, WAY);
+  // A path sends its own name; streets are where houses may stand in rows.
+  const streets = ways.map((p) => ({ id: p.id, width: p.width, points: p.points }));
+
+  /**
+   * The grid finds likely spots quickly, but only to within a couple of metres. Nothing is
+   * accepted until it has been measured against everything already there.
+   */
+  const boxes = () => [...out.buildings, ...out.yards, ...out.places];
+  const fits = (b) => streets.every((s) => keepsOff(s.points, b, s.width / 2 + 0.3)) && nearWater.every((w) => keepsOff([w.a, w.b], b, w.half + 0.5)) && boxes().every((o) => apart(o, b, 1));
+  const clearWay = (line, wide, but = []) => boxes().every((o) => but.includes(o) || keepsOff(line, o, wide / 2 + 0.3));
+
+  const join = (link) => out.links.push({ lock: null, ...link });
+  let count = 0;
+
+  /** A track from a spot to the nearest path or street. Null if there is no decent way. */
+  const track = (name, from, wide = 2) => {
+    const coarse = new Grid(box(home, 0), 4), goals = new Set();
+    for (const s of streets) for (const { at } of walkAlong(s.points, 3)) if (insideHex(home, at) > 8 && !(toWaterFast(at) < 4)) goals.add(coarse.index(...at));
+    const cells = route(coarse, from, (k) => {
+      const c = grid.at(...coarse.place(k));
+      if (c === 255 || c & (EDGE | BUILT | CLEARED)) return 0;
+      return (c & WET ? 14 : 1) * (1 + 1.2 * noise(hash(sk.seed, id, "tracks"), coarse.place(k)[0] / 40, coarse.place(k)[1] / 40));
+    }, (k) => goals.has(k));
+    if (!cells) return null;
+    const end = cells[cells.length - 1], meet = nearestOn(streets, end), raw = [from, ...cells.slice(1, -1), meet.at];
+    const line = bridge(round(simplify(raw, 2), 2).map(point), wide, nearWater);
+    if (!line || line.points.some((p, i) => i && blocked(line.points[i - 1], p)) || !clearWay(line.points, wide)) return null;
+    return { id: name, cls: "track", width: wide, points: line.points, bridges: line.bridges, joins: meet.id, for: "" };
+  };
+  const toWaterFast = (p) => (nearWater.length ? toWater(p, nearWater) : Infinity);
+  const blocked = (a, b) => walkAlong([a, b], 1).some(({ at }) => grid.at(...at) & (BUILT | EDGE | CLEARED));
+  const keep = (t) => {
+    out.tracks.push(t);
+    grid.stroke(t.points, t.width / 2 + 1.5, WAY);
+    streets.push({ id: t.id, width: t.width, points: t.points });
+  };
+
+  // --- Buildings ---
+  /** Whether some inside fits a building: a small hut cannot have every door, stair and tunnel. */
+  const livable = (b) => {
+    try { return !!inside(recipe, sk.seed, b); } catch { return false; }
+  };
+  const dig = ({ w, d }) => {
+    const cw = Math.max(3, Math.round(w * rng.between(0.5, 0.9) * 2) / 2), cd = Math.max(3, Math.round(d * rng.between(0.6, 0.9) * 2) / 2);
+    return { x: Math.round(rng.between(0, w - cw) * 2) / 2, y: Math.round(rng.between(0, d - cd) * 2) / 2, w: cw, d: cd };
+  };
+  const raise = (index, at, dir, w, d, yard, way) => {
+    const s = spec.buildings[index], name = `building:${id}:${count++}`, ground = out.ground;
+    const step = (v) => Math.round(v * 4) / 4;
+    const b = { id: name, cls: "building", kind: s.kind, ground: hex.kind, recipe: index, at: point(at), dir, w, d, look: s.look, upper: rng() < s.upper_chance, cellar: null };
+    b.front = { x: step(rng.between(1.5, w - 1.5)), y: 0, kind: rng.pick(recipe.doors.front), to: ground };
+    b.back = yard || rng() < 0.2 ? { x: step(rng.between(1.5, w - 1.5)), y: d, kind: rng.pick(recipe.doors.back), to: yard ? `${name}/yard` : ground } : null;
+    if (rng() < s.cellar_chance) b.cellar = dig(b);
+    if (!livable(b)) b.cellar = null;
+    if (!livable(b)) b.upper = false;
+    grid.fill(b, 3, BUILT);
+    out.buildings.push(b);
+    if (yard) {
+      const y = { id: `${name}/yard`, cls: "yard", kind: "walled yard", of: name, at: point(outOf(b, w / 2, d + yard / 2)), dir, w, d: yard, ways: [] };
+      const gate = rng.pick(["rear", "left", "right"]), run = gate === "rear" ? w : yard, slide = rng.between(2, run - 2);
+      y.gate = { side: gate, slide: cm(slide), width: 3.2 };
+      out.yards.push(y);
+      grid.fill(y, 3, BUILT);
+      join({ id: `${name}/gate`, cls: "gate", kind: rng.pick(recipe.doors.gate), ends: [y.id, ground], at: point(gate === "rear" ? outOf(b, slide, d + yard) : outOf(b, gate === "left" ? 0 : w, d + slide)) });
+    }
+    b.way = way;
+    return b;
+  };
+  const sizeOf = (s) => s.size.map((v) => Math.max(6, Math.round((v + rng.between(-1, 1)) * 2) / 2));
+  const yardOf = (s) => (rng() < s.yard_chance ? cm(rng.between(5, 8)) : 0);
+
+  /** In a row along the streets, facing them. */
+  const frontage = (index, near) => {
+    const s = spec.buildings[index], spots = [];
+    for (const street of streets) for (const { at, dir } of walkAlong(street.points, 4)) {
+      const far = distance(at, hex.hub);
+      if (far < 190 && insideHex(home, at) > 20) spots.push({ at, dir, street, sort: (s.near_water ? toWaterFast(at) * 3 : far * (near ? 0.6 : 1)) + rng.between(0, near ? 40 : 90) });
+    }
+    spots.sort((a, b) => a.sort - b.sort);
+    for (const { at, dir, street } of spots.slice(0, 160)) {
+      const [w, d] = sizeOf(s), yard = yardOf(s), side = rng() < 0.5 ? 1 : -1, facing = [dir[0] * side, dir[1] * side], n = [-facing[1], facing[0]];
+      for (const deep of yard ? [yard, 0] : [0]) {
+        const gap = street.width / 2 + rng.between(2, 3.5), mid = gap + d / 2, spot = { at: [at[0] + n[0] * mid, at[1] + n[1] * mid], dir: facing, w, d };
+        const whole = { at: [at[0] + n[0] * (gap + (d + deep) / 2), at[1] + n[1] * (gap + (d + deep) / 2)], dir: facing, w: w + 1, d: d + deep + 1 };
+        if (grid.clear(whole, SOLID & ~WAY) && grid.clear({ ...spot, w: w + 0.6, d: d + 0.6 }, WAY) && (!deep || grid.clear({ at: outOf(spot, w / 2, d + deep / 2), dir: facing, w, d: deep }, WAY)) && fits({ ...whole, w, d: d + deep })) return raise(index, spot.at, facing, w, d, deep, street.id);
+      }
+    }
+    return null;
+  };
+
+  /** On its own, at the end of a track. */
+  const alone = (index) => {
+    const s = spec.buildings[index];
+    for (let tries = 0; tries < 40; tries++) {
+      const [w, d] = sizeOf(s), yard = tries < 20 ? yardOf(s) : 0, dir = facings(rng), at = somewhere(rng, home, 200);
+      if (s.near_water && tries < 25 && toWaterFast(at) > 25) continue;
+      const spot = { at, dir, w, d }, whole = { at: outOf(spot, w / 2, (d + yard) / 2), dir, w: w + 2, d: d + yard + 2 };
+      if (!grid.clear(whole, SOLID) || !fits(whole)) continue;
+      const saved = grid.cells.slice(), before = [count, out.links.length];
+      const b = raise(index, at, dir, w, d, yard, "");
+      const step = outOf(b, b.front.x, -5), stoop = clearWay([outOf(b, b.front.x, -1.4), step], 2, [b]) && nearWater.every((w) => toWater(step, [w]) > 2);
+      const t = !stoop || grid.at(...step) & SOLID ? null : track(`track:${b.id}`, step);
+      if (t) {
+        t.points.unshift(point(outOf(b, b.front.x, -0.6)));
+        t.for = b.id;
+        b.way = t.id;
+        keep(t);
+        return b;
+      }
+      grid.cells = saved;
+      out.buildings.pop();
+      if (yard) out.yards.pop();
+      [count] = before;
+      out.links.length = before[1];
+    }
+    return null;
+  };
+
+  /** An open place, such as a clearing or a market. */
+  const clearing = (index, reach) => {
+    const s = spec.open[index];
+    for (let tries = 0; tries < 40; tries++) {
+      const [w, d] = s.size.map((v) => cm(v * rng.between(0.85, 1.25))), dir = facings(rng), at = somewhere(rng, home, reach);
+      if (s.near_water && tries < 30 && toWaterFast(at) > 22) continue;
+      const place = { id: `place:${id}:${count}`, cls: "place", kind: s.kind, look: s.look, at: point(at), dir, w, d, holds: [], ways: [] };
+      if (!grid.clear({ ...place, w: w + 3, d: d + 3 }, SOLID) || !fits(place)) continue;
+      const saved = grid.cells.slice(), door = outOf(place, w / 2, -5.5);
+      if (grid.at(...door) & SOLID || !clearWay([outOf(place, w / 2, 0), door], 2)) continue;
+      grid.fill(place, 2.8, CLEARED);
+      const t = track(`track:${place.id}`, door);
+      if (!t) { grid.cells = saved; continue; }
+      count++;
+      t.for = place.id;
+      t.points.unshift(point(outOf(place, w / 2, 1)));
+      keep(t);
+      s.holds.forEach((kind, i) => {
+        const x = w * (0.2 + (0.6 * (i + rng.between(0.2, 0.8))) / s.holds.length), y = d * rng.between(0.35, 0.8);
+        place.holds.push({ kind, at: point(outOf(place, x, y)), r: cm(rng.between(0.5, 1)) });
+      });
+      join({ id: `${place.id}/way`, cls: "track", kind: recipe.region.path.kind, ends: [place.id, out.ground], at: point(outOf(place, w / 2, 0)) });
+      out.places.push(place);
+      return place;
+    }
+    return null;
+  };
+
+  const kinds = (how) => spec.buildings.map((b, i) => (b.how_many === how ? i : -1)).filter((i) => i >= 0);
+  if (hex.kind === "town") {
+    rng.shuffle(spec.open.map((_, i) => i)).forEach((i) => clearing(i, 130));
+    rng.shuffle(kinds("one")).forEach((i) => frontage(i, true));
+    kinds("few").forEach((i) => { for (let n = rng.whole(2, 5); n > 0; n--) frontage(i, false); });
+    kinds("many").forEach((i) => { for (let n = rng.whole(8, 20); n > 0; n--) frontage(i, false); });
+  } else {
+    hex.only.forEach((i) => alone(i));
+    const busy = { farmland: [2, 4], forest: [0, 2], heath: [0, 1] }[hex.kind], weighted = [...kinds("few"), ...kinds("many"), ...kinds("many")];
+    for (let n = weighted.length ? rng.whole(...busy) : 0; n > 0; n--) alone(rng.pick(weighted));
+    for (const i of rng.shuffle(spec.open.map((_, k) => k)).slice(0, rng.whole(1, 3))) clearing(i, 200);
+  }
+
+  // A town always has cellars: the likeliest houses get one until there are enough.
+  if (hex.kind === "town") {
+    const dry = out.buildings.filter((b) => !b.cellar).sort((a, b) => spec.buildings[b.recipe].cellar_chance - spec.buildings[a.recipe].cellar_chance || (a.id < b.id ? -1 : 1));
+    for (let short = 6 - (out.buildings.length - dry.length); short > 0 && dry.length;) {
+      const b = dry.shift();
+      b.cellar = dig(b);
+      if (livable(b)) short--; else b.cellar = null;
+    }
+  }
+
+  // --- Tunnels, from a cellar to somewhere out of sight ---
+  for (const b of rng.shuffle(out.buildings.filter((x) => x.cellar))) {
+    if (rng() > 0.35) continue;
+    const c = b.cellar, walls = rng.shuffle([[c.x + c.w / 2, c.y, 0, -1], [c.x + c.w / 2, c.y + c.d, 0, 1], [c.x, c.y + c.d / 2, -1, 0], [c.x + c.w, c.y + c.d / 2, 1, 0]]);
+    for (const [x, y, i, j] of walls) {
+      const edge = i ? (i < 0 ? x : b.w - x) : j < 0 ? y : b.d - y, run = edge + rng.between(14, 45), from = outOf(b, x, y), to = outOf(b, x + i * run, y + j * run), clear = outOf(b, x + i * (edge + 3.2), y + j * (edge + 3.2));
+      const under = walkAlong([clear, to], 1).some(({ at }) => grid.at(...at) & (BUILT | WET | EDGE | UNDER)), mouth = { at: to, dir: b.dir, w: 6, d: 6 };
+      // Its own building stands on top of the first stretch, but nothing else may, or another tunnel.
+      const crossing = out.tunnels.some((t) => distance(t.points[0], from) < 70 && meets(t.points, [from, to]));
+      const others = out.buildings.some((o) => o !== b && walkAlong([from, to], 1).some(({ at }) => insideBox(o, at, 1.5)));
+      if (under || crossing || others || !grid.clear(mouth, SOLID | UNDER)) continue;
+      const name = `${b.id}/tunnel`;
+      c.exit = { x: snap(x), y: snap(y), upright: i !== 0, to: name };
+      if (!livable(b)) { delete c.exit; continue; }
+      const start = outOf(b, c.exit.x, c.exit.y), end = outOf(b, c.exit.x + i * run, c.exit.y + j * run);
+      out.tunnels.push({ id: name, cls: "tunnel", kind: recipe.tunnel.kind, look: recipe.tunnel.look, of: b.id, width: 1.5, points: [point(start), point(end)], ways: [] });
+      join({ id: `${name}/mouth`, cls: "hatch", kind: rng.pick(recipe.tunnel.mouth), concealed: true, ends: [name, out.ground], at: point(end) });
+      grid.stroke([start, end], 2.5, UNDER);
+      grid.fill({ ...mouth, at: end }, 0, CLEARED);
+      break;
+    }
+  }
+
+  // --- Trees, thickets and rocks: one to a square of ground at most, so there is always a way between ---
+  const [gx0, gy0, gx1, gy1] = box(home, 0), rough = hash(sk.seed, "growth");
+  for (let gy = Math.floor(gy0 / SCATTER); gy <= gy1 / SCATTER; gy++) {
+    for (let gx = Math.floor(gx0 / SCATTER); gx <= gx1 / SCATTER; gx++) {
+      const mid = [(gx + 0.5) * SCATTER, (gy + 0.5) * SCATTER];
+      if (insideHex(home, mid) < 0 || sk.hexes.some((h) => h.id < id && Math.abs(insideHex(h.centre, mid)) < 1e-6)) continue;
+      const roll = random(sk.seed, "scatter", gx, gy), lush = 0.55 + 0.9 * noise(rough, gx / 9, gy / 9), what = roll();
+      const { trees, thickets, rocks } = spec, kind = what < trees * 0.75 * lush ? "tree" : what < (trees * 0.75 + thickets * 0.16) * lush ? "thicket" : what < (trees * 0.75 + thickets * 0.16) * lush + rocks * 0.07 ? "rock" : null;
+      if (!kind) continue;
+      const r = kind === "tree" ? roll.between(0.3, 0.7) : kind === "thicket" ? roll.between(1.8, 3.3) : roll.between(0.8, 2.6), play = SCATTER / 2 - 1.5 - r;
+      const at = [mid[0] + roll.between(-play, play), mid[1] + roll.between(-play, play)], reach = r + 1.2;
+      const taken = [0, 0.5, 1].some((part) => RING.some(([i, j]) => grid.at(at[0] + i * reach * part, at[1] + j * reach * part) & (WET | WAY | BUILT | CLEARED)));
+      if (!taken) out.scatter.push({ kind, at: point(at), r: cm(r) });
+    }
+  }
+  const loose = recipe.hidden.filter((h) => h.where === "outdoors"), stones = out.scatter.filter((s) => {
+    if (s.kind === "thicket") return false;
+    const way = nearestOn(streets, s.at);      // near a path, with no water between
+    return way.away < 40 && insideHex(home, s.at) > 10 && !walkAlong([s.at, way.at], 1).some(({ at }) => grid.at(...at) & (WET | BUILT | EDGE));
+  });
+  if (loose.length && stones.length && rng() < 0.5) {
+    const s = rng.pick(stones);
+    out.hidden.push({ kind: rng.pick(loose).kind, how: `at the foot of a ${s.kind}`, at: s.at, hard: rng.whole(1, 3) });
+  }
+  // Each way is listed by both of the places it joins.
+  out.ways = [];
+  const owners = Object.fromEntries([...out.yards, ...out.places, ...out.tunnels].map((o) => [o.id, o]));
+  for (const l of out.links) for (const end of l.ends) (owners[end] ?? out).ways.push(l.id);
+  for (const b of out.buildings) {
+    out.ways.push(`${b.id}/front`);
+    if (b.back) (owners[b.back.to] ?? out).ways.push(`${b.id}/back`);
+    if (b.cellar?.exit) owners[b.cellar.exit.to].ways.push(`${b.id}/secret`);
+  }
+  return out;
+}
+
+const snap = (v) => Math.round(v * 4) / 4;
+const facings = (rng) => {
+  for (;;) {
+    const x = rng.between(-1, 1), y = rng.between(-1, 1), r = length(x, y);
+    if (r > 0.1 && r < 1) return [x / r, y / r];
+  }
+};
+const somewhere = (rng, [cx, cy], reach) => {
+  for (;;) {
+    const x = rng.between(-reach, reach), y = rng.between(-reach, reach);
+    if (length(x, y) < reach) return [cx + x, cy + y];
+  }
+};
+const insideBox = (b, p, extra) => {
+  const dx = p[0] - b.at[0], dy = p[1] - b.at[1], [ux, uy] = b.dir;
+  return Math.abs(dx * ux + dy * uy) < b.w / 2 + extra && Math.abs(dy * ux - dx * uy) < b.d / 2 + extra;
+};
+const meets = (a, b) => walkAlong(a, 1).some(({ at }) => walkAlong(b, 1).some((s) => distance(s.at, at) < 2.5));
+function nearestOn(streets, p) {
+  let best = { away: Infinity };
+  for (const s of streets) for (const [a, b] of segments(s.points)) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], run = dx * dx + dy * dy, t = run ? Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / run)) : 0, at = lerp(a, b, t), away = distance(at, p);
+    if (away < best.away) best = { away, at, id: s.id };
+  }
+  return best;
+}
+
+return { build };
+})();
+const { World, fingerprint } = (() => {
+// A region, built as it is asked for.
+
+class World {
+  #hexes = new Map();
+  #insides = new Map();
+
+  constructor(recipe, seed) {
+    this.recipe = recipe;
+    this.seed = seed;
+    this.sketch = sketch(recipe, seed);
+  }
+
+  hex(id) {
+    if (!this.#hexes.has(id)) this.#hexes.set(id, build(this.recipe, this.sketch, id));
+    return this.#hexes.get(id);
+  }
+
+  /** The inside of a building, which may be asked for before anybody has been near it. */
+  inside(id) {
+    if (!this.#insides.has(id)) {
+      const b = this.hex(id.split(":")[1]).buildings.find((x) => x.id === id);
+      if (!b) throw new Error(`there is no ${id}`);
+      this.#insides.set(id, inside(this.recipe, this.seed, b));
+    }
+    return this.#insides.get(id);
+  }
+
+  /** "Is there a cellar?" The answer never depends on when it is asked. */
+  has(id, floor) { return this.inside(id).rooms.some((r) => r.floor === floor); }
+
+  /** Everything, in a fixed order, however it came to be built. */
+  whole() {
+    const hexes = this.sketch.hexes.map((h) => this.hex(h.id));
+    return { seed: this.seed, sketch: this.sketch, hexes, insides: hexes.flatMap((h) => h.buildings.map((b) => this.inside(b.id))) };
+  }
+}
+
+const fingerprint = (whole) => hash(JSON.stringify(whole)).toString(16).padStart(8, "0");
+
+return { World, fingerprint };
+})();
+const recipe = {
+ "region": {
+  "name": "Alderweir",
+  "sentence": "A rain-soaked old forest of mossy boulders and alder thickets, split by a dark creek and a damp mill town.",
+  "creek": {
+   "name": "Siltbeck",
+   "look": "Peat-dark water, slick cobbles, pale alder roots, and slow foam smelling of wet iron.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "wagon road",
+   "look": "Deep cart ruts packed with crushed flint, wet leaf-mould, and scattered horsehair."
+  },
+  "path": {
+   "kind": "forest track",
+   "look": "Sunken mud webbed with exposed roots, damp moss, and pale bracket fungus."
+  },
+  "bridge": {
+   "kind": "stone mill-bridge",
+   "look": "Humped grey limestone, salt-crusted mortar, iron tie-bars, and lichen-furred parapets."
+  },
+  "footbridge": {
+   "kind": "timber footbridge",
+   "look": "Two adzed oak balks, slick with green algae and pegged with weathered ash."
+  },
+  "beyond": [
+   "The Salt Fens",
+   "Cinderwold",
+   "Barrowdown",
+   "Oakhaven Shire"
+  ]
+ },
+ "kinds": {
+  "town": {
+   "name": "Weirford",
+   "look": "Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.",
+   "trees": 0.2,
+   "thickets": 0.15,
+   "rocks": 0.25,
+   "buildings": [
+    {
+     "kind": "watermill",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Sodden oak framing, green-stained millstone grit, and wet iron gears humming with damp.",
+     "rooms": [
+      "grinding floor",
+      "sack store",
+      "miller's office"
+     ],
+     "upper": [
+      "bolting loft",
+      "miller's chamber"
+     ],
+     "upper_chance": 1.0,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.9,
+     "near_water": true
+    },
+    {
+     "kind": "inn",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "Blackened oak beams, bowed plaster, tarred shingles, and sour ale-stained flagstones.",
+     "rooms": [
+      "taproom",
+      "kitchen",
+      "scullery",
+      "parlour"
+     ],
+     "upper": [
+      "guest chamber",
+      "dormitory",
+      "linen loft"
+     ],
+     "upper_chance": 1.0,
+     "cellar_chance": 0.9,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "smithy",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Soot-blackened fieldstone, scorched timber rafters, and iron scale ground into packed earth.",
+     "rooms": [
+      "forge room",
+      "coal store"
+     ],
+     "upper": [
+      "smith's loft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "chapel",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Pale weathered ashlar, damp limewash, lichen-spotted lead roofing, and beeswax-scented timber.",
+     "rooms": [
+      "nave",
+      "vestry"
+     ],
+     "upper": [
+      "bell loft"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "millwright's workshop",
+     "how_many": "one",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Pitch-sealed pine boards, damp woodshavings, rusted chisels, and warped oak templates.",
+     "rooms": [
+      "workshop",
+      "timber store"
+     ],
+     "upper": [
+      "pattern loft"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "tannery",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Tarred clapboard, lime-crusted flagstones, and rawhide stink clinging to wet mortar.",
+     "rooms": [
+      "vat room",
+      "scraping shed"
+     ],
+     "upper": [
+      "drying loft"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.4,
+     "yard_chance": 1.0,
+     "near_water": true
+    },
+    {
+     "kind": "chandler's shop",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Tallow-greased wattle, flaking ochre wash, and waxy dampness darkening the floorboards.",
+     "rooms": [
+      "shopfront",
+      "dipping room"
+     ],
+     "upper": [
+      "living chamber"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "bakery",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Warm soot-streaked brick, flour-dusted oak, and cracked red clay tiles.",
+     "rooms": [
+      "bakehouse",
+      "flour store"
+     ],
+     "upper": [
+      "living chamber"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.4,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "weaver's cottage",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Mossy thatch, damp cob walls, and lanolin-slick oak timbers darkened by peat smoke.",
+     "rooms": [
+      "loom room",
+      "hearth room"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "labourer's cottage",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Patched turf roof, crumbling daub, warped elm planking, and soot-stained hearthstone.",
+     "rooms": [
+      "hearth room",
+      "pantry"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.15,
+     "yard_chance": 0.6
+    }
+   ],
+   "open": [
+    {
+     "kind": "market green",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Trampled mud, slick flagstones, moss-tufted cobbles, and weathered oak posts.",
+     "holds": [
+      "stone market cross",
+      "iron-bound stocks",
+      "mossy watering trough"
+     ]
+    },
+    {
+     "kind": "millpond landing",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Sodden alder pilings, dark silt, slick river-stones, and wet coiled hemp.",
+     "holds": [
+      "timber sluice wheel",
+      "iron mooring rings",
+      "weathered grain crane"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "chapel yard",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Sunken turf, tilted slate headstones, wet yew needles, and pale lichen.",
+     "holds": [
+      "carved lichenous lych-stone",
+      "ancient gnarled yew",
+      "moss-choked stone font"
+     ]
+    },
+    {
+     "kind": "washer's green",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Soggy clover, flat river-stones, ash-stained grass, and damp willow withes.",
+     "holds": [
+      "stone beating slabs",
+      "iron cauldron tripod",
+      "timber drying racks"
+     ],
+     "near_water": true
+    }
+   ]
+  },
+  "farmland": {
+   "name": "Siltmead",
+   "look": "Heavy clay furrows, wet rushy ditches, lichened drystone, and sour meadow grass.",
+   "trees": 0.25,
+   "thickets": 0.3,
+   "rocks": 0.2,
+   "buildings": [
+    {
+     "kind": "farmhouse",
+     "how_many": "few",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Thick rubble stone, mossy slate, damp limewash, and smoke-cured oak rafters.",
+     "rooms": [
+      "hearth room",
+      "dairy",
+      "pantry"
+     ],
+     "upper": [
+      "living chamber",
+      "sleeping loft"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "threshing barn",
+     "how_many": "few",
+     "size": [
+      15,
+      9
+     ],
+     "look": "Weathered elm weatherboarding, bowed thatch, and chaff-choked flagstones.",
+     "rooms": [
+      "threshing floor",
+      "fodder bay"
+     ],
+     "upper": [
+      "hayloft"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "dovecote",
+     "how_many": "one",
+     "size": [
+      7,
+      7
+     ],
+     "look": "Cylindrical flint rubble, chalk-stained mortar, and feather-drifted damp limestone.",
+     "rooms": [
+      "nesting chamber"
+     ],
+     "upper": [
+      "roost loft"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "byre",
+     "how_many": "many",
+     "size": [
+      11,
+      7
+     ],
+     "look": "Low fieldstone walls, sodden rush thatch, and manure-darkened cobbles.",
+     "rooms": [
+      "cow stalls",
+      "fodder bay"
+     ],
+     "upper": [
+      "hayloft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.8
+    }
+   ],
+   "open": [
+    {
+     "kind": "fallow field",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Waterlogged clay clods, pale stubble, glossy crow feathers, and rank docks.",
+     "holds": [
+      "wicker scarecrow",
+      "mossy boundary stone"
+     ]
+    },
+    {
+     "kind": "wet orchard",
+     "size": [
+      16,
+      16
+     ],
+     "look": "Gnarled lichen-draped apple bark, windfall rot, and ankle-deep wet grass.",
+     "holds": [
+      "stone cider press",
+      "rotted bee skeps"
+     ]
+    },
+    {
+     "kind": "duck pond",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Green duckweed, trampled mud, willow roots, and sodden reed stems.",
+     "holds": [
+      "sunken willow stump",
+      "weathered wooden weir-peg"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "name": "The Dripwood",
+   "look": "Sodden oak bark, dripping moss, rotting windfalls, and black leaf-mould.",
+   "trees": 0.9,
+   "thickets": 0.7,
+   "rocks": 0.35,
+   "buildings": [
+    {
+     "kind": "charcoal burner's hut",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Turf-banked poles, soot-caked wattle, and damp ash packed into the floor.",
+     "rooms": [
+      "ash hearth",
+      "charcoal store"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "woodcutter's lodge",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Rough-hewn oak logs, chinked moss, resin-sticky bark, and damp cedar shakes.",
+     "rooms": [
+      "hearth room",
+      "tool shed"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "hermit's cell",
+     "how_many": "one",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Drystone boulders, green-weeping mortar, and sodden birch-bark roofing.",
+     "rooms": [
+      "prayer cell"
+     ],
+     "upper": [
+      "herb loft"
+     ],
+     "upper_chance": 0.15,
+     "cellar_chance": 0.4,
+     "yard_chance": 0.3
+    },
+    {
+     "kind": "forest shrine",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "Moss-swallowed limestone, iron-stained carvings, and tallow-crusted flagstones.",
+     "rooms": [
+      "sanctum"
+     ],
+     "upper": [
+      "reliquary loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "ruined watchtower",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "Cracked grey rubble, ivy-split mortar, and wet fallen slate.",
+     "rooms": [
+      "guardroom"
+     ],
+     "upper": [
+      "lookout chamber"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.3
+    }
+   ],
+   "open": [
+    {
+     "kind": "charcoal clearing",
+     "size": [
+      14,
+      14
+     ],
+     "look": "Blackened earth, wet charcoal dust, charred stumps, and pale bracken.",
+     "holds": [
+      "smoking turf clamp",
+      "stacked alder billets"
+     ]
+    },
+    {
+     "kind": "standing-stone glade",
+     "size": [
+      16,
+      16
+     ],
+     "look": "Cropped wet turf, mossy granite, and pale toadstools in damp rings.",
+     "holds": [
+      "weathered menhir",
+      "carved offering basin"
+     ]
+    },
+    {
+     "kind": "boggy hollow",
+     "size": [
+      15,
+      13
+     ],
+     "look": "Quaking sphagnum moss, black peat pools, and bleached bog-oak snags.",
+     "holds": [
+      "sunken alder causeway",
+      "rusted peat spade"
+     ]
+    },
+    {
+     "kind": "logging glade",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Deep sled ruts, wet sawdust, peeled oak bark, and trampled ferns.",
+     "holds": [
+      "mossy sawing trestle",
+      "iron-banded timber wain"
+     ]
+    },
+    {
+     "kind": "briar dell",
+     "size": [
+      12,
+      12
+     ],
+     "look": "Tangled blackthorn, dripping moss, rotting logs, and damp clay.",
+     "holds": [
+      "collapsed stone wellhead",
+      "thorn-snagged woollen rag"
+     ]
+    },
+    {
+     "kind": "springhead",
+     "size": [
+      10,
+      10
+     ],
+     "look": "Cold clear water, pale gravel, wet liverwort, and slick limestone.",
+     "holds": [
+      "moss-grown stone trough",
+      "tied linen clout strips"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "name": "Miremoor",
+   "look": "Soggy heather, black peat hags, lichened boulders, and chill mist.",
+   "trees": 0.1,
+   "thickets": 0.45,
+   "rocks": 0.6,
+   "buildings": [
+    {
+     "kind": "shepherd's bothy",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Dry-stacked moorstone, weighted turf roof, and peat-smoked flagstones.",
+     "rooms": [
+      "hearth room",
+      "wool store"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "peat-cutter's shed",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Tarred driftwood planks, rusty nails, and crumbly black peat dust.",
+     "rooms": [
+      "tool shed",
+      "peat store"
+     ],
+     "upper": [
+      "drying loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "tollhouse",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Mortared grey granite, heavy slate, and damp iron-stained plaster.",
+     "rooms": [
+      "toll room",
+      "hearth room"
+     ],
+     "upper": [
+      "living chamber"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.7
+    }
+   ],
+   "open": [
+    {
+     "kind": "peat cutting",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Sliced black peat turf, tea-coloured puddles, and wet cotton-grass.",
+     "holds": [
+      "stacked peat turves",
+      "wooden barrow"
+     ]
+    },
+    {
+     "kind": "stone cairn",
+     "size": [
+      12,
+      12
+     ],
+     "look": "Heaped grey moorstone, orange crust-lichen, and wiry wet heather.",
+     "holds": [
+      "weathered stone cairn",
+      "iron survey post"
+     ]
+    },
+    {
+     "kind": "sheepfold",
+     "size": [
+      14,
+      14
+     ],
+     "look": "Low drystone enclosure, trampled mud, and grey wool tufts.",
+     "holds": [
+      "stone lambing creep",
+      "weathered salt block"
+     ]
+    },
+    {
+     "kind": "barrow mound",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Sodden turf hump, rabbit scrapes, exposed flint, and sour gorse.",
+     "holds": [
+      "moss-covered capstone",
+      "bleached sheep skull"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "ash hearth": [
+   "iron tripod kettle",
+   "split-log stool",
+   "sooty peat basket"
+  ],
+  "bakehouse": [
+   "brick bread oven",
+   "flour-dusted kneading trough",
+   "long ashwood peel"
+  ],
+  "bell loft": [
+   "cracked bronze bell",
+   "frayed hemp bell-rope",
+   "rotting oak headstock"
+  ],
+  "bolting loft": [
+   "wooden flour-sifter",
+   "canvas grain chute",
+   "empty linen sacks"
+  ],
+  "charcoal store": [
+   "wicker charcoal hampers",
+   "wooden rake",
+   "sooty weighing beam"
+  ],
+  "coal store": [
+   "timber coal bunker",
+   "iron shovel",
+   "ash-caked hod"
+  ],
+  "cow stalls": [
+   "oak tethering posts",
+   "stone feed manger",
+   "milking stool"
+  ],
+  "dairy": [
+   "slate cooling slabs",
+   "oak butter churn",
+   "earthenware milk pans"
+  ],
+  "dipping room": [
+   "copper tallow kettle",
+   "wooden dipping frame",
+   "hanging wick spools"
+  ],
+  "dormitory": [
+   "straw-stuffed pallets",
+   "pegged oak coat-rail",
+   "earthenware chamber pot"
+  ],
+  "drying loft": [
+   "slatted drying racks",
+   "hanging cured hides",
+   "bundled rush sheaves"
+  ],
+  "flour store": [
+   "hooped meal barrels",
+   "wooden grain scoop",
+   "iron-beam balance"
+  ],
+  "fodder bay": [
+   "stacked hay trusses",
+   "ashwood pitchfork",
+   "split-oak feed bin"
+  ],
+  "forge room": [
+   "stone hearth forge",
+   "scarred iron anvil",
+   "leather bellows",
+   "oak quenching tub"
+  ],
+  "grinding floor": [
+   "paired gritstone millstones",
+   "wooden grain hopper",
+   "iron-shod flour bin"
+  ],
+  "guardroom": [
+   "cracked stone hearth",
+   "rotted weapon rack",
+   "three-legged stool"
+  ],
+  "guest chamber": [
+   "rope-strung oak bed",
+   "carved blanket chest",
+   "tallow candlestick stand"
+  ],
+  "hayloft": [
+   "mounded loose hay",
+   "wooden hoist pulley",
+   "coiled hemp rope"
+  ],
+  "hearth room": [
+   "blackened stone hearth",
+   "scrubbed elm table",
+   "rush-seated stools",
+   "iron pot-crane"
+  ],
+  "herb loft": [
+   "hanging mugwort bundles",
+   "clay drying trays",
+   "wicker gathering basket"
+  ],
+  "kitchen": [
+   "iron cauldron hearth",
+   "scarred chopping block",
+   "hanging copper pans",
+   "oak dresser"
+  ],
+  "linen loft": [
+   "cedar linen press",
+   "folded woollen blankets",
+   "wicker laundry hamper"
+  ],
+  "living chamber": [
+   "curtained oak bedstead",
+   "iron-bound clothes chest",
+   "low rush chair"
+  ],
+  "lookout chamber": [
+   "rusted iron brazier",
+   "weathered oak bench",
+   "cracked horn lantern"
+  ],
+  "loom room": [
+   "heavy timber loom",
+   "bobbin-filled basket",
+   "spinning wheel"
+  ],
+  "miller's chamber": [
+   "feather-tick bedstead",
+   "brass-bound oak coffer",
+   "pewter washbasin stand"
+  ],
+  "miller's office": [
+   "sloped oak tally desk",
+   "hanging notched tally-sticks",
+   "iron strongbox"
+  ],
+  "nave": [
+   "carved oak pews",
+   "stone altar slab",
+   "iron pricket candlestand"
+  ],
+  "nesting chamber": [
+   "revolving potence ladder",
+   "limestone nesting niches",
+   "guano-crusted shovel"
+  ],
+  "pantry": [
+   "slatted oak shelving",
+   "glazed pickle crocks",
+   "hanging smoked hams"
+  ],
+  "parlour": [
+   "high-backed oak settle",
+   "pewter-laden sideboard",
+   "low round table"
+  ],
+  "pattern loft": [
+   "hanging oak gear-templates",
+   "carpenter's trestle",
+   "chalk-marked floorboards"
+  ],
+  "peat store": [
+   "stacked dried peat-blocks",
+   "iron peat-slane",
+   "wicker creel"
+  ],
+  "prayer cell": [
+   "rough stone kneeler",
+   "straw sleeping mat",
+   "carved wooden cross"
+  ],
+  "reliquary loft": [
+   "lead-lined oak coffer",
+   "moth-eaten altar cloth",
+   "tarnished censer"
+  ],
+  "roost loft": [
+   "lime-whitened timber perches",
+   "wicker pigeon traps",
+   "hemp netting"
+  ],
+  "sack store": [
+   "stacked burlap grain-sacks",
+   "wooden sack-truck",
+   "iron-hooked steelyard"
+  ],
+  "sanctum": [
+   "moss-stained offering stone",
+   "tallow-dripped votive rail",
+   "carved wooden effigy"
+  ],
+  "scraping shed": [
+   "angled wooden fleshing-beam",
+   "curved iron draw-knife",
+   "stiffened rawhide stacks"
+  ],
+  "scullery": [
+   "stone washing sink",
+   "wooden plate-rack",
+   "hooped lye-barrel"
+  ],
+  "shopfront": [
+   "oak sales counter",
+   "hanging tallow-dips",
+   "brass beam-scales"
+  ],
+  "sleeping loft": [
+   "straw-filled ticks",
+   "rough woollen quilts",
+   "wooden blanket box"
+  ],
+  "smith's loft": [
+   "narrow iron-framed cot",
+   "sooty oak chest",
+   "bundled horseshoes"
+  ],
+  "taproom": [
+   "long trestle tables",
+   "ale-stained benches",
+   "tapped oak barrels",
+   "hanging pewter tankards"
+  ],
+  "threshing floor": [
+   "ashwood flails",
+   "wicker winnowing fan",
+   "heavy oak grain-chest"
+  ],
+  "timber store": [
+   "seasoning oak balks",
+   "wooden saw-horses",
+   "iron barking spud"
+  ],
+  "toll room": [
+   "iron-banded toll chest",
+   "sloped ledger desk",
+   "rusted halberd"
+  ],
+  "tool shed": [
+   "long-handled felling axes",
+   "wet grinding wheel",
+   "iron logging chains"
+  ],
+  "vat room": [
+   "sunken oak tan-pits",
+   "long wooden stir-poles",
+   "piled oak-bark sacks"
+  ],
+  "vestry": [
+   "carved oak vestment-press",
+   "brass ewer",
+   "bound parish register"
+  ],
+  "wool store": [
+   "bulging wool sacks",
+   "iron hand-shears",
+   "pine tar pot"
+  ],
+  "workshop": [
+   "heavy oak workbench",
+   "wooden mortise-vice",
+   "wall-hung auger rack"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "ale vault",
+   "furniture": [
+    "oak puncheons",
+    "wooden stillage",
+    "brass-tapped cask"
+   ]
+  },
+  {
+   "kind": "root cellar",
+   "furniture": [
+    "slatted potato bin",
+    "hanging onion braids",
+    "stone salting crock"
+   ]
+  },
+  {
+   "kind": "smuggler's store",
+   "furniture": [
+    "wax-sealed kegs",
+    "tarred canvas bales",
+    "iron-bound chest"
+   ]
+  },
+  {
+   "kind": "flooded undercroft",
+   "furniture": [
+    "sunken stone plinth",
+    "rotted shelving",
+    "mouldering salt barrel"
+   ]
+  }
+ ],
+ "stairs": [
+  "steep creaking oak staircase",
+  "pegged ash wall-ladder",
+  "narrow stone spiral"
+ ],
+ "cellar_stairs": [
+  "damp mossy stone steps",
+  "steep timber trap-ladder",
+  "worn brick descent"
+ ],
+ "doors": {
+  "front": [
+   "iron-studded oak door",
+   "low plank cottage door",
+   "split stable half-door",
+   "weathered elm slab door"
+  ],
+  "inside": [
+   "latched pine batten door",
+   "warped oak panel door",
+   "heavy woollen curtain",
+   "low arched plank door"
+  ],
+  "back": [
+   "barred kitchen plank door",
+   "swollen ash yard door",
+   "narrow bolted scullery door"
+  ],
+  "gate": [
+   "creaking five-bar oak gate",
+   "mossy iron wicket gate",
+   "hurdle-woven hazel gate"
+  ],
+  "no_lock": [
+   "heavy woollen curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "smuggler's culvert",
+  "look": "Dripping vaulted brick, slick grey clay, and pale hanging root-tendrils.",
+  "mouth": [
+   "turf-plugged timber hatch",
+   "root-curtained stone culvert",
+   "moss-rimmed iron grate"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "tarnished silver groat",
+   "where": "room"
+  },
+  {
+   "kind": "wax-sealed miller's tally",
+   "where": "room"
+  },
+  {
+   "kind": "carved bone needle-case",
+   "where": "room"
+  },
+  {
+   "kind": "lead pilgrim badge",
+   "where": "room"
+  },
+  {
+   "kind": "stoppered glass phial of bog-myrtle oil",
+   "where": "cellar"
+  },
+  {
+   "kind": "iron key wrapped in oiled rag",
+   "where": "cellar"
+  },
+  {
+   "kind": "mould-spotted leather ledger",
+   "where": "cellar"
+  },
+  {
+   "kind": "tin box of dry tinder",
+   "where": "cellar"
+  },
+  {
+   "kind": "flint arrowhead",
+   "where": "outdoors"
+  },
+  {
+   "kind": "braided horsehair charm",
+   "where": "outdoors"
+  },
+  {
+   "kind": "rusted iron horseshoe",
+   "where": "outdoors"
+  },
+  {
+   "kind": "pale amber bead",
+   "where": "outdoors"
+  }
+ ],
+ "wanted": [
+  "water-adjacency requirement for buildings like the watermill and tannery",
+  "ambient sound and smell palettes per zone",
+  "weather states such as creek flooding or heavy mist",
+  "local flora, fungi, and wildlife sightings",
+  "subtle regional folklore anomalies and strange omens",
+  "time-of-day or seasonal variations in descriptions"
+ ]
+};
+const $ = (id) => document.getElementById(id), canvas = $("map"), ctx = canvas.getContext("2d");
+let world, view = { x: 0, y: 0, k: 0.3 }, chosen = null;
+const GROUND = { town: "#d9cfb8", farmland: "#d5d9a4", forest: "#a9bf9b", heath: "#c9bfb4" };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+const heading = (dx, dy) => COMPASS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+const whole = () => { view = { x: 0, y: 0, k: Math.min(canvas.clientWidth, canvas.clientHeight) / 2680 }; draw(); };
+const goTown = () => { const t = world.sketch.hexes.find((h) => h.kind === "town"); view = { x: t.hub[0], y: t.hub[1], k: Math.min(canvas.clientWidth, canvas.clientHeight) / 330 }; draw(); };
+const SEEDS = [10001, 10002, 10003, 10004, 10005];
+function load(seed) {
+  world = new World(recipe, seed); world.all = world.whole(); chosen = null;
+  $("name").textContent = recipe.region.name;
+  $("seeds").innerHTML = "";
+  SEEDS.forEach((s, i) => { const b = document.createElement("button"); b.textContent = `Region ${i + 1}`; b.setAttribute("aria-pressed", s === seed); b.onclick = () => load(s); $("seeds").append(b); });
+  about(); whole();
+}
+function about() {
+  const h = world.all.hexes, b = h.flatMap((x) => x.buildings), n = (k) => h.filter((x) => x.kind === k).length;
+  $("side").innerHTML = `<h2>Seed ${world.seed}</h2><p>${esc(recipe.region.sentence)}</p><p class="soft">Click a building to see inside it. Drag to move, scroll to zoom.</p><ul><li>${b.length} buildings, ${h.find((x) => x.kind === "town").buildings.length} of them in ${esc(recipe.kinds.town.name)}</li><li>${world.all.insides.reduce((s, i) => s + i.rooms.length, 0)} rooms, ${b.filter((x) => x.cellar).length} cellars</li><li>${n("forest")} hexes of forest, ${n("farmland")} of farmland, ${n("heath")} of heath</li></ul><h3>Ways out of the region</h3><ul>${world.sketch.exits.map((e) => `<li>${e.cls === "road" ? "Road" : "Path"} ${heading(...e.at)}, to ${esc(e.to)}</li>`).join("")}</ul>`;
+}
+function draw() {
+  const r = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * r; canvas.height = H * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.fillStyle = "#e9ebe2"; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(r * view.k, 0, 0, r * view.k, r * (W / 2 - view.x * view.k), r * (H / 2 - view.y * view.k));
+  const px = 1 / view.k, line = (pts, w, c) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
+  const shape = (pts, fill, stroke, w = 0.3) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.lineWidth = w; ctx.strokeStyle = stroke; ctx.stroke(); } };
+  ctx.lineJoin = ctx.lineCap = "round";
+  const { sketch, hexes } = world.all, R = 288.7;
+  for (const h of sketch.hexes) { const [x, y] = h.centre; shape([[x, y - R], [x + 250, y - R / 2], [x + 250, y + R / 2], [x, y + R], [x - 250, y + R / 2], [x - 250, y - R / 2]], GROUND[h.kind], GROUND[h.kind], 1); }
+  for (const h of hexes) for (const p of h.places) shape(corners(p), "#e9e4c9", "#a79f7c");
+  for (const c of sketch.creek) { line(c.points, c.width + 2, "#7f9c93"); line(c.points, c.width, "#4f8595"); }
+  const ways = [...hexes.flatMap((h) => h.tracks), ...sketch.paths].sort((a, b) => a.width - b.width);
+  for (const p of ways) line(p.points, Math.max(p.width, 1.6 * px), p.cls === "road" ? "#8b7355" : "#a58d6a");
+  for (const p of ways) for (const b of p.bridges) line([b.from, b.to], Math.max(b.width, 3 * px), "#5b4632");
+  for (const h of hexes) for (const s of h.scatter) {
+    if (view.k < 0.5 && s.kind === "tree" && (Math.round(s.at[0]) & 3)) continue;
+    ctx.beginPath(); ctx.arc(...s.at, s.kind === "tree" ? 2.2 + s.r * 2 : s.r, 0, 7); ctx.fillStyle = s.kind === "tree" ? "rgba(63,99,70,.55)" : s.kind === "thicket" ? "#5f7a4d" : "#8f918a"; ctx.fill();
+    if (s.kind === "tree" && view.k > 2) { ctx.beginPath(); ctx.arc(...s.at, s.r, 0, 7); ctx.fillStyle = "#4b3a29"; ctx.fill(); }
+  }
+  for (const h of hexes) {
+    for (const y of h.yards) { shape(corners(y), "#cabf9f", null); const g = y.gate; for (const [side, a, b] of [["left", [0, 0], [0, y.d]], ["right", [y.w, 0], [y.w, y.d]], ["rear", [0, y.d], [y.w, y.d]]]) { const cut = g.side === side, at = (t) => (side === "rear" ? [t, y.d] : [a[0], t]), end = side === "rear" ? y.w : y.d; for (const [s, e] of cut ? [[0, g.slide - g.width / 2], [g.slide + g.width / 2, end]] : [[0, end]]) line([at(s), at(e)].map((p) => outOf(y, ...p)), 0.5, "#6f6a5c"); } }
+    for (const b of h.buildings) { shape(corners(b), b.id === chosen ? "#c9622f" : "#7d4b3a", "#3d2a22", Math.max(0.3, px)); line([outOf(b, b.front.x - 0.7, 0), outOf(b, b.front.x + 0.7, 0)], 0.7, "#f4e7c8"); }
+    for (const p of h.places) for (const x of p.holds) { ctx.beginPath(); ctx.arc(...x.at, x.r, 0, 7); ctx.fillStyle = "#54606a"; ctx.fill(); }
+    if ($("secrets").checked) { for (const t of h.tunnels) { ctx.setLineDash([2, 1.5]); line(t.points, Math.max(1, 1.5 * px), "#a01d5d"); ctx.setLineDash([]); } for (const x of h.hidden) { ctx.beginPath(); ctx.arc(...x.at, Math.max(1.4, 4 * px), 0, 7); ctx.fillStyle = "#a01d5d"; ctx.fill(); } }
+  }
+  const s = sketch.start.at; ctx.beginPath(); ctx.arc(...s, Math.max(2, 6 * px), 0, 7); ctx.fillStyle = "#c21f1f"; ctx.fill(); ctx.lineWidth = 2 * px; ctx.strokeStyle = "#fff"; ctx.stroke();
+  const taken = [], label = (at, text, size, bold) => { ctx.font = `${bold ? 600 : 500} ${size * px}px "Avenir Next","Segoe UI",sans-serif`; ctx.textAlign = "center"; const w = ctx.measureText(text).width / 2, b = [at[0] - w, at[1] - size * px, at[0] + w, at[1] + 3 * px]; if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return; taken.push(b); ctx.lineWidth = 3.5 * px; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.strokeText(text, ...at); ctx.fillStyle = "#22302a"; ctx.fillText(text, ...at); };
+  label([s[0], s[1] - 10 * px], "You start here", 13, true);
+  const town = sketch.hexes.find((h) => h.kind === "town");
+  if (view.k < 1.2) { label([town.hub[0], town.hub[1] - 14 * px], recipe.kinds.town.name, 16, true); for (const e of sketch.exits) label([e.at[0] * 0.93, e.at[1] * 0.93], e.to, 12); }
+  if (view.k > 1.2) for (const h of hexes) { for (const p of h.places) label(p.at, p.kind, 12); for (const b of h.buildings) if (view.k > 2.2) label([b.at[0], b.at[1] + 4 * px], b.kind, 11); }
+}
+function show(b) {
+  chosen = b.id;
+  const inside = world.inside(b.id), secrets = $("secrets").checked, S = 20, parts = [];
+  const h = world.hex(b.id.split(":")[1]), names = Object.fromEntries(inside.rooms.map((r) => [r.id, r.kind])), out = (e) => names[e] ?? (e.endsWith("/yard") ? "the yard" : e.endsWith("/tunnel") ? recipe.tunnel.kind : "outside");
+  for (const [f, title] of [["g", "Ground floor"], ["u", "Upstairs"], ["c", "Cellar"]]) {
+    const rooms = inside.rooms.filter((r) => r.floor === f);
+    if (!rooms.length) continue;
+    const pic = [];
+    for (const r of rooms) { const q = r.rect; pic.push(`<rect x="${q.x * S}" y="${q.y * S}" width="${q.w * S}" height="${q.d * S}" fill="none" stroke="#22302a" stroke-width="3"/>`); for (const x of r.furniture) pic.push(`<rect x="${x.x * S}" y="${x.y * S}" width="${x.w * S}" height="${x.d * S}" fill="#c9b48f" stroke="#8a7650"><title>${esc(x.kind)}</title></rect>`); }
+    for (const l of inside.links) {
+      if (l.rect && l.ends.some((e) => rooms.some((r) => r.id === e))) { const q = l.rect; pic.push(`<rect x="${q.x * S}" y="${q.y * S}" width="${q.w * S}" height="${q.d * S}" fill="#9fb3bd" stroke="#4c6470"><title>${esc(l.kind)}</title></rect>`); }
+      if (l.at && l.floor === f && (l.cls !== "concealed door" || secrets)) { const [x, y] = l.at, u = l.upright; pic.push(`<line x1="${(x - (u ? 0 : 0.5)) * S}" y1="${(y - (u ? 0.5 : 0)) * S}" x2="${(x + (u ? 0 : 0.5)) * S}" y2="${(y + (u ? 0.5 : 0)) * S}" stroke="${l.cls === "concealed door" ? "#a01d5d" : l.lock ? "#c21f1f" : "#f0c56a"}" stroke-width="6"/>`); }
+    }
+    for (const r of rooms) pic.push(`<text x="${(r.rect.x + r.rect.w / 2) * S}" y="${(r.rect.y + r.rect.d / 2) * S}" text-anchor="middle" font-size="13" stroke="#faf9f4" stroke-width="3" paint-order="stroke">${esc(r.kind)}</text>`);
+    parts.push(`<h3>${title}</h3><svg viewBox="-6 -6 ${b.w * S + 12} ${b.d * S + 12}">${pic.join("")}</svg><ul>${rooms.map((r) => `<li><b>${esc(r.kind)}</b>: ${r.ways.map((w) => inside.links.find((l) => l.id === w)).filter((l) => l.cls !== "concealed door" || secrets).map((l) => `${esc(l.kind)} to ${esc(out(l.ends.find((e) => e !== r.id)))}${l.lock ? ` (locked; key ${esc(l.lock.how)}${names[l.lock.key] ? `, ${esc(names[l.lock.key])}` : ""})` : ""}`).join("; ")}.${secrets && r.hidden.length ? ` <span style="color:#a01d5d">Hidden: ${r.hidden.map((x) => `${esc(x.kind)} ${esc(x.how)}`).join("; ")}.</span>` : ""}</li>`).join("")}</ul>`);
+  }
+  $("side").innerHTML = `<h2>${esc(b.kind[0].toUpperCase() + b.kind.slice(1))}</h2><p>${esc(b.look)}</p><p class="soft">Yellow doors open, red are locked, blue are stairs.</p>${parts.join("")}`;
+  $("side").scrollTop = 0; draw();
+}
+const spot = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left - r.width / 2) / view.k + view.x, (e.clientY - r.top - r.height / 2) / view.k + view.y]; };
+let drag = null;
+canvas.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, far: 0 }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY, far: drag.far + Math.abs(dx) + Math.abs(dy) }; view.x -= dx / view.k; view.y -= dy / view.k; draw(); };
+canvas.onpointerup = (e) => { if (drag && drag.far < 5) { const [x, y] = spot(e), b = world.all.hexes.flatMap((h) => h.buildings).find((q) => { const dx = x - q.at[0], dy = y - q.at[1], [ux, uy] = q.dir, slack = 4 / view.k; return Math.abs(dx * ux + dy * uy) < q.w / 2 + slack && Math.abs(dy * ux - dx * uy) < q.d / 2 + slack; }); if (b) show(b); else { chosen = null; about(); draw(); } } drag = null; };
+const zoom = (f, at = [view.x, view.y]) => { const k = Math.min(14, Math.max(0.12, view.k * f)), g = k / view.k; view = { x: at[0] - (at[0] - view.x) / g, y: at[1] - (at[1] - view.y) / g, k }; draw(); };
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY / 400), spot(e)); }, { passive: false });
+$("in").onclick = () => zoom(1.6); $("out").onclick = () => zoom(1 / 1.6); $("all").onclick = whole; $("town").onclick = goTown;
+$("other").onclick = () => load(20000 + Math.floor(Math.random() * 80000));
+$("secrets").onchange = () => { const b = chosen && world.all.hexes.flatMap((h) => h.buildings).find((x) => x.id === chosen); b ? show(b) : draw(); };
+addEventListener("resize", draw); load(+new URLSearchParams(location.search).get("seed") || SEEDS[0]);
+</script></body></html>

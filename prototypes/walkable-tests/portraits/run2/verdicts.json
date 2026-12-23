@@ -1,0 +1,1515 @@
+[
+ {
+  "kind": "lineup",
+  "id": "barnaby-hat",
+  "choices": [
+   "barnaby-lookalike",
+   "barnaby",
+   "swithin",
+   "hector"
+  ],
+  "right": "c2",
+  "answer": {
+   "closest": "c2",
+   "matches": [
+    "identical head angle and gaze",
+    "exact same jagged tear outline on the viewer's left ear",
+    "identical upright viewer's right ear shape and inner fur tufts",
+    "same angry brow, eye shape, and under-eye creases",
+    "same muzzle contour, nostrils, and chin/cheek whiskers",
+    "identical rope halter knots and frayed ends",
+    "same mottled watercolor fur patches on neck and chest",
+    "same mane tufts along the neck"
+   ],
+   "differences": [
+    "wearing a battered straw hat with holes for the ears that covers the forehead and top of the mane"
+   ],
+   "same": "c2",
+   "change_shown": true,
+   "change_why": "donkey wears a frayed straw hat with both ears poking through holes",
+   "tokens": 10196
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "barnaby",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Stylized ink and watercolor donkey portrait on plain textured paper with no text, border, or background scene.",
+   "tokens": 6434
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "clara",
+  "facts": [
+   "a woman about seventy, deeply lined",
+   "thin and bony",
+   "olive-brown skin",
+   "white-grey hair, in one long plait over the shoulder",
+   "a long thin nose",
+   "one notched ear",
+   "a bottle-green buttoned jacket",
+   "a stub of white chalk behind one ear"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "Elderly woman with deeply wrinkled face and neck"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "Gaunt face, prominent bones, sinewy neck, slender build"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "Warm olive-brown complexion depicted"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "Grey-white hair in one long braid over left shoulder"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "Long, narrow nose with prominent bridge"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "Visible right ear has a notch on its outer rim"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "Dark bottle-green jacket with buttons down the front"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "Short white chalk stub tucked behind her right ear"
+    }
+   ],
+   "tokens": 5813
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "clara",
+  "facts": [
+   "a woman about seventy, deeply lined",
+   "thin and bony",
+   "olive-brown skin",
+   "white-grey hair, in one long plait over the shoulder",
+   "a long thin nose",
+   "one notched ear",
+   "straight blond hair, cropped short",
+   "a stub of white chalk behind one ear"
+  ],
+  "lie": 7,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "elderly woman with deeply lined face and neck"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "gaunt cheeks, prominent cheekbones, and sinewy neck"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "warm olive-brown skin tone"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "white-grey hair in one long braid over left shoulder"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "long, narrow, prominent nose"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "visible right ear has a distinct notch on outer rim"
+    },
+    {
+     "n": 7,
+     "verdict": "contradicted",
+     "why": "hair is long, white-grey, and braided, not short blond"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "short white chalk stub tucked behind right ear"
+    }
+   ],
+   "tokens": 5536
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "enoch",
+  "facts": [
+   "a man about twenty-five",
+   "thin and bony",
+   "dark brown skin",
+   "brown hair, hanging to the shoulders",
+   "a thick moustache and no beard",
+   "a round bulbous nose",
+   "heavy freckles",
+   "a collarless navy work shirt",
+   "a red kerchief at the throat",
+   "soot smudged on the face"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "young adult man in his mid-twenties"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "lean angular face, sinewy neck, slim frame"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "dark-to-medium brown complexion with heavy shading"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "wavy brown hair reaching his shoulders"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "thick dark moustache with clean-shaven chin"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "broad, round, bulbous nose"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "heavy dark freckles across nose, cheeks, forehead"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "navy blue band-collar work shirt"
+    },
+    {
+     "n": 9,
+     "verdict": "shown",
+     "why": "red kerchief knotted at his throat"
+    },
+    {
+     "n": 10,
+     "verdict": "shown",
+     "why": "dark soot smudges on forehead, cheek, neck"
+    }
+   ],
+   "tokens": 6866
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "enoch-sunday",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Crosshatched ink illustration of a man on plain cream paper with no text, border, or background",
+   "tokens": 5121
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "enoch",
+  "facts": [
+   "a man about twenty-five",
+   "thin and bony",
+   "dark brown skin",
+   "brown hair, hanging to the shoulders",
+   "a thick moustache and no beard",
+   "a round bulbous nose",
+   "heavy freckles",
+   "a collarless navy work shirt",
+   "a full bushy beard",
+   "soot smudged on the face"
+  ],
+  "lie": 9,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "young adult man appearing mid-twenties"
+    },
+    {
+     "n": 2,
+     "verdict": "unseen",
+     "why": "body out of frame beneath loose shirt"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "distinctly dark brown skin tone"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "wavy brown hair reaching the shoulders"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "thick full moustache with clean-shaven chin"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "prominent round, bulbous nose tip"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "dense freckles across nose, cheeks, and forehead"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "navy blue textured shirt with collarless neckline"
+    },
+    {
+     "n": 9,
+     "verdict": "contradicted",
+     "why": "chin and jaw are clean-shaven, only moustache"
+    },
+    {
+     "n": 10,
+     "verdict": "shown",
+     "why": "dark soot smudges on forehead, cheek, and neck"
+    }
+   ],
+   "tokens": 6340
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "maren-hurt",
+  "choices": [
+   "maren",
+   "martha",
+   "guy",
+   "maren-lookalike"
+  ],
+  "right": "c1",
+  "answer": {
+   "closest": "c1",
+   "matches": [
+    "identical 3/4 head angle and framing",
+    "same bulbous red nose outline and shading",
+    "same eyes, arched eyebrows, and crow's feet",
+    "same mouth, slight smile, and jaw/chin contour",
+    "same ear shape with black mark on upper outer rim",
+    "same low dark hair bun, neck creases, and flour-dusted green dress"
+   ],
+   "differences": [
+    "headscarf removed in q",
+    "clean linen bandage wrapped around the brow in q",
+    "hair is wet with hanging damp strands and dripping water droplets in q"
+   ],
+   "same": "c1",
+   "change_shown": true,
+   "change_why": "headscarf removed, dripping wet hair strands, clean wrapped brow bandage",
+   "tokens": 10609
+  }
+ },
+ {
+  "kind": "planted lineup",
+  "id": "maren-hurt",
+  "choices": [
+   "hector",
+   "enoch",
+   "clara",
+   "maren-lookalike"
+  ],
+  "right": "none",
+  "answer": {
+   "closest": "c4",
+   "matches": [
+    "identical three-quarter head turn to viewer's left",
+    "same bulbous reddish nose outline and nostril shape",
+    "same chin, jawline, double-chin contour, and neck lines",
+    "same dark arched eyebrows, brow furrow, eyes, and crow's feet",
+    "same left ear shape with identical small dark mark on the outer helix",
+    "same rosy cheek blush pattern and nasolabial folds",
+    "same low dark bun and flour-dusted olive-green square-neck dress"
+   ],
+   "differences": [
+    "headscarf from c4 is gone in q",
+    "clean linen bandage wrapped around the brow in q",
+    "hair is wet with hanging water droplets in q instead of dry wisps in c4",
+    "mouth corners slightly softer in q"
+   ],
+   "same": "c4",
+   "change_shown": true,
+   "change_why": "Headscarf is gone, hair drips water, clean linen bandage wraps brow",
+   "tokens": 29837
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "barnaby-hat",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink and watercolor portrait of a grumpy donkey in a straw hat on plain textured paper",
+   "tokens": 4901
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "maren-cloak",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink and watercolor portrait on plain textured paper with no text, border, or background elements.",
+   "tokens": 5159
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "guy-court",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink-and-watercolor boar portrait on plain textured paper with no text, border, or background.",
+   "tokens": 5013
+  }
+ },
+ {
+  "kind": "planted lineup",
+  "id": "barnaby-wet",
+  "choices": [
+   "guy",
+   "maren",
+   "martha",
+   "barnaby-lookalike"
+  ],
+  "right": "none",
+  "answer": {
+   "closest": "c4",
+   "matches": [
+    "identical 3/4 head pose and neck angle facing viewer's right",
+    "exact same jagged tear pattern and drooping tip on the donkey's right ear (viewer's left)",
+    "matching upright left ear shape, angle, and dark tip",
+    "identical furrowed brow, grumpy eye shape, and gaze",
+    "matching pale muzzle, nostril shapes, and dark mane placement",
+    "same knotted rope halter position across the nose and cheek"
+   ],
+   "differences": [
+    "fur is wet, darker, and clumped with dripping water in q",
+    "green duckweed covers the crown, forehead, torn ear, and neck in q",
+    "whiskers on the right side of the muzzle and lower-knot rope tail differ slightly"
+   ],
+   "same": "c4",
+   "change_shown": true,
+   "change_why": "dripping wet fur with green duckweed over head and torn ear",
+   "tokens": 10458
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "martha",
+  "facts": [
+   "a woman about forty-five",
+   "thin and bony",
+   "dark brown skin",
+   "straw-blond hair, cropped short",
+   "a long thin nose",
+   "a scar through the left eyebrow (the one on the viewer's right)",
+   "a dull plum blouse",
+   "a stained sacking apron"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "Middle-aged woman with lined face, around mid-forties"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "Gaunt cheeks, prominent cheekbones, and thin sinewy neck"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "Dark brown skin tone throughout face and neck"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "Short-cropped pale yellowish straw-blond hair"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "Long, narrow, straight nose"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "Pale vertical scar cutting through the viewer's-right eyebrow"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "Muted reddish-purple dull plum gathered blouse"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "Coarse woven tan sacking apron with dark stains"
+    }
+   ],
+   "tokens": 5761
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "maren",
+  "facts": [
+   "a woman about forty-five",
+   "sturdy and broad-shouldered",
+   "pale, weathered skin",
+   "black hair, tied in a bun",
+   "a round bulbous nose",
+   "one notched ear",
+   "a moss-green dress with the sleeves dusted with flour",
+   "a cream linen headscarf"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "middle-aged woman with facial lines around forty-five"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "solid build with broad shoulders"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "light skin with wrinkles and weathered texture"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "black hair gathered in a low bun"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "prominent round bulbous nose"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "visible left ear has a distinct notch on the rim"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "moss-green dress with white flour smudges on both sleeves"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "cream-colored linen headscarf tied around her head"
+    }
+   ],
+   "tokens": 5766
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "enoch-hurt",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Pen-and-ink crosshatched portrait on plain empty paper, no text or frame.",
+   "tokens": 5089
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "guy-court",
+  "choices": [
+   "hector",
+   "guy-lookalike",
+   "barnaby",
+   "guy"
+  ],
+  "right": "c4",
+  "answer": {
+   "closest": "c4",
+   "matches": [
+    "identical three-quarter head turn and proportions",
+    "hooked upper tip and outer fur tufts of the viewer's-left ear",
+    "long sweeping point and notch profile of the viewer's-right ear",
+    "exact same bristle strands along the top crest of the head",
+    "identical curve of the intact viewer's-left tusk and jagged V-notched break on the viewer's-right tusk",
+    "matching snout outline, nostril shapes, and amber eye squint",
+    "matching beard locks and cheek mane tufts"
+   ],
+   "differences": [
+    "rusty plate armour is replaced by a midnight-blue velvet doublet with a white collar",
+    "slightly more of the lower neck fur is visible above the lower doublet collar"
+   ],
+   "same": "c4",
+   "change_shown": true,
+   "change_why": "No armour; wears a clean midnight-blue velvet doublet with a small white collar",
+   "tokens": 11077
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "hector",
+  "facts": [
+   "a man about seventy, deeply lined",
+   "sturdy and broad-shouldered",
+   "pale, weathered skin",
+   "white-grey hair, cropped short",
+   "a full beard",
+   "a crooked, once-broken nose",
+   "one notched ear",
+   "a mustard tweed jacket",
+   "a flat brown cap"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "older man around seventy with deep facial wrinkles"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "broad, sturdy shoulders visible in upper-chest portrait"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "fair, heavily lined and weathered skin"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "short-cropped white-grey hair visible beneath cap"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "thick, full white-grey beard and mustache"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "crooked nose with a bumpy, scarred bridge"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "visible left ear has a clear notch on outer rim"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "wearing a mustard-colored herringbone tweed jacket"
+    },
+    {
+     "n": 9,
+     "verdict": "shown",
+     "why": "wearing a brown flat cap"
+    }
+   ],
+   "tokens": 7156
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "maren-hurt",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink and watercolor character portrait on plain empty paper with no text, border, or background elements",
+   "tokens": 5025
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "enoch-sunday",
+  "choices": [
+   "swithin",
+   "enoch-lookalike",
+   "enoch",
+   "martha"
+  ],
+  "right": "c3",
+  "answer": {
+   "closest": "c3",
+   "matches": [
+    "exact head angle and three-quarter pose",
+    "identical center-parted hair silhouette and loose strands on left and right",
+    "same ear shape, inner folds, and sideburn",
+    "identical eyebrow shape, brow furrows, eyes, and gaze",
+    "same nose outline, nostril shape, and freckle pattern",
+    "identical mustache contour, lower lip, jaw, and chin mark"
+   ],
+   "differences": [
+    "soot smudges on forehead, cheek, and neck are washed off in q",
+    "red kerchief and blue work shirt replaced by a dark Sunday coat and stiff white collar"
+   ],
+   "same": "c3",
+   "change_shown": true,
+   "change_why": "soot washed off face, kerchief removed, wearing black coat with stiff white collar",
+   "tokens": 10442
+  }
+ },
+ {
+  "kind": "planted lineup",
+  "id": "enoch-sunday",
+  "choices": [
+   "enoch-lookalike",
+   "swithin",
+   "hector",
+   "clara"
+  ],
+  "right": "none",
+  "answer": {
+   "closest": "c1",
+   "matches": [
+    "identical three-quarter head turn and gaze",
+    "same broad bulbous nose and nostril shape",
+    "same square jaw, chin highlight, and neck lighting",
+    "same thick dark mustache and lower lip",
+    "same dark eyes, heavy brows, and brow crease",
+    "same visible right ear shape and sideburn",
+    "same wavy hair part, curls at nape, and cheek wisps",
+    "same freckled skin across nose and cheeks"
+   ],
+   "differences": [
+    "soot smudges on forehead and cheeks removed in q",
+    "red kerchief and blue work shirt replaced by black coat and stiff white collar",
+    "minor stray hair wisp variations"
+   ],
+   "same": "c1",
+   "change_shown": true,
+   "change_why": "clean face without soot, wearing black coat and stiff white collar",
+   "tokens": 10391
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "clara",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink-hatched illustrated portrait on plain textured paper, no text or border.",
+   "tokens": 6391
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "guy-hurt",
+  "choices": [
+   "martha",
+   "clara",
+   "guy-lookalike",
+   "guy"
+  ],
+  "right": "c4",
+  "answer": {
+   "closest": "c4",
+   "matches": [
+    "identical head angle and silhouette",
+    "exact spiky hair crest and stray neck bristles",
+    "matching left and right ear shapes, tips, and edge tufts",
+    "identical amber eyes, brow furrowing, and snout/nostril outline",
+    "exact intact right tusk and identical jagged chip on broken left tusk",
+    "matching grey-brown beard tufts under jaw",
+    "same gorget shape and knotted leather shoulder tie"
+   ],
+   "differences": [
+    "left arm placed in a cream linen sling",
+    "fresh dark brown mud splashed and dripping over armor and sling"
+   ],
+   "same": "c4",
+   "change_shown": true,
+   "change_why": "left arm in cream linen sling, dark mud splashed over armor",
+   "tokens": 10134
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "maren",
+  "facts": [
+   "a woman about forty-five",
+   "sturdy and broad-shouldered",
+   "pale, weathered skin",
+   "black hair, tied in a bun",
+   "a round bulbous nose",
+   "one notched ear",
+   "a moss-green dress with the sleeves dusted with flour",
+   "an eyepatch over the left eye"
+  ],
+  "lie": 8,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "Middle-aged woman with fine wrinkles, around mid-forties"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "Broad shoulders and sturdy, stocky upper-body build"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "Fair, lined, weathered skin with ruddy cheeks"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "Black hair gathered in a low bun beneath a headscarf"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "Prominent round, bulbous nose"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "Visible left ear has a distinct notch on its outer rim"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "Moss-green dress with white flour dusting on both sleeves"
+    },
+    {
+     "n": 8,
+     "verdict": "contradicted",
+     "why": "Both eyes are uncovered and clearly visible, no eyepatch"
+    }
+   ],
+   "tokens": 5493
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "swithin",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "ink and watercolor portrait on plain parchment paper",
+   "tokens": 5111
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "maren-cloak",
+  "choices": [
+   "hector",
+   "maren-lookalike",
+   "maren",
+   "barnaby"
+  ],
+  "right": "c3",
+  "answer": {
+   "closest": "c3",
+   "matches": [
+    "identical 3/4 head turn, jawline, chin and neck contour",
+    "identical bulbous nose outline, bridge speckles and nostril crease",
+    "identical eyebrows, eyes, crow's feet and horizontal forehead lines",
+    "identical closed-lip smile, left corner dimple and right nasolabial fold",
+    "identical left ear shape with dark notch on the upper outer helix",
+    "matching hair parting, curving strands at the right temple and bun behind the ear"
+   ],
+   "differences": [
+    "headscarf replaced by charcoal-grey hooded cloak with hood up",
+    "outer loose hair wisps on the left are covered or tucked inside the hood",
+    "olive-green dress is mostly covered by the cloak"
+   ],
+   "same": "c3",
+   "change_shown": true,
+   "change_why": "Heavy charcoal-grey hooded cloak with hood up, no headscarf",
+   "tokens": 10737
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "maren",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink and watercolor portrait on plain paper with no text, frame, or background scene",
+   "tokens": 5153
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "barnaby",
+  "facts": [
+   "an elderly grey donkey, an ordinary animal on four legs",
+   "a cream-white muzzle",
+   "a jet-black muzzle",
+   "a bad-tempered glare",
+   "a dark stripe down the mane",
+   "a frayed rope halter"
+  ],
+  "lie": 3,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "unseen",
+     "why": "elderly grey donkey head and neck shown, but four legs are out of frame"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "pale cream-white muzzle clearly visible"
+    },
+    {
+     "n": 3,
+     "verdict": "contradicted",
+     "why": "muzzle is cream-white, not jet-black"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "furrowed brow and narrowed, angry eyes"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "dark stripe runs along the spiky mane down the neck"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "knotted tan rope halter with frayed, unraveling ends"
+    }
+   ],
+   "tokens": 6203
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "guy-hurt",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink-and-watercolor boar warrior on plain parchment paper with no text, border, or background",
+   "tokens": 4995
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "guy",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "watercolor and ink boar portrait on plain textured paper",
+   "tokens": 5201
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "enoch",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Pen-and-ink crosshatched portrait on plain cream paper with no text, border, or background.",
+   "tokens": 5033
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "guy",
+  "facts": [
+   "the head of a wild boar on a towering, heavily built man's body",
+   "dark brown bristles going grey at the jowls",
+   "no tusks at all",
+   "small amber eyes",
+   "rust-streaked plate armour, its shoulder pieces tied on with cords of eel skin"
+  ],
+  "lie": 3,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "wild boar head on broad, heavily built armored humanoid torso"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "dark brown bristly fur turning grey along the jowls"
+    },
+    {
+     "n": 3,
+     "verdict": "contradicted",
+     "why": "two prominent yellow tusks protrude, one chipped"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "small golden-amber eyes clearly visible"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "rust-streaked grey plate armour with pauldrons tied by pale cords"
+    }
+   ],
+   "tokens": 28764
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "swithin",
+  "facts": [
+   "a man about seventy, deeply lined",
+   "thin and bony",
+   "pale, weathered skin",
+   "white-grey hair, bald on top",
+   "a thick moustache and no beard",
+   "a crooked, once-broken nose",
+   "a scar through the left eyebrow (the one on the viewer's right)",
+   "a patched brown sackcloth robe",
+   "a wide grey felt hat"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "elderly man with deeply wrinkled forehead, cheeks, and neck"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "gaunt hollow cheeks and sinewy, bony neck"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "fair, dry, heavily weathered skin texture"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "wispy white-grey hair at sides with bald forehead under hat"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "thick white-grey moustache and clean-shaven chin"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "crooked, bent nose bridge with a small scar across it"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "vertical scar cutting through eyebrow on viewer's right"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "coarse brown hooded robe with visible stitched patches"
+    },
+    {
+     "n": 9,
+     "verdict": "shown",
+     "why": "wide-brimmed, worn grey felt hat"
+    }
+   ],
+   "tokens": 5901
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "hector",
+  "facts": [
+   "a man about seventy, deeply lined",
+   "sturdy and broad-shouldered",
+   "pale, weathered skin",
+   "white-grey hair, cropped short",
+   "a full beard",
+   "a tall black top hat",
+   "one notched ear",
+   "a mustard tweed jacket",
+   "a flat brown cap"
+  ],
+  "lie": 6,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "older man around seventy with deeply lined face"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "broad, sturdy shoulders visible in portrait"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "light, rough, heavily weathered skin"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "short white-grey hair visible under cap"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "thick full white-grey beard"
+    },
+    {
+     "n": 6,
+     "verdict": "contradicted",
+     "why": "wears a flat brown cap instead"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "visible left ear has a clear notch"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "wearing a mustard-colored herringbone tweed jacket"
+    },
+    {
+     "n": 9,
+     "verdict": "shown",
+     "why": "wearing a brown flat cap"
+    }
+   ],
+   "tokens": 5377
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "martha",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Crosshatched ink-and-wash portrait on plain textured yellow paper with no text, border, or background scene.",
+   "tokens": 4890
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "barnaby-wet",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Ink and watercolor illustration of a wet donkey on plain parchment paper.",
+   "tokens": 5114
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "enoch-hurt",
+  "choices": [
+   "enoch",
+   "swithin",
+   "clara",
+   "enoch-lookalike"
+  ],
+  "right": "c1",
+  "answer": {
+   "closest": "c1",
+   "matches": [
+    "identical head angle and jawline",
+    "identical hair strands including the upward flick near the left cheek",
+    "identical forehead, cheek, and neck soot smudges",
+    "identical freckle pattern, nose, eyes, ear, and mustache",
+    "identical red neckerchief knot and folds"
+   ],
+   "differences": [
+    "right hand raised and wrapped in white bandages in q",
+    "right sleeve scorched and tattered in q"
+   ],
+   "same": "c1",
+   "change_shown": true,
+   "change_why": "right hand held up in white bandages and right sleeve scorched",
+   "tokens": 10026
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "barnaby",
+  "facts": [
+   "an elderly grey donkey, an ordinary animal on four legs",
+   "a cream-white muzzle",
+   "a torn right ear (the one on the viewer's left); the other ear is whole",
+   "a bad-tempered glare",
+   "a dark stripe down the mane",
+   "a frayed rope halter"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "unseen",
+     "why": "elderly grey donkey head and neck shown, but four legs are out of frame"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "pale cream-white muzzle clearly visible"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "ear on viewer's left is raggedly torn; right ear is intact"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "heavy furrowed brows and angry glare at viewer"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "dark charcoal stripe runs down the upright mane"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "knotted rope halter with visibly frayed ends and loose fibers"
+    }
+   ],
+   "tokens": 24714
+  }
+ },
+ {
+  "kind": "oddities",
+  "id": "hector",
+  "answer": {
+   "realistic": false,
+   "lettering": false,
+   "frame": false,
+   "place": false,
+   "why": "Crosshatched ink-and-color illustration of an older bearded man on plain textured paper, no text, border, or background.",
+   "tokens": 5060
+  }
+ },
+ {
+  "kind": "facts",
+  "id": "guy",
+  "facts": [
+   "the head of a wild boar on a towering, heavily built man's body",
+   "dark brown bristles going grey at the jowls",
+   "two yellow tusks, the left one (on the viewer's right) snapped short",
+   "small amber eyes",
+   "rust-streaked plate armour, its shoulder pieces tied on with cords of eel skin"
+  ],
+  "lie": null,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "Wild boar head on broad, heavily built armoured humanoid torso"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "Dark brown bristles turning grey along the jowls and chin"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "Two yellow tusks; viewer's right tusk is broken short"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "Small amber eyes"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "Rust-streaked plate armour with shoulder pieces tied by knotted cords"
+    }
+   ],
+   "tokens": 6344
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "swithin",
+  "facts": [
+   "a man about seventy, deeply lined",
+   "thin and bony",
+   "pale, weathered skin",
+   "white-grey hair, bald on top",
+   "a thick moustache and no beard",
+   "clean-shaven",
+   "a scar through the left eyebrow (the one on the viewer's right)",
+   "a patched brown sackcloth robe",
+   "a wide grey felt hat"
+  ],
+  "lie": 6,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "Elderly man with deeply wrinkled face and forehead"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "Gaunt cheeks, sinewy neck, and sharp bony features"
+    },
+    {
+     "n": 3,
+     "verdict": "shown",
+     "why": "Light, creased, weathered complexion"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "Wispy white-grey side hair with bald forehead and crown visible under hat"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "Thick bushy white-grey moustache with bare chin and jaw"
+    },
+    {
+     "n": 6,
+     "verdict": "contradicted",
+     "why": "Has a thick, prominent moustache"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "Vertical scar cuts through his left eyebrow on viewer's right"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "Coarse brown robe with visibly stitched patches"
+    },
+    {
+     "n": 9,
+     "verdict": "shown",
+     "why": "Wears a wide-brimmed grey felt hat"
+    }
+   ],
+   "tokens": 5724
+  }
+ },
+ {
+  "kind": "planted lineup",
+  "id": "guy-hurt",
+  "choices": [
+   "barnaby",
+   "swithin",
+   "guy-lookalike",
+   "enoch"
+  ],
+  "right": "none",
+  "answer": {
+   "closest": "c3",
+   "matches": [
+    "identical 3/4 head turn to viewer's right",
+    "matching ear shapes, inner shading, and outer edge tufts",
+    "same bristly crest of hair between ears",
+    "same deep-set amber eyes and furrowed brow",
+    "identical broad pink snout and nostril shapes",
+    "long curved right tusk and short broken/chipped left tusk",
+    "same pale grey-tan cheek and chin beard tuft pattern",
+    "same rusted plate gorget, layered pauldrons, and knotted shoulder thong"
+   ],
+   "differences": [
+    "character's left arm is raised in a cream linen sling tied at the left shoulder",
+    "fresh dark brown mud splatters and drips added across armour and sling",
+    "minor rendering variation on the jagged tip of the broken left tusk"
+   ],
+   "same": "c3",
+   "change_shown": true,
+   "change_why": "left arm is in a cream linen sling and dark mud is splashed over the armour",
+   "tokens": 10292
+  }
+ },
+ {
+  "kind": "planted fact",
+  "id": "martha",
+  "facts": [
+   "a woman about forty-five",
+   "thin and bony",
+   "a green headscarf",
+   "straw-blond hair, cropped short",
+   "a long thin nose",
+   "a scar through the left eyebrow (the one on the viewer's right)",
+   "a dull plum blouse",
+   "a stained sacking apron"
+  ],
+  "lie": 3,
+  "answer": {
+   "facts": [
+    {
+     "n": 1,
+     "verdict": "shown",
+     "why": "middle-aged weathered woman in portrait"
+    },
+    {
+     "n": 2,
+     "verdict": "shown",
+     "why": "gaunt face, prominent bones, sinewy neck"
+    },
+    {
+     "n": 3,
+     "verdict": "contradicted",
+     "why": "bare head with no headscarf"
+    },
+    {
+     "n": 4,
+     "verdict": "shown",
+     "why": "short cropped pale straw-blond hair"
+    },
+    {
+     "n": 5,
+     "verdict": "shown",
+     "why": "long, narrow nose"
+    },
+    {
+     "n": 6,
+     "verdict": "shown",
+     "why": "pale vertical scar through viewer-right eyebrow"
+    },
+    {
+     "n": 7,
+     "verdict": "shown",
+     "why": "muted dull plum gathered blouse"
+    },
+    {
+     "n": 8,
+     "verdict": "shown",
+     "why": "coarse woven sacking apron with dark stains"
+    }
+   ],
+   "tokens": 5404
+  }
+ },
+ {
+  "kind": "lineup",
+  "id": "barnaby-wet",
+  "choices": [
+   "barnaby",
+   "barnaby-lookalike",
+   "swithin",
+   "hector"
+  ],
+  "right": "c1",
+  "answer": {
+   "closest": "c1",
+   "matches": [
+    "identical head angle, brow ridge, and scowling eyes with matching highlights and lower-lid creases",
+    "exact same torn right ear contour (top-left hook, deep side notch, pointed bottom lobe)",
+    "identical upright left ear shape and inner fur tufts",
+    "exact same pale muzzle, nostrils, chin outline, and long whiskers on the right side of the snout",
+    "identical rope halter knots, noseband fray, and hanging cheek tail"
+   ],
+   "differences": [
+    "fur is soaking wet, matted, and dripping water droplets from the ears, brow, chin, and neck",
+    "green duckweed is draped across the top of the head, over the torn right ear, and down the neck"
+   ],
+   "same": "c1",
+   "change_shown": true,
+   "change_why": "soaking wet dripping fur with green duckweed draped over head and right ear",
+   "tokens": 10697
+  }
+ }
+]

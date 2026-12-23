@@ -1,0 +1,135 @@
+{
+ "campaign": "medieval-fantasy",
+ "seed": 1984,
+ "generator": 1,
+ "world": "comic medieval fantasy, muddy, bureaucratic, freezing and wet",
+ "places": [
+  {
+   "id": "loc_drunken_mallard_taproom",
+   "archetype": "room",
+   "size": [
+    10,
+    12
+   ],
+   "people": [
+    {
+     "name": "Bailiff Hobb",
+     "note": "Parish bailiff, holding court over the butter-tithe roll.",
+     "look": {
+      "build": 1.25,
+      "height": 1.7,
+      "coat": "#5a2320",
+      "hat": "brim"
+     }
+    },
+    {
+     "name": "Goodwife Morwen Grist",
+     "note": "Tap-mistress of the Drunken Mallard, sharp-eyed and armed with a bung-mallet.",
+     "look": {
+      "build": 1.0,
+      "height": 1.6,
+      "coat": "#4d5a45",
+      "hat": "cap"
+     }
+    }
+   ],
+   "name": "The Taproom of the Drunken Mallard",
+   "summary": "A draughty, peat-smoked tavern room where Bailiff Hobb and his beadles hold court over the butter-tithe roll."
+  },
+  {
+   "id": "loc_drunken_mallard_yard",
+   "archetype": "yard",
+   "size": [
+    20,
+    15
+   ],
+   "people": [],
+   "name": "The Yard of the Drunken Mallard",
+   "summary": "A churned morass of freezing mud, pig-slurry, and dripping thatch behind the tavern."
+  },
+  {
+   "id": "loc_willow_drainage_ditch",
+   "archetype": "waterway",
+   "size": [
+    40,
+    6
+   ],
+   "people": [
+    {
+     "name": "Brida the Gutter",
+     "note": "Hawk-nosed ditch-poacher with eel-scarred arms.",
+     "look": {
+      "build": 0.8,
+      "height": 1.65,
+      "coat": "#2f3a3c",
+      "hat": "hood"
+     }
+    },
+    {
+     "name": "Parish Beadle",
+     "note": "Burly parish enforcer, searching the ditch.",
+     "look": {
+      "build": 1.2,
+      "height": 1.8,
+      "coat": "#3a3350",
+      "hat": "brim"
+     }
+    }
+   ],
+   "name": "The Willow Drainage Ditch",
+   "summary": "A choked, freezing runoff trench of peat-ooze and tangled willow scrub running between the tavern cart-lane and the canal cut."
+  },
+  {
+   "id": "loc_parish_culvert",
+   "archetype": "tunnel",
+   "size": [
+    25,
+    3
+   ],
+   "people": [],
+   "name": "The Parish Culvert",
+   "summary": "A dripping brick tunnel running beneath the cart-lane, smelling of drowned moles and choked by a rusted iron weed-grate."
+  },
+  {
+   "id": "loc_fen_ditch_mouth",
+   "archetype": "marsh",
+   "size": [
+    55,
+    50
+   ],
+   "people": [],
+   "name": "The Fen Ditch-Mouth",
+   "summary": "A reed-choked drainage outlet where the parish culvert empties into the open marsh under weeping willows."
+  }
+ ],
+ "edges": [
+  {
+   "from": "loc_drunken_mallard_taproom",
+   "to": "loc_drunken_mallard_yard",
+   "side": "S",
+   "via": "door"
+  },
+  {
+   "from": "loc_drunken_mallard_yard",
+   "to": "loc_willow_drainage_ditch",
+   "side": "S",
+   "via": "gap"
+  },
+  {
+   "from": "loc_willow_drainage_ditch",
+   "to": "loc_parish_culvert",
+   "side": "E",
+   "via": "water"
+  },
+  {
+   "from": "loc_parish_culvert",
+   "to": "loc_fen_ditch_mouth",
+   "side": "E",
+   "via": "water"
+  }
+ ],
+ "as_of_turn": 10,
+ "setting": "country",
+ "when": "dusk, in winter",
+ "player": "Barnaby Clout, an unbeneficed clerk on the run over a forged butter-tithe. Carries vellum, a penner and an ink horn."
+}

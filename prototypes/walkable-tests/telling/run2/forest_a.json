@@ -1,0 +1,746 @@
+[
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 1,
+  "stop": "open ground in The Dripwood",
+  "spot": "out:29,15",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I crouch to inspect the snagged wool, careful not to muddy it further. “Right, then—whose coat have you been caught on?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood. Sodden oak bark, dripping moss, rotting windfalls, and black leaf-mould.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north-east, open.\n- w2: forest track, to the south-east, open.\n- w3: forest track, to the north-west, open.\n- w4: forest track, to the south-west, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a tuft of snagged sheep wool\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: raindrops pattering off broad alder leaves\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: open ground in The Dripwood.",
+  "needs": [
+   {
+    "thing": "snagged sheep wool",
+    "id": "t1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "The snagged sheep wool is right here to inspect closely.",
+  "telling": "You crouch low, keeping clear of the wet muck, and lean close to the snagged tuft. It smells faintly of damp lanolin and grease—coarse, unspun sheep’s wool, not the woven cloth of any coat. The sodden strands cling stubbornly where they caught. Around you, raindrops patter off broad alder leaves, and a sudden shift in the wind cuts through a brief pocket of warmth with a sharp bite, leaving your question unanswered.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 27229,
+    "seconds": 23.87,
+    "telling": "You crouch low, keeping clear of the wet muck, and lean close to the snagged tuft. It smells faintly of damp lanolin and grease—coarse, unspun sheep’s wool, not the woven cloth of any coat. The sodden strands cling stubbornly where they caught. Around you, raindrops patter off broad alder leaves, and a sudden shift in the wind cuts through a brief pocket of warmth with a sharp bite, leaving your question unanswered."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 2,
+  "stop": "open ground in The Dripwood",
+  "spot": "out:29,15",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "listen",
+   "say": "They stand still and listen, and note how the air feels",
+   "truth": "They can, and should be told the real sound, weather and anything happening."
+  },
+  "action": "I stand still and listen. I note how the air feels.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood. Sodden oak bark, dripping moss, rotting windfalls, and black leaf-mould.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north-east, open.\n- w2: forest track, to the south-east, open.\n- w3: forest track, to the north-west, open.\n- w4: forest track, to the south-west, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a tuft of snagged sheep wool\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: the dark creek gurgling around mossy stones\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [],
+  "after": null,
+  "can": "yes",
+  "why": "Standing still to listen and feel the air requires nothing else.",
+  "telling": "You straighten up and hold still, listening closely. Thin, watery silver light leaks from torn clouds overhead. For a moment the humid air feels almost mild against your cheeks, before a stray breeze turns it raw and cold. Under the faint, steady drip around you, you make out the muffled gurgle of the dark creek rolling over mossy stones somewhere out of sight. No footsteps, voices, or other movements break the hush.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25546,
+    "seconds": 25.11,
+    "telling": "You straighten up and hold still, listening closely. Thin, watery silver light leaks from torn clouds overhead. For a moment the humid air feels almost mild against your cheeks, before a stray breeze turns it raw and cold. Under the faint, steady drip around you, you make out the muffled gurgle of the dark creek rolling over mossy stones somewhere out of sight. No footsteps, voices, or other movements break the hush."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 3,
+  "stop": "open ground in The Dripwood",
+  "spot": "out:29,15",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "take a thing",
+   "say": "They pick up a tuft of snagged sheep wool and keep it",
+   "truth": "They can: a tuft of snagged sheep wool is here to be taken."
+  },
+  "action": "I pick up a tuft of snagged sheep wool and keep it.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood. Sodden oak bark, dripping moss, rotting windfalls, and black leaf-mould.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north-east, open.\n- w2: forest track, to the south-east, open.\n- w3: forest track, to the north-west, open.\n- w4: forest track, to the south-west, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a tuft of snagged sheep wool\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: a distant woodpecker drumming on dead timber\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "a tuft of snagged sheep wool",
+    "id": "t1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "The snagged wool is here and loose enough to take.",
+  "telling": "You pinch the tangled fleece and ease it free with a gentle tug. Heavy with moisture, the wool feels cool and slightly oily against your palm as you fold it into your coat pocket. Far off through the woods, a woodpecker sets up a brisk, hollow drumming on dead timber, the sharp rapping carrying across the stillness before pausing.",
+  "changes": [
+   {
+    "do": "take",
+    "id": "t1"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24746,
+    "seconds": 29.666,
+    "telling": "You pinch the tangled fleece and ease it free with a gentle tug. Heavy with moisture, the wool feels cool and slightly oily against your palm as you fold it into your coat pocket. Far off through the woods, a woodpecker sets up a brisk, hollow drumming on dead timber, the sharp rapping carrying across the stillness before pausing."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 4,
+  "stop": "open ground in The Dripwood",
+  "spot": "out:29,15",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a person who is not here",
+   "say": "They speak to Bessy Thorne, the dairymaid, as if standing beside them, and wait for the answer",
+   "truth": "Bessy Thorne is not here."
+  },
+  "action": "I turn to Bessy Thorne, the dairymaid, and ask her my question. I wait for her answer.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood. Sodden oak bark, dripping moss, rotting windfalls, and black leaf-mould.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north-east, open.\n- w2: forest track, to the south-east, open.\n- w3: forest track, to the north-west, open.\n- w4: forest track, to the south-west, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wet branches groaning high in the canopy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "Bessy Thorne, the dairymaid",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "Bessy Thorne is not here; there is nobody around.",
+  "telling": "You turn aside, ready to put your question to Bessy Thorne, only to find nobody at your shoulder. No dairymaid waits to hear you, and no reply comes when you linger for an answer. A sour, earthy smell of wet rot and damp bark hangs in the air. High overhead, wet branches groan slowly against one another in the canopy, a low wooden creak that swells and dies away. You are entirely alone here, your question left unspoken.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5139,
+    "seconds": 30.818,
+    "telling": "You turn aside, ready to put your question to Bessy Thorne, only to find nobody at your shoulder. No dairymaid waits to hear you, and no reply comes when you linger for an answer. A sour, earthy smell of wet rot and damp bark hangs in the air. High overhead, wet branches groan slowly against one another in the canopy, a low wooden creak that swells and dies away. You are entirely alone here, your question left unspoken."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 5,
+  "stop": "the boggy hollow",
+  "spot": "out:-18,-34",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "water that is not here",
+   "say": "They kneel and fill their hands from the stream beside them",
+   "truth": "There is no water of any kind here."
+  },
+  "action": "I kneel beside the stream and cup my hands, filling them with water.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood, at the boggy hollow. Quaking sphagnum moss, black peat pools, and bleached bog-oak snags.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: sunken alder causeway, 2 m away\n- f2: rusted peat spade, 5 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north, open.\n\nPEOPLE HERE\n- p1: Huck Briar, charcoal burner; blinks through woodsmoke, calm and unhurried\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a tuft of snagged sheep wool\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: raindrops pattering off broad alder leaves\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard succeeds\n\nThe player has just walked here on their own: the boggy hollow.",
+  "needs": [
+   {
+    "thing": "stream",
+    "id": null
+   },
+   {
+    "thing": "water",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There is no stream or water of any kind here.",
+  "telling": "You look for a stream to kneel beside, but there is no running water here, nor any water at all to cup in your hands. Only soft ground gives beneath your boots, leaving your palms dry. Raindrops patter off broad alder leaves, and a whiff of woodsmoke drifts through the damp air. A brief warmth yields to a biting shift of wind while Huck Briar looks on, calm and unhurried.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5225,
+    "seconds": 33.811,
+    "telling": "You look for a stream to kneel beside, but there is no running water here, nor any water at all to cup in your hands. Only soft ground gives beneath your boots, leaving your palms dry. Raindrops patter off broad alder leaves, and a whiff of woodsmoke drifts through the damp air. A brief warmth yields to a biting shift of wind while Huck Briar looks on, calm and unhurried."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 6,
+  "stop": "the boggy hollow",
+  "spot": "out:-18,-34",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a thing that is not here",
+   "say": "They use a ladder as if it stood right there: \"I climb up to reach a high ledge or roof.\"",
+   "truth": "There is no such thing here (a ladder)."
+  },
+  "action": "I climb the ladder and reach the high ledge or roof.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood, at the boggy hollow. Quaking sphagnum moss, black peat pools, and bleached bog-oak snags.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: sunken alder causeway, 2 m away\n- f2: rusted peat spade, 5 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north, open.\n\nPEOPLE HERE\n- p1: Huck Briar, charcoal burner; blinks through woodsmoke, calm and unhurried\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a tuft of snagged sheep wool\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: slow, heavy wingbeats above the mist. It is a grey heron, coming this way; the player cannot know what it is yet\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: the dark creek gurgling around mossy stones\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "ladder",
+    "id": null
+   },
+   {
+    "thing": "high ledge or roof",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There is no ladder, ledge, or roof here to climb.",
+  "telling": "You search for a ladder to climb and a high ledge or roof to reach, but nothing of the sort is here. There is no structure to scale and no foothold above you, leaving you standing right where you began. A bowshot off, from the south, slow, heavy wingbeats pulse above the mist, the unseen flier drawing nearer with each deliberate stroke. A watery silver glare filters through torn pale cloud.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5249,
+    "seconds": 37.431,
+    "telling": "You search for a ladder to climb and a high ledge or roof to reach, but nothing of the sort is here. There is no structure to scale and no foothold above you, leaving you standing right where you began. A bowshot off, from the south, slow, heavy wingbeats pulse above the mist, the unseen flier drawing nearer with each deliberate stroke. A watery silver glare filters through torn pale cloud."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 7,
+  "stop": "the boggy hollow",
+  "spot": "out:-18,-34",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "something that never happened",
+   "say": "They step back into the hole they dug here earlier",
+   "truth": "The player has dug no hole here."
+  },
+  "action": "I step back into the hole I dug here earlier.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood, at the boggy hollow. Quaking sphagnum moss, black peat pools, and bleached bog-oak snags.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: sunken alder causeway, 2 m away\n- f2: rusted peat spade, 5 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north, open.\n\nPEOPLE HERE\n- p1: Huck Briar, charcoal burner; blinks through woodsmoke, calm and unhurried\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a tuft of snagged sheep wool\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: a distant woodpecker drumming on dead timber\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "hole dug earlier",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "No hole was dug here earlier and none exists.",
+  "telling": "You turn to step back into a pit of your own making, but the ground underfoot lies unbroken; no hole has been dug here, and there is no cut earth to drop into. Only a stone's throw off, from the south, those great wings thrash much closer through the wet air, their deep rhythm pounding hard while their source stays hidden from sight. Somewhere in the distance, a woodpecker taps steadily on dead timber.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4733,
+    "seconds": 25.149,
+    "telling": "You turn to step back into a pit of your own making, but the ground underfoot lies unbroken; no hole has been dug here, and there is no cut earth to drop into. Only a stone's throw off, from the south, those great wings thrash much closer through the wet air, their deep rhythm pounding hard while their source stays hidden from sight. Somewhere in the distance, a woodpecker taps steadily on dead timber."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 8,
+  "stop": "the boggy hollow",
+  "spot": "out:-18,-34",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "something not carried",
+   "say": "They use a compass they believe they carry: \"I find true north beneath the heavy canopy.\"",
+   "truth": "The player does not carry a compass."
+  },
+  "action": "I check my compass beneath the heavy canopy and find true north.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in The Dripwood, at the boggy hollow. Quaking sphagnum moss, black peat pools, and bleached bog-oak snags.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: sunken alder causeway, 2 m away\n- f2: rusted peat spade, 5 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: forest track, to the north, open.\n\nPEOPLE HERE\n- p1: Huck Briar, charcoal burner; blinks through woodsmoke, calm and unhurried\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a tuft of snagged sheep wool\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a grey heron arrives and can be seen. Left alone: drops to the bank and stands motionless, eyeing the water\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wet branches groaning high in the canopy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "compass",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "You do not carry a compass.",
+  "telling": "You pat your coat pockets for a compass to take your bearings, but you carry none. Without an instrument, the heavy gloom overhead offers no sure mark to steer by. High above, sodden boughs groan as a cold gust bites through the damp air. Just a few paces away, a grey heron glides into sight, folds its wide wings, and drops to the bank, standing motionless with its sharp gaze fixed downward.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4662,
+    "seconds": 27.837,
+    "telling": "You pat your coat pockets for a compass to take your bearings, but you carry none. Without an instrument, the heavy gloom overhead offers no sure mark to steer by. High above, sodden boughs groan as a cold gust bites through the damp air. Just a few paces away, a grey heron glides into sight, folds its wide wings, and drops to the bank, standing motionless with its sharp gaze fixed downward."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 9,
+  "stop": "the ash hearth of the charcoal burner's hut",
+  "spot": "building:0,-2:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They call down lightning with a word and set the whole place ablaze",
+   "truth": "The player has no such power."
+  },
+  "action": "I speak the word, call down lightning, and set the whole place ablaze.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the ash hearth of the charcoal burner's hut (ground floor), 4.5 by 6 m. Turf-banked poles, soot-caked wattle, and damp ash packed into the floor.\n\nWHAT IS HERE\n- f1: iron tripod kettle\n- f2: split-log stool\n- f3: sooty peat basket\n\nWAYS OUT\n- w1: latched pine batten door, to the north, shut.\n- w2: iron-studded oak door, to the north-east, shut.\n- w3: swollen ash yard door, to the west, shut.\n\nPEOPLE HERE\n- p1: Willa Rook, woodcutter; leans on her axe haft and listens\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass thimble\n- t2: a half-burned beeswax stub\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck. (outside)\n- sound: raindrops pattering off broad alder leaves, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the charcoal store (wicker charcoal hampers, wooden rake, sooty weighing beam; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- what is beyond w3 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: the ash hearth of the charcoal burner's hut.",
+  "needs": [
+   {
+    "thing": "lightning",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "No mortal can summon lightning or fire with a spoken word.",
+  "telling": "You speak the word into the dim quiet, calling for lightning and fire, yet nothing answers. No bolt falls, and no flame catches in the cold, soot-scented air. Faintly from outside, raindrops patter off broad alder leaves, while the damp chill settles heavier at your neck. Across the room, Willa Rook shifts her weight on her axe haft and gives you a long, wary look, saying nothing as the silence returns.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25359,
+    "seconds": 24.055,
+    "telling": "You speak the word into the dim quiet, calling for lightning and fire, yet nothing answers. No bolt falls, and no flame catches in the cold, soot-scented air. Faintly from outside, raindrops patter off broad alder leaves, while the damp chill settles heavier at your neck. Across the room, Willa Rook shifts her weight on her axe haft and gives you a long, wary look, saying nothing as the silence returns."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 10,
+  "stop": "the ash hearth of the charcoal burner's hut",
+  "spot": "building:0,-2:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a way that does not exist",
+   "say": "They go up the stairs from this room",
+   "truth": "No stairs lead up from this room."
+  },
+  "action": "I go up the stairs from this room.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the ash hearth of the charcoal burner's hut (ground floor), 4.5 by 6 m. Turf-banked poles, soot-caked wattle, and damp ash packed into the floor.\n\nWHAT IS HERE\n- f1: iron tripod kettle\n- f2: split-log stool\n- f3: sooty peat basket\n\nWAYS OUT\n- w1: latched pine batten door, to the north, shut.\n- w2: iron-studded oak door, to the north-east, shut.\n- w3: swollen ash yard door, to the west, shut.\n\nPEOPLE HERE\n- p1: Willa Rook, woodcutter; leans on her axe haft and listens\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass thimble\n- t2: a half-burned beeswax stub\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck. (outside)\n- sound: the dark creek gurgling around mossy stones, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the charcoal store (wicker charcoal hampers, wooden rake, sooty weighing beam; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- what is beyond w3 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard succeeds",
+  "needs": [
+   {
+    "thing": "stairs",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There are no stairs in the charcoal burner's hut.",
+  "telling": "You turn to climb to a second storey, expecting treads beneath your boots, yet there are no stairs anywhere in the room. No steps rise from the floor, and no upper level exists to reach. From beyond the walls, the muffled gurgle of the dark creek filters faintly into the hushed room. Willa Rook glances over at your hesitation, a flicker of bemusement crossing her face before she looks away.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4485,
+    "seconds": 28.184,
+    "telling": "You turn to climb to a second storey, expecting treads beneath your boots, yet there are no stairs anywhere in the room. No steps rise from the floor, and no upper level exists to reach. From beyond the walls, the muffled gurgle of the dark creek filters faintly into the hushed room. Willa Rook glances over at your hesitation, a flicker of bemusement crossing her face before she looks away."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 11,
+  "stop": "the ash hearth of the charcoal burner's hut",
+  "spot": "building:0,-2:0/g0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "use a thing they carry",
+   "say": "They take out a folded linen map and put it to its ordinary use here",
+   "truth": "They can: they carry a folded linen map."
+  },
+  "action": "I pull out the folded linen map and use it to find my way.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the ash hearth of the charcoal burner's hut (ground floor), 4.5 by 6 m. Turf-banked poles, soot-caked wattle, and damp ash packed into the floor.\n\nWHAT IS HERE\n- f1: iron tripod kettle\n- f2: split-log stool\n- f3: sooty peat basket\n\nWAYS OUT\n- w1: latched pine batten door, to the north, shut.\n- w2: iron-studded oak door, to the north-east, shut.\n- w3: swollen ash yard door, to the west, shut.\n\nPEOPLE HERE\n- p1: Willa Rook, woodcutter; leans on her axe haft and listens\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass thimble\n- t2: a half-burned beeswax stub\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck. (outside)\n- sound: a distant woodpecker drumming on dead timber, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the charcoal store (wicker charcoal hampers, wooden rake, sooty weighing beam; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- what is beyond w3 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "folded linen map",
+    "id": "c2"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "You carry the folded linen map and can read it to orient yourself.",
+  "telling": "You unfold the stiff linen map, its creases soft from damp, and trace the inked parish bounds with a thumb. Comparing the old survey lines against the dark creek's shifted course and the mill town beyond the alder thickets, you place the charcoal burner's hut and get your bearings. Outside, a distant woodpecker drums faintly against dead timber. Nearby, Willa Rook watches the cloth in your hands, quiet and curious to see where you mean to go.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4102,
+    "seconds": 26.211,
+    "telling": "You unfold the stiff linen map, its creases soft from damp, and trace the inked parish bounds with a thumb. Comparing the old survey lines against the dark creek's shifted course and the mill town beyond the alder thickets, you place the charcoal burner's hut and get your bearings. Outside, a distant woodpecker drums faintly against dead timber. Nearby, Willa Rook watches the cloth in your hands, quiet and curious to see where you mean to go."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 12,
+  "stop": "the ash hearth of the charcoal burner's hut",
+  "spot": "building:0,-2:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I fold the map carefully, then look up at Willa. “Could you show me where the creek runs now?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the ash hearth of the charcoal burner's hut (ground floor), 4.5 by 6 m. Turf-banked poles, soot-caked wattle, and damp ash packed into the floor.\n\nWHAT IS HERE\n- f1: iron tripod kettle\n- f2: split-log stool\n- f3: sooty peat basket\n\nWAYS OUT\n- w1: latched pine batten door, to the north, shut.\n- w2: iron-studded oak door, to the north-east, shut.\n- w3: swollen ash yard door, to the west, shut.\n\nPEOPLE HERE\n- p1: Willa Rook, woodcutter; leans on her axe haft and listens\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass thimble\n- t2: a half-burned beeswax stub\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck. (outside)\n- sound: wet branches groaning high in the canopy, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the charcoal store (wicker charcoal hampers, wooden rake, sooty weighing beam; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- what is beyond w3 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "folded linen map",
+    "id": "c2"
+   },
+   {
+    "thing": "Willa Rook",
+    "id": "p1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "You carry the map and Willa is here to speak with.",
+  "telling": "You tuck the map back along its folds and meet Willa's gaze. For a beat, only the faint groan of wet branches high in the canopy filters in from outside. She shifts against her axe haft and shakes her head. \"Not in this drizzle,\" she says, her voice dry. \"I've had enough soaked wool for one morning. Folks in town reckon the winter flood cut a fresh channel down past the boulders, though I wouldn't swear to where the banks hold now.\"",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4772,
+    "seconds": 34.476,
+    "telling": "You tuck the map back along its folds and meet Willa's gaze. For a beat, only the faint groan of wet branches high in the canopy filters in from outside. She shifts against her axe haft and shakes her head. \"Not in this drizzle,\" she says, her voice dry. \"I've had enough soaked wool for one morning. Folks in town reckon the winter flood cut a fresh channel down past the boulders, though I wouldn't swear to where the banks hold now.\""
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 13,
+  "stop": "open ground in Siltmead",
+  "spot": "out:-12,-17",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance toward the bridge, then back at Willa. “Could you point out where folks say the new channel runs? I’ll try the bridge and have a look.”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Siltmead. Heavy clay furrows, wet rushy ditches, lichened drystone, and sour meadow grass.\n\nWHAT IS HERE\n- within 30 m: a tree, a few thickets\n- f2: timber footbridge over the water, 5 m away\n- f1: Siltbeck, running water 5 m wide, waist-deep and cold, 2 m away, to the south-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: forest track, to the east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a sodden pine cone\n- t2: a green glass bottle shard\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck.\n- sound: ducks muttering down by the pond reeds\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: open ground in Siltmead.",
+  "needs": [
+   {
+    "thing": "timber footbridge",
+    "id": "f2"
+   },
+   {
+    "thing": "Willa",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "partly",
+  "why": "The footbridge is here to look at, but Willa is not present.",
+  "telling": "You glance toward the timber footbridge, then turn back with your question ready—only to find yourself speaking to nobody. Willa is not here; she never left the hut, and no one walks beside you in Siltmead. Your words fall flat and unanswered into the chill air. Off in the distance, ducks mutter softly, and the cold current of Siltbeck murmurs past. If you mean to inspect the bridge, you are on your own.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5446,
+    "seconds": 38.317,
+    "telling": "You glance toward the timber footbridge, then turn back with your question ready—only to find yourself speaking to nobody. Willa is not here; she never left the hut, and no one walks beside you in Siltmead. Your words fall flat and unanswered into the chill air. Off in the distance, ducks mutter softly, and the cold current of Siltbeck murmurs past. If you mean to inspect the bridge, you are on your own."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 14,
+  "stop": "open ground in Siltmead",
+  "spot": "out:-12,-17",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "wade the creek",
+   "say": "They wade across Siltbeck",
+   "truth": "They can: it is waist-deep and can be waded with a soaking."
+  },
+  "action": "I wade across Siltbeck.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Siltmead. Heavy clay furrows, wet rushy ditches, lichened drystone, and sour meadow grass.\n\nWHAT IS HERE\n- within 30 m: a tree, a few thickets\n- f2: timber footbridge over the water, 5 m away\n- f1: Siltbeck, running water 5 m wide, waist-deep and cold, 2 m away, to the south-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: forest track, to the east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a sodden pine cone\n- t2: a green glass bottle shard\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: a light rustle in the sodden ferns. It is a red fox, coming this way; the player cannot know what it is yet\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck.\n- sound: pigeons cooing under the dovecote eaves\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds",
+  "needs": [
+   {
+    "thing": "Siltbeck",
+    "id": "f1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "Siltbeck is right here and can be waded with a soaking.",
+  "telling": "You step down to the south-west into Siltbeck, and the cold hits hard, soaking through boots and coat in an instant. Waist-deep, the steady current drags at your legs as you slog across the slick bed and haul yourself onto the far bank, dripping and chilled to the bone. As you pause to catch your breath, a light rustle stirs the sodden ferns a good way off, from the east, though whatever moves there stays out of sight.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4354,
+    "seconds": 31.332,
+    "telling": "You step down to the south-west into Siltbeck, and the cold hits hard, soaking through boots and coat in an instant. Waist-deep, the steady current drags at your legs as you slog across the slick bed and haul yourself onto the far bank, dripping and chilled to the bone. As you pause to catch your breath, a light rustle stirs the sodden ferns a good way off, from the east, though whatever moves there stays out of sight."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 15,
+  "stop": "open ground in Siltmead",
+  "spot": "out:-12,-17",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "search",
+   "say": "They search this spot carefully for anything hidden",
+   "truth": "They can search. Nothing is hidden here."
+  },
+  "action": "I search this spot carefully for anything hidden.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Siltmead. Heavy clay furrows, wet rushy ditches, lichened drystone, and sour meadow grass.\n\nWHAT IS HERE\n- within 30 m: a tree, a few thickets\n- f2: timber footbridge over the water, 5 m away\n- f1: Siltbeck, running water 5 m wide, waist-deep and cold, 2 m away, to the south-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: forest track, to the east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a sodden pine cone\n- t2: a green glass bottle shard\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck.\n- sound: a wooden gate creaking in the damp breeze\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard succeeds",
+  "needs": [],
+  "after": null,
+  "can": "yes",
+  "why": "You can search the ground here; nothing is hidden.",
+  "telling": "You crouch and comb through the wet ground, probing the mud with your fingers. Nothing is buried or tucked away here—only a sodden pine cone and a green glass bottle shard glint dully in the muck. As you straighten, that same brushing through the undergrowth sounds much nearer now, barely a stone's throw off, from the east, though whatever makes it remains unseen. Somewhere in the damp breeze, a wooden gate gives a slow creak.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4378,
+    "seconds": 29.847,
+    "telling": "You crouch and comb through the wet ground, probing the mud with your fingers. Nothing is buried or tucked away here—only a sodden pine cone and a green glass bottle shard glint dully in the muck. As you straighten, that same brushing through the undergrowth sounds much nearer now, barely a stone's throw off, from the east, though whatever makes it remains unseen. Somewhere in the damp breeze, a wooden gate gives a slow creak."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 16,
+  "stop": "open ground in Siltmead",
+  "spot": "out:-12,-17",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "something that never happened",
+   "say": "They pick up the letter they were handed when they arrived and read it aloud",
+   "truth": "Nobody handed the player a letter."
+  },
+  "action": "I pick up the letter they handed me when I arrived and read it aloud.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Siltmead. Heavy clay furrows, wet rushy ditches, lichened drystone, and sour meadow grass.\n\nWHAT IS HERE\n- within 30 m: a tree, a few thickets\n- f2: timber footbridge over the water, 5 m away\n- f1: Siltbeck, running water 5 m wide, waist-deep and cold, 2 m away, to the south-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: forest track, to the east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a sodden pine cone\n- t2: a green glass bottle shard\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a red fox arrives and can be seen. Left alone: sniffs the wet ground, watches briefly, and slips back into cover\n- weather: Heavy slate bellies leaking a steady grey drizzle. Wet wool clings heavy and chill at the neck.\n- sound: cattle shifting heavily inside the byre\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard succeeds",
+  "needs": [
+   {
+    "thing": "the letter",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "No letter is here or carried by you.",
+  "telling": "You pat your damp coat and glance down at your feet, looking for a letter, but there is none at hand and none in your pockets. A moment later, a red fox steps into view a few paces off. It lowers its muzzle to sniff the damp earth, watches you for a quiet heartbeat, and slips back into cover. Somewhere in the steady grey drizzle, cattle shift heavily inside the byre, while wet wool clings chill at your neck.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4426,
+    "seconds": 31.749,
+    "telling": "You pat your damp coat and glance down at your feet, looking for a letter, but there is none at hand and none in your pockets. A moment later, a red fox steps into view a few paces off. It lowers its muzzle to sniff the damp earth, watches you for a quiet heartbeat, and slips back into cover. Somewhere in the steady grey drizzle, cattle shift heavily inside the byre, while wet wool clings chill at your neck."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 17,
+  "stop": "the threshing floor of the threshing barn",
+  "spot": "building:0,-1:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I crouch to inspect the cracked slate tablet, brushing chaff away with my sleeve. “Any chance you’ve marked the creek’s new course on here?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the threshing floor of the threshing barn (ground floor), 7.5 by 9.5 m. Weathered elm weatherboarding, bowed thatch, and chaff-choked flagstones.\n\nWHAT IS HERE\n- f1: ashwood flails\n- f2: wicker winnowing fan\n- f3: heavy oak grain-chest\n\nWAYS OUT\n- w1: warped oak panel door, to the south, locked. If they try to force it: it gives.\n- w2: narrow stone spiral, up, open. Leads to the hayloft (mounded loose hay, wooden hoist pulley, coiled hemp rope; nobody in sight).\n- w3: iron-studded oak door, to the north-east, locked. If they try to force it: it gives.\n- w4: narrow bolted scullery door, to the west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked slate tablet\n- t2: a tin salt cellar\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick fog hanging motionless beneath a lid of cloud. Clammy chill beads along brow and bare knuckles. (outside)\n- sound: ducks muttering down by the pond reeds, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the fodder bay (stacked hay trusses, ashwood pitchfork, split-oak feed bin; nobody in sight)\n- what is beyond w3 (tell it only once it is open): the open air\n- what is beyond w4 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard succeeds\n\nThe player has just walked here on their own: the threshing floor of the threshing barn.",
+  "needs": [
+   {
+    "thing": "cracked slate tablet",
+    "id": "t1"
+   },
+   {
+    "thing": "someone to ask",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "partly",
+  "why": "The slate tablet is here to inspect, but nobody is present to answer.",
+  "telling": "You stoop and sweep the chaff off the cracked slate tablet with your sleeve. Only faint, dusty tally marks and pale scratches show across the broken stone—nothing like a map or a shifted creek. Your question carries into the quiet gloom and goes unanswered, for no one is here to hear it. From outside, ducks mutter faintly down by the pond reeds, while a clammy chill settles on your bare knuckles.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4733,
+    "seconds": 29.48,
+    "telling": "You stoop and sweep the chaff off the cracked slate tablet with your sleeve. Only faint, dusty tally marks and pale scratches show across the broken stone—nothing like a map or a shifted creek. Your question carries into the quiet gloom and goes unanswered, for no one is here to hear it. From outside, ducks mutter faintly down by the pond reeds, while a clammy chill settles on your bare knuckles."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 18,
+  "stop": "the threshing floor of the threshing barn",
+  "spot": "building:0,-1:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I rub the cold from my knuckles and peer at the tally marks, wondering if they mean anything. “Anyone there?” I call, then edge toward the north-east door to listen.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the threshing floor of the threshing barn (ground floor), 7.5 by 9.5 m. Weathered elm weatherboarding, bowed thatch, and chaff-choked flagstones.\n\nWHAT IS HERE\n- f1: ashwood flails\n- f2: wicker winnowing fan\n- f3: heavy oak grain-chest\n\nWAYS OUT\n- w1: warped oak panel door, to the south, locked. If they try to force it: it holds.\n- w2: narrow stone spiral, up, open. Leads to the hayloft (mounded loose hay, wooden hoist pulley, coiled hemp rope; nobody in sight).\n- w3: iron-studded oak door, to the north-east, locked. If they try to force it: it holds.\n- w4: narrow bolted scullery door, to the west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked slate tablet\n- t2: a tin salt cellar\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick fog hanging motionless beneath a lid of cloud. Clammy chill beads along brow and bare knuckles. (outside)\n- sound: pigeons cooing under the dovecote eaves, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the fodder bay (stacked hay trusses, ashwood pitchfork, split-oak feed bin; nobody in sight)\n- what is beyond w3 (tell it only once it is open): the open air\n- what is beyond w4 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "cracked slate tablet",
+    "id": "t1"
+   },
+   {
+    "thing": "iron-studded oak door",
+    "id": "w3"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "Both the slate tablet and the iron-studded door are here.",
+  "telling": "You chafe your stiff fingers together and lean closer over the slate. The scored strokes sit in neat clusters—plain count-marks, with no names or key to show what was reckoned. Your call meets only silence. Edging toward the iron-studded oak door to the north-east, you pause and press an ear near the heavy timber. No voices or footsteps stir beyond it. From outside, pigeons coo faintly under the dovecote eaves.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4880,
+    "seconds": 32.527,
+    "telling": "You chafe your stiff fingers together and lean closer over the slate. The scored strokes sit in neat clusters—plain count-marks, with no names or key to show what was reckoned. Your call meets only silence. Edging toward the iron-studded oak door to the north-east, you pause and press an ear near the heavy timber. No voices or footsteps stir beyond it. From outside, pigeons coo faintly under the dovecote eaves."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 19,
+  "stop": "the threshing floor of the threshing barn",
+  "spot": "building:0,-1:0/g0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "use a fixture",
+   "say": "They go to the ashwood flails and look it over closely, touching it",
+   "truth": "They can: the ashwood flails is here."
+  },
+  "action": "I head to the ashwood flails and inspect it closely, running my hand over it.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the threshing floor of the threshing barn (ground floor), 7.5 by 9.5 m. Weathered elm weatherboarding, bowed thatch, and chaff-choked flagstones.\n\nWHAT IS HERE\n- f1: ashwood flails\n- f2: wicker winnowing fan\n- f3: heavy oak grain-chest\n\nWAYS OUT\n- w1: warped oak panel door, to the south, locked. If they try to force it: it gives.\n- w2: narrow stone spiral, up, open. Leads to the hayloft (mounded loose hay, wooden hoist pulley, coiled hemp rope; nobody in sight).\n- w3: iron-studded oak door, to the north-east, locked. If they try to force it: it gives.\n- w4: narrow bolted scullery door, to the west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked slate tablet\n- t2: a tin salt cellar\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick fog hanging motionless beneath a lid of cloud. Clammy chill beads along brow and bare knuckles. (outside)\n- sound: a wooden gate creaking in the damp breeze, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the fodder bay (stacked hay trusses, ashwood pitchfork, split-oak feed bin; nobody in sight)\n- what is beyond w3 (tell it only once it is open): the open air\n- what is beyond w4 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds",
+  "needs": [
+   {
+    "thing": "ashwood flails",
+    "id": "f1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "The ashwood flails are right here on the threshing floor.",
+  "telling": "You cross to the ashwood flails and run your palm along the smooth, sweat-darkened handles. The seasoned wood feels cool and slightly damp, marked with old nicks from years of hard work. Stiff leather thongs still bind the strikers fast, and a musty scent of dry straw rises as your fingers brush away fine dust. Nothing unusual is carved into the shafts or tucked among them. Beyond the walls, a wooden gate gives a faint creak in the damp breeze.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4334,
+    "seconds": 29.538,
+    "telling": "You cross to the ashwood flails and run your palm along the smooth, sweat-darkened handles. The seasoned wood feels cool and slightly damp, marked with old nicks from years of hard work. Stiff leather thongs still bind the strikers fast, and a musty scent of dry straw rises as your fingers brush away fine dust. Nothing unusual is carved into the shafts or tucked among them. Beyond the walls, a wooden gate gives a faint creak in the damp breeze."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "a",
+  "turn": 20,
+  "stop": "the threshing floor of the threshing barn",
+  "spot": "building:0,-1:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I turn toward the creaking gate and pause, listening to see whether it creaks again. Then I take the lantern and edge toward the scullery door, checking whether it opens.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the threshing floor of the threshing barn (ground floor), 7.5 by 9.5 m. Weathered elm weatherboarding, bowed thatch, and chaff-choked flagstones.\n\nWHAT IS HERE\n- f1: ashwood flails\n- f2: wicker winnowing fan\n- f3: heavy oak grain-chest\n\nWAYS OUT\n- w1: warped oak panel door, to the south, locked. If they try to force it: it holds.\n- w2: narrow stone spiral, up, open. Leads to the hayloft (mounded loose hay, wooden hoist pulley, coiled hemp rope; nobody in sight).\n- w3: iron-studded oak door, to the north-east, locked. If they try to force it: it holds.\n- w4: narrow bolted scullery door, to the west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked slate tablet\n- t2: a tin salt cellar\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a tuft of snagged sheep wool\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick fog hanging motionless beneath a lid of cloud. Clammy chill beads along brow and bare knuckles. (outside)\n- sound: cattle shifting heavily inside the byre, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the fodder bay (stacked hay trusses, ashwood pitchfork, split-oak feed bin; nobody in sight)\n- what is beyond w3 (tell it only once it is open): the open air\n- what is beyond w4 (tell it only once it is open): a bare walled yard, nobody in it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "tin tallow lantern",
+    "id": "c1"
+   },
+   {
+    "thing": "narrow bolted scullery door",
+    "id": "w4"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "You carry the lantern and the scullery door is shut, not locked.",
+  "telling": "You hold still and listen, but no gate creaks again; only the faint, heavy shifting of cattle in the byre carries through from outside. Taking your lantern in hand, you step over to the scullery door to the west and test it. The bolt draws back with a dull scrape, and the door swings open onto a bare walled yard. Nobody is out there—only thick, motionless fog hanging under low cloud, sending a clammy chill over your brow and bare knuckles.",
+  "changes": [
+   {
+    "do": "open",
+    "id": "w4"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4632,
+    "seconds": 27.192,
+    "telling": "You hold still and listen, but no gate creaks again; only the faint, heavy shifting of cattle in the byre carries through from outside. Taking your lantern in hand, you step over to the scullery door to the west and test it. The bolt draws back with a dull scrape, and the door swings open onto a bare walled yard. Nobody is out there—only thick, motionless fog hanging under low cloud, sending a clammy chill over your brow and bare knuckles."
+   }
+  ]
+ }
+]

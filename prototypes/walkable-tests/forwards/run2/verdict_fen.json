@@ -1,0 +1,356 @@
+[
+ {
+  "turn": 2,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 3,
+  "new_places": [],
+  "slips": [
+   "The toll bridge is south of the mooring ring, not south-east.",
+   "The north-east reed gap is 15 m away, considerably farther than a few paces."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 4,
+  "new_places": [],
+  "slips": [
+   "The landing steps are 11 m east of the eel channel, not directly descending into it.",
+   "The tide gauge is east of the landing steps, not north-east."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 5,
+  "new_places": [],
+  "slips": [
+   "The gauge is 17 m east of the eel channel, yet the narration places a visible waterline on its post."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 6,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 7,
+  "new_places": [],
+  "slips": [
+   "The narration says south-west, matching the reed gap's listed bearing, but the recorded movement was west."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 8,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 9,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 10,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 11,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 12,
+  "new_places": [],
+  "slips": [
+   "The punt repair shed is south-west of the turnoff, not ahead along the south-east heading."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 13,
+  "new_places": [],
+  "slips": [
+   "From the shed doors, the nearby cart gate is south-east, not south.",
+   "From the shed doors, the ditch mouth is west, not south-west."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 14,
+  "new_places": [
+   {
+    "name": "Punt Repair Shed Interior",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The hall was drawn inside the existing shed behind front_door_83. Its dimensions fit the available space, and the narrated interior matches the declaration."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 15,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 16,
+  "new_places": [
+   {
+    "name": "Sunken Cask Culvert",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The underground culvert starts at the existing cask hatch and runs 32 metres west to the existing ditch mouth. Its slope, paving and sedge-fringed outlet match the declaration."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 17,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 18,
+  "new_places": [],
+  "slips": [
+   "From the player's new position, the landing steps are south, not south-west."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 19,
+  "new_places": [
+   {
+    "name": "sunken_reed_sluice",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The declared underground tunnel opens behind the existing reed gap and runs north toward the drainage ditch, consistent with its drawn length and surroundings."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 20,
+  "new_places": [],
+  "slips": [
+   "The tunnel was established as waist-deep, but the narration describes water sloshing past the player's knees."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 21,
+  "new_places": [],
+  "slips": [
+   "The loading door is placed near the tunnel's northern end despite being listed here and reached by moving 25 m west.",
+   "The reed cutter's store, eel channel and causeway distances describe the original position, not the position reached 25 m west."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 22,
+  "new_places": [],
+  "slips": [
+   "From behind the store, the reed gap is south-east, not east."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 23,
+  "new_places": [
+   {
+    "name": "cutters_store_interior",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The 8 by 6 m interior fits the store, opens through front_door_44, and matches the previously visible slats and reed bundles."
+   }
+  ],
+  "slips": [
+   "From the store entrance, the reed gap is south, not south-east."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 24,
+  "new_places": [],
+  "slips": [
+   "The byre door is 3 m west of the player's stopping point, beyond arm's reach."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 25,
+  "new_places": [
+   {
+    "name": "cattle_byre_interior_1",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The 10 by 9 m interior fits behind front_door_9. Its stalls, cobbled walkway, stone footings and solid rear boarding agree with the declaration and existing exterior."
+   }
+  ],
+  "slips": [],
+  "wish": "refused"
+ },
+ {
+  "turn": 26,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 27,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 28,
+  "new_places": [
+   {
+    "name": "byre_hayloft_1",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The enclosed 5 by 3 m loft fits the available interior space and opens through the existing loading door exactly as drawn."
+   }
+  ],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 29,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 30,
+  "new_places": [
+   {
+    "name": "Timber ladder descent",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The ladder is explicitly included in the declared underground route from the existing service hatch."
+   },
+   {
+    "name": "Milk cellar",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The brick-lined cellar is the declared entrance section of the underground passage, reached through the existing hatch."
+   },
+   {
+    "name": "Timber-shored passage",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The declared passage runs 26 m north-west to the existing punt landing steps, matching the drawn connection."
+   },
+   {
+    "name": "Low timber opening",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The opening is explicitly described in the declaration and forms the drawn passage's exit at the existing landing steps."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 31,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 32,
+  "new_places": [],
+  "slips": [
+   "At the sluice, the ditch is 23 m north, not meeting the channel just east.",
+   "The nearby reed gap is north-east of the sluice, not east with the chapel farther along."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 33,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 34,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 35,
+  "new_places": [],
+  "slips": [
+   "The narration moves the player two metres south-east onto the bridge, but recorded movement was zero metres."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 36,
+  "new_places": [],
+  "slips": [
+   "The narration moves the player two metres south-west onto the causeway, but recorded movement was zero metres."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 37,
+  "new_places": [
+   {
+    "name": "sunken_causeway_drift",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The declared 36 m underpass connects the existing western and eastern cart gates below ground, matching the narrated direction, construction and exits."
+   }
+  ],
+  "slips": [
+   "The player moves north-west, not west along the causeway. The causeway lies south of the destination."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 38,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 39,
+  "new_places": [],
+  "slips": [
+   "The reed cutter's store is south-east of the eastern gate, not east.",
+   "The parish chapel is north-west of the eastern gate, not west."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 40,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 41,
+  "new_places": [],
+  "slips": [],
+  "wish": "none"
+ }
+]

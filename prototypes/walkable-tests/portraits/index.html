@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test B: the portraits</title>
+<style>
+:root { --ink:#2c2620; --paper:#f3ead6; --line:#a58d62 }
+* { box-sizing:border-box } body { margin:0; height:100vh; overflow:hidden; font:16px/1.45 Georgia,serif; color:var(--paper); background:#222 }
+canvas { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:pointer }
+header { position:fixed; top:14px; left:16px; right:16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; z-index:2 }
+button { font:inherit; font-size:15px; color:var(--paper); background:#2c2620dd; border:1px solid var(--line); border-radius:6px; padding:6px 12px; cursor:pointer }
+button[aria-pressed=true] { background:var(--paper); color:var(--ink) } button:focus-visible { outline:3px solid #ffd27a }
+#hint { text-shadow:0 1px 4px #000 }
+#card { position:fixed; right:22px; top:66px; bottom:20px; width:min(400px,44vw); display:flex; flex-direction:column; gap:8px; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 40px #000a; padding:12px; overflow:auto; z-index:2 }
+#card[hidden] { display:none } #card img { width:100%; border:1px solid var(--line); display:block; min-height:120px }
+#card h1 { font-size:21px; margin:0 } #card p { margin:0; font-size:14px } #card button { color:var(--ink); background:none; font-size:14px; padding:4px 9px } #card button[aria-pressed=true] { background:var(--ink); color:var(--paper) }
+#tags { position:fixed; inset:0; pointer-events:none; z-index:1 } #tags span { pointer-events:auto; cursor:pointer; position:absolute; transform:translate(-50%,-100%); white-space:nowrap; font-size:14px; background:#2c2620cc; padding:1px 8px; border-radius:4px }
+@media (max-width:800px) { #card { top:auto; left:16px; right:16px; width:auto; bottom:16px; height:66vh } #card img { width:auto; max-width:100%; height:46vh; min-height:0; margin:auto } }
+</style>
+<canvas></canvas><div id="tags"></div>
+<header><button data-region="forest">Alderweir forest</button><button data-region="valley">Cinderbeck Vale</button><button id="other"></button><span id="hint">Click somebody to talk to them</span></header>
+<aside id="card" hidden></aside>
+<script type="importmap">{"imports":{"three":"../../mallard-walk/vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { figure } from "./figures.js";
+
+const run = new URLSearchParams(location.search).get("run") ?? "run2";
+const { people, jobs } = await (await fetch(`${run}/jobs.json`)).json();
+const canvas = document.querySelector("canvas"), card = document.querySelector("#card"), tags = document.querySelector("#tags");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.shadowMap.enabled = true;
+const LIGHT = { forest: { sky: "#aebbb4", ground: "#59653f", sun: "#fff0d2" }, valley: { sky: "#a3957c", ground: "#6d6355", sun: "#ffe0a3" } };
+let scene, camera, standing = [], chosen = null, dirty = true;
+
+function stage(region) {
+  const l = LIGHT[region];
+  scene = new THREE.Scene(); scene.background = new THREE.Color(l.sky); scene.fog = new THREE.Fog(l.sky, 7, 20);
+  camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+  scene.add(new THREE.HemisphereLight(l.sky, l.ground, 2.2));
+  const sun = new THREE.DirectionalLight(l.sun, 2.6); sun.position.set(-3, 6, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 40), new THREE.MeshStandardMaterial({ color: l.ground, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  tags.replaceChildren();
+  standing = people.filter((p) => p.region === region).map((p, i) => {
+    const body = figure(p.figure);
+    body.position.set((i - 1.5) * 1.15, 0, i % 2 ? -0.15 : 0.1); body.rotation.y = (1.5 - i) * 0.14 + (p.figure.kind === "donkey" ? -0.7 : 0);
+    body.userData.id = p.id; scene.add(body);
+    const tag = Object.assign(document.createElement("span"), { textContent: p.name, onclick: () => choose(p.id) }); tags.append(tag);
+    return { person: p, body, tag };
+  });
+  document.querySelectorAll("[data-region]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.region === region));
+  choose(null);
+}
+
+function choose(id, version = id) {
+  chosen = id; card.hidden = !id; dirty = true;
+  if (!id) return;
+  const p = people.find((x) => x.id === id), versions = jobs.filter((j) => j.id === id || j.from === id);
+  const now = versions.find((j) => j.id === version);
+  card.innerHTML = `<h1></h1><img alt=""><div></div><p></p>`;
+  card.querySelector("h1").textContent = p.name;
+  Object.assign(card.querySelector("img"), { src: `${run}/${version}.jpg`, alt: `Portrait of ${p.name}` });
+  card.querySelector("p").textContent = now.change ? `Changed: ${now.change}.` : `Record: ${[...p.looks, ...p.wears].join("; ")}.`;
+  for (const j of versions.length > 1 ? versions : []) {
+    const b = Object.assign(document.createElement("button"), { textContent: j.from ? j.id.split("-")[1] : "as met" });
+    b.setAttribute("aria-pressed", j.id === version); b.onclick = () => choose(id, j.id);
+    card.querySelector("div").append(b, " ");
+  }
+}
+
+function draw() {
+  requestAnimationFrame(draw);
+  const w = innerWidth, h = innerHeight;
+  if (!dirty && canvas.dataset.size === `${w}x${h}`) return;
+  dirty = false; canvas.dataset.size = `${w}x${h}`;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  const target = standing.find((s) => s.person.id === chosen);
+  camera.aspect = w / h;
+  if (target && w <= 800) { const x = target.body.position.x; const y = new THREE.Box3().setFromObject(target.body).max.y - 1.15; camera.position.set(x, y, 5); camera.lookAt(x, y, 0); }
+  else if (target) { const x = target.body.position.x, side = 0.55 * camera.aspect / 1.6; camera.position.set(x + side, 1.55, 3.0); camera.lookAt(x + side, 1.2, 0); }
+  else { camera.position.set(0, 1.6, Math.max(5.2, 8.2 / camera.aspect)); camera.lookAt(0, 0.95, 0); }
+  camera.updateProjectionMatrix(); renderer.render(scene, camera);
+  for (const s of standing) {
+    const top = new THREE.Box3().setFromObject(s.body).max.y, at = new THREE.Vector3(s.body.position.x, top + 0.08, s.body.position.z).project(camera);
+    s.tag.hidden = Boolean(chosen);
+    Object.assign(s.tag.style, { left: `${(at.x + 1) * w / 2}px`, top: `${(1 - at.y) * h / 2}px` });
+  }
+}
+canvas.onclick = (e) => {
+  const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+  let hit = ray.intersectObjects(standing.map((s) => s.body), true)[0]?.object;
+  while (hit && !hit.userData.id) hit = hit.parent;
+  choose(hit?.userData.id ?? null);
+};
+const other = document.querySelector("#other"), otherRun = run === "run2" ? "run1" : "run2";
+other.textContent = `See ${otherRun.replace("run", "run ")}`; other.onclick = () => { location.search = `?run=${otherRun}`; };
+document.querySelectorAll("[data-region]").forEach((b) => { b.onclick = () => stage(b.dataset.region); });
+stage("forest"); draw();
+</script></html>

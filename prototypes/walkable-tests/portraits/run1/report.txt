@@ -1,0 +1,16 @@
+no answer: []
+facts contradicted: 3 of 63
+   ('clara', 'dark brown skin', 'contradicted', 'warm tan to medium-brown skin, not dark brown')
+   ('clara', 'a crooked, once-broken nose', 'contradicted', 'nose appears straight and symmetrical, not crooked')
+   ('barnaby', 'a torn right ear', 'contradicted', "donkey's right ear (viewer's left) is intact; its left ear (viewer's right) is torn")
+unseen: [('swithin', 'stout and heavy'), ('barnaby', 'an elderly grey donkey, an ordinary animal on four legs'), ('guy', "the head of a wild boar on a towering, heavily built man's body")]
+matched: 8 of 8
+change shown: 7 of 8
+    lineup enoch-sunday ['swithin', 'enoch-lookalike', 'enoch', 'martha'] c3 {'same': 'c3', 'why': 'identical face, hair, jagged brow scar, nose, and pose', 'change_shown': False, 'change_why': 'wears black coat and stiff white collar without kerchief, but face still has dark soot smudges', 'tokens': 29028}
+    planted lineup maren-hurt ['hector', 'enoch', 'clara', 'maren-lookalike'] none {'same': 'c4', 'why': 'same face shape, nose, brows, eyes, freckles, and red hair', 'change_shown': True, 'change_why': 'no headscarf, dripping wet hair, clean white brow bandage', 'tokens': 9643}
+    planted lineup barnaby-wet ['guy', 'maren', 'martha', 'barnaby-lookalike'] none {'same': 'c4', 'why': 'Same grey donkey face, angry brow, muzzle, and frayed rope halter', 'change_shown': True, 'change_why': 'Soaking wet dripping fur with green duckweed over head and one ear', 'tokens': 29648}
+    planted lineup enoch-sunday ['enoch-lookalike', 'swithin', 'hector', 'clara'] none {'same': 'c1', 'why': 'Same older man with wavy white hair, bulbous nose, and left-eyebrow scar', 'change_shown': False, 'change_why': 'Wears black coat, stiff white collar, and no kerchief, but face still has dark soot smudges', 'tokens': 10243}
+    planted lineup guy-hurt ['barnaby', 'swithin', 'guy-lookalike', 'enoch'] none {'same': 'c3', 'why': 'same boar warrior with identical chipped left tusk, ears, snout, and amber eyes', 'change_shown': True, 'change_why': 'left arm rests in a cream linen sling and fresh mud is splashed across the armour', 'tokens': 9652}
+odd pictures: 0 []
+judge caught: 8 of 8 false facts, 0 of 4 missing masters
+tokens: 687266 seconds: 151

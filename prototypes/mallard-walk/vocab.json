@@ -1,0 +1,131 @@
+{
+ "settings": {
+  "country": {
+   "archetypes": {
+    "room": "rectangular interior",
+    "tunnel": "brick culvert with water along its floor",
+    "yard": "open ground with a low fence",
+    "waterway": "open channel with earth banks",
+    "marsh": "open wetland"
+   },
+   "materials": [
+    "mud",
+    "peat",
+    "cobble",
+    "brick",
+    "ashlar",
+    "plaster",
+    "timber",
+    "thatch",
+    "slate",
+    "iron",
+    "cloth",
+    "grass"
+   ],
+   "kinds": [
+    "barrel",
+    "crate",
+    "cart",
+    "wheelbarrow",
+    "bucket",
+    "trough",
+    "table",
+    "bench",
+    "stool",
+    "counter",
+    "hearth",
+    "shelf",
+    "lamp",
+    "sign",
+    "fence",
+    "sty",
+    "willow",
+    "stump",
+    "reeds",
+    "rock",
+    "pipe",
+    "ladder",
+    "rope",
+    "heap",
+    "puddle",
+    "icicles",
+    "punt",
+    "eel_trap",
+    "grate",
+    "pig",
+    "duck",
+    "rat"
+   ]
+  },
+  "city": {
+   "archetypes": {
+    "street": "open-air lane or thoroughfare, paved, lined with tall buildings",
+    "quay": "brick-vaulted passage with a walkway beside dark water",
+    "alcove": "small enclosed masonry chamber, dry",
+    "flue": "low dry conduit, barely high enough to stoop in"
+   },
+   "materials": [
+    "cobble",
+    "brick",
+    "ashlar",
+    "plaster",
+    "timber",
+    "slate",
+    "iron",
+    "copper",
+    "soot",
+    "cloth",
+    "mud"
+   ],
+   "kinds": [
+    "barrel",
+    "crate",
+    "cart",
+    "wheelbarrow",
+    "bucket",
+    "bench",
+    "stool",
+    "shelf",
+    "lamp",
+    "sign",
+    "ladder",
+    "rope",
+    "heap",
+    "puddle",
+    "rock",
+    "pipe",
+    "grate",
+    "rat",
+    "kiosk",
+    "steam_main",
+    "catwalk",
+    "washing_line",
+    "damper_gate",
+    "valve",
+    "railing"
+   ]
+  }
+ },
+ "zones": [
+  "centre",
+  "edge",
+  "corner",
+  "entrance",
+  "scattered"
+ ],
+ "times": [
+  "dawn",
+  "day",
+  "dusk",
+  "night"
+ ],
+ "hats": [
+  "brim",
+  "cap",
+  "hood"
+ ],
+ "limits": {
+  "props": 14,
+  "count": 12
+ }
+}

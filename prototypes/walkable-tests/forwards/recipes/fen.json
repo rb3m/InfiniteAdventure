@@ -1,0 +1,358 @@
+{
+ "area": "Tidal fen parish village",
+ "density": "village",
+ "sight": 75,
+ "roads": {
+  "main": {
+   "kind": "raised fen causeway",
+   "width": 4,
+   "look": "Bullock-cart ruts hold brown water in a raised bed of clay and gravel."
+  },
+  "lane": {
+   "kind": "duckboard footway",
+   "width": 1.2,
+   "look": "Wet planks sit unevenly on short stakes, with black mud showing through the gaps."
+  }
+ },
+ "water": {
+  "main": {
+   "kind": "tidal eel channel",
+   "width": 9,
+   "look": "Brown water laps against reed-fringed banks streaked with dark silt."
+  },
+  "branch": {
+   "kind": "parish drainage ditch",
+   "width": 1.6,
+   "look": "Dark water lies between steep mud banks tufted with sedge."
+  }
+ },
+ "crossings": {
+  "wide": {
+   "kind": "timber toll bridge",
+   "look": "Broad wheel-worn planks span tarred piles, with a toll board nailed to the rail."
+  },
+  "narrow": {
+   "kind": "single-plank ditch bridge",
+   "look": "A boot-polished plank rests on pegged timber sills."
+  }
+ },
+ "boundary": {
+  "kind": "low woven willow fence",
+  "look": "Grey willow rods sag between dark stakes, with dead reeds caught in the weave."
+ },
+ "buildings": [
+  {
+   "kind": "fen alehouse",
+   "how_many": "one",
+   "size": [
+    10,
+    8
+   ],
+   "look": "A painted waterfowl swings beneath dripping thatch, above small windows clouded with peat smoke.",
+   "door": "A broad oak plank door with a worn iron thumb latch."
+  },
+  {
+   "kind": "reed-thatched cottage",
+   "how_many": "many",
+   "size": [
+    5,
+    7
+   ],
+   "look": "Low reed thatch overhangs patched daub walls and small shuttered windows.",
+   "door": "A narrow plank door with a wooden latch and a high sill."
+  },
+  {
+   "kind": "eel-smoking shed",
+   "how_many": "few",
+   "size": [
+    4,
+    5
+   ],
+   "look": "Soot stains the roof vent and the upper boards of a tarred timber shed.",
+   "door": "A blackened board door with a ring pull."
+  },
+  {
+   "kind": "reed cutter's store",
+   "how_many": "few",
+   "size": [
+    4,
+    6
+   ],
+   "look": "Tied reed bundles show through the slats of a raised timber store.",
+   "door": "A wide slatted door secured with a wooden turn-button."
+  },
+  {
+   "kind": "parish tithe barn",
+   "how_many": "one",
+   "size": [
+    9,
+    13
+   ],
+   "look": "A painted parish cross marks a timber barn raised on squat stone piers.",
+   "door": "Two tall plank leaves meet at a heavy iron hasp."
+  },
+  {
+   "kind": "parish chapel",
+   "how_many": "one",
+   "size": [
+    6,
+    9
+   ],
+   "look": "A small bell hangs above limewashed walls streaked green beneath the eaves.",
+   "door": "An arched oak door with a rusted ring handle."
+  },
+  {
+   "kind": "bailiff's record house",
+   "how_many": "one",
+   "size": [
+    5,
+    6
+   ],
+   "look": "Narrow shuttered windows pierce limewashed walls beneath a painted parish seal.",
+   "door": "An iron-strapped plank door with a large keyhole."
+  },
+  {
+   "kind": "punt repair shed",
+   "how_many": "few",
+   "size": [
+    6,
+    8
+   ],
+   "look": "Tar streaks the outer boards, and spare punt ribs hang beneath the eaves.",
+   "door": "Broad timber doors with rope pulls and a removable sill."
+  },
+  {
+   "kind": "fen cattle byre",
+   "how_many": "few",
+   "size": [
+    6,
+    9
+   ],
+   "look": "Damp boarding rests on low stone footings, with straw poking through the lower gaps.",
+   "door": "A split plank door with a polished top rail."
+  },
+  {
+   "kind": "abbey fishery watch hut",
+   "how_many": "one",
+   "size": [
+    3,
+    4
+   ],
+   "look": "A painted crozier flakes from a stilted hut with a narrow shuttered lookout.",
+   "door": "A short plank door with an iron drop latch."
+  }
+ ],
+ "fixed": [
+  {
+   "kind": "parish notice board",
+   "look": "Rain curls the corners of papers pinned under a shallow wooden hood.",
+   "where": "road"
+  },
+  {
+   "kind": "boot scraper",
+   "look": "A low iron blade sticks up through a crust of dried clay.",
+   "where": "road"
+  },
+  {
+   "kind": "cart tether rail",
+   "look": "Rope has worn shallow grooves into a rough rail between two posts.",
+   "where": "road"
+  },
+  {
+   "kind": "tide gauge",
+   "look": "Knife-cut marks climb a silt-stained post.",
+   "where": "water"
+  },
+  {
+   "kind": "abbey fishery marker",
+   "look": "A carved crozier tops a post with a dark band of tidal silt.",
+   "where": "water"
+  },
+  {
+   "kind": "eel-trap stake rack",
+   "look": "Forked stakes hold a horizontal pole with empty wicker-trap loops.",
+   "where": "water"
+  },
+  {
+   "kind": "punt mooring ring",
+   "look": "A rusted iron ring hangs from a water-dark timber pile.",
+   "where": "water"
+  },
+  {
+   "kind": "drainage sluice",
+   "look": "A wet timber gate sits between guide posts beneath an iron lifting screw.",
+   "where": "water"
+  }
+ ],
+ "landscape": [
+  {
+   "kind": "tall reed bed",
+   "look": "Dense reed stems carry brown seed heads above a screen of tangled leaves.",
+   "blocks_sight": true
+  },
+  {
+   "kind": "willow carr",
+   "look": "Close-set willows hang tangled branches over standing water.",
+   "blocks_sight": true
+  },
+  {
+   "kind": "sedge pasture",
+   "look": "Low sedge tussocks break the sheen of water across flat grazing ground.",
+   "blocks_sight": false
+  },
+  {
+   "kind": "peat cutting",
+   "look": "Square cuts in black peat hold still brown pools.",
+   "blocks_sight": false
+  }
+ ],
+ "openings": {
+  "road": [
+   {
+    "kind": "wicket gate",
+    "look": "A narrow timber gate hangs from leather hinges above a muddy tread."
+   },
+   {
+    "kind": "duckboard turnoff",
+    "look": "Two plank ends meet the track at a pair of driven stakes."
+   },
+   {
+    "kind": "cart gate",
+    "look": "A wide hurdle sits in post sockets, with wheel ruts pressed into the threshold."
+   }
+  ],
+  "water": [
+   {
+    "kind": "punt landing steps",
+    "look": "Grooved steps descend to the water beside a rope-worn post."
+   },
+   {
+    "kind": "reed gap",
+    "look": "A punt-width strip of dark water interrupts the wall of reeds."
+   },
+   {
+    "kind": "ditch mouth",
+    "look": "A narrow break in the mud bank holds a fringe of floating sedge."
+   }
+  ],
+  "building": [
+   {
+    "kind": "cask hatch",
+    "look": "Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill."
+   },
+   {
+    "kind": "shuttered service hatch",
+    "look": "A square wooden flap rests above a ledge worn smooth by crockery."
+   },
+   {
+    "kind": "loft loading door",
+    "look": "A split-board door sits beneath a short lifting beam with a rope groove."
+   }
+  ]
+ },
+ "everyday": [
+  {
+   "kind": "butter tithe cart",
+   "look": "A mud-spattered cart carries covered butter crocks lashed with rope."
+  },
+  {
+   "kind": "eel fisher's punt",
+   "look": "A flat-bottomed punt carries a pole and wet wicker traps."
+  },
+  {
+   "kind": "empty cider firkin",
+   "look": "A small oak cask bears damp streaks below its bung."
+  },
+  {
+   "kind": "reed bundle",
+   "look": "Cut reeds are tied with a twist of willow."
+  },
+  {
+   "kind": "stray goose",
+   "look": "A mud-footed goose stretches its neck over the wet ground."
+  },
+  {
+   "kind": "rush basket of eggs",
+   "look": "Pale eggs show through loose straw in a woven rush basket."
+  },
+  {
+   "kind": "drying wool stockings",
+   "look": "Thick wool stockings hang by their cuffs, dripping from the toes."
+  },
+  {
+   "kind": "parish summons",
+   "look": "A folded scrap of parchment carries a dull wax seal."
+  },
+  {
+   "kind": "peat fuel sack",
+   "look": "Dark blocks of cut peat show through the mouth of a stained sack."
+  },
+  {
+   "kind": "coiled punt rope",
+   "look": "A coarse rope lies in wet loops with a swollen knot at one end."
+  }
+ ],
+ "people": [
+  {
+   "kind": "eel fisher",
+   "look": "A reed-caped figure carries a wicker eel trap by its dripping neck."
+  },
+  {
+   "kind": "bullock carter",
+   "look": "A carter in clay-caked clogs carries a goad and a coil of traces."
+  },
+  {
+   "kind": "parish beadle",
+   "look": "A mud-spattered figure wears a parish badge and carries an ash staff."
+  },
+  {
+   "kind": "tithe clerk",
+   "look": "A clerk hugs a leather-wrapped roll and wears a horn inkpot at the belt."
+  },
+  {
+   "kind": "reed cutter",
+   "look": "A worker with bound sleeves carries a short reed hook and a bundle of cut stems."
+  },
+  {
+   "kind": "abbey fishery keeper",
+   "look": "A figure in a patched abbey coat carries a knotted sounding line."
+  },
+  {
+   "kind": "hedge-witch",
+   "look": "A wool-wrapped figure carries a basket of herb twists and stoppered milk crocks."
+  },
+  {
+   "kind": "ditch claimant",
+   "look": "A wet-coated petitioner holds a rolled charter in a cracked leather sleeve."
+  }
+ ],
+ "start": {
+  "kind": "fen alehouse",
+  "look": "A painted waterfowl swings beneath dripping thatch, above small windows clouded with peat smoke.",
+  "size": [
+   10,
+   8
+  ],
+  "rooms": [
+   {
+    "kind": "under-stair cask nook",
+    "look": "Warped stair treads hang over weeping oak firkins and a floor strewn with sodden rushes."
+   },
+   {
+    "kind": "taproom",
+    "look": "Wooden tankards crowd scarred tables, and a damp turf fire smokes in the hearth."
+   },
+   {
+    "kind": "jug scullery",
+    "look": "Dented pewter jugs drain on a board above a stained basin."
+   }
+  ]
+ },
+ "wanted": [
+  "The tide shifts the disputed line between public water and the abbey fishery. The parish threatens bog immersion for eel-poaching on contested water.",
+  "The player begins among the firkins with a horn inkpot. The tap-mistress spots it and quietly warns them to slip away.",
+  "The bailiff and two beadles are asking which unbeneficed clerk forged the late reeve's cross on the butter-tithe roll.",
+  "Two carters have spent hours disputing ditch-rights under an old manorial charter while the alehouse carries on around them.",
+  "Wet wool, peat smoke, stale small beer, and sour cider give the opening its smell. The tap-mistress's reputation for souring curds stays a matter of gossip."
+ ]
+}

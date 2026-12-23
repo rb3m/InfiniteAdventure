@@ -1,0 +1,269 @@
+// What is true where the player stands. The game master knows nothing except what is written here.
+// `ids` maps short names to things. `where` holds the direction words that code puts into the telling.
+import { random } from "../../walkable-tests/world/src/geometry.js";
+import { bearing, far, REACH, worldOf } from "./ground.mjs";
+import { STEPS, targetOf } from "./factions.mjs";
+import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
+
+const SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" };
+const metres = (n) => `${Math.max(2, Math.round(n))} m`;
+const HURT = ["", "has a bandaged head from a recent blow", "badly hurt and in bed", "unconscious", "dead"];
+export const WOUNDS = ["unhurt", "hurt", "badly hurt", "down"];
+const FEEL = { "-3": "hates the player", "-2": "is hostile to the player", "-1": "is cool towards the player", 0: "has no opinion of the player", 1: "is friendly to the player", 2: "trusts the player", 3: "would do a lot for the player" };
+
+export const isDark = (min) => { const h = hourOf(min); return h < 6.5 || h >= 19.5; };
+export function clock(min) {
+  const h = Math.floor(hourOf(min)), m = Math.floor(min % 60);
+  const part = h < 5 ? "night" : h < 8 ? "early morning" : h < 12 ? "morning" : h < 14 ? "midday" : h < 18 ? "afternoon" : h < 22 ? "evening" : "night";
+  return { day: Math.floor(min / DAY), time: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, part, dark: isDark(min) };
+}
+/** What anybody can see of a stranger. */
+export function strangerWords(p) { const age = { young: "young", middle: "middle-aged", old: "old" }[p.age]; return `${/^o/.test(age) ? "an" : "a"} ${age} ${p.sex} in a ${p.wears[0]}`; }
+
+/** Open, shut or locked. A front door is not locked while somebody is at work behind it. */
+export function shut(g, l) {
+  const { S } = g;
+  if (l.cls === "stair" || l.cls === "way" || l.cls === "tunnel") return "open";
+  if (l.lock && !S.unlocked.includes(l.id) && !(l.id.endsWith("/front") && isStaffed(g, g.ground.building(l.id)))) return "locked";
+  return S.open.includes(l.id) || /curtain/.test(l.kind) ? "open" : "shut";
+}
+function isStaffed(g, b) {
+  const hour = hourOf(g.S.min);
+  return hour >= 7 && hour < 20 && g.data.people.some((p) => { const w = whereIs(g, p.name); return w && g.S.people[p.name].work === b.id && (w.room ? g.ground.building(w.room).id === b.id : w.at && far(w.at, g.ground.door(b)) < 1); });
+}
+export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.building(l.id).kind}`;
+
+export function scene(g) {
+  const { S, ground } = g, rng = random(S.seed, "dice", S.turn);
+  const s = {
+    ids: {}, where: {}, about: "", title: "", things: [], ways: [], people: [], loose: [], carried: [], offered: [], news: [], secrets: [], keeps: [], known: [], lines: [], factions: [],
+    water: null, indoors: Boolean(S.node.room), isDark: isDark(S.min), rolls: { easy: rng() < 0.85, normal: rng() < 0.55, hard: rng() < 0.25 }, refusal: rng.whole(0, 4),
+  };
+  s.put = (letter, thing) => { let n = 1; while (s.ids[letter + n]) n++; const id = letter + n; s.ids[id] = thing; if (thing.where) s.where[id] = thing.where; return id; };
+  for (const name of presentAt(g, S.node)) s.people.push(s.put("p", { cls: "person", name }));
+  if (S.node.room) roomScene(g, s); else if (S.node.yard) yardScene(g, s); else outScene(g, s);
+  for (const t of S.loose[S.key] ?? []) s.loose.push(s.put("t", { cls: "loose", kind: t }));
+  for (const t of S.carried) s.carried.push(s.put("c", { cls: "carried", kind: t }));
+  for (const id of s.people) for (const t of S.offers[s.ids[id].name] ?? []) s.offered.push(s.put("o", { cls: "offered", kind: t, by: s.ids[id].name }));
+  marksHere(g, s);
+  knowledge(g, s);
+  happenings(g, s);
+  return s;
+}
+
+// --- The place ---
+
+const furnished = (room) => room.furniture.map((f) => f.kind).join(", ") || "bare";
+function peopleIn(g, room) { const n = presentAt(g, { room }).length; return n ? `${n === 1 ? "somebody is" : `${n} people are`} in there` : "nobody in sight"; }
+
+function wayLine(g, s, l, where, beyond, note = "") {
+  const state = shut(g, l);
+  const b = l.id.startsWith("building:") ? g.ground.building(l.id) : null, holder = b && l.id.endsWith("/front") ? g.S.holders[b.id] : null;
+  const guard = holder && !s.indoors && !g.S.allowed.includes(b.id) ? s.people.find((id) => g.factionOf(s.ids[id].name) === holder.faction) : null;
+  const id = s.put("w", { cls: "way", link: l, kind: l.kind, where, state, beyond, guard, building: b?.id });
+  const force = state === "locked" ? ` If they try to force it: ${s.rolls.hard ? "it gives" : "it holds"}.` : "";
+  const barred = guard ? ` ${guard} stands in front of it and lets nobody by. If the player talks or tricks their way past: ${s.rolls.normal ? "it works (allow)" : "it does not work"}.` : "";
+  s.ways.push({ id, text: `${l.kind}${note}, ${where}, ${state}.${force}${barred}`, plain: `${l.kind}${note}, ${where}` });
+  if (!beyond) return;
+  if (state === "open") s.ways.at(-1).text += ` Leads to ${beyond}.`;
+  else s.secrets.push(`what is beyond ${id} (tell it only once it is open): ${beyond}`);
+}
+
+function secret(s, key, text, hard, found) {
+  const isFound = s.rolls[["easy", "normal", "hard"][hard - 1]], id = s.put("s", { cls: "secret", key, text, isFound, gives: found });
+  s.secrets.push(`${id}: ${text}. If the player searches here this turn, they ${isFound ? `find it (reveal ${id})` : "do not find it, and you must not hint at it"}`);
+}
+
+function roomScene(g, s) {
+  const { S, ground } = g, r = ground.room(S.node.room), b = ground.building(r.id), mid = worldOf(b, [r.rect.x + r.rect.w / 2, r.rect.y + r.rect.d / 2]);
+  s.at = mid; s.building = b; s.room = r;
+  s.about = `Indoors: the ${r.kind} of the ${b.kind} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}`;
+  s.title = `the ${r.kind} of the ${b.kind}`;
+  for (const f of r.furniture) s.things.push(`${s.put("f", { cls: "fixture", kind: f.kind })}: ${f.kind}`);
+  for (const l of ground.links(b).filter((x) => x.ends.includes(r.id))) {
+    const other = l.ends.find((e) => e !== r.id), room = ground.rooms(b).find((x) => x.id === other);
+    if (l.cls === "concealed door") {
+      const tunnel = ground.tunnels.find((t) => t.of === b.id);
+      if (!S.found.includes(l.id)) secret(s, l.id, `a concealed door, behind which runs a ${g.recipe.tunnel.kind}`, 3, null);
+      else wayLine(g, s, { id: l.id, cls: "tunnel", kind: `the ${g.recipe.tunnel.kind}`, end: { at: ground.settle(tunnel.points.at(-1)) } }, "down a dark passage", "the open air, some way from the building");
+      continue;
+    }
+    const beyond = room ? `the ${room.kind} (${furnished(room)}; ${peopleIn(g, room.id)})` : other.endsWith("/yard") ? "a bare walled yard, nobody in it" : "the open air";
+    const where = l.cls === "stair" ? ((r.floor === "g") === (room.floor === "u") ? "up" : "down") : `to the ${bearing(mid, worldOf(b, l.at))}`;
+    wayLine(g, s, l, where, beyond);
+  }
+  for (const h of r.hidden) if (!S.found.includes(`${r.id}:${h.kind}`)) secret(s, `${r.id}:${h.kind}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`);
+  if (S.thing.room === r.id && !S.thing.found && !S.thing.holder) secret(s, "thing", `${g.thingName}, ${S.thing.how}`, S.thing.hard, g.thingName);
+}
+
+function yardScene(g, s) {
+  const { S, ground } = g, y = ground.yard(S.node.yard), b = ground.building(y.id), back = ground.links(b).find((l) => l.ends.includes(y.id));
+  const gate = ground.world.hex(y.id.split(":")[1]).links.find((l) => l.id === `${b.id}/gate`), mid = worldOf(y, [y.w / 2, y.d / 2]);
+  s.at = mid; s.building = b;
+  s.about = `Outdoors: a small walled yard behind the ${b.kind}, ${y.w} by ${y.d} m, bare but for what is listed. The walls hide everything beyond.`;
+  s.title = `the yard of the ${b.kind}`;
+  wayLine(g, s, back, `to the ${bearing(mid, worldOf(b, back.at))}`, `the ${b.kind}`);
+  wayLine(g, s, gate, `to the ${bearing(mid, gate.at)}`, "the open ground outside");
+}
+
+function outScene(g, s) {
+  const { S, ground, recipe } = g, at = S.node.at, hex = ground.hexAt(at), kind = recipe.kinds[hex.kind], sight = s.isDark ? DARK_SIGHT : SIGHT;
+  const place = ground.places.find((p) => far(p.at, at) < Math.max(p.w, p.d) / 2 + 3);
+  s.at = at; s.hex = hex; s.place = place;
+  s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}`;
+  s.title = place ? `the ${place.kind}` : `open ground in ${kind.name}`;
+  const near = hex.built.scatter.filter((x) => far(x.at, at) < 30), n = (k) => near.filter((x) => x.kind === k).length;
+  const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
+  s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");
+  for (const h of place?.holds ?? []) s.things.push(`${s.put("f", { cls: "fixture", kind: h.kind, where: far(h.at, at) > 2 ? `to the ${bearing(at, h.at)}` : null })}: ${h.kind}, ${metres(far(h.at, at))} away`);
+  for (const r of ground.waysOn(at)) wayLine(g, s, { cls: "way", kind: r.kind, id: `path:${r.dir}`, end: { at: r.end } }, `to the ${r.dir}`, "");
+  const doors = ground.buildings.map((b) => ({ b, gap: far(ground.door(b), at) })).filter((x) => x.gap < sight).sort((a, b) => a.gap - b.gap).slice(0, 6);
+  s.building = doors[0]?.gap < 6 ? doors[0].b : null;
+  for (const { b, gap } of doors) {
+    const l = ground.links(b).find((x) => x.id === `${b.id}/front`), room = ground.hall(b);
+    wayLine(g, s, l, `to the ${bearing(at, worldOf(b, l.at))}`, `its ${room.kind} (${furnished(room)}; ${peopleIn(g, room.id)})`, ` of the ${b.kind}, ${metres(gap)} away`);
+    if (gap > REACH) s.ways.at(-1).text += " Too far off to go through yet.";
+  }
+  s.near = doors.map((d) => d.b);
+  const w = ground.nearestWater(at);
+  if (w.away < sight) {
+    const id = s.put("f", { cls: "water", kind: recipe.region.creek.name, where: `to the ${bearing(at, w.at)}` });
+    s.water = `${id}: ${recipe.region.creek.name}, running water ${w.width.toFixed(0)} m wide, waist-deep and cold, ${metres(w.away)} away, ${s.where[id]}. It can be waded with a soaking.`;
+  }
+  for (const b of ground.ways.flatMap((x) => x.bridges.map((q) => ({ ...q, kind: recipe.region[x.cls === "road" ? "bridge" : "footbridge"].kind })))) {
+    const m = [(b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2];
+    if (far(m, at) < sight) s.things.push(`${s.put("f", { cls: "bridge", kind: b.kind, where: far(m, at) > 3 ? `to the ${bearing(at, m)}` : null, ends: [b.from, b.to] })}: ${b.kind} over the water, ${metres(far(m, at))} away`);
+  }
+  for (const h of hex.built.hidden) if (far(h.at, at) < 20 && !S.found.includes(`${hex.id}:${h.kind}:${Math.round(h.at[0])}`)) secret(s, `${hex.id}:${h.kind}:${Math.round(h.at[0])}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`);
+  for (const t of ground.tunnels) {
+    if (far(t.points.at(-1), at) >= 20) continue;
+    const link = ground.links(ground.building(t.id)).find((l) => l.cls === "concealed door");
+    if (!S.found.includes(link.id)) secret(s, link.id, "the concealed mouth of a tunnel", 3, null);
+    else wayLine(g, s, { id: link.id, cls: "tunnel", kind: `the mouth of the ${t.kind}`, end: { room: link.ends.find((e) => !e.endsWith("/tunnel")) } }, "down among the roots", "a cellar");
+  }
+}
+
+/** Traces of what factions have done, plain to anybody who looks. */
+function marksHere(g, s) {
+  s.marks = g.S.marks.filter((m) => (m.room ? g.S.node.room === m.room : (s.near ?? []).some((b) => b.id === m.building)));
+}
+
+// --- What people know, and what they want ---
+
+const KNOWN_FOR = 8;
+function knowledge(g, s) {
+  const { S, ground, data } = g, minds = s.people.filter((id) => S.people[s.ids[id].name].hurt < 3);
+  // Places: those the player knows, and those people here could give directions to.
+  const goTo = (b, isKnown) => {
+    const walk = ground.minutes(s.at, ground.door(b)), folk = data.people.filter((p) => S.people[p.name].work === b.id).map((p) => p.name);
+    const id = s.put("k", { cls: "known", building: b.id, isKnown, where: `to the ${bearing(s.at, ground.door(b))}` });
+    s.known.push(`${id}: the ${b.kind}, {${id}}, ${walk < 2 ? "a minute" : `about ${walk} minutes`} on foot${folk.length && minds.length ? `; ${folk.join(" and ")} can usually be found there` : ""}${isKnown ? "" : " (the player does not know of it; people here do)"}`);
+  };
+  const isNamed = (b) => ground.ofKind(b.kind).length === 1, byWalk = (list) => list.sort((a, b) => far(ground.door(a), s.at) - far(ground.door(b), s.at)).slice(0, KNOWN_FOR);
+  const matters = (b) => isNamed(b) || S.holders[b.id] || data.people.some((p) => S.known.people.includes(p.name) && [S.people[p.name].work, S.people[p.name].home].includes(b.id));
+  const known = ground.buildings.filter((b) => S.known.places.includes(b.id) && b.id !== s.building?.id && matters(b));
+  for (const b of byWalk(known)) goTo(b, true);
+  if (minds.length) for (const b of byWalk(ground.buildings.filter((b) => isNamed(b) && !S.known.places.includes(b.id) && b.id !== s.building?.id))) goTo(b, false);
+
+  const factionIds = {}, faction = (name) => factionIds[name] ??= s.put("g", { cls: "faction", name });
+  for (const f of data.factions) if (S.known.factions.includes(f.name)) faction(f.name);
+  for (const id of s.people) personLines(g, s, id, faction);
+  for (const [name, id] of Object.entries(factionIds)) {
+    if (!S.known.factions.includes(name)) continue;
+    const f = g.faction(name), drawn = S.survey[name];
+    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}; what they want of the survey is not known to the player`); continue; }
+    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; they want this on the new map: ${f.survey} ${drawn ? `The player has drawn it ${drawn === "for" ? "as they wish" : "against them"}.` : "The player has not decided it; they may draw it for or against, if they say so and carry map and graphite."}`);
+  }
+}
+
+function personLines(g, s, id, faction) {
+  const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
+  if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(p)}, ${HURT[one.hurt]}`); return; }
+  const lines = [`${id}: ${p.name}, ${p.role}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
+  lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(p)}" or by what they look like, unless they give it themselves`);
+  if (one.leftFor) lines.push("was driven out of their old place and now lives here");
+  for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}`);
+  for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
+  if (one.feel) lines.push(FEEL[one.feel]);
+  for (const e of newsFrom(g, p.name).slice(0, 2)) {
+    const told = Object.entries(s.ids).find(([, t]) => t.cls === "news" && t.event === e.n)?.[0] ?? s.put("r", { cls: "news", event: e.n });
+    lines.push(`has news the player has not heard (true; tell ${told} if it is passed on): ${e.text}`);
+  }
+  if (S.lore.who === p.name && !S.lore.told) lines.push(`remembers, if asked about it or about old times (tell ${s.put("r", { cls: "lore" })}): ${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`);
+  if (f) {
+    const isOut = S.known.factions.includes(f.name) && S.known.members.includes(p.name), gid = faction(f.name), b = targetOf(g, f), state = S.factions[f.name];
+    if (isOut) lines.push(`is one of ${f.name}, ${gid}, as the player knows; their quarrel with ${f.enemy}: ${f.grudge}`);
+    else s.keeps.push(`${id} is one of ${f.name}, ${gid}, who want ${f.goal === "oust" ? `${f.target} gone` : f.goal === "find" ? f.target : `control of the ${b.kind}`} because: ${f.why} ${s.rolls.normal ? `${id} will admit it if the player earns it or presses well (then tell ${gid})` : `${id} will not admit it this turn, whatever is said`}`);
+    const quiet = S.events.filter((e) => e.faction === f.name && !e.loud && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
+    for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n })}): ${e.text}`);
+    if (state.done && f.goal === "find" && S.thing.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
+  }
+  s.lines.push(lines.join("; "));
+}
+
+// --- What is new ---
+
+/** Words worth looking for, to see whether a line of news made it into the telling. */
+const strong = (text) => text.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4);
+const mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); };
+
+/** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
+function happenings(g, s) {
+  const { S, ground } = g, add = (kind, ref, text, isTold) => s.news.push({ kind, ref, text, isTold });
+  for (const p of S.pending) {
+    const e = S.events[p.event - 1];
+    if (p.how === "seen") { add("seen", p, `${p.key === S.key && S.min - e.min < 30 ? "before the player's eyes, just now" : "a little while ago the player saw this happen, where they then were; it is over"}: ${e.text}`, (said) => mentions(said, e.text)); continue; }
+    const isInside = s.building?.id === e.building, door = ground.door(ground.building(e.building));
+    const id = s.put("e", { cls: "noise", where: isInside ? "from another part of the building" : `from the ${bearing(s.at, door)}` });
+    add("heard", p, `heard but not seen, {${id}}, ${isInside ? "close by" : `some ${metres(far(s.at, door))} off`}: ${p.noise}. The player cannot know who or why`, (said) => said.includes(`{${id}}`) || mentions(said, p.noise));
+  }
+  for (const m of s.marks) if (!m.noticed) add("mark", m.event, `plain to see here${m.room ? "" : ` at the ${ground.building(m.building).kind}`}, and new to the player: ${m.text}. The player cannot know who did it`, (said) => mentions(said, m.text));
+  // Code tells what follows by itself, so the game master normally never sees it: see Game.tellPlainly.
+  const c = S.coming;
+  if (c?.stage === 0) {
+    const id = s.put("e", { cls: "noise", where: c.from && far(c.from, s.at) > 5 ? `from the ${bearing(s.at, c.from)}` : "from close by" });
+    add("coming", c.who, `somebody is coming, heard but not seen yet, {${id}}${s.indoors ? " (outside, making for the door)" : ""}: ${g.person(c.who).gait}. The player cannot know who it is`, () => true);
+  }
+  if (c?.stage === 1) {
+    const id = s.people.find((x) => s.ids[x].name === c.who);
+    if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)));
+  }
+}
+
+/** Sounds with something real behind them. Most turns offer none, so they stay worth hearing. */
+export function soundHere(g, s) {
+  const { S, ground } = g, h = hourOf(S.min), isWorking = h >= 7 && h < 18, at = s.at, options = [];
+  const near = (kind, d) => ground.ofKind(kind).some((b) => far(b.at, at) < d);
+  if (isWorking && near("smithy", 90)) options.push("a hammer at work in the smithy");
+  if (near("watermill", 80)) options.push("the mill wheel turning over");
+  if (ground.nearestWater(at).away < 25) options.push("the creek running over stones");
+  if (isWorking && near("dovecote", 60)) options.push("pigeons muttering in the dovecote");
+  if (isWorking && near("byre", 50)) options.push("cattle shifting in the byre");
+  if (h >= 18 && h < 23 && near("inn", 60)) options.push("a mutter of voices from the inn");
+  if (s.hex?.kind === "forest") options.push(s.isDark ? "an owl, a good way off" : "a woodpecker, a good way off");
+  if (s.hex?.kind === "heath") options.push("wind in the heather");
+  const fresh = options.filter((o) => !S.sounds.slice(-4).includes(o));
+  return S.turn % 3 === 0 && fresh.length ? fresh[0] : null;
+}
+
+const sealed = (S, kind) => { const l = S.letters.find((x) => x.item === kind); return l ? ` (sealed; the player does not know what it says. If they open it, and only then, it reads: ${l.says} The broken seal will show)` : ""; };
+
+/** The whole briefing, as the game master reads it. */
+export function briefing(g, s, weather, sound) {
+  const { S } = g, c = clock(S.min), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
+  return [
+    `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
+    list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before)`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
+    list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
+    list("PEOPLE HERE", s.lines, "nobody"),
+    list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
+    list("FACTIONS THE PLAYER KNOWS OF, AND THE SURVEY", s.factions, "none yet"),
+    list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
+    list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(S, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more"], ""),
+    list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),
+    list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),
+    list("SECRET: never tell, hint at or act on, except as each line allows", [...s.secrets, ...s.keeps], "nothing"),
+    `DICE, already rolled, for anything uncertain not settled above: easy ${s.rolls.easy ? "succeeds" : "fails"}, normal ${s.rolls.normal ? "succeeds" : "fails"}, hard ${s.rolls.hard ? "succeeds" : "fails"}. IF IT COMES TO BLOWS: ${s.rolls.normal ? "the player gets the better of it (hurt the other)" : "the player gets the worst of it (hurt \"you\")"}`,
+  ].join("\n\n");
+}
+export { STEPS, spotOf };

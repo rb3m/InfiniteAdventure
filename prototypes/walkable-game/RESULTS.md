@@ -1,0 +1,105 @@
+# Test G: passed
+
+2026-12-22. **Passed: the Commander played 15 told turns, about half the planned 30, and chose to go on:**
+*"I like it. A story seems to be forming. I think we can proceed."* Details are to be refined later.
+
+## The conditions for handing it over
+| Condition | Result |
+| --- | --- |
+| 300 worlds without a broken promise | **0 of 300** on the final code (seeds 80001 to 80300) |
+| Planted faults caught | 13 of 13 in the world, 7 of 7 leaks to the page |
+| One 30-turn sitting by models, read in full | Read. See below |
+| Reviewed by another company's model | Codex: 8 serious findings, then a re-check that reopened 3. All closed since; **it has not seen the last fixes** |
+
+An earlier sweep of 300 found one real fault: the player pushed out of the creek into a wall. A later one
+came out clean only because the stand-in game master never delivered a visitor, so that part went
+untested; the stand-in was repaired and the sweep run twice more.
+
+## What happened in the sitting (`sitting/sitting1.txt`, seed 10003)
+Played on the code as it was before the review's fixes. 30 turns, 31 calls, 35 s a call.
+- A poacher found the surveyor in the woods and asked for her alders to be left out of the parish.
+- She passed on that Corin Marsh had chalked OUT on the tollhouse. Asked to his face, Corin dodged.
+- Corin and Nora Peat argued about tannery brine in front of the player.
+- It ended with the miller asking for a sealed letter to be carried, in secret, to the man her guild wants gone.
+
+Nobody wrote any of that. Code supplied who did what, who would know, and who came; agy supplied the voices.
+
+## What I would watch for
+- **People come to you a lot.** The model player hardly left the town road, and still met every faction. It may
+  feel like a queue.
+- **A turn takes 35 to 45 s**, and twice that when an answer is refused.
+- **People stay while you talk to them**, all day if you let them.
+- Not seen with the real game master: a fight, being carried home, opening a letter, finding the lost marker.
+  The rules for them are tested without it.
+- Refusals and stray sounds, test F's weak spots, were changed but not measured again.
+
+## To refine later
+- **Everybody's tread sounds the same.** The briefing itself says "footsteps that know where they are going", and
+  the game master repeats it. Code should vary it, and say how that person walks.
+- **Gossip is forced in.** When it has been quiet, somebody must pass on news, even in answer to a punch.
+- **Two changes of feeling in one turn** are refused and rewritten. Code could simply keep the first.
+
+## Which model (`tests/models.mjs`, answers in `models/`)
+Neon medium runs the game now. Four settings were given 8 of the Commander's own turns and 24 tricky ones, 8 at a time.
+
+| | Seconds a turn: talk | tricky | Tricky answers right | Rewrites in 32 turns |
+| --- | --- | --- | --- | --- |
+| Neon medium (now) | 28 | 25 | 24 of 24 | 0 |
+| Neon low | 18 | 17 to 19 | 24 of 24 | 0 |
+| Helium medium | 17 | 16 to 17 | 24 of 24 | 2 |
+| **Helium low** | **13** | **13** | 24 of 24 | 2 |
+
+The scripts counted 20 of 24 for each. Claude read those four and overruled them: two moves named somebody who was not there, and
+two searches were marked wrong for the word "brass" in "a brass thimble". Not tested: long games, and
+keeping a secret under pressure.
+
+## Who did what
+agy wrote the page and, in one call, the factions and clothes. Codex reviewed twice, and paints. The rest is Claude's.
+
+## The 3D view (2026-12-22)
+
+Built without any call to agy: a stand-in answered during testing. Helium low is set but **has not yet
+played a live turn in this version**.
+
+- About 7 ms a frame on the M4, in town and forest. Not timed on another machine.
+- A script went into 60 rooms in and around Weirford with no errors, and found back doors that were not marked as leading outside.
+- Codex found eight serious faults, among them talking on a bridge being judged from the bank, and the map
+  page spending agy calls by itself. All fixed and tested here; Codex has not seen the fixes. One was
+  answered in part: scenery within 900 m is still sent before it is seen.
+- 31 tests, and 150 new worlds without a broken promise.
+
+**Known gaps.** The land is flat. People do not walk to work in sight; they are where the clock puts them.
+Rooms are entered one at a time through doors, not seen through them. Yards can be left by the gate but not
+entered by it. A lost or stolen lantern leaves cellars nearly dark, on purpose.
+
+- **The bakery's upper floor shows its stair wrongly** *(found by the Commander)*: the stair and its label both say "up",
+  though it leads down to the ground floor. Left for the world-generation phase.
+
+## Served from the M1 (2026-12-22)
+A copy ran on the M1 beside the live game, with the browser on the M4 over Wi-Fi, through an SSH tunnel. A stand-in
+answered, so no agy was used. Same new story, same 153 m run through the forest.
+
+| | Served by the M4 | Served by the M1 |
+| --- | --- | --- |
+| Frames in the run | 3,719 | 3,719 |
+| Usual frame | 6.9 ms | 6.9 ms |
+| Worst frame | 7.9 ms | 14 ms |
+| Page files loaded in | 0.2 s | 0.6 s |
+| Going through a door (typical, worst) | 6, 9 ms | 34, 116 ms |
+
+**The M1 does not hurt the 3D view**, because the browser does all the drawing. The M1's own work on a door took 9 ms
+(18 at worst); the rest is Wi-Fi. A door already fades out for 230 ms. The game used about 100 MB there.
+
+Not tested: a live agy turn on the M1, drawing on the Linux machine (it was off), or two browsers playing one story.
+
+## After the Commander's walk (2026-12-22)
+- **The view jumped after speaking.** Pressing Enter gives the mouse back to the page, and the browser then reports its
+  whole way from the text box as one movement (130 across, 596 up, when tried). Such leaps are now ignored. The person
+  spoken to could also be moved to another spot round the player; now they stay put.
+- **"I'll go to the inn" moved the player there.** Words now take nobody anywhere out of doors, except through a door
+  within 6 m. Naming a place the player has been brings up a question, *Go there (Y)* or *Stay (N)*. For anywhere else
+  they are told to find their own way, with the direction if they know of it. The map follows the same rule.
+- "Been there" means having gone in, or stood within 6 m of the front door. Older saves count only buildings gone into.
+- 34 tests, 100 new worlds without a broken promise, and two real Helium low calls, both right first time.
+- Then added at the Commander's request: the journal beside the view on wide windows, and `saves/telemetry.json` for
+  Familiar (`TELEMETRY.md`). No agy used. Familiar's side is not written yet, so nothing has read the file.

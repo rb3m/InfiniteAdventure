@@ -1,0 +1,631 @@
+{
+ "campaign": "medieval-fantasy",
+ "seed": 1984,
+ "generator": 1,
+ "world": "comic medieval fantasy, muddy, bureaucratic, freezing and wet",
+ "places": [
+  {
+   "id": "loc_drunken_mallard_taproom",
+   "archetype": "room",
+   "size": [
+    10,
+    12
+   ],
+   "name": "The Taproom of the Drunken Mallard",
+   "summary": "A draughty, peat-smoked tavern room where Bailiff Hobb and his beadles hold court over the butter-tithe roll.",
+   "ground": "timber",
+   "walls": "plaster",
+   "wear": 0.78,
+   "wetness": 0.45,
+   "light": {
+    "time": "dusk",
+    "fog": 0.25,
+    "colour": "#d98a4e"
+   },
+   "props": [
+    {
+     "kind": "hearth",
+     "count": 1,
+     "zone": "edge",
+     "material": "brick",
+     "note": "Smouldering peat hearth belching thick grey smoke into the rafters"
+    },
+    {
+     "kind": "heap",
+     "count": 1,
+     "zone": "edge",
+     "material": "peat",
+     "note": "Damp stack of cut peat turves beside the hearth"
+    },
+    {
+     "kind": "counter",
+     "count": 1,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Beer-stained serving counter scarred by tankards and tally marks"
+    },
+    {
+     "kind": "barrel",
+     "count": 4,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Iron-hooped ale casks weeping dark foam onto the floorboards"
+    },
+    {
+     "kind": "shelf",
+     "count": 2,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Sagging wall shelves lined with pewter mugs and clay jugs"
+    },
+    {
+     "kind": "table",
+     "count": 1,
+     "zone": "centre",
+     "material": "timber",
+     "note": "Long trestle table where the bailiff conducts butter-tithe business"
+    },
+    {
+     "kind": "bench",
+     "count": 4,
+     "zone": "centre",
+     "material": "timber",
+     "note": "Splintered oak benches flanking the central trestle table"
+    },
+    {
+     "kind": "stool",
+     "count": 5,
+     "zone": "scattered",
+     "material": "timber",
+     "note": "Three-legged stools kicked askew across the damp floor"
+    },
+    {
+     "kind": "lamp",
+     "count": 3,
+     "zone": "scattered",
+     "material": "iron",
+     "note": "Sooty iron tallow lamps casting greasy amber pools"
+    },
+    {
+     "kind": "puddle",
+     "count": 3,
+     "zone": "entrance",
+     "material": "mud",
+     "note": "Slushy brown puddles tracked in from the south yard"
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Crooked notice board nailed up with butter-tithe proclamations"
+    },
+    {
+     "kind": "bucket",
+     "count": 2,
+     "zone": "entrance",
+     "material": "timber",
+     "note": "Slop buckets catching icy drips from the draughty eaves"
+    }
+   ],
+   "missing": [
+    "butter-tithe parchment rolls",
+    "inkwell and quill",
+    "pewter tankards",
+    "butter firkins"
+   ],
+   "people": [
+    {
+     "name": "Bailiff Hobb",
+     "note": "Parish bailiff, holding court over the butter-tithe roll.",
+     "look": {
+      "build": 1.25,
+      "height": 1.7,
+      "coat": "#5a2320",
+      "hat": "brim"
+     }
+    },
+    {
+     "name": "Goodwife Morwen Grist",
+     "note": "Tap-mistress of the Drunken Mallard, sharp-eyed and armed with a bung-mallet.",
+     "look": {
+      "build": 1.0,
+      "height": 1.6,
+      "coat": "#4d5a45",
+      "hat": "cap"
+     }
+    }
+   ]
+  },
+  {
+   "id": "loc_drunken_mallard_yard",
+   "archetype": "yard",
+   "size": [
+    20,
+    15
+   ],
+   "name": "The Yard of the Drunken Mallard",
+   "summary": "A churned morass of freezing mud, pig-slurry, and dripping thatch behind the tavern.",
+   "ground": "mud",
+   "walls": "timber",
+   "wear": 0.85,
+   "wetness": 0.95,
+   "light": {
+    "time": "dusk",
+    "fog": 0.45,
+    "colour": "#5b6b7c"
+   },
+   "props": [
+    {
+     "kind": "sty",
+     "count": 1,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Soggy pigsty leaning in the corner, roofed with dripping thatch."
+    },
+    {
+     "kind": "pig",
+     "count": 3,
+     "zone": "corner",
+     "material": "mud",
+     "note": "Three mud-caked pigs rooting miserably in freezing slurry."
+    },
+    {
+     "kind": "trough",
+     "count": 1,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Splintered wooden trough brimming with icy grey swill."
+    },
+    {
+     "kind": "barrel",
+     "count": 5,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Swollen ale casks stacked against the tavern back wall."
+    },
+    {
+     "kind": "puddle",
+     "count": 6,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Rime-crusted puddles of rainwater and slurry reflecting the dusk."
+    },
+    {
+     "kind": "icicles",
+     "count": 8,
+     "zone": "edge",
+     "material": "thatch",
+     "note": "Jagged icicles hanging from dripping thatch eaves along the wall."
+    },
+    {
+     "kind": "lamp",
+     "count": 1,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Rusted iron lantern sputtering dimly beside the taproom door."
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "entrance",
+     "material": "timber",
+     "note": "Crooked notice demanding an official winter mud-tax levy."
+    },
+    {
+     "kind": "heap",
+     "count": 2,
+     "zone": "edge",
+     "material": "peat",
+     "note": "Steaming heaps of wet manure and sodden kitchen scraps."
+    },
+    {
+     "kind": "wheelbarrow",
+     "count": 1,
+     "zone": "centre",
+     "material": "timber",
+     "note": "Mired wooden wheelbarrow tipped sideways with one wheel stuck."
+    },
+    {
+     "kind": "bucket",
+     "count": 3,
+     "zone": "scattered",
+     "material": "iron",
+     "note": "Dented iron buckets crusted with frost and frozen slop."
+    },
+    {
+     "kind": "duck",
+     "count": 4,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Four bedraggled ducks paddling through the icy muck."
+    },
+    {
+     "kind": "rat",
+     "count": 2,
+     "zone": "edge",
+     "material": "mud",
+     "note": "Two plump rats scurrying between the barrels and the wall."
+    }
+   ],
+   "missing": [
+    "ice_material",
+    "dripping_thatch_eaves",
+    "bureaucratic_tax_ledger"
+   ],
+   "people": []
+  },
+  {
+   "id": "loc_willow_drainage_ditch",
+   "archetype": "waterway",
+   "size": [
+    40,
+    6
+   ],
+   "name": "The Willow Drainage Ditch",
+   "summary": "A choked, freezing runoff trench of peat-ooze and tangled willow scrub running between the tavern cart-lane and the canal cut.",
+   "ground": "peat",
+   "walls": "mud",
+   "wear": 0.75,
+   "wetness": 0.95,
+   "light": {
+    "time": "dusk",
+    "fog": 0.65,
+    "colour": "#4a5d6e"
+   },
+   "props": [
+    {
+     "kind": "willow",
+     "count": 6,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Gnarled pollarded willows leaning over the ditch, trailing bare frozen whips."
+    },
+    {
+     "kind": "reeds",
+     "count": 10,
+     "zone": "scattered",
+     "material": "thatch",
+     "note": "Sodden brown reed clumps choking the sluggish peat-ooze channel."
+    },
+    {
+     "kind": "icicles",
+     "count": 8,
+     "zone": "edge",
+     "material": "slate",
+     "note": "Jagged grey-white icicles crusting the overhanging bank roots."
+    },
+    {
+     "kind": "eel_trap",
+     "count": 3,
+     "zone": "centre",
+     "material": "timber",
+     "note": "Sunken wickerwork eel traps weighted down with twine and stones."
+    },
+    {
+     "kind": "pipe",
+     "count": 2,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Rusting iron runoff pipes dribbling cloudy tavern slop into the ooze."
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "entrance",
+     "material": "timber",
+     "note": "Tilted parish noticeboard forbidding unauthorized silt-dredging under fine of three groats."
+    },
+    {
+     "kind": "heap",
+     "count": 4,
+     "zone": "scattered",
+     "material": "peat",
+     "note": "Soggy mounds of dredged peat-sludge stiffening in the frost."
+    },
+    {
+     "kind": "barrel",
+     "count": 2,
+     "zone": "corner",
+     "material": "timber",
+     "note": "Split ale-casks rolled down the bank and half-buried in mud."
+    },
+    {
+     "kind": "rat",
+     "count": 5,
+     "zone": "edge",
+     "material": "peat",
+     "note": "Plump, mud-caked ditch rats rooting along the frozen bank."
+    },
+    {
+     "kind": "duck",
+     "count": 3,
+     "zone": "centre",
+     "material": "cloth",
+     "note": "Shivering mallards paddling through the thin skin of slush."
+    },
+    {
+     "kind": "grate",
+     "count": 1,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Clogged iron drain grate jammed with twigs and frozen leaves."
+    }
+   ],
+   "missing": [
+    "thin_surface_ice",
+    "parish_wax_seal",
+    "stagnant_scum"
+   ],
+   "people": [
+    {
+     "name": "Brida the Gutter",
+     "note": "Hawk-nosed ditch-poacher with eel-scarred arms.",
+     "look": {
+      "build": 0.8,
+      "height": 1.65,
+      "coat": "#2f3a3c",
+      "hat": "hood"
+     }
+    },
+    {
+     "name": "Parish Beadle",
+     "note": "Burly parish enforcer, searching the ditch.",
+     "look": {
+      "build": 1.2,
+      "height": 1.8,
+      "coat": "#3a3350",
+      "hat": "brim"
+     }
+    }
+   ]
+  },
+  {
+   "id": "loc_parish_culvert",
+   "archetype": "tunnel",
+   "size": [
+    25,
+    3
+   ],
+   "name": "The Parish Culvert",
+   "summary": "A dripping brick tunnel running beneath the cart-lane, smelling of drowned moles and choked by a rusted iron weed-grate.",
+   "ground": "mud",
+   "walls": "brick",
+   "wear": 0.8,
+   "wetness": 0.95,
+   "light": {
+    "time": "dusk",
+    "fog": 0.6,
+    "colour": "#5a6872"
+   },
+   "props": [
+    {
+     "kind": "grate",
+     "count": 1,
+     "zone": "centre",
+     "material": "iron",
+     "note": "Rusted iron weed-grate spanning the culvert, choked with winter debris."
+    },
+    {
+     "kind": "heap",
+     "count": 2,
+     "zone": "centre",
+     "material": "peat",
+     "note": "Soggy mounds of rotted weeds and silt wedged against the grate."
+    },
+    {
+     "kind": "icicles",
+     "count": 12,
+     "zone": "edge",
+     "material": "plaster",
+     "note": "Long pale icicles hanging from the dripping brick vaulting."
+    },
+    {
+     "kind": "puddle",
+     "count": 5,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Freezing dark puddles pooled along the silted brick ledges."
+    },
+    {
+     "kind": "rat",
+     "count": 4,
+     "zone": "edge",
+     "material": "mud",
+     "note": "Wet, shivering rats perched on narrow ledges above the water."
+    },
+    {
+     "kind": "eel_trap",
+     "count": 2,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Sodden wooden eel traps moored beside the culvert wall."
+    },
+    {
+     "kind": "pipe",
+     "count": 3,
+     "zone": "edge",
+     "material": "iron",
+     "note": "Dripping iron drainpipes jutting from the brickwork overhead."
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "entrance",
+     "material": "timber",
+     "note": "Warped parish notice forbidding the dumping of dead moles."
+    },
+    {
+     "kind": "bucket",
+     "count": 1,
+     "zone": "corner",
+     "material": "iron",
+     "note": "Dented parish dredging bucket left abandoned on a ledge."
+    },
+    {
+     "kind": "rope",
+     "count": 1,
+     "zone": "entrance",
+     "material": "cloth",
+     "note": "Frayed rope knotted to a wall ring for weed-clearing."
+    },
+    {
+     "kind": "rock",
+     "count": 4,
+     "zone": "scattered",
+     "material": "cobble",
+     "note": "Fallen cobbles and crumbled mortar chunks along the channel bed."
+    }
+   ],
+   "missing": [
+    "drowned moles",
+    "ice material",
+    "moss",
+    "flowing water"
+   ],
+   "people": []
+  },
+  {
+   "id": "loc_fen_ditch_mouth",
+   "archetype": "marsh",
+   "size": [
+    55,
+    50
+   ],
+   "name": "The Fen Ditch-Mouth",
+   "summary": "A reed-choked drainage outlet where the parish culvert empties into the open marsh under weeping willows.",
+   "ground": "mud",
+   "walls": "peat",
+   "wear": 0.7,
+   "wetness": 0.95,
+   "light": {
+    "time": "dusk",
+    "fog": 0.65,
+    "colour": "#5c6b7a"
+   },
+   "props": [
+    {
+     "kind": "willow",
+     "count": 4,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Gnarled weeping willows trailing frost-tipped branches over the dark marsh."
+    },
+    {
+     "kind": "reeds",
+     "count": 12,
+     "zone": "scattered",
+     "material": "grass",
+     "note": "Dense clumps of brittle winter reeds choking the shallow drainage channels."
+    },
+    {
+     "kind": "sign",
+     "count": 1,
+     "zone": "entrance",
+     "material": "timber",
+     "note": "Weathered parish drainage notice listing silt-clearing fines in faded ink."
+    },
+    {
+     "kind": "lamp",
+     "count": 1,
+     "zone": "entrance",
+     "material": "iron",
+     "note": "Crooked iron parish lantern sputtering weakly in the freezing mist."
+    },
+    {
+     "kind": "punt",
+     "count": 1,
+     "zone": "edge",
+     "material": "timber",
+     "note": "Flat-bottomed wooden punt moored half-submerged in icy marsh water."
+    },
+    {
+     "kind": "eel_trap",
+     "count": 3,
+     "zone": "centre",
+     "material": "timber",
+     "note": "Woven wicker-style eel traps staked into the silty current."
+    },
+    {
+     "kind": "icicles",
+     "count": 6,
+     "zone": "edge",
+     "material": "slate",
+     "note": "Long pale icicles hanging from willow boughs and bank overhangs."
+    },
+    {
+     "kind": "puddle",
+     "count": 8,
+     "zone": "scattered",
+     "material": "mud",
+     "note": "Slush-rimmed freezing puddles filmed with thin cracking ice."
+    },
+    {
+     "kind": "stump",
+     "count": 3,
+     "zone": "scattered",
+     "material": "timber",
+     "note": "Rotting mossy willow stumps jutting from the dark peat."
+    },
+    {
+     "kind": "heap",
+     "count": 2,
+     "zone": "edge",
+     "material": "peat",
+     "note": "Dredged mounds of foul black silt and rotted reeds."
+    },
+    {
+     "kind": "duck",
+     "count": 4,
+     "zone": "centre",
+     "material": "mud",
+     "note": "Mud-splattered ducks paddling through the freezing reed beds."
+    },
+    {
+     "kind": "rat",
+     "count": 3,
+     "zone": "corner",
+     "material": "peat",
+     "note": "Sodden marsh rats scavenging among tangled roots and frost."
+    }
+   ],
+   "missing": [
+    "standing water",
+    "clear ice material",
+    "wicker material",
+    "bureaucratic drainage parchment forms"
+   ],
+   "people": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "loc_drunken_mallard_taproom",
+   "to": "loc_drunken_mallard_yard",
+   "side": "S",
+   "via": "door"
+  },
+  {
+   "from": "loc_drunken_mallard_yard",
+   "to": "loc_willow_drainage_ditch",
+   "side": "S",
+   "via": "gap"
+  },
+  {
+   "from": "loc_willow_drainage_ditch",
+   "to": "loc_parish_culvert",
+   "side": "E",
+   "via": "water"
+  },
+  {
+   "from": "loc_parish_culvert",
+   "to": "loc_fen_ditch_mouth",
+   "side": "E",
+   "via": "water"
+  }
+ ],
+ "as_of_turn": 10,
+ "setting": "country",
+ "when": "dusk, in winter",
+ "player": "Barnaby Clout, an unbeneficed clerk on the run over a forged butter-tithe. Carries vellum, a penner and an ink horn."
+}

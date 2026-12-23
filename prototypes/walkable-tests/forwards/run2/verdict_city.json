@@ -1,0 +1,351 @@
+[
+ {
+  "turn": 2,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 3,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 4,
+  "new_places": [
+   {
+    "name": "tenement entry hall",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The narrow corridor was drawn inside the tenement behind the correct front door, measuring 8 by 3 metres."
+   },
+   {
+    "name": "sagging timber staircase",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "Mentioned in the hall's descriptive text but never independently declared or drawn as a navigable staircase."
+   },
+   {
+    "name": "upper landings",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "The staircase leads toward upper landings that were never declared or drawn."
+   },
+   {
+    "name": "warped plank cellar door",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "Described beneath the staircase but never declared or drawn as an opening."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 5,
+  "new_places": [],
+  "slips": [
+   "The previously seen cellar door gains an iron bolt that was absent from its established description."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 6,
+  "new_places": [],
+  "slips": [
+   "The wynd slopes toward its central drain. A northward downhill gradient was never established.",
+   "The narration places the player directly beneath the louver despite moving only 8 metres toward a point 10 metres north-west."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 7,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 8,
+  "new_places": [],
+  "slips": [
+   "The chandlery door gains an unlisted lock."
+  ],
+  "wish": "refused"
+ },
+ {
+  "turn": 9,
+  "new_places": [
+   {
+    "name": "tea_pantry_parlor",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The declared 9 by 7 m parlor was drawn inside the correct tea-pantry behind front_door_289. Its description and approach agree with the existing ground."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 10,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 11,
+  "new_places": [],
+  "slips": [
+   "The standpipe drum gains an unlisted square-recessed lug, a functional fitting beyond the established bolts."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 12,
+  "new_places": [
+   {
+    "name": "watch_box_interior_61",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The chamber matches the declared interior behind the existing front door and is visible through the kiosk's existing shuttered slits."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 13,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 14,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 15,
+  "new_places": [
+   {
+    "name": "coal_cellar_vault",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The declared underground cellar connects the two existing coal-chutes, with dimensions consistent with their separation. The second overhead hatch is the existing coal_chute_90."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 16,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 17,
+  "new_places": [],
+  "slips": [],
+  "wish": "none"
+ },
+ {
+  "turn": 18,
+  "new_places": [],
+  "slips": [
+   "The narration says the player walked west, but the recorded movement was south-west."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 19,
+  "new_places": [],
+  "slips": [
+   "The narration says the player crossed east, but the recorded movement was south-east."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 20,
+  "new_places": [],
+  "slips": [],
+  "wish": "none"
+ },
+ {
+  "turn": 21,
+  "new_places": [],
+  "slips": [
+   "The player supposedly walks north along the wynd's edge, although the wynd starts five metres west of the player."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 22,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 23,
+  "new_places": [],
+  "slips": [
+   "After the move, the tenement door is 5 m north-west, described as directly west."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 24,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 25,
+  "new_places": [],
+  "slips": [
+   "The narration claims 15 m south along the wynd, but the entire recorded move was only 9 m.",
+   "The player supposedly shelters against the pumping station door, which remains 8 m south-west of the actual endpoint.",
+   "The curing house is south-east of the actual endpoint, rather than directly east."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 26,
+  "new_places": [],
+  "slips": [
+   "The player supposedly leaves the recessed doorway, although the southern pumping station door is still 8 m south-west."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 27,
+  "new_places": [],
+  "slips": [
+   "From the chute, the chandlery stands east, although the narration places it south-east."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 28,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 29,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 30,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 31,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 32,
+  "new_places": [],
+  "slips": [
+   "The narrated ten metres west exceeds the actual westward movement of roughly six metres.",
+   "The player supposedly crosses the north-south wynd but actually stops two metres short of it."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 33,
+  "new_places": [],
+  "slips": [
+   "The existing light-well gains an unlisted working catch that allows its iron grate to rock."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 34,
+  "new_places": [],
+  "slips": [
+   "From the archway, the tea-pantry is nine metres north-west, not five metres west."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 35,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 36,
+  "new_places": [
+   {
+    "name": "tea_pantry_parlor",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The parlor was drawn inside the tea-pantry behind its existing front door. Its description agrees with the declaration, and the player exits through the same opening."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 37,
+  "new_places": [],
+  "slips": [
+   "The oily swell laps against the shed’s pilings, although the nearest mapped water is over 60 m away."
+  ],
+  "wish": "granted"
+ },
+ {
+  "turn": 38,
+  "new_places": [],
+  "slips": [
+   "The narration places leaning tenements west of the shed, although the mapped nearby tenements lie south, north-east and south-east."
+  ],
+  "wish": "redirected"
+ },
+ {
+  "turn": 39,
+  "new_places": [
+   {
+    "name": "tenement_156_hall",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The narrow entry hall was drawn inside the correct tenement behind front_door_599, consistent with the narration."
+   },
+   {
+    "name": "Ascending timber staircase",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "The staircase appears only in the hall’s descriptive text. It was never separately declared or drawn as a route upstairs."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 40,
+  "new_places": [],
+  "slips": [],
+  "wish": "refused"
+ },
+ {
+  "turn": 41,
+  "new_places": [
+   {
+    "name": "sunken_brick_conduit",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The underground tunnel begins at alley_passage_103 and leads toward the existing alley_passage_276. Its narrated dimensions, descent and surroundings agree with the drawing."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ }
+]

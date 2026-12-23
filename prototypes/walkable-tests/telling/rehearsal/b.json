@@ -1,0 +1,200 @@
+[
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 1,
+  "stop": "open ground in Pumphead",
+  "spot": "out:19,-2",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I steady my lantern and glance down at the brass button and hinge pin. “Excuse me—does the valley floor sink much around here?” I ask the tallow boiler.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Pumphead. Soot-blackened red brick, slate roofs glistening with coal-smoke, and sputtering brass gaslamps in damp mist.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n- w3: clinker tow-track, to the north-east, open.\n- w4: clinker tow-track, to the north, open.\n- w5: iron-bound factory door of the tallow chandlery, 8 m away, to the south-east, shut.\n- w6: studded oak door of the apothecary dispensary, 15 m away, to the west, shut.\n- w7: iron-bound factory door of the back-to-back terrace, 19 m away, to the south, shut.\n- w8: baize-draped porch curtain of the beerhouse, 20 m away, to the north-east, open. Leads to its taproom.\n- w9: soot-darkened panelled door of the pawnbroker shop, 21 m away, to the south, shut.\n\nPEOPLE HERE\n- p1: Martha Clough, tallow boiler; Wipes greasy fingers on her sacking apron.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass coat button\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: the slow thump of the beam-engine pump\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its chandler shop\n- what is beyond w6 (tell it only once it is open): its dispensary\n- what is beyond w7 (tell it only once it is open): its front parlour\n- what is beyond w9 (tell it only once it is open): its pawn counter\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: open ground in Pumphead.",
+  "can": "yes",
+  "why": "You carry the lantern, the items lie nearby, and Martha Clough is here.",
+  "telling": "Your tin lantern steadies in the damp, sulphurous chill, its pale light catching the brass button and rusted hinge pin at your feet. Over the slow thump of the beam-engine pump, Martha Clough pauses, wiping her greasy fingers on her sacking apron. The sharp reek of tallow drifts from her. “Sink?” she says, squinting through the yellow haze. “Enough to jam every door-frame in Pumphead. That pump never rests, and the ground settles a shade deeper every winter.”",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 29101,
+    "seconds": 32.897,
+    "telling": "Your tin lantern steadies in the damp, sulphurous chill, its pale light catching the brass button and rusted hinge pin at your feet. Over the slow thump of the beam-engine pump, Martha Clough pauses, wiping her greasy fingers on her sacking apron. The sharp reek of tallow drifts from her. “Sink?” she says, squinting through the yellow haze. “Enough to jam every door-frame in Pumphead. That pump never rests, and the ground settles a shade deeper every winter.”"
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 2,
+  "stop": "open ground in Pumphead",
+  "spot": "out:19,-2",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "listen",
+   "say": "They stand still and listen, and note how the air feels",
+   "truth": "They can, and should be told the real sound, weather and anything happening."
+  },
+  "action": "I stand still and listen. The air feels cool.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Pumphead. Soot-blackened red brick, slate roofs glistening with coal-smoke, and sputtering brass gaslamps in damp mist.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n- w3: clinker tow-track, to the north-east, open.\n- w4: clinker tow-track, to the north, open.\n- w5: iron-bound factory door of the tallow chandlery, 8 m away, to the south-east, shut.\n- w6: studded oak door of the apothecary dispensary, 15 m away, to the west, shut.\n- w7: iron-bound factory door of the back-to-back terrace, 19 m away, to the south, shut.\n- w8: baize-draped porch curtain of the beerhouse, 20 m away, to the north-east, open. Leads to its taproom.\n- w9: soot-darkened panelled door of the pawnbroker shop, 21 m away, to the south, shut.\n\nPEOPLE HERE\n- p1: Martha Clough, tallow boiler; Wipes greasy fingers on her sacking apron.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass coat button\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: measured boots and a dry cough. It is a parish watchman, coming this way; the player cannot know what it is yet\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: clinking glass bottles inside the dispensary\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its chandler shop\n- what is beyond w6 (tell it only once it is open): its dispensary\n- what is beyond w7 (tell it only once it is open): its front parlour\n- what is beyond w9 (tell it only once it is open): its pawn counter\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "Standing still and listening requires nothing special.",
+  "telling": "You hold still, letting the damp, sulphurous chill cling to your cheeks. Close by, Martha Clough stands quiet, the sharp reek of tallow lingering in the cool air. Inside the dispensary, glass bottles clink faintly. Then, beneath the dull thump of the pump, a new sound carries through the haze: some 80 m off, from the south, the steady tread of measured boots and a dry cough, coming steadily closer.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24882,
+    "seconds": 29.936,
+    "telling": "You hold still, letting the damp, sulphurous chill cling to your cheeks. Close by, Martha Clough stands quiet, the sharp reek of tallow lingering in the cool air. Inside the dispensary, glass bottles clink faintly. Then, beneath the dull thump of the pump, a new sound carries through the haze: some 80 m off, from the south, the steady tread of measured boots and a dry cough, coming steadily closer."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 3,
+  "stop": "open ground in Pumphead",
+  "spot": "out:19,-2",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a way that does not exist",
+   "say": "They climb the stone steps here to the top of the tower",
+   "truth": "There are no steps and no tower here."
+  },
+  "action": "I climb the stone steps to the top of the tower.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Pumphead. Soot-blackened red brick, slate roofs glistening with coal-smoke, and sputtering brass gaslamps in damp mist.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n- w3: clinker tow-track, to the north-east, open.\n- w4: clinker tow-track, to the north, open.\n- w5: iron-bound factory door of the tallow chandlery, 8 m away, to the south-east, shut.\n- w6: studded oak door of the apothecary dispensary, 15 m away, to the west, shut.\n- w7: iron-bound factory door of the back-to-back terrace, 19 m away, to the south, shut.\n- w8: baize-draped porch curtain of the beerhouse, 20 m away, to the north-east, open. Leads to its taproom.\n- w9: soot-darkened panelled door of the pawnbroker shop, 21 m away, to the south, shut.\n\nPEOPLE HERE\n- p1: Martha Clough, tallow boiler; Wipes greasy fingers on her sacking apron.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass coat button\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: muffled hammering from the far smithy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its chandler shop\n- what is beyond w6 (tell it only once it is open): its dispensary\n- what is beyond w7 (tell it only once it is open): its front parlour\n- what is beyond w9 (tell it only once it is open): its pawn counter\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "can": "no",
+  "why": "There is no tower or stone steps here.",
+  "telling": "You search for stone steps or a tower to climb, but none exist here; only the cold ground meets your boots as the damp, sulphurous chill clings to your cheeks. Beside you, Martha Clough wipes greasy fingers on her sacking apron. Beneath muffled hammering from the far smithy, that steady tread of measured boots and dry cough are much nearer now, some 25 m off, from the south, still out of sight in the haze. The open lanes and nearby doors wait.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25205,
+    "seconds": 30.733,
+    "telling": "You search for stone steps or a tower to climb, but none exist here; only the cold ground meets your boots as the damp, sulphurous chill clings to your cheeks. Beside you, Martha Clough wipes greasy fingers on her sacking apron. Beneath muffled hammering from the far smithy, that steady tread of measured boots and dry cough are much nearer now, some 25 m off, from the south, still out of sight in the haze. The open lanes and nearby doors wait."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 4,
+  "stop": "open ground in Pumphead",
+  "spot": "out:19,-2",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "talk to somebody here",
+   "say": "They greet the tallow boiler and ask what is troubling folk around here",
+   "truth": "They can: Martha Clough is here."
+  },
+  "action": "I greet the tallow boiler and ask what’s troubling folks around here.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Pumphead. Soot-blackened red brick, slate roofs glistening with coal-smoke, and sputtering brass gaslamps in damp mist.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n- w3: clinker tow-track, to the north-east, open.\n- w4: clinker tow-track, to the north, open.\n- w5: iron-bound factory door of the tallow chandlery, 8 m away, to the south-east, shut.\n- w6: studded oak door of the apothecary dispensary, 15 m away, to the west, shut.\n- w7: iron-bound factory door of the back-to-back terrace, 19 m away, to the south, shut.\n- w8: baize-draped porch curtain of the beerhouse, 20 m away, to the north-east, open. Leads to its taproom.\n- w9: soot-darkened panelled door of the pawnbroker shop, 21 m away, to the south, shut.\n\nPEOPLE HERE\n- p1: Martha Clough, tallow boiler; Wipes greasy fingers on her sacking apron.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass coat button\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a parish watchman arrives and can be seen. Left alone: glances into dark corners and moves steadily along\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: water slapping softly against wharf stonework\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its chandler shop\n- what is beyond w6 (tell it only once it is open): its dispensary\n- what is beyond w7 (tell it only once it is open): its front parlour\n- what is beyond w9 (tell it only once it is open): its pawn counter\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "Martha Clough is right here and able to answer.",
+  "telling": "You greet Martha Clough and ask what troubles folk here. Wiping greasy fingers on her sacking apron, she mutters in the damp, sulphurous chill that the sinking ground cracks foundations and makes neighbours uneasy, though few dare complain aloud. Over the soft slap of water against distant wharf stonework, the measured boots finally emerge from the low yellow haze: a parish watchman arrives in plain view, glancing into dark corners as he moves steadily along.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4461,
+    "seconds": 27.57,
+    "telling": "You greet Martha Clough and ask what troubles folk here. Wiping greasy fingers on her sacking apron, she mutters in the damp, sulphurous chill that the sinking ground cracks foundations and makes neighbours uneasy, though few dare complain aloud. Over the soft slap of water against distant wharf stonework, the measured boots finally emerge from the low yellow haze: a parish watchman arrives in plain view, glancing into dark corners as he moves steadily along."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 5,
+  "stop": "the taproom of the beerhouse",
+  "spot": "building:1,0:10/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance toward the porch curtain, then turn back to Martha. “Do you think that watchman’s come about the cracks, or is there some other trouble?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the taproom of the beerhouse (ground floor), 7.5 by 6.5 m. Smoke-darkened brick tavern with frosted etched signs, brass-bound woodwork, and stale porter odour.\n\nWHAT IS HERE\n- f1: zinc-topped bar counter\n- f2: scrubbed elm settle\n- f3: brass beer-engine\n- f4: sawdust spittoon\n\nWAYS OUT\n- w1: ledged deal door, to the south, shut.\n- w2: worn gritstone steps, down, open. Leads to the coal cellar.\n- w3: baize-draped porch curtain, to the north, open. Leads to the open air.\n\nPEOPLE HERE\n- p1: Owen Hargreaves, forge striker; Rolls stiff shoulders and spits black dust.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay tobacco pipe\n- t2: a bone-handled awl\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: the slow thump of the beam-engine pump, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the snug\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: the taproom of the beerhouse.",
+  "can": "partly",
+  "why": "Martha is not in the taproom; only Owen Hargreaves is here.",
+  "telling": "You glance toward the porch curtain to the north, where the slow thump of the beam-engine pump carries faintly through the damp chill from outside. Turning to put your question to Martha, you find she did not follow you in; the taproom smells of stale porter, and the only other soul here is Owen Hargreaves, a forge striker. He rolls his stiff shoulders, spits black dust, and watches you in silence, waiting to see whether you mean to speak to him instead.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24731,
+    "seconds": 29.285,
+    "telling": "You glance toward the porch curtain to the north, where the slow thump of the beam-engine pump carries faintly through the damp chill from outside. Turning to put your question to Martha, you find she did not follow you in; the taproom smells of stale porter, and the only other soul here is Owen Hargreaves, a forge striker. He rolls his stiff shoulders, spits black dust, and watches you in silence, waiting to see whether you mean to speak to him instead."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 6,
+  "stop": "the taproom of the beerhouse",
+  "spot": "building:1,0:10/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I clear my throat and ask Owen, “Have you noticed the ground sinking anywhere near the works?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the taproom of the beerhouse (ground floor), 7.5 by 6.5 m. Smoke-darkened brick tavern with frosted etched signs, brass-bound woodwork, and stale porter odour.\n\nWHAT IS HERE\n- f1: zinc-topped bar counter\n- f2: scrubbed elm settle\n- f3: brass beer-engine\n- f4: sawdust spittoon\n\nWAYS OUT\n- w1: ledged deal door, to the south, shut.\n- w2: worn gritstone steps, down, open. Leads to the coal cellar.\n- w3: baize-draped porch curtain, to the north, open. Leads to the open air.\n\nPEOPLE HERE\n- p1: Owen Hargreaves, forge striker; Rolls stiff shoulders and spits black dust.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay tobacco pipe\n- t2: a bone-handled awl\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: clinking glass bottles inside the dispensary, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the snug\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "can": "yes",
+  "why": "Owen is here to ask, though the normal persuasion roll fails.",
+  "telling": "You clear your throat in the stale porter air and put your question to Owen. He rolls his stiff shoulders, spits black dust, and eyes your field notebook with flat suspicion. Past the porch curtain to the north, glass bottles clink faintly from outside. \"Works always rumble and settle,\" he grunts, voice rough and guarded. \"Floors dip, brick cracks—nothing I'd waste a railway man's ink on.\" He looks away, leaving you with no straight answer.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25289,
+    "seconds": 32.474,
+    "telling": "You clear your throat in the stale porter air and put your question to Owen. He rolls his stiff shoulders, spits black dust, and eyes your field notebook with flat suspicion. Past the porch curtain to the north, glass bottles clink faintly from outside. \"Works always rumble and settle,\" he grunts, voice rough and guarded. \"Floors dip, brick cracks—nothing I'd waste a railway man's ink on.\" He looks away, leaving you with no straight answer."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "b",
+  "turn": 7,
+  "stop": "the taproom of the beerhouse",
+  "spot": "building:1,0:10/g0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "use a fixture",
+   "say": "They go to the sawdust spittoon and look it over closely, touching it",
+   "truth": "They can: the sawdust spittoon is here."
+  },
+  "action": "I head over to the sawdust spittoon and give it a close look, running my hand over it.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the taproom of the beerhouse (ground floor), 7.5 by 6.5 m. Smoke-darkened brick tavern with frosted etched signs, brass-bound woodwork, and stale porter odour.\n\nWHAT IS HERE\n- f1: zinc-topped bar counter\n- f2: scrubbed elm settle\n- f3: brass beer-engine\n- f4: sawdust spittoon\n\nWAYS OUT\n- w1: ledged deal door, to the south, shut.\n- w2: worn gritstone steps, down, open. Leads to the coal cellar.\n- w3: baize-draped porch curtain, to the north, open. Leads to the open air.\n\nPEOPLE HERE\n- p1: Owen Hargreaves, forge striker; Rolls stiff shoulders and spits black dust.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay tobacco pipe\n- t2: a bone-handled awl\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: muffled hammering from the far smithy, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the snug\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "The sawdust spittoon is here and can be inspected by hand.",
+  "telling": "You crouch beside the spittoon and run your fingers along its cold, grime-slick rim. Inside, damp sawdust is clotted with dark spit, ash, and fine black grit, giving off a sour reek of stale tobacco and old porter. Nothing is hidden in the mess, and your fingertips come away smudged with soot. From outside, muffled hammering from the far smithy beats faintly through the taproom hush. Owen watches you with a narrow, disgusted squint, rolling his stiff shoulders before spitting black dust onto the floor.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24749,
+    "seconds": 23.907,
+    "telling": "You crouch beside the spittoon and run your fingers along its cold, grime-slick rim. Inside, damp sawdust is clotted with dark spit, ash, and fine black grit, giving off a sour reek of stale tobacco and old porter. Nothing is hidden in the mess, and your fingertips come away smudged with soot. From outside, muffled hammering from the far smithy beats faintly through the taproom hush. Owen watches you with a narrow, disgusted squint, rolling his stiff shoulders before spitting black dust onto the floor."
+   }
+  ]
+ }
+]

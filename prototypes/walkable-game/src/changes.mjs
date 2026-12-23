@@ -1,0 +1,181 @@
+// Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { bearing, far, REACH } from "./ground.mjs";
+import { record } from "./factions.mjs";
+import { DAY } from "./people.mjs";
+import { keyFor, shut } from "./scene.mjs";
+
+const clampFeel = (n) => Math.max(-3, Math.min(3, n));
+const LONGEST_WAIT = 600;
+
+/**
+ * Words never carry the player about out of doors: they are asked first, and only somewhere they have been
+ * before. Anywhere else they must find for themselves. `building` is null for a road or a bridge.
+ */
+function offerTrip(g, s, building) {
+  const { S, ground } = g;
+  if (!building) { S.trip = { building: null, canGo: false, words: "You will have to walk that yourself." }; return; }
+  const door = ground.door(ground.building(building)), n = ground.minutes(s.at, door), canGo = S.been.includes(building);
+  const name = `the ${ground.building(building).kind}`, time = `${n} minute${n === 1 ? "" : "s"}`;
+  const lies = S.known.places.includes(building) ? ` It lies to the ${bearing(s.at, door)}, about ${time} on foot.` : "";
+  S.trip = { building, canGo, words: canGo ? `Go to ${name}? It is about ${time} on foot.` : `You have not been to ${name} yet, so you must find your own way there.${lies}` };
+}
+
+/** Changes how a faction feels, and its enemy the other way when it matters. */
+export function sway(g, name, by) {
+  const state = g.S.factions[name], enemy = g.S.factions[g.faction(name).enemy];
+  state.feel = clampFeel(state.feel + by);
+  if (Math.abs(by) >= 2) enemy.feel = clampFeel(enemy.feel - Math.sign(by));
+}
+
+/** Other people hear what the player does, so it goes down as an event like any other. */
+function deed(g, s, text, isLoud, about = null) {
+  const b = s.building ?? g.ground.buildings.reduce((x, y) => (far(x.at, s.at) < far(y.at, s.at) ? x : y));
+  record(g, { who: "you", kind: "deed", text, loud: isLoud, about, building: b.id, faction: null });
+}
+
+const RULES = {
+  open: ({ g, t, S }) => (t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
+  close: ({ t, S }) => (t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
+  force: ({ g, s, t, S }) => {
+    if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
+    if (!s.rolls.hard) return "the dice say it holds";
+    addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
+    if (t.building) deed(g, s, `the surveyor forced a door at the ${g.ground.building(t.building).kind}`, true);
+  },
+  unlock: ({ g, t, S }) => (t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
+  take: ({ g, t, S }) => {
+    const from = t.cls === "loose" ? S.loose[S.key] : t.cls === "offered" ? S.offers[t.by] : null;
+    if (!from?.includes(t.kind)) return "only a loose or offered thing listed here can be taken";
+    drop(from, t.kind); S.carried.push(t.kind);
+    if (t.kind === g.thingName) S.thing.holder = "you";
+  },
+  drop: ({ g, t, S }) => {
+    if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
+    drop(S.carried, t.kind); (S.loose[S.key] ??= []).push(t.kind);
+    if (t.kind === g.thingName) S.thing.holder = null;
+  },
+  give: ({ g, s, t, c, S }) => {
+    const to = s.ids[c.to];
+    if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
+    if (to?.cls !== "person") return "there is nobody of that id to give it to";
+    drop(S.carried, t.kind);
+    handOver(g, s, t.kind, to.name);
+  },
+  receive: ({ g, t, c, S, once }) => {
+    const what = String(c.what ?? "").trim().slice(0, 60);
+    if (t.cls !== "person" || !what) return "receive needs a person's id and what they hand over";
+    if (what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;
+    if (once.has("receive")) return "one gift a turn";
+    once.add("receive"); S.carried.push(what);
+  },
+  reveal: ({ t, S }) => {
+    if (t.cls !== "secret") return "it is not a secret";
+    if (!t.isFound) return "it was not found this turn";
+    if (t.key === "thing" ? S.thing.found : S.found.includes(t.key)) return "it has been found already";
+    if (t.key === "thing") S.thing.found = true; else addTo(S.found, t.key);
+    if (t.gives) (S.loose[S.key] ??= []).push(t.gives);
+  },
+  go: ({ g, s, t, S, isSpoken }) => {
+    if (isSpoken && S.node.at) {
+      if (t.cls === "bridge" || t.link?.cls === "way") return offerTrip(g, s, null);
+      if (t.building && far(g.ground.door(g.ground.building(t.building)), S.node.at) > REACH) return offerTrip(g, s, t.building);
+    }
+    if (t.cls === "bridge") { const [a, b] = t.ends, here = S.node.at; g.arrive({ at: g.ground.settle(far(a, here) > far(b, here) ? a : b) }, 1); return undefined; }
+    if (t.cls !== "way") return "go needs the id of a way out, or of a bridge";
+    if (t.guard && !S.allowed.includes(t.building)) return `${t.guard} bars the way`;
+    const state = shut(g, t.link);
+    if (state === "locked") return "it is locked";
+    if (state === "shut") addTo(S.open, t.link.id);
+    g.arrive(g.through(t.link), t.link.cls === "way" ? 2 : 1);
+  },
+  travel: ({ g, s, t }) => (!t.building ? "travel needs the id of a place" : offerTrip(g, s, t.building)),
+  wait: ({ g, c, S }) => {
+    const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
+    if (!until) return "wait until hour, evening or morning";
+    g.rest(Math.min(until, c.until === "morning" ? DAY : LONGEST_WAIT));
+  },
+  allow: ({ s, t, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !s.rolls.normal ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
+  tell: ({ g, s, t, S }) => {
+    if (t.cls === "news") g.hear(S.events[t.event - 1], "told");
+    else if (t.cls === "lore") { S.lore.told = true; addTo(S.known.places, S.lore.building); g.note("told", `${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`); }
+    else if (t.cls === "faction") g.learnFaction(t.name, s.people.map((id) => s.ids[id].name));
+    else if (t.cls === "known") addTo(S.known.places, t.building);
+    else return "tell needs the id of news, a faction or a place";
+  },
+  deal: ({ t, c, S }) => {
+    const what = String(c.what ?? "").trim().slice(0, 140);
+    if (t.cls !== "person" || !what) return "deal needs a person's id and what was agreed";
+    S.deals.push({ with: t.name, what, min: S.min });
+  },
+  favour: (x) => regard(x, 1),
+  cross: (x) => regard(x, -1),
+  draw: ({ g, s, t, c, S }) => {
+    if (t.cls !== "faction" || !S.known.wishes.includes(t.name)) return "draw needs a faction whose wish the player knows";
+    if (!["for", "against"].includes(c.how)) return "draw is for or against";
+    if (!["map", "graphite"].every((w) => S.carried.some((x) => x.includes(w)))) return "the player needs the map and the graphite";
+    if (S.survey[t.name] === c.how) return "it is drawn that way already";
+    S.survey[t.name] = c.how;
+    sway(g, t.name, c.how === "for" ? 2 : -2);
+    deed(g, s, `the surveyor drew the new map ${c.how === "for" ? "as" : "against what"} ${t.name} wanted`, true);
+  },
+  hurt: ({ g, s, t, c, S, once }) => {
+    if (once.has("hurt")) return "one blow a turn is enough";
+    once.add("hurt");
+    if (c.id === "you") { if (s.rolls.normal) return "the dice say the player is not hurt"; S.wounds++; return undefined; }
+    if (t?.cls !== "person") return "hurt needs a person's id, or you";
+    if (!s.rolls.normal) return "the dice say the player does not get the better of them";
+    const one = S.people[t.name], faction = g.factionOf(t.name);
+    if (one.hurt >= 4) return "they are dead";
+    one.hurt = one.hurt === 0 ? 1 : one.hurt === 1 ? 3 : 4;
+    one.healsAt = S.min + 3 * DAY;
+    one.feel = -3;
+    if (one.hurt === 3) one.post = { node: S.node, until: S.min + 120 };
+    if (faction) sway(g, faction, -2);
+    deed(g, s, `the surveyor ${one.hurt === 4 ? "killed" : one.hurt === 3 ? "beat senseless" : "struck"} ${t.name}`, true, t.name);
+  },
+};
+export const addTo = (list, x) => { if (!list.includes(x)) list.push(x); };
+const drop = (list, x) => { const i = list.indexOf(x); if (i >= 0) list.splice(i, 1); };
+
+function regard({ g, t, once }, by) {
+  // One is enough; a second is dropped rather than sending the whole turn back.
+  if (once.has("regard")) return undefined;
+  once.add("regard");
+  if (t.cls === "faction") { sway(g, t.name, by); return undefined; }
+  if (t.cls !== "person") return "that needs the id of a person or a faction";
+  const one = g.S.people[t.name], faction = g.factionOf(t.name);
+  one.feel = clampFeel((one.feel ?? 0) + by);
+  if (faction) sway(g, faction, by);
+}
+
+/** Some things matter to whoever is given them. */
+function handOver(g, s, kind, name) {
+  const { S } = g, letter = S.letters.find((l) => l.item === kind), seeker = g.data.factions.find((f) => f.goal === "find");
+  if (kind === g.thingName) {
+    S.thing.holder = name;
+    if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3); }
+    deed(g, s, `the surveyor found ${g.thingName} and handed it to ${name}`, true, name);
+  } else if (letter && letter.to === name) {
+    sway(g, letter.from, 1);
+    g.note("done", `You brought ${name} the letter from ${letter.from}`);
+  }
+}
+
+const MOVES = ["go", "travel", "wait"];
+
+/**
+ * Applies a list to `g.S`. Returns the first reason not to; the caller throws the copy away.
+ * Going somewhere, or letting time pass, always comes last: every id belongs to the scene as it was, so
+ * nothing may be done to it from somewhere else. `isSpoken` marks what came of the player's words.
+ */
+export function applyAll(g, s, changes, { isSpoken = false } = {}) {
+  const done = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
+  if (list.filter(isMove).length > 1) return { reason: "only one go, travel or wait a turn" };
+  for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
+    const t = s.ids[c?.id], needsNoId = c?.do === "wait" || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
+    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken });
+    if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };
+    done.push(c);
+  }
+  return { done };
+}

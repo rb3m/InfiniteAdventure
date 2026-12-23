@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>The surveyor</title>
+<style>
+:root { --ink:#2c2620; --paper:#f3ead6; --paper2:#eadfc4; --line:#a58d62; --red:#8a3b1e; --side:0px }
+* { box-sizing:border-box } html,body { height:100%; margin:0; overflow:hidden; background:#1b1a17; color:var(--ink); font:17px/1.5 Georgia,"Iowan Old Style",serif }
+canvas { position:fixed; inset:0; width:calc(100% - var(--side)); height:100%; display:block; outline:none }
+.paper { background:color-mix(in srgb,var(--paper) 94%,transparent); border:1px solid var(--line); border-radius:7px; box-shadow:0 4px 22px #0006 }
+button { font:inherit; font-size:15px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:5px; padding:4px 11px; cursor:pointer } button:hover:not(:disabled) { background:#fff8e8 } button:disabled { opacity:.45; cursor:default } button:focus-visible,textarea:focus-visible { outline:3px solid var(--red); outline-offset:1px }
+#top { position:fixed; top:12px; left:12px; right:calc(12px + var(--side)); display:flex; justify-content:space-between; align-items:flex-start; gap:10px; pointer-events:none } #top>* { pointer-events:auto }
+#where { padding:7px 13px; max-width:min(430px,60vw) } #where b { display:block; font-size:18px } #where span { font-size:14px } #where i { color:var(--red); font-size:14px }
+#menu { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
+#aim { position:fixed; left:calc(50% - var(--side) / 2); top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:#fff9; box-shadow:0 0 3px #000 }
+#hint { position:fixed; left:calc(50% - var(--side) / 2); top:56%; transform:translateX(-50%); color:#fff; text-shadow:0 1px 4px #000,0 0 12px #000; text-align:center; font-size:16px; pointer-events:none; max-width:80vw } #hint kbd { font:inherit; background:#000a; border:1px solid #fff8; border-radius:4px; padding:0 7px }
+#foot { position:fixed; left:12px; right:calc(12px + var(--side)); bottom:12px; display:flex; justify-content:center; align-items:flex-end; gap:12px; pointer-events:none } #foot>* { pointer-events:auto }
+#talk { width:min(760px,100%); display:flex; flex-direction:column; min-width:0 }
+#story { padding:11px 17px 9px; max-height:34vh; overflow:auto; scrollbar-color:var(--line) transparent; border-bottom:1px solid var(--line) } #story p { margin:0 0 7px; overflow-wrap:anywhere } #story .said { font-style:italic; color:#6b5236 } #story .plain { color:#5b4e3c } #story:empty,#story[hidden] { display:none }
+#trip { padding:9px 17px; border-bottom:1px solid var(--line); background:var(--paper2) } #trip[hidden],#trip [hidden] { display:none } #trip p { margin:0 0 5px }
+form { display:flex; gap:8px; padding:8px } textarea { flex:1; min-width:0; resize:none; height:38px; font:inherit; font-size:16px; padding:6px 10px; color:var(--ink); background:#fffaf0; border:1px solid var(--line); border-radius:5px }
+#card { width:190px; flex:none; padding:9px; text-align:center; font-size:14px; line-height:1.35 } #card[hidden] { display:none } #card .face { height:215px; display:grid; place-items:center; background:var(--paper2); border:1px solid var(--line); font-style:italic; margin-bottom:6px; overflow:hidden } #card img { width:100%; height:100%; object-fit:cover } #card b { font-size:16px; display:block } #card i { color:var(--red) }
+#say { position:fixed; left:calc(50% - var(--side) / 2); top:22%; transform:translateX(-50%); padding:8px 16px; max-width:min(560px,90vw); transition:opacity .5s; pointer-events:none } #say.gone { opacity:0 }
+#black { position:fixed; inset:0 var(--side) 0 0; background:#0d0c0a; opacity:0; pointer-events:none; transition:opacity .22s } #black.on { opacity:1 }
+#start { position:fixed; inset:0; display:grid; place-items:center; background:#12110ecc } #start[hidden] { display:none } #start div { padding:24px 32px; max-width:min(560px,92vw) } #start h1 { margin:0 0 8px; font-size:27px } #start button { font-size:18px; padding:8px 22px } #start dl { display:grid; grid-template-columns:auto 1fr; gap:2px 14px; font-size:15px } #start dt { font-weight:bold } #start dd { margin:0 }
+dialog { width:min(1180px,96vw); height:92vh; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--paper) } dialog::backdrop { background:#000a } dialog iframe { width:100%; height:calc(100% - 46px); border:0 } dialog header { display:flex; justify-content:space-between; align-items:center; padding:6px 12px; height:46px }
+#journal { display:none }
+@media (min-width:1920px) {
+  :root { --side:440px }
+  #journal { position:fixed; inset:0 0 0 auto; width:var(--side); display:flex; flex-direction:column; background:var(--paper); border-left:1px solid var(--line) }
+  #journal h1 { margin:0; padding:13px 20px 9px; font-size:21px; border-bottom:1px solid var(--line) }
+  #journal div { flex:1; overflow:auto; padding:4px 20px 20px; scrollbar-color:var(--line) transparent } #journal h2 { margin:16px 0 6px; font-size:16px; color:var(--red) }
+  #journal p { margin:0; padding:7px 0; font-size:15.5px; line-height:1.45; border-bottom:1px solid #a58d6244; overflow-wrap:anywhere } #journal small { display:block; font-size:13.5px; color:#6b5236 } #journal .none { font-style:italic }
+}
+@media (max-width:760px) { #card { width:112px; font-size:12px } #card .face { height:120px } #menu button { padding:3px 8px; font-size:13px } #story { max-height:28vh } }
+</style>
+<canvas id="view" tabindex="0" aria-label="The world, seen through your eyes"></canvas>
+<div id="aim"></div><div id="hint"></div><div id="say" class="paper gone" role="status"></div>
+<div id="top"><div id="where" class="paper"><b></b><span></span> <i></i></div>
+<div id="menu"><button data-do="map">Map and journal (M)</button><button data-wait="hour">Wait an hour</button><button data-wait="evening">Until evening</button><button data-wait="morning">Until morning</button><button data-do="undo">Take back</button></div></div>
+<div id="foot"><aside id="card" class="paper" hidden><div class="face"></div><b></b><span></span><br><i></i></aside>
+<section id="talk" class="paper"><div id="story" aria-live="polite"></div><div id="trip" role="status" hidden><p></p><button data-do="go">Go there (Y)</button> <button data-do="stay">Stay (N)</button></div><form><textarea placeholder="Enter: say or do anything" aria-label="Say or do anything" maxlength="400"></textarea><button>Send</button></form></section></div>
+<aside id="journal" aria-label="Journal"><h1>Journal</h1><div tabindex="0"></div></aside>
+<div id="black"></div>
+<div id="start"><div class="paper"><h1 id="name">The surveyor</h1><p id="who"></p><dl><dt>Walk</dt><dd>W A S D or the arrows; Shift to hurry</dd><dt>Look</dt><dd>move the mouse</dd><dt>E</dt><dd>open, go in, pick up, talk</dd><dt>Enter</dt><dd>say or do anything, in your own words</dd><dt>M</dt><dd>map and journal; Esc frees the mouse</dd></dl><p><button id="go" disabled>Building the world…</button></p></div></div>
+<dialog id="map"><header><b>Map and journal</b><button data-do="close">Close (Esc)</button></header></dialog>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js"}}</script>
+<script type="module" src="/eye/main.js"></script></html>

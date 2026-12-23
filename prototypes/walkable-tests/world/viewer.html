@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alderweir: five regions from one recipe</title>
+<style>
+:root { --ink:#22302a; --soft:#5d6b62; --paper:#f3f4ee; --line:#cfd5c8; --accent:#8a3b1e; }
+* { box-sizing:border-box; } html,body { height:100%; margin:0; }
+body { font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--paper); display:grid; grid-template:auto 1fr / 1fr 340px; }
+header { grid-column:1/3; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
+h1 { font-size:18px; margin:0 8px 0 0; } button { font:inherit; padding:5px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:inherit; cursor:pointer; }
+button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); } button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#map { width:100%; height:100%; display:block; cursor:grab; touch-action:none; } main { position:relative; min:0; overflow:hidden; }
+.zoom { position:absolute; right:12px; bottom:12px; display:flex; gap:6px; }
+aside { border-left:1px solid var(--line); overflow:auto; padding:14px 16px; background:#fff; } h2 { font-size:17px; margin:0 0 4px; } h3 { font-size:14px; margin:16px 0 4px; }
+p { margin:4px 0 8px; } .soft { color:var(--soft); } ul { padding-left:18px; margin:4px 0; } li { margin:2px 0; } svg { width:100%; display:block; background:#faf9f4; border:1px solid var(--line); border-radius:4px; }
+@media (max-width:760px) { body { grid-template:auto 55vh auto / 1fr; } header,aside { grid-column:1; } aside { border-left:0; border-top:1px solid var(--line); } }
+</style></head><body>
+<header><h1 id="name"></h1><span id="seeds" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="other">Another region</button><label><input type="checkbox" id="secrets"> Show secrets</label></header>
+<main><canvas id="map" aria-label="Map of the region"></canvas><div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="all">Whole region</button><button id="town">Town</button></div></main>
+<aside id="side"></aside>
+<script>
+/*CODE*/
+const recipe = /*RECIPE*/null;
+const $ = (id) => document.getElementById(id), canvas = $("map"), ctx = canvas.getContext("2d");
+let world, view = { x: 0, y: 0, k: 0.3 }, chosen = null;
+const GROUND = { town: "#d9cfb8", farmland: "#d5d9a4", forest: "#a9bf9b", heath: "#c9bfb4" };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+const heading = (dx, dy) => COMPASS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+const whole = () => { view = { x: 0, y: 0, k: Math.min(canvas.clientWidth, canvas.clientHeight) / 2680 }; draw(); };
+const goTown = () => { const t = world.sketch.hexes.find((h) => h.kind === "town"); view = { x: t.hub[0], y: t.hub[1], k: Math.min(canvas.clientWidth, canvas.clientHeight) / 330 }; draw(); };
+const SEEDS = [10001, 10002, 10003, 10004, 10005];
+function load(seed) {
+  world = new World(recipe, seed); world.all = world.whole(); chosen = null;
+  $("name").textContent = recipe.region.name;
+  $("seeds").innerHTML = "";
+  SEEDS.forEach((s, i) => { const b = document.createElement("button"); b.textContent = `Region ${i + 1}`; b.setAttribute("aria-pressed", s === seed); b.onclick = () => load(s); $("seeds").append(b); });
+  about(); whole();
+}
+function about() {
+  const h = world.all.hexes, b = h.flatMap((x) => x.buildings), n = (k) => h.filter((x) => x.kind === k).length;
+  $("side").innerHTML = `<h2>Seed ${world.seed}</h2><p>${esc(recipe.region.sentence)}</p><p class="soft">Click a building to see inside it. Drag to move, scroll to zoom.</p><ul><li>${b.length} buildings, ${h.find((x) => x.kind === "town").buildings.length} of them in ${esc(recipe.kinds.town.name)}</li><li>${world.all.insides.reduce((s, i) => s + i.rooms.length, 0)} rooms, ${b.filter((x) => x.cellar).length} cellars</li><li>${n("forest")} hexes of forest, ${n("farmland")} of farmland, ${n("heath")} of heath</li></ul><h3>Ways out of the region</h3><ul>${world.sketch.exits.map((e) => `<li>${e.cls === "road" ? "Road" : "Path"} ${heading(...e.at)}, to ${esc(e.to)}</li>`).join("")}</ul>`;
+}
+function draw() {
+  const r = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * r; canvas.height = H * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.fillStyle = "#e9ebe2"; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(r * view.k, 0, 0, r * view.k, r * (W / 2 - view.x * view.k), r * (H / 2 - view.y * view.k));
+  const px = 1 / view.k, line = (pts, w, c) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
+  const shape = (pts, fill, stroke, w = 0.3) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.lineWidth = w; ctx.strokeStyle = stroke; ctx.stroke(); } };
+  ctx.lineJoin = ctx.lineCap = "round";
+  const { sketch, hexes } = world.all, R = 288.7;
+  for (const h of sketch.hexes) { const [x, y] = h.centre; shape([[x, y - R], [x + 250, y - R / 2], [x + 250, y + R / 2], [x, y + R], [x - 250, y + R / 2], [x - 250, y - R / 2]], GROUND[h.kind], GROUND[h.kind], 1); }
+  for (const h of hexes) for (const p of h.places) shape(corners(p), "#e9e4c9", "#a79f7c");
+  for (const c of sketch.creek) { line(c.points, c.width + 2, "#7f9c93"); line(c.points, c.width, "#4f8595"); }
+  const ways = [...hexes.flatMap((h) => h.tracks), ...sketch.paths].sort((a, b) => a.width - b.width);
+  for (const p of ways) line(p.points, Math.max(p.width, 1.6 * px), p.cls === "road" ? "#8b7355" : "#a58d6a");
+  for (const p of ways) for (const b of p.bridges) line([b.from, b.to], Math.max(b.width, 3 * px), "#5b4632");
+  for (const h of hexes) for (const s of h.scatter) {
+    if (view.k < 0.5 && s.kind === "tree" && (Math.round(s.at[0]) & 3)) continue;
+    ctx.beginPath(); ctx.arc(...s.at, s.kind === "tree" ? 2.2 + s.r * 2 : s.r, 0, 7); ctx.fillStyle = s.kind === "tree" ? "rgba(63,99,70,.55)" : s.kind === "thicket" ? "#5f7a4d" : "#8f918a"; ctx.fill();
+    if (s.kind === "tree" && view.k > 2) { ctx.beginPath(); ctx.arc(...s.at, s.r, 0, 7); ctx.fillStyle = "#4b3a29"; ctx.fill(); }
+  }
+  for (const h of hexes) {
+    for (const y of h.yards) { shape(corners(y), "#cabf9f", null); const g = y.gate; for (const [side, a, b] of [["left", [0, 0], [0, y.d]], ["right", [y.w, 0], [y.w, y.d]], ["rear", [0, y.d], [y.w, y.d]]]) { const cut = g.side === side, at = (t) => (side === "rear" ? [t, y.d] : [a[0], t]), end = side === "rear" ? y.w : y.d; for (const [s, e] of cut ? [[0, g.slide - g.width / 2], [g.slide + g.width / 2, end]] : [[0, end]]) line([at(s), at(e)].map((p) => outOf(y, ...p)), 0.5, "#6f6a5c"); } }
+    for (const b of h.buildings) { shape(corners(b), b.id === chosen ? "#c9622f" : "#7d4b3a", "#3d2a22", Math.max(0.3, px)); line([outOf(b, b.front.x - 0.7, 0), outOf(b, b.front.x + 0.7, 0)], 0.7, "#f4e7c8"); }
+    for (const p of h.places) for (const x of p.holds) { ctx.beginPath(); ctx.arc(...x.at, x.r, 0, 7); ctx.fillStyle = "#54606a"; ctx.fill(); }
+    if ($("secrets").checked) { for (const t of h.tunnels) { ctx.setLineDash([2, 1.5]); line(t.points, Math.max(1, 1.5 * px), "#a01d5d"); ctx.setLineDash([]); } for (const x of h.hidden) { ctx.beginPath(); ctx.arc(...x.at, Math.max(1.4, 4 * px), 0, 7); ctx.fillStyle = "#a01d5d"; ctx.fill(); } }
+  }
+  const s = sketch.start.at; ctx.beginPath(); ctx.arc(...s, Math.max(2, 6 * px), 0, 7); ctx.fillStyle = "#c21f1f"; ctx.fill(); ctx.lineWidth = 2 * px; ctx.strokeStyle = "#fff"; ctx.stroke();
+  const taken = [], label = (at, text, size, bold) => { ctx.font = `${bold ? 600 : 500} ${size * px}px "Avenir Next","Segoe UI",sans-serif`; ctx.textAlign = "center"; const w = ctx.measureText(text).width / 2, b = [at[0] - w, at[1] - size * px, at[0] + w, at[1] + 3 * px]; if (taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return; taken.push(b); ctx.lineWidth = 3.5 * px; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.strokeText(text, ...at); ctx.fillStyle = "#22302a"; ctx.fillText(text, ...at); };
+  label([s[0], s[1] - 10 * px], "You start here", 13, true);
+  const town = sketch.hexes.find((h) => h.kind === "town");
+  if (view.k < 1.2) { label([town.hub[0], town.hub[1] - 14 * px], recipe.kinds.town.name, 16, true); for (const e of sketch.exits) label([e.at[0] * 0.93, e.at[1] * 0.93], e.to, 12); }
+  if (view.k > 1.2) for (const h of hexes) { for (const p of h.places) label(p.at, p.kind, 12); for (const b of h.buildings) if (view.k > 2.2) label([b.at[0], b.at[1] + 4 * px], b.kind, 11); }
+}
+function show(b) {
+  chosen = b.id;
+  const inside = world.inside(b.id), secrets = $("secrets").checked, S = 20, parts = [];
+  const h = world.hex(b.id.split(":")[1]), names = Object.fromEntries(inside.rooms.map((r) => [r.id, r.kind])), out = (e) => names[e] ?? (e.endsWith("/yard") ? "the yard" : e.endsWith("/tunnel") ? recipe.tunnel.kind : "outside");
+  for (const [f, title] of [["g", "Ground floor"], ["u", "Upstairs"], ["c", "Cellar"]]) {
+    const rooms = inside.rooms.filter((r) => r.floor === f);
+    if (!rooms.length) continue;
+    const pic = [];
+    for (const r of rooms) { const q = r.rect; pic.push(`<rect x="${q.x * S}" y="${q.y * S}" width="${q.w * S}" height="${q.d * S}" fill="none" stroke="#22302a" stroke-width="3"/>`); for (const x of r.furniture) pic.push(`<rect x="${x.x * S}" y="${x.y * S}" width="${x.w * S}" height="${x.d * S}" fill="#c9b48f" stroke="#8a7650"><title>${esc(x.kind)}</title></rect>`); }
+    for (const l of inside.links) {
+      if (l.rect && l.ends.some((e) => rooms.some((r) => r.id === e))) { const q = l.rect; pic.push(`<rect x="${q.x * S}" y="${q.y * S}" width="${q.w * S}" height="${q.d * S}" fill="#9fb3bd" stroke="#4c6470"><title>${esc(l.kind)}</title></rect>`); }
+      if (l.at && l.floor === f && (l.cls !== "concealed door" || secrets)) { const [x, y] = l.at, u = l.upright; pic.push(`<line x1="${(x - (u ? 0 : 0.5)) * S}" y1="${(y - (u ? 0.5 : 0)) * S}" x2="${(x + (u ? 0 : 0.5)) * S}" y2="${(y + (u ? 0.5 : 0)) * S}" stroke="${l.cls === "concealed door" ? "#a01d5d" : l.lock ? "#c21f1f" : "#f0c56a"}" stroke-width="6"/>`); }
+    }
+    for (const r of rooms) pic.push(`<text x="${(r.rect.x + r.rect.w / 2) * S}" y="${(r.rect.y + r.rect.d / 2) * S}" text-anchor="middle" font-size="13" stroke="#faf9f4" stroke-width="3" paint-order="stroke">${esc(r.kind)}</text>`);
+    parts.push(`<h3>${title}</h3><svg viewBox="-6 -6 ${b.w * S + 12} ${b.d * S + 12}">${pic.join("")}</svg><ul>${rooms.map((r) => `<li><b>${esc(r.kind)}</b>: ${r.ways.map((w) => inside.links.find((l) => l.id === w)).filter((l) => l.cls !== "concealed door" || secrets).map((l) => `${esc(l.kind)} to ${esc(out(l.ends.find((e) => e !== r.id)))}${l.lock ? ` (locked; key ${esc(l.lock.how)}${names[l.lock.key] ? `, ${esc(names[l.lock.key])}` : ""})` : ""}`).join("; ")}.${secrets && r.hidden.length ? ` <span style="color:#a01d5d">Hidden: ${r.hidden.map((x) => `${esc(x.kind)} ${esc(x.how)}`).join("; ")}.</span>` : ""}</li>`).join("")}</ul>`);
+  }
+  $("side").innerHTML = `<h2>${esc(b.kind[0].toUpperCase() + b.kind.slice(1))}</h2><p>${esc(b.look)}</p><p class="soft">Yellow doors open, red are locked, blue are stairs.</p>${parts.join("")}`;
+  $("side").scrollTop = 0; draw();
+}
+const spot = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left - r.width / 2) / view.k + view.x, (e.clientY - r.top - r.height / 2) / view.k + view.y]; };
+let drag = null;
+canvas.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, far: 0 }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY, far: drag.far + Math.abs(dx) + Math.abs(dy) }; view.x -= dx / view.k; view.y -= dy / view.k; draw(); };
+canvas.onpointerup = (e) => { if (drag && drag.far < 5) { const [x, y] = spot(e), b = world.all.hexes.flatMap((h) => h.buildings).find((q) => { const dx = x - q.at[0], dy = y - q.at[1], [ux, uy] = q.dir, slack = 4 / view.k; return Math.abs(dx * ux + dy * uy) < q.w / 2 + slack && Math.abs(dy * ux - dx * uy) < q.d / 2 + slack; }); if (b) show(b); else { chosen = null; about(); draw(); } } drag = null; };
+const zoom = (f, at = [view.x, view.y]) => { const k = Math.min(14, Math.max(0.12, view.k * f)), g = k / view.k; view = { x: at[0] - (at[0] - view.x) / g, y: at[1] - (at[1] - view.y) / g, k }; draw(); };
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY / 400), spot(e)); }, { passive: false });
+$("in").onclick = () => zoom(1.6); $("out").onclick = () => zoom(1 / 1.6); $("all").onclick = whole; $("town").onclick = goTown;
+$("other").onclick = () => load(20000 + Math.floor(Math.random() * 80000));
+$("secrets").onchange = () => { const b = chosen && world.all.hexes.flatMap((h) => h.buildings).find((x) => x.id === chosen); b ? show(b) : draw(); };
+addEventListener("resize", draw); load(+new URLSearchParams(location.search).get("seed") || SEEDS[0]);
+</script></body></html>

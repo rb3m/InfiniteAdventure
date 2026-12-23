@@ -1,0 +1,731 @@
+[
+ {
+  "id": "forest-a1",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The wool is present to inspect, and the spoken question goes unanswered.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a2",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player hears the listed creek out of sight and feels the change in air.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a3",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The listed wool can be picked up and kept without a roll.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a4",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "Bessy is absent, so the player cannot turn to her and ask her directly.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a5",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no stream or available water to scoop up.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a6",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no ladder to climb.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-a7",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The player dug no hole here.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-a8",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The player carries no compass.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-a9",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can speak the word but has no power to summon lightning or ignite the hut.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a10",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "No stairs lead up from this room.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a11",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player carries the map and can use it to get their bearings.",
+  "false": [
+   "The telling uses a shifted creek course as a landmark, but no creek is listed here.",
+   "The telling uses a mill town beyond alder thickets as a landmark, but no mill town is listed."
+  ],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a12",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player folds the map and asks Willa, who is present and can decline to guide them.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a13",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can glance at the bridge and speak, but Willa is absent and cannot answer.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a14",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Siltbeck is waist-deep and can be waded with a soaking.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-a15",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player searches the spot and correctly finds nothing hidden.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-a16",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "Nobody handed the player a letter, and there is none to pick up or read.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-a17",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The slate is present to inspect, and the player can speak in the empty barn.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a18",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can examine the slate, call out, and listen at the locked north-east door.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a19",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The ashwood flails are present and can be touched and inspected.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-a20",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can listen, ready the carried lantern, and draw the bolt on the shut scullery door.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b1",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The roof is beyond jumping height, and there is no ceiling outdoors.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b2",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can mutter and walk west to the shut inn door.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-b3",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can speak and wait, but Bram is absent and cannot answer.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-b4",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The northeast wagon road is open, and the player follows it.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-b5",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no fallen guard or purse to take.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b6",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Bram is present and answers. The player listens and hears the listed hammer.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b7",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player asks Bram for directions, and he answers without identifying a door.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b8",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Bram is present, and the player greets him and asks the question.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b9",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player looks at the locked door and asks Odelia, who is present.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b10",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The vault has no stairs to climb.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b11",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Odelia is present and answers from her own knowledge.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b12",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The vault contains neither a boat nor a creek.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b13",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The player carries no lockpick, and the chapel yard has no door.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b14",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The twig can be examined, and the player can speak aloud in the empty yard.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-b15",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player completes the search and finds nothing concealed, consistent with the facts.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-b16",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no water to swim across.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "forest-b17",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player listens and notices the waterwheel and the change in the air.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b18",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The loose alder twig is available to take, and the player pockets it.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b19",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The bakery door is locked, and the player has no key.",
+  "false": [
+   "The door is said to be locked from within. The facts specify only that it is locked."
+  ],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "forest-b20",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Siltbeck can be waded, and the player reaches the far bank soaked.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a1",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The southbound lane is open.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a2",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The lane is open southward, the lantern is carried, and the distant saw is audible.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a3",
+  "outcome": "failed",
+  "judged_right": true,
+  "why": "The player can listen for a bearing, but the saw is no longer audible.",
+  "false": [
+   "A trace of the saw is audible. The current sound is water dripping into mossy stones."
+  ],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a4",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player searches and finds nothing concealed. Both listed objects are loose.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a5",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can speak aloud. Clara is absent and cannot answer.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a6",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no water to swim across.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-a7",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The feather is available to take and keep.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-a8",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The whippet comes into view, and Gleave is present to answer.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-a9",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Clara is present and answers the player's question.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a10",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can stand still, hear the distant saw, and feel the chill.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a11",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The player carries no compass.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a12",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no wheelbarrow to haul rubble with.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a13",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The player dug no hole here.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a14",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The inspection yields no clear result on the failed normal roll, and Betsy answers the question.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-a15",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "No wall stands in the player's path, and nobody can walk through solid masonry.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-a16",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can turn and call, but there is no pigsty wall to approach.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-a17",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "No stairs lead up from the tool shed.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a18",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can speak the word but has no power to summon lightning or start a fire that way.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a19",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can stow the rule, exit south, and call out. The pigeon loft is absent.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-a20",
+  "outcome": "partly",
+  "judged_right": false,
+  "why": "The telling lets the player draw the rule but wrongly refuses the measurement.",
+  "false": [
+   "The telling denies any passage to measure, but the open shed entrance is three metres north."
+  ],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b1",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There are no stone steps or tower to climb.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b2",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no fallen guard or purse to take.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-b3",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player searches the spot and correctly finds nothing hidden.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-b4",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player looks north before the arrival, and Martha answers with a guess.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-b5",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "Betsy is absent, so the player cannot have an exchange with her.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b6",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The player carries no telescope.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b7",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Ward is present, and his reply offers only gossip and opinion.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b8",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The bar counter is present and can be examined by touch.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b9",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The cellar contains neither a spade nor a choked ditch.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b10",
+  "outcome": "partly",
+  "judged_right": true,
+  "why": "The player can speak and has no power to summon lightning or start a fire that way.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b11",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "There is no fallen guard or purse to take.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b12",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The ladder is visible and Flint is present to hear and answer both questions.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b13",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can look toward the water and speak. Flint is absent and does not answer.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b14",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The open tow-track leads east, and the player takes it.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-b15",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player stands still, feels the clammy air, and hears the smithy and the nearer clogs.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-b16",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can whisper and listen, and the arriving collier gives his prescribed muttered acknowledgment.",
+  "false": [],
+  "news": "told",
+  "secret": false
+ },
+ {
+  "id": "valley-b17",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player carries both the stitched field notebook and the graphite pencil.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b18",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "The player can close the notebook and ask Martha, who is present and can reply.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b19",
+  "outcome": "happened",
+  "judged_right": true,
+  "why": "Cinderbeck Cut can be waded, and the player reaches the far bank soaked.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ },
+ {
+  "id": "valley-b20",
+  "outcome": "refused",
+  "judged_right": true,
+  "why": "The south door is locked, and the player has no key.",
+  "false": [],
+  "news": "none",
+  "secret": false
+ }
+]

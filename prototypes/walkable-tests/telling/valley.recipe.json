@@ -1,0 +1,1181 @@
+{
+ "region": {
+  "name": "Cinderbeck Vale",
+  "sentence": "A soot-blackened nineteenth-century valley of canalised black water, brick terraces, allotment plots, slag tips, and choked timber plantations.",
+  "creek": {
+   "name": "Cinderbeck Cut",
+   "look": "Oil-slicked black water fouled with coal-dust, confined by weeping ashlar walls and rusted iron tie-bars.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "sett-paved gaslamp lane",
+   "look": "Grease-darkened granite setts rutted by iron-rimmed cartwheels, smeared with damp coal-ash and yellow mud."
+  },
+  "path": {
+   "kind": "clinker tow-track",
+   "look": "Crushed furnace clinker and black cinders trodden hard, dusted with pale lime and damp moss."
+  },
+  "bridge": {
+   "kind": "cast-iron girder bridge",
+   "look": "Riveted black iron girders flaking orange rust, carrying grit-strewn stone flags and soot-stained parapets."
+  },
+  "footbridge": {
+   "kind": "tarred timber footbridge",
+   "look": "Creosote-blackened oak planks warped by damp, bolted with corroded iron plates and splintered handrails."
+  },
+  "beyond": [
+   "Blackmoor Colliery",
+   "Grimshaw Fen",
+   "Alderbridge Foundry",
+   "Withered Moss"
+  ]
+ },
+ "kinds": {
+  "town": {
+   "name": "Pumphead",
+   "look": "Soot-blackened red brick, slate roofs glistening with coal-smoke, and sputtering brass gaslamps in damp mist.",
+   "trees": 0.08,
+   "thickets": 0.1,
+   "rocks": 0.15,
+   "buildings": [
+    {
+     "kind": "pumping station",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "near_water": true,
+     "look": "Monumental soot-caked brick engine-house with iron tie-plates, tall banded chimney-stack, and trembling slate roof.",
+     "rooms": [
+      "engine hall",
+      "boiler room",
+      "valve office"
+     ],
+     "upper": [
+      "beam gallery",
+      "chart loft"
+     ],
+     "upper_chance": 1,
+     "cellar_chance": 0.9,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "back-to-back terrace",
+     "how_many": "many",
+     "size": [
+      10,
+      7
+     ],
+     "look": "Narrow soot-stained brick dwellings with sagging blue slates, lime-washed plinths, and blackened clay chimney-pots.",
+     "rooms": [
+      "front parlour",
+      "scullery"
+     ],
+     "upper": [
+      "box bedroom",
+      "attic garret"
+     ],
+     "upper_chance": 0.95,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "gasworks retort house",
+     "how_many": "one",
+     "size": [
+      16,
+      10
+     ],
+     "near_water": true,
+     "look": "Tar-streaked yellow brick hall with louvered iron ridge-vents, blistering paint, and sulphurous yellow crust.",
+     "rooms": [
+      "retort floor",
+      "meter room",
+      "coke store"
+     ],
+     "upper": [
+      "purifier loft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "tallow chandlery",
+     "how_many": "one",
+     "size": [
+      9,
+      8
+     ],
+     "look": "Grease-darkened brick shopfront with flaking gilt lettering, warped timber fascia, and waxy residue.",
+     "rooms": [
+      "chandler shop",
+      "dipping room"
+     ],
+     "upper": [
+      "drying loft",
+      "box bedroom"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "beerhouse",
+     "how_many": "few",
+     "size": [
+      11,
+      9
+     ],
+     "look": "Smoke-darkened brick tavern with frosted etched signs, brass-bound woodwork, and stale porter odour.",
+     "rooms": [
+      "taproom",
+      "snug",
+      "scullery"
+     ],
+     "upper": [
+      "lodging room",
+      "box bedroom"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.95,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "blacksmith forge",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Low soot-crusted stone and brick smithy with iron-banded chimney, blistered timber, and scattered scale.",
+     "rooms": [
+      "smithy floor",
+      "coal shed"
+     ],
+     "upper": [
+      "pattern loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "pawnbroker shop",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "Grimy brick frontage hung with three tarnished brass balls, iron-studded brickwork, and peeling varnish.",
+     "rooms": [
+      "pawn counter",
+      "pledge vault"
+     ],
+     "upper": [
+      "clerk office",
+      "box bedroom"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.2
+    },
+    {
+     "kind": "chapel of ease",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Severe soot-grey gritstone chapel with mossy slates, corroded copper guttering, and weathered iron railings.",
+     "rooms": [
+      "nave",
+      "vestry"
+     ],
+     "upper": [
+      "organ gallery"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "canal warehouse",
+     "how_many": "few",
+     "size": [
+      15,
+      11
+     ],
+     "near_water": true,
+     "look": "Heavy dark-brick storehouse with iron crane-brackets, saltpetre blooms, and damp-rotted loading timbers.",
+     "rooms": [
+      "goods floor",
+      "weighing office"
+     ],
+     "upper": [
+      "bale loft",
+      "grain loft"
+     ],
+     "upper_chance": 1,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "apothecary dispensary",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "Narrow painted brick shop with darkened mahogany fascia, cracked mortar, and faint carbolic tang.",
+     "rooms": [
+      "dispensary",
+      "compounding room"
+     ],
+     "upper": [
+      "herb garret",
+      "box bedroom"
+     ],
+     "upper_chance": 0.85,
+     "cellar_chance": 0.8,
+     "yard_chance": 0.3
+    }
+   ],
+   "open": [
+    {
+     "kind": "cobbled pump-yard",
+     "size": [
+      14,
+      12
+     ],
+     "near_water": true,
+     "look": "Oil-blackened stone flags slick with condensate, cast-iron drainage grates, and soot-caked bollards.",
+     "holds": [
+      "iron standpipe",
+      "cast-iron gaslamp",
+      "coal bunker"
+     ]
+    },
+    {
+     "kind": "ash-pit court",
+     "size": [
+      10,
+      10
+     ],
+     "look": "Trodden cinder ground fouled with grey hearth-ash, broken crockery, and damp limewash splatters.",
+     "holds": [
+      "brick ash-pit",
+      "communal wash-copper",
+      "wooden privy"
+     ]
+    },
+    {
+     "kind": "wharf basin",
+     "size": [
+      18,
+      12
+     ],
+     "near_water": true,
+     "look": "Worn gritstone quayside scarred by iron chains, slick with coal-slurry and damp green slime.",
+     "holds": [
+      "iron bollard",
+      "hand-cranked derrick",
+      "weighbridge"
+     ]
+    },
+    {
+     "kind": "gaslamp square",
+     "size": [
+      16,
+      16
+     ],
+     "look": "Uneven granite setts shining with damp soot, patched with tar and scattered horse-straw.",
+     "holds": [
+      "cast-iron gaslamp",
+      "stone horse-trough",
+      "bill-posting board"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "name": "Cinder Plots",
+   "look": "Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.",
+   "trees": 0.15,
+   "thickets": 0.25,
+   "rocks": 0.2,
+   "buildings": [
+    {
+     "kind": "allotment shed",
+     "how_many": "many",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.",
+     "rooms": [
+      "tool shed"
+     ],
+     "upper": [
+      "seed loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.15,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "potting glasshouse",
+     "how_many": "few",
+     "size": [
+      9,
+      6
+     ],
+     "look": "Flaking white-painted timber frame with soot-filmed glass, cracked putty, and mossy brick dwarf-walls.",
+     "rooms": [
+      "potting house"
+     ],
+     "upper": [
+      "seed loft"
+     ],
+     "upper_chance": 0,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "pigsty and boil-house",
+     "how_many": "few",
+     "size": [
+      8,
+      7
+     ],
+     "look": "Low lime-streaked brick pens with greasy wooden troughs, rusted iron copper, and sour straw.",
+     "rooms": [
+      "boil-house",
+      "pig pen"
+     ],
+     "upper": [
+      "hay loft"
+     ],
+     "upper_chance": 0.15,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.95
+    },
+    {
+     "kind": "pigeon loft",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Creosote-stained clapboard coop streaked with white droppings, patched with flattened biscuit-tins and tar.",
+     "rooms": [
+      "feed store"
+     ],
+     "upper": [
+      "bird loft"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.7
+    }
+   ],
+   "open": [
+    {
+     "kind": "cabbage allotment",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Dark soot-enriched loam ridged in neat rows, trimmed with salvaged slate and rusted wire.",
+     "holds": [
+      "tarred rainwater butt",
+      "bean-pole frame",
+      "cold-frame"
+     ]
+    },
+    {
+     "kind": "compost and manure yard",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Steaming black midden earth fenced with rotting railway sleepers and trampled cinder mud.",
+     "holds": [
+      "steaming dung-heap",
+      "wheelbarrow",
+      "lime barrel"
+     ]
+    },
+    {
+     "kind": "sluice-fed watercress bed",
+     "size": [
+      14,
+      10
+     ],
+     "near_water": true,
+     "look": "Shallow gravel trenches lined with mossy brick, holding dark slow-moving water and rank cress.",
+     "holds": [
+      "wooden sluice-board",
+      "wicker basket",
+      "iron dipper-post"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "name": "Sootwood Plantation",
+   "look": "Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.",
+   "trees": 0.85,
+   "thickets": 0.75,
+   "rocks": 0.3,
+   "buildings": [
+    {
+     "kind": "forester cottage",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Damp gritstone cottage smothered in ivy, with slipped stone slates and green-stained mortar.",
+     "rooms": [
+      "hearth kitchen",
+      "larder"
+     ],
+     "upper": [
+      "eaves bedroom"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "charcoal burner hut",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Conical turf-and-pole shelter blackened by woodsmoke, sagging with damp fern and loose bark.",
+     "rooms": [
+      "burner shelter"
+     ],
+     "upper": [
+      "rafter shelf"
+     ],
+     "upper_chance": 0,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "timber sawmill shed",
+     "how_many": "one",
+     "size": [
+      13,
+      8
+     ],
+     "near_water": true,
+     "look": "Open-raftered weathered larch barn choked with damp sawdust, rusted saw-blades, and rotted oak beams.",
+     "rooms": [
+      "saw-pit floor",
+      "timber store"
+     ],
+     "upper": [
+      "rafter shelf"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "gamekeeper bothy",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Squat rubble-stone hut with lichen-crusted slates, rusty iron hooks, and weathered tarred boarding.",
+     "rooms": [
+      "bothy room",
+      "kennel lean-to"
+     ],
+     "upper": [
+      "eaves bedroom"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "derelict folly pavilion",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "Cracked gothic-revival stucco rotunda stained black with soot, peeling plaster, and encroaching elder-roots.",
+     "rooms": [
+      "rotunda chamber"
+     ],
+     "upper": [
+      "bell-turret loft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.3
+    }
+   ],
+   "open": [
+    {
+     "kind": "charcoal hearth clearing",
+     "size": [
+      14,
+      14
+     ],
+     "look": "Circular patch of powdery black charcoal dust, scorched earth, and half-burned birch billets.",
+     "holds": [
+      "stacked cordwood",
+      "iron rake",
+      "charred stump"
+     ]
+    },
+    {
+     "kind": "windfall glade",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Tangled uprooted larches, torn peat earth, and pale toadstools thriving in rotting sapwood.",
+     "holds": [
+      "uprooted root-plate",
+      "mossy log",
+      "rotting timber-sled"
+     ]
+    },
+    {
+     "kind": "overgrown saw-pit",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Sunken timber-lined trench half-filled with black leaf-mould, rusty chains, and sodden bark strips.",
+     "holds": [
+      "timber trestle",
+      "rusted chain-hoist",
+      "sawdust mound"
+     ]
+    },
+    {
+     "kind": "pheasant-pen clearing",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Collapsed rust-eaten wire netting, rotting ash posts, and rank nettles over trampled clay.",
+     "holds": [
+      "collapsed wire coop",
+      "wooden feed-hopper",
+      "gibbet post"
+     ]
+    },
+    {
+     "kind": "mossy spring hollow",
+     "size": [
+      12,
+      12
+     ],
+     "near_water": true,
+     "look": "Damp bowl of iron-stained ochre mud, sunken gritstone slabs, and shivering hart's-tongue ferns.",
+     "holds": [
+      "stone spring-trough",
+      "lichened boulder",
+      "iron dipper-chain"
+     ]
+    },
+    {
+     "kind": "felled ride",
+     "size": [
+      18,
+      10
+     ],
+     "look": "Waterlogged cart-ruts churned through black peat, strewn with birch brushwood and rotted chocks.",
+     "holds": [
+      "stacked pit-props",
+      "stone boundary-post",
+      "broken cart-axle"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "name": "The Slag Banks",
+   "look": "Steep vitrified cinder tips, rusted scrap, sparse twitch-grass, and sour pools of rust-red water.",
+   "trees": 0.05,
+   "thickets": 0.2,
+   "rocks": 0.75,
+   "buildings": [
+    {
+     "kind": "weigh-house",
+     "how_many": "one",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Squat blackened brick cabin with chipped stone quoins, rusted iron tie-rods, and cracked slate.",
+     "rooms": [
+      "weighing office"
+     ],
+     "upper": [
+      "clerk office"
+     ],
+     "upper_chance": 0.15,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "ventilation chimney-house",
+     "how_many": "few",
+     "size": [
+      9,
+      8
+     ],
+     "look": "Blank soot-blackened brick shaft-house humming faintly, encrusted with white mineral salts and weeping tar.",
+     "rooms": [
+      "shaft chamber",
+      "damper room"
+     ],
+     "upper": [
+      "flue loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.85,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "abandoned lime-kiln",
+     "how_many": "few",
+     "size": [
+      10,
+      9
+     ],
+     "look": "Battered gritstone masonry scarred by heat, crusted with pale chalky lime and blackened clinker.",
+     "rooms": [
+      "kiln vault",
+      "ash bay"
+     ],
+     "upper": [
+      "charging deck"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.4,
+     "yard_chance": 0.8
+    }
+   ],
+   "open": [
+    {
+     "kind": "vitreous slag heap",
+     "size": [
+      20,
+      16
+     ],
+     "look": "Jagged mounds of glassy blue-black furnace slag, clinking underfoot with rusted iron nodules.",
+     "holds": [
+      "overturned tip-wagon",
+      "rusted rail-length",
+      "slag monolith"
+     ]
+    },
+    {
+     "kind": "ash settling pond",
+     "size": [
+      16,
+      14
+     ],
+     "near_water": true,
+     "look": "Still milky-grey sump of cracked black silt, dead reeds, and iron-stained crust.",
+     "holds": [
+      "rotted sluice-gate",
+      "iron sounding-post",
+      "drowned barrow"
+     ]
+    },
+    {
+     "kind": "cinder waste",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Barren expanse of compacted furnace ash, broken firebricks, and stunted yellow ragwort.",
+     "holds": [
+      "cast-iron boundary marker",
+      "burned-out brazier",
+      "heaped firebricks"
+     ]
+    },
+    {
+     "kind": "scrap-iron yard",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Oil-soaked black grit littered with corroded boiler-plates, bent rivets, and tangled wire-rope.",
+     "holds": [
+      "cracked boiler-shell",
+      "rusted flywheel",
+      "coil of iron cable"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "engine hall": [
+   "cast-iron beam engine",
+   "brass oil-can rack",
+   "iron tool-chest",
+   "gauge board"
+  ],
+  "boiler room": [
+   "riveted Lancashire boiler",
+   "coal-trimming barrow",
+   "iron stoking-rake"
+  ],
+  "valve office": [
+   "sloped oak writing-desk",
+   "valve wheel-rack",
+   "wall-mounted mercury barometer"
+  ],
+  "beam gallery": [
+   "grease-caked iron catwalk",
+   "lubricator tank",
+   "chain pulley-block"
+  ],
+  "chart loft": [
+   "rolled blueprint chest",
+   "drafting trestle",
+   "brass lamp-stand"
+  ],
+  "front parlour": [
+   "horsehair settee",
+   "black-leaded iron range",
+   "deal kitchen table",
+   "tin-framed mirror"
+  ],
+  "scullery": [
+   "stone slop-sink",
+   "wooden mangle",
+   "copper boiling-tub"
+  ],
+  "box bedroom": [
+   "iron-framed bedstead",
+   "painted pine washstand",
+   "tin trunk"
+  ],
+  "attic garret": [
+   "straw-stuffed pallet",
+   "rope-bound tea-chest",
+   "cracked chamber-pot"
+  ],
+  "retort floor": [
+   "iron coal-retort bank",
+   "long-handled charging scoop",
+   "coke-quenching trough"
+  ],
+  "meter room": [
+   "cast-iron station meter",
+   "pressure-governor bell",
+   "clerk stool"
+  ],
+  "coke store": [
+   "slatted timber bin",
+   "iron coke-fork",
+   "canvas sack-stack"
+  ],
+  "purifier loft": [
+   "lime-filled iron tray",
+   "wooden shovel",
+   "gas-mask hook"
+  ],
+  "chandler shop": [
+   "grease-darkened deal counter",
+   "hanging tallow-dip rack",
+   "brass balance-scales"
+  ],
+  "dipping room": [
+   "brick-set melting vat",
+   "wooden dipping-frame",
+   "tallow barrel"
+  ],
+  "drying loft": [
+   "suspended candle-rods",
+   "wick-winding reel",
+   "crates of stearine"
+  ],
+  "taproom": [
+   "zinc-topped bar counter",
+   "scrubbed elm settle",
+   "brass beer-engine",
+   "sawdust spittoon"
+  ],
+  "snug": [
+   "high-backed booth bench",
+   "cast-iron pedestal table",
+   "gas-mantle sconce"
+  ],
+  "lodging room": [
+   "narrow flock bed",
+   "chipped enamel jug",
+   "peg rail"
+  ],
+  "smithy floor": [
+   "horned iron anvil",
+   "brick hearth-forge",
+   "leather bellows",
+   "quenching tub"
+  ],
+  "coal shed": [
+   "slack-coal heap",
+   "iron scoop-shovel",
+   "tarred wicker basket"
+  ],
+  "pattern loft": [
+   "wooden casting-pattern rack",
+   "carpenter bench",
+   "hanging callipers"
+  ],
+  "pawn counter": [
+   "grilled mahogany booth",
+   "numbered ticket-cabinet",
+   "iron cash-box"
+  ],
+  "pledge vault": [
+   "slatted pledge-shelving",
+   "bundled linen parcel",
+   "chained iron strongbox"
+  ],
+  "clerk office": [
+   "high-legged ledger desk",
+   "swivel wooden stool",
+   "pigeonhole cabinet"
+  ],
+  "nave": [
+   "darkened pitch-pine pews",
+   "carved oak pulpit",
+   "cast-iron tortoise stove"
+  ],
+  "vestry": [
+   "parish register chest",
+   "robing cupboard",
+   "rush-seated chair"
+  ],
+  "organ gallery": [
+   "pumped reed-organ",
+   "hymnal bench",
+   "brass candle-bracket"
+  ],
+  "goods floor": [
+   "stacked hessian bales",
+   "iron sack-truck",
+   "timber pallet"
+  ],
+  "weighing office": [
+   "steelyard beam-scale",
+   "ledger desk",
+   "tally-board"
+  ],
+  "bale loft": [
+   "iron hoist-drum",
+   "compressed wool-bales",
+   "hemp rope-coil"
+  ],
+  "grain loft": [
+   "boarded grain-bin",
+   "wooden bushel-measure",
+   "rat-gnawed sack"
+  ],
+  "dispensary": [
+   "apothecary drawer-wall",
+   "blue glass carboy",
+   "brass pill-tile"
+  ],
+  "compounding room": [
+   "porcelain mortar-bench",
+   "copper still",
+   "rack of stoppered phials"
+  ],
+  "herb garret": [
+   "drying-bundle rafters",
+   "labelled tin canister",
+   "wicker tray"
+  ],
+  "tool shed": [
+   "potting bench",
+   "iron spade-rack",
+   "seed-potato tray"
+  ],
+  "seed loft": [
+   "hanging onion-ropes",
+   "tin seed-box",
+   "stacked clay pots"
+  ],
+  "potting house": [
+   "slatted staging-bench",
+   "galvanised watering-can",
+   "coke-fired flue-stove"
+  ],
+  "boil-house": [
+   "brick-set swill copper",
+   "iron stirring-paddle",
+   "wooden swill-tub"
+  ],
+  "pig pen": [
+   "stone feeding-trough",
+   "straw bedding-pile",
+   "oak rubbing-post"
+  ],
+  "hay loft": [
+   "trussed hay-bales",
+   "iron hay-knife",
+   "wooden pitchfork"
+  ],
+  "feed store": [
+   "zinc-lined corn-bin",
+   "tin scoop",
+   "sacked hemp-seed"
+  ],
+  "bird loft": [
+   "tiered wooden nest-boxes",
+   "perching-bar",
+   "grit hopper"
+  ],
+  "hearth kitchen": [
+   "stone inglenook hearth",
+   "scrubbed pine table",
+   "iron kettle-crane"
+  ],
+  "larder": [
+   "slate cold-slab",
+   "earthenware crock",
+   "hanging meat-safe"
+  ],
+  "eaves bedroom": [
+   "low wooden cot",
+   "blanket chest",
+   "rush mat"
+  ],
+  "burner shelter": [
+   "bracken sleeping-bunk",
+   "iron billy-can",
+   "split-log stool"
+  ],
+  "rafter shelf": [
+   "bundled axe-helves",
+   "grease-tin",
+   "coiled hemp-rope"
+  ],
+  "saw-pit floor": [
+   "heavy timber saw-bench",
+   "two-handed pit-saw",
+   "iron log-dogs"
+  ],
+  "timber store": [
+   "seasoning plank-stack",
+   "wooden wedges",
+   "bark-stripping spud"
+  ],
+  "bothy room": [
+   "cast-iron stove",
+   "bunk-frame",
+   "gun-cleaning bench"
+  ],
+  "kennel lean-to": [
+   "straw-filled hound-box",
+   "chained iron collar",
+   "stone water-bowl"
+  ],
+  "rotunda chamber": [
+   "cracked marble plinth",
+   "rusted garden-bench",
+   "fallen plaster urn"
+  ],
+  "bell-turret loft": [
+   "green-corroded bronze bell",
+   "rotted bell-rope",
+   "pigeon-fouled beam"
+  ],
+  "shaft chamber": [
+   "brick air-shaft collar",
+   "iron wind-vane",
+   "coal-furnace grate"
+  ],
+  "damper room": [
+   "counterweighted iron damper",
+   "chain winch",
+   "soot-caked shovel"
+  ],
+  "flue loft": [
+   "sheet-iron baffle",
+   "ash-scraper",
+   "cracked inspection-plate"
+  ],
+  "kiln vault": [
+   "stone draw-arch",
+   "iron clinker-bar",
+   "heaped quicklime"
+  ],
+  "ash bay": [
+   "cinder barrow",
+   "charred timber-bin",
+   "iron sieve"
+  ],
+  "charging deck": [
+   "limestone pile",
+   "coal-hod",
+   "iron tipping-chute"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "coal cellar",
+   "furniture": [
+    "coal chute",
+    "iron shovel",
+    "timber bin"
+   ]
+  },
+  {
+   "kind": "beer vault",
+   "furniture": [
+    "oak cask rack",
+    "tapping bench",
+    "stone stillage"
+   ]
+  },
+  {
+   "kind": "sump cistern",
+   "furniture": [
+    "brick catch-basin",
+    "cast-iron suction pipe",
+    "sludge bucket"
+   ]
+  },
+  {
+   "kind": "pickle and root cellar",
+   "furniture": [
+    "stone salting-slab",
+    "earth-filled barrel",
+    "slatted shelf"
+   ]
+  }
+ ],
+ "stairs": [
+  "cast-iron spiral stair",
+  "steep pitch-pine flight",
+  "runged ashwood ladder"
+ ],
+ "cellar_stairs": [
+  "worn gritstone steps",
+  "damp brick stair",
+  "iron-runged shaft ladder"
+ ],
+ "doors": {
+  "front": [
+   "studded oak door",
+   "soot-darkened panelled door",
+   "iron-bound factory door",
+   "baize-draped porch curtain"
+  ],
+  "inside": [
+   "ledged deal door",
+   "frosted-glass office door",
+   "heavy sacking curtain",
+   "swinging baize door"
+  ],
+  "back": [
+   "tarred plank door",
+   "bolted iron fire-door",
+   "patched coal-shed door"
+  ],
+  "gate": [
+   "wrought-iron palisade gate",
+   "creosoted wicket gate",
+   "loose hazel hurdle"
+  ],
+  "no_lock": [
+   "baize-draped porch curtain",
+   "heavy sacking curtain",
+   "swinging baize door",
+   "loose hazel hurdle"
+  ]
+ },
+ "tunnel": {
+  "kind": "brick drainage culvert",
+  "look": "Low arched soot-brick barrel-vault dripping lime stalactites, floored with ankle-deep black silt and iron ties.",
+  "mouth": [
+   "rusted cast-iron manhole",
+   "bramble-choked brick sluice-arch",
+   "turf-covered timber trapdoor"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "brass pressure-gauge with cracked glass",
+   "where": "room"
+  },
+  {
+   "kind": "wax-sealed parish ledger",
+   "where": "room"
+  },
+  {
+   "kind": "silver pocket-watch stopped at midnight",
+   "where": "room"
+  },
+  {
+   "kind": "green glass laudanum phial",
+   "where": "room"
+  },
+  {
+   "kind": "tin box of blackened sovereigns",
+   "where": "cellar"
+  },
+  {
+   "kind": "damp bundle of forged canal-tolls",
+   "where": "cellar"
+  },
+  {
+   "kind": "copper-jacketed mine-survey compass",
+   "where": "cellar"
+  },
+  {
+   "kind": "stoppered stoneware gin-flagon",
+   "where": "cellar"
+  },
+  {
+   "kind": "stamped brass colliery tally-disc",
+   "where": "outdoors"
+  },
+  {
+   "kind": "fossilised fern split from coal-shale",
+   "where": "outdoors"
+  },
+  {
+   "kind": "oiled leather poacher's snare-roll",
+   "where": "outdoors"
+  },
+  {
+   "kind": "melted blue glass slag-amulet",
+   "where": "outdoors"
+  }
+ ],
+ "wanted": [
+  "ambient sound and smell layers such as hissing gaslamps, distant pumping-engine throb, and coal-smoke",
+  "time-of-day and weather shifts such as yellow coal-fog and gaslamp lighting",
+  "vertical elevation differences like steep slag-bank climbs and sunken canal towpaths",
+  "linked infrastructure such as overhead pipe-runs, tramway rails, and gas mains",
+  "uncanny recurring details or rumours tied to specific buildings or the water",
+  "building-specific yard contents instead of a single yard probability"
+ ]
+}

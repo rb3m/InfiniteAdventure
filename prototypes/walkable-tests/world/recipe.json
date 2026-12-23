@@ -1,0 +1,1120 @@
+{
+ "region": {
+  "name": "Alderweir",
+  "sentence": "A rain-soaked old forest of mossy boulders and alder thickets, split by a dark creek and a damp mill town.",
+  "creek": {
+   "name": "Siltbeck",
+   "look": "Peat-dark water, slick cobbles, pale alder roots, and slow foam smelling of wet iron.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "wagon road",
+   "look": "Deep cart ruts packed with crushed flint, wet leaf-mould, and scattered horsehair."
+  },
+  "path": {
+   "kind": "forest track",
+   "look": "Sunken mud webbed with exposed roots, damp moss, and pale bracket fungus."
+  },
+  "bridge": {
+   "kind": "stone mill-bridge",
+   "look": "Humped grey limestone, salt-crusted mortar, iron tie-bars, and lichen-furred parapets."
+  },
+  "footbridge": {
+   "kind": "timber footbridge",
+   "look": "Two adzed oak balks, slick with green algae and pegged with weathered ash."
+  },
+  "beyond": [
+   "The Salt Fens",
+   "Cinderwold",
+   "Barrowdown",
+   "Oakhaven Shire"
+  ]
+ },
+ "kinds": {
+  "town": {
+   "name": "Weirford",
+   "look": "Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.",
+   "trees": 0.2,
+   "thickets": 0.15,
+   "rocks": 0.25,
+   "buildings": [
+    {
+     "kind": "watermill",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Sodden oak framing, green-stained millstone grit, and wet iron gears humming with damp.",
+     "rooms": [
+      "grinding floor",
+      "sack store",
+      "miller's office"
+     ],
+     "upper": [
+      "bolting loft",
+      "miller's chamber"
+     ],
+     "upper_chance": 1.0,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.9,
+     "near_water": true
+    },
+    {
+     "kind": "inn",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "Blackened oak beams, bowed plaster, tarred shingles, and sour ale-stained flagstones.",
+     "rooms": [
+      "taproom",
+      "kitchen",
+      "scullery",
+      "parlour"
+     ],
+     "upper": [
+      "guest chamber",
+      "dormitory",
+      "linen loft"
+     ],
+     "upper_chance": 1.0,
+     "cellar_chance": 0.9,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "smithy",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Soot-blackened fieldstone, scorched timber rafters, and iron scale ground into packed earth.",
+     "rooms": [
+      "forge room",
+      "coal store"
+     ],
+     "upper": [
+      "smith's loft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "chapel",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Pale weathered ashlar, damp limewash, lichen-spotted lead roofing, and beeswax-scented timber.",
+     "rooms": [
+      "nave",
+      "vestry"
+     ],
+     "upper": [
+      "bell loft"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "millwright's workshop",
+     "how_many": "one",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Pitch-sealed pine boards, damp woodshavings, rusted chisels, and warped oak templates.",
+     "rooms": [
+      "workshop",
+      "timber store"
+     ],
+     "upper": [
+      "pattern loft"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "tannery",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Tarred clapboard, lime-crusted flagstones, and rawhide stink clinging to wet mortar.",
+     "rooms": [
+      "vat room",
+      "scraping shed"
+     ],
+     "upper": [
+      "drying loft"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.4,
+     "yard_chance": 1.0,
+     "near_water": true
+    },
+    {
+     "kind": "chandler's shop",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Tallow-greased wattle, flaking ochre wash, and waxy dampness darkening the floorboards.",
+     "rooms": [
+      "shopfront",
+      "dipping room"
+     ],
+     "upper": [
+      "living chamber"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "bakery",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Warm soot-streaked brick, flour-dusted oak, and cracked red clay tiles.",
+     "rooms": [
+      "bakehouse",
+      "flour store"
+     ],
+     "upper": [
+      "living chamber"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.4,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "weaver's cottage",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Mossy thatch, damp cob walls, and lanolin-slick oak timbers darkened by peat smoke.",
+     "rooms": [
+      "loom room",
+      "hearth room"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "labourer's cottage",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Patched turf roof, crumbling daub, warped elm planking, and soot-stained hearthstone.",
+     "rooms": [
+      "hearth room",
+      "pantry"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.15,
+     "yard_chance": 0.6
+    }
+   ],
+   "open": [
+    {
+     "kind": "market green",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Trampled mud, slick flagstones, moss-tufted cobbles, and weathered oak posts.",
+     "holds": [
+      "stone market cross",
+      "iron-bound stocks",
+      "mossy watering trough"
+     ]
+    },
+    {
+     "kind": "millpond landing",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Sodden alder pilings, dark silt, slick river-stones, and wet coiled hemp.",
+     "holds": [
+      "timber sluice wheel",
+      "iron mooring rings",
+      "weathered grain crane"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "chapel yard",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Sunken turf, tilted slate headstones, wet yew needles, and pale lichen.",
+     "holds": [
+      "carved lichenous lych-stone",
+      "ancient gnarled yew",
+      "moss-choked stone font"
+     ]
+    },
+    {
+     "kind": "washer's green",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Soggy clover, flat river-stones, ash-stained grass, and damp willow withes.",
+     "holds": [
+      "stone beating slabs",
+      "iron cauldron tripod",
+      "timber drying racks"
+     ],
+     "near_water": true
+    }
+   ]
+  },
+  "farmland": {
+   "name": "Siltmead",
+   "look": "Heavy clay furrows, wet rushy ditches, lichened drystone, and sour meadow grass.",
+   "trees": 0.25,
+   "thickets": 0.3,
+   "rocks": 0.2,
+   "buildings": [
+    {
+     "kind": "farmhouse",
+     "how_many": "few",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Thick rubble stone, mossy slate, damp limewash, and smoke-cured oak rafters.",
+     "rooms": [
+      "hearth room",
+      "dairy",
+      "pantry"
+     ],
+     "upper": [
+      "living chamber",
+      "sleeping loft"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "threshing barn",
+     "how_many": "few",
+     "size": [
+      15,
+      9
+     ],
+     "look": "Weathered elm weatherboarding, bowed thatch, and chaff-choked flagstones.",
+     "rooms": [
+      "threshing floor",
+      "fodder bay"
+     ],
+     "upper": [
+      "hayloft"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "dovecote",
+     "how_many": "one",
+     "size": [
+      7,
+      7
+     ],
+     "look": "Cylindrical flint rubble, chalk-stained mortar, and feather-drifted damp limestone.",
+     "rooms": [
+      "nesting chamber"
+     ],
+     "upper": [
+      "roost loft"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "byre",
+     "how_many": "many",
+     "size": [
+      11,
+      7
+     ],
+     "look": "Low fieldstone walls, sodden rush thatch, and manure-darkened cobbles.",
+     "rooms": [
+      "cow stalls",
+      "fodder bay"
+     ],
+     "upper": [
+      "hayloft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.8
+    }
+   ],
+   "open": [
+    {
+     "kind": "fallow field",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Waterlogged clay clods, pale stubble, glossy crow feathers, and rank docks.",
+     "holds": [
+      "wicker scarecrow",
+      "mossy boundary stone"
+     ]
+    },
+    {
+     "kind": "wet orchard",
+     "size": [
+      16,
+      16
+     ],
+     "look": "Gnarled lichen-draped apple bark, windfall rot, and ankle-deep wet grass.",
+     "holds": [
+      "stone cider press",
+      "rotted bee skeps"
+     ]
+    },
+    {
+     "kind": "duck pond",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Green duckweed, trampled mud, willow roots, and sodden reed stems.",
+     "holds": [
+      "sunken willow stump",
+      "weathered wooden weir-peg"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "name": "The Dripwood",
+   "look": "Sodden oak bark, dripping moss, rotting windfalls, and black leaf-mould.",
+   "trees": 0.9,
+   "thickets": 0.7,
+   "rocks": 0.35,
+   "buildings": [
+    {
+     "kind": "charcoal burner's hut",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Turf-banked poles, soot-caked wattle, and damp ash packed into the floor.",
+     "rooms": [
+      "ash hearth",
+      "charcoal store"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "woodcutter's lodge",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Rough-hewn oak logs, chinked moss, resin-sticky bark, and damp cedar shakes.",
+     "rooms": [
+      "hearth room",
+      "tool shed"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "hermit's cell",
+     "how_many": "one",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Drystone boulders, green-weeping mortar, and sodden birch-bark roofing.",
+     "rooms": [
+      "prayer cell"
+     ],
+     "upper": [
+      "herb loft"
+     ],
+     "upper_chance": 0.15,
+     "cellar_chance": 0.4,
+     "yard_chance": 0.3
+    },
+    {
+     "kind": "forest shrine",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "Moss-swallowed limestone, iron-stained carvings, and tallow-crusted flagstones.",
+     "rooms": [
+      "sanctum"
+     ],
+     "upper": [
+      "reliquary loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "ruined watchtower",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "Cracked grey rubble, ivy-split mortar, and wet fallen slate.",
+     "rooms": [
+      "guardroom"
+     ],
+     "upper": [
+      "lookout chamber"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.3
+    }
+   ],
+   "open": [
+    {
+     "kind": "charcoal clearing",
+     "size": [
+      14,
+      14
+     ],
+     "look": "Blackened earth, wet charcoal dust, charred stumps, and pale bracken.",
+     "holds": [
+      "smoking turf clamp",
+      "stacked alder billets"
+     ]
+    },
+    {
+     "kind": "standing-stone glade",
+     "size": [
+      16,
+      16
+     ],
+     "look": "Cropped wet turf, mossy granite, and pale toadstools in damp rings.",
+     "holds": [
+      "weathered menhir",
+      "carved offering basin"
+     ]
+    },
+    {
+     "kind": "boggy hollow",
+     "size": [
+      15,
+      13
+     ],
+     "look": "Quaking sphagnum moss, black peat pools, and bleached bog-oak snags.",
+     "holds": [
+      "sunken alder causeway",
+      "rusted peat spade"
+     ]
+    },
+    {
+     "kind": "logging glade",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Deep sled ruts, wet sawdust, peeled oak bark, and trampled ferns.",
+     "holds": [
+      "mossy sawing trestle",
+      "iron-banded timber wain"
+     ]
+    },
+    {
+     "kind": "briar dell",
+     "size": [
+      12,
+      12
+     ],
+     "look": "Tangled blackthorn, dripping moss, rotting logs, and damp clay.",
+     "holds": [
+      "collapsed stone wellhead",
+      "thorn-snagged woollen rag"
+     ]
+    },
+    {
+     "kind": "springhead",
+     "size": [
+      10,
+      10
+     ],
+     "look": "Cold clear water, pale gravel, wet liverwort, and slick limestone.",
+     "holds": [
+      "moss-grown stone trough",
+      "tied linen clout strips"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "name": "Miremoor",
+   "look": "Soggy heather, black peat hags, lichened boulders, and chill mist.",
+   "trees": 0.1,
+   "thickets": 0.45,
+   "rocks": 0.6,
+   "buildings": [
+    {
+     "kind": "shepherd's bothy",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Dry-stacked moorstone, weighted turf roof, and peat-smoked flagstones.",
+     "rooms": [
+      "hearth room",
+      "wool store"
+     ],
+     "upper": [
+      "sleeping loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "peat-cutter's shed",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Tarred driftwood planks, rusty nails, and crumbly black peat dust.",
+     "rooms": [
+      "tool shed",
+      "peat store"
+     ],
+     "upper": [
+      "drying loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "tollhouse",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Mortared grey granite, heavy slate, and damp iron-stained plaster.",
+     "rooms": [
+      "toll room",
+      "hearth room"
+     ],
+     "upper": [
+      "living chamber"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.7
+    }
+   ],
+   "open": [
+    {
+     "kind": "peat cutting",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Sliced black peat turf, tea-coloured puddles, and wet cotton-grass.",
+     "holds": [
+      "stacked peat turves",
+      "wooden barrow"
+     ]
+    },
+    {
+     "kind": "stone cairn",
+     "size": [
+      12,
+      12
+     ],
+     "look": "Heaped grey moorstone, orange crust-lichen, and wiry wet heather.",
+     "holds": [
+      "weathered stone cairn",
+      "iron survey post"
+     ]
+    },
+    {
+     "kind": "sheepfold",
+     "size": [
+      14,
+      14
+     ],
+     "look": "Low drystone enclosure, trampled mud, and grey wool tufts.",
+     "holds": [
+      "stone lambing creep",
+      "weathered salt block"
+     ]
+    },
+    {
+     "kind": "barrow mound",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Sodden turf hump, rabbit scrapes, exposed flint, and sour gorse.",
+     "holds": [
+      "moss-covered capstone",
+      "bleached sheep skull"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "ash hearth": [
+   "iron tripod kettle",
+   "split-log stool",
+   "sooty peat basket"
+  ],
+  "bakehouse": [
+   "brick bread oven",
+   "flour-dusted kneading trough",
+   "long ashwood peel"
+  ],
+  "bell loft": [
+   "cracked bronze bell",
+   "frayed hemp bell-rope",
+   "rotting oak headstock"
+  ],
+  "bolting loft": [
+   "wooden flour-sifter",
+   "canvas grain chute",
+   "empty linen sacks"
+  ],
+  "charcoal store": [
+   "wicker charcoal hampers",
+   "wooden rake",
+   "sooty weighing beam"
+  ],
+  "coal store": [
+   "timber coal bunker",
+   "iron shovel",
+   "ash-caked hod"
+  ],
+  "cow stalls": [
+   "oak tethering posts",
+   "stone feed manger",
+   "milking stool"
+  ],
+  "dairy": [
+   "slate cooling slabs",
+   "oak butter churn",
+   "earthenware milk pans"
+  ],
+  "dipping room": [
+   "copper tallow kettle",
+   "wooden dipping frame",
+   "hanging wick spools"
+  ],
+  "dormitory": [
+   "straw-stuffed pallets",
+   "pegged oak coat-rail",
+   "earthenware chamber pot"
+  ],
+  "drying loft": [
+   "slatted drying racks",
+   "hanging cured hides",
+   "bundled rush sheaves"
+  ],
+  "flour store": [
+   "hooped meal barrels",
+   "wooden grain scoop",
+   "iron-beam balance"
+  ],
+  "fodder bay": [
+   "stacked hay trusses",
+   "ashwood pitchfork",
+   "split-oak feed bin"
+  ],
+  "forge room": [
+   "stone hearth forge",
+   "scarred iron anvil",
+   "leather bellows",
+   "oak quenching tub"
+  ],
+  "grinding floor": [
+   "paired gritstone millstones",
+   "wooden grain hopper",
+   "iron-shod flour bin"
+  ],
+  "guardroom": [
+   "cracked stone hearth",
+   "rotted weapon rack",
+   "three-legged stool"
+  ],
+  "guest chamber": [
+   "rope-strung oak bed",
+   "carved blanket chest",
+   "tallow candlestick stand"
+  ],
+  "hayloft": [
+   "mounded loose hay",
+   "wooden hoist pulley",
+   "coiled hemp rope"
+  ],
+  "hearth room": [
+   "blackened stone hearth",
+   "scrubbed elm table",
+   "rush-seated stools",
+   "iron pot-crane"
+  ],
+  "herb loft": [
+   "hanging mugwort bundles",
+   "clay drying trays",
+   "wicker gathering basket"
+  ],
+  "kitchen": [
+   "iron cauldron hearth",
+   "scarred chopping block",
+   "hanging copper pans",
+   "oak dresser"
+  ],
+  "linen loft": [
+   "cedar linen press",
+   "folded woollen blankets",
+   "wicker laundry hamper"
+  ],
+  "living chamber": [
+   "curtained oak bedstead",
+   "iron-bound clothes chest",
+   "low rush chair"
+  ],
+  "lookout chamber": [
+   "rusted iron brazier",
+   "weathered oak bench",
+   "cracked horn lantern"
+  ],
+  "loom room": [
+   "heavy timber loom",
+   "bobbin-filled basket",
+   "spinning wheel"
+  ],
+  "miller's chamber": [
+   "feather-tick bedstead",
+   "brass-bound oak coffer",
+   "pewter washbasin stand"
+  ],
+  "miller's office": [
+   "sloped oak tally desk",
+   "hanging notched tally-sticks",
+   "iron strongbox"
+  ],
+  "nave": [
+   "carved oak pews",
+   "stone altar slab",
+   "iron pricket candlestand"
+  ],
+  "nesting chamber": [
+   "revolving potence ladder",
+   "limestone nesting niches",
+   "guano-crusted shovel"
+  ],
+  "pantry": [
+   "slatted oak shelving",
+   "glazed pickle crocks",
+   "hanging smoked hams"
+  ],
+  "parlour": [
+   "high-backed oak settle",
+   "pewter-laden sideboard",
+   "low round table"
+  ],
+  "pattern loft": [
+   "hanging oak gear-templates",
+   "carpenter's trestle",
+   "chalk-marked floorboards"
+  ],
+  "peat store": [
+   "stacked dried peat-blocks",
+   "iron peat-slane",
+   "wicker creel"
+  ],
+  "prayer cell": [
+   "rough stone kneeler",
+   "straw sleeping mat",
+   "carved wooden cross"
+  ],
+  "reliquary loft": [
+   "lead-lined oak coffer",
+   "moth-eaten altar cloth",
+   "tarnished censer"
+  ],
+  "roost loft": [
+   "lime-whitened timber perches",
+   "wicker pigeon traps",
+   "hemp netting"
+  ],
+  "sack store": [
+   "stacked burlap grain-sacks",
+   "wooden sack-truck",
+   "iron-hooked steelyard"
+  ],
+  "sanctum": [
+   "moss-stained offering stone",
+   "tallow-dripped votive rail",
+   "carved wooden effigy"
+  ],
+  "scraping shed": [
+   "angled wooden fleshing-beam",
+   "curved iron draw-knife",
+   "stiffened rawhide stacks"
+  ],
+  "scullery": [
+   "stone washing sink",
+   "wooden plate-rack",
+   "hooped lye-barrel"
+  ],
+  "shopfront": [
+   "oak sales counter",
+   "hanging tallow-dips",
+   "brass beam-scales"
+  ],
+  "sleeping loft": [
+   "straw-filled ticks",
+   "rough woollen quilts",
+   "wooden blanket box"
+  ],
+  "smith's loft": [
+   "narrow iron-framed cot",
+   "sooty oak chest",
+   "bundled horseshoes"
+  ],
+  "taproom": [
+   "long trestle tables",
+   "ale-stained benches",
+   "tapped oak barrels",
+   "hanging pewter tankards"
+  ],
+  "threshing floor": [
+   "ashwood flails",
+   "wicker winnowing fan",
+   "heavy oak grain-chest"
+  ],
+  "timber store": [
+   "seasoning oak balks",
+   "wooden saw-horses",
+   "iron barking spud"
+  ],
+  "toll room": [
+   "iron-banded toll chest",
+   "sloped ledger desk",
+   "rusted halberd"
+  ],
+  "tool shed": [
+   "long-handled felling axes",
+   "wet grinding wheel",
+   "iron logging chains"
+  ],
+  "vat room": [
+   "sunken oak tan-pits",
+   "long wooden stir-poles",
+   "piled oak-bark sacks"
+  ],
+  "vestry": [
+   "carved oak vestment-press",
+   "brass ewer",
+   "bound parish register"
+  ],
+  "wool store": [
+   "bulging wool sacks",
+   "iron hand-shears",
+   "pine tar pot"
+  ],
+  "workshop": [
+   "heavy oak workbench",
+   "wooden mortise-vice",
+   "wall-hung auger rack"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "ale vault",
+   "furniture": [
+    "oak puncheons",
+    "wooden stillage",
+    "brass-tapped cask"
+   ]
+  },
+  {
+   "kind": "root cellar",
+   "furniture": [
+    "slatted potato bin",
+    "hanging onion braids",
+    "stone salting crock"
+   ]
+  },
+  {
+   "kind": "smuggler's store",
+   "furniture": [
+    "wax-sealed kegs",
+    "tarred canvas bales",
+    "iron-bound chest"
+   ]
+  },
+  {
+   "kind": "flooded undercroft",
+   "furniture": [
+    "sunken stone plinth",
+    "rotted shelving",
+    "mouldering salt barrel"
+   ]
+  }
+ ],
+ "stairs": [
+  "steep creaking oak staircase",
+  "pegged ash wall-ladder",
+  "narrow stone spiral"
+ ],
+ "cellar_stairs": [
+  "damp mossy stone steps",
+  "steep timber trap-ladder",
+  "worn brick descent"
+ ],
+ "doors": {
+  "front": [
+   "iron-studded oak door",
+   "low plank cottage door",
+   "split stable half-door",
+   "weathered elm slab door"
+  ],
+  "inside": [
+   "latched pine batten door",
+   "warped oak panel door",
+   "heavy woollen curtain",
+   "low arched plank door"
+  ],
+  "back": [
+   "barred kitchen plank door",
+   "swollen ash yard door",
+   "narrow bolted scullery door"
+  ],
+  "gate": [
+   "creaking five-bar oak gate",
+   "mossy iron wicket gate",
+   "hurdle-woven hazel gate"
+  ],
+  "no_lock": [
+   "heavy woollen curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "smuggler's culvert",
+  "look": "Dripping vaulted brick, slick grey clay, and pale hanging root-tendrils.",
+  "mouth": [
+   "turf-plugged timber hatch",
+   "root-curtained stone culvert",
+   "moss-rimmed iron grate"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "tarnished silver groat",
+   "where": "room"
+  },
+  {
+   "kind": "wax-sealed miller's tally",
+   "where": "room"
+  },
+  {
+   "kind": "carved bone needle-case",
+   "where": "room"
+  },
+  {
+   "kind": "lead pilgrim badge",
+   "where": "room"
+  },
+  {
+   "kind": "stoppered glass phial of bog-myrtle oil",
+   "where": "cellar"
+  },
+  {
+   "kind": "iron key wrapped in oiled rag",
+   "where": "cellar"
+  },
+  {
+   "kind": "mould-spotted leather ledger",
+   "where": "cellar"
+  },
+  {
+   "kind": "tin box of dry tinder",
+   "where": "cellar"
+  },
+  {
+   "kind": "flint arrowhead",
+   "where": "outdoors"
+  },
+  {
+   "kind": "braided horsehair charm",
+   "where": "outdoors"
+  },
+  {
+   "kind": "rusted iron horseshoe",
+   "where": "outdoors"
+  },
+  {
+   "kind": "pale amber bead",
+   "where": "outdoors"
+  }
+ ],
+ "wanted": [
+  "water-adjacency requirement for buildings like the watermill and tannery",
+  "ambient sound and smell palettes per zone",
+  "weather states such as creek flooding or heavy mist",
+  "local flora, fungi, and wildlife sightings",
+  "subtle regional folklore anomalies and strange omens",
+  "time-of-day or seasonal variations in descriptions"
+ ]
+}

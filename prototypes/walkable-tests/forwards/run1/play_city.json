@@ -1,0 +1,854 @@
+[
+ {
+  "turn": 2,
+  "action": "I hold up the borrowed permit toward Barnaby and say, “It’s stamped—well, mostly,” while angling my lantern to inspect the seal’s tooth marks on the specimen box.",
+  "before": "The player is in and_spillway_1 (tidal sluice archway and spillway).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_1: upper hoist hatch, here. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside or below, any size to 80 m\n- duct_louver_1: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- dredging_steps_1: lower dredging steps, here. Narrow limestone stairs glazed in black river-slime, descending beside the bronze intake grate.\n- catwalk_gallery_1: overhead catwalk gallery, here. Perforated iron walkway with riveted railings overlooking the spillway, lit by swinging bullseye lanterns.\n- gear_alcove_1: sluice-tender gear alcove, here. Damp stone recess beside the counterweight chains holding spare clearing pikes, oil cans, and permit ledgers.\n- open_doorway_1: open doorway of and_spillway_1, here: the way out. The way in, standing open.\n\nSmall things about today: iron dredge rake, charcoal-weave respirator, lidded fish bucket. People about: dockside fisherman, dockside fisherman.",
+  "narration": "You lift the oilskin-wrapped permit toward the overhead catwalk gallery, its smudged purple Waterboard ink trembling in the drizzle. \"It's stamped—well, mostly,\" you call up through your charcoal-weave respirator.\n\nBarnaby Clout grunts, leaning further over the riveted railing and tapping his brass-tipped clearing pike against the iron grating. \"Mostly gets a man's boots wet, mudlark. Toss it up, or I'll check the ledger in the gear alcove myself.\"\n\nWhile he squints down through the steam, you tilt your lantern toward the bronze intake grate at the foot of the limestone steps. In the yellow glow, the bitten lead seal shows two neat, overlapping arcs—small, straight incisors, chipped on the left canine, with pale enamel grit still wedged in the metal. Beside the half-crushed zinc box, the fingered eel curls its pale digits around your lidded fish bucket's rim. Above you, Barnaby's boot-irons shift toward the counterweight chains.",
+  "summary": "Sable held up the borrowed permit to stall Barnaby Clout while inspecting the chipped human tooth marks on the specimen box's lead seal.",
+  "wish": "none",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 24.0,
+    "tokens": 27466,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "and_spillway_1"
+ },
+ {
+  "turn": 3,
+  "action": "I duck behind the limestone steps and angle my lantern toward the bronze intake grate, trying to see where the eel’s pale fingers lead. I keep the borrowed permit tucked close and listen for Barnaby to move toward the chains.",
+  "before": "The player is in and_spillway_1 (tidal sluice archway and spillway).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_1: upper hoist hatch, here. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside or below, any size to 80 m\n- duct_louver_1: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- dredging_steps_1: lower dredging steps, here. Narrow limestone stairs glazed in black river-slime, descending beside the bronze intake grate.\n- catwalk_gallery_1: overhead catwalk gallery, here. Perforated iron walkway with riveted railings overlooking the spillway, lit by swinging bullseye lanterns.\n- gear_alcove_1: sluice-tender gear alcove, here. Damp stone recess beside the counterweight chains holding spare clearing pikes, oil cans, and permit ledgers.\n- open_doorway_1: open doorway of and_spillway_1, here: the way out. The way in, standing open.\n\nSmall things about today: iron dredge rake, charcoal-weave respirator, lidded fish bucket. People about: dockside fisherman, dockside fisherman.",
+  "narration": "You press low against the slime-slick flank of the limestone steps, tucking the oilskin-wrapped permit inside your coat so Barnaby's bullseye beam sweeps over your shoulder. Angling your lantern toward the bronze intake grate, you follow the eel's pale, five-jointed fingers. They do not point into the outflow; they hook tight around your lidded fish bucket's rim while its other fin scrabbles frantically at the half-crushed zinc specimen box wedged against the bars. Between its splayed digits, a bent lid-seam yawns open, showing a glint of brass tags and milky glass phials packed in wet tow.\n\nOverhead on the perforated iron catwalk gallery, Barnaby Clout's boot-irons clank steadily toward the sluice-tender gear alcove. A heavy counterweight chain rasps as he takes hold of it. \"Last chance, mudlark,\" he wheezes down through the drizzle. \"Permit up, or Gate Three opens.\"",
+  "summary": "Sable crouched beside the limestone steps with the permit hidden, spotted brass tags and milky phials inside the eel-clawed specimen box, and heard Barnaby Clout grip the counterweight chains by the gear alcove.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 33.1,
+    "tokens": 25892,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "and_spillway_1"
+ },
+ {
+  "turn": 4,
+  "action": "I hook the fish bucket’s rim with my dredge rake and pull it free of the eel’s fingers, then whisper, “Sorry—borrowed bucket, borrowed permit, very poor manners.” I back toward the open spillway doorway, lantern low, keeping one eye on Barnaby and the chain.",
+  "before": "The player is in and_spillway_1 (tidal sluice archway and spillway).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_1: upper hoist hatch, here. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside or below, any size to 80 m\n- duct_louver_1: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- dredging_steps_1: lower dredging steps, here. Narrow limestone stairs glazed in black river-slime, descending beside the bronze intake grate.\n- catwalk_gallery_1: overhead catwalk gallery, here. Perforated iron walkway with riveted railings overlooking the spillway, lit by swinging bullseye lanterns.\n- gear_alcove_1: sluice-tender gear alcove, here. Damp stone recess beside the counterweight chains holding spare clearing pikes, oil cans, and permit ledgers.\n- open_doorway_1: open doorway of and_spillway_1, here: the way out. The way in, standing open.\n\nSmall things about today: iron dredge rake, charcoal-weave respirator, lidded fish bucket. People about: dockside fisherman, dockside fisherman.",
+  "narration": "You hook the tines of your iron dredge rake beneath the lidded fish bucket’s rim and wrench it loose. The eel’s pale, five-jointed fingers peel off with a wet snap, smearing river-slime across the tin before curling back toward the crushed zinc specimen box wedged in the bronze intake grate. “Sorry—borrowed bucket, borrowed permit, very poor manners,” you whisper through your charcoal-weave respirator.\n\nHolding your lantern low, you drag the clattering bucket up the slime-glazed limestone steps and back toward the open spillway doorway, eyes fixed on the overhead catwalk gallery. Beside the sluice-tender gear alcove, Barnaby Clout catches the metallic scrape. His bullseye beam swings down, grazing your shoulder as he heaves on the counterweight chain. Iron links grind, the sluice-gate shudders with a deep hydraulic groan, and lukewarm foam surges across the lower steps, threatening to swallow the specimen box as you reach the doorway.",
+  "summary": "Sable pried the fish bucket free from the eel with the dredge rake and backed toward the open spillway doorway as Barnaby Clout hauled on the counterweight chain.",
+  "wish": "none",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 32.9,
+    "tokens": 26123,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "and_spillway_1"
+ },
+ {
+  "turn": 5,
+  "action": "I shove the fish bucket through the open spillway doorway, then duck after it and pull the door mostly shut behind me. I’m hoping there’s a dry nook or back passage out there where I can check what’s inside without Barnaby’s lantern finding me.",
+  "before": "The player is in and_spillway_1 (tidal sluice archway and spillway).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_1: upper hoist hatch, here. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside or below, any size to 80 m\n- duct_louver_1: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- dredging_steps_1: lower dredging steps, here. Narrow limestone stairs glazed in black river-slime, descending beside the bronze intake grate.\n- catwalk_gallery_1: overhead catwalk gallery, here. Perforated iron walkway with riveted railings overlooking the spillway, lit by swinging bullseye lanterns.\n- gear_alcove_1: sluice-tender gear alcove, here. Damp stone recess beside the counterweight chains holding spare clearing pikes, oil cans, and permit ledgers.\n- open_doorway_1: open doorway of and_spillway_1, here: the way out. The way in, standing open.\n\nSmall things about today: iron dredge rake, charcoal-weave respirator, lidded fish bucket. People about: dockside fisherman, dockside fisherman.",
+  "narration": "You shove the lidded fish bucket through the open spillway doorway and duck after it, iron dredge rake clattering at your hip. Your hand gropes for a door to pull shut, but the opening stands bare and doorless, with no dry nook or back passage to hide in. Just beyond the sill, two dockside fishermen loiter in the greasy drizzle, squinting through the coal smog as your bucket scrapes stone. Behind you, lukewarm water roars over the lower dredging steps, and Barnaby Clout’s bullseye lantern sweeps down from the overhead catwalk gallery, spilling yellow light straight through the open doorway toward your boots. High on the wet masonry above the spillway, only the shuttered upper hoist hatch beneath its iron jib and the steaming copper pipe-duct louver offer any other way in. The fishermen mutter, Barnaby shouts again, and the bucket sits unopened at your feet.",
+  "summary": "Sable shoved the lidded fish bucket through the doorless spillway doorway, found no dry nook or back passage to hide in, and met two loitering dockside fishermen as Barnaby Clout's lantern swept the threshold.",
+  "wish": "refused",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "open_doorway_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes 0 m north to open_doorway_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 55.4,
+    "tokens": 10224,
+    "complaints": []
+   }
+  ],
+  "at": [
+   752,
+   740
+  ],
+  "inside": null
+ },
+ {
+  "turn": 6,
+  "action": "I nudge the lidded bucket toward the fishermen and mumble that it’s just eels, then turn and scramble for the upper hoist hatch beneath the iron jib.",
+  "before": "The player is out in the open.\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 4 m south-west; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 29 m east; runs out of sight east, south-east. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 21 m south-east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 32 m south-east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 11 m south-west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 11 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_128: shut front door of tea_pantry_13, 13 m south-east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 43 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_45: shut front door of curing_house_4, 22 m east. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_126: shut front door of wharfside_tenement_35, 22 m south-west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_43: shut front door of bonded_warehouse_10, 33 m west. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 35 m east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_125: shut front door of pumping_station_9, 36 m west. Recessed cast-iron door stamped with a municipal wheel seal and heavy padlock. BEYOND IT: inside, up to 16 by 12 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- and_spillway_1: tidal sluice archway and spillway, 3 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- tea_pantry_4: dockside tea-pantry, 8 m north-east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- slip_shed_11: boatbuilder slip-shed, 12 m south. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- tea_pantry_13: dockside tea-pantry, 12 m south. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- curing_house_4: vinegar-boiler fish curing house, 16 m east. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- wharfside_tenement_35: wharfside tenement, 19 m south-west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_10: salt-bonded warehouse, 24 m west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 2 m north-west. The way in, standing open.\n- pumping_station_9: waterboard pumping station, 29 m south-west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- wharfside_tenement_74: wharfside tenement, 29 m south-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_30: salt-bonded warehouse, 30 m south-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_12: wharfside tenement, 30 m east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- charcoal_standpipe_2: licensed charcoal standpipe, 19 m west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n- curing_house_9: vinegar-boiler fish curing house, 46 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- bonded_warehouse_74: salt-bonded warehouse, 48 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 50 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n\nSmall things about today: iron dredge rake, lidded fish bucket, iron dredge rake. People about: respirator-masked boilerman.",
+  "narration": "You nudge the lidded fish bucket across the wet stone toward the two fishermen, muttering through your charcoal respirator that it is only eels. One fisherman kicks the lid with a tarred boot while Barnaby Clout bellows from the grated iron catwalk above the spillway archway, his bullseye lantern sweeping through the open doorway behind you. Finding no hatch on the soot-stained sluice wall, you bolt twenty-one metres south-east across the greasy cobblestones toward the dockside tea-pantry, skirting a respirator-masked boilerman pausing by a yellow gaslamp. Condensation-streaked glass glows sickly behind wet calico curtains, and the pantry’s slatted timber front door stands slightly ajar. You skid to a halt beneath the upper hoist hatch high on the wall, its double timber shutters closed under a projecting iron jib. Behind you, boots splash after the fishermen’s startled shout, and Barnaby’s beam swings south-east through the drizzle.",
+  "summary": "Sable nudged the lidded fish bucket toward the dockside fishermen, claimed it held only eels, and bolted twenty-one metres south-east past a boilerman to the shuttered upper hoist hatch of the dockside tea-pantry.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "hoist_hatch_9",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes 21 m south-east to hoist_hatch_9",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 48.7,
+    "tokens": 10487,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": null
+ },
+ {
+  "turn": 7,
+  "action": "I duck through the tea-pantry’s ajar front door, trying to keep my lantern low and my rake from clattering. I’m hoping there’s a back way out before Barnaby’s beam reaches the threshold.",
+  "before": "The player is out in the open.\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: iron dredge rake, lidded fish bucket, iron dredge rake. People about: respirator-masked boilerman.",
+  "narration": "You dart eight metres north-west across the slick cobbles and slip through the tea-pantry’s ajar slatted door, tucking your lantern low against your hip and gripping the iron dredge rake tight to keep it from clattering. Inside, the narrow room reeks of wet flannel and weak, charcoal-filtered tea. A stooped counter-woman in a salt-rimed apron freezes beside a hissing brass urn, its scald-steam muttering a dead man’s half-heard grievance, while a single drowsy dockhand stares into his tin cup. You scan the damp plaster behind the counter—no back door breaks the wall. Instead, stacked tea-chests rise beneath the closed timber shutters of the upper hoist hatch high on the wall. Outside, Barnaby Clout’s yellow bullseye beam washes across the wet calico curtains, and heavy boots splash toward the scrubbed threshold. The counter-woman clears her throat with brittle politeness. \"Mind the scrubbed floor, dear. Ration chit, or just the charcoal?\"",
+  "summary": "Sable slipped eight metres north-west through the tea-pantry's ajar front door, found no back exit beyond the shuttered upper hoist hatch above stacked tea-chests, and met the counter-woman as Barnaby Clout's lantern swept the curtains.",
+  "wish": "redirected",
+  "declared": [
+   {
+    "name": "Tea-Pantry Parlor",
+    "from": "front_door_128",
+    "level": "inside",
+    "size": [
+     7,
+     6
+    ],
+    "look": "Narrow steam-fogged room with brass charcoal-wick urns, oilcloth tables, wet calico curtains, and stacked tea-chests beneath the shuttered hoist hatch.",
+    "leads_to": "hoist_hatch_9"
+   }
+  ],
+  "drawn": [
+   {
+    "id": "pantry_parlor_1",
+    "name": "Tea-Pantry Parlor",
+    "notes": "drawn inside behind front_door_128, 7 by 6 m; comes out at hoist_hatch_9 by hoist_hatch_9",
+    "wish": {
+     "name": "Tea-Pantry Parlor",
+     "from": "front_door_128",
+     "level": "inside",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Narrow steam-fogged room with brass charcoal-wick urns, oilcloth tables, wet calico curtains, and stacked tea-chests beneath the shuttered hoist hatch.",
+     "leads_to": "hoist_hatch_9"
+    }
+   }
+  ],
+  "move": {
+   "to": "Tea-Pantry Parlor",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to pantry_parlor_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 40.3,
+    "tokens": 9467,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "pantry_parlor_1"
+ },
+ {
+  "turn": 8,
+  "action": "“I’ll take the charcoal, please,” I say, keeping my rake tucked close. As the dockhand shifts, I duck behind the tea-chests and feel along the wall for a hidden latch beneath the hoist hatch.",
+  "before": "The player is in pantry_parlor_1 (Tea-Pantry Parlor).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_438: upper hoist hatch, here. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- pantry_parlor_1: Tea-Pantry Parlor, 7 by 6 m, inside, here. Narrow steam-fogged room with brass charcoal-wick urns, oilcloth tables, wet calico curtains, and stacked tea-chests beneath the shuttered hoist hatch. Ways out: front_door_128, hoist_hatch_9, hoist_hatch_438.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: zinc municipal specimen box, bullseye oil lantern, zinc municipal specimen box. People about: nobody.",
+  "narration": "\"I’ll take the charcoal, please,\" you say, tucking the iron dredge rake tight against your ribs. The counter-woman reaches for a fresh wick beside the hissing brass urn, its scald-steam still muttering wetly. As the drowsy dockhand shifts his elbows on the oilcloth table, you slip behind the stacked tea-chests. Your wet fingers sweep the damp plaster beneath the upper hoist hatch until they catch a cold, salt-crusted iron pull recessed behind a loose board. You yank it. Overhead, the timber shutters unlatch with a sharp clack and swing ajar, exposing a low timber-raftered hoist loft smelling of wet hemp, brine, and sweating copper mains. The counter-woman’s head snaps toward the noise just as the slatted front door bangs inward. Barnaby Clout’s bullseye lantern stabs through the steam, his brass-tipped pike clearing the threshold. \"Seen a mudlark come in here, missus?\"",
+  "summary": "Sable ordered charcoal to stall the counter-woman, ducked behind the tea-chests, and pulled a hidden latch to unbolt the upper hoist hatch onto a loft just as Barnaby Clout entered the tea-pantry.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "Hoist Loft",
+    "from": "hoist_hatch_438",
+    "level": "inside",
+    "size": [
+     10,
+     6
+    ],
+    "look": "Low timber-raftered loft smelling of wet hemp and brine, cluttered with empty tea-crates, pulley tackle, and sweating copper mains.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "hoist_loft_1",
+    "name": "Hoist Loft",
+    "notes": "drawn inside behind hoist_hatch_438, 10 by 6 m",
+    "wish": {
+     "name": "Hoist Loft",
+     "from": "hoist_hatch_438",
+     "level": "inside",
+     "size": [
+      10,
+      6
+     ],
+     "look": "Low timber-raftered loft smelling of wet hemp and brine, cluttered with empty tea-crates, pulley tackle, and sweating copper mains.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 35.7,
+    "tokens": 28302,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "pantry_parlor_1"
+ },
+ {
+  "turn": 9,
+  "action": "I scramble up through the open hoist hatch into the loft, trying not to knock over any tea-crates. Then I feel along the rafters for a way onto the roof.",
+  "before": "The player is in pantry_parlor_1 (Tea-Pantry Parlor).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- pantry_parlor_1: Tea-Pantry Parlor, 7 by 6 m, inside, here. Narrow steam-fogged room with brass charcoal-wick urns, oilcloth tables, wet calico curtains, and stacked tea-chests beneath the shuttered hoist hatch. Ways out: front_door_128, hoist_hatch_9, hoist_hatch_438.\n- hoist_hatch_438: upper hoist hatch, here. LEADS TO hoist_loft_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- hoist_loft_1: Hoist Loft, 10 by 6 m, inside, here. Low timber-raftered loft smelling of wet hemp and brine, cluttered with empty tea-crates, pulley tackle, and sweating copper mains. Ways out: hoist_hatch_438, light_well_449.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: zinc municipal specimen box, bullseye oil lantern, zinc municipal specimen box. People about: nobody.",
+  "narration": "You hook your iron dredge rake over the lip of the open hoist hatch and haul yourself off the stacked tea-chests into the loft. A crate scrapes softly beneath your boot, but nothing topples. Below, the counter-woman’s sharp voice rises in protest as Barnaby Clout’s heavy tread crosses the parlor floorboards and his brass-tipped pike knocks against timber.\n\nCrouching in the low, raftered gloom among empty tea-crates, coiled pulley tackle, and sweating copper mains, you breathe wet hemp and brine. Your palms sweep the slick beams overhead, searching for a trapdoor or way onto the roof. The timbers are solid and unbroken—no hatch gives onto the slates. Instead, at the far side of the loft, cold drizzle kisses your knuckles where a narrow light well cuts upward through the rafters. From below, Clout’s bullseye beam swings up through the open hoist hatch, striping the beams with yellow light.",
+  "summary": "Sable scrambled through the open hoist hatch into the cluttered loft without toppling any tea-crates, found no roof access along the rafters, and located a light well as Barnaby Clout's lantern swept up from the parlor.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "hoist_loft_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to hoist_loft_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 34.0,
+    "tokens": 28227,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "hoist_loft_1"
+ },
+ {
+  "turn": 10,
+  "action": "I edge toward the light well and peer down through the grate, keeping my lantern hooded. If there’s room, I’ll test the bars with my dredge rake for a way out.",
+  "before": "The player is in hoist_loft_1 (Hoist Loft).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- light_well_449: barred cellar light-well, here. Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- hoist_loft_1: Hoist Loft, 10 by 6 m, inside, here. Low timber-raftered loft smelling of wet hemp and brine, cluttered with empty tea-crates, pulley tackle, and sweating copper mains. Ways out: hoist_hatch_438, light_well_449.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: charcoal-weave respirator, iron dredge rake, brass-tipped clearing pike. People about: wharfside washerwoman, wharfside washerwoman.",
+  "narration": "You keep your lantern hooded and inch across the damp floorboards toward the barred light well, dodging the yellow lance of Barnaby Clout’s bullseye sweeping up through the hoist hatch. Cold drizzle beads on your charcoal-weave respirator as you peer down through the iron grate and the dark, salt-crusted casement behind it.\n\nBelow lies a sunken wash cellar, brick-vaulted and shimmering with ankle-deep brine. Two wharfside washerwomen hunch over steaming copper vats, muttering quiet wards into the scald-steam while municipal mains throb along the walls.\n\nWedging the tines of your iron dredge rake beside a salt-eaten bar, you lean your weight against the handle. Rust flakes away with a muted shriek, and the bar bends enough for a narrow squeeze downward. Behind you, Clout’s brass-tipped clearing pike hooks the hatch rim, and his boots scrape the stacked tea-crates as he hauls himself up.",
+  "summary": "Sable crept to the barred light well, spotted two washerwomen in a sunken wash cellar below, and bent a rusted bar with the dredge rake as Barnaby Clout began climbing through the hoist hatch.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "Sunken Wash Cellar",
+    "from": "light_well_449",
+    "level": "below",
+    "size": [
+     12,
+     8
+    ],
+    "look": "Brick-vaulted cellar ankle-deep in soapy brine, filled with steaming copper wash-vats and throbbing municipal mains.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "wash_cellar_1",
+    "name": "Sunken Wash Cellar",
+    "notes": "drawn below behind light_well_449, 12 by 8 m",
+    "wish": {
+     "name": "Sunken Wash Cellar",
+     "from": "light_well_449",
+     "level": "below",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Brick-vaulted cellar ankle-deep in soapy brine, filled with steaming copper wash-vats and throbbing municipal mains.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 34.8,
+    "tokens": 28055,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "hoist_loft_1"
+ },
+ {
+  "turn": 11,
+  "action": "I lower myself through the bent bars into the wash cellar, trying not to splash the brine or startle the washerwomen. “Sorry—do either of you know a way out that isn’t the hatch?”",
+  "before": "The player is in hoist_loft_1 (Hoist Loft).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- hoist_loft_1: Hoist Loft, 10 by 6 m, inside, here. Low timber-raftered loft smelling of wet hemp and brine, cluttered with empty tea-crates, pulley tackle, and sweating copper mains. Ways out: hoist_hatch_438, light_well_449.\n- light_well_449: barred cellar light-well, here. LEADS TO wash_cellar_1 Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars.\n- wash_cellar_1: Sunken Wash Cellar, 12 by 8 m, below, here. Brick-vaulted cellar ankle-deep in soapy brine, filled with steaming copper wash-vats and throbbing municipal mains. Ways out: light_well_449, duct_louver_451.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: charcoal-weave respirator, iron dredge rake, brass-tipped clearing pike. People about: wharfside washerwoman, wharfside washerwoman.",
+  "narration": "You hook your iron dredge rake over your forearm and ease feet-first through the bent bars of the light well, squeezing past the salt-crusted casement. Your boots kiss the ankle-deep soapy brine with barely a ripple. The brick-vaulted wash cellar reeks of lye and boiled pondweed, its walls shuddering with the pulse of throbbing municipal mains.\n\nThe two wharfside washerwomen freeze beside their steaming copper vats, wooden paddles raised mid-ward. Scald-steam curls between you, murmuring half-heard grievances.\n\n\"Sorry—do either of you know a way out that isn’t the hatch?\" you whisper through your charcoal-weave respirator.\n\nThe older woman eyes your damp trousers and the light well above, where Barnaby Clout’s heavy boots thud onto the loft floorboards and his yellow lantern beam sweeps past the grate. Wordlessly, she jerks her chin toward a slatted copper pipe-duct louver set high in the brick masonry across the cellar, trailing thin wisps of white steam.",
+  "summary": "Sable lowered themselves through the bent light-well bars into the sunken wash cellar and asked the washerwomen for an exit, and the older woman indicated a copper pipe-duct louver as Barnaby Clout reached the loft above.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "wash_cellar_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to wash_cellar_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 31.4,
+    "tokens": 8466,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "wash_cellar_1"
+ },
+ {
+  "turn": 12,
+  "action": "I brace the dredge rake against the brickwork and climb toward the copper pipe-duct louver, trying to lift its slats quietly.",
+  "before": "The player is in wash_cellar_1 (Sunken Wash Cellar).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- duct_louver_451: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- wash_cellar_1: Sunken Wash Cellar, 12 by 8 m, below, here. Brick-vaulted cellar ankle-deep in soapy brine, filled with steaming copper wash-vats and throbbing municipal mains. Ways out: light_well_449, duct_louver_451.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: brass-tipped clearing pike, tarred mooring skiff, iron dredge rake. People about: harbor mudlark.",
+  "narration": "You wedge the iron tines of your dredge rake into a crumbling mortar joint and haul yourself up the slick brick wall, your wet boots finding purchase on a protruding copper main. Beneath you, the older washerwoman stirs her steaming vat harder, sending up a thick veil of whispering scald-steam to mask the scrape of your heels.\n\nReaching the slatted iron louver, you ease your fingertips beneath the corroded lip and lift. The salt-caked frame gives with a damp, muffled groan, opening onto a low brick-lined steam conduit crawlway packed with sweating copper mains and a narrow, brine-crusted runnel. Warm vapor breathes over your face, smelling of wet flannel and iron.\n\nBehind you, a yellow lantern beam stabs straight down through the bent light-well bars. Barnaby Clout's rasping voice echoes off the vaulting: \"Who's down there?\"",
+  "summary": "Sable braced the dredge rake against the cellar brickwork to climb to the copper pipe-duct louver and quietly lifted its slats, revealing a steam conduit crawlway as Barnaby Clout shone his lantern through the light well.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "Steam Conduit Crawlway",
+    "from": "duct_louver_451",
+    "level": "below",
+    "size": [
+     18,
+     2
+    ],
+    "look": "Low brick-lined pipe tunnel packed with sweating copper mains, dripping condensation into a narrow brine-crusted runnel.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "conduit_crawlway_1",
+    "name": "Steam Conduit Crawlway",
+    "notes": "drawn below behind duct_louver_451, 18 by 2 m",
+    "wish": {
+     "name": "Steam Conduit Crawlway",
+     "from": "duct_louver_451",
+     "level": "below",
+     "size": [
+      18,
+      2
+     ],
+     "look": "Low brick-lined pipe tunnel packed with sweating copper mains, dripping condensation into a narrow brine-crusted runnel.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.5,
+    "tokens": 9171,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "wash_cellar_1"
+ },
+ {
+  "turn": 13,
+  "action": "I squeeze into the steam conduit crawlway and follow the brine-crusted runnel away from the light well, trying to find another way out.",
+  "before": "The player is in wash_cellar_1 (Sunken Wash Cellar).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- wash_cellar_1: Sunken Wash Cellar, 12 by 8 m, below, here. Brick-vaulted cellar ankle-deep in soapy brine, filled with steaming copper wash-vats and throbbing municipal mains. Ways out: light_well_449, duct_louver_451.\n- duct_louver_451: copper pipe-duct louver, here. LEADS TO conduit_crawlway_1 Slatted iron vent set high in brick masonry, trailing thin wisps of white steam.\n- conduit_crawlway_1: Steam Conduit Crawlway, 18 by 2 m, below, here. Low brick-lined pipe tunnel packed with sweating copper mains, dripping condensation into a narrow brine-crusted runnel. Ways out: duct_louver_451, duct_louver_452.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: brass-tipped clearing pike, tarred mooring skiff, iron dredge rake. People about: harbor mudlark.",
+  "narration": "You haul your boots through the slatted louver and pull your iron dredge rake in behind you, easing the frame shut as best you can. Behind you in the wash cellar, Barnaby Clout's brass-tipped clearing pike clangs against the light-well bars while the washerwomen answer him with slow, deliberate confusion.\n\nOn hands and knees, you crawl eighteen metres along the narrow brick-lined tunnel. Sweating copper mains throb beside your ribs, warm and oily, dripping tepid condensation into the brine-crusted runnel beneath your palms. Scald-steam ghosts past your respirator, carrying faint, half-drowned murmurs from the municipal pipes.\n\nThe crawlway ends at a second slatted copper pipe-duct louver, its iron fins furred with mineral salt. Thin draughts of cold, rain-soaked air seep between the slats, smelling of wet flannel and harbour silt, while rhythmic pipe-thuds shudder through the mortar under your knees.",
+  "summary": "Sable squeezed into the steam conduit crawlway and followed the brine-crusted runnel eighteen metres to a second slatted louver while Barnaby Clout questioned the washerwomen in the cellar behind them.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "conduit_crawlway_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to conduit_crawlway_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 33.1,
+    "tokens": 8784,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "conduit_crawlway_1"
+ },
+ {
+  "turn": 14,
+  "action": "I ease the louver open and peer out, listening for the watchman before I climb through. If the lane’s clear, I’ll drop down and look for a way into the nearby tenement’s cellar.",
+  "before": "The player is in conduit_crawlway_1 (Steam Conduit Crawlway).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- duct_louver_452: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- conduit_crawlway_1: Steam Conduit Crawlway, 18 by 2 m, below, here. Low brick-lined pipe tunnel packed with sweating copper mains, dripping condensation into a narrow brine-crusted runnel. Ways out: duct_louver_451, duct_louver_452.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: tarred mooring skiff, zinc municipal specimen box, bullseye oil lantern. People about: waterboard watchman.",
+  "narration": "You ease the salt-furred slats of the pipe-duct louver open and peer through, holding your iron dredge rake steady. No open lane lies beyond—the vent opens high in the brick wall of a low, vaulted tenement cellar, where cold, rain-soaked draughts seep through weeping mortar. You listen through the hiss of your respirator. Aside from the steady thud of municipal pipes and oily condensation dripping into shallow black puddles, the vault is still.\n\nSatisfied it is clear, you wriggle through the louver and drop softly onto the slick flagstones. Against a salt-crusted brick pier sits an unlit bullseye oil lantern beside a zinc municipal specimen box, its lid beaded with tepid condensate. Before you can examine it, heavy boots thump across the floorboards directly overhead, and a waterboard watchman's gravelly cough reverberates down through the damp timber joists.",
+  "summary": "Sable eased open the pipe-duct louver to find no lane beyond, dropped into a vaulted tenement cellar holding a bullseye oil lantern and zinc municipal specimen box, and heard a waterboard watchman pacing overhead.",
+  "wish": "redirected",
+  "declared": [
+   {
+    "name": "Tenement Cellar",
+    "from": "duct_louver_452",
+    "level": "below",
+    "size": [
+     8,
+     6
+    ],
+    "look": "Low vaulted brick cellar with weeping mortar, shallow black puddles, and salt-crusted pipe piers beneath the tenement.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "tenement_cellar_1",
+    "name": "Tenement Cellar",
+    "notes": "drawn below behind duct_louver_452, 8 by 6 m",
+    "wish": {
+     "name": "Tenement Cellar",
+     "from": "duct_louver_452",
+     "level": "below",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Low vaulted brick cellar with weeping mortar, shallow black puddles, and salt-crusted pipe piers beneath the tenement.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "Tenement Cellar",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to tenement_cellar_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 46.7,
+    "tokens": 10474,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "tenement_cellar_1"
+ },
+ {
+  "turn": 15,
+  "action": "I crouch behind the salt-crusted pier and inspect the zinc specimen box, trying to lift its lid without making a sound.",
+  "before": "The player is in tenement_cellar_1 (Tenement Cellar).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- duct_louver_453: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- tenement_cellar_1: Tenement Cellar, 8 by 6 m, below, here. Low vaulted brick cellar with weeping mortar, shallow black puddles, and salt-crusted pipe piers beneath the tenement. Ways out: duct_louver_452, duct_louver_453.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: fingered brown eel, fingered brown eel, lidded fish bucket. People about: dockside fisherman.",
+  "narration": "You tuck your dredge rake close and crouch behind the salt-crusted brick pier, nudging the unlit bullseye lantern aside. A stamped Waterboard tag dangles from the zinc box's handle, its lead seal already cracked. Pressing your thumbs beneath the beaded rim, you coax the lid up without a scrape.\n\nInside, cushioned in oily flannel, rests a stoppered glass phial of cloudy, lukewarm brine. Curled within the liquid is a pale, five-jointed digit—too small for a man's, too neat for any honest fish—beside a folded sampling manifest stamped for Quadrant Four.\n\nDirectly overhead, the watchman's heavy boots halt. The damp timber joists groan as his weight shifts, followed by a soft jingle of brass keys and a phlegmy cough. Across the black puddles, the far copper pipe-duct louver breathes a thin wisp of white steam into the vault.",
+  "summary": "Sable crouched behind the salt-crusted pier, silently opened the zinc specimen box to find a phial holding a pale five-jointed digit and a Quadrant Four sampling manifest, and heard the watchman halt overhead.",
+  "wish": "none",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.6,
+    "tokens": 9106,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "tenement_cellar_1"
+ },
+ {
+  "turn": 16,
+  "action": "I fold the Quadrant Four manifest into my coat and pocket the sealed phial, trying not to think about the little finger. Then I slip through the steaming louver and follow the conduit toward the wharfside tenement.",
+  "before": "The player is in tenement_cellar_1 (Tenement Cellar).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- duct_louver_453: copper pipe-duct louver, here. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_44: shut front door of tea_pantry_4, 18 m north. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- tenement_cellar_1: Tenement Cellar, 8 by 6 m, below, here. Low vaulted brick cellar with weeping mortar, shallow black puddles, and salt-crusted pipe piers beneath the tenement. Ways out: duct_louver_452, duct_louver_453.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: fingered brown eel, fingered brown eel, lidded fish bucket. People about: dockside fisherman.",
+  "narration": "You fold the Quadrant Four manifest into your damp coat and slip the stoppered phial into a pocket, its glass still faintly warm against your ribs. Overhead, the joists groan as the watchman shifts his weight, keys chiming softly. Keeping low behind the salt-crusted pier, you ease across the black puddles to the far copper pipe-duct louver.\n\nWith the iron slats lifted just wide enough, you haul yourself and your dredge rake into a narrow brick steam conduit. Lukewarm vapour beads on the riveted pipes as they thud with a slow, wet pulse. You crawl twenty-six metres north-east through the brine-crusted channel, elbows scraping slick mortar, until the passage ends at another slatted iron louver set into the masonry of the wharfside tenement.\n\nBehind you, metallic footsteps echo faintly down the duct. Ahead, through the steaming slats, a kettle hisses and low, wet murmurs drift from the other side.",
+  "summary": "Sable pocketed the Quadrant Four manifest and stoppered phial, slipped through the steaming pipe-duct louver, and crawled twenty-six metres north-east along a steam conduit to the wharfside tenement's louver.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "Wharfside Steam Conduit",
+    "from": "duct_louver_453",
+    "level": "below",
+    "size": [
+     26,
+     2
+    ],
+    "look": "Narrow brine-crusted brick conduit carrying shuddering copper steam pipes in lukewarm vapour.",
+    "leads_to": "duct_louver_7"
+   }
+  ],
+  "drawn": [
+   {
+    "id": "steam_conduit_1",
+    "name": "Wharfside Steam Conduit",
+    "notes": "drawn below behind duct_louver_453, 26 by 2 m; comes out at front_door_44 by duct_louver_7",
+    "wish": {
+     "name": "Wharfside Steam Conduit",
+     "from": "duct_louver_453",
+     "level": "below",
+     "size": [
+      26,
+      2
+     ],
+     "look": "Narrow brine-crusted brick conduit carrying shuddering copper steam pipes in lukewarm vapour.",
+     "leads_to": "duct_louver_7"
+    }
+   }
+  ],
+  "move": {
+   "to": "Wharfside Steam Conduit",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to steam_conduit_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.9,
+    "tokens": 28517,
+    "complaints": []
+   }
+  ],
+  "at": [
+   766,
+   724
+  ],
+  "inside": "steam_conduit_1"
+ },
+ {
+  "turn": 17,
+  "action": "I ease the louver open and slip into wharfside tenement 12, keeping my lantern hooded as I listen for the kettle and those wet murmurs.",
+  "before": "The player is in steam_conduit_1 (Wharfside Steam Conduit).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m north; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 14 m east; runs out of sight nearby. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 54 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- light_well_450: barred cellar light-well, here. Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars. BEYOND IT: inside or below, any size to 80 m\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 12 m east. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m north-west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 26 m north-east. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 30 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_45: shut front door of curing_house_4, 18 m north. Wide tarred timber double-doors warped by damp and bolted with iron bars. BEYOND IT: inside, up to 12 by 9 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 20 m west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 26 m north-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 57 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_126: shut front door of wharfside_tenement_35, 35 m west. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_130: shut front door of tea_pantry_14, 37 m east. Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- steam_conduit_1: Wharfside Steam Conduit, 26 by 2 m, below, here. Narrow brine-crusted brick conduit carrying shuddering copper steam pipes in lukewarm vapour. Ways out: duct_louver_453, front_door_44, light_well_450.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 1 m west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 2 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- tea_pantry_13: dockside tea-pantry, 3 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_73: wharfside tenement, 14 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- slip_shed_11: boatbuilder slip-shed, 14 m west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- curing_house_4: vinegar-boiler fish curing house, 19 m north. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 19 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 20 m north-west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- wharfside_tenement_12: wharfside tenement, 23 m north-east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- wharfside_tenement_35: wharfside tenement, 30 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_74: salt-bonded warehouse, 32 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_11: salt-bonded warehouse, 32 m north-east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_14: dockside tea-pantry, 33 m east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_128: shut front door of tea_pantry_13, 8 m north-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- pumping_station_9: waterboard pumping station, 41 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_10: salt-bonded warehouse, 43 m north-west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- front_door_44: shut front door of tea_pantry_4, 18 m north. LEADS TO steam_conduit_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- open_doorway_1: open doorway of and_spillway_1, 23 m north-west. The way in, standing open.\n- curing_house_9: vinegar-boiler fish curing house, 59 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- charcoal_standpipe_2: licensed charcoal standpipe, 39 m north-west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n\nSmall things about today: calcified silt figure, calcified silt figure, brass-tipped clearing pike. People about: waterboard watchman.",
+  "narration": "You pry the warm iron slats of the louver open with your dredge rake, careful not to scrape the brick, and drop softly into a steam-hazed scullery inside the wharfside tenement. Keeping your bullseye lantern hooded, you crouch beside a dripping slate sink. No one stands at the coal hob, yet a black iron kettle spits thick white scald-steam into the damp air. The wet murmurs are coming from its spout—a thin, bubbling chorus of drowned voices whispering grievances about Quadrant Four and \"sealed boxes that bite back.\" On the salt-crusted shelf above the sink sits a small calcified silt figure, its fingers fused like an eel's fins. Across the flagged floor, the narrow painted plank front door stands shut. Behind you, metal scrapes inside the brick conduit as the watchman draws closer to the louver.",
+  "summary": "Sable eased open the louver into the wharfside tenement's empty scullery, heard drowned voices murmuring from a steaming kettle beside a calcified silt figure, and spotted the shut front door as the watchman neared the conduit behind them.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "Tenement Scullery",
+    "from": "duct_louver_7",
+    "level": "inside",
+    "size": [
+     8,
+     6
+    ],
+    "look": "Steam-hazed brick scullery with a hissing iron kettle on a coal hob, a slate sink, and a shut plank front door.",
+    "leads_to": "front_door_46"
+   }
+  ],
+  "drawn": [
+   {
+    "id": "tenement_scullery_1",
+    "name": "Tenement Scullery",
+    "notes": "drawn inside behind duct_louver_7, 8 by 6 m; comes out at front_door_45 by front_door_46",
+    "wish": {
+     "name": "Tenement Scullery",
+     "from": "duct_louver_7",
+     "level": "inside",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Steam-hazed brick scullery with a hissing iron kettle on a coal hob, a slate sink, and a shut plank front door.",
+     "leads_to": "front_door_46"
+    }
+   }
+  ],
+  "move": {
+   "to": "Tenement Scullery",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes 9 m east to tenement_scullery_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 32.9,
+    "tokens": 9028,
+    "complaints": []
+   }
+  ],
+  "at": [
+   772,
+   742
+  ],
+  "inside": "tenement_scullery_1"
+ },
+ {
+  "turn": 18,
+  "action": "I slide the pale five-jointed digit toward the kettle spout and listen to see whether the drowned voices recognize it. Then I ease toward the front door, ready to slip into the fish-gutter wynd if the watchman reaches the louver.",
+  "before": "The player is in tenement_scullery_1 (Tenement Scullery).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 8 m south; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 8 m east; runs out of sight south. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 36 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- light_well_451: barred cellar light-well, here. Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars. BEYOND IT: inside or below, any size to 80 m\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 16 m west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 23 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 14 m east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 21 m south-east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 48 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_287: shut front door of wharfside_tenement_74, 25 m south. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 8 by 10 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 29 m south-west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_47: shut front door of bonded_warehouse_11, 30 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 64 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- tenement_scullery_1: Tenement Scullery, 8 by 6 m, inside, here. Steam-hazed brick scullery with a hissing iron kettle on a coal hob, a slate sink, and a shut plank front door. Ways out: duct_louver_7, front_door_45, light_well_451.\n- curing_house_4: vinegar-boiler fish curing house, 1 m north-east. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 6 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 8 m north-east. LEADS TO tenement_scullery_1 Slatted iron vent set high in brick masonry, trailing thin wisps of white steam.\n- wharfside_tenement_12: wharfside tenement, 9 m east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- and_spillway_1: tidal sluice archway and spillway, 17 m west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- tea_pantry_13: dockside tea-pantry, 17 m south-west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 17 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 20 m south. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 20 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_11: salt-bonded warehouse, 21 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- slip_shed_11: boatbuilder slip-shed, 25 m south-west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- front_door_45: shut front door of curing_house_4, 1 m south-east. LEADS TO tenement_scullery_1 Wide tarred timber double-doors warped by damp and bolted with iron bars.\n- tea_pantry_14: dockside tea-pantry, 32 m south-east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- wharfside_tenement_73: wharfside tenement, 32 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_44: shut front door of tea_pantry_4, 10 m west. LEADS TO steam_conduit_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- wharfside_tenement_35: wharfside tenement, 39 m south-west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_128: shut front door of tea_pantry_13, 18 m south-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- bonded_warehouse_10: salt-bonded warehouse, 45 m west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_55: salt-bonded warehouse, 46 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m west. The way in, standing open.\n- pumping_station_9: waterboard pumping station, 50 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_74: salt-bonded warehouse, 50 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- charcoal_standpipe_2: licensed charcoal standpipe, 40 m west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n- steam_main_81: overhead steam main, 40 m south. Thick lagged iron pipe clamped to stone brackets, dripping dark condensation from flanged joints.\n- curing_house_9: vinegar-boiler fish curing house, 67 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n\nSmall things about today: zinc municipal specimen box, tarred mooring skiff, charcoal tea-wick flask. People about: nobody.",
+  "narration": "You draw the stoppered phial from your pocket and hold the pale five-jointed digit into the kettle's plume of scald-steam. At once the bubbling chorus pitches sharp and wet. Condensation beads on the glass like tears as the drowned voices hiss in unison: \"Barnaby's tallies—Quadrant Four—they cut us at the intake grate and bottled the proof!\" The steam curls greedily around your knuckles, tasting of copper and boiled pondweed, while the calcified silt figure on the shelf seems to tilt toward the spout. Pocketing the phial, you pad across the damp flagstones to the shut front door, fingers resting on its cold iron bolt, ready to slip east toward the fish-gutter wynd. Behind you, the copper louver clatters violently open; a beam of yellow lantern-light slashes through the steam haze as the watchman's gloved hand grips the frame.",
+  "summary": "Sable held the stoppered five-jointed digit to the steaming kettle, heard the drowned voices denounce Barnaby's Quadrant Four tallies, and eased to the shut front door as the watchman forced open the louver.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 33.7,
+    "tokens": 8835,
+    "complaints": []
+   }
+  ],
+  "at": [
+   772,
+   742
+  ],
+  "inside": "tenement_scullery_1"
+ },
+ {
+  "turn": 19,
+  "action": "I ease the front door open and slip east into the fish-gutter wynd, keeping the phial tucked away and listening for the watchman behind me. I’ll check the brine-slick drain for a way down or a place to hide.",
+  "before": "The player is in tenement_scullery_1 (Tenement Scullery).\n\nROADS AND WATER\n- cobble_avenue_1: quayside cobble avenue, nearest 8 m south; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- gutter_wynd_14: fish-gutter wynd, nearest 8 m east; runs out of sight south. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- outflow_culvert_5: municipal outflow culvert, nearest 36 m north-east; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- light_well_451: barred cellar light-well, here. Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars. BEYOND IT: inside or below, any size to 80 m\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 16 m west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 23 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_46: shut front door of wharfside_tenement_12, 14 m east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 21 m south-east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 48 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_287: shut front door of wharfside_tenement_74, 25 m south. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 8 by 10 m; or below, any size\n- front_door_127: shut front door of slip_shed_11, 29 m south-west. Tall sliding plank shutter hung on a rusted overhead iron track. BEYOND IT: inside, up to 11 by 16 m; or below, any size\n- front_door_47: shut front door of bonded_warehouse_11, 30 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 64 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- tenement_scullery_1: Tenement Scullery, 8 by 6 m, inside, here. Steam-hazed brick scullery with a hissing iron kettle on a coal hob, a slate sink, and a shut plank front door. Ways out: duct_louver_7, front_door_45, light_well_451.\n- curing_house_4: vinegar-boiler fish curing house, 1 m north-east. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- tea_pantry_4: dockside tea-pantry, 6 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 8 m north-east. LEADS TO tenement_scullery_1 Slatted iron vent set high in brick masonry, trailing thin wisps of white steam.\n- wharfside_tenement_12: wharfside tenement, 9 m east. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- and_spillway_1: tidal sluice archway and spillway, 17 m west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- tea_pantry_13: dockside tea-pantry, 17 m south-west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 17 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 20 m south. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- wharfside_tenement_74: wharfside tenement, 20 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- bonded_warehouse_11: salt-bonded warehouse, 21 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- slip_shed_11: boatbuilder slip-shed, 25 m south-west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- front_door_45: shut front door of curing_house_4, 1 m south-east. LEADS TO tenement_scullery_1 Wide tarred timber double-doors warped by damp and bolted with iron bars.\n- tea_pantry_14: dockside tea-pantry, 32 m south-east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- wharfside_tenement_73: wharfside tenement, 32 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_44: shut front door of tea_pantry_4, 10 m west. LEADS TO steam_conduit_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- wharfside_tenement_35: wharfside tenement, 39 m south-west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_128: shut front door of tea_pantry_13, 18 m south-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- bonded_warehouse_10: salt-bonded warehouse, 45 m west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_55: salt-bonded warehouse, 46 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- open_doorway_1: open doorway of and_spillway_1, 23 m west. The way in, standing open.\n- pumping_station_9: waterboard pumping station, 50 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- bonded_warehouse_74: salt-bonded warehouse, 50 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- charcoal_standpipe_2: licensed charcoal standpipe, 40 m west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n- steam_main_81: overhead steam main, 40 m south. Thick lagged iron pipe clamped to stone brackets, dripping dark condensation from flanged joints.\n- curing_house_9: vinegar-boiler fish curing house, 67 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n\nSmall things about today: zinc municipal specimen box, tarred mooring skiff, charcoal tea-wick flask. People about: nobody.",
+  "narration": "You slide the cold iron bolt back and ease the warped tarred double-doors open just enough to slip through, pulling them nearly shut behind you. Tucking the phial tight inside your coat, you pad eight metres east into the fish-gutter wynd. Rain beads on the narrow flagstones, sloping toward a central drain slick with brine and grey scale-slime. You crouch to inspect it, but the channel is only a shallow carved runnel—no grate, no way down, and nowhere to hide from sight. Behind you, boots thud across the scullery flagstones and the timber doors groan as the watchman pushes after you, a yellow lantern-glow spilling onto the wet flags. To the east, the shut painted plank door of the leaning wharfside tenement sits atop two worn stone steps; to the south, the wynd dips toward the quayside cobble avenue and out of sight.",
+  "summary": "Sable slipped through the front door east into the fish-gutter wynd, found the brine-slick central drain too shallow to hide in or enter, and heard the watchman push through the scullery doors behind them.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "gutter_wynd_14",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes 0 m north to gutter_wynd_14",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 40.8,
+    "tokens": 10203,
+    "complaints": []
+   }
+  ],
+  "at": [
+   782,
+   746
+  ],
+  "inside": null
+ },
+ {
+  "turn": 20,
+  "action": "I hurry south down the fish-gutter wynd toward the quayside avenue, keeping the phial tucked tight and my lantern low. At the first shadowed doorway, I’ll look for a back way or somewhere to hide before the watchman catches up.",
+  "before": "The player is out in the open.\n\nROADS AND WATER\n- gutter_wynd_14: fish-gutter wynd, nearest 2 m south-west; runs out of sight north, south. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m south; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- outflow_culvert_5: municipal outflow culvert, nearest 24 m north; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- undercroft_archway_239: vaulted undercroft archway, 11 m north. Low stone arch recessed beneath a viaduct, closed only by a hanging iron chain. BEYOND IT: surface, up to 6 by 6 m; or below, any size to 80 m\n- stone_steps_40: submerged stone steps, 18 m north. Slimy limestone stairs descending straight down from the quay wall into the oily water. BEYOND IT: below, any size to 80 m; no room on the surface\n- light_well_21: barred cellar light-well of baffle_chandlery_14, 24 m north. Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 26 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- undercroft_archway_240: vaulted undercroft archway, 28 m north. Low stone arch recessed beneath a viaduct, closed only by a hanging iron chain. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_46: shut front door of wharfside_tenement_12, 7 m south-east. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 10 by 8 m; or below, any size\n- front_door_288: shut front door of baffle_chandlery_24, 11 m north. Half-glazed wooden shop door with a tarnished brass handle and flaking sign. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 19 m south. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_47: shut front door of bonded_warehouse_11, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 53 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_211: shut front door of baffle_chandlery_14, 28 m north. Half-glazed wooden shop door with a tarnished brass handle and flaking sign. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_287: shut front door of wharfside_tenement_74, 28 m south. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 8 by 10 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 74 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- wharfside_tenement_12: wharfside tenement, 1 m north. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 2 m north-west. LEADS TO tenement_scullery_1 Slatted iron vent set high in brick masonry, trailing thin wisps of white steam.\n- curing_house_4: vinegar-boiler fish curing house, 3 m north-west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- bonded_warehouse_11: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_4: dockside tea-pantry, 15 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 19 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- sluice_catwalk_40: iron sluice catwalk, 23 m north. Perforated cast-iron grating with riveted handrails spanning above the tide-gates and frothy spillways.\n- wharfside_tenement_74: wharfside tenement, 24 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- baffle_chandlery_14: charcoal-baffle chandlery, 25 m north. Narrow timber-fronted shop with fogged display panes packed with brass valves, filter-cloth, and respirator masks.\n- tea_pantry_13: dockside tea-pantry, 25 m south-west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 26 m west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 27 m south-west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- tea_pantry_14: dockside tea-pantry, 27 m south-east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- tea_pantry_24: dockside tea-pantry, 28 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- slip_shed_11: boatbuilder slip-shed, 34 m south-west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- front_door_45: shut front door of curing_house_4, 9 m south-west. LEADS TO tenement_scullery_1 Wide tarred timber double-doors warped by damp and bolted with iron bars.\n- slip_shed_16: boatbuilder slip-shed, 36 m north. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- wharfside_tenement_73: wharfside tenement, 38 m south-west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_44: shut front door of tea_pantry_4, 19 m west. LEADS TO steam_conduit_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- bonded_warehouse_55: salt-bonded warehouse, 47 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_56: salt-bonded warehouse, 48 m north. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_35: wharfside tenement, 48 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_128: shut front door of tea_pantry_13, 27 m south-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- bonded_warehouse_10: salt-bonded warehouse, 54 m west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_74: salt-bonded warehouse, 54 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- pumping_station_9: waterboard pumping station, 59 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- steam_main_81: overhead steam main, 42 m south. Thick lagged iron pipe clamped to stone brackets, dripping dark condensation from flanged joints.\n- charcoal_standpipe_2: licensed charcoal standpipe, 49 m west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n- curing_house_9: vinegar-boiler fish curing house, 77 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n\nSmall things about today: charcoal tea-wick flask, tarred mooring skiff, iron dredge rake. People about: harbor mudlark.",
+  "narration": "You hurry south down the slick fish-gutter wynd toward the quayside cobble avenue eleven metres ahead, holding the stoppered phial tight inside your coat and hooding your lantern low. Seven metres south-east, the narrow painted plank door of the leaning wharfside tenement sits in shadow atop its two worn stone steps. You scramble up, lift the unbolted iron latch, and ease inside just as the watchman's yellow lantern-beam sweeps the wet flagstones behind you. The cramped vestibule smells of boiled flannel and damp limewash, with no back way out—only dripping oilcloth coats on wall pegs, a salt-crusted laundry tub, and a discarded charcoal tea-wick flask. You wedge yourself behind the tub and hanging coats, holding your breath. Outside, heavy boots splash down the wynd past the threshold, pausing briefly before slogging south toward the gaslit cobble avenue.",
+  "summary": "Sable hurried south down the fish-gutter wynd, slipped through the wharfside tenement's front door into a cramped vestibule, and hid behind a laundry tub as the watchman slogged past toward the quayside cobble avenue.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "tenement_vestibule_1",
+    "from": "front_door_46",
+    "level": "inside",
+    "size": [
+     6,
+     4
+    ],
+    "look": "Cramped damp vestibule of peeling limewash, hung with dripping oilcloth coats beside a salt-crusted laundry tub and a discarded charcoal tea-wick flask.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "tenement_vestibule_1_1",
+    "name": "tenement_vestibule_1",
+    "notes": "drawn inside behind front_door_46, 6 by 4 m",
+    "wish": {
+     "name": "tenement_vestibule_1",
+     "from": "front_door_46",
+     "level": "inside",
+     "size": [
+      6,
+      4
+     ],
+     "look": "Cramped damp vestibule of peeling limewash, hung with dripping oilcloth coats beside a salt-crusted laundry tub and a discarded charcoal tea-wick flask.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "tenement_vestibule_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to tenement_vestibule_1_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 43.2,
+    "tokens": 10971,
+    "complaints": []
+   }
+  ],
+  "at": [
+   782,
+   746
+  ],
+  "inside": "tenement_vestibule_1_1"
+ },
+ {
+  "turn": 21,
+  "action": "I wait until the boots fade, then ease out from behind the coats and tub, lantern hooded. I slip back into the wynd and head north, looking for a cellar entrance or another way off the street.",
+  "before": "The player is in tenement_vestibule_1_1 (tenement_vestibule_1).\n\nROADS AND WATER\n- gutter_wynd_14: fish-gutter wynd, nearest 2 m south-west; runs out of sight north, south. Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime.\n- cobble_avenue_1: quayside cobble avenue, nearest 11 m south; runs out of sight east, west. Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps.\n- outflow_culvert_5: municipal outflow culvert, nearest 24 m north; flows east, 6 m wide; runs out of sight north-east. Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments.\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- hoist_hatch_439: upper hoist hatch, here. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside or below, any size to 80 m\n- undercroft_archway_239: vaulted undercroft archway, 11 m north. Low stone arch recessed beneath a viaduct, closed only by a hanging iron chain. BEYOND IT: surface, up to 6 by 6 m; or below, any size to 80 m\n- stone_steps_40: submerged stone steps, 18 m north. Slimy limestone stairs descending straight down from the quay wall into the oily water. BEYOND IT: below, any size to 80 m; no room on the surface\n- light_well_21: barred cellar light-well of baffle_chandlery_14, 24 m north. Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- duct_louver_6: copper pipe-duct louver of tea_pantry_4, 25 m west. Slatted iron vent set high in brick masonry, trailing thin wisps of white steam. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- hoist_hatch_10: upper hoist hatch of bonded_warehouse_30, 26 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- undercroft_archway_240: vaulted undercroft archway, 28 m north. Low stone arch recessed beneath a viaduct, closed only by a hanging iron chain. BEYOND IT: below, any size to 80 m; no room on the surface\n- front_door_288: shut front door of baffle_chandlery_24, 11 m north. Half-glazed wooden shop door with a tarnished brass handle and flaking sign. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_129: shut front door of bonded_warehouse_30, 19 m south. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- front_door_47: shut front door of bonded_warehouse_11, 22 m east. Low arched cart-entry closed by heavy sheet-iron gates and a chain. BEYOND IT: inside, up to 18 by 12 m; or below, any size\n- hoist_hatch_28: upper hoist hatch of bonded_warehouse_74, 53 m south. Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib. BEYOND IT: inside, up to 12 by 18 m; or below, any size\n- front_door_211: shut front door of baffle_chandlery_14, 28 m north. Half-glazed wooden shop door with a tarnished brass handle and flaking sign. BEYOND IT: inside, up to 8 by 7 m; or below, any size\n- front_door_287: shut front door of wharfside_tenement_74, 28 m south. Narrow painted plank door set two worn stone steps above the greasy cobbles. BEYOND IT: inside, up to 8 by 10 m; or below, any size\n- coal_chute_6: iron cellar coal-chute, 74 m west. Hinged cast-iron plate set flush in the wet pavement beside a tenement wall. BEYOND IT: below, any size to 80 m; no room on the surface\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- tenement_vestibule_1_1: tenement_vestibule_1, 6 by 4 m, inside, here. Cramped damp vestibule of peeling limewash, hung with dripping oilcloth coats beside a salt-crusted laundry tub and a discarded charcoal tea-wick flask. Ways out: front_door_46, hoist_hatch_439.\n- wharfside_tenement_12: wharfside tenement, 1 m north. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- duct_louver_7: copper pipe-duct louver of wharfside_tenement_12, 2 m north-west. LEADS TO tenement_scullery_1 Slatted iron vent set high in brick masonry, trailing thin wisps of white steam.\n- curing_house_4: vinegar-boiler fish curing house, 3 m north-west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n- bonded_warehouse_11: salt-bonded warehouse, 12 m east. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- tea_pantry_4: dockside tea-pantry, 15 m west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- bonded_warehouse_30: salt-bonded warehouse, 19 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- sluice_catwalk_40: iron sluice catwalk, 23 m north. Perforated cast-iron grating with riveted handrails spanning above the tide-gates and frothy spillways.\n- wharfside_tenement_74: wharfside tenement, 24 m south. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- baffle_chandlery_14: charcoal-baffle chandlery, 25 m north. Narrow timber-fronted shop with fogged display panes packed with brass valves, filter-cloth, and respirator masks.\n- tea_pantry_13: dockside tea-pantry, 25 m south-west. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- and_spillway_1: tidal sluice archway and spillway, 26 m west. Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.\n- hoist_hatch_9: upper hoist hatch of tea_pantry_13, 27 m south-west. LEADS TO pantry_parlor_1 Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib.\n- tea_pantry_14: dockside tea-pantry, 27 m south-east. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- tea_pantry_24: dockside tea-pantry, 28 m north. Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.\n- front_door_46: shut front door of wharfside_tenement_12, 7 m south-east. LEADS TO tenement_vestibule_1_1 Narrow painted plank door set two worn stone steps above the greasy cobbles.\n- slip_shed_11: boatbuilder slip-shed, 34 m south-west. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- front_door_45: shut front door of curing_house_4, 9 m south-west. LEADS TO tenement_scullery_1 Wide tarred timber double-doors warped by damp and bolted with iron bars.\n- slip_shed_16: boatbuilder slip-shed, 36 m north. Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.\n- wharfside_tenement_73: wharfside tenement, 38 m south-west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_44: shut front door of tea_pantry_4, 19 m west. LEADS TO steam_conduit_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- bonded_warehouse_55: salt-bonded warehouse, 47 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_56: salt-bonded warehouse, 48 m north. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- wharfside_tenement_35: wharfside tenement, 48 m west. Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.\n- front_door_128: shut front door of tea_pantry_13, 27 m south-west. LEADS TO pantry_parlor_1 Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold.\n- bonded_warehouse_10: salt-bonded warehouse, 54 m west. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- bonded_warehouse_74: salt-bonded warehouse, 54 m south. Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.\n- pumping_station_9: waterboard pumping station, 59 m west. Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.\n- steam_main_81: overhead steam main, 42 m south. Thick lagged iron pipe clamped to stone brackets, dripping dark condensation from flanged joints.\n- charcoal_standpipe_2: licensed charcoal standpipe, 49 m west. Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.\n- curing_house_9: vinegar-boiler fish curing house, 77 m west. Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.\n\nSmall things about today: bullseye oil lantern, zinc municipal specimen box, charcoal-weave respirator. People about: harbor mudlark.",
+  "narration": "You wait behind the salt-crusted laundry tub and dripping oilcloth coats until the watchman's heavy boots fade south toward the quayside cobble avenue. Hooding your lantern low, you ease open the narrow painted plank door, descend the two worn stone steps, and slip back into the slick fish-gutter wynd. Keeping clear of the brine-coated central drain, you hurry eleven metres north through the cold drizzle. Here, a low vaulted undercroft archway yawns beneath a viaduct, closed only by a hanging iron chain—an immediate way off the flags. Close by sits a shut half-glazed shop door with a tarnished brass handle and flaking sign. Thirteen metres further north, beside the charcoal-baffle chandlery near the frothing outflow culvert, a sunken, iron-grated cellar light-well breaks the foundation. A hunched harbor mudlark pauses by the culvert's edge, peering down the alley through the mist as yellow gaslight flickers behind you.",
+  "summary": "Sable waited for the watchman's boots to fade, slipped out of the vestibule into the fish-gutter wynd, and moved eleven metres north to a chained undercroft archway with a barred cellar light-well visible further ahead.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "gutter_wynd_14",
+   "heading": "north",
+   "metres": 11,
+   "by_water": false
+  },
+  "moved": "goes 13 m north-west to gutter_wynd_14",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 39.6,
+    "tokens": 10593,
+    "complaints": []
+   }
+  ],
+  "at": [
+   782,
+   752
+  ],
+  "inside": null
+ }
+]

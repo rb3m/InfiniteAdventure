@@ -1,0 +1,186 @@
+{
+ "campaign": "demo",
+ "setting": "city",
+ "seed": 1888,
+ "generator": 2,
+ "as_of_turn": 18,
+ "when": "night, foggy, after rain",
+ "world": "gaslamp fantasy, soot, brine, municipal pipes, petty bureaucracy and wet dread",
+ "places": [
+  {
+   "id": "loc_barmouth_sluice_arch_four",
+   "name": "Under Archway Four, Barmouth Sluices",
+   "summary": "Greasy stone steps above the sucking low-tide outflow, sheltered under dripping brickwork beneath an iron inspection catwalk.",
+   "archetype": "quay",
+   "size": [
+    12.0,
+    6.0
+   ],
+   "level": "lower",
+   "people": [
+    {
+     "name": "Barnaby Clout",
+     "note": "Night sluice-tender smelling of caraway gin",
+     "look": {
+      "build": 1.1,
+      "height": 1.78,
+      "coat": "#3a3f38",
+      "hat": "cap"
+     }
+    }
+   ]
+  },
+  {
+   "id": "loc_iron_weir_lane",
+   "name": "Iron-Weir Lane",
+   "summary": "A narrow alley of weeping brick tenements above the sluices, choked with coal fog and shuddering municipal pipes.",
+   "archetype": "street",
+   "size": [
+    5,
+    22.0
+   ],
+   "level": "upper",
+   "people": [
+    {
+     "name": "Aproned Stranger",
+     "note": "Hooded figure in a heavy rubberized apron waiting in a tenement entryway with an oilcloth sack.",
+     "look": {
+      "build": 1.05,
+      "height": 1.82,
+      "coat": "#2b2d2f",
+      "hat": "hood"
+     }
+    }
+   ]
+  },
+  {
+   "id": "loc_sluicegate_causeway",
+   "name": "Sluicegate Causeway - Pneumatic Kiosk",
+   "summary": "A greasy four-lane thoroughfare beneath shuddering steam mains; crouched in the shadow of a rattling pneumatic kiosk.",
+   "archetype": "street",
+   "size": [
+    28.0,
+    12.0
+   ],
+   "level": "upper",
+   "people": [
+    {
+     "name": "Night Constables",
+     "note": "Municipal watchmen in oilskin capes with galvanic lanterns, distracted by noises down the causeway.",
+     "look": {
+      "build": 1.15,
+      "height": 1.83,
+      "coat": "#1f2a38",
+      "hat": "brim"
+     }
+    },
+    {
+     "name": "Deputy Docketeer Gudgeon",
+     "note": "Waterboard clerk concussed on the kiosk floor as the harbor purge hits",
+     "look": {
+      "build": 0.9,
+      "height": 1.68,
+      "coat": "#4a4e54",
+      "hat": "cap"
+     }
+    }
+   ]
+  },
+  {
+   "id": "loc_lower_sluice_walkway",
+   "name": "Lower Sluice Walkway - Weepers' Arch",
+   "summary": "Greasy timber gangway beneath weeping brick arches and shuddering steam mains, enveloped in sulfurous fog.",
+   "archetype": "quay",
+   "size": [
+    24.0,
+    4
+   ],
+   "level": "lower",
+   "people": [
+    {
+     "name": "Sluice-Watchman",
+     "note": "Municipal watchman in gutta-percha overalls, scalded and blowing an alarm horn at Weepers' Arch",
+     "look": {
+      "build": 1.15,
+      "height": 1.8,
+      "coat": "#3d352e",
+      "hat": "brim"
+     }
+    },
+    {
+     "name": "Weepers' Arch Night Watch",
+     "note": "Waterboard constables with bullseye lanterns closing in on Archway Seven following the horn alarm.",
+     "look": {
+      "build": 1.1,
+      "height": 1.81,
+      "coat": "#1c2833",
+      "hat": "brim"
+     }
+    }
+   ]
+  },
+  {
+   "id": "loc_archway_seven",
+   "name": "Archway Seven - Blind Flue Entrance",
+   "summary": "Salt-crusted brick alcove where a soot-choked iron damper-gate seals the disused flue beneath shuddering pneumatic lines.",
+   "archetype": "alcove",
+   "size": [
+    5.0,
+    5.0
+   ],
+   "level": "lower",
+   "people": []
+  },
+  {
+   "id": "loc_blind_flue",
+   "name": "The Blind Flue",
+   "summary": "A suffocatingly dry, soot-choked conduit sealed behind Archway Seven, humming with the mechanical clatter of pneumatic transit pipes.",
+   "archetype": "flue",
+   "size": [
+    18.0,
+    2.0
+   ],
+   "level": "lower",
+   "people": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "loc_barmouth_sluice_arch_four",
+   "to": "loc_iron_weir_lane",
+   "side": "N",
+   "via": "steps",
+   "why": "Hauled the specimen box up the greasy stone steps from the sluice outflow into Iron-Weir Lane."
+  },
+  {
+   "from": "loc_iron_weir_lane",
+   "to": "loc_sluicegate_causeway",
+   "side": "N",
+   "via": "gap",
+   "why": "Broke out of the narrow tenement alley onto the four-lane Sluicegate Causeway."
+  },
+  {
+   "from": "loc_sluicegate_causeway",
+   "to": "loc_lower_sluice_walkway",
+   "side": "E",
+   "via": "steps",
+   "why": "Descended from the pneumatic kiosk on the upper causeway into the fog of the Lower Sluice Walkway to escape the harbor-wash purge."
+  },
+  {
+   "from": "loc_lower_sluice_walkway",
+   "to": "loc_archway_seven",
+   "side": "E",
+   "via": "gap",
+   "why": "Fled along the timber gantry to the brick alcove at Archway Seven."
+  },
+  {
+   "from": "loc_archway_seven",
+   "to": "loc_blind_flue",
+   "side": "E",
+   "via": "hatch",
+   "why": "Wrenched open the iron damper-gate and scrambled through the crawl-slit into the dry Blind Flue.",
+   "shut": true
+  }
+ ],
+ "player": "Sable, a mudlark in hobnail boots and rags. Carries a triangular iron key, a lead-lined Waterboard specimen box holding a ticking hydraulic lung, and an emptied dispatch canister."
+}

@@ -1,0 +1,153 @@
+{
+ "campaign": "demo",
+ "setting": "city",
+ "seed": 1888,
+ "generator": 2,
+ "as_of_turn": 18,
+ "when": "night, foggy, after rain",
+ "world": "gaslamp fantasy, soot, brine, municipal pipes, petty bureaucracy and wet dread",
+ "places": [
+  {
+   "id": "loc_barmouth_sluice_arch_four",
+   "name": "Under Archway Four, Barmouth Sluices",
+   "summary": "Greasy stone steps above the sucking low-tide outflow, sheltered under dripping brickwork beneath an iron inspection catwalk."
+  },
+  {
+   "id": "loc_iron_weir_lane",
+   "name": "Iron-Weir Lane",
+   "summary": "A narrow alley of weeping brick tenements above the sluices, choked with coal fog and shuddering municipal pipes."
+  },
+  {
+   "id": "loc_sluicegate_causeway",
+   "name": "Sluicegate Causeway - Pneumatic Kiosk",
+   "summary": "A greasy four-lane thoroughfare beneath shuddering steam mains; crouched in the shadow of a rattling pneumatic kiosk."
+  },
+  {
+   "id": "loc_lower_sluice_walkway",
+   "name": "Lower Sluice Walkway - Weepers' Arch",
+   "summary": "Greasy timber gangway beneath weeping brick arches and shuddering steam mains, enveloped in sulfurous fog."
+  },
+  {
+   "id": "loc_archway_seven",
+   "name": "Archway Seven - Blind Flue Entrance",
+   "summary": "Salt-crusted brick alcove where a soot-choked iron damper-gate seals the disused flue beneath shuddering pneumatic lines."
+  },
+  {
+   "id": "loc_blind_flue",
+   "name": "The Blind Flue",
+   "summary": "A suffocatingly dry, soot-choked conduit sealed behind Archway Seven, humming with the mechanical clatter of pneumatic transit pipes."
+  }
+ ],
+ "people": [
+  {
+   "id": "npc_barnaby_clout",
+   "name": "Barnaby Clout",
+   "note": "Night sluice-tender smelling of caraway gin",
+   "place": "loc_barmouth_sluice_arch_four"
+  },
+  {
+   "id": "npc_aproned_stranger",
+   "name": "Aproned Stranger",
+   "note": "Hooded figure in a heavy rubberized apron waiting in a tenement entryway with an oilcloth sack.",
+   "place": "loc_iron_weir_lane"
+  },
+  {
+   "id": "npc_night_constables",
+   "name": "Night Constables",
+   "note": "Municipal watchmen in oilskin capes with galvanic lanterns, distracted by noises down the causeway.",
+   "place": "loc_sluicegate_causeway"
+  },
+  {
+   "id": "npc_kiosk_visitor",
+   "name": "Deputy Docketeer Gudgeon",
+   "note": "Waterboard clerk concussed on the kiosk floor as the harbor purge hits",
+   "place": "loc_sluicegate_causeway"
+  },
+  {
+   "id": "npc_sluice_watchman",
+   "name": "Sluice-Watchman",
+   "note": "Municipal watchman in gutta-percha overalls, scalded and blowing an alarm horn at Weepers' Arch",
+   "place": "loc_lower_sluice_walkway"
+  },
+  {
+   "id": "npc_weepers_arch_patrol",
+   "name": "Weepers' Arch Night Watch",
+   "note": "Waterboard constables with bullseye lanterns closing in on Archway Seven following the horn alarm.",
+   "place": "loc_lower_sluice_walkway"
+  }
+ ],
+ "turns": [
+  {
+   "n": 1,
+   "summary": "Sable waited out the low tide under Archway Four as the outflow revealed a gnawed Waterboard specimen box, alerting the night sluice-tender above."
+  },
+  {
+   "n": 2,
+   "summary": "You hooked the shifting specimen box from the sluice and struck a tavern bargain with Barnaby Clout, but the box hissed and drew his attention."
+  },
+  {
+   "n": 3,
+   "summary": "Sable attempted to disguise their noise as an eel splash, but Clout recognized the hobnail thud and leveled his pike from the catwalk."
+  },
+  {
+   "n": 4,
+   "summary": "Sable evaluated the dimensions and weight of the lead-lined specimen box while Barnaby Clout swept his lantern beam down the steps."
+  },
+  {
+   "n": 5,
+   "summary": "Distracted Barnaby Clout by hurling the dredge rake, hauled the heavy specimen box up the steps, and escaped into Iron-Weir Lane."
+  },
+  {
+   "n": 6,
+   "summary": "Sable shouldered past the aproned stranger in Iron-Weir Lane and broke onto Sluicegate Causeway as night constables turned their lanterns toward the commotion."
+  },
+  {
+   "n": 7,
+   "summary": "Sable slips into the shadow of a pneumatic kiosk unseen and opens the specimen box, revealing a ticking hydraulic lung grafted to knuckle-jointed bone."
+  },
+  {
+   "n": 8,
+   "summary": "Sable examined the bone fingers, discovering an articulated siphon governor and a Waterboard docket identifying it as Specimen 11-Delta from the Magistrate's Siphon, moments before a pneumatic canister and an unseen stranger reached the kiosk."
+  },
+  {
+   "n": 9,
+   "summary": "Sable stayed hidden as Deputy Docketeer Gudgeon collected an ampoule of fluid and a matching perforated ribbon from the pneumatic tube before unlocking the kiosk sub-grille."
+  },
+  {
+   "n": 10,
+   "summary": "Sable attempted to intimidate Deputy Docketeer Gudgeon with a menacing demand, but the clerk was unfazed, identified the brine, and leveled his iron key while reaching for an alarm toggle."
+  },
+  {
+   "n": 11,
+   "summary": "Sable pinned Gudgeon's arm before he could sound the alarm, prompting the clerk to reveal the fluid is Twelfth-District Magistrate's Siphon brine just as the pneumatic main tapped back in response to the box."
+  },
+  {
+   "n": 12,
+   "summary": "Gudgeon revealed the specimen fingers belong to an intake-drowned tallyman used to route pneumatic traffic, just as an incoming dispatch canister dropped into the kiosk cradle."
+  },
+  {
+   "n": 13,
+   "summary": "Sable shoved Gudgeon against the kiosk wall to cut off his escape, but failed to open the greased dispatch canister blind, accidentally tripping its whistling bleed-valve and triggering an imminent harbor-wash purge."
+  },
+  {
+   "n": 14,
+   "summary": "Sable struck Deputy Docketeer Gudgeon with the triangular key, took the canister and specimen box, and escaped the harbor-wash purge into the fog of the Lower Sluice Walkway."
+  },
+  {
+   "n": 15,
+   "summary": "Sable attempted to bluff past the sluice-watchman with the triangular key, but the venting canister and mudlark rags gave the game away, prompting the watchman to level his pike."
+  },
+  {
+   "n": 16,
+   "summary": "Sable bluffed past the Sluice-Watchman by brandishing the whistling dispatch canister and threatening bureaucratic reprisal."
+  },
+  {
+   "n": 17,
+   "summary": "Sable recalled the Blind Flue at Archway Seven while the sluice-watchman backed away at pike-point, demanding the screaming canister be dropped."
+  },
+  {
+   "n": 18,
+   "summary": "Sable vented the dispatch canister's scald-steam into the watchman's face to escape down the gantry to the Blind Flue at Archway Seven as the alarm horn sounded."
+  }
+ ]
+}

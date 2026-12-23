@@ -1,0 +1,392 @@
+{
+ "people": [
+  {
+   "id": "maren",
+   "region": "forest",
+   "name": "Maren Holt",
+   "role": "miller",
+   "sex": "woman",
+   "wears": [
+    "a moss-green dress with the sleeves dusted with flour",
+    "a cream linen headscarf"
+   ],
+   "dress": {
+    "coat": "#5f7042",
+    "sleeves": "#8d9674",
+    "hat": "scarf",
+    "hatColour": "#e8dcc0"
+   },
+   "variants": {
+    "hurt": "the headscarf gone, wet hair, and a clean linen bandage around the brow",
+    "cloak": "a heavy charcoal-grey hooded cloak over her clothes, hood up, instead of the headscarf"
+   },
+   "looks": [
+    "a woman about forty-five",
+    "sturdy and broad-shouldered",
+    "pale, weathered skin",
+    "black hair, tied in a bun",
+    "a round bulbous nose",
+    "one notched ear"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "woman",
+    "age": "middle",
+    "build": "sturdy",
+    "skin": "#e6bd9c",
+    "hair": "#2a211d",
+    "cut": "bun",
+    "nose": "round",
+    "mark": "gap",
+    "coat": "#5f7042",
+    "sleeves": "#8d9674",
+    "hat": "scarf",
+    "hatColour": "#e8dcc0"
+   }
+  },
+  {
+   "id": "swithin",
+   "region": "forest",
+   "name": "Old Swithin",
+   "role": "hermit",
+   "sex": "man",
+   "age": "old",
+   "wears": [
+    "a patched brown sackcloth robe",
+    "a wide grey felt hat"
+   ],
+   "dress": {
+    "coat": "#6d5a44",
+    "hat": "brim",
+    "hatColour": "#77746c"
+   },
+   "looks": [
+    "a man about seventy, deeply lined",
+    "thin and bony",
+    "pale, weathered skin",
+    "white-grey hair, bald on top",
+    "a thick moustache and no beard",
+    "a crooked, once-broken nose",
+    "a scar through the left eyebrow (the one on the viewer's right)"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "man",
+    "age": "old",
+    "build": "thin",
+    "skin": "#e6bd9c",
+    "hair": "#c4c1ba",
+    "cut": "bald",
+    "beard": "moustache",
+    "nose": "broken",
+    "mark": "scar",
+    "coat": "#6d5a44",
+    "hat": "brim",
+    "hatColour": "#77746c"
+   }
+  },
+  {
+   "id": "guy",
+   "region": "forest",
+   "name": "Sir Guy of the Bristle",
+   "role": "poor knight",
+   "looks": [
+    "the head of a wild boar on a towering, heavily built man's body",
+    "dark brown bristles going grey at the jowls",
+    "two yellow tusks, the left one (on the viewer's right) snapped short",
+    "small amber eyes"
+   ],
+   "wears": [
+    "rust-streaked plate armour, its shoulder pieces tied on with cords of eel skin"
+   ],
+   "figure": {
+    "kind": "person",
+    "head": "boar",
+    "build": "giant",
+    "skin": "#54402f",
+    "coat": "#83796d",
+    "sleeves": "#93512e",
+    "armour": true
+   },
+   "variants": {
+    "hurt": "the left arm in a cream linen sling, and fresh mud splashed over the armour",
+    "court": "no armour at all: a clean midnight-blue velvet doublet with a small white collar"
+   }
+  },
+  {
+   "id": "barnaby",
+   "region": "forest",
+   "name": "Old Barnaby",
+   "role": "parish donkey",
+   "looks": [
+    "an elderly grey donkey, an ordinary animal on four legs",
+    "a cream-white muzzle",
+    "a torn right ear (the one on the viewer's left); the other ear is whole",
+    "a bad-tempered glare",
+    "a dark stripe down the mane"
+   ],
+   "wears": [
+    "a frayed rope halter"
+   ],
+   "figure": {
+    "kind": "donkey",
+    "skin": "#85827e"
+   },
+   "variants": {
+    "wet": "soaking wet, with green duckweed draped over the head and one ear",
+    "hat": "a battered straw hat with holes for the ears"
+   }
+  },
+  {
+   "id": "martha",
+   "region": "valley",
+   "name": "Martha Clough",
+   "role": "tallow boiler",
+   "sex": "woman",
+   "wears": [
+    "a dull plum blouse",
+    "a stained sacking apron"
+   ],
+   "dress": {
+    "coat": "#64404f",
+    "apron": "#a8946d"
+   },
+   "looks": [
+    "a woman about forty-five",
+    "thin and bony",
+    "dark brown skin",
+    "straw-blond hair, cropped short",
+    "a long thin nose",
+    "a scar through the left eyebrow (the one on the viewer's right)"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "woman",
+    "age": "middle",
+    "build": "thin",
+    "skin": "#7d5033",
+    "hair": "#c9a566",
+    "cut": "short",
+    "nose": "long",
+    "mark": "scar",
+    "coat": "#64404f",
+    "apron": "#a8946d"
+   }
+  },
+  {
+   "id": "enoch",
+   "region": "valley",
+   "name": "Enoch Grime",
+   "role": "gasworks stoker",
+   "sex": "man",
+   "wears": [
+    "a collarless navy work shirt",
+    "a red kerchief at the throat",
+    "soot smudged on the face"
+   ],
+   "dress": {
+    "coat": "#33415a",
+    "scarf": "#b3372c"
+   },
+   "variants": {
+    "sunday": "the soot is completely washed off, so the skin of the face is clean, and the kerchief is gone: a black Sunday coat with a stiff white collar",
+    "hurt": "the right hand held up, wrapped in thick white bandages, and the right sleeve scorched"
+   },
+   "looks": [
+    "a man about twenty-five",
+    "thin and bony",
+    "dark brown skin",
+    "brown hair, hanging to the shoulders",
+    "a thick moustache and no beard",
+    "a round bulbous nose",
+    "heavy freckles"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "man",
+    "age": "young",
+    "build": "thin",
+    "skin": "#7d5033",
+    "hair": "#6b4527",
+    "cut": "long",
+    "beard": "moustache",
+    "nose": "round",
+    "mark": "freckles",
+    "coat": "#33415a",
+    "scarf": "#b3372c"
+   }
+  },
+  {
+   "id": "hector",
+   "region": "valley",
+   "name": "Hector Gleave",
+   "role": "under-gamekeeper",
+   "sex": "man",
+   "wears": [
+    "a mustard tweed jacket",
+    "a flat brown cap"
+   ],
+   "dress": {
+    "coat": "#a1803c",
+    "hat": "cap",
+    "hatColour": "#5b4331"
+   },
+   "looks": [
+    "a man about seventy, deeply lined",
+    "sturdy and broad-shouldered",
+    "pale, weathered skin",
+    "white-grey hair, cropped short",
+    "a full beard",
+    "a crooked, once-broken nose",
+    "one notched ear"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "man",
+    "age": "old",
+    "build": "sturdy",
+    "skin": "#e6bd9c",
+    "hair": "#c4c1ba",
+    "cut": "short",
+    "beard": "full",
+    "nose": "broken",
+    "mark": "gap",
+    "coat": "#a1803c",
+    "hat": "cap",
+    "hatColour": "#5b4331"
+   }
+  },
+  {
+   "id": "clara",
+   "region": "valley",
+   "name": "Clara Sutcliffe",
+   "role": "sawmill tally-woman",
+   "sex": "woman",
+   "wears": [
+    "a bottle-green buttoned jacket",
+    "a stub of white chalk behind one ear"
+   ],
+   "dress": {
+    "coat": "#2f5546"
+   },
+   "looks": [
+    "a woman about seventy, deeply lined",
+    "thin and bony",
+    "olive-brown skin",
+    "white-grey hair, in one long plait over the shoulder",
+    "a long thin nose",
+    "one notched ear"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "woman",
+    "age": "old",
+    "build": "thin",
+    "skin": "#c68f65",
+    "hair": "#c4c1ba",
+    "cut": "plait",
+    "nose": "long",
+    "mark": "gap",
+    "coat": "#2f5546"
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "id": "maren",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a miller. Looks, all of which must be right: a woman about forty-five; sturdy and broad-shouldered; pale, weathered skin; black hair, tied in a bun; a round bulbous nose; one notched ear. Wearing: a moss-green dress with the sleeves dusted with flour; a cream linen headscarf. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "maren-hurt",
+   "from": "maren",
+   "change": "the headscarf gone, wet hair, and a clean linen bandage around the brow",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: the headscarf gone, wet hair, and a clean linen bandage around the brow. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "maren-cloak",
+   "from": "maren",
+   "change": "a heavy charcoal-grey hooded cloak over her clothes, hood up, instead of the headscarf",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: a heavy charcoal-grey hooded cloak over her clothes, hood up, instead of the headscarf. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "maren-lookalike",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a miller. Looks, all of which must be right: a woman about forty-five; sturdy and broad-shouldered; pale, weathered skin; black hair, tied in a bun; a round bulbous nose; one notched ear. Wearing: a moss-green dress with the sleeves dusted with flour; a cream linen headscarf. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "swithin",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a hermit. Looks, all of which must be right: a man about seventy, deeply lined; thin and bony; pale, weathered skin; white-grey hair, bald on top; a thick moustache and no beard; a crooked, once-broken nose; a scar through the left eyebrow (the one on the viewer's right). Wearing: a patched brown sackcloth robe; a wide grey felt hat. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "guy",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a poor knight. Looks, all of which must be right: the head of a wild boar on a towering, heavily built man's body; dark brown bristles going grey at the jowls; two yellow tusks, the left one (on the viewer's right) snapped short; small amber eyes. Wearing: rust-streaked plate armour, its shoulder pieces tied on with cords of eel skin. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "guy-hurt",
+   "from": "guy",
+   "change": "the left arm in a cream linen sling, and fresh mud splashed over the armour",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: the left arm in a cream linen sling, and fresh mud splashed over the armour. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "guy-court",
+   "from": "guy",
+   "change": "no armour at all: a clean midnight-blue velvet doublet with a small white collar",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: no armour at all: a clean midnight-blue velvet doublet with a small white collar. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "guy-lookalike",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a poor knight. Looks, all of which must be right: the head of a wild boar on a towering, heavily built man's body; dark brown bristles going grey at the jowls; two yellow tusks, the left one (on the viewer's right) snapped short; small amber eyes. Wearing: rust-streaked plate armour, its shoulder pieces tied on with cords of eel skin. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "barnaby",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a parish donkey. Looks, all of which must be right: an elderly grey donkey, an ordinary animal on four legs; a cream-white muzzle; a torn right ear (the one on the viewer's left); the other ear is whole; a bad-tempered glare; a dark stripe down the mane. Wearing: a frayed rope halter. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "barnaby-wet",
+   "from": "barnaby",
+   "change": "soaking wet, with green duckweed draped over the head and one ear",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: soaking wet, with green duckweed draped over the head and one ear. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "barnaby-hat",
+   "from": "barnaby",
+   "change": "a battered straw hat with holes for the ears",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: a battered straw hat with holes for the ears. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "barnaby-lookalike",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a parish donkey. Looks, all of which must be right: an elderly grey donkey, an ordinary animal on four legs; a cream-white muzzle; a torn right ear (the one on the viewer's left); the other ear is whole; a bad-tempered glare; a dark stripe down the mane. Wearing: a frayed rope halter. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "martha",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Portrait of a tallow boiler. Looks, all of which must be right: a woman about forty-five; thin and bony; dark brown skin; straw-blond hair, cropped short; a long thin nose; a scar through the left eyebrow (the one on the viewer's right). Wearing: a dull plum blouse; a stained sacking apron. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "enoch",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Portrait of a gasworks stoker. Looks, all of which must be right: a man about twenty-five; thin and bony; dark brown skin; brown hair, hanging to the shoulders; a thick moustache and no beard; a round bulbous nose; heavy freckles. Wearing: a collarless navy work shirt; a red kerchief at the throat; soot smudged on the face. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "enoch-sunday",
+   "from": "enoch",
+   "change": "the soot is completely washed off, so the skin of the face is clean, and the kerchief is gone: a black Sunday coat with a stiff white collar",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: the soot is completely washed off, so the skin of the face is clean, and the kerchief is gone: a black Sunday coat with a stiff white collar. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "enoch-hurt",
+   "from": "enoch",
+   "change": "the right hand held up, wrapped in thick white bandages, and the right sleeve scorched",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: the right hand held up, wrapped in thick white bandages, and the right sleeve scorched. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "enoch-lookalike",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Portrait of a gasworks stoker. Looks, all of which must be right: a man about twenty-five; thin and bony; dark brown skin; brown hair, hanging to the shoulders; a thick moustache and no beard; a round bulbous nose; heavy freckles. Wearing: a collarless navy work shirt; a red kerchief at the throat; soot smudged on the face. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "hector",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Portrait of a under-gamekeeper. Looks, all of which must be right: a man about seventy, deeply lined; sturdy and broad-shouldered; pale, weathered skin; white-grey hair, cropped short; a full beard; a crooked, once-broken nose; one notched ear. Wearing: a mustard tweed jacket; a flat brown cap. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "clara",
+   "prompt": "A tinted wood engraving from a Victorian illustrated magazine: dense black hatching and cross-hatching, with only three flat tints printed over it (soot blue, brick red, sallow gaslight yellow), stark light from one side, gently exaggerated features. Portrait of a sawmill tally-woman. Looks, all of which must be right: a woman about seventy, deeply lined; thin and bony; olive-brown skin; white-grey hair, in one long plait over the shoulder; a long thin nose; one notched ear. Wearing: a bottle-green buttoned jacket; a stub of white chalk behind one ear. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  }
+ ]
+}

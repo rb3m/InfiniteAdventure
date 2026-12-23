@@ -1,0 +1,49 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mallard-walk",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "prototypes/mallard-walk/tools/serve.mjs"
+      ],
+      "port": 6870
+    },
+    {
+      "name": "world-maps",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6871",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes/walkable-tests/world"
+      ],
+      "port": 6871
+    },
+    {
+      "name": "portraits",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6872",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes"
+      ],
+      "port": 6872
+    },
+    {
+      "name": "walkable-game",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "prototypes/walkable-game/serve.mjs"
+      ],
+      "port": 6873
+    }
+  ]
+}

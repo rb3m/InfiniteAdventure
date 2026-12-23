@@ -1,0 +1,15 @@
+9fd9e827ff59f2f12c6583cd73f1192c41c0a2ba  check_region.mjs
+154659dd087156a36fe637c9b3ec95556dac63e4  dry.mjs
+4fc1dae6ca69a0e9279ea02ffe450d4aa11ba174  play.mjs
+4d3d48ae7251d47969e08ec12b8684f21a9ac49f  probes.mjs
+59f8a7346766998de4954a020cebb8e6aeb21f6d  scene.mjs
+39a6ddb53298967e3b9789786605264714ba0fa8  forest.life.json
+5298b3ac6e5899afee38c23ff2dd0e97ef1098b6  forest.recipe.json
+999e9ca3045cd58fbb1c684fe7c1db2c1ed89a0e  valley.life.json
+b69c16dcd318e61ffa08998c9644c531171fe91f  valley.recipe.json
+81ed651915bad666e0faa68651359bdbbd5f8309  judge.py
+c63c9398d671f6569f3955f0992bb336e964bf7b  ../world/src/geometry.js
+2b1c6728df2ebc11a31b017c67e80c3f52e757e6  ../world/src/hex.js
+090794a90c99760c5b9a475a8a941b860edb4f6e  ../world/src/inside.js
+bc0a79a8ec4c3fb13830f25753e365f1a7bbfd27  ../world/src/sketch.js
+760678dc88dba2e908d1776a3a49805a74e4f888  ../world/src/world.js

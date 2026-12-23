@@ -1,0 +1,48 @@
+# The surveyor (test G)
+
+A village adventure with no plot. You are a surveyor with a map to redraw, and four factions care where
+the line falls. Code owns the world and everything that happens in it; agy tells what comes of what you do.
+
+    node prototypes/walkable-game/serve.mjs [seed]      then http://localhost:6873
+
+**http://localhost:6873/walk is the 3D view**; `/` is the flat map and journal. Both show the same story.
+Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packages.
+
+| File | Role |
+| --- | --- |
+| `data/alderweir.json` | Factions and villagers, written once by agy (`setup.py`) and checked by code |
+| `src/ground.mjs` | Questions about the fixed world, which is test E's builder |
+| `src/people.mjs` | Where everybody is by the clock, and what each would know |
+| `src/factions.mjs` | Moves, dice, news, and who comes to find you |
+| `src/scene.mjs` | The briefing: everything true where you stand |
+| `src/master.mjs` | What agy is asked, and what is refused in its answer |
+| `src/changes.mjs` | The referee: every change agy proposes is judged here |
+| `src/game.mjs` | The game: state, turns, walking, undo |
+| `src/view.mjs` | What the page is sent, and nothing the player has not learned |
+| `src/looks.mjs`, `src/painter.mjs` | Faces, painted in the background by Codex |
+| `src/telemetry.mjs` | Writes `saves/telemetry.json` for companion programs; see `TELEMETRY.md` |
+| `serve.mjs`, `index.html` | A server for this machine only, and the map page |
+| `walk.html`, `eye/` | The 3D page: `main` (walking, hands, words), `land`, `houses`, `nature`, `weather`, `rooms`, `things`, `people` |
+| `data/look.json` | What each kind of building is made of, and the colours of land, leaves and cloth |
+
+Tests: `node --test tests/game.test.mjs`, then `node tests/sweep.mjs 1 300` (no model calls).
+`node tests/sitting.mjs <seed> <turns> <out.json>` has models play, and **spends agy's allowance: ask first**.
+
+The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.
+
+## When agy is called
+
+Only when you say or do something in words, or listen to somebody who has come to find you. It is always
+Gemini Helium at low effort, at most twice a turn. Walking, doors, picking things up, waiting, footsteps,
+noises and marks on doors are all code.
+
+## The 3D view
+
+- In a window 1920 pixels wide or more, the journal stays open on the right. The mouse wheel scrolls it, even while
+  the mouse is held by the view.
+- The server owns what is true. The page sends the path walked, a pace at a time, and every step is
+  checked. If the two disagree, the page goes back to where the server has the player.
+- Nothing is drawn that the game master does not know of, apart from grass, smoke, rain and the chimneys,
+  wheels and signs that belong to a kind of building. A room has only its listed furniture.
+- Marks left by factions are built from the words that record them (`marks` in `eye/houses.js`).
+- Textures come from `../mallard-walk/src/materials.js`, computed on the graphics card. No image or model files.

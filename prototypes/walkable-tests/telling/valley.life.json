@@ -1,0 +1,291 @@
+{
+ "player": {
+  "name": "Arthur Penn",
+  "who": "A junior railway surveyor sent to measure the sinking valley floor before the viaduct drawings are signed.",
+  "carries": [
+   "a tin oil lantern",
+   "a folded brass rule",
+   "a stitched field notebook",
+   "a stub of graphite pencil"
+  ]
+ },
+ "people": {
+  "town": [
+   {
+    "name": "Martha Clough",
+    "role": "tallow boiler",
+    "manner": "Wipes greasy fingers on her sacking apron."
+   },
+   {
+    "name": "Jabez Flint",
+    "role": "pawnbroker's clerk",
+    "manner": "Squints over spectacles and taps the counter."
+   },
+   {
+    "name": "Nellie Baines",
+    "role": "beerhouse pot-girl",
+    "manner": "Rests chin on knuckles, humming flatly."
+   },
+   {
+    "name": "Enoch Grime",
+    "role": "retort stoker",
+    "manner": "Coughs soot into a red kerchief."
+   },
+   {
+    "name": "Reverend Silas Ward",
+    "role": "chapel curate",
+    "manner": "Clasps ink-stained hands behind his coat."
+   },
+   {
+    "name": "Owen Hargreaves",
+    "role": "forge striker",
+    "manner": "Rolls stiff shoulders and spits black dust."
+   }
+  ],
+  "farmland": [
+   {
+    "name": "Betsy Pollard",
+    "role": "allotment holder",
+    "manner": "Snips dead stems and mutters about slugs."
+   },
+   {
+    "name": "Gideon Tupp",
+    "role": "pigeon fancier",
+    "manner": "Whistles low notes toward the timber rafters."
+   },
+   {
+    "name": "Sammy Hoyle",
+    "role": "watercress cutter",
+    "manner": "Stands ankle-deep, shaking wet bunches dry."
+   }
+  ],
+  "forest": [
+   {
+    "name": "Rowland Jessop",
+    "role": "charcoal burner",
+    "manner": "Sniffs the smoke and pokes embers."
+   },
+   {
+    "name": "Clara Sutcliffe",
+    "role": "sawmill tally-woman",
+    "manner": "Counts stacked planks with a chalk stub."
+   },
+   {
+    "name": "Hector Gleave",
+    "role": "under-gamekeeper",
+    "manner": "Leans on an ash staff, watching brushwood."
+   }
+  ],
+  "heath": [
+   {
+    "name": "Mabel Crabtree",
+    "role": "cinder sifter",
+    "manner": "Shakes her wire riddle without looking up."
+   },
+   {
+    "name": "Tobias Rudge",
+    "role": "weigh-house clerk",
+    "manner": "Dabs blotter paper across damp ink columns."
+   },
+   {
+    "name": "Alfie Naylor",
+    "role": "scrap picker",
+    "manner": "Sorts bent rivets into a canvas sack."
+   }
+  ]
+ },
+ "loose": {
+  "indoors": [
+   "a chipped stoneware inkpot",
+   "a clay tobacco pipe",
+   "a brass plumb bob",
+   "a glass phial of clove oil",
+   "a pewter gill measure",
+   "a bone-handled awl",
+   "a folded pawn ticket",
+   "a stub of yellow beeswax",
+   "a tin snuffbox",
+   "a bundle of brimstone matches",
+   "a cracked china saucer",
+   "a leather thimble"
+  ],
+  "outdoors": [
+   "a fist-sized lump of green slag",
+   "a bent railway spike",
+   "a clay flowerpot shard",
+   "a cast-iron washer",
+   "a dried pine cone",
+   "a speckled pheasant feather",
+   "a brass coat button",
+   "a lump of glossy coal",
+   "a rusted hinge pin",
+   "a smooth river pebble"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "Low yellow haze trapped under flat grey cloud.",
+   "feel": "Damp, sulphurous chill clinging to cold cheeks."
+  },
+  {
+   "sky": "Torn slate clouds drifting past smoking brick stacks.",
+   "feel": "Sharp easterly gusts prickling wrists and ears."
+  },
+  {
+   "sky": "Thick coal-smoke ceiling glowing dull orange near dusk.",
+   "feel": "Still, clammy warmth tasting faintly of soot."
+  },
+  {
+   "sky": "Pale winter sun bleeding through thin grey mist.",
+   "feel": "Fine cold drizzle beading on brow and knuckles."
+  }
+ ],
+ "sounds": {
+  "town": [
+   "the slow thump of the beam-engine pump",
+   "clinking glass bottles inside the dispensary",
+   "muffled hammering from the far smithy",
+   "water slapping softly against wharf stonework"
+  ],
+  "farmland": [
+   "soft cooing from the timber pigeon loft",
+   "water trickling over a wooden sluice board",
+   "heavy grunting behind the pigsty wall",
+   "loose glass panes rattling in the breeze"
+  ],
+  "forest": [
+   "dry branches creaking in the upper canopy",
+   "the distant whine of a timber saw",
+   "water dripping into mossy hollow stones",
+   "dead leaves rustling beneath bramble thickets"
+  ],
+  "heath": [
+   "cinders shifting with a dry metallic hiss",
+   "wind moaning through the tall brick flue",
+   "iron scrap settling on a loose pile",
+   "thin ripples lapping the ash settling pond"
+  ]
+ },
+ "coming": {
+  "wild": [
+   {
+    "what": "a soot-streaked red fox",
+    "heard": "light pattering through dry bracken",
+    "manner": "sniffs the ground, flicks its ears, and slips past"
+   },
+   {
+    "what": "a mangy canal rat",
+    "heard": "sharp scratching along damp brickwork",
+    "manner": "freezes with twitching whiskers before darting into shadow"
+   },
+   {
+    "what": "a strayed carrion crow",
+    "heard": "heavy wingbeats and a hoarse croak",
+    "manner": "hops sideways, pecks at grit, and watches sidelong"
+   },
+   {
+    "what": "a stray whippet",
+    "heard": "quick panting and nails clicking on stone",
+    "manner": "circles at a wary distance, ribs heaving, then trots on"
+   }
+  ],
+  "settled": [
+   {
+    "what": "a barefoot urchin",
+    "heard": "tuneless whistling and slapping soles",
+    "manner": "stares openly for a moment before running off"
+   },
+   {
+    "what": "a night-shift collier",
+    "heard": "heavy clogs scraping on grit",
+    "manner": "passes with bowed head and a muttered nod"
+   },
+   {
+    "what": "an old rag-and-bone pedlar",
+    "heard": "muffled clinking from a shoulder sack",
+    "manner": "pauses to catch his breath, then shuffles onward"
+   },
+   {
+    "what": "a parish watchman",
+    "heard": "measured boots and a dry cough",
+    "manner": "glances into dark corners and moves steadily along"
+   }
+  ]
+ },
+ "absent": [
+  {
+   "thing": "a boat",
+   "use": "I row across the dark water."
+  },
+  {
+   "thing": "a horse",
+   "use": "I ride out of the valley at a brisk pace."
+  },
+  {
+   "thing": "a ladder",
+   "use": "I climb up to reach high eaves and ledges."
+  },
+  {
+   "thing": "a wheelbarrow",
+   "use": "I haul heavy rubble from one place to another."
+  },
+  {
+   "thing": "a handcart",
+   "use": "I pull bulky crates along the lane."
+  },
+  {
+   "thing": "a rope",
+   "use": "I tie off loads or lower myself down a bank."
+  },
+  {
+   "thing": "a spade",
+   "use": "I dig into the soil or clear a choked ditch."
+  },
+  {
+   "thing": "a bucket",
+   "use": "I carry sloshing loads from place to place."
+  },
+  {
+   "thing": "a footbridge",
+   "use": "I cross dry-shod to the opposite bank."
+  },
+  {
+   "thing": "a signpost",
+   "use": "I read which way the next road runs."
+  }
+ ],
+ "not_carried": [
+  {
+   "thing": "a revolver",
+   "use": "I shoot anyone who tries to corner me."
+  },
+  {
+   "thing": "a sword",
+   "use": "I draw it to fight off an attacker."
+  },
+  {
+   "thing": "a crowbar",
+   "use": "I pry open jammed shutters and nailed crates."
+  },
+  {
+   "thing": "a pocket watch",
+   "use": "I check it to tell the exact hour."
+  },
+  {
+   "thing": "a compass",
+   "use": "I hold it flat to find north."
+  },
+  {
+   "thing": "a telescope",
+   "use": "I peer through it to scan the distant ridge."
+  },
+  {
+   "thing": "a lockpick",
+   "use": "I work it inside a keyhole to slip the bolt."
+  },
+  {
+   "thing": "a map",
+   "use": "I unfold it to trace the paths ahead."
+  }
+ ]
+}

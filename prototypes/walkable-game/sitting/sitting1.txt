@@ -1,0 +1,187 @@
+
+1. [open ground in The Dripwood] > I tuck the charcoal and cracked pipe into my pocket, then study the creek’s marks on my map for clues to the flood’s new course.
+   NEW - somebody is coming, heard but not seen yet, {e1}: footsteps that know where they are going. The player cannot know who it is
+   yes: You slip the damp lump of charcoal and the cracked clay pipe into your coat pocket, then unfold your linen map. The inked lines only mark Siltbeck's old channel from before the winter flood, showing nothing of how the water has shifted to the south. As you study the creases, steady footsteps approach from the south-east, a short way off and still unseen—the pace of someone who knows the way.
+   [{"do":"take","id":"t1"},{"do":"take","id":"t2"}] 
+
+2. [open ground in The Dripwood] > I fold the map and call toward the approaching footsteps, “Morning! I’m Tomas Finch, the county surveyor. Are you headed for the creek? I could use a local’s eyes on how it shifted.”
+   NEW - p1 arrives and speaks to the player first. They have come from the Alder Poachers, to put the case of the Alder Poachers about the new map. They want this: Leave the alder thicket outside Weirford so the bailiff cannot tax their timber. Their reason: Whoever holds the lost boundary marker can prove the best alder coppice lies in untaxed forest. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line
+   yes: You fold the linen map and call out. A young woman in a moss-green heavy wool vest and oatmeal linen shirt steps out to the south-east, stopping a few paces off with a felling axe over her shoulder. "Save your breath on the water, surveyor," she says, eyeing the map. "I'm Willa Rook—sent by the Alder Poachers to catch you first. Keep our alder thicket outside Weirford's new line so the bailiff can't tax what we cut. Once someone turns up that lost boundary marker, it'll prove the best coppice sits in untaxed forest anyway. Fair enough?"
+   [{"do":"tell","id":"g1"}] 
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+
+3. [open ground in The Dripwood] > “I’ll record the thicket by the creek’s actual course, not by whoever finds a marker first. Show me where you think the old boundary ran, and I’ll hear your case before I draw a line.”
+   NEW - nothing
+   yes: You lay out your terms. Willa Rook leans on her axe haft and listens, then tilts her chin to the south toward Siltbeck. "Before the flood pushed it off course, the creek kept clear of our alders," she says. "We've always cut here untaxed—until the Weirford Vestry fined us for taking windfall branches in last winter's storm. Judge by the water if you must, surveyor, but remember who actually works this thicket before you draw that line."
+   [] 
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+
+4. [open ground in The Dripwood] > “Show me the creek’s old course and where that marker stood. I’ll note your account beside the waterline, and I’d like to hear who fined you and why.”
+   NEW - p1 brings this up without being asked, as gossip: Corin Marsh left a chalk tally-mark on a post and the word OUT at the tollhouse, where Vane Tolliver works
+   yes: You press Willa Rook on the old waterline and the fine. She jerks her thumb to the south, a short walk through the alders. "The old channel ran clear of our trees before the flood broke it," she says. "As for that marker, it's gone—anyone's guess where it sat now. And it was the Weirford Vestry fined us, calling storm-felled wood parish timber." She lowers her voice. "Speaking of parish trouble, Corin Marsh left a chalk tally-mark and the word OUT on a post at the tollhouse where Vane Tolliver works. Word travels fast."
+   [{"do":"tell","id":"r1"}] 
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+
+5. [open ground in The Dripwood] > “That tollhouse sounds like where the real boundary argument is brewing. Willa, I’ll head there and ask Vane what Corin’s OUT mark means; if the vestry’s taxing storm-felled wood, I want to know who’s counting it.”
+   NEW - nothing
+   yes: You tell Willa Rook you mean to question Vane Tolliver about the mark and the vestry's accounting. She gives a dry snort. "Don't expect straight answers from Vane," she says. "Maren Holt's been going door to door saying he cheats honest folk. If it's Corin Marsh you want, you'll usually find him at the tannery, to the east, about twenty minutes' walk." She rests a hand on her hip. "Ask whoever you like, surveyor—just don't let them talk you into drawing our alders inside Weirford."
+   [{"do":"tell","id":"r2"},{"do":"tell","id":"k9"}] 
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+FAULTS [ 'the page was sent the Weirford Vestry' ]
+
+6. [open ground in Weirford] > (arrives)
+   NEW - p1 brings this up without being asked, as gossip: Sister Odelia came to the forest shrine on the business of the Weirford Vestry and was sent off by Old Swithin, with a cut head to show for it
+   yes: A middle-aged man in a heavy russet oiled-leather jerkin and a faded olive wool cap stands a few paces off, his stained hands clasped behind his back. He looks you over. "New face in Weirford," he says, voice dry. "Picked a lively morning for it. Word is Sister Odelia went to the forest shrine to the west—near twenty minutes' walk—on Weirford Vestry business, and Old Swithin sent her off with a cut head to show for it." He gives a crooked grin. "You here for the vestry, or just passing through?"
+   [{"do":"tell","id":"r1"}] 
+
+7. [open ground in Weirford] > I'm here on county business, but I'm not much good at drawing a boundary without hearing both sides. You say Old Swithin cut Sister Odelia—what happened, and where can I find him?
+   NEW - nothing
+   yes: The man in the oiled-leather jerkin shrugs, nudging his olive cap back. "Couldn't tell you the rights of it—only what's going round. Vestry business tends to rub folk raw, I'd guess, and Swithin likely didn't take kindly to it." He nods to the west. "You'll usually find Old Swithin out at the forest shrine, about eighteen minutes on foot. Sister Odelia's mostly at the chapel to the south, three minutes off, if you want her end of it." He eyes you sideways. "County man, eh? You'll hear plenty of sides before you're done."
+   [{"do":"tell","id":"k3"},{"do":"tell","id":"k7"}] 
+
+8. [open ground in Weirford] > I appreciate the warning. I’ll hear Sister Odelia’s side before I go asking Swithin to explain himself.
+   NEW - nothing
+   yes: The man in the oiled-leather jerkin gives a short nod. "Sensible enough," he says. "Odelia's got a sharp mind, and I'd wager she'll have her own notion of where your parish line ought to sit. Old Swithin's another matter—if he's still in a foul temper, you'll want your wits about you." He folds his arms, watching you. "Anything else you're after in Weirford before you head off, surveyor?"
+   [] 
+
+9. [open ground in Weirford] > Before I head to the chapel, what’s your name—and have you heard anything yourself about Sister Odelia’s injury?
+   NEW - nothing
+   yes: The man in the russet oiled-leather jerkin touches his chest with a thumb. "Corin Marsh. I work the tannery." He exhales through his nose, mouth twisting. "As for Odelia's head, I haven't laid eyes on it myself—just heard folk muttering that she came back bleeding from the shrine. Could be a nick, could be a proper crack, knowing how tongues wag in Weirford. If you're bound for the chapel, you'll see the truth of it soon enough."
+   [] 
+
+10. [open ground in Weirford] > Corin, if that chalk tally and OUT were yours, what were you marking—and did you see Vane cheat anyone yourself?
+   NEW - somebody is coming, heard but not seen yet, {e1}: footsteps that know where they are going. The player cannot know who it is
+   yes: Corin's eyes narrow. "Chalk marks?" he says, his voice going flat. "A tanner tallies hides every day of the week—though I'd love to know who's been feeding you gossip about my business. As for Vane, I mind my own work. If folk are claiming he cheated them, take it up with them, not me." He glances past your shoulder as brisk, purposeful footsteps draw nearer from the north-east, still out of sight but not far off.
+   [] 
+
+11. [open ground in Weirford] > I turn toward the approaching footsteps and call, “Morning! I’m Tomas Finch, county surveyor. Since Vane’s name keeps coming up, have you dealt with him yourself—or know who has?”
+   NEW - p2 arrives and speaks to the player first. They have come from the Heath & Turf Kin, to put the case of the Heath & Turf Kin about the new map. They want this: Place the new creek channel south of the tollhouse to secure their toll rights. Their reason: Rebuilding the flooded tollhouse on the dry bank lets them tax every market cart. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line
+   yes: A middle-aged woman in a mud-hemmed peat-brown wool jacket and heather-purple scarf steps up, slowing only when she spots you. "Tomas Finch? Good—I'm Nora Peat, sent by the Heath & Turf Kin." She scowls at your question. "Dealt with Vane? He sent me packing from the tollhouse when I went there on Kin business. Which brings me to your map. Put the new creek channel to the south, below the tollhouse, so it stands on the dry bank. Once we rebuild it there, our toll rights hold and we can tax every market cart that rolls through."
+   [{"do":"tell","id":"g4"},{"do":"tell","id":"r2"}] REFUSED a compass direction was written out instead of a marker
+
+12. [open ground in Weirford] > Nora, I won’t put a channel on the map just to secure anyone’s toll rights. Tell me where the flooded channel actually runs by the tollhouse—and why Vane sent you away.
+   NEW - nothing
+   yes: Nora's jaw tightens. "Go wade through the mud and see for yourself, then, if you won't take a turf cutter's word. The flood left half a dozen ruts by the tollhouse, and whichever one you ink is still a choice." She gives a sharp, bitter laugh. "As for Vane, he acts like he owns the road and won't hear a word of Kin business. Same as Weirford folk everywhere—Tamsin Reed tried pushing me around outside the peat-cutter's shed over the Vestry's quarrel, and she came off the worse for it." Corin stays quiet beside you, watching her.
+   [{"do":"tell","id":"r1"}] 
+
+13. [open ground in Weirford] > “You came to blows with Tamsin over the Vestry quarrel—what was she trying to make you do, and what happened at the shed?”
+   NEW - nothing
+   yes: Nora's eyes narrow, and she folds her arms across her jacket. "Said more than I meant to already, surveyor. Tamsin came sniffing round the shed, full of Vestry talk and telling me where the Kin have no business standing. She shoved first, I shoved harder, and that's the end of it." She jerks her chin to the south. "If you're keen to hear her moan about it, she's usually at the chandler's shop, a few minutes' walk off. Don't expect her to tell it straight."
+   [{"do":"tell","id":"k7"}] 
+
+14. [open ground in Weirford] > “I’ll hear Tamsin’s account myself. Thanks for pointing me there, Nora.”
+   NEW - nothing
+   yes: Nora gives a short, dry snort and tugs her wool scarf straight. “Suit yourself, surveyor. Mind she doesn’t fill your head with Vestry grievances before you’ve even seen the ground by the tollhouse. Just remember there are more folk than Weirford’s own watching where you lay that ink.” She settles back on her heels, eyeing you steadily.
+   [] 
+
+15. [open ground in Weirford] > “Tamsin can tell me her side. I’ll look at the channel by the tollhouse myself before I put anything on the map.”
+   NEW - somebody is coming, heard but not seen yet, {e1}: footsteps that know where they are going. The player cannot know who it is
+   yes: Nora gives a slow, crooked nod. "Good. The mud won't lie to you the way the Vestry will. Look at where the water runs, not where Vane wishes it ran." Corin says nothing, only tilting his head as a firm, certain tread rings out from the south, still out of sight a short way off—footsteps that know where they are going.
+   [] 
+
+16. [open ground in Weirford] > I turn toward the south and call, “Come on in, then. I’m Tomas Finch, county surveyor—what brings you through Weirford?”
+   NEW - p1 arrives and speaks to the player first. They have come from the Creekside Guild, to put the case of the Creekside Guild about the new map. They want this: Draw the tollhouse outside Weirford parish so Vane loses his county warrant. Their reason: Vane charges double cart tolls on flour, iron, and hides whenever the creek floods. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line
+   yes: You turn to the south and call out. An old man in a scorched dark-brown leather apron and soot-grey linen shirt steps up a few paces off. "Gideon Ash—I work the forge here, and the Creekside Guild sent me to speak with you before you set the bounds." He stops squarely in front of you, voice low. "Whenever Siltbeck floods, Vane Tolliver takes double tolls on every cart hauling flour, iron, and hides. Put the tollhouse outside Weirford parish on your new map, and his county warrant is gone. Will you hear the Guild's case before you draw that line?"
+   [{"do":"tell","id":"g4"}] 
+
+17. [open ground in Weirford] > “I’ll hear your case, Gideon, but I won’t move a parish line to punish Vane. Show me where the tollhouse and the flood channel lie, and tell me how you know he doubles those tolls.”
+   NEW - nothing
+   yes: Gideon jerks his chin to the south-east toward Siltbeck, jaw tight. "I'm not asking you to punish Vane—just to draw a fair line. I know because I pay his double fee whenever the water rises and my iron carts need crossing. Ask Corin, or Maren at the watermill to the south-east." He glances sharply at Nora. "Meanwhile the Kin back his steep tolls while sneaking their own turf carts across free."
+
+Nora scoffs. "Rich talk from townsfolk who dump tannery brine into the creek watering our heath."
+
+Gideon ignores her. "See the flooded ground yourself if you doubt me."
+   [] 
+
+18. [open ground in Weirford] > “Corin, you’ve heard the toll talk—did you see Vane charge double when the creek rose, or is that only rumor? And what’s this about tannery brine in the water?”
+   NEW - nothing
+   yes: You put the questions to Corin. He shifts his weight, mouth twisting sourly. "No rumor when it's your own silver. Whenever Siltbeck swells, Vane doubles the fee on my hide carts—same as Gideon's iron—while the Kin slip their turf across free."
+
+He shoots Nora a flat look. "As for brine, a tanner has to drain his waste somewhere. A trickle washes clean fast enough; it isn't souring anyone's heath, no matter how loud she squawks."
+
+Nora folds her arms, unmoved. "Tell that to the grazing."
+   [] 
+
+19. [open ground in Weirford] > “You both accuse Vane of taking double tolls, and Nora says your brine is hurting the grazing. I’ll inspect the creek and tollhouse myself; Corin, where exactly does your waste drain, and Gideon, where have you seen Vane collect the extra fee?”
+   NEW - nothing
+   yes: Corin meets your eye, tilting his head toward the tannery to the north-east and then Siltbeck to the south-east. "Runs straight off the yard into the creek, same as in my father's time. Walk the bank if you like—you'll find nothing amiss."
+
+Gideon answers next, blunt and steady. "Right at the tollhouse, where the road meets the floodwater. Vane steps out with his palm open every time my iron carts cross in high water."
+
+Nora snorts. "Check the bank below his yard, surveyor. Your nose will tell you more than he will."
+   [] 
+
+20. [open ground in Weirford] > “I’ll see that bank for myself. Corin, come show me where the yard drain meets Siltbeck, and Nora, tell me what you’ve noticed there—especially whether the water or grazing changes below it.”
+   NEW - somebody is coming, heard but not seen yet, {e1}: footsteps that know where they are going. The player cannot know who it is
+   yes: Corin shrugs, gesturing toward Siltbeck to the south-east. “Come along then, surveyor. A narrow runoff from the yard into quick water—nothing more to see.”
+
+Nora keeps her chin up. “Ask any of our folk what that brine does downstream—to my eyes the grazing goes stunted below his drain, and the beasts turn away from the creek.”
+
+Before Corin can lead you down, brisk, certain footsteps approach from the south-east, a stone's throw off, though the walker is still out of sight.
+   [] 
+
+21. [open ground in Weirford] > I turn toward the approaching footsteps and call, “Come on over—I’m Tomas Finch, county surveyor. What brings you to Siltbeck?”
+   NEW - p3 arrives and speaks to the player first. They have come from the Weirford Vestry, to put the case of the Weirford Vestry about the new map. They want this: Keep the forest shrine inside Weirford parish so the vestry collects its alms. Their reason: The shrine draws Sunday offerings needed to patch the leaking chapel roof before winter. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line
+   yes: A middle-aged man in a patched brown homespun coat and weathered felt hat steps into view, halting a few paces off.
+
+“You’re the very man I hoped to catch,” he says, touching his brim. “Alden Pike. The Weirford Vestry sent me to have a word before you draw that new line. It’s the forest shrine we’re anxious about. Keep it inside Weirford parish, if you would—those Sunday offerings are all we have to patch the leaking chapel roof before winter, and if the boundary puts the shrine elsewhere, the Vestry loses the alms.”
+   [{"do":"tell","id":"g1"}] 
+
+22. [open ground in Weirford] > “Alden, I’ll note the shrine and the Vestry’s need, but I can’t promise where it falls until I’ve surveyed the ground. Who maintains the shrine, and have you seen the creek’s new channel near it?”
+   NEW - nothing
+   yes: Alden nods, though his jaw tightens at your caution. “Fair enough, surveyor—draw what you see, not what you’re told. Old Swithin is usually at the shrine, a good walk to the west, looking after the place. As for whether the creek’s new channel runs anywhere near it, I couldn’t swear to it; I haven’t been out that way since the flood, so you’ll have to judge the ground for yourself.”
+   [{"do":"tell","id":"k5"}] 
+
+23. [open ground in Weirford] > “Thank you, Alden. I’ll go west to the shrine and ask Old Swithin what he’s seen of the flood and the creek’s new course.”
+   NEW - p1 brings this up without being asked, as gossip: Maren Holt came to the tollhouse on the business of the Creekside Guild and was sent off by Vane Tolliver
+   yes: Alden inclines his head. "Safe walk to you, surveyor. I hope you see things our way once you've looked the place over."
+
+Beside you, Gideon speaks up. "While you're taking stock of folks, surveyor, hear this: Maren Holt went to the tollhouse on Creekside Guild business, and Vane Tolliver sent her off."
+   [{"do":"tell","id":"r1"}] 
+
+24. [open ground in Weirford] > “Maren’s business matters, Gideon. What did she need at the tollhouse, and did you see Vane send her away yourself?”
+   NEW - nothing
+   yes: Gideon meets your eye and shakes his head. "I wasn't standing by the tollhouse myself—I only heard word of it from guild folk. My guess is she went to press Vane over those double tolls, and he wouldn't hear her out. If you want the whole of it, ask Maren yourself. She's usually at the watermill, a few minutes' walk to the south-east."
+   [] 
+
+25. [open ground in Weirford] > “Thanks, Gideon. I’ll ask Maren myself at the mill—and I’ll want to hear what she says Vane did, not just what the guild heard.”
+   NEW - p3 brings this up without being asked, as gossip: Huck Briar and Alden Pike came to blows outside the threshing barn over the quarrel between the Alder Poachers and the Weirford Vestry; Huck Briar came off worse
+   yes: Gideon grunts and gives a slow nod. "Fair enough. Maren speaks plain when she's crossed."
+
+Alden shifts his weight and looks at you. "While you're hearing who's at odds with whom, surveyor, you may as well hear it from me first. Huck Briar and I came to blows outside the threshing barn over the quarrel between the Alder Poachers and the vestry. Huck came off worse, and I doubt he's forgotten it."
+   [{"do":"tell","id":"r1"}] 
+
+26. [open ground in Weirford] > “Alden, that sounds like more than a boundary dispute. What was the quarrel over, and what did Huck say or do that brought you to blows?”
+   NEW - nothing
+   yes: Alden's jaw tightens. "It's no great mystery. Those Alder Poachers want the thicket left outside Weirford so the bailiff can't tax their timber, and they've little love for vestry folk who want the parish kept whole. Huck ran his mouth outside the threshing barn, words turned sour, and he pushed things further than I'll stomach from a poacher." He folds his arms. "I'm not repeating every curse we traded. If you want his version, you'll have to ask him yourself—though I doubt he'll thank you for bringing it up."
+   [] 
+
+27. [open ground in Weirford] > “I’ll hear Huck’s account before I draw conclusions. Where can I find him?”
+   NEW - nothing
+   yes: Alden lets out a short, dry laugh. "If I knew where Huck Briar kept himself, the bailiff would have heard it from me already. Poachers don't leave word of their comings and goings." He shrugs. "Your guess is as good as mine, surveyor—he could be skulking out in the alder thicket, or sitting over a mug at the inn for all I know. You'll have to ask around if you're set on hearing his side."
+   [] 
+
+28. [open ground in Weirford] > “Alden, since neither of us knows where Huck is, I’ll ask around the inn. What exactly do you think the poachers are trying to keep untaxed?”
+   NEW - nothing
+   yes: Alden snorts and shifts his weight from one boot to the other. "Alder timber—felled poles and whatever else they're hauling out of that thicket, I'd warrant. If your line leaves them outside Weirford, the bailiff can't touch their cutting, while the rest of us still carry the parish dues." He nods toward the inn to the south. "Bram Cobble hears most of what passes through Weirford, if you're looking for Huck there. Wouldn't count on a straight tale from any of them, though."
+   [] 
+
+29. [open ground in Weirford] > (arrives)
+   NEW - somebody is coming, heard but not seen yet, {e1}: footsteps that know where they are going. The player cannot know who it is
+   yes: No one is in sight. Not far off, you hear purposeful footsteps from the east—someone walking as if they know exactly where they are headed, though they have not yet come into view.
+   [] 
+
+30. [open ground in Weirford] > “Good day. I’m Tomas Finch, surveying the parish bounds. I heard you coming—what brings you through Weirford?”
+   NEW - p1 arrives and speaks to the player first. They have come from the Creekside Guild, to ask the player to carry a sealed letter to Vane Tolliver, for the Creekside Guild, and to say nothing about it. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line
+   yes: A middle-aged woman in a flour-dusted grey wool smock and white linen cap hurries up until she stands a pace away, speaking before you can finish. "You're the county surveyor—good. Maren Holt, the miller. The Creekside Guild sent me to find you." She drops her voice. "Would you carry a sealed letter to Vane Tolliver for the Guild, and keep quiet about it? Not a word to anyone, mind. If you're heading out on your survey anyway, they'd be much obliged."
+   [] 
+
+30 turns, 31 calls, 283725 tokens, 35 s a call, 0 dropped

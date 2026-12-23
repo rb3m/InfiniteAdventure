@@ -1,0 +1,130 @@
+{
+ "wall_seconds": 222,
+ "results": [
+  {
+   "id": "maren",
+   "painted": true,
+   "seconds": 40,
+   "errors": []
+  },
+  {
+   "id": "maren-lookalike",
+   "painted": true,
+   "seconds": 40,
+   "errors": []
+  },
+  {
+   "id": "swithin",
+   "painted": true,
+   "seconds": 43,
+   "errors": []
+  },
+  {
+   "id": "guy",
+   "painted": true,
+   "seconds": 37,
+   "errors": []
+  },
+  {
+   "id": "guy-lookalike",
+   "painted": true,
+   "seconds": 36,
+   "errors": []
+  },
+  {
+   "id": "barnaby",
+   "painted": true,
+   "seconds": 34,
+   "errors": []
+  },
+  {
+   "id": "barnaby-lookalike",
+   "painted": true,
+   "seconds": 32,
+   "errors": []
+  },
+  {
+   "id": "martha",
+   "painted": true,
+   "seconds": 40,
+   "errors": []
+  },
+  {
+   "id": "enoch",
+   "painted": true,
+   "seconds": 39,
+   "errors": []
+  },
+  {
+   "id": "enoch-lookalike",
+   "painted": false,
+   "seconds": 68,
+   "errors": [
+    "item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"image_generation\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"image_generation\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"tool_call\",\"tool\":\"exec\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"agent_message\",\"text\":\"I generated the image, but I couldn\u2019t save it as `out.png` with the available file tools.\",\"phase\":\"final_answer\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":58540,\"cached_input_tokens\":27904,\"cache_write_input_tokens\":0,\"output_tokens\":269,\"reasoning_output_tokens\":0}}\n.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+    "item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"image_generation\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"tool_call\",\"tool\":\"exec\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"agent_message\",\"text\":\"Generated the image once. I couldn\u2019t save it as `out.png` in the current folder because you restricted me to copying the file, and the generated image is stored outside the workspace.\",\"phase\":\"final_answer\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":35818,\"cached_input_tokens\":27912,\"cache_write_input_tokens\":0,\"output_tokens\":293,\"reasoning_output_tokens\":0}}\n.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+   ]
+  },
+  {
+   "id": "hector",
+   "painted": true,
+   "seconds": 40,
+   "errors": []
+  },
+  {
+   "id": "clara",
+   "painted": true,
+   "seconds": 41,
+   "errors": []
+  },
+  {
+   "id": "maren-hurt",
+   "painted": true,
+   "seconds": 38,
+   "errors": []
+  },
+  {
+   "id": "maren-cloak",
+   "painted": true,
+   "seconds": 31,
+   "errors": []
+  },
+  {
+   "id": "guy-hurt",
+   "painted": true,
+   "seconds": 35,
+   "errors": []
+  },
+  {
+   "id": "guy-court",
+   "painted": true,
+   "seconds": 35,
+   "errors": []
+  },
+  {
+   "id": "barnaby-wet",
+   "painted": true,
+   "seconds": 38,
+   "errors": []
+  },
+  {
+   "id": "barnaby-hat",
+   "painted": true,
+   "seconds": 34,
+   "errors": []
+  },
+  {
+   "id": "enoch-sunday",
+   "painted": true,
+   "seconds": 35,
+   "errors": []
+  },
+  {
+   "id": "enoch-hurt",
+   "painted": true,
+   "seconds": 75,
+   "errors": [
+    "ess: Argument list too long (os error 7)\",\"exit_code\":-1,\"status\":\"failed\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"exec\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_4\",\"type\":\"agent_message\",\"text\":\"Commander, image generation succeeded, but saving the image failed because the file-copy command exceeded the system\u2019s argument-size limit. I wasn\u2019t able to create `out.png`.\",\"phase\":\"final_answer\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":36094,\"cached_input_tokens\":29107,\"cache_write_input_tokens\":0,\"output_tokens\":382,\"reasoning_output_tokens\":0}}\n for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n2026-12-22T20:43:24.768519Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: Argument list too long (os error 7)\\\")\" }\n"
+   ]
+  }
+ ]
+}

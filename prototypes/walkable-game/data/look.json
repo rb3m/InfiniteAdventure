@@ -1,0 +1,29 @@
+{
+ "ground": { "town": "#a89a78", "farmland": "#b9b56a", "forest": "#7f9358", "heath": "#a58d78" },
+ "leaves": { "town": "#7d9150", "farmland": "#8f9c4c", "forest": "#5f7f45", "heath": "#8b8a55" },
+ "buildings": {
+  "watermill": { "wall": "ashlar", "wallTint": "#b9bfa4", "roof": "slate", "roofTint": "#8f9a86", "frame": true, "extra": "wheel", "floor": "timber" },
+  "inn": { "wall": "plaster", "wallTint": "#f2dfb8", "roof": "slate", "roofTint": "#9c8a78", "frame": true, "chimneys": 2, "extra": "sign", "floor": "ashlar" },
+  "smithy": { "wall": "ashlar", "wallTint": "#8d8579", "roof": "slate", "roofTint": "#6f6a66", "chimneys": 1, "extra": "anvil", "floor": "mud" },
+  "chapel": { "wall": "ashlar", "wallTint": "#ded8c4", "roof": "slate", "roofTint": "#8d98a0", "extra": "bell", "windows": "tall", "floor": "ashlar" },
+  "millwright's workshop": { "wall": "timber", "wallTint": "#c9a878", "roof": "slate", "roofTint": "#8a7a68", "extra": "logs", "floor": "timber" },
+  "tannery": { "wall": "timber", "wallTint": "#8a7f72", "roof": "slate", "roofTint": "#7d7468", "extra": "hides", "chimneys": 1, "floor": "ashlar" },
+  "chandler's shop": { "wall": "plaster", "wallTint": "#d9b36a", "roof": "thatch", "roofTint": "#d8c48e", "frame": true, "chimneys": 1, "extra": "sign", "floor": "timber" },
+  "bakery": { "wall": "brick", "wallTint": "#e6b89a", "roof": "slate", "roofTint": "#b5654a", "chimneys": 2, "extra": "sign", "floor": "brick" },
+  "weaver's cottage": { "wall": "plaster", "wallTint": "#e4d9bd", "roof": "thatch", "roofTint": "#c9bb88", "frame": true, "chimneys": 1, "floor": "timber" },
+  "labourer's cottage": { "wall": "plaster", "wallTint": "#cdb891", "roof": "thatch", "roofTint": "#8f9a5e", "chimneys": 1, "floor": "mud" },
+  "farmhouse": { "wall": "ashlar", "wallTint": "#d9d2bd", "roof": "slate", "roofTint": "#84907c", "chimneys": 2, "floor": "ashlar" },
+  "threshing barn": { "wall": "timber", "wallTint": "#a8957c", "roof": "thatch", "roofTint": "#d2bd82", "windows": "none", "extra": "hay", "floor": "ashlar" },
+  "dovecote": { "wall": "ashlar", "wallTint": "#d5cfbf", "roof": "slate", "roofTint": "#8b8f86", "shape": "round", "windows": "none", "floor": "ashlar" },
+  "byre": { "wall": "ashlar", "wallTint": "#a7a18f", "roof": "thatch", "roofTint": "#a89f6c", "windows": "none", "extra": "hay", "floor": "cobble" },
+  "charcoal burner's hut": { "wall": "peat", "wallTint": "#a08c74", "roof": "thatch", "roofTint": "#6f7a48", "windows": "none", "chimneys": 1, "extra": "logs", "floor": "mud" },
+  "woodcutter's lodge": { "wall": "timber", "wallTint": "#b38a5e", "roof": "timber", "roofTint": "#8a7358", "chimneys": 1, "extra": "logs", "floor": "timber" },
+  "hermit's cell": { "wall": "ashlar", "wallTint": "#8f9a82", "roof": "timber", "roofTint": "#b9b3a0", "windows": "none", "floor": "mud" },
+  "forest shrine": { "wall": "ashlar", "wallTint": "#a9b894", "roof": "slate", "roofTint": "#7d8a70", "extra": "cross", "windows": "tall", "floor": "ashlar" },
+  "ruined watchtower": { "wall": "ashlar", "wallTint": "#9a988c", "roof": "slate", "roofTint": "#777", "shape": "tower", "windows": "none", "floor": "cobble" },
+  "shepherd's bothy": { "wall": "ashlar", "wallTint": "#8f8a80", "roof": "thatch", "roofTint": "#7f8a55", "chimneys": 1, "floor": "cobble" },
+  "peat-cutter's shed": { "wall": "timber", "wallTint": "#756a60", "roof": "timber", "roofTint": "#6d6459", "windows": "none", "extra": "peat", "floor": "peat" },
+  "tollhouse": { "wall": "ashlar", "wallTint": "#b9b5ac", "roof": "slate", "roofTint": "#7c848c", "chimneys": 1, "extra": "sign", "floor": "ashlar" }
+ },
+ "cloth": { "white": "#e6e0d0", "cream": "#e4d8b8", "off-white": "#dcd4c0", "unbleached": "#d8caa6", "oatmeal": "#cfbf9a", "grey": "#85847e", "soot-grey": "#6c6a66", "charcoal": "#3f3e3d", "black": "#2b2928", "soot-blackened": "#35312e", "brown": "#6e5138", "dark-brown": "#4a3526", "peat-brown": "#4c3a2c", "umber": "#5e4530", "tan": "#b08e62", "russet": "#8c4a2b", "burgundy": "#6e2530", "red": "#9c3a2c", "dark-red": "#7c2a26", "rust-red": "#9a4a2f", "ochre": "#b98a3a", "yellow": "#d8bb58", "butter-yellow": "#dcc470", "olive": "#6f6d42", "moss-green": "#5f7042", "forest-green": "#3f5c40", "slate-blue": "#5a6b7c", "navy": "#2c374f", "purple": "#6b4d6e", "heather-purple": "#7a5a7e" }
+}

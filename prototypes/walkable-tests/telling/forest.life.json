@@ -1,0 +1,291 @@
+{
+ "player": {
+  "name": "Tomas Finch",
+  "who": "A county surveyor sent to redraw the parish bounds after a winter flood shifted the creek.",
+  "carries": [
+   "a tin tallow lantern",
+   "a folded linen map",
+   "a stub of graphite",
+   "a horn-handled pocketknife"
+  ]
+ },
+ "people": {
+  "town": [
+   {
+    "name": "Maren Holt",
+    "role": "miller",
+    "manner": "brushes flour from her sleeves without looking"
+   },
+   {
+    "name": "Bram Cobble",
+    "role": "innkeeper",
+    "manner": "wipes the same pewter mug twice"
+   },
+   {
+    "name": "Gideon Ash",
+    "role": "blacksmith",
+    "manner": "speaks low, with soot-darkened knuckles"
+   },
+   {
+    "name": "Sister Odelia",
+    "role": "chapel keeper",
+    "manner": "folds damp altar cloths with steady hands"
+   },
+   {
+    "name": "Tamsin Reed",
+    "role": "chandler",
+    "manner": "squints over tallow jars, humming softly"
+   },
+   {
+    "name": "Corin Marsh",
+    "role": "tanner",
+    "manner": "keeps his stained hands behind his back"
+   }
+  ],
+  "farmland": [
+   {
+    "name": "Alden Pike",
+    "role": "tenant farmer",
+    "manner": "chews a grass stem and watches clouds"
+   },
+   {
+    "name": "Bessy Thorne",
+    "role": "dairymaid",
+    "manner": "shifts her weight from boot to boot"
+   },
+   {
+    "name": "Jory Fenn",
+    "role": "dovecote boy",
+    "manner": "answers in quick nods and half-sentences"
+   }
+  ],
+  "forest": [
+   {
+    "name": "Huck Briar",
+    "role": "charcoal burner",
+    "manner": "blinks through woodsmoke, calm and unhurried"
+   },
+   {
+    "name": "Willa Rook",
+    "role": "woodcutter",
+    "manner": "leans on her axe haft and listens"
+   },
+   {
+    "name": "Old Swithin",
+    "role": "hermit",
+    "manner": "traces damp moss with one crooked finger"
+   }
+  ],
+  "heath": [
+   {
+    "name": "Caleb Moss",
+    "role": "shepherd",
+    "manner": "counts distant ewes under his breath"
+   },
+   {
+    "name": "Nora Peat",
+    "role": "turf cutter",
+    "manner": "rests muddy elbows on her knees"
+   },
+   {
+    "name": "Vane Tolliver",
+    "role": "tollkeeper",
+    "manner": "taps a copper coin against his palm"
+   }
+  ]
+ },
+ "loose": {
+  "indoors": [
+   "a chipped stoneware jug",
+   "a brass thimble",
+   "a half-burned beeswax stub",
+   "a wooden shuttle",
+   "a bent iron nail",
+   "a bundle of dried thyme",
+   "a tin salt cellar",
+   "a leather awl",
+   "a cracked slate tablet",
+   "a wooden butter stamp",
+   "a glass phial of linseed oil",
+   "a pewter spoon"
+  ],
+  "outdoors": [
+   "a sodden pine cone",
+   "a pale river pebble",
+   "a rusted iron hinge",
+   "a tuft of snagged sheep wool",
+   "a carved alder twig",
+   "a cracked clay pipe",
+   "a damp lump of charcoal",
+   "a green glass bottle shard",
+   "a fallen crow feather",
+   "a mossy flint nodule"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "Low pewter clouds dragging over the alder tops.",
+   "feel": "Fine mist settles cold on cheeks and wrists."
+  },
+  {
+   "sky": "Heavy slate bellies leaking a steady grey drizzle.",
+   "feel": "Wet wool clings heavy and chill at the neck."
+  },
+  {
+   "sky": "Torn pale cloud letting through a watery silver glare.",
+   "feel": "Damp air warms briefly, then bites when wind shifts."
+  },
+  {
+   "sky": "Thick fog hanging motionless beneath a lid of cloud.",
+   "feel": "Clammy chill beads along brow and bare knuckles."
+  }
+ ],
+ "sounds": {
+  "town": [
+   "the slow thump of the waterwheel turning",
+   "a muffled hammer clinking from the smithy",
+   "wet linen snapping on a drying line",
+   "wooden clogs clacking over damp cobbles"
+  ],
+  "farmland": [
+   "ducks muttering down by the pond reeds",
+   "pigeons cooing under the dovecote eaves",
+   "a wooden gate creaking in the damp breeze",
+   "cattle shifting heavily inside the byre"
+  ],
+  "forest": [
+   "raindrops pattering off broad alder leaves",
+   "the dark creek gurgling around mossy stones",
+   "a distant woodpecker drumming on dead timber",
+   "wet branches groaning high in the canopy"
+  ],
+  "heath": [
+   "wind hissing low through wet sedge grass",
+   "a curlew calling thinly across the bog",
+   "sheep bleating from behind a stone wall",
+   "water trickling through a freshly cut peat trench"
+  ]
+ },
+ "coming": {
+  "wild": [
+   {
+    "what": "a red fox",
+    "heard": "a light rustle in the sodden ferns",
+    "manner": "sniffs the wet ground, watches briefly, and slips back into cover"
+   },
+   {
+    "what": "a grey heron",
+    "heard": "slow, heavy wingbeats above the mist",
+    "manner": "drops to the bank and stands motionless, eyeing the water"
+   },
+   {
+    "what": "a stray ewe",
+    "heard": "soft hooves squelching through mud",
+    "manner": "nibbles at mossy grass and wanders off without minding anyone"
+   },
+   {
+    "what": "a ragged tinker",
+    "heard": "the faint jingle of tinware on a pack",
+    "manner": "pauses to shake rain from his hat, then trudges on"
+   }
+  ],
+  "settled": [
+   {
+    "what": "the baker's apprentice",
+    "heard": "hurried footsteps splashing through puddles",
+    "manner": "sets down a covered basket to catch his breath, then hurries on"
+   },
+   {
+    "what": "a washerwoman",
+    "heard": "the slosh of a wooden bucket",
+    "manner": "wrings out her apron, glances at the sky, and moves along"
+   },
+   {
+    "what": "an old parish verger",
+    "heard": "a dry cough and a tapping walking stick",
+    "manner": "pauses to straighten his collar and mutters about the damp"
+   },
+   {
+    "what": "a wandering pedlar",
+    "heard": "the creak of leather straps and slow boots",
+    "manner": "rests his pack on a stone, wipes his brow, and continues on"
+   }
+  ]
+ },
+ "absent": [
+  {
+   "thing": "a boat",
+   "use": "I push off and cross the dark creek."
+  },
+  {
+   "thing": "a horse",
+   "use": "I mount up and ride out of the valley."
+  },
+  {
+   "thing": "a bridge",
+   "use": "I walk dry-shod over the running water."
+  },
+  {
+   "thing": "a cart",
+   "use": "I haul heavy goods down the muddy lane."
+  },
+  {
+   "thing": "a signpost",
+   "use": "I read which track leads out to the highway."
+  },
+  {
+   "thing": "a hound",
+   "use": "I set it on a scent through the wet brush."
+  },
+  {
+   "thing": "a ladder",
+   "use": "I climb up to reach a high ledge or roof."
+  },
+  {
+   "thing": "a wheelbarrow",
+   "use": "I trundle heavy sacks along the sodden ground."
+  },
+  {
+   "thing": "a scarecrow",
+   "use": "I check its coat for anything tucked in the straw."
+  },
+  {
+   "thing": "a milestone",
+   "use": "I read how many leagues lie to the coast."
+  }
+ ],
+ "not_carried": [
+  {
+   "thing": "a sword",
+   "use": "I draw it to defend myself on the track."
+  },
+  {
+   "thing": "a rope",
+   "use": "I tie it off to climb down a steep bank."
+  },
+  {
+   "thing": "a compass",
+   "use": "I find true north beneath the heavy canopy."
+  },
+  {
+   "thing": "a flintlock",
+   "use": "I prime the pan in case of trouble on the moor."
+  },
+  {
+   "thing": "a lockpick",
+   "use": "I work the bolt of a fastened door."
+  },
+  {
+   "thing": "a spyglass",
+   "use": "I scan the distant ridge for movement."
+  },
+  {
+   "thing": "a cloak",
+   "use": "I pull it tight around my shoulders against the rain."
+  },
+  {
+   "thing": "a whistle",
+   "use": "I blow it to summon help through the fog."
+  }
+ ]
+}

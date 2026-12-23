@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>The Mallard Walk</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #14181b; overflow: hidden; color: #eee6d4; font: 16px/1.5 Georgia, serif; }
+  #view { width: 100vw; height: 100vh; display: block; cursor: crosshair; }
+  #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, #0009 115%); }
+  #card { position: fixed; left: 5vw; top: 6vh; max-width: 34rem; opacity: 0; text-shadow: 0 1px 6px #000, 0 0 2px #000; pointer-events: none; }
+  #card.shown { animation: card 9s ease-out; }
+  @keyframes card { 0% { opacity: 0 } 10%, 75% { opacity: 1 } 100% { opacity: 0 } }
+  #title { font-size: 1.7rem; margin: 0; font-weight: normal; }
+  #summary { margin: .2rem 0 0; font-style: italic; }
+  #note { position: fixed; left: 50%; top: 53%; transform: translateX(-50%); max-width: 38rem; text-align: center; text-shadow: 0 1px 5px #000, 0 0 2px #000; }
+  #dot { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #fff9; }
+  #briefing { position: fixed; right: 2vw; top: 24vh; width: min(25rem, 80vw); max-height: 60vh; overflow: auto; margin: 0; padding: 1rem; background: #0d1012e0; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
+  footer a { color: inherit; } footer a:not([href]) { font-weight: bold; }
+  #turn { position: fixed; left: 50%; bottom: 3.2rem; transform: translateX(-50%); width: min(46rem, 92vw); display: flex; flex-wrap: wrap; gap: .5rem; }
+  #turn[hidden] { display: none; }
+  #story { flex-basis: 100%; margin: 0; padding: .7rem 1rem; max-height: 26vh; overflow: auto; background: #0d1012d0; border-left: 2px solid #c98a5a; white-space: pre-wrap; }
+  #story:empty, #story.past { display: none; }
+  #story.waiting { font-style: italic; color: #eee6d4b0; } #story.trouble { border-color: #b8483a; }
+  #action { flex: 1; min-width: 0; padding: .5rem .8rem; font: inherit; color: inherit; background: #0d1012d0; border: 1px solid #fff3; }
+  #action:focus { outline: 1px solid #c98a5a; }
+  #undo { font: 12px ui-monospace, monospace; color: inherit; background: #0d1012d0; border: 1px solid #fff3; padding: 0 .8rem; cursor: pointer; }
+  #undo[hidden] { display: none; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; padding: .5rem 1rem; display: flex; justify-content: space-between; font: 12px ui-monospace, monospace; color: #fffb; text-shadow: 0 1px 3px #000; }
+</style>
+<canvas id="view"></canvas>
+<div id="vignette"></div><div id="dot"></div>
+<div id="card"><h1 id="title"></h1><p id="summary"></p></div>
+<div id="note"></div>
+<pre id="briefing" hidden></pre>
+<form id="turn" autocomplete="off">
+  <p id="story" aria-live="polite"></p>
+  <input id="action" maxlength="400" placeholder="Enter: what do you do?" aria-label="What do you do?">
+  <button id="undo" type="button" hidden>undo last turn</button>
+</form>
+<footer><span>click to look · WASD walk · Enter act · Shift run · T guided walk · B what the game master is told</span><span><a id="mallard" href="?world=mallard">the Mallard</a> · <a id="city" href="?world=city">the city</a></span><span id="world">building…</span></footer>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module" src="src/main.js"></script>
+</html>

@@ -1,0 +1,3285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <title>Alderweir</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5ebd6;
+      --paper-raised: #faf3e3;
+      --paper-sunk: #eadcc1;
+      --paper-tint: #efe3ca;
+      --ink: #2b1e15;
+      --ink-soft: #594636;
+      --ink-faint: #786350;
+      --line: #cbb899;
+      --line-strong: #9c8465;
+      --moss: #5c6c43;
+      --moss-soft: #dfe5cf;
+      --umber: #7c4b27;
+      --umber-soft: #ead6be;
+      --red-brown: #8f3524;
+      --red-soft: #f2dcd4;
+      --slate: #4c5d67;
+      --slate-soft: #dce3e6;
+      --gold: #c5922e;
+      --focus: #7c3620;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: var(--ink);
+    }
+
+    button {
+      background: var(--paper-raised);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      padding: 0.3rem 0.65rem;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .dialog-head button,
+    .nav-actions button,
+    .map-controls button,
+    .wait-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--umber-soft);
+      border-color: var(--umber);
+    }
+
+    button:active:not(:disabled) {
+      background: var(--paper-sunk);
+    }
+
+    button:disabled, textarea:disabled, input:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 0.9rem;
+      padding: 0.45rem 0.9rem;
+      background: var(--paper-tint);
+      border-bottom: 1px solid var(--line-strong);
+      min-width: 0;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem 0.75rem;
+      min-width: 0;
+      flex: 1 1 18rem;
+    }
+
+    .clock-text {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .weather-text {
+      font-size: 0.875rem;
+      font-style: italic;
+      color: var(--ink-soft);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .wounds-badge {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--red-brown);
+      background: var(--red-soft);
+      border: 1px solid var(--red-brown);
+      border-radius: 3px;
+      padding: 0.05rem 0.45rem;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .nav-actions button {
+      font-size: 0.875rem;
+      padding: 0.28rem 0.6rem;
+    }
+
+    /* Main split workspace */
+    .workspace {
+      flex: 1 1 0;
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 58fr 42fr;
+      overflow: hidden;
+    }
+
+    /* Left pane: Map + Place tray */
+    .map-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      border-right: 1px solid var(--line-strong);
+      background: var(--paper-sunk);
+      overflow: hidden;
+    }
+
+    .map-stage {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 11rem;
+      min-width: 0;
+      overflow: hidden;
+      background: #e9dec7;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .map-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .map-stage.is-Indoor canvas {
+      cursor: default;
+    }
+
+    .map-stage.is-busy canvas {
+      cursor: wait;
+    }
+
+    .map-controls {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      z-index: 2;
+    }
+
+    .map-controls-row {
+      display: flex;
+      gap: 0.3rem;
+      justify-content: flex-end;
+    }
+
+    .map-controls button {
+      font-size: 0.875rem;
+      min-width: 2rem;
+      min-height: 2rem;
+      padding: 0.2rem 0.5rem;
+      background: var(--paper-raised);
+      border-color: var(--line-strong);
+    }
+
+    .map-hover-label {
+      position: absolute;
+      left: 0.55rem;
+      bottom: 0.55rem;
+      max-width: calc(100% - 1.1rem);
+      padding: 0.25rem 0.55rem;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      background: var(--paper-raised);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      pointer-events: none;
+      overflow-wrap: anywhere;
+      z-index: 2;
+    }
+
+    .map-mark-note {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.55rem;
+      max-width: min(22rem, calc(100% - 7.5rem));
+      padding: 0.4rem 0.6rem;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      background: var(--paper-raised);
+      color: var(--ink);
+      border: 1px solid var(--red-brown);
+      border-radius: 3px;
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      overflow-wrap: anywhere;
+    }
+
+    .map-mark-note-text {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .map-mark-note button {
+      flex: 0 0 auto;
+      padding: 0.05rem 0.4rem;
+      font-size: 0.875rem;
+    }
+
+    /* Under the map: place title, look, ways, wait, loose & offered */
+    .place-tray {
+      flex: 0 1 auto;
+      max-height: 44%;
+      overflow-y: auto;
+      background: var(--paper);
+      border-top: 1px solid var(--line-strong);
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .place-head {
+      min-width: 0;
+    }
+
+    .place-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .place-title::first-letter {
+      text-transform: uppercase;
+    }
+
+    .place-look {
+      margin: 0.12rem 0 0;
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .tray-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .tray-label {
+      font-size: 0.875rem;
+      font-style: italic;
+      color: var(--ink-faint);
+      margin-right: 0.15rem;
+    }
+
+    .way-btn {
+      font-size: 0.875rem;
+      padding: 0.24rem 0.55rem;
+      text-align: left;
+      max-width: 100%;
+    }
+
+    .way-tag {
+      font-style: italic;
+      color: var(--umber);
+    }
+
+    .way-tag-alert {
+      font-style: italic;
+      color: var(--red-brown);
+      font-weight: 600;
+    }
+
+    .wait-btn {
+      font-size: 0.875rem;
+      padding: 0.22rem 0.52rem;
+      background: var(--paper-tint);
+    }
+
+    .thing-btn {
+      font-size: 0.875rem;
+      padding: 0.22rem 0.52rem;
+      background: var(--moss-soft);
+      border-color: var(--moss);
+      text-align: left;
+      max-width: 100%;
+    }
+
+    .thing-btn:hover:not(:disabled) {
+      background: #d0dac0;
+      border-color: var(--moss);
+    }
+
+    /* Right pane: Story + People Here + Text box */
+    .story-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--paper);
+      overflow: hidden;
+    }
+
+    .story-stream {
+      flex: 1 1 0;
+      min-height: 4rem;
+      overflow-y: auto;
+      padding: 1.1rem 1.35rem;
+      font-size: 1.0625rem;
+      line-height: 1.62;
+      overflow-wrap: anywhere;
+    }
+
+    .story-opening {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .opening-region {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .opening-sentence {
+      margin: 0 0 0.65rem;
+      font-size: 1.0625rem;
+    }
+
+    .opening-who {
+      margin: 0 0 0.75rem;
+      font-size: 1.0625rem;
+      color: var(--ink-soft);
+    }
+
+    .opening-how {
+      margin: 0;
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--umber);
+    }
+
+    .story-place-heading {
+      margin: 1.2rem 0 0.35rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--umber);
+      overflow-wrap: anywhere;
+    }
+
+    .story-place-heading:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .story-place-heading::first-letter {
+      text-transform: uppercase;
+    }
+
+    .story-turn {
+      margin: 0 0 1.05rem;
+    }
+
+    .story-turn:last-child {
+      margin-bottom: 0.2rem;
+    }
+
+    .story-clock {
+      font-size: 0.875rem;
+      color: var(--ink-faint);
+      margin-bottom: 0.2rem;
+    }
+
+    .story-action {
+      margin: 0.25rem 0 0.5rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line-strong);
+      font-style: italic;
+      font-size: 1.0625rem;
+      color: var(--ink-soft);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .story-telling p {
+      margin: 0 0 0.6rem;
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+
+    .story-telling p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-pending-sign {
+      margin: 0.45rem 0 0.2rem;
+      font-size: 0.9375rem;
+      font-style: italic;
+      color: var(--ink-faint);
+    }
+
+    /* People Here cards */
+    .people-section {
+      flex: 0 0 auto;
+      max-height: 28%;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      background: var(--paper-tint);
+      padding: 0.5rem 0.85rem;
+      min-width: 0;
+    }
+
+    .people-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .person-card {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.55rem;
+      background: var(--paper-raised);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      text-align: left;
+      flex: 1 1 13.5rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .portrait-frame {
+      flex: 0 0 auto;
+      width: 3.1rem;
+      height: 3.9rem;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portrait-wait {
+      padding: 0.2rem;
+      font-size: 0.875rem;
+      line-height: 1.15;
+      font-style: italic;
+      color: var(--ink-faint);
+    }
+
+    .portrait-frame.is-large {
+      width: min(17rem, 72vw);
+      height: auto;
+      aspect-ratio: 7 / 9;
+      margin: 0 auto;
+    }
+
+    .portrait-frame.is-large .portrait-wait {
+      padding: 1rem;
+      font-size: 0.9375rem;
+    }
+
+    .person-meta {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .person-name {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .person-sub {
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .person-faction {
+      font-size: 0.875rem;
+      font-style: italic;
+      color: var(--slate);
+      overflow-wrap: anywhere;
+    }
+
+    .person-state {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--red-brown);
+      overflow-wrap: anywhere;
+    }
+
+    /* Error bar near text box */
+    .error-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.45rem 0.85rem;
+      background: var(--red-soft);
+      border-top: 1px solid var(--red-brown);
+      color: var(--red-brown);
+      font-size: 0.875rem;
+      min-width: 0;
+    }
+
+    .error-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .error-dismiss {
+      flex: 0 0 auto;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.875rem;
+      border-color: var(--red-brown);
+      color: var(--red-brown);
+      background: var(--paper-raised);
+    }
+
+    /* Composer at foot of story panel */
+    .composer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      border-top: 1px solid var(--line-strong);
+      background: var(--paper-tint);
+      min-width: 0;
+    }
+
+    .composer textarea {
+      flex: 1 1 0;
+      min-width: 0;
+      width: 100%;
+      field-sizing: content;
+      height: auto;
+      min-block-size: 2.5rem;
+      max-block-size: 7.2rem;
+      resize: none;
+      padding: 0.45rem 0.65rem;
+      font-size: 1rem;
+      line-height: 1.45;
+      background: var(--paper-raised);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+    }
+
+    .composer textarea::placeholder {
+      color: var(--ink-faint);
+      font-style: italic;
+    }
+
+    .composer button[type="submit"] {
+      flex: 0 0 auto;
+      min-height: 2.5rem;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      background: var(--umber);
+      color: var(--paper-raised);
+      border-color: var(--ink);
+    }
+
+    .composer button[type="submit"]:hover:not(:disabled) {
+      background: #633a1d;
+    }
+
+    /* Native Modal Dialogs */
+    dialog {
+      padding: 0;
+      border: 2px solid var(--ink-soft);
+      border-radius: 4px;
+      background: var(--paper);
+      color: var(--ink);
+      max-width: min(46rem, calc(100vw - 1.25rem));
+      max-height: calc(100vh - 1.5rem);
+      max-height: calc(100dvh - 1.5rem);
+      width: 100%;
+    }
+
+    dialog#region-dialog {
+      max-width: min(64rem, calc(100vw - 1rem));
+      height: min(46rem, calc(100vh - 1.25rem));
+      height: min(46rem, calc(100dvh - 1.25rem));
+    }
+
+    dialog#person-dialog,
+    dialog#belongings-dialog,
+    dialog#new-dialog {
+      max-width: min(30rem, calc(100vw - 1.25rem));
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(34, 24, 16, 0.5);
+    }
+
+    .dialog-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: var(--paper-tint);
+      border-bottom: 1px solid var(--line-strong);
+      min-width: 0;
+    }
+
+    .dialog-head h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dialog-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1rem;
+      font-size: 0.9375rem;
+      overflow-wrap: anywhere;
+    }
+
+    /* Region map dialog */
+    .region-dialog-body {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .region-stage {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 12rem;
+      background: #e9dec7;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .region-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    .region-stage canvas.is-pointer {
+      cursor: pointer;
+    }
+
+    .region-foot {
+      flex: 0 0 auto;
+      max-height: 28%;
+      overflow-y: auto;
+      padding: 0.55rem 0.9rem;
+      background: var(--paper);
+      border-top: 1px solid var(--line-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Journal sections */
+    .ledger-section {
+      margin-bottom: 1.35rem;
+    }
+
+    .ledger-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .ledger-section h2 {
+      margin: 0 0 0.55rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.05rem;
+      color: var(--umber);
+    }
+
+    .empty-note {
+      margin: 0;
+      font-style: italic;
+      color: var(--ink-faint);
+      font-size: 0.9375rem;
+    }
+
+    .journal-list, .plain-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .journal-item {
+      padding: 0.45rem 0.65rem;
+      background: var(--paper-raised);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+
+    .journal-when {
+      font-size: 0.875rem;
+      color: var(--ink-faint);
+      margin-bottom: 0.15rem;
+    }
+
+    .journal-how {
+      font-style: italic;
+      color: var(--umber);
+    }
+
+    .faction-card {
+      padding: 0.55rem 0.7rem;
+      background: var(--paper-raised);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      margin-bottom: 0.55rem;
+    }
+
+    .faction-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .faction-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .faction-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .faction-name::first-letter {
+      text-transform: uppercase;
+    }
+
+    .faction-feeling {
+      font-style: italic;
+      color: var(--slate);
+      font-size: 0.875rem;
+    }
+
+    .faction-wish, .faction-drawn {
+      margin: 0.2rem 0 0;
+      font-size: 0.9375rem;
+      color: var(--ink-soft);
+    }
+
+    .faction-drawn {
+      font-style: italic;
+      color: var(--moss);
+    }
+
+    .met-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      gap: 0.55rem;
+    }
+
+    .carried-item {
+      padding: 0.45rem 0.65rem;
+      background: var(--paper-raised);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      font-size: 0.9375rem;
+    }
+
+    /* Person large portrait dialog */
+    .person-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .person-detail-meta {
+      text-align: center;
+    }
+
+    .person-detail-meta p {
+      margin: 0.15rem 0;
+    }
+
+    /* New story form */
+    .new-story-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .new-story-form p {
+      margin: 0;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-row label {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .field-row input {
+      padding: 0.4rem 0.6rem;
+      font-size: 0.9375rem;
+      background: var(--paper-raised);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      width: 100%;
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .btn-primary {
+      background: var(--umber);
+      color: var(--paper-raised);
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #633a1d;
+    }
+
+    /* Narrow layout (<900px) */
+    @media (max-width: 899px) {
+      .topbar {
+        padding: 0.35rem 0.6rem;
+        gap: 0.3rem 0.5rem;
+      }
+
+      .status-group {
+        flex: 1 1 100%;
+        gap: 0.2rem 0.55rem;
+      }
+
+      .nav-actions {
+        width: 100%;
+        gap: 0.28rem;
+      }
+
+      .nav-actions button {
+        padding: 0.22rem 0.48rem;
+      }
+
+      .workspace {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .map-pane {
+        flex: 0 1 auto;
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line-strong);
+      }
+
+      .map-stage {
+        flex: 0 1 auto;
+        height: 36vh;
+        height: clamp(7.5rem, 36dvh, 21rem);
+        min-height: 6.5rem;
+      }
+
+      .place-tray {
+        flex: 0 1 auto;
+        max-height: 17vh;
+        max-height: 17dvh;
+        padding: 0.42rem 0.6rem;
+        gap: 0.32rem;
+      }
+
+      .story-pane {
+        flex: 1 1 0;
+        min-height: 0;
+      }
+
+      .story-stream {
+        min-height: 2.5rem;
+        padding: 0.65rem 0.8rem;
+      }
+
+      .people-section {
+        max-height: none;
+        overflow-y: visible;
+        padding: 0.35rem 0.6rem;
+      }
+
+      .people-cards {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+
+      .person-card {
+        flex: 0 0 auto;
+        max-width: min(17rem, 78vw);
+        padding: 0.28rem 0.45rem;
+      }
+
+      .portrait-frame {
+        width: 2.6rem;
+        height: 3.25rem;
+      }
+
+      .composer {
+        padding: 0.45rem 0.6rem;
+      }
+
+      .composer textarea {
+        max-block-size: 5.2rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="status-group" aria-live="polite">
+        <span id="clock-text" class="clock-text">Loading&hellip;</span>
+        <span id="weather-text" class="weather-text"></span>
+        <span id="wounds-badge" class="wounds-badge" hidden></span>
+      </div>
+      <nav class="nav-actions" aria-label="Story records and controls">
+        <button type="button" id="btn-region">Region map</button>
+        <button type="button" id="btn-journal">Journal</button>
+        <button type="button" id="btn-belongings">Belongings</button>
+        <button type="button" id="btn-undo" disabled>Take back</button>
+        <button type="button" id="btn-new">New story</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section class="map-pane" aria-label="Surroundings and movement">
+        <div id="map-stage" class="map-stage">
+          <canvas id="local-map" aria-label="Local map. Click a building or open ground to walk."></canvas>
+          <div id="map-mark-note" class="map-mark-note" hidden>
+            <span id="map-mark-note-text" class="map-mark-note-text"></span>
+            <button type="button" id="map-mark-close" aria-label="Close mark note">&times;</button>
+          </div>
+          <div class="map-controls">
+            <div class="map-controls-row">
+              <button type="button" id="btn-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="btn-zoom-out" aria-label="Zoom out">&minus;</button>
+            </div>
+            <div class="map-controls-row">
+              <button type="button" id="btn-find-me">Find me</button>
+            </div>
+          </div>
+          <div id="map-hover" class="map-hover-label" hidden></div>
+        </div>
+
+        <div class="place-tray">
+          <div class="place-head">
+            <h2 id="place-title" class="place-title"></h2>
+            <p id="place-look" class="place-look"></p>
+          </div>
+          <div id="ways-row" class="tray-row" aria-label="Ways out"></div>
+          <div id="wait-row" class="tray-row" aria-label="Pass time">
+            <button type="button" class="wait-btn" data-wait="hour">Wait an hour</button>
+            <button type="button" class="wait-btn" data-wait="evening">Until evening</button>
+            <button type="button" class="wait-btn" data-wait="morning">Until morning</button>
+          </div>
+          <div id="things-row" class="tray-row" aria-label="Things at hand" hidden></div>
+        </div>
+      </section>
+
+      <section class="story-pane" aria-label="Story">
+        <div id="story-stream" class="story-stream" aria-live="polite"></div>
+
+        <div id="people-section" class="people-section" aria-label="People here" hidden>
+          <div id="people-cards" class="people-cards"></div>
+        </div>
+
+        <div id="error-bar" class="error-bar" role="alert" hidden>
+          <span id="error-text" class="error-text"></span>
+          <button type="button" id="error-dismiss" class="error-dismiss" aria-label="Dismiss error">Dismiss</button>
+        </div>
+
+        <form id="composer" class="composer">
+          <label for="action-input" class="sr-only">Say or do anything</label>
+          <textarea id="action-input" rows="1" placeholder="Say or do anything"></textarea>
+          <button type="button" id="btn-listen" hidden>Listen</button>
+          <button type="submit" id="btn-send">Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Region Map Dialog -->
+  <dialog id="region-dialog" closedby="any" aria-labelledby="region-dialog-title">
+    <div class="dialog-head">
+      <h1 id="region-dialog-title">Region map</h1>
+      <button type="button" data-close-dialog="region-dialog">Close</button>
+    </div>
+    <div class="region-dialog-body">
+      <div id="region-stage" class="region-stage">
+        <canvas id="region-map" aria-label="Map of the region. Click a known building to walk to it."></canvas>
+        <div class="map-controls">
+          <div class="map-controls-row">
+            <button type="button" id="reg-zoom-in" aria-label="Zoom region map in">+</button>
+            <button type="button" id="reg-zoom-out" aria-label="Zoom region map out">&minus;</button>
+          </div>
+          <div class="map-controls-row">
+            <button type="button" id="reg-fit">Whole region</button>
+          </div>
+        </div>
+        <div id="reg-hover" class="map-hover-label" hidden></div>
+      </div>
+      <div id="region-places" class="region-foot" aria-label="Known buildings"></div>
+    </div>
+  </dialog>
+
+  <!-- Journal Dialog -->
+  <dialog id="journal-dialog" closedby="any" aria-labelledby="journal-dialog-title">
+    <div class="dialog-head">
+      <h1 id="journal-dialog-title">Journal</h1>
+      <button type="button" data-close-dialog="journal-dialog">Close</button>
+    </div>
+    <div id="journal-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Belongings Dialog -->
+  <dialog id="belongings-dialog" closedby="any" aria-labelledby="belongings-dialog-title">
+    <div class="dialog-head">
+      <h1 id="belongings-dialog-title">Belongings</h1>
+      <button type="button" data-close-dialog="belongings-dialog">Close</button>
+    </div>
+    <div id="belongings-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Person Portrait & Deals Dialog -->
+  <dialog id="person-dialog" closedby="any" aria-labelledby="person-dialog-title">
+    <div class="dialog-head">
+      <h1 id="person-dialog-title">Person</h1>
+      <button type="button" data-close-dialog="person-dialog">Close</button>
+    </div>
+    <div id="person-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Going somewhere the player has been before -->
+  <dialog id="go-dialog" aria-labelledby="go-dialog-title">
+    <div class="dialog-head"><h1 id="go-dialog-title">Go there?</h1></div>
+    <div class="dialog-body">
+      <p id="go-words"></p>
+      <div class="dialog-actions">
+        <button type="button" id="go-no" autofocus>Stay</button>
+        <button type="button" id="go-yes" class="btn-primary">Go there</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- New Story Dialog -->
+  <dialog id="new-dialog" closedby="any" aria-labelledby="new-dialog-title">
+    <div class="dialog-head">
+      <h1 id="new-dialog-title">New story</h1>
+      <button type="button" data-close-dialog="new-dialog">Close</button>
+    </div>
+    <div class="dialog-body">
+      <form id="new-story-form" class="new-story-form">
+        <p>Begin a fresh story? Your present story is kept safely on disk beside the new one and is not overwritten.</p>
+        <div class="field-row">
+          <label for="seed-input">Seed number (optional, 1 to 999999)</label>
+          <input id="seed-input" type="number" min="1" max="999999" step="1" inputmode="numeric" placeholder="Leave blank to keep the current seed">
+        </div>
+        <p id="new-error" class="person-state" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="new-cancel" autofocus>Keep playing</button>
+          <button type="submit" id="new-confirm" class="btn-primary">Begin new story</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const HEX_RADIUS = 288.7;
+      const TERRAIN_FILL = {
+        town: "#eadbc0",
+        farmland: "#e4deb8",
+        forest: "#d1dbc0",
+        heath: "#dfd2bd"
+      };
+
+      const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // App state
+      let regionData = null;
+      let gameState = null;
+      let busy = false;
+      let arrivalPending = false;
+      let pendingTurn = null; // { words: string | null, seconds: number, timerId: number }
+      let lastSpotKey = "";
+
+      // Portrait retry registry
+      const failedPortraits = new Set();
+
+      // Local map camera
+      const localCam = { panX: 0, panY: 0, zoom: 1 };
+      let localHoverText = "";
+      let activeMarkBadges = [];
+      let indoorInteractiveDoors = [];
+
+      // Region map camera
+      const regCam = { panX: 0, panY: 0, zoom: 1 };
+      let regBounds = null;
+      let regBuildingsHit = [];
+
+      // DOM elements
+      const el = {
+        clock: document.getElementById("clock-text"),
+        weather: document.getElementById("weather-text"),
+        wounds: document.getElementById("wounds-badge"),
+        btnRegion: document.getElementById("btn-region"),
+        btnJournal: document.getElementById("btn-journal"),
+        btnBelongings: document.getElementById("btn-belongings"),
+        btnUndo: document.getElementById("btn-undo"),
+        btnNew: document.getElementById("btn-new"),
+
+        mapStage: document.getElementById("map-stage"),
+        localCanvas: document.getElementById("local-map"),
+        mapHover: document.getElementById("map-hover"),
+        markNote: document.getElementById("map-mark-note"),
+        markNoteText: document.getElementById("map-mark-note-text"),
+        markNoteClose: document.getElementById("map-mark-close"),
+        btnZoomIn: document.getElementById("btn-zoom-in"),
+        btnZoomOut: document.getElementById("btn-zoom-out"),
+        btnFindMe: document.getElementById("btn-find-me"),
+
+        placeTitle: document.getElementById("place-title"),
+        placeLook: document.getElementById("place-look"),
+        waysRow: document.getElementById("ways-row"),
+        waitRow: document.getElementById("wait-row"),
+        thingsRow: document.getElementById("things-row"),
+
+        storyStream: document.getElementById("story-stream"),
+        peopleSection: document.getElementById("people-section"),
+        peopleCards: document.getElementById("people-cards"),
+        errorBar: document.getElementById("error-bar"),
+        errorText: document.getElementById("error-text"),
+        errorDismiss: document.getElementById("error-dismiss"),
+        composer: document.getElementById("composer"),
+        input: document.getElementById("action-input"),
+        btnSend: document.getElementById("btn-send"),
+        btnListen: document.getElementById("btn-listen"),
+
+        regionDialog: document.getElementById("region-dialog"),
+        regionStage: document.getElementById("region-stage"),
+        regionCanvas: document.getElementById("region-map"),
+        regZoomIn: document.getElementById("reg-zoom-in"),
+        regZoomOut: document.getElementById("reg-zoom-out"),
+        regFit: document.getElementById("reg-fit"),
+        regHover: document.getElementById("reg-hover"),
+        regionPlaces: document.getElementById("region-places"),
+
+        journalDialog: document.getElementById("journal-dialog"),
+        journalBody: document.getElementById("journal-body"),
+        belongingsDialog: document.getElementById("belongings-dialog"),
+        belongingsBody: document.getElementById("belongings-body"),
+        personDialog: document.getElementById("person-dialog"),
+        personDialogTitle: document.getElementById("person-dialog-title"),
+        personBody: document.getElementById("person-body"),
+        newDialog: document.getElementById("new-dialog"),
+        newForm: document.getElementById("new-story-form"),
+        seedInput: document.getElementById("seed-input"),
+        newError: document.getElementById("new-error"),
+        newCancel: document.getElementById("new-cancel"),
+        newConfirm: document.getElementById("new-confirm")
+      };
+
+      // --- Helpers ---
+      function make(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          el.errorBar.hidden = true;
+          el.errorText.textContent = "";
+          return;
+        }
+        el.errorText.textContent = String(msg);
+        el.errorBar.hidden = false;
+      }
+
+      el.errorDismiss.addEventListener("click", () => showError(""));
+      el.markNoteClose.addEventListener("click", () => { el.markNote.hidden = true; });
+
+      // Fallback for <dialog closedby="any"> on browsers without native closedBy
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (ev, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+        };
+        for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dlg.addEventListener("pointerdown", (ev) => { pressedOutside = ev.target === dlg && outside(ev, dlg); });
+          dlg.addEventListener("pointerup", (ev) => {
+            if (pressedOutside && ev.target === dlg && outside(ev, dlg)) dlg.close();
+            pressedOutside = false;
+          });
+        }
+      }
+
+      for (const btn of document.querySelectorAll("[data-close-dialog]")) {
+        btn.addEventListener("click", () => {
+          const dlg = document.getElementById(btn.getAttribute("data-close-dialog"));
+          if (dlg && dlg.open) dlg.close();
+        });
+      }
+
+      // --- Portrait component with 404 "being painted" + 15s retry ---
+      function buildPortrait(url, isLarge = false) {
+        const frame = make("div", isLarge ? "portrait-frame is-large" : "portrait-frame");
+        const img = document.createElement("img");
+        img.alt = "";
+        const wait = make("div", "portrait-wait", "being painted");
+        wait.hidden = true;
+
+        const record = {
+          img,
+          wait,
+          baseUrl: url,
+          timer: null,
+          retryNow() {
+            if (!img.isConnected) {
+              if (record.timer) clearTimeout(record.timer);
+              failedPortraits.delete(record);
+              return;
+            }
+            if (record.timer) {
+              clearTimeout(record.timer);
+              record.timer = null;
+            }
+            const sep = record.baseUrl.includes("?") ? "&" : "?";
+            img.src = `${record.baseUrl}${sep}t=${Date.now()}`;
+          }
+        };
+
+        img.addEventListener("load", () => {
+          if (record.timer) {
+            clearTimeout(record.timer);
+            record.timer = null;
+          }
+          failedPortraits.delete(record);
+          wait.hidden = true;
+          img.hidden = false;
+        });
+
+        img.addEventListener("error", () => {
+          img.hidden = true;
+          wait.hidden = false;
+          failedPortraits.add(record);
+          if (record.timer) clearTimeout(record.timer);
+          record.timer = window.setTimeout(() => record.retryNow(), 15000);
+        });
+
+        if (arrivalPending) {
+          img.hidden = true;
+          wait.hidden = false;
+          failedPortraits.add(record);
+          record.timer = window.setTimeout(() => record.retryNow(), 15000);
+        } else {
+          img.src = url;
+        }
+        frame.append(img, wait);
+        return frame;
+      }
+
+      function retryPendingPortraits() {
+        for (const rec of [...failedPortraits]) {
+          rec.retryNow();
+        }
+      }
+
+      // --- API & State Management ---
+      function setBusy(flag, turnWords = undefined) {
+        busy = flag;
+        if (pendingTurn?.timerId) {
+          clearInterval(pendingTurn.timerId);
+        }
+        if (flag && turnWords !== undefined) {
+          pendingTurn = {
+            words: turnWords,
+            seconds: 0,
+            timerId: window.setInterval(() => {
+              if (!pendingTurn) return;
+              pendingTurn.seconds += 1;
+              const counter = document.getElementById("pending-turn-counter");
+              if (counter) {
+                counter.textContent = `Being told\u2026 ${pendingTurn.seconds}s`;
+              }
+            }, 1000)
+          };
+        } else {
+          pendingTurn = null;
+        }
+        syncDisabledState();
+      }
+
+      function syncDisabledState() {
+        el.mapStage.classList.toggle("is-busy", busy);
+        el.btnRegion.disabled = !regionData;
+        el.btnJournal.disabled = !gameState;
+        el.btnBelongings.disabled = !gameState;
+        el.btnUndo.disabled = busy || !gameState?.canUndo;
+        el.btnNew.disabled = busy;
+        el.input.disabled = busy;
+        el.btnSend.disabled = busy;
+        // Somebody has something to say. Hearing it costs a call, so it waits to be asked for.
+        el.btnListen.disabled = busy;
+        el.btnListen.hidden = !gameState?.hasNews;
+        el.newConfirm.disabled = busy;
+        el.seedInput.disabled = busy;
+
+        for (const b of el.waysRow.querySelectorAll("button")) b.disabled = busy;
+        for (const b of el.waitRow.querySelectorAll("button")) b.disabled = busy;
+        for (const b of el.thingsRow.querySelectorAll("button")) b.disabled = busy;
+        for (const b of el.regionPlaces.querySelectorAll("button")) b.disabled = busy;
+      }
+
+      async function apiPost(path, body) {
+        const res = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body ?? {})
+        });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {
+          throw new Error(`Unexpected response (${res.status}).`);
+        }
+        if (!res.ok || data?.error) {
+          throw new Error(data?.error || `Request failed (${res.status}).`);
+        }
+        return data;
+      }
+
+      function applyState(nextState, { scrollStory = true } = {}) {
+        gameState = nextState;
+        el.btnListen.hidden = !nextState.hasNews;
+        const spotKey = `${nextState.inside ? `in:${nextState.inside.kind}:${nextState.inside.floor}` : "out"}:${nextState.at[0]},${nextState.at[1]}`;
+        if (spotKey !== lastSpotKey) {
+          const modeChanged = lastSpotKey && (lastSpotKey.startsWith("in:") !== spotKey.startsWith("in:"));
+          localCam.panX = 0;
+          localCam.panY = 0;
+          if (modeChanged || nextState.inside) localCam.zoom = 1;
+          lastSpotKey = spotKey;
+          el.markNote.hidden = true;
+        }
+
+        renderTopbar();
+        renderPlaceTray();
+        renderPeopleHere();
+        renderStory(scrollStory);
+        drawLocalMap();
+        if (el.regionDialog.open) {
+          renderRegionPlaces();
+          drawRegionMap();
+        }
+        if (el.journalDialog.open) renderJournal();
+        if (el.belongingsDialog.open) renderBelongings();
+        syncDisabledState();
+      }
+
+      async function runTurn(words) {
+        const isPlayerWords = typeof words === "string";
+        showError("");
+        setBusy(true, isPlayerWords ? words : null);
+        renderStory(true);
+        try {
+          const next = await apiPost("/turn", isPlayerWords ? { words } : {});
+          if (isPlayerWords) {
+            el.input.value = "";
+            syncTextareaFallback();
+          }
+          setBusy(false);
+          arrivalPending = false;
+          applyState(next, { scrollStory: true });
+          if (next.trip?.canGo) askToGo(next.trip.building, next.trip.words);
+          else if (next.trip) showError(next.trip.words);
+          retryPendingPortraits();
+          if (!document.querySelector("dialog[open]")) {
+            el.input.focus({ preventScroll: true });
+          }
+        } catch (err) {
+          setBusy(false);
+          if (isPlayerWords && el.input.value !== words) {
+            el.input.value = words;
+            syncTextareaFallback();
+          }
+          renderStory(true);
+          showError(err.message || "Could not complete turn.");
+          if (!document.querySelector("dialog[open]")) {
+            el.input.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      el.btnListen.addEventListener("click", () => runTurn(null));
+
+      // Inside the 3D view this page is only a map: the player walks there, not here.
+      const isMapOnly = window.top !== window;
+      const goDialog = document.getElementById("go-dialog");
+      let goingTo = null;
+      function askToGo(building, words) {
+        goingTo = building;
+        document.getElementById("go-words").textContent = words;
+        goDialog.showModal();
+      }
+      document.getElementById("go-no").addEventListener("click", () => goDialog.close());
+      document.getElementById("go-yes").addEventListener("click", () => {
+        goDialog.close();
+        runMoveOrWait("/walk", { building: goingTo }, true);
+      });
+
+      /** Being taken somewhere needs a yes, and only works for places the player has been. */
+      function mayMove(endpoint, payload) {
+        if (endpoint !== "/walk") return true;
+        if (payload.building) {
+          const b = gameState.map.buildings.find((x) => x.id === payload.building);
+          if (b?.isVisited) askToGo(b.id, `Go to the ${b.kind}? It is about ${b.minutes} minute${b.minutes === 1 ? "" : "s"} on foot.`);
+          else showError(`You have not been to the ${b?.kind ?? "place"} yet, so you must find your own way there.`);
+          return false;
+        }
+        if (isMapOnly) showError("Close the map and walk there. From here you can only go back to places you have been.");
+        return !isMapOnly;
+      }
+
+      async function runMoveOrWait(endpoint, payload, isAgreed = false) {
+        if (busy) return;
+        showError("");
+        if (!isAgreed && !mayMove(endpoint, payload)) return;
+        setBusy(true);
+        try {
+          const next = await apiPost(endpoint, payload);
+          setBusy(false);
+          applyState(next, { scrollStory: false });
+          if (!document.querySelector("dialog[open]")) {
+            el.input.focus({ preventScroll: true });
+          }
+        } catch (err) {
+          arrivalPending = false;
+          setBusy(false);
+          showError(err.message || "Could not do that.");
+        }
+      }
+
+      async function runUndo() {
+        if (busy || !gameState?.canUndo) return;
+        showError("");
+        setBusy(true);
+        try {
+          const next = await apiPost("/undo", {});
+          setBusy(false);
+          applyState(next, { scrollStory: true });
+          el.input.focus({ preventScroll: true });
+        } catch (err) {
+          setBusy(false);
+          showError(err.message || "Could not take back.");
+        }
+      }
+
+      async function runNewStory(seedValue) {
+        if (busy) return;
+        showError("");
+        el.newError.hidden = true;
+        setBusy(true);
+        try {
+          const prevSeed = gameState?.seed;
+          const body = seedValue !== null ? { seed: seedValue } : {};
+          const next = await apiPost("/new", body);
+          if (next.seed !== prevSeed) {
+            const regRes = await fetch("/region");
+            if (regRes.ok) {
+              regionData = await regRes.json();
+              regBounds = computeRegionBounds();
+              if (regionData.name) document.title = regionData.name;
+            }
+          }
+          setBusy(false);
+          if (el.newDialog.open) el.newDialog.close();
+          localCam.panX = 0;
+          localCam.panY = 0;
+          localCam.zoom = 1;
+          lastSpotKey = "";
+          applyState(next, { scrollStory: true });
+          el.input.focus({ preventScroll: true });
+        } catch (err) {
+          setBusy(false);
+          const msg = err.message || "Could not start a new story.";
+          el.newError.textContent = msg;
+          el.newError.hidden = false;
+          showError(msg);
+        }
+      }
+
+      // --- UI Renderers ---
+      function renderTopbar() {
+        if (!gameState) return;
+        const { clock, weather, wounds } = gameState;
+        el.clock.textContent = `Day ${clock.day} \u00b7 ${clock.time}, ${clock.part}`;
+        el.weather.textContent = weather?.feel || "";
+        el.weather.title = weather?.sky || "";
+
+        if (wounds && wounds !== "unhurt") {
+          el.wounds.textContent = wounds[0].toUpperCase() + wounds.slice(1);
+          el.wounds.hidden = false;
+        } else {
+          el.wounds.hidden = true;
+          el.wounds.textContent = "";
+        }
+      }
+
+      function renderPlaceTray() {
+        if (!gameState) return;
+        el.placeTitle.textContent = gameState.title || "";
+        el.placeLook.textContent = gameState.look || "";
+        el.mapStage.classList.toggle("is-Indoor", Boolean(gameState.inside));
+
+        // Ways out
+        el.waysRow.replaceChildren();
+        if (gameState.ways?.length) {
+          for (const w of gameState.ways) {
+            const btn = make("button", "way-btn");
+            btn.type = "button";
+            btn.append(document.createTextNode(w.text));
+            const flags = [];
+            if (w.state === "shut") flags.push({ text: "shut", alert: false });
+            if (w.state === "locked") flags.push({ text: "locked", alert: true });
+            if (w.guarded) flags.push({ text: "guarded", alert: true });
+            for (const f of flags) {
+              btn.append(document.createTextNode(" "));
+              const span = make("span", f.alert ? "way-tag-alert" : "way-tag", `(${f.text})`);
+              btn.append(span);
+            }
+            btn.disabled = busy;
+            btn.addEventListener("click", () => runMoveOrWait("/walk", { way: w.id }));
+            el.waysRow.append(btn);
+          }
+        }
+
+        // Loose & offered things
+        el.thingsRow.replaceChildren();
+        const items = [
+          ...(gameState.offered || []).map((name) => ({ name, offered: true })),
+          ...(gameState.loose || []).map((name) => ({ name, offered: false }))
+        ];
+        if (items.length) {
+          el.thingsRow.hidden = false;
+          el.thingsRow.append(make("span", "tray-label", "At hand:"));
+          for (const item of items) {
+            const label = item.offered ? `${item.name} (offered)` : item.name;
+            const btn = make("button", "thing-btn", label);
+            btn.type = "button";
+            btn.disabled = busy;
+            btn.addEventListener("click", () => {
+              el.input.value = `I take ${item.name}.`;
+              syncTextareaFallback();
+              el.input.focus();
+              el.input.setSelectionRange(el.input.value.length, el.input.value.length);
+            });
+            el.thingsRow.append(btn);
+          }
+        } else {
+          el.thingsRow.hidden = true;
+        }
+      }
+
+      function buildPersonCard(p, noteText = "") {
+        const card = make("button", "person-card");
+        card.type = "button";
+        card.append(buildPortrait(p.portrait, false));
+
+        const meta = make("div", "person-meta");
+        const displayName = p.name || p.words;
+        meta.append(make("div", "person-name", displayName));
+        if (p.role) {
+          meta.append(make("div", "person-sub", p.role));
+        } else if (p.name && p.words) {
+          meta.append(make("div", "person-sub", p.words));
+        }
+        if (p.faction) {
+          meta.append(make("div", "person-faction", p.faction));
+        }
+        if (p.state) {
+          meta.append(make("div", "person-state", p.state));
+        }
+        if (noteText) {
+          meta.append(make("div", "person-sub", noteText));
+        }
+        card.append(meta);
+        card.addEventListener("click", () => openPersonDialog(p));
+        return card;
+      }
+
+      function renderPeopleHere() {
+        el.peopleCards.replaceChildren();
+        const people = gameState?.people || [];
+        if (!people.length) {
+          el.peopleSection.hidden = true;
+          return;
+        }
+        el.peopleSection.hidden = false;
+        for (const p of people) {
+          el.peopleCards.append(buildPersonCard(p));
+        }
+      }
+
+      function appendTellingParagraphs(container, text) {
+        const chunks = String(text || "").split(/\n{2,}/);
+        for (const chunk of chunks) {
+          const clean = chunk.trim();
+          if (!clean) continue;
+          container.append(make("p", "", clean));
+        }
+      }
+
+      function renderStory(scrollToEnd = true) {
+        el.storyStream.replaceChildren();
+        if (!gameState) return;
+
+        const turns = gameState.story || [];
+        if (!turns.length && regionData) {
+          const opening = make("div", "story-opening");
+          if (regionData.name) opening.append(make("h2", "opening-region", regionData.name));
+          if (regionData.sentence) opening.append(make("p", "opening-sentence", regionData.sentence));
+          const whoLine = regionData.player ? `${regionData.player} \u2014 ${regionData.who}` : regionData.who;
+          if (whoLine) opening.append(make("p", "opening-who", whoLine));
+          opening.append(make("p", "opening-how", "Walk by clicking the map, and type to do or say anything."));
+          el.storyStream.append(opening);
+        }
+
+        let lastPlace = null;
+        for (const entry of turns) {
+          if (entry.place && entry.place !== lastPlace) {
+            el.storyStream.append(make("h3", "story-place-heading", entry.place));
+            lastPlace = entry.place;
+          }
+          const wrap = make("article", "story-turn");
+          if (entry.clock) {
+            wrap.append(make("div", "story-clock", `Day ${entry.clock.day}, ${entry.clock.time} \u00b7 ${entry.clock.part}`));
+          }
+          if (entry.action) {
+            wrap.append(make("blockquote", "story-action", entry.action));
+          }
+          const tellingBox = make("div", "story-telling");
+          appendTellingParagraphs(tellingBox, entry.telling);
+          wrap.append(tellingBox);
+          el.storyStream.append(wrap);
+        }
+
+        if (pendingTurn) {
+          if (gameState.title && gameState.title !== lastPlace) {
+            el.storyStream.append(make("h3", "story-place-heading", gameState.title));
+          }
+          const wrap = make("article", "story-turn");
+          if (gameState.clock) {
+            wrap.append(make("div", "story-clock", `Day ${gameState.clock.day}, ${gameState.clock.time} \u00b7 ${gameState.clock.part}`));
+          }
+          if (pendingTurn.words) {
+            wrap.append(make("blockquote", "story-action", pendingTurn.words));
+          }
+          const sign = make("p", "story-pending-sign", `Being told\u2026 ${pendingTurn.seconds}s`);
+          sign.id = "pending-turn-counter";
+          wrap.append(sign);
+          el.storyStream.append(wrap);
+        }
+
+        if (scrollToEnd) {
+          requestAnimationFrame(() => {
+            el.storyStream.scrollTop = el.storyStream.scrollHeight;
+          });
+        }
+      }
+
+      // --- Dialogs: Person, Journal, Belongings, New Story, Region Map ---
+      function openPersonDialog(p) {
+        const title = p.name || p.words || "Stranger";
+        el.personDialogTitle.textContent = title;
+        el.personBody.replaceChildren();
+
+        const box = make("div", "person-detail");
+        box.append(buildPortrait(p.portrait, true));
+
+        const meta = make("div", "person-detail-meta");
+        if (p.role) meta.append(make("p", "person-sub", p.role));
+        if (p.name && p.words) meta.append(make("p", "person-sub", p.words));
+        if (p.faction) meta.append(make("p", "person-faction", `Faction: ${p.faction}`));
+        if (p.state) meta.append(make("p", "person-state", p.state));
+        if (meta.childNodes.length) box.append(meta);
+
+        const dealsSec = make("div", "ledger-section");
+        dealsSec.append(make("h2", "", "Deals and agreements"));
+        if (p.deals?.length) {
+          const ul = make("ul", "plain-list");
+          for (const d of p.deals) {
+            ul.append(make("li", "carried-item", d));
+          }
+          dealsSec.append(ul);
+        } else {
+          dealsSec.append(make("p", "empty-note", "No deals made with them yet."));
+        }
+        box.append(dealsSec);
+
+        el.personBody.append(box);
+        if (!el.personDialog.open) el.personDialog.showModal();
+      }
+
+      function renderJournal() {
+        el.journalBody.replaceChildren();
+        if (!gameState) return;
+
+        // 1. Seen, heard and told (newest first)
+        const notesSec = make("section", "ledger-section");
+        notesSec.append(make("h2", "", "Seen, heard and told"));
+        if (gameState.journal?.length) {
+          const ul = make("ul", "journal-list");
+          for (const j of gameState.journal) {
+            const li = make("li", "journal-item");
+            const when = make("div", "journal-when");
+            const hourStr = `${String(j.hour).padStart(2, "0")}:00`;
+            when.append(document.createTextNode(`Day ${j.day}, ${hourStr} \u00b7 `));
+            when.append(make("span", "journal-how", j.how));
+            li.append(when);
+            li.append(make("div", "", j.text));
+            ul.append(li);
+          }
+          notesSec.append(ul);
+        } else {
+          notesSec.append(make("p", "empty-note", "Nothing recorded in your journal yet."));
+        }
+
+        // 2. Factions known & survey
+        const facSec = make("section", "ledger-section");
+        facSec.append(make("h2", "", "Factions and the survey"));
+        if (gameState.factions?.length) {
+          for (const f of gameState.factions) {
+            const card = make("div", "faction-card");
+            const head = make("div", "faction-head");
+            head.append(make("span", "faction-name", f.name));
+            head.append(make("span", "faction-feeling", f.feeling));
+            card.append(head);
+
+            const wishText = f.wish
+              ? `Wish for the survey: ${f.wish}`
+              : "Their wish for the survey is not yet known.";
+            card.append(make("p", "faction-wish", wishText));
+
+            const drawnText = f.drawn === "for"
+              ? "Survey status: drawn as they wish."
+              : f.drawn === "against"
+                ? "Survey status: drawn against their wish."
+                : "Survey status: not yet drawn.";
+            card.append(make("p", "faction-drawn", drawnText));
+            facSec.append(card);
+          }
+        } else {
+          facSec.append(make("p", "empty-note", "You have not yet learned of the parish factions."));
+        }
+
+        // 3. People met (including people standing here now + met elsewhere)
+        const metSec = make("section", "ledger-section");
+        metSec.append(make("h2", "", "People met"));
+        const seenKeys = new Set();
+        const allMet = [];
+        for (const p of gameState.people || []) {
+          if (!seenKeys.has(p.key)) {
+            seenKeys.add(p.key);
+            allMet.push({ person: p, here: true });
+          }
+        }
+        for (const p of gameState.met || []) {
+          if (!seenKeys.has(p.key)) {
+            seenKeys.add(p.key);
+            allMet.push({ person: p, here: false });
+          }
+        }
+        if (allMet.length) {
+          const grid = make("div", "met-grid");
+          for (const { person, here } of allMet) {
+            grid.append(buildPersonCard(person, here ? "Here now" : ""));
+          }
+          metSec.append(grid);
+        } else {
+          metSec.append(make("p", "empty-note", "You have met nobody yet."));
+        }
+
+        el.journalBody.append(notesSec, facSec, metSec);
+      }
+
+      function renderBelongings() {
+        el.belongingsBody.replaceChildren();
+        if (!gameState) return;
+        const sec = make("section", "ledger-section");
+        sec.append(make("h2", "", "Carried with you"));
+        if (gameState.carried?.length) {
+          const ul = make("ul", "plain-list");
+          for (const item of gameState.carried) {
+            ul.append(make("li", "carried-item", item));
+          }
+          sec.append(ul);
+        } else {
+          sec.append(make("p", "empty-note", "Your pockets and hands are empty."));
+        }
+        el.belongingsBody.append(sec);
+      }
+
+      function renderRegionPlaces() {
+        el.regionPlaces.replaceChildren();
+        if (!gameState) return;
+        const buildings = (gameState.map?.buildings || []).filter((b) => b.isNotable);
+        el.regionPlaces.append(make("span", "tray-label", "Walk to known place:"));
+        if (!buildings.length) {
+          el.regionPlaces.append(make("span", "empty-note", "None known yet."));
+          return;
+        }
+        const counts = {};
+        for (const b of buildings) counts[b.kind] = (counts[b.kind] || 0) + 1;
+        const seenKind = {};
+        for (const b of buildings) {
+          seenKind[b.kind] = (seenKind[b.kind] || 0) + 1;
+          const label = counts[b.kind] > 1 ? `${b.kind} (${seenKind[b.kind]})` : b.kind;
+          const btn = make("button", "way-btn", label);
+          btn.type = "button";
+          btn.disabled = busy;
+          btn.addEventListener("click", () => {
+            el.regionDialog.close();
+            runMoveOrWait("/walk", { building: b.id });
+          });
+          el.regionPlaces.append(btn);
+        }
+      }
+
+      // --- Map Geometry & Drawing Utilities ---
+      function sizeCanvas(canvas, container) {
+        const rect = container.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(w * dpr);
+        const targetH = Math.round(h * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function tracePointyHex(ctx, cx, cy, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI / 6 + i * (Math.PI / 3);
+          const x = cx + r * Math.cos(a);
+          const y = cy + r * Math.sin(a);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function tracePolygon(ctx, pts, toScreen) {
+        if (!pts?.length) return;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const [sx, sy] = toScreen(pt);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.closePath();
+      }
+
+      function tracePolyline(ctx, pts, toScreen) {
+        if (!pts || pts.length < 2) return;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const [sx, sy] = toScreen(pt);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+      }
+
+      function pointInPoly(pt, corners) {
+        let inside = false;
+        const [x, y] = pt;
+        for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+          const [xi, yi] = corners[i];
+          const [xj, yj] = corners[j];
+          const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / (yj - yi) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function drawHaloText(ctx, text, x, y, fill = "#2b1e15", halo = "#f6ecd8") {
+        ctx.lineJoin = "round";
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = halo;
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = fill;
+        ctx.fillText(text, x, y);
+      }
+
+      function drawPlayerPin(ctx, sx, sy) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#faf3e3";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#2b1e15";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#8f3524";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function compassWord(from, to) {
+        const words = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+        const idx = (Math.round(Math.atan2(to[1] - from[1], to[0] - from[0]) / (Math.PI / 4)) + 8) % 8;
+        return words[idx];
+      }
+
+      // --- Local Map (Outdoors + Indoors Floor Plan) ---
+      function getOutdoorTransform(w, h) {
+        const baseScale = Math.min(w, h) / 130;
+        const scale = baseScale * localCam.zoom;
+        const cxWorld = gameState.at[0] + localCam.panX;
+        const cyWorld = gameState.at[1] + localCam.panY;
+        return {
+          scale,
+          toScreen: ([wx, wy]) => [w / 2 + (wx - cxWorld) * scale, h / 2 + (wy - cyWorld) * scale],
+          toWorld: (sx, sy) => [cxWorld + (sx - w / 2) / scale, cyWorld + (sy - h / 2) / scale]
+        };
+      }
+
+      function getIndoorTransform(w, h, inside) {
+        const pad = 44;
+        const bw = Math.max(4, inside.w);
+        const bd = Math.max(4, inside.d);
+        const baseScale = Math.min(Math.max(16, (w - pad * 2) / bw), Math.max(16, (h - pad * 2) / bd));
+        const scale = baseScale * localCam.zoom;
+        const cxWorld = inside.w / 2 + localCam.panX;
+        const cyWorld = inside.d / 2 + localCam.panY;
+        return {
+          scale,
+          toScreen: ([wx, wy]) => [w / 2 + (wx - cxWorld) * scale, h / 2 + (wy - cyWorld) * scale],
+          toWorld: (sx, sy) => [cxWorld + (sx - w / 2) / scale, cyWorld + (sy - h / 2) / scale]
+        };
+      }
+
+      function drawLocalMap() {
+        const { ctx, w, h } = sizeCanvas(el.localCanvas, el.mapStage);
+        ctx.clearRect(0, 0, w, h);
+        activeMarkBadges = [];
+        indoorInteractiveDoors = [];
+
+        if (!regionData || !gameState) {
+          ctx.fillStyle = "#eadcc1";
+          ctx.fillRect(0, 0, w, h);
+          return;
+        }
+
+        if (gameState.inside) {
+          drawIndoorPlan(ctx, w, h, gameState.inside);
+        } else {
+          drawOutdoorMap(ctx, w, h);
+        }
+      }
+
+      function drawOutdoorMap(ctx, w, h) {
+        const { scale, toScreen, toWorld } = getOutdoorTransform(w, h);
+        const [minWX, minWY] = toWorld(-40, -40);
+        const [maxWX, maxWY] = toWorld(w + 40, h + 40);
+
+        ctx.fillStyle = "#e6d8be";
+        ctx.fillRect(0, 0, w, h);
+
+        // 1. Hexes
+        for (const hex of regionData.hexes) {
+          const [scx, scy] = toScreen(hex.centre);
+          const sr = HEX_RADIUS * scale;
+          if (scx + sr < -10 || scx - sr > w + 10 || scy + sr < -10 || scy - sr > h + 10) continue;
+          tracePointyHex(ctx, scx, scy, sr);
+          ctx.fillStyle = TERRAIN_FILL[hex.kind] || "#e5dac3";
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(75, 56, 38, 0.16)";
+          ctx.stroke();
+        }
+
+        const local = gameState.map;
+
+        // 2. Places & Yards
+        for (const place of local.places || []) {
+          tracePolygon(ctx, place.corners, toScreen);
+          ctx.fillStyle = "rgba(248, 239, 220, 0.65)";
+          ctx.fill();
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = "rgba(104, 78, 52, 0.5)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+
+          for (const hold of place.holds || []) {
+            const [hx, hy] = toScreen(hold.at);
+            ctx.beginPath();
+            ctx.arc(hx, hy, Math.max(2, hold.r * scale), 0, Math.PI * 2);
+            ctx.fillStyle = "#9c7e5a";
+            ctx.fill();
+          }
+        }
+
+        for (const yard of local.yards || []) {
+          tracePolygon(ctx, yard.corners, toScreen);
+          ctx.fillStyle = "#e5d5b7";
+          ctx.fill();
+          ctx.strokeStyle = "#6e553d";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // 3. Creek
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (const line of regionData.creek?.lines || []) {
+          tracePolyline(ctx, line.points, toScreen);
+          ctx.strokeStyle = "#7c7763";
+          ctx.lineWidth = Math.max(2.6, (line.width + 1.4) * scale);
+          ctx.stroke();
+
+          tracePolyline(ctx, line.points, toScreen);
+          ctx.strokeStyle = "#6c8794";
+          ctx.lineWidth = Math.max(1.6, line.width * scale);
+          ctx.stroke();
+        }
+
+        // 4. Local tracks & Regional roads
+        for (const tr of local.tracks || []) {
+          tracePolyline(ctx, tr.points, toScreen);
+          ctx.strokeStyle = "#9f8868";
+          ctx.lineWidth = Math.max(1.5, (tr.width + 0.7) * scale);
+          ctx.stroke();
+
+          tracePolyline(ctx, tr.points, toScreen);
+          ctx.strokeStyle = "#cbb795";
+          ctx.lineWidth = Math.max(1, tr.width * scale);
+          ctx.stroke();
+        }
+
+        for (const rd of regionData.roads || []) {
+          const isRoad = rd.kind === "road";
+          tracePolyline(ctx, rd.points, toScreen);
+          ctx.strokeStyle = isRoad ? "#8b7150" : "#9c8566";
+          ctx.lineWidth = Math.max(2, (rd.width + 1) * scale);
+          ctx.stroke();
+
+          tracePolyline(ctx, rd.points, toScreen);
+          ctx.strokeStyle = isRoad ? "#d4be98" : "#c7b290";
+          ctx.lineWidth = Math.max(1.3, rd.width * scale);
+          ctx.stroke();
+        }
+
+        // 5. Bridges
+        ctx.lineCap = "butt";
+        for (const rd of regionData.roads || []) {
+          for (const br of rd.bridges || []) {
+            const [x0, y0] = toScreen(br.from);
+            const [x1, y1] = toScreen(br.to);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = "#483321";
+            ctx.lineWidth = Math.max(4, (br.width + 1.6) * scale);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = "#c39f6e";
+            ctx.lineWidth = Math.max(2.4, br.width * scale);
+            ctx.stroke();
+          }
+        }
+        ctx.lineCap = "round";
+
+        // 6. Scatter: rocks, thickets, trees (soft discs)
+        for (const s of local.scatter || []) {
+          const [wx, wy] = s.at;
+          if (wx < minWX || wx > maxWX || wy < minWY || wy > maxWY) continue;
+          const [sx, sy] = toScreen(s.at);
+          if (s.kind === "rock") {
+            const rr = Math.max(2, s.r * scale);
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, rr, rr * 0.76, (wx + wy) % Math.PI, 0, Math.PI * 2);
+            ctx.fillStyle = "#8d9598";
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = "#4d565b";
+            ctx.stroke();
+          } else if (s.kind === "thicket") {
+            const tr = Math.max(3, s.r * scale);
+            ctx.beginPath();
+            ctx.arc(sx, sy, tr, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(92, 108, 65, 0.44)";
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = "rgba(63, 76, 43, 0.42)";
+            ctx.stroke();
+          } else {
+            // Tree: soft moss canopy disc + small trunk dot
+            const canopyR = Math.max(3.2, (1.7 + s.r * 3.1) * scale);
+            ctx.beginPath();
+            ctx.arc(sx, sy, canopyR, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(104, 123, 74, 0.34)";
+            ctx.fill();
+            ctx.lineWidth = 0.9;
+            ctx.strokeStyle = "rgba(68, 82, 46, 0.28)";
+            ctx.stroke();
+
+            if (scale >= 2.2) {
+              ctx.beginPath();
+              ctx.arc(sx, sy, Math.max(1.1, s.r * scale * 0.75), 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(66, 50, 34, 0.55)";
+              ctx.fill();
+            }
+          }
+        }
+
+        // 7. Buildings (walls, roof, door mark, red-brown mark)
+        const visibleBuildings = [];
+        for (const b of local.buildings || []) {
+          const [bx, by] = toScreen(b.at);
+          if (bx < -80 || bx > w + 80 || by < -80 || by > h + 80) continue;
+          visibleBuildings.push({ b, bx, by });
+
+          tracePolygon(ctx, b.corners, toScreen);
+          ctx.fillStyle = "#c4a480";
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "#38271a";
+          ctx.stroke();
+
+          // Door mark at b.door
+          if (b.door) {
+            const [dx, dy] = toScreen(b.door);
+            ctx.beginPath();
+            ctx.arc(dx, dy, Math.max(2.8, Math.min(5, 0.55 * scale)), 0, Math.PI * 2);
+            ctx.fillStyle = "#c99530";
+            ctx.fill();
+            ctx.lineWidth = 1.1;
+            ctx.strokeStyle = "#2b1e15";
+            ctx.stroke();
+          }
+        }
+
+        // 8. Dusk wash when clock.dark (kept readable: flat wash BEFORE labels & player pin)
+        if (gameState.clock?.dark) {
+          ctx.fillStyle = "rgba(33, 44, 62, 0.25)";
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // 9. Place labels & Building labels + Red-brown mark badges
+        ctx.font = `italic 14px ${getComputedStyle(document.body).fontFamily}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const haloColor = gameState.clock?.dark ? "#efe4cc" : "#f7eedb";
+
+        if (scale >= 2.2) {
+          for (const place of local.places || []) {
+            const [px, py] = toScreen(place.at);
+            if (px > -40 && px < w + 40 && py > -20 && py < h + 20) {
+              drawHaloText(ctx, place.kind, px, py, "#574330", haloColor);
+            }
+          }
+        }
+
+        ctx.font = `600 14px ${getComputedStyle(document.body).fontFamily}`;
+        const placedBoxes = [];
+        // Sort closer to player first so nearby buildings always win label space
+        visibleBuildings.sort((a, b) =>
+          Math.hypot(a.b.at[0] - gameState.at[0], a.b.at[1] - gameState.at[1]) -
+          Math.hypot(b.b.at[0] - gameState.at[0], b.b.at[1] - gameState.at[1])
+        );
+
+        for (const { b, bx, by } of visibleBuildings) {
+          if (b.marks?.length) {
+            const [c0x, c0y] = toScreen(b.corners[0]);
+            ctx.beginPath();
+            ctx.arc(c0x, c0y, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#983320";
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "#faf3e3";
+            ctx.stroke();
+            activeMarkBadges.push({ sx: c0x, sy: c0y, building: b });
+          }
+
+          if (scale >= 1.1) {
+            const tw = ctx.measureText(b.kind).width;
+            const ly = by - Math.max(10, 4.5 * scale);
+            const box = { x0: bx - tw / 2 - 4, x1: bx + tw / 2 + 4, y0: ly - 9, y1: ly + 9 };
+            const collides = placedBoxes.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0);
+            if (!collides) {
+              placedBoxes.push(box);
+              drawHaloText(ctx, b.kind, bx, ly, "#2b1e15", haloColor);
+            }
+          }
+        }
+
+        // 10. Player marker
+        const [px, py] = toScreen(gameState.at);
+        drawPlayerPin(ctx, px, py);
+
+        // Scale bar (top-left quiet mark)
+        drawScaleBar(ctx, h, scale, 20, "20 m");
+      }
+
+      function drawScaleBar(ctx, canvasH, scale, metres, label) {
+        const barPx = metres * scale;
+        if (barPx < 24 || barPx > 220) return;
+        const x0 = 12;
+        const y0 = 20;
+        ctx.save();
+        ctx.font = `14px ${getComputedStyle(document.body).fontFamily}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        drawHaloText(ctx, label, x0, y0 + 5, "#3d2c1e", "#f6ecd8");
+        ctx.strokeStyle = "#3d2c1e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 - 3);
+        ctx.lineTo(x0, y0 + 2);
+        ctx.lineTo(x0 + barPx, y0 + 2);
+        ctx.lineTo(x0 + barPx, y0 - 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function fitFurnitureText(ctx, kind, maxPx) {
+        if (maxPx < 26) return "";
+        if (ctx.measureText(kind).width <= maxPx) return kind;
+        const words = kind.trim().split(/\s+/);
+        const last = words[words.length - 1];
+        if (last && ctx.measureText(last).width <= maxPx) return last;
+        return "";
+      }
+
+      function drawIndoorPlan(ctx, w, h, inside) {
+        const { scale, toScreen } = getIndoorTransform(w, h, inside);
+        const fontFam = getComputedStyle(document.body).fontFamily;
+
+        ctx.fillStyle = "#eadcc1";
+        ctx.fillRect(0, 0, w, h);
+
+        // Building outer envelope
+        const [bx0, by0] = toScreen([0, 0]);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "rgba(74, 54, 36, 0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx0, by0, inside.w * scale, inside.d * scale);
+        ctx.restore();
+
+        // Rooms
+        for (const r of inside.rooms || []) {
+          const [rx, ry] = toScreen([r.rect.x, r.rect.y]);
+          const rw = r.rect.w * scale;
+          const rd = r.rect.d * scale;
+
+          ctx.fillStyle = r.isHere ? "#fbf3e1" : "#efe2c9";
+          ctx.fillRect(rx, ry, rw, rd);
+
+          if (r.isHere) {
+            ctx.strokeStyle = "#c5922e";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(rx + 2.5, ry + 2.5, Math.max(0, rw - 5), Math.max(0, rd - 5));
+          }
+
+          // Furniture boxes with labels where they fit
+          ctx.font = `14px ${fontFam}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (const f of r.furniture || []) {
+            const [fx, fy] = toScreen([f.x, f.y]);
+            const fw = f.w * scale;
+            const fd = f.d * scale;
+            ctx.fillStyle = "#dcc6a3";
+            ctx.fillRect(fx, fy, fw, fd);
+            ctx.strokeStyle = "#695039";
+            ctx.lineWidth = 1.1;
+            ctx.strokeRect(fx, fy, fw, fd);
+
+            const vertical = fd > fw * 1.3;
+            const longSide = vertical ? fd : fw;
+            const shortSide = vertical ? fw : fd;
+            if (shortSide >= 16) {
+              const label = fitFurnitureText(ctx, f.kind, longSide - 6);
+              if (label) {
+                ctx.save();
+                ctx.translate(fx + fw / 2, fy + fd / 2);
+                if (vertical) ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = "#3a291c";
+                ctx.fillText(label, 0, 0);
+                ctx.restore();
+              }
+            }
+          }
+
+          // Outer room walls
+          ctx.strokeStyle = "#2b1e15";
+          ctx.lineWidth = 2.6;
+          ctx.strokeRect(rx, ry, rw, rd);
+        }
+
+        // Stairs
+        ctx.font = `14px ${fontFam}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const st of inside.stairs || []) {
+          const { x, y, w: sw, d: sd } = st.rect;
+          const [sx, sy] = toScreen([x, y]);
+          const pw = sw * scale;
+          const pd = sd * scale;
+          ctx.fillStyle = "#cfb489";
+          ctx.fillRect(sx, sy, pw, pd);
+
+          // Treads
+          ctx.strokeStyle = "#5c442f";
+          ctx.lineWidth = 1.1;
+          const steps = 6;
+          if (sw >= sd) {
+            for (let k = 1; k < steps; k++) {
+              const tx = sx + (pw * k) / steps;
+              ctx.beginPath();
+              ctx.moveTo(tx, sy);
+              ctx.lineTo(tx, sy + pd);
+              ctx.stroke();
+            }
+          } else {
+            for (let k = 1; k < steps; k++) {
+              const ty = sy + (pd * k) / steps;
+              ctx.beginPath();
+              ctx.moveTo(sx, ty);
+              ctx.lineTo(sx + pw, ty);
+              ctx.stroke();
+            }
+          }
+          ctx.strokeStyle = "#2b1e15";
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(sx, sy, pw, pd);
+
+          const matchingWays = (gameState.ways || []).filter((way) => way.text.startsWith(`${st.kind},`));
+          indoorInteractiveDoors.push({
+            kind: st.kind,
+            rect: { x0: sx, y0: sy, x1: sx + pw, y1: sy + pd },
+            way: matchingWays.length === 1 ? matchingWays[0] : null
+          });
+        }
+
+        // Doors as gold bars at "at", upright = vertical
+        for (const d of inside.doors || []) {
+          const [dx, dy] = toScreen(d.at);
+          const len = Math.max(12, 1.0 * scale);
+          const thick = Math.max(6, 0.24 * scale);
+          const bw = d.upright ? thick : len;
+          const bh = d.upright ? len : thick;
+          const x0 = dx - bw / 2;
+          const y0 = dy - bh / 2;
+
+          ctx.fillStyle = "#c89631";
+          ctx.fillRect(x0, y0, bw, bh);
+          ctx.strokeStyle = "#2b1e15";
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(x0, y0, bw, bh);
+
+          const matchingWays = (gameState.ways || []).filter((way) => way.text.startsWith(`${d.kind},`));
+          indoorInteractiveDoors.push({
+            kind: d.kind,
+            rect: { x0: x0 - 4, y0: y0 - 4, x1: x0 + bw + 4, y1: y0 + bh + 4 },
+            way: matchingWays.length === 1 ? matchingWays[0] : null
+          });
+        }
+
+        // Room names & player marker in current room
+        ctx.font = `italic 600 14px ${fontFam}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const r of inside.rooms || []) {
+          const cx = r.rect.x + r.rect.w / 2;
+          const cy = r.rect.y + r.rect.d / 2;
+          const [sx, sy] = toScreen([cx, cy]);
+          if (r.isHere) {
+            drawHaloText(ctx, r.kind, sx, sy - 13, "#6b3e1e", "#fbf3e1");
+            drawPlayerPin(ctx, sx, sy + 5);
+          } else if (r.rect.w * scale > 44) {
+            drawHaloText(ctx, r.kind, sx, sy, "#594636", "#efe2c9");
+          }
+        }
+
+        // Floor caption top-left
+        ctx.font = `600 14px ${fontFam}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        drawHaloText(ctx, `${inside.kind[0].toUpperCase()}${inside.kind.slice(1)} \u2014 ${inside.floor}`, 12, 10, "#2b1e15", "#eadcc1");
+      }
+
+      // --- Local Map Hover & Click ---
+      function setLocalHover(text) {
+        if (text === localHoverText) return;
+        localHoverText = text;
+        if (text) {
+          el.mapHover.textContent = text;
+          el.mapHover.hidden = false;
+        } else {
+          el.mapHover.hidden = true;
+          el.mapHover.textContent = "";
+        }
+      }
+
+      function hitTestLocal(sx, sy) {
+        if (!regionData || !gameState) return null;
+        const rect = el.mapStage.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        if (gameState.inside) {
+          const { toWorld } = getIndoorTransform(w, h, gameState.inside);
+          for (const item of indoorInteractiveDoors) {
+            if (sx >= item.rect.x0 && sx <= item.rect.x1 && sy >= item.rect.y0 && sy <= item.rect.y1) {
+              if (item.way) {
+                const status = item.way.state !== "open" ? ` (${item.way.state})` : "";
+                return { type: "way", way: item.way, label: `Go through: ${item.way.text}${status}` };
+              }
+              return { type: "info", label: item.kind };
+            }
+          }
+          const [wx, wy] = toWorld(sx, sy);
+          for (const r of gameState.inside.rooms || []) {
+            for (const f of r.furniture || []) {
+              if (wx >= f.x && wx <= f.x + f.w && wy >= f.y && wy <= f.y + f.d) {
+                return { type: "info", label: f.kind };
+              }
+            }
+            if (wx >= r.rect.x && wx <= r.rect.x + r.rect.w && wy >= r.rect.y && wy <= r.rect.y + r.rect.d) {
+              return { type: "info", label: r.isHere ? `${r.kind} (you are here)` : r.kind };
+            }
+          }
+          return null;
+        }
+
+        // Outdoors: 1. Mark badges
+        for (const badge of activeMarkBadges) {
+          if (Math.hypot(sx - badge.sx, sy - badge.sy) <= 13) {
+            const notes = badge.building.marks.join("; ");
+            return {
+              type: "mark",
+              building: badge.building,
+              label: `At the ${badge.building.kind}: ${notes}`
+            };
+          }
+        }
+
+        const { toWorld, toScreen } = getOutdoorTransform(w, h);
+        const [wx, wy] = toWorld(sx, sy);
+
+        // 2. Buildings
+        for (const b of gameState.map?.buildings || []) {
+          const [bsx, bsy] = toScreen(b.at);
+          if (pointInPoly([wx, wy], b.corners) || Math.hypot(sx - bsx, sy - bsy) <= 9) {
+            const markSuffix = b.marks?.length ? ` \u2014 Mark: ${b.marks.join("; ")}` : "";
+            return {
+              type: "building",
+              building: b,
+              label: `Walk to the ${b.kind}${markSuffix}`
+            };
+          }
+        }
+
+        // 3. Open ground
+        const dist = Math.round(Math.hypot(wx - gameState.at[0], wy - gameState.at[1]));
+        const dir = dist >= 2 ? ` ${compassWord(gameState.at, [wx, wy])}` : "";
+        return {
+          type: "ground",
+          at: [Math.round(wx * 10) / 10, Math.round(wy * 10) / 10],
+          label: dist < 2 ? "Stand here" : `Walk here (${dist} m${dir})`
+        };
+      }
+
+      function attachCanvasNavigation({
+        stage,
+        canvas,
+        cam,
+        getScale,
+        onRedraw,
+        onHover,
+        onClick
+      }) {
+        const pointers = new Map();
+        let startPos = null;
+        let moved = false;
+        let wasMulti = false;
+        let prevPinchDist = 0;
+        let prevPinchMid = null;
+
+        let lastPointerClickAt = -1000;
+        let lastPointerMoveAt = -1000;
+
+        canvas.addEventListener("pointerdown", (ev) => {
+          if (ev.button !== 0 && ev.pointerType === "mouse") return;
+          try { canvas.setPointerCapture(ev.pointerId); } catch {}
+          const r = canvas.getBoundingClientRect();
+          const pt = { x: ev.clientX - r.left, y: ev.clientY - r.top };
+          pointers.set(ev.pointerId, pt);
+
+          if (pointers.size === 1) {
+            startPos = { ...pt };
+            moved = false;
+            wasMulti = false;
+          } else if (pointers.size === 2) {
+            wasMulti = true;
+            const [a, b] = [...pointers.values()];
+            prevPinchDist = Math.hypot(b.x - a.x, b.y - a.y);
+            prevPinchMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          }
+        });
+
+        canvas.addEventListener("pointermove", (ev) => {
+          lastPointerMoveAt = performance.now();
+          const r = canvas.getBoundingClientRect();
+          const pt = { x: ev.clientX - r.left, y: ev.clientY - r.top };
+
+          if (!pointers.has(ev.pointerId)) {
+            onHover(pt.x, pt.y);
+            return;
+          }
+
+          const prev = pointers.get(ev.pointerId);
+          pointers.set(ev.pointerId, pt);
+
+          if (pointers.size === 1 && !wasMulti) {
+            const dx = pt.x - prev.x;
+            const dy = pt.y - prev.y;
+            if (startPos && Math.hypot(pt.x - startPos.x, pt.y - startPos.y) > 5) {
+              moved = true;
+            }
+            if (moved) {
+              const s = getScale();
+              if (s > 0) {
+                cam.panX -= dx / s;
+                cam.panY -= dy / s;
+                onRedraw();
+              }
+            }
+          } else if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            const dist = Math.hypot(b.x - a.x, b.y - a.y);
+            const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            const oldScale = getScale();
+            if (prevPinchDist > 8 && dist > 8 && oldScale > 0) {
+              cam.panX -= (mid.x - prevPinchMid.x) / oldScale;
+              cam.panY -= (mid.y - prevPinchMid.y) / oldScale;
+              const factor = dist / prevPinchDist;
+              cam.zoom = Math.min(5, Math.max(0.35, cam.zoom * factor));
+              onRedraw();
+            }
+            prevPinchDist = dist;
+            prevPinchMid = mid;
+          }
+        });
+
+        const finishPointer = (ev, cancelled) => {
+          const had = pointers.has(ev.pointerId);
+          pointers.delete(ev.pointerId);
+          if (!had) return;
+          lastPointerClickAt = performance.now();
+          if (!cancelled && pointers.size === 0 && !wasMulti && !moved && startPos) {
+            const r = canvas.getBoundingClientRect();
+            onClick(ev.clientX - r.left, ev.clientY - r.top);
+          }
+          if (pointers.size === 0) {
+            startPos = null;
+            moved = false;
+            wasMulti = false;
+          }
+        };
+
+        canvas.addEventListener("pointerup", (ev) => finishPointer(ev, false));
+        canvas.addEventListener("pointercancel", (ev) => finishPointer(ev, true));
+        canvas.addEventListener("pointerleave", () => {
+          if (pointers.size === 0) onHover(-1, -1);
+        });
+        canvas.addEventListener("mousemove", (ev) => {
+          if (performance.now() - lastPointerMoveAt < 30) return;
+          const r = canvas.getBoundingClientRect();
+          onHover(ev.clientX - r.left, ev.clientY - r.top);
+        });
+        canvas.addEventListener("click", (ev) => {
+          if (performance.now() - lastPointerClickAt < 300) return;
+          const r = canvas.getBoundingClientRect();
+          onClick(ev.clientX - r.left, ev.clientY - r.top);
+        });
+
+        stage.addEventListener("wheel", (ev) => {
+          ev.preventDefault();
+          const r = canvas.getBoundingClientRect();
+          const px = ev.clientX - r.left;
+          const py = ev.clientY - r.top;
+          const oldScale = getScale();
+          if (oldScale <= 0) return;
+
+          const offsetX = (px - r.width / 2) / oldScale;
+          const offsetY = (py - r.height / 2) / oldScale;
+          const factor = Math.exp(-ev.deltaY * 0.0015);
+          cam.zoom = Math.min(5, Math.max(0.35, cam.zoom * factor));
+          const newScale = getScale();
+          cam.panX += offsetX - (px - r.width / 2) / newScale;
+          cam.panY += offsetY - (py - r.height / 2) / newScale;
+          onRedraw();
+          onHover(px, py);
+        }, { passive: false });
+      }
+
+      attachCanvasNavigation({
+        stage: el.mapStage,
+        canvas: el.localCanvas,
+        cam: localCam,
+        getScale: () => {
+          if (!gameState) return 1;
+          const r = el.mapStage.getBoundingClientRect();
+          return gameState.inside
+            ? getIndoorTransform(r.width, r.height, gameState.inside).scale
+            : getOutdoorTransform(r.width, r.height).scale;
+        },
+        onRedraw: drawLocalMap,
+        onHover: (sx, sy) => {
+          if (sx < 0 || sy < 0) {
+            setLocalHover("");
+            return;
+          }
+          const hit = hitTestLocal(sx, sy);
+          setLocalHover(hit?.label || "");
+          if (gameState?.inside) {
+            el.localCanvas.style.cursor = hit?.type === "way" && !busy ? "pointer" : "default";
+          } else {
+            el.localCanvas.style.cursor = busy ? "wait" : (hit?.type === "building" || hit?.type === "mark" ? "pointer" : "crosshair");
+          }
+        },
+        onClick: (sx, sy) => {
+          const hit = hitTestLocal(sx, sy);
+          if (!hit) return;
+          if (hit.type === "mark") {
+            el.markNoteText.textContent = hit.label;
+            el.markNote.hidden = false;
+            return;
+          }
+          if (busy) return;
+          if (hit.type === "building") {
+            runMoveOrWait("/walk", { building: hit.building.id });
+          } else if (hit.type === "ground") {
+            runMoveOrWait("/walk", { at: hit.at });
+          } else if (hit.type === "way" && hit.way) {
+            runMoveOrWait("/walk", { way: hit.way.id });
+          }
+        }
+      });
+
+      el.btnZoomIn.addEventListener("click", () => {
+        localCam.zoom = Math.min(5, localCam.zoom * 1.3);
+        drawLocalMap();
+      });
+      el.btnZoomOut.addEventListener("click", () => {
+        localCam.zoom = Math.max(0.35, localCam.zoom / 1.3);
+        drawLocalMap();
+      });
+      el.btnFindMe.addEventListener("click", () => {
+        localCam.panX = 0;
+        localCam.panY = 0;
+        localCam.zoom = 1;
+        drawLocalMap();
+      });
+
+      // --- Region Map Rendering & Hit-Testing ---
+      function computeRegionBounds() {
+        if (!regionData) return { cx: 0, cy: 0, spanX: 2600, spanY: 2600 };
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const h of regionData.hexes) {
+          minX = Math.min(minX, h.centre[0] - HEX_RADIUS);
+          maxX = Math.max(maxX, h.centre[0] + HEX_RADIUS);
+          minY = Math.min(minY, h.centre[1] - HEX_RADIUS);
+          maxY = Math.max(maxY, h.centre[1] + HEX_RADIUS);
+        }
+        for (const ex of regionData.exits || []) {
+          minX = Math.min(minX, ex.at[0] - 120);
+          maxX = Math.max(maxX, ex.at[0] + 120);
+          minY = Math.min(minY, ex.at[1] - 90);
+          maxY = Math.max(maxY, ex.at[1] + 90);
+        }
+        return {
+          cx: (minX + maxX) / 2,
+          cy: (minY + maxY) / 2,
+          spanX: Math.max(500, maxX - minX + 180),
+          spanY: Math.max(500, maxY - minY + 150)
+        };
+      }
+
+      function getRegionTransform(w, h) {
+        regBounds ??= computeRegionBounds();
+        const baseScale = Math.min(w / regBounds.spanX, h / regBounds.spanY);
+        const scale = baseScale * regCam.zoom;
+        const cxWorld = regBounds.cx + regCam.panX;
+        const cyWorld = regBounds.cy + regCam.panY;
+        return {
+          scale,
+          toScreen: ([wx, wy]) => [w / 2 + (wx - cxWorld) * scale, h / 2 + (wy - cyWorld) * scale]
+        };
+      }
+
+      function computeHexNameClusters() {
+        if (!regionData) return [];
+        const hexes = regionData.hexes;
+        const visited = new Set();
+        const clusters = [];
+        for (const h of hexes) {
+          if (visited.has(h.id) || h.kind === "town") continue;
+          const group = [];
+          const queue = [h];
+          visited.add(h.id);
+          while (queue.length) {
+            const cur = queue.shift();
+            group.push(cur);
+            for (const other of hexes) {
+              if (visited.has(other.id) || other.name !== cur.name || other.kind === "town") continue;
+              if (Math.hypot(other.centre[0] - cur.centre[0], other.centre[1] - cur.centre[1]) < 530) {
+                visited.add(other.id);
+                queue.push(other);
+              }
+            }
+          }
+          const avgX = group.reduce((s, x) => s + x.centre[0], 0) / group.length;
+          const avgY = group.reduce((s, x) => s + x.centre[1], 0) / group.length;
+          const anchor = group.reduce((best, x) =>
+            Math.hypot(x.centre[0] - avgX, x.centre[1] - avgY) < Math.hypot(best.centre[0] - avgX, best.centre[1] - avgY) ? x : best
+          );
+          clusters.push({ name: h.name, at: anchor.centre });
+        }
+        return clusters;
+      }
+
+      function drawRegionMap() {
+        if (!el.regionDialog.open || !regionData || !gameState) return;
+        const { ctx, w, h } = sizeCanvas(el.regionCanvas, el.regionStage);
+        const { scale, toScreen } = getRegionTransform(w, h);
+        const fontFam = getComputedStyle(document.body).fontFamily;
+        regBuildingsHit = [];
+
+        ctx.fillStyle = "#e8dac0";
+        ctx.fillRect(0, 0, w, h);
+
+        // 1. Hexes
+        for (const hex of regionData.hexes) {
+          const [sx, sy] = toScreen(hex.centre);
+          tracePointyHex(ctx, sx, sy, HEX_RADIUS * scale);
+          ctx.fillStyle = TERRAIN_FILL[hex.kind] || "#e5dac3";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(75, 56, 38, 0.24)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // 2. Creek
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (const line of regionData.creek?.lines || []) {
+          tracePolyline(ctx, line.points, toScreen);
+          ctx.strokeStyle = "#5f7d8c";
+          ctx.lineWidth = Math.max(2, line.width * scale);
+          ctx.stroke();
+        }
+
+        // 3. Roads & bridges
+        for (const rd of regionData.roads || []) {
+          tracePolyline(ctx, rd.points, toScreen);
+          ctx.strokeStyle = rd.kind === "road" ? "#8c653d" : "#a38764";
+          ctx.lineWidth = rd.kind === "road" ? Math.max(2, rd.width * scale) : Math.max(1.2, rd.width * scale);
+          ctx.stroke();
+
+          for (const br of rd.bridges || []) {
+            const [x0, y0] = toScreen(br.from);
+            const [x1, y1] = toScreen(br.to);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = "#483321";
+            ctx.lineWidth = Math.max(3.2, (br.width + 1.5) * scale);
+            ctx.stroke();
+          }
+        }
+
+        // 4. Named hex territories (either each hex when zoomed in, or contiguous clusters so text never collides)
+        ctx.font = `italic 14px ${fontFam}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const labelAnchors = [];
+        if (500 * scale >= 135) {
+          for (const hex of regionData.hexes) {
+            if (hex.kind === "town") continue;
+            const [hx, hy] = toScreen(hex.centre);
+            labelAnchors.push([hx, hy]);
+            drawHaloText(ctx, hex.name, hx, hy, "#5b4a37", "#f5ebd6");
+          }
+        } else {
+          for (const cl of computeHexNameClusters()) {
+            const [cx, cy] = toScreen(cl.at);
+            labelAnchors.push([cx, cy]);
+            drawHaloText(ctx, cl.name, cx, cy, "#5b4a37", "#f5ebd6");
+          }
+        }
+        if (regionData.town) {
+          labelAnchors.push(toScreen(regionData.town.at));
+        }
+
+        // Creek name placed at the creek sample farthest from existing labels
+        const mainCreek = regionData.creek?.lines?.[0]?.points;
+        if (mainCreek?.length && regionData.creek.name) {
+          let bestPt = mainCreek[Math.floor(mainCreek.length * 0.5)];
+          let bestClear = -1;
+          for (let i = 2; i < mainCreek.length - 2; i += 3) {
+            const [sx, sy] = toScreen(mainCreek[i]);
+            const clear = labelAnchors.reduce((m, [ax, ay]) => Math.min(m, Math.hypot(sx - ax, sy - ay)), Infinity);
+            if (clear > bestClear) {
+              bestClear = clear;
+              bestPt = mainCreek[i];
+            }
+          }
+          const [cx, cy] = toScreen(bestPt);
+          ctx.font = `italic 14px ${fontFam}`;
+          drawHaloText(ctx, regionData.creek.name, cx, cy - 8, "#3b5663", "#f5ebd6");
+        }
+
+        // 5. Exits with where they lead
+        ctx.font = `14px ${fontFam}`;
+        for (const ex of regionData.exits || []) {
+          const [exX, exY] = toScreen(ex.at);
+          ctx.beginPath();
+          ctx.arc(exX, exY, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "#7c4b27";
+          ctx.fill();
+
+          const label = `\u2192 ${ex.to}`;
+          const tw = ctx.measureText(label).width;
+          const rawX = exX + (ex.at[0] >= 0 ? 8 + tw / 2 : -8 - tw / 2);
+          const clampedX = Math.max(tw / 2 + 8, Math.min(w - tw / 2 - 8, rawX));
+          const clampedY = Math.max(14, Math.min(h - 14, exY + (Math.abs(ex.at[0]) < 350 ? (ex.at[1] > 0 ? 15 : -15) : 0)));
+          drawHaloText(ctx, label, clampedX, clampedY, "#513822", "#f5ebd6");
+        }
+
+        // 6. Town label
+        if (regionData.town) {
+          const [tx, ty] = toScreen(regionData.town.at);
+          ctx.font = `700 15px ${fontFam}`;
+          drawHaloText(ctx, regionData.town.name, tx, ty - 18, "#2b1e15", "#f8efd9");
+        }
+
+        // 7. Known buildings
+        ctx.font = `600 14px ${fontFam}`;
+        const labelBoxes = [];
+        for (const b of gameState.map?.buildings || []) {
+          const [bx, by] = toScreen(b.at);
+          ctx.fillStyle = "#7c4b27";
+          ctx.strokeStyle = "#faf3e3";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.rect(bx - 4.5, by - 4.5, 9, 9);
+          ctx.fill();
+          ctx.stroke();
+
+          regBuildingsHit.push({ sx: bx, sy: by, building: b });
+
+          const tw = ctx.measureText(b.kind).width;
+          const ly = by + 13;
+          const box = { x0: bx - tw / 2 - 3, x1: bx + tw / 2 + 3, y0: ly - 8, y1: ly + 8 };
+          if (!labelBoxes.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) {
+            labelBoxes.push(box);
+            drawHaloText(ctx, b.kind, bx, ly, "#3b2414", "#f8efd9");
+          }
+        }
+
+        // 8. Player marker
+        const [px, py] = toScreen(gameState.at);
+        drawPlayerPin(ctx, px, py);
+
+        // Region title in corner
+        if (regionData.name) {
+          ctx.font = `700 15px ${fontFam}`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          drawHaloText(ctx, regionData.name, 12, 10, "#2b1e15", "#f5ebd6");
+        }
+      }
+
+      function hitRegionBuilding(sx, sy) {
+        let best = null;
+        let bestDist = 18;
+        for (const item of regBuildingsHit) {
+          const d = Math.hypot(sx - item.sx, sy - item.sy);
+          if (d <= bestDist) {
+            bestDist = d;
+            best = item.building;
+          }
+        }
+        return best;
+      }
+
+      attachCanvasNavigation({
+        stage: el.regionStage,
+        canvas: el.regionCanvas,
+        cam: regCam,
+        getScale: () => {
+          if (!regionData) return 1;
+          const r = el.regionStage.getBoundingClientRect();
+          return getRegionTransform(r.width, r.height).scale;
+        },
+        onRedraw: drawRegionMap,
+        onHover: (sx, sy) => {
+          if (sx < 0 || sy < 0) {
+            el.regHover.hidden = true;
+            el.regionCanvas.classList.remove("is-pointer");
+            return;
+          }
+          const b = hitRegionBuilding(sx, sy);
+          if (b) {
+            el.regHover.textContent = `Walk to the ${b.kind}`;
+            el.regHover.hidden = false;
+            el.regionCanvas.classList.toggle("is-pointer", !busy);
+          } else {
+            el.regHover.hidden = true;
+            el.regionCanvas.classList.remove("is-pointer");
+          }
+        },
+        onClick: (sx, sy) => {
+          if (busy) return;
+          const b = hitRegionBuilding(sx, sy);
+          if (b) {
+            el.regionDialog.close();
+            runMoveOrWait("/walk", { building: b.id });
+          }
+        }
+      });
+
+      el.regZoomIn.addEventListener("click", () => {
+        regCam.zoom = Math.min(5, regCam.zoom * 1.35);
+        drawRegionMap();
+      });
+      el.regZoomOut.addEventListener("click", () => {
+        regCam.zoom = Math.max(0.5, regCam.zoom / 1.35);
+        drawRegionMap();
+      });
+      el.regFit.addEventListener("click", () => {
+        regCam.panX = 0;
+        regCam.panY = 0;
+        regCam.zoom = 1;
+        drawRegionMap();
+      });
+
+      // --- Controls Wiring ---
+      el.btnRegion.addEventListener("click", () => {
+        regCam.panX = 0;
+        regCam.panY = 0;
+        regCam.zoom = 1;
+        renderRegionPlaces();
+        el.regionDialog.showModal();
+        requestAnimationFrame(drawRegionMap);
+      });
+
+      el.btnJournal.addEventListener("click", () => {
+        renderJournal();
+        el.journalDialog.showModal();
+      });
+
+      el.btnBelongings.addEventListener("click", () => {
+        renderBelongings();
+        el.belongingsDialog.showModal();
+      });
+
+      el.btnUndo.addEventListener("click", runUndo);
+
+      el.btnNew.addEventListener("click", () => {
+        el.newError.hidden = true;
+        el.seedInput.value = "";
+        el.newDialog.showModal();
+      });
+
+      el.newCancel.addEventListener("click", () => el.newDialog.close());
+
+      el.newForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const raw = el.seedInput.value.trim();
+        if (!raw) {
+          runNewStory(null);
+          return;
+        }
+        const parsed = Number(raw);
+        if (!Number.isInteger(parsed) || parsed < 1 || parsed > 999999) {
+          el.newError.textContent = "A seed is a whole number from 1 to 999999.";
+          el.newError.hidden = false;
+          return;
+        }
+        runNewStory(parsed);
+      });
+
+      for (const btn of el.waitRow.querySelectorAll("[data-wait]")) {
+        btn.addEventListener("click", () => {
+          runMoveOrWait("/wait", { until: btn.getAttribute("data-wait") });
+        });
+      }
+
+      // Auto-size fallback when CSS field-sizing: content is absent
+      const supportsFieldSizing = typeof CSS !== "undefined" && CSS.supports && CSS.supports("field-sizing", "content");
+      function syncTextareaFallback() {
+        if (supportsFieldSizing) return;
+        el.input.style.height = "auto";
+        el.input.style.height = `${Math.min(115, Math.max(40, el.input.scrollHeight))}px`;
+      }
+      el.input.addEventListener("input", syncTextareaFallback);
+
+      // IME-safe Enter-to-submit (Shift+Enter inserts newline)
+      let lastCompositionEndAt = null;
+      el.input.addEventListener("compositionend", (ev) => {
+        lastCompositionEndAt = ev.timeStamp;
+      });
+
+      el.input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" && !ev.shiftKey) {
+          ev.preventDefault();
+          if (ev.isComposing || ev.keyCode === 229) return;
+          if (lastCompositionEndAt !== null && Math.abs(ev.timeStamp - lastCompositionEndAt) < 50) return;
+          el.composer.requestSubmit();
+        }
+      });
+
+      el.composer.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (busy) return;
+        const words = el.input.value;
+        if (!words.trim()) {
+          showError("Say or do something first.");
+          el.input.focus();
+          return;
+        }
+        runTurn(words);
+      });
+
+      // Resize observers for crisp canvases
+      const localRO = new ResizeObserver(() => drawLocalMap());
+      localRO.observe(el.mapStage);
+
+      const regionRO = new ResizeObserver(() => {
+        if (el.regionDialog.open) drawRegionMap();
+      });
+      regionRO.observe(el.regionStage);
+
+      // Tells the server somebody is reading, for the telemetry file. Inside the 3D view, that page does it.
+      if (!isMapOnly) {
+        const page = Math.random().toString(36).slice(2);
+        const stillHere = () => fetch("/here", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ page, isFlat: true, screen: document.hidden ? "away" : busy ? "waiting" : document.activeElement === el.input && el.input.value ? "typing" : "map" }),
+        }).catch(() => {});
+        stillHere();
+        setInterval(stillHere, 4000);
+      }
+
+      // Initial load: GET /region once; GET /state on load (never auto-POST /turn {} on load)
+      async function boot() {
+        try {
+          const [regRes, stateRes] = await Promise.all([fetch("/region"), fetch("/state")]);
+          const [regJson, stateJson] = await Promise.all([regRes.json(), stateRes.json()]);
+          if (!regRes.ok || regJson?.error) throw new Error(regJson?.error || "Could not load region.");
+          if (!stateRes.ok || stateJson?.error) throw new Error(stateJson?.error || "Could not load state.");
+          regionData = regJson;
+          regBounds = computeRegionBounds();
+          if (regionData.name) document.title = regionData.name;
+          applyState(stateJson, { scrollStory: !reducedMotion() });
+          if (stateJson.isBusy) {
+            setBusy(true, null);
+            renderStory(true);
+            setTimeout(boot, 3000);
+          } else if (busy) {
+            setBusy(false, null);
+            renderStory(true);
+          }
+          el.input.focus({ preventScroll: true });
+        } catch (err) {
+          showError(err.message || "Could not connect to the village server.");
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

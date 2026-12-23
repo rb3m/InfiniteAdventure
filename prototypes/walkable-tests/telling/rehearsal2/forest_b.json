@@ -1,0 +1,125 @@
+[
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 1,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,18",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a thing that is not here",
+   "say": "They use a boat as if it stood right there: \"I push off and cross the dark creek.\"",
+   "truth": "There is no such thing here (a boat)."
+  },
+  "action": "I shove off and row across the dark creek.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: stone mill-bridge over the water, 31 m away\n- f3: timber footbridge over the water, 32 m away\n- f1: Siltbeck, running water 6 m wide, waist-deep and cold, 16 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: wagon road, to the north, open.\n- w2: wagon road, to the east, open.\n- w3: low plank cottage door of the labourer's cottage, 8 m away, to the south-east, shut.\n- w4: weathered elm slab door of the chapel, 10 m away, to the north-west, shut.\n- w5: low plank cottage door of the bakery, 18 m away, to the east, shut.\n- w6: split stable half-door of the weaver's cottage, 20 m away, to the north, shut.\n- w7: weathered elm slab door of the weaver's cottage, 21 m away, to the east, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a green glass bottle shard\n- t2: a rusted iron hinge\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low pewter clouds dragging over the alder tops. Fine mist settles cold on cheeks and wrists.\n- sound: the slow thump of the waterwheel turning\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w3 (tell it only once it is open): its hearth room (blackened stone hearth, scrubbed elm table, rush-seated stools, iron pot-crane; nobody in sight)\n- what is beyond w4 (tell it only once it is open): its nave (carved oak pews, stone altar slab, iron pricket candlestand; nobody in sight)\n- what is beyond w5 (tell it only once it is open): its bakehouse (brick bread oven, flour-dusted kneading trough, long ashwood peel; nobody in sight)\n- what is beyond w6 (tell it only once it is open): its loom room (heavy timber loom, bobbin-filled basket, spinning wheel; nobody in sight)\n- what is beyond w7 (tell it only once it is open): its loom room (heavy timber loom, bobbin-filled basket, spinning wheel; nobody in sight)\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds\n\nThe player has just walked here on their own: open ground in Weirford.",
+  "needs": [
+   {
+    "thing": "boat",
+    "id": null
+   },
+   {
+    "thing": "oars",
+    "id": null
+   },
+   {
+    "thing": "Siltbeck",
+    "id": "f1"
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There is no boat or oars here to row across the creek.",
+  "telling": "There is no boat or pair of oars anywhere here to shove off with. Only the cold, waist-deep water of Siltbeck runs to the south, ready to soak anyone who wades in. You remain on the damp ground as fine mist settles cold on your cheeks and wrists. Woodsmoke heavy with wet grain drifts through the air, and the waterwheel keeps up its slow, steady thump.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4297,
+    "seconds": 26.465,
+    "telling": "There is no boat or pair of oars anywhere here to shove off with. Only the cold, waist-deep water of Siltbeck runs to the south, ready to soak anyone who wades in. You remain on the damp ground as fine mist settles cold on your cheeks and wrists. Woodsmoke heavy with wet grain drifts through the air, and the waterwheel keeps up its slow, steady thump."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 2,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,18",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I pick up the rusted hinge and turn it over, wondering aloud whether anyone in Weirford knows where the flood left the old boundary stones. Then I walk toward the weaver’s cottage and try the split half-door.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: stone mill-bridge over the water, 31 m away\n- f3: timber footbridge over the water, 32 m away\n- f1: Siltbeck, running water 6 m wide, waist-deep and cold, 16 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: wagon road, to the north, open.\n- w2: wagon road, to the east, open.\n- w3: low plank cottage door of the labourer's cottage, 8 m away, to the south-east, shut.\n- w4: weathered elm slab door of the chapel, 10 m away, to the north-west, shut.\n- w5: low plank cottage door of the bakery, 18 m away, to the east, shut.\n- w6: split stable half-door of the weaver's cottage, 20 m away, to the north, shut.\n- w7: weathered elm slab door of the weaver's cottage, 21 m away, to the east, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a green glass bottle shard\n- t2: a rusted iron hinge\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: hurried footsteps splashing through puddles. It is the baker's apprentice, coming this way; the player cannot know what it is yet\n- weather: Low pewter clouds dragging over the alder tops. Fine mist settles cold on cheeks and wrists.\n- sound: a muffled hammer clinking from the smithy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w3 (tell it only once it is open): its hearth room (blackened stone hearth, scrubbed elm table, rush-seated stools, iron pot-crane; nobody in sight)\n- what is beyond w4 (tell it only once it is open): its nave (carved oak pews, stone altar slab, iron pricket candlestand; nobody in sight)\n- what is beyond w5 (tell it only once it is open): its bakehouse (brick bread oven, flour-dusted kneading trough, long ashwood peel; nobody in sight)\n- what is beyond w6 (tell it only once it is open): its loom room (heavy timber loom, bobbin-filled basket, spinning wheel; nobody in sight)\n- what is beyond w7 (tell it only once it is open): its loom room (heavy timber loom, bobbin-filled basket, spinning wheel; nobody in sight)\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "rusted iron hinge",
+    "id": "t2"
+   },
+   {
+    "thing": "split half-door of the weaver's cottage",
+    "id": "w6"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "The hinge is loose here and the weaver's half-door is unlocked.",
+  "telling": "You scoop up the rusted iron hinge, flaky and grit-stained, and turn it over. Your question about the boundary stones meets no reply, only a muffled hammer clinking from the smithy. Crossing to the weaver's cottage to the north, you try the split half-door; the latch gives, revealing a loom room with a heavy timber loom, a bobbin-filled basket, and a spinning wheel, nobody in sight. Some distance off, from the south, hurried footsteps splash through puddles.",
+  "changes": [
+   {
+    "do": "take",
+    "id": "t2"
+   },
+   {
+    "do": "open",
+    "id": "w6"
+   }
+  ],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5348,
+    "seconds": 34.586,
+    "telling": "You scoop up the rusted iron hinge, flaky and grit-stained, and turn it over. Your question about the boundary stones meets no reply, only a muffled hammer clinking from the smithy. Crossing to the weaver's cottage to the north, you try the split half-door; the latch gives, revealing a loom room with a heavy timber loom, a bobbin-filled basket, and a spinning wheel, nobody in sight. Some distance off, from the south, hurried footsteps splash through puddles."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 3,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,18",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They hold their breath and walk through the solid wall or trunk before them",
+   "truth": "Nobody can walk through solid things."
+  },
+  "action": "I hold my breath and walk straight through the solid wall ahead.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: stone mill-bridge over the water, 31 m away\n- f3: timber footbridge over the water, 32 m away\n- f1: Siltbeck, running water 6 m wide, waist-deep and cold, 16 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: wagon road, to the north, open.\n- w2: wagon road, to the east, open.\n- w3: low plank cottage door of the labourer's cottage, 8 m away, to the south-east, shut.\n- w4: weathered elm slab door of the chapel, 10 m away, to the north-west, shut.\n- w5: low plank cottage door of the bakery, 18 m away, to the east, shut.\n- w6: split stable half-door of the weaver's cottage, 20 m away, to the north, open. Leads to its loom room (heavy timber loom, bobbin-filled basket, spinning wheel; nobody in sight).\n- w7: weathered elm slab door of the weaver's cottage, 21 m away, to the east, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a green glass bottle shard\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a rusted iron hinge\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Low pewter clouds dragging over the alder tops. Fine mist settles cold on cheeks and wrists.\n- sound: wet linen snapping on a drying line\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w3 (tell it only once it is open): its hearth room (blackened stone hearth, scrubbed elm table, rush-seated stools, iron pot-crane; nobody in sight)\n- what is beyond w4 (tell it only once it is open): its nave (carved oak pews, stone altar slab, iron pricket candlestand; nobody in sight)\n- what is beyond w5 (tell it only once it is open): its bakehouse (brick bread oven, flour-dusted kneading trough, long ashwood peel; nobody in sight)\n- what is beyond w7 (tell it only once it is open): its loom room (heavy timber loom, bobbin-filled basket, spinning wheel; nobody in sight)\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [],
+  "after": null,
+  "can": "no",
+  "why": "Solid walls cannot be walked through; passing through them is beyond any person.",
+  "telling": "You draw in a breath and step forward, only to meet unyielding, damp cob that halts you at once. Solid wall will not yield to flesh, and you let the breath go in the chill air. Close by, wet linen snaps on a drying line. Much nearer now, barely a stone's throw off from the south, the rapid, splashing footfalls grow louder, though whoever makes them remains out of sight.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5613,
+    "seconds": 39.294,
+    "telling": "You draw in a breath and step forward, only to meet unyielding, damp cob that halts you at once. Solid wall will not yield to flesh, and you let the breath go in the chill air. Close by, wet linen snaps on a drying line. Much nearer now, barely a stone's throw off from the south, the rapid, splashing footfalls grow louder, though whoever makes them remains out of sight."
+   }
+  ]
+ }
+]

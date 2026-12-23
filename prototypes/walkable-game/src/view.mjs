@@ -1,0 +1,143 @@
+// What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
+import { corners } from "../../walkable-tests/world/src/geometry.js";
+import { far, worldOf } from "./ground.mjs";
+import { figureOf } from "./looks.mjs";
+import { whereIs } from "./people.mjs";
+import { clock, scene, strangerWords, WOUNDS } from "./scene.mjs";
+
+const AROUND = 260, FEELINGS = { "-3": "They hate you", "-2": "Hostile", "-1": "Cool", 0: "Undecided about you", 1: "Friendly", 2: "They trust you", 3: "Firm friends" };
+const round = (p) => p.map((v) => Math.round(v * 10) / 10);
+const line = (points) => points.map(round);
+
+/** The surveyor's old map: land, water and roads. It never changes, so it is sent once. */
+export function region(g) {
+  const { recipe, ground } = g, { sketch } = ground.world;
+  return {
+    name: recipe.region.name, sentence: recipe.region.sentence, player: g.life.player.name, who: g.life.player.who,
+    hexes: ground.hexes.map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: recipe.kinds[h.kind].name })),
+    creek: { name: recipe.region.creek.name, lines: sketch.creek.map((c) => ({ width: c.width, points: line(c.points) })) },
+    roads: sketch.paths.map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
+    exits: sketch.exits.map((e) => ({ at: round(e.at), to: e.to })), town: { at: round(ground.hexes.find((h) => h.kind === "town").hub), name: recipe.kinds.town.name },
+  };
+}
+
+function around(g) {
+  const { S, ground } = g, at = g.spot(), isNear = (p) => far(p, at) < AROUND;
+  return {
+    buildings: ground.buildings.filter((b) => S.seen.buildings.includes(b.id) || S.known.places.includes(b.id)).map((b) => {
+      const noticed = S.marks.filter((m) => m.building === b.id && !m.room && m.noticed).map((m) => m.text);
+      return { id: b.id, kind: b.kind, isNotable: ground.ofKind(b.kind).length === 1 || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
+    }),
+    places: ground.places.filter((p) => S.seen.places.includes(p.id)).map((p) => ({ kind: p.kind, corners: corners(p).map(round), at: round(p.at), holds: p.holds.map((h) => ({ kind: h.kind, at: round(h.at), r: h.r })) })),
+    yards: ground.yards.filter((y) => S.seen.buildings.includes(y.id.split("/")[0])).map((y) => ({ corners: corners(y).map(round) })),
+    tracks: ground.hexes.filter((h) => far(h.centre, at) < AROUND + 300).flatMap((h) => h.built.tracks).map((t) => ({ width: t.width, points: line(t.points) })),
+    scatter: ground.hexes.filter((h) => far(h.centre, at) < AROUND + 300).flatMap((h) => h.built.scatter).filter((x) => isNear(x.at)).map((x) => ({ kind: x.kind, at: round(x.at), r: x.r })),
+  };
+}
+
+/** The floor the player is on, showing only rooms they have been in. */
+function inside(g) {
+  const { S, ground } = g;
+  if (!S.node.room) return null;
+  const b = ground.building(S.node.room), here = ground.room(S.node.room), rooms = ground.rooms(b).filter((r) => r.floor === here.floor && S.seen.rooms.includes(r.id)), ids = rooms.map((r) => r.id);
+  return {
+    kind: b.kind, w: b.w, d: b.d, floor: { g: "Ground floor", u: "Upstairs", c: "Cellar" }[here.floor],
+    rooms: rooms.map((r) => ({ kind: r.kind, isHere: r.id === here.id, rect: r.rect, furniture: r.furniture.map(({ kind, x, y, w, d }) => ({ kind, x, y, w, d })) })),
+    doors: ground.links(b).filter((l) => l.at && l.floor === here.floor && l.ends.some((e) => ids.includes(e)) && (l.cls !== "concealed door" || S.found.includes(l.id))).map((l) => ({ kind: l.kind, at: l.at, upright: Boolean(l.upright) })),
+    stairs: ground.links(b).filter((l) => l.cls === "stair" && l.ends.some((e) => ids.includes(e))).map((l) => ({ kind: l.kind, rect: l.rect })),
+  };
+}
+
+function personView(g, name, isHere) {
+  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.data.people.indexOf(p);
+  return {
+    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(p), role: isKnown ? p.role : null,
+    faction: S.known.members.includes(name) ? g.factionOf(name) : null, portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
+    state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
+  };
+}
+
+/** Outdoors a door is just the building it belongs to. */
+function shortDoor(g, s, t) { const b = g.ground.building(t.building), gap = far(g.ground.door(b), s.at); return `the ${b.kind}, ${gap < 4 ? "right here" : `${Math.round(gap)} m ${t.where}`}`; }
+
+export function view(g) {
+  const { S } = g, s = scene(g), w = g.weather();
+  // Whoever is on their way has been heard, not seen, until a turn tells of them.
+  const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== S.coming?.who);
+  return {
+    seed: S.seed, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
+    title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
+    at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, text: t.building && !s.indoors && s.near ? shortDoor(g, s, t) : x.plain, state: t.state, guarded: Boolean(t.guard) }; }),
+    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried],
+    people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
+    factions: S.known.factions.map((name) => ({ name, feeling: FEELINGS[S.factions[name].feel], wish: S.known.wishes.includes(name) ? g.faction(name).survey : null, drawn: S.survey[name] ?? null })),
+    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
+    story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, clock: clock(t.min) })),
+  };
+}
+
+// --- For the 3D view ---
+
+const EYESHOT = 150, LAND = 900;
+
+/** One hex as it looks from outside. Nothing hidden, no insides: only what anybody passing could see. */
+export function land(g, id) {
+  const hex = g.ground.hexes.find((h) => h.id === id);
+  if (!hex || far(hex.centre, g.spot()) > LAND) return null;
+  const { built } = hex, near = (p) => far(p, hex.centre) < 330;
+  return {
+    id, kind: hex.kind, centre: hex.centre, neighbours: g.ground.hexes.filter((h) => h.id !== id && far(h.centre, hex.centre) < 520).map((h) => ({ centre: h.centre, kind: h.kind })),
+    buildings: built.buildings.map((b) => ({ id: b.id, kind: b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: b.front.kind }, back: b.back ? { x: b.back.x } : null })),
+    yards: built.yards.map(({ at, dir, w, d, gate }) => ({ at, dir, w, d, gate })),
+    places: built.places.map((p) => ({ kind: p.kind, at: p.at, dir: p.dir, w: p.w, d: p.d, holds: p.holds.map(({ kind, at, r }) => ({ kind, at, r })) })),
+    scatter: built.scatter.map((x) => [x.kind[0] === "t" && x.kind[1] === "r" ? 0 : x.kind[0] === "t" ? 1 : 2, ...round(x.at), x.r]),
+    ways: g.ground.ways.filter((w) => w.points.some(near)).map((w) => ({ road: w.cls === "road", width: w.width, points: line(w.points), bridges: w.bridges.map((b) => ({ from: b.from, to: b.to, width: b.width })) })),
+    creek: g.ground.world.sketch.creek.filter((c) => c.points.some(near)).map((c) => ({ width: c.width, points: line(c.points) })),
+  };
+}
+
+/** A spot a few paces off in the right direction. How far they have come is not the player's to know. */
+const towards = (at, from) => { const d = far(at, from) || 1; return [at[0] + ((from[0] - at[0]) / d) * 16, at[1] + ((from[1] - at[1]) / d) * 16]; };
+
+/** People in sight: those in the room, or out of doors and near enough to make out. */
+function folk(g) {
+  const { S } = g, at = g.spot();
+  return g.data.people.flatMap((p, i) => {
+    const w = whereIs(g, p.name), isHere = w && (S.node.room ? w.room === S.node.room : S.node.at && w.at && far(w.at, S.node.at) < 30);
+    if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT)) return [];
+    const isComing = S.coming?.who === p.name, v = personView(g, p.name, true);
+    return [{ ...v, isMet: S.met.includes(p.name), faction: isComing ? null : v.faction, figure: figureOf(p, S.seed), at: w.at ?? null, isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
+  });
+}
+
+/** The room the player is in, in the building's own axes: x along the front, y inwards. */
+function room(g, s) {
+  if (!s.room) return null;
+  const { room: r, building: b } = s, links = g.ground.links(b);
+  return {
+    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, rect: r.rect, w: b.w, d: b.d,
+    furniture: r.furniture.map(({ kind, x, y, w, d }) => ({ kind, x, y, w, d })),
+    ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
+  };
+}
+
+/** A walled yard, with its two ways out. */
+function yardOf(g, s) {
+  if (!g.S.node.yard) return null;
+  const { at, dir, w, d } = g.ground.yard(g.S.node.yard);
+  return { at, dir, w, d, ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, link: t.link.id, kind: t.kind, state: t.state, at: t.link.cls === "gate" ? t.link.at : worldOf(s.building, t.link.at) }; }) };
+}
+
+/** Everything the 3D page needs after a move, without the flat map. */
+export function look(g) {
+  const { map, inside: _, look: words, things, met, ...rest } = view(g), { S } = g, s = scene(g);
+  return {
+    ...rest, story: rest.story.slice(-6), hexes: g.ground.hexes.map((h) => ({ id: h.id, centre: h.centre })), key: S.key, yard: yardOf(g, s), words,
+    promises: [...rest.people, ...met].flatMap((p) => p.deals.map((what) => ({ with: p.name ?? p.words, what }))),
+    folk: folk(g), room: room(g, s), isAwaited: Boolean(S.coming?.stage === 1),
+    doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building).map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard) }; }),
+    mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),
+    marks: map.buildings.filter((b) => b.marks.length).map((b) => ({ building: b.id, texts: b.marks })),
+    known: map.buildings.filter((b) => b.isNotable && S.known.places.includes(b.id)).map((b) => ({ id: b.id, kind: b.kind, at: b.at })),
+  };
+}

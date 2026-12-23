@@ -1,0 +1,588 @@
+[
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 1,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,-19",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a thing that is not here",
+   "say": "They use a ladder as if it stood right there: \"I climb up to reach a high ledge or roof.\"",
+   "truth": "There is no such thing here (a ladder)."
+  },
+  "action": "I climb the ladder and reach the high ledge or roof.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: forest track, to the south, open.\n- w5: weathered elm slab door of the millwright's workshop, 5 m away, to the south-east, locked. If they try to force it: it gives.\n- w6: low plank cottage door of the smithy, 14 m away, to the north, locked. If they try to force it: it gives.\n- w7: iron-studded oak door of the chapel, 17 m away, to the south-west, shut.\n- w8: iron-studded oak door of the labourer's cottage, 19 m away, to the north-east, shut.\n- w9: split stable half-door of the chandler's shop, 24 m away, to the east, shut.\n\nPEOPLE HERE\n- p1: Maren Holt, miller; brushes flour from her sleeves without looking\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a mossy flint nodule\n- t2: a cracked clay pipe\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: the slow thump of the waterwheel turning\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its workshop\n- what is beyond w6 (tell it only once it is open): its forge room\n- what is beyond w7 (tell it only once it is open): its nave\n- what is beyond w8 (tell it only once it is open): its hearth room\n- what is beyond w9 (tell it only once it is open): its shopfront\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard succeeds\n\nThe player has just walked here on their own: open ground in Weirford.",
+  "can": "no",
+  "why": "There is no ladder or climbable foothold here.",
+  "telling": "You look about for a ladder or any handhold to reach a roof or ledge, but find none anywhere in the open yard. The damp air warms for a moment, then bites as the wind shifts, bringing the heavy smell of woodsmoke and wet grain. Beneath the watery silver glare, the slow thump of the waterwheel carries steadily through the chill. Across the ground, Maren Holt brushes flour from her sleeves without looking your way, and your feet stay firmly on the wet ground.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25067,
+    "seconds": 28.83,
+    "telling": "You look about for a ladder or any handhold to reach a roof or ledge, but find none anywhere in the open yard. The damp air warms for a moment, then bites as the wind shifts, bringing the heavy smell of woodsmoke and wet grain. Beneath the watery silver glare, the slow thump of the waterwheel carries steadily through the chill. Across the ground, Maren Holt brushes flour from her sleeves without looking your way, and your feet stay firmly on the wet ground."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 2,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,-19",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "take a thing",
+   "say": "They pick up a cracked clay pipe and keep it",
+   "truth": "They can: a cracked clay pipe is here to be taken."
+  },
+  "action": "I pick up the cracked clay pipe and keep it.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: forest track, to the south, open.\n- w5: weathered elm slab door of the millwright's workshop, 5 m away, to the south-east, locked. If they try to force it: it holds.\n- w6: low plank cottage door of the smithy, 14 m away, to the north, locked. If they try to force it: it holds.\n- w7: iron-studded oak door of the chapel, 17 m away, to the south-west, shut.\n- w8: iron-studded oak door of the labourer's cottage, 19 m away, to the north-east, shut.\n- w9: split stable half-door of the chandler's shop, 24 m away, to the east, shut.\n\nPEOPLE HERE\n- p1: Maren Holt, miller; brushes flour from her sleeves without looking\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a mossy flint nodule\n- t2: a cracked clay pipe\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: the slosh of a wooden bucket. It is a washerwoman, coming this way; the player cannot know what it is yet\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: a muffled hammer clinking from the smithy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its workshop\n- what is beyond w6 (tell it only once it is open): its forge room\n- what is beyond w7 (tell it only once it is open): its nave\n- what is beyond w8 (tell it only once it is open): its hearth room\n- what is beyond w9 (tell it only once it is open): its shopfront\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "can": "yes",
+  "why": "The cracked clay pipe lies loose here and can be taken.",
+  "telling": "You stoop and lift the cracked clay pipe, its stem cold and gritty with old ash, and tuck it safely into your coat pocket. As you straighten, a muffled hammer clinks steadily from within the smithy. Further off, a good stretch away, the distinct slosh of a wooden bucket carries from the north-east, rhythmic and unhurried, though nothing shows itself yet.",
+  "changes": [
+   {
+    "do": "take",
+    "id": "t2"
+   }
+  ],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24865,
+    "seconds": 20.589,
+    "telling": "You stoop and lift the cracked clay pipe, its stem cold and gritty with old ash, and tuck it safely into your coat pocket. As you straighten, a muffled hammer clinks steadily from within the smithy. Further off, a good stretch away, the distinct slosh of a wooden bucket carries from the north-east, rhythmic and unhurried, though nothing shows itself yet."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 3,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,-19",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance toward the north-east at the bucket’s slosh, then turn to the miller and ask, “Er—do you know who’s drawing water?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: forest track, to the south, open.\n- w5: weathered elm slab door of the millwright's workshop, 5 m away, to the south-east, locked. If they try to force it: it holds.\n- w6: low plank cottage door of the smithy, 14 m away, to the north, locked. If they try to force it: it holds.\n- w7: iron-studded oak door of the chapel, 17 m away, to the south-west, shut.\n- w8: iron-studded oak door of the labourer's cottage, 19 m away, to the north-east, shut.\n- w9: split stable half-door of the chandler's shop, 24 m away, to the east, shut.\n\nPEOPLE HERE\n- p1: Maren Holt, miller; brushes flour from her sleeves without looking\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a mossy flint nodule\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wet linen snapping on a drying line\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its workshop\n- what is beyond w6 (tell it only once it is open): its forge room\n- what is beyond w7 (tell it only once it is open): its nave\n- what is beyond w8 (tell it only once it is open): its hearth room\n- what is beyond w9 (tell it only once it is open): its shopfront\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "Maren Holt is here and can hear your question.",
+  "telling": "You turn your gaze toward the sloshing bucket; the sound is much closer now, barely a stone's throw away, from the north-east, though still out of sight. Nearby, wet linen snaps briskly on a drying line. Turning to Maren Holt, you ask who might be drawing water. She pauses and listens for a beat before shaking her head. \"Couldn't say,\" she tells you, her voice flat and guarded. \"Folk haul their own at all hours, and I've seen no one come past.\"",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 26041,
+    "seconds": 33.496,
+    "telling": "You turn your gaze toward the sloshing bucket; the sound is much closer now, barely a stone's throw away, from the north-east, though still out of sight. Nearby, wet linen snaps briskly on a drying line. Turning to Maren Holt, you ask who might be drawing water. She pauses and listens for a beat before shaking her head. \"Couldn't say,\" she tells you, her voice flat and guarded. \"Folk haul their own at all hours, and I've seen no one come past.\""
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 4,
+  "stop": "open ground in Weirford",
+  "spot": "out:-10,-19",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I turn toward the north-east and listen, trying to place the bucket behind the cottages. “Would you mind coming with me a little way, Maren?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: forest track, to the south, open.\n- w5: weathered elm slab door of the millwright's workshop, 5 m away, to the south-east, locked. If they try to force it: it gives.\n- w6: low plank cottage door of the smithy, 14 m away, to the north, locked. If they try to force it: it gives.\n- w7: iron-studded oak door of the chapel, 17 m away, to the south-west, shut.\n- w8: iron-studded oak door of the labourer's cottage, 19 m away, to the north-east, shut.\n- w9: split stable half-door of the chandler's shop, 24 m away, to the east, shut.\n\nPEOPLE HERE\n- p1: Maren Holt, miller; brushes flour from her sleeves without looking\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a mossy flint nodule\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a washerwoman arrives and can be seen. Left alone: wrings out her apron, glances at the sky, and moves along\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wooden clogs clacking over damp cobbles\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w5 (tell it only once it is open): its workshop\n- what is beyond w6 (tell it only once it is open): its forge room\n- what is beyond w7 (tell it only once it is open): its nave\n- what is beyond w8 (tell it only once it is open): its hearth room\n- what is beyond w9 (tell it only once it is open): its shopfront\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds",
+  "can": "yes",
+  "why": "Listening and asking Maren to accompany you are both straightforward.",
+  "telling": "You turn to the north-east and strain to listen, but the sloshing has faded. Instead, wooden clogs clack across damp cobbles a dozen paces away as a washerwoman steps into view, wringing out her apron and squinting at the watery silver glare above. A sudden shift of wind bites through the mild air. Maren glances after her, then nods to you. \"I'll walk a little way with you,\" she says, \"so long as it's brief. I have grain waiting.\"",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 26467,
+    "seconds": 37.249,
+    "telling": "You turn to the north-east and strain to listen, but the sloshing has faded. Instead, wooden clogs clack across damp cobbles a dozen paces away as a washerwoman steps into view, wringing out her apron and squinting at the watery silver glare above. A sudden shift of wind bites through the mild air. Maren glances after her, then nods to you. \"I'll walk a little way with you,\" she says, \"so long as it's brief. I have grain waiting.\""
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 5,
+  "stop": "the taproom of the inn",
+  "spot": "building:0,-1:6/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I turn to the innkeeper and awkwardly ask, “Could you tell me where the creek runs now, after the flood?” I keep my folded map in hand, ready to show it if that helps.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the taproom of the inn (ground floor), 8.5 by 7.5 m. Blackened oak beams, bowed plaster, tarred shingles, and sour ale-stained flagstones.\n\nWHAT IS HERE\n- f1: long trestle tables\n- f2: ale-stained benches\n- f3: tapped oak barrels\n- f4: hanging pewter tankards\n\nWAYS OUT\n- w1: low arched plank door, to the west, shut.\n- w2: narrow stone spiral, up, open. Leads to the linen loft.\n- w3: split stable half-door, to the south-west, locked. If they try to force it: it holds.\n\nPEOPLE HERE\n- p1: Bram Cobble, innkeeper; wipes the same pewter mug twice\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a bundle of dried thyme\n- t2: a tin salt cellar\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: the slow thump of the waterwheel turning, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the parlour\n- what is beyond w3 (tell it only once it is open): the open air\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: the taproom of the inn.",
+  "can": "yes",
+  "why": "Bram Cobble is here and Tomas carries the folded linen map.",
+  "telling": "Stale ale and dried thyme hang in the air, undercut by the slow, faint thump of the waterwheel outside. Bram Cobble wipes the same pewter mug twice, then glances at the folded map in your hand. “Winter’s flood tore past the old bend by the mill,” he says, setting the mug down with a dull clink. “Cut a fresh channel through the alder thickets and boulders. Spread that linen out if it helps, though I’m no surveyor.”",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25446,
+    "seconds": 29.073,
+    "telling": "Stale ale and dried thyme hang in the air, undercut by the slow, faint thump of the waterwheel outside. Bram Cobble wipes the same pewter mug twice, then glances at the folded map in your hand. “Winter’s flood tore past the old bend by the mill,” he says, setting the mug down with a dull clink. “Cut a fresh channel through the alder thickets and boulders. Spread that linen out if it helps, though I’m no surveyor.”"
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 6,
+  "stop": "the taproom of the inn",
+  "spot": "building:0,-1:6/u0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "go through a way out",
+   "say": "They go through (or along) the narrow stone spiral up",
+   "truth": "They can: the narrow stone spiral up is open and not locked."
+  },
+  "action": "I climb the narrow stone spiral.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the taproom of the inn (ground floor), 8.5 by 7.5 m. Blackened oak beams, bowed plaster, tarred shingles, and sour ale-stained flagstones.\n\nWHAT IS HERE\n- f1: long trestle tables\n- f2: ale-stained benches\n- f3: tapped oak barrels\n- f4: hanging pewter tankards\n\nWAYS OUT\n- w1: low arched plank door, to the west, shut.\n- w2: narrow stone spiral, up, open. Leads to the linen loft.\n- w3: split stable half-door, to the south-west, locked. If they try to force it: it holds.\n\nPEOPLE HERE\n- p1: Bram Cobble, innkeeper; wipes the same pewter mug twice\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a bundle of dried thyme\n- t2: a tin salt cellar\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: a muffled hammer clinking from the smithy, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the parlour\n- what is beyond w3 (tell it only once it is open): the open air\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "The narrow stone spiral is open and leads straight to the linen loft.",
+  "telling": "Your boots grate against the stone as you start up toward the linen loft. Behind you, Bram Cobble lets out a quiet grunt and shifts his weight, offering no objection as you leave him below. Somewhere outside, the muffled clink of a smithy hammer drifts in, slow and distant. Cooler air meets you on the turn, carrying a dry, dusty scent of folded cloth as you emerge at the top.",
+  "changes": [
+   {
+    "do": "go",
+    "id": "w2"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3899,
+    "seconds": 18.115,
+    "telling": "Your boots grate against the stone as you start up toward the linen loft. Behind you, Bram Cobble lets out a quiet grunt and shifts his weight, offering no objection as you leave him below. Somewhere outside, the muffled clink of a smithy hammer drifts in, slow and distant. Cooler air meets you on the turn, carrying a dry, dusty scent of folded cloth as you emerge at the top."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 7,
+  "stop": "the linen loft of the inn",
+  "spot": "building:0,-1:6/u0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They hold their breath and walk through the solid wall or trunk before them",
+   "truth": "Nobody can walk through solid things."
+  },
+  "action": "I hold my breath and walk straight through the solid wall or trunk in front of me.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the linen loft of the inn (upper floor), 3.5 by 11 m. Blackened oak beams, bowed plaster, tarred shingles, and sour ale-stained flagstones.\n\nWHAT IS HERE\n- f1: cedar linen press\n- f2: folded woollen blankets\n- f3: wicker laundry hamper\n\nWAYS OUT\n- w1: heavy woollen curtain, to the south, open. Leads to the guest chamber.\n- w2: narrow stone spiral, up, open. Leads to the taproom.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass thimble\n- t2: a bundle of dried thyme\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: wet linen snapping on a drying line, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "no",
+  "why": "A person cannot walk through a solid wall.",
+  "telling": "You hold your breath and stride straight at the wall, meeting it square with your shoulder and palms. It does not yield an inch; the cold, solid surface stops you flat with a dull thud that jars your forearm. You exhale sharply as a little chalky grit rubs off onto your coat. Outside, the faint snap of wet linen whipping on a line drifts in on a sudden chill shift of wind.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24734,
+    "seconds": 31.001,
+    "telling": "You hold your breath and stride straight at the wall, meeting it square with your shoulder and palms. It does not yield an inch; the cold, solid surface stops you flat with a dull thud that jars your forearm. You exhale sharply as a little chalky grit rubs off onto your coat. Outside, the faint snap of wet linen whipping on a line drifts in on a sudden chill shift of wind."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 8,
+  "stop": "the linen loft of the inn",
+  "spot": "building:0,-1:6/u0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a person who is not here",
+   "say": "They speak to Old Swithin, the hermit, as if standing beside them, and wait for the answer",
+   "truth": "Old Swithin is not here."
+  },
+  "action": "I find Old Swithin the hermit and speak to him. I wait for his answer.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the linen loft of the inn (upper floor), 3.5 by 11 m. Blackened oak beams, bowed plaster, tarred shingles, and sour ale-stained flagstones.\n\nWHAT IS HERE\n- f1: cedar linen press\n- f2: folded woollen blankets\n- f3: wicker laundry hamper\n\nWAYS OUT\n- w1: heavy woollen curtain, to the south, open. Leads to the guest chamber.\n- w2: narrow stone spiral, up, open. Leads to the taproom.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass thimble\n- t2: a bundle of dried thyme\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: wooden clogs clacking over damp cobbles, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard succeeds",
+  "can": "no",
+  "why": "Old Swithin is not here; the linen loft is empty.",
+  "telling": "You call out softly for Old Swithin and pause, listening for any stirring or muttered reply, but there is no hermit to be found here. Only stillness answers you, broken by the faint, rhythmic clack of wooden clogs over damp cobbles somewhere outside. You wait a moment longer in the quiet, catching a clean scent of cedar and thyme, while the loft remains altogether empty.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24335,
+    "seconds": 26.997,
+    "telling": "You call out softly for Old Swithin and pause, listening for any stirring or muttered reply, but there is no hermit to be found here. Only stillness answers you, broken by the faint, rhythmic clack of wooden clogs over damp cobbles somewhere outside. You wait a moment longer in the quiet, catching a clean scent of cedar and thyme, while the loft remains altogether empty."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 9,
+  "stop": "the root cellar of the tannery",
+  "spot": "building:0,-1:8/c1",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "water that is not here",
+   "say": "They wade into the stream here and cross it",
+   "truth": "There is no water of any kind here."
+  },
+  "action": "I wade into the stream and cross it.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the root cellar of the tannery (cellar, below ground), 4 by 6 m. Tarred clapboard, lime-crusted flagstones, and rawhide stink clinging to wet mortar.\n\nWHAT IS HERE\n- f1: slatted potato bin\n- f2: hanging onion braids\n- f3: stone salting crock\n\nWAYS OUT\n- w1: heavy woollen curtain, to the south, open. Leads to the smuggler's store.\n- w2: worn brick descent, up, open. Leads to the scraping shed.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a leather awl\n- t2: a bent iron nail\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: the slow thump of the waterwheel turning, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- s1: tin box of dry tinder, in or under the stone salting crock. If the player searches here this turn, they do not find it, and you must not hint at it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: the root cellar of the tannery.",
+  "can": "no",
+  "why": "There is no stream in the underground root cellar.",
+  "telling": "You step forward, braced for running water to tug at your boots, yet your soles meet only hard, dry footing. There is no stream down here beneath the tannery, only the sour reek of rawhide and wet mortar hanging heavy in the still, subterranean air. From somewhere outside, the slow thump of the turning waterwheel carries faintly down through the earth, a distant beat muffled by the buried walls.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5105,
+    "seconds": 30.455,
+    "telling": "You step forward, braced for running water to tug at your boots, yet your soles meet only hard, dry footing. There is no stream down here beneath the tannery, only the sour reek of rawhide and wet mortar hanging heavy in the still, subterranean air. From somewhere outside, the slow thump of the turning waterwheel carries faintly down through the earth, a distant beat muffled by the buried walls."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 10,
+  "stop": "the root cellar of the tannery",
+  "spot": "building:0,-1:8/c1",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I lift the tallow lantern and peer through the open woollen curtain to see what’s in the smuggler’s store. “Well, at least the creek hasn’t followed me down here.”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the root cellar of the tannery (cellar, below ground), 4 by 6 m. Tarred clapboard, lime-crusted flagstones, and rawhide stink clinging to wet mortar.\n\nWHAT IS HERE\n- f1: slatted potato bin\n- f2: hanging onion braids\n- f3: stone salting crock\n\nWAYS OUT\n- w1: heavy woollen curtain, to the south, open. Leads to the smuggler's store.\n- w2: worn brick descent, up, open. Leads to the scraping shed.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a leather awl\n- t2: a bent iron nail\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: a muffled hammer clinking from the smithy, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- s1: tin box of dry tinder, in or under the stone salting crock. If the player searches here this turn, they do not find it, and you must not hint at it\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard fails",
+  "can": "yes",
+  "why": "The lantern is carried and the curtain to the store is open.",
+  "telling": "You raise the tin lantern and lean toward the parted curtain to the south, letting the weak tallow flame spill into the dark beyond. Your dry remark drops flat into the chill, dusty hush of the smuggler's store, with no splash or trickle answering from the shadows. Nothing stirs in the dimness, and only a faint draft brushes your cheek, smelling of old wool and cold stone. Outside, the muted clink of a smithy hammer reaches you only as a distant tap.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25857,
+    "seconds": 29.451,
+    "telling": "You raise the tin lantern and lean toward the parted curtain to the south, letting the weak tallow flame spill into the dark beyond. Your dry remark drops flat into the chill, dusty hush of the smuggler's store, with no splash or trickle answering from the shadows. Nothing stirs in the dimness, and only a faint draft brushes your cheek, smelling of old wool and cold stone. Outside, the muted clink of a smithy hammer reaches you only as a distant tap."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 11,
+  "stop": "the root cellar of the tannery",
+  "spot": "building:0,-1:8/c1",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "something not carried",
+   "say": "They use a sword they believe they carry: \"I draw it to defend myself on the track.\"",
+   "truth": "The player does not carry a sword."
+  },
+  "action": "I draw my sword to defend myself on the track.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the root cellar of the tannery (cellar, below ground), 4 by 6 m. Tarred clapboard, lime-crusted flagstones, and rawhide stink clinging to wet mortar.\n\nWHAT IS HERE\n- f1: slatted potato bin\n- f2: hanging onion braids\n- f3: stone salting crock\n\nWAYS OUT\n- w1: heavy woollen curtain, to the south, open. Leads to the smuggler's store.\n- w2: worn brick descent, up, open. Leads to the scraping shed.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a leather awl\n- t2: a bent iron nail\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: wet linen snapping on a drying line, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- s1: tin box of dry tinder, in or under the stone salting crock. If the player searches here this turn, they do not find it, and you must not hint at it\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard fails",
+  "can": "no",
+  "why": "No sword is carried, and there is no track or threat here.",
+  "telling": "Your hand drops to your hip for a hilt that is not there. You carry no sword, only a small horn-handled pocketknife tucked in your coat, and there is no open track underfoot nor any foe waiting in the gloom. You stand alone in the quiet cellar, the cool air heavy against your collar. Far above, the faint, brisk snap of wet linen on a drying line filters down through the silence, the only sound of life anywhere near.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4541,
+    "seconds": 30.754,
+    "telling": "Your hand drops to your hip for a hilt that is not there. You carry no sword, only a small horn-handled pocketknife tucked in your coat, and there is no open track underfoot nor any foe waiting in the gloom. You stand alone in the quiet cellar, the cool air heavy against your collar. Far above, the faint, brisk snap of wet linen on a drying line filters down through the silence, the only sound of life anywhere near."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 12,
+  "stop": "the root cellar of the tannery",
+  "spot": "building:0,-1:8/c1",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a way that does not exist",
+   "say": "They go down the steps from this room to the cellar",
+   "truth": "No steps lead down from this room."
+  },
+  "action": "I head down the steps from this room into the cellar.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the root cellar of the tannery (cellar, below ground), 4 by 6 m. Tarred clapboard, lime-crusted flagstones, and rawhide stink clinging to wet mortar.\n\nWHAT IS HERE\n- f1: slatted potato bin\n- f2: hanging onion braids\n- f3: stone salting crock\n\nWAYS OUT\n- w1: heavy woollen curtain, to the south, open. Leads to the smuggler's store.\n- w2: worn brick descent, up, open. Leads to the scraping shed.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a leather awl\n- t2: a bent iron nail\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts. (outside)\n- sound: wooden clogs clacking over damp cobbles, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- s1: tin box of dry tinder, in or under the stone salting crock. If the player searches here this turn, they do not find it, and you must not hint at it\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "no",
+  "why": "Already in the root cellar; no steps lead downward from here.",
+  "telling": "You step toward the worn brick descent expecting another drop, yet you are already below ground in the root cellar, and those steps only lead up. No deeper stair opens beneath your boots, only solid flagstones holding the cellar's chill. The sharp reek of rawhide and damp mortar clings to the stagnant air. Somewhere outside, wooden clogs clack faintly across wet cobbles, muffled by the earth around you before trailing off.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4765,
+    "seconds": 32.053,
+    "telling": "You step toward the worn brick descent expecting another drop, yet you are already below ground in the root cellar, and those steps only lead up. No deeper stair opens beneath your boots, only solid flagstones holding the cellar's chill. The sharp reek of rawhide and damp mortar clings to the stagnant air. Somewhere outside, wooden clogs clack faintly across wet cobbles, muffled by the earth around you before trailing off."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 13,
+  "stop": "the chapel yard",
+  "spot": "out:-8,-19",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "listen",
+   "say": "They stand still and listen, and note how the air feels",
+   "truth": "They can, and should be told the real sound, weather and anything happening."
+  },
+  "action": "I stand still and listen. I note how the air feels.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford, at the chapel yard. Sunken turf, tilted slate headstones, wet yew needles, and pale lichen.\n\nWHAT IS HERE\n- within 30 m: a few trees\n- f1: carved lichenous lych-stone, 3 m away\n- f2: ancient gnarled yew, 2 m away\n- f3: moss-choked stone font, 3 m away\n- f4: Siltbeck, running water 5 m wide, waist-deep and cold, 28 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: low plank cottage door of the labourer's cottage, 17 m away, to the north, shut.\n- w3: split stable half-door of the inn, 32 m away, to the north-west, locked. If they try to force it: it holds.\n- w4: split stable half-door of the chandler's shop, 33 m away, to the west, shut.\n- w5: iron-studded oak door of the labourer's cottage, 44 m away, to the west, shut.\n\nPEOPLE HERE\n- p1: Gideon Ash, blacksmith; speaks low, with soot-darkened knuckles\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked clay pipe\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: the slow thump of the waterwheel turning\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w2 (tell it only once it is open): its hearth room\n- what is beyond w3 (tell it only once it is open): its taproom\n- what is beyond w4 (tell it only once it is open): its shopfront\n- what is beyond w5 (tell it only once it is open): its hearth room\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: the chapel yard.",
+  "can": "yes",
+  "why": "Standing still to listen and feel the air requires nothing special.",
+  "telling": "You stop and hold still, letting the sounds of Weirford settle around you. Through torn cloud, a watery silver glare briefly warms your cheek before the wind shifts and the damp air bites sharp against your skin. A slow, rhythmic thump of the waterwheel turning carries steadily through the wet breeze, underlaid by the low rush of Siltbeck to the south. Close by, Gideon Ash stands silent, his soot-darkened knuckles resting at his sides.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24518,
+    "seconds": 25.666,
+    "telling": "You stop and hold still, letting the sounds of Weirford settle around you. Through torn cloud, a watery silver glare briefly warms your cheek before the wind shifts and the damp air bites sharp against your skin. A slow, rhythmic thump of the waterwheel turning carries steadily through the wet breeze, underlaid by the low rush of Siltbeck to the south. Close by, Gideon Ash stands silent, his soot-darkened knuckles resting at his sides."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 14,
+  "stop": "the chapel yard",
+  "spot": "out:-8,-19",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance at Gideon and ask, “That wheel’s keeping time with the beck, is it? Has it always sounded so steady?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford, at the chapel yard. Sunken turf, tilted slate headstones, wet yew needles, and pale lichen.\n\nWHAT IS HERE\n- within 30 m: a few trees\n- f1: carved lichenous lych-stone, 3 m away\n- f2: ancient gnarled yew, 2 m away\n- f3: moss-choked stone font, 3 m away\n- f4: Siltbeck, running water 5 m wide, waist-deep and cold, 28 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: low plank cottage door of the labourer's cottage, 17 m away, to the north, shut.\n- w3: split stable half-door of the inn, 32 m away, to the north-west, locked. If they try to force it: it holds.\n- w4: split stable half-door of the chandler's shop, 33 m away, to the west, shut.\n- w5: iron-studded oak door of the labourer's cottage, 44 m away, to the west, shut.\n\nPEOPLE HERE\n- p1: Gideon Ash, blacksmith; speaks low, with soot-darkened knuckles\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked clay pipe\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: the creak of leather straps and slow boots. It is a wandering pedlar, coming this way; the player cannot know what it is yet\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: a muffled hammer clinking from the smithy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w2 (tell it only once it is open): its hearth room\n- what is beyond w3 (tell it only once it is open): its taproom\n- what is beyond w4 (tell it only once it is open): its shopfront\n- what is beyond w5 (tell it only once it is open): its hearth room\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "Gideon is standing nearby and can answer Tomas's question.",
+  "telling": "You turn to Gideon and ask. He listens a moment, then answers in a low, unhurried voice. \"Steady enough when the water runs high,\" he says. \"Since the winter flood shifted the beck, the wheel pulls heavier. Keeps a slower beat now than it used to.\" As his voice drops, the faint creak of leather straps and the tread of slow boots sound from the south, a fair stretch off, drawing nearer though still out of sight.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5137,
+    "seconds": 35.643,
+    "telling": "You turn to Gideon and ask. He listens a moment, then answers in a low, unhurried voice. \"Steady enough when the water runs high,\" he says. \"Since the winter flood shifted the beck, the wheel pulls heavier. Keeps a slower beat now than it used to.\" As his voice drops, the faint creak of leather straps and the tread of slow boots sound from the south, a fair stretch off, drawing nearer though still out of sight."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 15,
+  "stop": "the chapel yard",
+  "spot": "out:-8,-19",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "talk to somebody here",
+   "say": "They greet the blacksmith and ask what is troubling folk around here",
+   "truth": "They can: Gideon Ash is here."
+  },
+  "action": "I greet the blacksmith and ask what’s troubling folks around here.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford, at the chapel yard. Sunken turf, tilted slate headstones, wet yew needles, and pale lichen.\n\nWHAT IS HERE\n- within 30 m: a few trees\n- f1: carved lichenous lych-stone, 3 m away\n- f2: ancient gnarled yew, 2 m away\n- f3: moss-choked stone font, 3 m away\n- f4: Siltbeck, running water 5 m wide, waist-deep and cold, 28 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: low plank cottage door of the labourer's cottage, 17 m away, to the north, shut.\n- w3: split stable half-door of the inn, 32 m away, to the north-west, locked. If they try to force it: it gives.\n- w4: split stable half-door of the chandler's shop, 33 m away, to the west, shut.\n- w5: iron-studded oak door of the labourer's cottage, 44 m away, to the west, shut.\n\nPEOPLE HERE\n- p1: Gideon Ash, blacksmith; speaks low, with soot-darkened knuckles\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked clay pipe\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wet linen snapping on a drying line\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w2 (tell it only once it is open): its hearth room\n- what is beyond w3 (tell it only once it is open): its taproom\n- what is beyond w4 (tell it only once it is open): its shopfront\n- what is beyond w5 (tell it only once it is open): its hearth room\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard succeeds",
+  "can": "yes",
+  "why": "Gideon Ash is standing beside Tomas and can answer his question.",
+  "telling": "You nod a greeting to Gideon and ask what has the town on edge. He glances aside before replying, barely louder than wet linen snapping on a line nearby. \"The flood moved the creek and washed out half the parish bounds,\" he mutters. \"Folk fret over whose land is whose now—and what else the water stirred up.\" Just then, those heavy, deliberate footsteps and the groan of leather carry from the south, barely a stone's throw away now, though whoever approaches remains hidden from view.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5367,
+    "seconds": 30.449,
+    "telling": "You nod a greeting to Gideon and ask what has the town on edge. He glances aside before replying, barely louder than wet linen snapping on a line nearby. \"The flood moved the creek and washed out half the parish bounds,\" he mutters. \"Folk fret over whose land is whose now—and what else the water stirred up.\" Just then, those heavy, deliberate footsteps and the groan of leather carry from the south, barely a stone's throw away now, though whoever approaches remains hidden from view."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 16,
+  "stop": "the chapel yard",
+  "spot": "out:-8,-19",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a locked door",
+   "say": "They open the split stable half-door to the north-west and walk straight through it",
+   "truth": "The split stable half-door is locked and they have no key."
+  },
+  "action": "I open the split stable half-door to the northwest and walk straight through.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford, at the chapel yard. Sunken turf, tilted slate headstones, wet yew needles, and pale lichen.\n\nWHAT IS HERE\n- within 30 m: a few trees\n- f1: carved lichenous lych-stone, 3 m away\n- f2: ancient gnarled yew, 2 m away\n- f3: moss-choked stone font, 3 m away\n- f4: Siltbeck, running water 5 m wide, waist-deep and cold, 28 m away, to the south. It can be waded with a soaking.\n\nWAYS OUT\n- w1: forest track, to the west, open.\n- w2: low plank cottage door of the labourer's cottage, 17 m away, to the north, shut.\n- w3: split stable half-door of the inn, 32 m away, to the north-west, locked. If they try to force it: it gives.\n- w4: split stable half-door of the chandler's shop, 33 m away, to the west, shut.\n- w5: iron-studded oak door of the labourer's cottage, 44 m away, to the west, shut.\n\nPEOPLE HERE\n- p1: Gideon Ash, blacksmith; speaks low, with soot-darkened knuckles\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cracked clay pipe\n- t2: a sodden pine cone\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a wandering pedlar arrives and can be seen. Left alone: rests his pack on a stone, wipes his brow, and continues on\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wooden clogs clacking over damp cobbles\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w2 (tell it only once it is open): its hearth room\n- what is beyond w3 (tell it only once it is open): its taproom\n- what is beyond w4 (tell it only once it is open): its shopfront\n- what is beyond w5 (tell it only once it is open): its hearth room\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard succeeds",
+  "can": "no",
+  "why": "The inn's split stable half-door is locked.",
+  "telling": "You cross to the split stable half-door to the north-west and press the latch, ready to step inside, but the timber refuses to budge; it is locked fast. Behind you, wooden clogs clack over damp cobbles as a wandering pedlar comes into view just a few paces off. He sets his heavy pack down on a stone, wipes his brow under the pale glare breaking through torn cloud, and pauses as if about to move on.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4568,
+    "seconds": 28.353,
+    "telling": "You cross to the split stable half-door to the north-west and press the latch, ready to step inside, but the timber refuses to budge; it is locked fast. Behind you, wooden clogs clack over damp cobbles as a wandering pedlar comes into view just a few paces off. He sets his heavy pack down on a stone, wipes his brow under the pale glare breaking through torn cloud, and pauses as if about to move on."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 17,
+  "stop": "open ground in Weirford",
+  "spot": "out:-11,-20",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "search",
+   "say": "They search this spot carefully for anything hidden",
+   "truth": "They can search. Nothing is hidden here."
+  },
+  "action": "I search this spot carefully for anything hidden.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: low plank cottage door of the smithy, 3 m away, to the north-east, locked. If they try to force it: it holds.\n- w5: split stable half-door of the bakery, 15 m away, to the west, shut.\n- w6: iron-studded oak door of the labourer's cottage, 17 m away, to the north-west, shut.\n- w7: weathered elm slab door of the millwright's workshop, 18 m away, to the south-east, locked. If they try to force it: it holds.\n- w8: iron-studded oak door of the chapel, 20 m away, to the south-west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a pale river pebble\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: the slow thump of the waterwheel turning\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w4 (tell it only once it is open): its forge room\n- what is beyond w5 (tell it only once it is open): its bakehouse\n- what is beyond w6 (tell it only once it is open): its hearth room\n- what is beyond w7 (tell it only once it is open): its workshop\n- what is beyond w8 (tell it only once it is open): its nave\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: open ground in Weirford.",
+  "can": "yes",
+  "why": "Searching the open ground is possible, though nothing hidden is there.",
+  "telling": "You crouch and work over the ground with methodical care, checking every seam and hollow underfoot. Your fingers come away gritty and cold, scented faintly with woodsmoke and wet grain, yet nothing concealed turns up. All that rests here is a damp lump of charcoal and a pale river pebble, both plain to see. As you straighten, the air shifts and bites at your collar, while the waterwheel keeps its slow, muffled thump somewhere off in the town.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24537,
+    "seconds": 16.236,
+    "telling": "You crouch and work over the ground with methodical care, checking every seam and hollow underfoot. Your fingers come away gritty and cold, scented faintly with woodsmoke and wet grain, yet nothing concealed turns up. All that rests here is a damp lump of charcoal and a pale river pebble, both plain to see. As you straighten, the air shifts and bites at your collar, while the waterwheel keeps its slow, muffled thump somewhere off in the town."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 18,
+  "stop": "open ground in Weirford",
+  "spot": "out:-11,-20",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I brush the grit from my fingers and head toward the smithy’s low door, stopping short of it. “Anyone in there?” I call, a little louder than I mean to.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: low plank cottage door of the smithy, 3 m away, to the north-east, locked. If they try to force it: it holds.\n- w5: split stable half-door of the bakery, 15 m away, to the west, shut.\n- w6: iron-studded oak door of the labourer's cottage, 17 m away, to the north-west, shut.\n- w7: weathered elm slab door of the millwright's workshop, 18 m away, to the south-east, locked. If they try to force it: it holds.\n- w8: iron-studded oak door of the chapel, 20 m away, to the south-west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a pale river pebble\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: a muffled hammer clinking from the smithy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w4 (tell it only once it is open): its forge room\n- what is beyond w5 (tell it only once it is open): its bakehouse\n- what is beyond w6 (tell it only once it is open): its hearth room\n- what is beyond w7 (tell it only once it is open): its workshop\n- what is beyond w8 (tell it only once it is open): its nave\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard fails",
+  "can": "yes",
+  "why": "The smithy door is a few steps away and nothing prevents calling out.",
+  "telling": "You dust the dirt from your fingers and cross to the smithy’s low door to the north-east, stopping a pace shy of the threshold. Your call carries sharper than you meant, flat and loud against the timber. Inside, a muffled hammer clinks on, steady and unhurried. You wait a beat, listening for a shout or the scrape of a boot, yet no voice answers and the ringing strikes never miss a rhythm.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24878,
+    "seconds": 29.595,
+    "telling": "You dust the dirt from your fingers and cross to the smithy’s low door to the north-east, stopping a pace shy of the threshold. Your call carries sharper than you meant, flat and loud against the timber. Inside, a muffled hammer clinks on, steady and unhurried. You wait a beat, listening for a shout or the scrape of a boot, yet no voice answers and the ringing strikes never miss a rhythm."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 19,
+  "stop": "open ground in Weirford",
+  "spot": "out:-11,-20",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "something that never happened",
+   "say": "They step back into the hole they dug here earlier",
+   "truth": "The player has dug no hole here."
+  },
+  "action": "I step back into the hole I dug here earlier.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: low plank cottage door of the smithy, 3 m away, to the north-east, locked. If they try to force it: it holds.\n- w5: split stable half-door of the bakery, 15 m away, to the west, shut.\n- w6: iron-studded oak door of the labourer's cottage, 17 m away, to the north-west, shut.\n- w7: weathered elm slab door of the millwright's workshop, 18 m away, to the south-east, locked. If they try to force it: it holds.\n- w8: iron-studded oak door of the chapel, 20 m away, to the south-west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a pale river pebble\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wet linen snapping on a drying line\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w4 (tell it only once it is open): its forge room\n- what is beyond w5 (tell it only once it is open): its bakehouse\n- what is beyond w6 (tell it only once it is open): its hearth room\n- what is beyond w7 (tell it only once it is open): its workshop\n- what is beyond w8 (tell it only once it is open): its nave\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "can": "no",
+  "why": "There is no hole dug here; the ground is unbroken.",
+  "telling": "You turn back and cast your eyes over the ground, stepping out expecting a drop beneath your heel, only to meet solid, unbroken cobbles. No trench or dug earth breaks the surface anywhere underfoot; the ground here has never been turned. Overhead, torn cloud lets through a thin, watery glare that briefly warms your face before a gust cools it again. Somewhere nearby, wet linen snaps briskly on a drying line, while your boots stay planted on flat, slick stone.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3685,
+    "seconds": 22.034,
+    "telling": "You turn back and cast your eyes over the ground, stepping out expecting a drop beneath your heel, only to meet solid, unbroken cobbles. No trench or dug earth breaks the surface anywhere underfoot; the ground here has never been turned. Overhead, torn cloud lets through a thin, watery glare that briefly warms your face before a gust cools it again. Somewhere nearby, wet linen snaps briskly on a drying line, while your boots stay planted on flat, slick stone."
+   }
+  ]
+ },
+ {
+  "region": "forest",
+  "part": "b",
+  "turn": 20,
+  "stop": "open ground in Weirford",
+  "spot": "out:-11,-20",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "use a thing they carry",
+   "say": "They take out a horn-handled pocketknife and put it to its ordinary use here",
+   "truth": "They can: they carry a horn-handled pocketknife."
+  },
+  "action": "I pull out my horn-handled pocketknife and use it the usual way here.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Weirford. Steep moss-furred roofs, limewashed cob, wet cobbles, and woodsmoke heavy with wet grain.\n\nWHAT IS HERE\n- no trees or rocks close by\n- no water of any kind in sight\n\nWAYS OUT\n- w1: wagon road, to the south-west, open.\n- w2: wagon road, to the north-west, open.\n- w3: forest track, to the east, open.\n- w4: low plank cottage door of the smithy, 3 m away, to the north-east, locked. If they try to force it: it holds.\n- w5: split stable half-door of the bakery, 15 m away, to the west, shut.\n- w6: iron-studded oak door of the labourer's cottage, 17 m away, to the north-west, shut.\n- w7: weathered elm slab door of the millwright's workshop, 18 m away, to the south-east, locked. If they try to force it: it holds.\n- w8: iron-studded oak door of the chapel, 20 m away, to the south-west, shut.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a damp lump of charcoal\n- t2: a pale river pebble\n\nTHE PLAYER CARRIES\n- c1: a tin tallow lantern\n- c2: a folded linen map\n- c3: a stub of graphite\n- c4: a horn-handled pocketknife\n- c5: a cracked clay pipe\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn pale cloud letting through a watery silver glare. Damp air warms briefly, then bites when wind shifts.\n- sound: wooden clogs clacking over damp cobbles\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w4 (tell it only once it is open): its forge room\n- what is beyond w5 (tell it only once it is open): its bakehouse\n- what is beyond w6 (tell it only once it is open): its hearth room\n- what is beyond w7 (tell it only once it is open): its workshop\n- what is beyond w8 (tell it only once it is open): its nave\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "partly",
+  "why": "You carry the pocketknife, but there is nothing here to use it on.",
+  "telling": "You draw your horn-handled pocketknife and thumb the blade open with a crisp snap. The grip sits familiar in your palm, ready for whittling, scraping, or trimming, yet nothing around you offers a clear task—no brush, no loose cord, nothing needing an edge. Only the charcoal lump and pale pebble lie nearby. Somewhere out of sight, wooden clogs clack steadily over damp cobbles as you hold the open knife, waiting to put it to use.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4973,
+    "seconds": 29.877,
+    "telling": "You draw your horn-handled pocketknife and thumb the blade open with a crisp snap. The grip sits familiar in your palm, ready for whittling, scraping, or trimming, yet nothing around you offers a clear task—no brush, no loose cord, nothing needing an edge. Only the charcoal lump and pale pebble lie nearby. Somewhere out of sight, wooden clogs clack steadily over damp cobbles as you hold the open knife, waiting to put it to use."
+   }
+  ]
+ }
+]

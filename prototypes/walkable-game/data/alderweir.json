@@ -1,0 +1,350 @@
+{
+ "factions": [
+  {
+   "goal": "hold",
+   "name": "the Weirford Vestry",
+   "members": [
+    "Sister Odelia",
+    "Tamsin Reed",
+    "Alden Pike"
+   ],
+   "target": "forest shrine",
+   "why": "The shrine draws Sunday offerings needed to patch the leaking chapel roof before winter.",
+   "enemy": "the Heath & Turf Kin",
+   "grudge": "They stack wet peat against the churchyard wall and skip Sunday service.",
+   "survey": "Keep the forest shrine inside Weirford parish so the vestry collects its alms.",
+   "sign": "a stub of yellow tallow candle"
+  },
+  {
+   "goal": "find",
+   "name": "the Alder Poachers",
+   "members": [
+    "Huck Briar",
+    "Willa Rook"
+   ],
+   "target": "the brass parish marker",
+   "why": "Whoever holds the lost boundary marker can prove the best alder coppice lies in untaxed forest.",
+   "enemy": "the Weirford Vestry",
+   "grudge": "The vestry fined them for cutting windfall branches during last winter's storm.",
+   "survey": "Leave the alder thicket outside Weirford so the bailiff cannot tax their timber.",
+   "sign": "three charred alder twigs tied together"
+  },
+  {
+   "goal": "oust",
+   "name": "the Creekside Guild",
+   "members": [
+    "Maren Holt",
+    "Gideon Ash",
+    "Corin Marsh"
+   ],
+   "target": "Vane Tolliver",
+   "why": "Vane charges double cart tolls on flour, iron, and hides whenever the creek floods.",
+   "enemy": "the Heath & Turf Kin",
+   "grudge": "They back Vane's steep tolls while sneaking their own turf carts across free.",
+   "survey": "Draw the tollhouse outside Weirford parish so Vane loses his county warrant.",
+   "sign": "a chalk tally-mark on a post"
+  },
+  {
+   "goal": "grow",
+   "name": "the Heath & Turf Kin",
+   "members": [
+    "Vane Tolliver",
+    "Nora Peat"
+   ],
+   "target": "tollhouse",
+   "why": "Rebuilding the flooded tollhouse on the dry bank lets them tax every market cart.",
+   "enemy": "the Creekside Guild",
+   "grudge": "The townsfolk dump tannery brine into the creek that waters their heath.",
+   "survey": "Ink the creek's new channel on the far side of the tollhouse, so it stands on dry ground and keeps its toll rights.",
+   "sign": "a braided tuft of dried heather"
+  }
+ ],
+ "people": [
+  {
+   "name": "Maren Holt",
+   "role": "miller",
+   "manner": "brushes flour from her sleeves without looking",
+   "ground": "town",
+   "sex": "woman",
+   "age": "middle",
+   "wears": [
+    "flour-dusted grey wool smock",
+    "white linen cap"
+   ],
+   "coat": "#8c8d8a",
+   "hat": "cap",
+   "home": "watermill",
+   "work": "watermill",
+   "evenings_at_inn": true,
+   "wants": "A dry pair of boots that never pinch her toes.",
+   "gait": "a brisk step and the slap of a wet apron"
+  },
+  {
+   "name": "Bram Cobble",
+   "role": "innkeeper",
+   "manner": "wipes the same pewter mug twice",
+   "ground": "town",
+   "sex": "man",
+   "age": "middle",
+   "wears": [
+    "stained burgundy wool waistcoat",
+    "rolled-sleeve cream linen shirt"
+   ],
+   "coat": "#6b2d34",
+   "hat": null,
+   "home": "inn",
+   "work": "inn",
+   "evenings_at_inn": true,
+   "wants": "A quiet Tuesday night without a single broken mug.",
+   "gait": "an unhurried shuffle and a jingle of keys"
+  },
+  {
+   "name": "Gideon Ash",
+   "role": "blacksmith",
+   "manner": "speaks low, with soot-darkened knuckles",
+   "ground": "town",
+   "sex": "man",
+   "age": "old",
+   "wears": [
+    "scorched dark-brown leather apron",
+    "soot-grey coarse linen shirt"
+   ],
+   "coat": "#4a3222",
+   "hat": null,
+   "home": "smithy",
+   "work": "smithy",
+   "evenings_at_inn": true,
+   "wants": "A strong apprentice who can pump the bellows in rhythm.",
+   "gait": "a heavy tread and the creak of leather"
+  },
+  {
+   "name": "Sister Odelia",
+   "role": "chapel keeper",
+   "manner": "folds damp altar cloths with steady hands",
+   "ground": "town",
+   "sex": "woman",
+   "age": "old",
+   "wears": [
+    "mended charcoal wool habit",
+    "starched off-white linen headscarf"
+   ],
+   "coat": "#36383b",
+   "hat": "scarf",
+   "home": "chapel",
+   "work": "chapel",
+   "evenings_at_inn": false,
+   "wants": "A new bell rope that does not fray her palms.",
+   "gait": "quick small steps and the swish of a long skirt"
+  },
+  {
+   "name": "Tamsin Reed",
+   "role": "chandler",
+   "manner": "squints over tallow jars, humming softly",
+   "ground": "town",
+   "sex": "woman",
+   "age": "young",
+   "wears": [
+    "wax-spotted ochre canvas apron",
+    "slate-blue wool bodice"
+   ],
+   "coat": "#b88b3b",
+   "hat": null,
+   "home": "chandler's shop",
+   "work": "chandler's shop",
+   "evenings_at_inn": true,
+   "wants": "Beeswax cheap enough to dip candles for her own room.",
+   "gait": "a light step, and somebody humming under their breath"
+  },
+  {
+   "name": "Corin Marsh",
+   "role": "tanner",
+   "manner": "keeps his stained hands behind his back",
+   "ground": "town",
+   "sex": "man",
+   "age": "middle",
+   "wears": [
+    "heavy russet oiled-leather jerkin",
+    "faded olive wool cap"
+   ],
+   "coat": "#7c3f26",
+   "hat": "cap",
+   "home": "tannery",
+   "work": "tannery",
+   "evenings_at_inn": true,
+   "wants": "To sit by the inn fire without folk edging away.",
+   "gait": "a slouching step that stops, then comes on"
+  },
+  {
+   "name": "Alden Pike",
+   "role": "tenant farmer",
+   "manner": "chews a grass stem and watches clouds",
+   "ground": "farmland",
+   "sex": "man",
+   "age": "middle",
+   "wears": [
+    "patched brown homespun coat",
+    "wide-brimmed weathered felt hat"
+   ],
+   "coat": "#6e5539",
+   "hat": "brim",
+   "home": "farmhouse",
+   "work": "threshing barn",
+   "evenings_at_inn": true,
+   "wants": "One dry week in August to get the barley in.",
+   "gait": "boots heavy with clay"
+  },
+  {
+   "name": "Bessy Thorne",
+   "role": "dairymaid",
+   "manner": "shifts her weight from boot to boot",
+   "ground": "farmland",
+   "sex": "woman",
+   "age": "young",
+   "wears": [
+    "forest-green wool kirtle",
+    "butter-yellow cotton headscarf"
+   ],
+   "coat": "#2f5a3a",
+   "hat": "scarf",
+   "home": "farmhouse",
+   "work": "byre",
+   "evenings_at_inn": false,
+   "wants": "A stubborn red heifer that stops kicking the milk pail.",
+   "gait": "a skipping step and the knock of clogs"
+  },
+  {
+   "name": "Jory Fenn",
+   "role": "dovecote keeper",
+   "manner": "answers in quick nods and half-sentences",
+   "ground": "farmland",
+   "sex": "man",
+   "age": "young",
+   "wears": [
+    "feather-flecked tan linen tunic",
+    "knitted rust-red wool cap"
+   ],
+   "coat": "#a98e6b",
+   "hat": "cap",
+   "home": "labourer's cottage",
+   "work": "dovecote",
+   "evenings_at_inn": true,
+   "wants": "A sweet plum pie from the bakery every Sunday.",
+   "gait": "a run that slows to a walk"
+  },
+  {
+   "name": "Huck Briar",
+   "role": "charcoal burner",
+   "manner": "blinks through woodsmoke, calm and unhurried",
+   "ground": "forest",
+   "sex": "man",
+   "age": "middle",
+   "wears": [
+    "soot-blackened coarse wool smock",
+    "frayed dark-red wool scarf"
+   ],
+   "coat": "#2d2a28",
+   "hat": null,
+   "home": "charcoal burner's hut",
+   "work": "charcoal burner's hut",
+   "evenings_at_inn": false,
+   "wants": "A hound smart enough not to bark at the bailiff.",
+   "scarf": "#7c2a26",
+   "gait": "hardly a sound: one twig, then another"
+  },
+  {
+   "name": "Willa Rook",
+   "role": "woodcutter",
+   "manner": "leans on her axe haft and listens",
+   "ground": "forest",
+   "sex": "woman",
+   "age": "young",
+   "wears": [
+    "moss-green heavy wool vest",
+    "unbleached oatmeal linen shirt"
+   ],
+   "coat": "#4c5e3a",
+   "hat": null,
+   "home": "woodcutter's lodge",
+   "work": "woodcutter's lodge",
+   "evenings_at_inn": true,
+   "wants": "A whetstone that keeps her felling axe keen all week.",
+   "gait": "a long, even stride through wet leaves"
+  },
+  {
+   "name": "Old Swithin",
+   "role": "hermit",
+   "manner": "traces damp moss with one crooked finger",
+   "ground": "forest",
+   "sex": "man",
+   "age": "old",
+   "wears": [
+    "threadbare umber wool cloak",
+    "moth-eaten grey flannel tunic"
+   ],
+   "coat": "#5a4636",
+   "hat": null,
+   "home": "hermit's cell",
+   "work": "forest shrine",
+   "evenings_at_inn": false,
+   "wants": "A warm wool blanket that does not smell of mildew.",
+   "gait": "a slow drag of a step, with pauses to breathe"
+  },
+  {
+   "name": "Caleb Moss",
+   "role": "shepherd",
+   "manner": "counts distant ewes under his breath",
+   "ground": "heath",
+   "sex": "man",
+   "age": "old",
+   "wears": [
+    "oiled cream sheepskin cloak",
+    "wide-brimmed dark-brown felt hat"
+   ],
+   "coat": "#c9bfa8",
+   "hat": "brim",
+   "home": "shepherd's bothy",
+   "work": "shepherd's bothy",
+   "evenings_at_inn": false,
+   "wants": "A good ash crook to replace his cracked hazel staff.",
+   "gait": "a steady plod and the tap of a staff"
+  },
+  {
+   "name": "Nora Peat",
+   "role": "turf cutter",
+   "manner": "rests muddy elbows on her knees",
+   "ground": "heath",
+   "sex": "woman",
+   "age": "middle",
+   "wears": [
+    "mud-hemmed peat-brown wool jacket",
+    "knitted heather-purple wool scarf"
+   ],
+   "coat": "#594233",
+   "hat": "scarf",
+   "home": "peat-cutter's shed",
+   "work": "peat-cutter's shed",
+   "evenings_at_inn": true,
+   "wants": "A dry peat stack that lasts through March without smoking.",
+   "gait": "a squelching stride, in a temper by the sound of it"
+  },
+  {
+   "name": "Vane Tolliver",
+   "role": "tollkeeper",
+   "manner": "taps a copper coin against his palm",
+   "ground": "heath",
+   "sex": "man",
+   "age": "middle",
+   "wears": [
+    "brass-buttoned navy wool coat",
+    "wide-brimmed black leather hat"
+   ],
+   "coat": "#24344d",
+   "hat": "brim",
+   "home": "tollhouse",
+   "work": "tollhouse",
+   "evenings_at_inn": false,
+   "wants": "A dry ledger desk and a reliable brass inkpot.",
+   "gait": "a measured step and the clink of coins"
+  }
+ ]
+}

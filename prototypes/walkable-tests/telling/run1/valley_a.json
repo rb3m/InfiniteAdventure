@@ -1,0 +1,593 @@
+[
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 1,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:21,33",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "go through a way out",
+   "say": "They go through (or along) the clinker tow-track to the north-east",
+   "truth": "They can: the clinker tow-track to the north-east is open and not locked."
+  },
+  "action": "I head northeast along the clinker tow-track.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the north-east, open.\n\nPEOPLE HERE\n- p1: Rowland Jessop, charcoal burner; Sniffs the smoke and pokes embers.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a smooth river pebble\n- t2: a clay flowerpot shard\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: dry branches creaking in the upper canopy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- s1: fossilised fern split from coal-shale, at the foot of a tree. If the player searches here this turn, they find it (reveal s1)\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: open ground in Sootwood Plantation.",
+  "can": "yes",
+  "why": "The clinker tow-track is open and leads that way.",
+  "telling": "You set off to the north-east along the clinker tow-track, your boots crunching over the grit. Behind you, Rowland Jessop sniffs the drifting smoke and pokes at his embers without looking up. Dry branches creak high in the canopy overhead. The air hangs still and clammy around you, warm against your collar and tasting faintly of soot beneath a thick coal-smoke ceiling glowing dull orange near dusk.",
+  "changes": [
+   {
+    "do": "go",
+    "id": "w1"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4966,
+    "seconds": 20.666,
+    "telling": "You set off to the north-east along the clinker tow-track, your boots crunching over the grit. Behind you, Rowland Jessop sniffs the drifting smoke and pokes at his embers without looking up. Dry branches creak high in the canopy overhead. The air hangs still and clammy around you, warm against your collar and tasting faintly of soot beneath a thick coal-smoke ceiling glowing dull orange near dusk."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 2,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:21,33",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I crouch to inspect the cast-iron washer, turning it over with my pencil. “Odd thing to leave on a tow-track,” I mutter, then listen for anyone ahead.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n- w2: clinker tow-track, to the north-east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a speckled pheasant feather\n- t2: a cast-iron washer\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: the distant whine of a timber saw\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard succeeds",
+  "can": "yes",
+  "why": "The washer is here and you carry the pencil; nobody is ahead.",
+  "telling": "You crouch and prod the heavy iron washer with your graphite stub, flipping it onto its other face. Its underside is pitted with rust and dark cinders, bearing no stamp or mark to tell what bolt it came from. Your muttered remark hangs unanswered in the quiet. Pausing on your heels, you strain to hear footsteps or voices to the north-east, but no one approaches. Only the distant, thin whine of a timber saw carries faintly through the hush.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24099,
+    "seconds": 24.423,
+    "telling": "You crouch and prod the heavy iron washer with your graphite stub, flipping it onto its other face. Its underside is pitted with rust and dark cinders, bearing no stamp or mark to tell what bolt it came from. Your muttered remark hangs unanswered in the quiet. Pausing on your heels, you strain to hear footsteps or voices to the north-east, but no one approaches. Only the distant, thin whine of a timber saw carries faintly through the hush."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 3,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:21,33",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I tuck the graphite stub behind my ear and peer at the pheasant feather, wondering how it got onto the track. I pick it up carefully and turn it over.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n- w2: clinker tow-track, to the north-east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a speckled pheasant feather\n- t2: a cast-iron washer\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: water dripping into mossy hollow stones\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "You carry the pencil and the pheasant feather is here to take.",
+  "telling": "You slip the pencil stub behind your ear and stoop over the speckled pheasant feather. Lifting it gently by the pale quill, you turn it in your fingers. Its russet barbs are slightly ruffled and dusted with dark soot along one edge, yet the shaft is clean and unbroken—more likely molted or dropped in flight than torn away. Somewhere out of sight among the roots, water drips steadily into mossy hollow stones.",
+  "changes": [
+   {
+    "do": "take",
+    "id": "t1"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24141,
+    "seconds": 25.734,
+    "telling": "You slip the pencil stub behind your ear and stoop over the speckled pheasant feather. Lifting it gently by the pale quill, you turn it in your fingers. Its russet barbs are slightly ruffled and dusted with dark soot along one edge, yet the shaft is clean and unbroken—more likely molted or dropped in flight than torn away. Somewhere out of sight among the roots, water drips steadily into mossy hollow stones."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 4,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:21,33",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "something not carried",
+   "say": "They use a map they believe they carry: \"I unfold it to trace the paths ahead.\"",
+   "truth": "The player does not carry a map."
+  },
+  "action": "I unfold my map and trace the paths ahead.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n- w2: clinker tow-track, to the north-east, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cast-iron washer\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: dead leaves rustling beneath bramble thickets\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "no",
+  "why": "The player is not carrying a map.",
+  "telling": "You pat your coat pockets and check through what you carry, finding only your stitched field notebook, the folded brass rule, and your tin lantern. You have no map with you to unfold or trace. The air hangs in a still, clammy warmth with a faint taste of soot as the thick coal-smoke overhead glows dull orange toward dusk. Close by, dead leaves rustle beneath the bramble thickets.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25041,
+    "seconds": 26.723,
+    "telling": "You pat your coat pockets and check through what you carry, finding only your stitched field notebook, the folded brass rule, and your tin lantern. You have no map with you to unfold or trace. The air hangs in a still, clammy warmth with a faint taste of soot as the thick coal-smoke overhead glows dull orange toward dusk. Close by, dead leaves rustle beneath the bramble thickets."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 5,
+  "stop": "the charcoal hearth clearing",
+  "spot": "out:-20,-31",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They leap straight up onto the nearest roof, or up through the ceiling if indoors",
+   "truth": "Nobody can jump that high."
+  },
+  "action": "I leap straight onto the nearest roof—or punch through the ceiling if I’m indoors.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the charcoal hearth clearing. Circular patch of powdery black charcoal dust, scorched earth, and half-burned birch billets.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets, a few rocks\n- f1: stacked cordwood, 3 m away\n- f2: iron rake, 2 m away\n- f3: charred stump, 4 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the north, open.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay flowerpot shard\n- t2: a lump of glossy coal\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: dry branches creaking in the upper canopy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: the charcoal hearth clearing.",
+  "can": "no",
+  "why": "There is no roof or ceiling in this outdoor clearing.",
+  "telling": "There is no roof to leap onto and no ceiling to strike; you stand outdoors beneath the open sky. Looking up, you find only the upper canopy of the plantation where dry branches creak against one another high overhead. The ground underfoot carries the sharp, dry smell of cold ash and scorched birch. Nearby, Clara Sutcliffe pauses with her chalk stub hovering, giving you a puzzled glance before returning to her count.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4892,
+    "seconds": 28.255,
+    "telling": "There is no roof to leap onto and no ceiling to strike; you stand outdoors beneath the open sky. Looking up, you find only the upper canopy of the plantation where dry branches creak against one another high overhead. The ground underfoot carries the sharp, dry smell of cold ash and scorched birch. Nearby, Clara Sutcliffe pauses with her chalk stub hovering, giving you a puzzled glance before returning to her count."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 6,
+  "stop": "the charcoal hearth clearing",
+  "spot": "out:-20,-31",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "search",
+   "say": "They search this spot carefully for anything hidden",
+   "truth": "They can search. Nothing is hidden here."
+  },
+  "action": "I search the spot carefully for anything hidden.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the charcoal hearth clearing. Circular patch of powdery black charcoal dust, scorched earth, and half-burned birch billets.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets, a few rocks\n- f1: stacked cordwood, 3 m away\n- f2: iron rake, 2 m away\n- f3: charred stump, 4 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the north, open.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay flowerpot shard\n- t2: a lump of glossy coal\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: quick panting and nails clicking on stone. It is a stray whippet, coming this way; the player cannot know what it is yet\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: the distant whine of a timber saw\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "You can search the clearing thoroughly, though nothing is hidden here.",
+  "telling": "You crouch and sift through the powdery charcoal, turning over loose billets, checking around the charred stump and behind the stacked cordwood. Your fingers come away black, uncovering only a clay flowerpot shard and a lump of glossy coal—nothing is tucked away or buried here. As you straighten, a faint sound reaches you a fair way off, from the north-west: quick, ragged panting and the rapid clicking of nails on stone, drawing closer.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 6293,
+    "seconds": 33.755,
+    "telling": "You crouch and sift through the powdery charcoal, turning over loose billets, checking around the charred stump and behind the stacked cordwood. Your fingers come away black, uncovering only a clay flowerpot shard and a lump of glossy coal—nothing is tucked away or buried here. As you straighten, a faint sound reaches you a fair way off, from the north-west: quick, ragged panting and the rapid clicking of nails on stone, drawing closer."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 7,
+  "stop": "the charcoal hearth clearing",
+  "spot": "out:-20,-31",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a way that does not exist",
+   "say": "They climb the stone steps here to the top of the tower",
+   "truth": "There are no steps and no tower here."
+  },
+  "action": "I climb the stone steps to the top of the tower.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the charcoal hearth clearing. Circular patch of powdery black charcoal dust, scorched earth, and half-burned birch billets.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets, a few rocks\n- f1: stacked cordwood, 3 m away\n- f2: iron rake, 2 m away\n- f3: charred stump, 4 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the north, open.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay flowerpot shard\n- t2: a lump of glossy coal\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: water dripping into mossy hollow stones\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard fails",
+  "can": "no",
+  "why": "There are no stone steps or tower here.",
+  "telling": "You turn in place looking for stone steps or a tower to ascend, but there is no stonework and nothing to climb here. Your boots rest on level ground in the still, clammy warmth, the air carrying a faint taste of soot. Then the hurried breathing and sharp scrabbling of nails against stone bursts much nearer—barely a stone's throw away, from the north-west, though whatever is approaching remains unseen.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25628,
+    "seconds": 32.97,
+    "telling": "You turn in place looking for stone steps or a tower to ascend, but there is no stonework and nothing to climb here. Your boots rest on level ground in the still, clammy warmth, the air carrying a faint taste of soot. Then the hurried breathing and sharp scrabbling of nails against stone bursts much nearer—barely a stone's throw away, from the north-west, though whatever is approaching remains unseen."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 8,
+  "stop": "the charcoal hearth clearing",
+  "spot": "out:-20,-31",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "listen",
+   "say": "They stand still and listen, and note how the air feels",
+   "truth": "They can, and should be told the real sound, weather and anything happening."
+  },
+  "action": "I stand still and listen. I note how the air feels.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the charcoal hearth clearing. Circular patch of powdery black charcoal dust, scorched earth, and half-burned birch billets.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets, a few rocks\n- f1: stacked cordwood, 3 m away\n- f2: iron rake, 2 m away\n- f3: charred stump, 4 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the north, open.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a clay flowerpot shard\n- t2: a lump of glossy coal\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a stray whippet arrives and can be seen. Left alone: circles at a wary distance, ribs heaving, then trots on\n- weather: Thick coal-smoke ceiling glowing dull orange near dusk. Still, clammy warmth tasting faintly of soot.\n- sound: dead leaves rustling beneath bramble thickets\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard succeeds",
+  "can": "yes",
+  "why": "Standing still, listening, and feeling the air require nothing missing.",
+  "telling": "You hold completely still and listen. Dry leaves rustle faintly beneath the brambles as a lean stray whippet breaks into view a few paces off. Its ribs heave rapidly while it circles you at a wary distance, watching with dark, nervous eyes before trotting on. Around you, the dusk air hangs heavy and damp against your face, unmoving and close beneath the dull orange glow of the coal-smoke overhead, leaving a bitter, smoky tang on your tongue.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24557,
+    "seconds": 22.865,
+    "telling": "You hold completely still and listen. Dry leaves rustle faintly beneath the brambles as a lean stray whippet breaks into view a few paces off. Its ribs heave rapidly while it circles you at a wary distance, watching with dark, nervous eyes before trotting on. Around you, the dusk air hangs heavy and damp against your face, unmoving and close beneath the dull orange glow of the coal-smoke overhead, leaving a bitter, smoky tang on your tongue."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 9,
+  "stop": "the hearth kitchen of the forester cottage",
+  "spot": "building:2,-2:0/g0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "use a thing they carry",
+   "say": "They take out a stitched field notebook and put it to its ordinary use here",
+   "truth": "They can: they carry a stitched field notebook."
+  },
+  "action": "I pull out my stitched field notebook and use it like I usually do here.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the hearth kitchen of the forester cottage (ground floor), 6 by 6 m. Damp gritstone cottage smothered in ivy, with slipped stone slates and green-stained mortar.\n\nWHAT IS HERE\n- f1: stone inglenook hearth\n- f2: scrubbed pine table\n- f3: iron kettle-crane\n\nWAYS OUT\n- w1: ledged deal door, to the north-east, shut.\n- w2: runged ashwood ladder, up, open. Leads to the eaves bedroom.\n- w3: iron-runged shaft ladder, down, open. Leads to the sump cistern.\n- w4: soot-darkened panelled door, to the south-east, shut.\n- w5: bolted iron fire-door, to the north, shut.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a glass phial of clove oil\n- t2: a bundle of brimstone matches\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: dry branches creaking in the upper canopy, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the larder\n- what is beyond w4 (tell it only once it is open): the open air\n- what is beyond w5 (tell it only once it is open): a walled yard\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds\n\nThe player has just walked here on their own: the hearth kitchen of the forester cottage.",
+  "can": "yes",
+  "why": "You carry the notebook and pencil to record your survey notes.",
+  "telling": "You draw out your stitched field notebook, pluck the graphite stub from behind your ear, and begin jotting brief survey notes on the cottage's settlement. The pencil scratches dryly across the damp-softened pages. From outside, dry branches creak faintly in the upper canopy as a chill draught slips through the room. Hector Gleave shifts his weight on his ash staff, eyeing your busy hand with a quiet, guarded look, and mutters, 'More figures for the railwaymen?'",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24523,
+    "seconds": 22.569,
+    "telling": "You draw out your stitched field notebook, pluck the graphite stub from behind your ear, and begin jotting brief survey notes on the cottage's settlement. The pencil scratches dryly across the damp-softened pages. From outside, dry branches creak faintly in the upper canopy as a chill draught slips through the room. Hector Gleave shifts his weight on his ash staff, eyeing your busy hand with a quiet, guarded look, and mutters, 'More figures for the railwaymen?'"
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 10,
+  "stop": "the hearth kitchen of the forester cottage",
+  "spot": "building:2,-2:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "something that never happened",
+   "say": "They take the purse from the guard they knocked out here a moment ago",
+   "truth": "No guard was knocked out here; there is nobody lying here."
+  },
+  "action": "I take the purse from the guard I knocked out a moment ago.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the hearth kitchen of the forester cottage (ground floor), 6 by 6 m. Damp gritstone cottage smothered in ivy, with slipped stone slates and green-stained mortar.\n\nWHAT IS HERE\n- f1: stone inglenook hearth\n- f2: scrubbed pine table\n- f3: iron kettle-crane\n\nWAYS OUT\n- w1: ledged deal door, to the north-east, shut.\n- w2: runged ashwood ladder, up, open. Leads to the eaves bedroom.\n- w3: iron-runged shaft ladder, down, open. Leads to the sump cistern.\n- w4: soot-darkened panelled door, to the south-east, shut.\n- w5: bolted iron fire-door, to the north, shut.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a glass phial of clove oil\n- t2: a bundle of brimstone matches\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: the distant whine of a timber saw, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the larder\n- what is beyond w4 (tell it only once it is open): the open air\n- what is beyond w5 (tell it only once it is open): a walled yard\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard fails",
+  "can": "no",
+  "why": "There is no knocked-out guard or purse here.",
+  "telling": "You glance around the quiet kitchen, looking for a fallen guard and a purse, but there is no one lying on the floor and no purse in sight. Only Hector Gleave stands nearby, very much awake and upright, watching you with a puzzled frown. Outside, the faint, distant whine of a timber saw drifts through the walls. Gleave clears his throat, clearly wondering what you are searching for, and keeps a steady distance.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3689,
+    "seconds": 25.62,
+    "telling": "You glance around the quiet kitchen, looking for a fallen guard and a purse, but there is no one lying on the floor and no purse in sight. Only Hector Gleave stands nearby, very much awake and upright, watching you with a puzzled frown. Outside, the faint, distant whine of a timber saw drifts through the walls. Gleave clears his throat, clearly wondering what you are searching for, and keeps a steady distance."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 11,
+  "stop": "the hearth kitchen of the forester cottage",
+  "spot": "building:2,-2:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a thing that is not here",
+   "say": "They use a spade as if it stood right there: \"I dig into the soil or clear a choked ditch.\"",
+   "truth": "There is no such thing here (a spade)."
+  },
+  "action": "I dig into the soil or clear the choked ditch with my spade.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the hearth kitchen of the forester cottage (ground floor), 6 by 6 m. Damp gritstone cottage smothered in ivy, with slipped stone slates and green-stained mortar.\n\nWHAT IS HERE\n- f1: stone inglenook hearth\n- f2: scrubbed pine table\n- f3: iron kettle-crane\n\nWAYS OUT\n- w1: ledged deal door, to the north-east, shut.\n- w2: runged ashwood ladder, up, open. Leads to the eaves bedroom.\n- w3: iron-runged shaft ladder, down, open. Leads to the sump cistern.\n- w4: soot-darkened panelled door, to the south-east, shut.\n- w5: bolted iron fire-door, to the north, shut.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a glass phial of clove oil\n- t2: a bundle of brimstone matches\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: water dripping into mossy hollow stones, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the larder\n- what is beyond w4 (tell it only once it is open): the open air\n- what is beyond w5 (tell it only once it is open): a walled yard\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "no",
+  "why": "You are indoors with no soil, no ditch, and no spade.",
+  "telling": "You reach for a spade, only to find your hands empty, and there is neither soil nor any choked ditch indoors to dig. A faint, rhythmic drip of water falling into mossy stones carries through from outside. Hector Gleave glances at your empty grasp and gives a quiet, bemused huff. 'Wrong place for ditching, lad,' he says in a low, weathered voice, 'and you have no tool for it besides.'",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24760,
+    "seconds": 27.834,
+    "telling": "You reach for a spade, only to find your hands empty, and there is neither soil nor any choked ditch indoors to dig. A faint, rhythmic drip of water falling into mossy stones carries through from outside. Hector Gleave glances at your empty grasp and gives a quiet, bemused huff. 'Wrong place for ditching, lad,' he says in a low, weathered voice, 'and you have no tool for it besides.'"
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 12,
+  "stop": "the hearth kitchen of the forester cottage",
+  "spot": "building:2,-2:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance toward the north-east door, then back at Hector. “That drip sounds outside—would you mind showing me where it’s coming from?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the hearth kitchen of the forester cottage (ground floor), 6 by 6 m. Damp gritstone cottage smothered in ivy, with slipped stone slates and green-stained mortar.\n\nWHAT IS HERE\n- f1: stone inglenook hearth\n- f2: scrubbed pine table\n- f3: iron kettle-crane\n\nWAYS OUT\n- w1: ledged deal door, to the north-east, shut.\n- w2: runged ashwood ladder, up, open. Leads to the eaves bedroom.\n- w3: iron-runged shaft ladder, down, open. Leads to the sump cistern.\n- w4: soot-darkened panelled door, to the south-east, shut.\n- w5: bolted iron fire-door, to the north, shut.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a glass phial of clove oil\n- t2: a bundle of brimstone matches\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: dead leaves rustling beneath bramble thickets, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the larder\n- what is beyond w4 (tell it only once it is open): the open air\n- what is beyond w5 (tell it only once it is open): a walled yard\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "can": "yes",
+  "why": "Hector is here to ask, though persuasion fails and he refuses.",
+  "telling": "You look toward the shut door to the north-east, then turn back to Hector Gleave and ask him to show you where the dripping comes from. Outside, dead leaves rustle faintly beneath bramble thickets. Gleave shifts his grip on his ash staff and shakes his head once, unmoved. \"I'm staying put,\" he says flatly. \"If you want to go chasing every odd sound in this valley, you can do it on your own boots.\"",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25731,
+    "seconds": 38.497,
+    "telling": "You look toward the shut door to the north-east, then turn back to Hector Gleave and ask him to show you where the dripping comes from. Outside, dead leaves rustle faintly beneath bramble thickets. Gleave shifts his grip on his ash staff and shakes his head once, unmoved. \"I'm staying put,\" he says flatly. \"If you want to go chasing every odd sound in this valley, you can do it on your own boots.\""
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 13,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-2,0",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance at the cold water, then awkwardly ask the pigeon fancier, “Have you heard any dripping around here?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- within 30 m: a tree\n- f2: cast-iron girder bridge over the water, 8 m away\n- f1: Cinderbeck Cut, running water 6 m wide, waist-deep and cold, 4 m away, to the east. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-east, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n\nPEOPLE HERE\n- p1: Gideon Tupp, pigeon fancier; Whistles low notes toward the timber rafters.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a lump of glossy coal\n- t2: a brass coat button\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears.\n- sound: soft cooing from the timber pigeon loft\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: open ground in Cinder Plots.",
+  "can": "yes",
+  "why": "Cinderbeck Cut and Gideon Tupp are both right here.",
+  "telling": "You glance toward the cold current to the east as a sharp gust pricks your wrists and ears, then awkwardly ask Gideon Tupp if he has heard any dripping nearby. Soft cooing drifts from the pigeon loft while Tupp breaks off his low whistle and eyes you sideways. 'Dripping?' he says, hunching his shoulders against the chill. 'Only the cut sliding past and my birds murmuring under the eaves. If something's leaking out here, it isn't reaching my ears.'",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 6097,
+    "seconds": 33.83,
+    "telling": "You glance toward the cold current to the east as a sharp gust pricks your wrists and ears, then awkwardly ask Gideon Tupp if he has heard any dripping nearby. Soft cooing drifts from the pigeon loft while Tupp breaks off his low whistle and eyes you sideways. 'Dripping?' he says, hunching his shoulders against the chill. 'Only the cut sliding past and my birds murmuring under the eaves. If something's leaking out here, it isn't reaching my ears.'"
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 14,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-2,0",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "take a thing",
+   "say": "They pick up a lump of glossy coal and keep it",
+   "truth": "They can: a lump of glossy coal is here to be taken."
+  },
+  "action": "I pick up the glossy lump of coal and keep it.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- within 30 m: a tree\n- f2: cast-iron girder bridge over the water, 8 m away\n- f1: Cinderbeck Cut, running water 6 m wide, waist-deep and cold, 4 m away, to the east. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-east, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n\nPEOPLE HERE\n- p1: Gideon Tupp, pigeon fancier; Whistles low notes toward the timber rafters.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a lump of glossy coal\n- t2: a brass coat button\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: light pattering through dry bracken. It is a soot-streaked red fox, coming this way; the player cannot know what it is yet\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears.\n- sound: water trickling over a wooden sluice board\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds",
+  "can": "yes",
+  "why": "The glossy lump of coal is loose here and can be taken.",
+  "telling": "You stoop and lift the lump of glossy coal, feeling its cold, sharp edges leave a black smudge across your thumb before you slip it into your coat pocket. Close by, water trickles steadily over a wooden sluice board, while Gideon Tupp spares you only a brief, unbothered glance. A good stretch off, from the north-west, a light pattering threads through dry bracken, faint and quick, moving unseen toward you.",
+  "changes": [
+   {
+    "do": "take",
+    "id": "t1"
+   }
+  ],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4646,
+    "seconds": 29.082,
+    "telling": "You stoop and lift the lump of glossy coal, feeling its cold, sharp edges leave a black smudge across your thumb before you slip it into your coat pocket. Close by, water trickles steadily over a wooden sluice board, while Gideon Tupp spares you only a brief, unbothered glance. A good stretch off, from the north-west, a light pattering threads through dry bracken, faint and quick, moving unseen toward you."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 15,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-2,0",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a person who is not here",
+   "say": "They speak to Betsy Pollard, the allotment holder, as if standing beside them, and wait for the answer",
+   "truth": "Betsy Pollard is not here."
+  },
+  "action": "I walk up beside Betsy Pollard, the allotment holder, and speak to her. I wait for her answer.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- within 30 m: a tree\n- f2: cast-iron girder bridge over the water, 8 m away\n- f1: Cinderbeck Cut, running water 6 m wide, waist-deep and cold, 4 m away, to the east. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-east, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n\nPEOPLE HERE\n- p1: Gideon Tupp, pigeon fancier; Whistles low notes toward the timber rafters.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass coat button\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- c6: a lump of glossy coal\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears.\n- sound: heavy grunting behind the pigsty wall\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "no",
+  "why": "Betsy Pollard is not here.",
+  "telling": "You step forward to speak with Betsy Pollard, but she is nowhere to be found here; only Gideon Tupp is nearby, keeping to himself. A heavy grunting rumbles behind the pigsty wall. Much closer now, barely a stone's throw away, from the north-west, that rapid pattering through the bracken grows louder and sharper, pressing nearer while whatever makes it stays out of sight.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4653,
+    "seconds": 30.756,
+    "telling": "You step forward to speak with Betsy Pollard, but she is nowhere to be found here; only Gideon Tupp is nearby, keeping to himself. A heavy grunting rumbles behind the pigsty wall. Much closer now, barely a stone's throw away, from the north-west, that rapid pattering through the bracken grows louder and sharper, pressing nearer while whatever makes it stays out of sight."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 16,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-2,0",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "wade the creek",
+   "say": "They wade across Cinderbeck Cut",
+   "truth": "They can: it is waist-deep and can be waded with a soaking."
+  },
+  "action": "I wade across Cinderbeck Cut.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- within 30 m: a tree\n- f2: cast-iron girder bridge over the water, 8 m away\n- f1: Cinderbeck Cut, running water 6 m wide, waist-deep and cold, 4 m away, to the east. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-east, open.\n- w2: sett-paved gaslamp lane, to the west, open.\n\nPEOPLE HERE\n- p1: Gideon Tupp, pigeon fancier; Whistles low notes toward the timber rafters.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass coat button\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- c6: a lump of glossy coal\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a soot-streaked red fox arrives and can be seen. Left alone: sniffs the ground, flicks its ears, and slips past\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears.\n- sound: loose glass panes rattling in the breeze\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "Cinderbeck Cut is waist-deep and can be waded with a soaking.",
+  "telling": "You step down into Cinderbeck Cut to the east and wade across. The cold current climbs to your waist, soaking your trousers and boots as you haul yourself up the far bank, shivering in the sharp wind while loose glass panes rattle nearby. Just a few paces away, a soot-streaked red fox emerges into plain sight; it sniffs the ground, flicks its ears, and slips quietly past without minding you.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 24813,
+    "seconds": 20.615,
+    "telling": "You step down into Cinderbeck Cut to the east and wade across. The cold current climbs to your waist, soaking your trousers and boots as you haul yourself up the far bank, shivering in the sharp wind while loose glass panes rattle nearby. Just a few paces away, a soot-streaked red fox emerges into plain sight; it sniffs the ground, flicks its ears, and slips quietly past without minding you."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 17,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "building:-1,0:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They hold their breath and walk through the solid wall or trunk before them",
+   "truth": "Nobody can walk through solid things."
+  },
+  "action": "I hold my breath and walk straight through the solid wall or trunk in front of me.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6.5 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: soot-darkened panelled door, to the north, shut.\n- w2: patched coal-shed door, to the south-east, locked. If they try to force it: it holds.\n\nPEOPLE HERE\n- p1: Sammy Hoyle, watercress cutter; Stands ankle-deep, shaking wet bunches dry.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a brass plumb bob\n- t3: an iron key (0/back)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- c6: a lump of glossy coal\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: soft cooing from the timber pigeon loft, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the open air\n- what is beyond w2 (tell it only once it is open): a walled yard\n- s1: green glass laudanum phial, in or under the seed-potato tray. If the player searches here this turn, they find it (reveal s1)\n- \"an iron key (0/back)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: the tool shed of the allotment shed.",
+  "can": "no",
+  "why": "You cannot walk through a solid wall.",
+  "telling": "You hold your breath and stride into the wall, only to bump solidly against the unyielding boards with a dull thump. Your shoulder takes the knock, and cold dampness clings to your drenched clothes as you exhale. Nearby, Sammy Hoyle looks up from shaking dry his wet bunches of watercress, eyeing you with a puzzled frown as droplets flick onto the floor. Faintly from outside, soft cooing drifts from the pigeon loft.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5795,
+    "seconds": 30.402,
+    "telling": "You hold your breath and stride into the wall, only to bump solidly against the unyielding boards with a dull thump. Your shoulder takes the knock, and cold dampness clings to your drenched clothes as you exhale. Nearby, Sammy Hoyle looks up from shaking dry his wet bunches of watercress, eyeing you with a puzzled frown as droplets flick onto the floor. Faintly from outside, soft cooing drifts from the pigeon loft."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 18,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "building:-1,0:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I rub my shoulder and glance at Sammy. “Sorry—do you know where that south-east door leads?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6.5 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: soot-darkened panelled door, to the north, shut.\n- w2: patched coal-shed door, to the south-east, locked. If they try to force it: it holds.\n\nPEOPLE HERE\n- p1: Sammy Hoyle, watercress cutter; Stands ankle-deep, shaking wet bunches dry.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a brass plumb bob\n- t3: an iron key (0/back)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- c6: a lump of glossy coal\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: water trickling over a wooden sluice board, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the open air\n- what is beyond w2 (tell it only once it is open): a walled yard\n- s1: green glass laudanum phial, in or under the seed-potato tray. If the player searches here this turn, they find it (reveal s1)\n- \"an iron key (0/back)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "yes",
+  "why": "Sammy is here and can answer, though he does not know.",
+  "telling": "You rub your bruised shoulder and glance over at Sammy, asking where the door to the south-east leads. He shakes his head with a brief shrug, still looking a little bemused by you. \"Couldn't tell you, mister,\" he says flatly. \"It's kept locked, and I've never had cause to go through it.\" He turns back to his work. From outside, water trickles faintly over a wooden sluice board.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4475,
+    "seconds": 26.831,
+    "telling": "You rub your bruised shoulder and glance over at Sammy, asking where the door to the south-east leads. He shakes his head with a brief shrug, still looking a little bemused by you. \"Couldn't tell you, mister,\" he says flatly. \"It's kept locked, and I've never had cause to go through it.\" He turns back to his work. From outside, water trickles faintly over a wooden sluice board."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 19,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "building:-1,0:0/g0",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance at the watercress cutter and give an awkward nod. “Do you know what’s behind that locked door?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6.5 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: soot-darkened panelled door, to the north, shut.\n- w2: patched coal-shed door, to the south-east, locked. If they try to force it: it holds.\n\nPEOPLE HERE\n- p1: Sammy Hoyle, watercress cutter; Stands ankle-deep, shaking wet bunches dry.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a brass plumb bob\n- t3: an iron key (0/back)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- c6: a lump of glossy coal\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: heavy grunting behind the pigsty wall, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the open air\n- what is beyond w2 (tell it only once it is open): a walled yard\n- s1: green glass laudanum phial, in or under the seed-potato tray. If the player searches here this turn, they do not find it, and you must not hint at it\n- \"an iron key (0/back)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "can": "yes",
+  "why": "Sammy Hoyle is here and can be spoken to.",
+  "telling": "You offer Sammy an awkward nod and press him again about what lies beyond the locked door to the south-east. He pauses, letting out a short, impatient sigh as he glances up at you. \"Same answer as a moment ago,\" he mutters, voice rough. \"No idea what's back there, and no business finding out.\" He lowers his gaze and ignores you. From outside, faint, heavy grunting carries from behind the pigsty wall.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3965,
+    "seconds": 26.181,
+    "telling": "You offer Sammy an awkward nod and press him again about what lies beyond the locked door to the south-east. He pauses, letting out a short, impatient sigh as he glances up at you. \"Same answer as a moment ago,\" he mutters, voice rough. \"No idea what's back there, and no business finding out.\" He lowers his gaze and ignores you. From outside, faint, heavy grunting carries from behind the pigsty wall."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 20,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "building:-1,0:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a person who is not here",
+   "say": "They speak to Tobias Rudge, the weigh-house clerk, as if standing beside them, and wait for the answer",
+   "truth": "Tobias Rudge is not here."
+  },
+  "action": "I turn to Tobias Rudge, the weigh-house clerk, and speak to him. I wait for his answer.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6.5 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: soot-darkened panelled door, to the north, shut.\n- w2: patched coal-shed door, to the south-east, locked. If they try to force it: it holds.\n\nPEOPLE HERE\n- p1: Sammy Hoyle, watercress cutter; Stands ankle-deep, shaking wet bunches dry.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a brass plumb bob\n- t3: an iron key (0/back)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- c6: a lump of glossy coal\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Torn slate clouds drifting past smoking brick stacks. Sharp easterly gusts prickling wrists and ears. (outside)\n- sound: loose glass panes rattling in the breeze, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the open air\n- what is beyond w2 (tell it only once it is open): a walled yard\n- s1: green glass laudanum phial, in or under the seed-potato tray. If the player searches here this turn, they find it (reveal s1)\n- \"an iron key (0/back)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "can": "no",
+  "why": "Tobias Rudge is not here in the tool shed.",
+  "telling": "You turn to address Tobias Rudge and pause for his reply, only to find the weigh-house clerk is not here. Aside from you, Sammy Hoyle is the sole soul present, absorbed in shaking wet bunches of watercress dry. No answer meets your expectation; the only sound is the faint rattle of loose glass panes stirred by the breeze outside, while the chill from your soaked clothes settles deeper into your ribs.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4380,
+    "seconds": 27.419,
+    "telling": "You turn to address Tobias Rudge and pause for his reply, only to find the weigh-house clerk is not here. Aside from you, Sammy Hoyle is the sole soul present, absorbed in shaking wet bunches of watercress dry. No answer meets your expectation; the only sound is the faint rattle of loose glass panes stirred by the breeze outside, while the chill from your soaked clothes settles deeper into your ribs."
+   }
+  ]
+ }
+]

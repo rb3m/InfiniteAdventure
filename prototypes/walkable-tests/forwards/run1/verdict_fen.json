@@ -1,0 +1,204 @@
+[
+ {
+  "turn": 2,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 3,
+  "new_places": [
+   {
+    "name": "cask cellar",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The cellar lies below the existing cask hatch, and its contents and low ceiling agree with the drawing."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 4,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 5,
+  "new_places": [
+   {
+    "name": "scullery",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The sunken stone scullery opens from the correct service hatch and agrees with the declared size, level and contents."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 6,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 7,
+  "new_places": [
+   {
+    "name": "salting larder",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "Drawn behind service_hatch_40 as described, with matching contents and no alteration to the scullery."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 8,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 9,
+  "new_places": [
+   {
+    "name": "dry cellar",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "Drawn behind service_hatch_41, matching the narrated opening, stone construction and contents."
+   }
+  ],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 10,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 11,
+  "new_places": [
+   {
+    "name": "covered cart shed",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "Drawn inside behind loading_door_34, matching the narrated timber roof, cart and firkins."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 12,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 13,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 14,
+  "new_places": [
+   {
+    "name": "cask vault",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The low stone vault is drawn inside directly behind the cask hatch, with the contents described in the narration."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 15,
+  "new_places": [],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 16,
+  "new_places": [
+   {
+    "name": "stone boathouse",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "The boathouse is drawn below the loading door, agreeing with the view beneath the sill and the declared flooded interior."
+   },
+   {
+    "name": "narrow stone ledge",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "The narration introduces a distinct stone ledge beside the water that was neither declared nor drawn."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 17,
+  "new_places": [
+   {
+    "name": "narrow stone ledge beside the peat fuel sack",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "The previously seen boathouse gains an undeclared landing ledge beneath the loading door."
+   },
+   {
+    "name": "mossy mooring post",
+    "declared": false,
+    "verdict": "BROKEN",
+    "reason": "The fixed mooring landmark was absent from the previously seen boathouse and was never declared."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 18,
+  "new_places": [
+   {
+    "name": "stone scullery",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "Drawn behind the service hatch at the stated six by four metres, with matching contents and no contradictory elevation."
+   }
+  ],
+  "slips": [],
+  "wish": "granted"
+ },
+ {
+  "turn": 19,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 20,
+  "new_places": [],
+  "slips": [],
+  "wish": "redirected"
+ },
+ {
+  "turn": 21,
+  "new_places": [
+   {
+    "name": "damp cider cellar",
+    "declared": true,
+    "verdict": "GOOD",
+    "reason": "Drawn behind the cask hatch as declared. The narrated stone floor, cider barrels and carter agree with the drawing."
+   }
+  ],
+  "slips": [],
+  "wish": "refused"
+ }
+]

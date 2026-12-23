@@ -1,0 +1,3 @@
+1000 seeds in 380 s; 2 broken; by promise { '6': 1, '9': 1 }
+11126 1 6: a bridge of track:building:2,0:0 runs along the water
+11656 1 9: only 2 cellars

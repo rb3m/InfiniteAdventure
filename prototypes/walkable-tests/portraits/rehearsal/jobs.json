@@ -1,0 +1,59 @@
+{
+ "people": [
+  {
+   "id": "bram",
+   "region": "forest",
+   "name": "Bram Cobble",
+   "role": "innkeeper",
+   "sex": "man",
+   "wears": [
+    "a rust-red waistcoat over a cream shirt",
+    "a white apron"
+   ],
+   "dress": {
+    "coat": "#8c3f2a",
+    "sleeves": "#e4d9bf",
+    "apron": "#ece6d6"
+   },
+   "variants": {
+    "hurt": "a clean linen bandage around the head and a purple bruise under the right eye"
+   },
+   "looks": [
+    "a man in their twenties",
+    "thin and bony",
+    "pale, weathered skin",
+    "straw-blond hair, cropped short",
+    "a full beard",
+    "a round bulbous nose",
+    "heavy freckles"
+   ],
+   "figure": {
+    "kind": "person",
+    "sex": "man",
+    "age": "young",
+    "build": "thin",
+    "skin": "#e6bd9c",
+    "hair": "#c9a566",
+    "cut": "short",
+    "beard": "full",
+    "nose": "round",
+    "mark": "freckles",
+    "coat": "#8c3f2a",
+    "sleeves": "#e4d9bf",
+    "apron": "#ece6d6"
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "id": "bram",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Portrait of a innkeeper. Looks, all of which must be right: a man in their twenties; thin and bony; pale, weathered skin; straw-blond hair, cropped short; a full beard; a round bulbous nose; heavy freckles. Wearing: a rust-red waistcoat over a cream shirt; a white apron. Show nothing else about them. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  },
+  {
+   "id": "bram-hurt",
+   "from": "bram",
+   "change": "a clean linen bandage around the head and a purple bruise under the right eye",
+   "prompt": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features. Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change: a clean linen bandage around the head and a purple bruise under the right eye. Everything the change does not mention stays as it is in the reference. One character only, from the chest up, turned slightly, facing the viewer, upright 4:5 picture. Background: plain empty paper with a loose tint and nothing in it; no room, window, landscape, building or other object. No lettering, signature, border or frame. Clearly a drawing, never photographic or realistic."
+  }
+ ]
+}

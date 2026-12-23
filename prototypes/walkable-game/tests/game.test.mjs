@@ -1,0 +1,472 @@
+// node --test tests/
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { advance, record } from "../src/factions.mjs";
+import { Game } from "../src/game.mjs";
+import { finish } from "../src/master.mjs";
+import { Painter } from "../src/painter.mjs";
+import { whereIs } from "../src/people.mjs";
+import { briefing, scene } from "../src/scene.mjs";
+import { happened, Telemetry } from "../src/telemetry.mjs";
+import { land, look, region, view } from "../src/view.mjs";
+import { makeServer } from "../serve.mjs";
+import { content, faults, pageLeaks, wander } from "./check.mjs";
+
+const SEED = 10001;
+const fresh = () => new Game(content, SEED);
+const says = (changes, more = {}) => async () => ({ answer: { needs: [], can: "yes", why: "", telling: "So it goes.", gist: "It went.", changes, ...more } });
+/** Puts the player in a room with somebody. */
+function meet(g, name) { const b = g.ground.building(g.S.people[name].work), node = { room: g.ground.hall(b).id }; g.S.people[name].post = { node, until: g.S.min + 9999 }; g.arrive(node, 0); return scene(g); }
+/** Puts the player at a door without the walk. */
+const goTo = (g, id) => g.walkTo(g.ground.door(g.ground.building(id)));
+const idOf = (s, test) => Object.keys(s.ids).find((i) => test(s.ids[i]));
+
+const PLANTS = {
+  "a person nowhere": (g) => { g.S.people["Bram Cobble"].post = { node: { at: [9999, 9999] }, until: 1e9 }; },
+  "a person in a room that is not there": (g) => { g.S.people["Bram Cobble"].post = { node: { room: "building:9,9:9/g0" }, until: 1e9 }; },
+  "the player in the creek": (g) => { g.S.node = { at: [...g.ground.creek[5].a] }; },
+  "an event in no building": (g) => { g.S.events[0].building = "building:9,9:9"; },
+  "an event out of its time": (g) => { g.S.events[0].min = g.S.min + 5; },
+  "an event by an outsider": (g) => { g.S.events[0].who = "Bram Cobble"; },
+  "a hole in a sentence": (g) => { g.S.events[1].text += " with undefined"; },
+  "a mark in no building": (g) => { g.S.marks.push({ building: "building:9,9:9", text: "x", room: null }); },
+  "two of the lost thing": (g) => { g.S.carried.push(g.thingName); },
+  "the lost thing gone": (g) => { g.S.thing.found = true; },
+  "progress past the end": (g) => { g.S.factions["the Alder Poachers"].progress = 9; },
+  "feeling past the end": (g) => { g.S.factions["the Alder Poachers"].feel = -4; },
+  "too many wounds": (g) => { g.S.wounds = 3; },
+};
+test("planted faults in the world are caught", () => { for (const [name, plant] of Object.entries(PLANTS)) { const g = fresh(); assert.deepEqual(faults(g), [], `clean before ${name}`); plant(g); assert.notEqual(faults(g).length, 0, name); } });
+
+const LEAKS = {
+  "unheard news": (v, g) => { v.journal.unshift({ text: g.S.events.find((e) => e.heard === null).text }); },
+  "a name not given": (v) => { v.people.push({ name: "Vane Tolliver" }); },
+  "a faction not met": (v) => { v.factions.push({ name: "the Alder Poachers" }); },
+  "a mark not noticed": (v, g) => { const m = g.S.marks.find((x) => !x.room); v.map.buildings.push({ id: m.building, marks: [m.text] }); },
+  "where the lost thing is": (v, g) => { v.loose.push(g.S.thing.how); },
+  "the dice": (v) => { v.rolls = { easy: true }; },
+  "a room not entered": (v) => { v.inside = { rooms: [{ kind: "vault", rect: { x: 0, y: 0 } }] }; },
+};
+test("planted leaks to the page are caught", () => { for (const [name, plant] of Object.entries(LEAKS)) { const g = fresh(), v = structuredClone(view(g)); plant(v, g); assert.notEqual(pageLeaks(g, JSON.stringify(v)).length, 0, name); } });
+
+test("the factions act without the player, and one gets its way in time", () => {
+  const g = fresh(), before = g.S.events.length;
+  advance(g, 6 * 1440);
+  assert.ok(g.S.events.length > before + 15);
+  assert.ok(Object.values(g.S.factions).some((f) => f.done));
+  assert.deepEqual(faults(g), []);
+});
+
+test("an answer that is always wrong changes nothing, and its words are never shown", async () => {
+  const g = fresh(); g.S.been.push(g.S.known.places[0]); const was = structuredClone(g.S);
+  let asked = 0;
+  await assert.rejects(g.turn("I take the moon", async () => { asked++; return says([{ do: "take", id: "t1" }, { do: "take", id: "t99" }])(); }), /muddle/);
+  assert.equal(asked, 2);
+  assert.deepEqual(g.S, was);
+  assert.equal(g.past.length, 0);
+});
+
+test("undo gives back exactly the same game, even after saving and loading", async () => {
+  const g = fresh(); g.S.been.push(g.S.known.places[0]); const was = structuredClone(g.S);
+  await g.walk({ building: g.S.known.places[0] });
+  const again = new Game(content, 0, JSON.parse(JSON.stringify(g.toSave())));
+  assert.deepEqual(again.S, g.S);
+  again.undo();
+  assert.deepEqual(again.S, was);
+});
+
+test("nothing can be done to somebody who has been left behind", async () => {
+  const g = fresh(), s = meet(g, "Bram Cobble"), way = s.ways.find((w) => s.ids[w.id].state === "shut").id, inn = g.S.node.room;
+  await g.turn("I go, and give him my knife", says([{ do: "go", id: way }, { do: "give", id: "c4", to: "p1" }]));
+  assert.notEqual(g.S.node.room, inn);
+  assert.ok(!g.S.carried.some((c) => /pocketknife/.test(c)), "handed over first, while he was still there");
+  const h = fresh(), z = meet(h, "Bram Cobble"), out = z.ways.filter((w) => z.ids[w.id].state === "shut").map((w) => ({ do: "go", id: w.id }));
+  await assert.rejects(h.turn("I go everywhere", says([out[0], out[0]])), /muddle/);
+});
+
+test("one search finds a thing once", async () => {
+  const g = fresh();
+  g.arrive({ room: g.S.thing.room }, 0);
+  const id = idOf(scene(g), (t) => t.key === "thing");
+  while (!scene(g).ids[id].isFound) g.S.turn++;
+  await assert.rejects(g.turn("I search twice", says([{ do: "reveal", id }, { do: "reveal", id }])), /muddle/);
+  assert.deepEqual(faults(g), []);
+});
+
+test("news that is left out is asked for again, and stays new if it never comes", async () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0], seen = [];
+  g.S.coming = null;
+  g.arrive({ at: g.ground.door(inn) }, 0);
+  g.tellPlainly();
+  record(g, { faction: "the Creekside Guild", who: "Maren Holt", building: inn.id, kind: "step", loud: true, text: "Maren Holt hung a chain across the way" });
+  await g.turn("I wait", async (p) => { seen.push(p); return says([])(); });
+  assert.equal(seen.length, 2);
+  assert.match(seen[1], /left out of the telling/);
+  assert.ok(!g.S.journal.some((j) => /hung a chain/.test(j.text)));
+  await g.turn("I look", says([], { telling: "Maren Holt is hanging a chain across the way." }));
+  assert.ok(g.S.journal.some((j) => /hung a chain/.test(j.text)));
+});
+
+test("footsteps, noises and marks are told by code, without a game master", async () => {
+  const g = fresh(), smithy = g.ground.ofKind("smithy")[0];
+  assert.match(g.S.story.at(-1).telling, /Somebody is coming, (from|down|up)/);
+  g.S.coming = null;
+  goTo(g, g.S.known.places[0]);
+  goTo(g, smithy.id); g.tellPlainly();
+  assert.ok(g.S.story.some((x) => x.byCode && /scuffed/.test(x.telling)), "the marks at the smithy");
+  assert.equal(scene(g).news.filter((n) => n.kind === "mark").length, 0);
+  assert.equal(g.log.length, 0);
+});
+
+/** A straight walk in paces. */
+const paces = ([x0, z0], [x1, z1]) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)); return Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * (i + 1)) / n, z0 + ((z1 - z0) * (i + 1)) / n]); };
+
+test("walked paths add up to minutes, and are not taken back one by one", async () => {
+  const g = fresh();
+  g.S.coming = null;
+  const [x, y] = g.spot(), start = g.S.min, past = g.past.length, there = paces([x, y], [x + 20, y]), back = paces([x + 20, y], [x, y]);
+  assert.ok([...there, ...back].every((p) => g.ground.isClear(p)));
+  for (let i = 0; i < 4; i++) { await g.stride({ path: there }); await g.stride({ path: back }); }
+  assert.equal(g.S.min - start, Math.floor(160 / 75));
+  assert.equal(g.past.length, past);
+  for (const path of [null, [], [[x + 9, y]], [["x", 1]], [[x, null]], Array(500).fill([x, y])]) await assert.rejects(g.stride({ path }), /walk|step/);
+});
+
+test("nobody walks through a house, or over the creek without a bridge", async () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0];
+  g.S.coming = null;
+  const door = g.ground.door(inn), beyond = [inn.at[0] * 2 - door[0], inn.at[1] * 2 - door[1]];
+  g.arrive({ at: door }, 0);
+  await assert.rejects(g.stride({ path: paces(door, beyond) }), /Nobody can walk there/);
+  const { from, to } = g.ground.ways.filter((w) => w.cls === "road").flatMap((w) => w.bridges)[0], l = Math.hypot(to[0] - from[0], to[1] - from[1]), [ux, uy] = [(to[0] - from[0]) / l, (to[1] - from[1]) / l], a = [from[0] - ux * 2, from[1] - uy * 2], b = [to[0] + ux * 2, to[1] + uy * 2], aside = (p) => [p[0] - uy * 9, p[1] + ux * 9];
+  g.arrive({ at: a }, 0);
+  const deck = paces(a, b);
+  await g.stride({ path: deck.slice(0, Math.floor(deck.length / 2)) });
+  assert.ok(g.ground.isOnBridge(g.spot()), "one may stop on it");
+  await g.stride({ path: deck.slice(Math.floor(deck.length / 2)) });
+  g.arrive({ at: aside(a) }, 0);
+  await assert.rejects(g.stride({ path: paces(aside(a), aside(b)) }), /Nobody can walk there/);
+});
+
+test("both sides of a door carry the same mark, so one comes out where one went in", async () => {
+  const g = fresh(), yard = g.ground.yards[0], b = g.ground.building(yard.id), back = g.ground.links(b).find((l) => l.ends.includes(yard.id)), inside = back.ends.find((e) => e !== yard.id);
+  g.S.coming = null;
+  g.arrive({ yard: yard.id }, 0);
+  assert.ok(look(g).yard.ways.some((w) => w.link === back.id));
+  g.arrive({ room: inside }, 0);
+  assert.ok(look(g).room.ways.some((w) => w.link === back.id));
+  const t = g.ground.tunnels[0], hatch = g.ground.links(g.ground.building(t.id)).find((l) => l.cls === "concealed door");
+  g.S.found.push(hatch.id);
+  g.arrive({ room: hatch.ends.find((e) => !e.endsWith("/tunnel")) }, 0);
+  assert.ok(look(g).room.ways.some((w) => w.link === hatch.id));
+  g.arrive({ at: g.ground.settle(t.points.at(-1)) }, 0);
+  assert.ok(look(g).mouths.some((m) => m.link === hatch.id));
+});
+
+test("a visitor's starting place is not given away, only the way they come from", () => {
+  const g = fresh(), one = look(g).folk.find((f) => f.isComing), [x, y] = g.spot();
+  assert.ok(Math.abs(Math.hypot(one.from[0] - x, one.from[1] - y) - 16) < 0.01);
+});
+
+test("lying things are picked up without a game master, and nothing else is", async () => {
+  const g = fresh(), kind = g.S.loose[g.S.key][0];
+  await g.take(kind);
+  assert.ok(g.S.carried.includes(kind));
+  await assert.rejects(g.take(g.thingName), /not here/);
+});
+
+test("the 3D page is sent only what can be seen from outside", () => {
+  const g = fresh(), id = g.ground.hexAt(g.spot()).id, text = JSON.stringify(land(g, id));
+  assert.doesNotMatch(text, /hidden|tunnel|cellar|room|look/);
+  const far = g.ground.hexes.find((h) => Math.hypot(h.centre[0] - g.spot()[0], h.centre[1] - g.spot()[1]) > 1500);
+  assert.equal(land(g, far.id), null);
+});
+
+test("a sealed letter has words in it, which the page is not sent", async () => {
+  const g = fresh(), who = "Maren Holt", faction = "the Creekside Guild";
+  meet(g, who);
+  for (const f of Object.values(g.S.factions)) f.asked = 1;
+  g.S.people[who].post = { node: g.S.node, until: 1e9 };
+  g.S.coming = { stage: 1, who, faction, from: null, ask: { kind: "letter", to: "Vane Tolliver", says: "Be gone.", text: "to ask the player to carry a sealed letter to Vane Tolliver" } };
+  await g.turn("Yes?", says([], { telling: '"Maren Holt, for the Creekside Guild. Take this to Vane."' }));
+  await g.turn("I take it", says([{ do: "take", id: idOf(scene(g), (t) => t.cls === "offered") }]));
+  assert.ok(g.S.carried.includes("a sealed letter for Vane Tolliver"));
+  assert.match(briefing(g, scene(g), g.weather(), null), /only then, it reads: Be gone\./);
+  assert.ok(!JSON.stringify(view(g)).includes("Be gone."));
+});
+
+test("nobody ever settles in a wall or the creek", () => {
+  const g = fresh();
+  for (const c of g.ground.creek) for (const p of [c.a, c.b]) assert.ok(g.ground.isClear(g.ground.settle([...p])));
+  for (const b of g.ground.buildings) assert.ok(g.ground.isClear(g.ground.settle([...b.at])));
+});
+
+test("a sight that was not told is told later as past, not as happening now", () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0];
+  g.S.coming = null;
+  g.arrive({ at: g.ground.door(inn) }, 0);
+  record(g, { faction: "the Creekside Guild", who: "Maren Holt", building: inn.id, kind: "step", loud: true, text: "Maren Holt hung a sign" });
+  g.arrive({ room: g.ground.hall(inn).id }, 0);
+  assert.match(scene(g).news[0].text, /a little while ago the player saw/);
+});
+
+test("whoever searches a room is in that room", () => {
+  const g = fresh(), f = g.S.factions["the Alder Poachers"];
+  g.arrive({ room: g.S.thing.room }, 0);
+  while (!g.S.thing.holder && f.progress < 6) advance(g, 120);
+  const e = g.S.events.find((x) => x.kind === "search" && x.room === g.S.thing.room);
+  if (e && g.S.min - e.min < 100) assert.deepEqual(whereIs(g, e.who), { room: e.room });
+});
+
+test("a model that fails leaves the game as it was", async () => {
+  const g = fresh(); g.S.been.push(g.S.known.places[0]); const was = structuredClone(g.S);
+  await assert.rejects(g.turn("Hello", async () => { throw new Error("no answer"); }));
+  assert.deepEqual(g.S, was);
+});
+
+test("the lost thing: hidden, found, taken, handed over", async () => {
+  const g = fresh(), poacher = "Huck Briar";
+  g.arrive({ room: g.S.thing.room }, 0);
+  g.S.people[poacher].post = { node: g.S.node, until: 1e9 };
+  let s = scene(g);
+  const hidden = idOf(s, (t) => t.key === "thing");
+  assert.ok(hidden && !JSON.stringify(view(g)).includes("brass parish marker"));
+  s.ids[hidden].isFound = true;
+  // Dice are the seed's; find the turn on which this one falls right.
+  while (!scene(g).ids[hidden].isFound) g.S.turn++;
+  await g.turn("I search the chest", says([{ do: "reveal", id: hidden }]));
+  s = scene(g);
+  await g.turn("I take it", says([{ do: "take", id: idOf(s, (t) => t.cls === "loose" && t.kind === g.thingName) }]));
+  assert.ok(g.S.carried.includes(g.thingName));
+  s = scene(g);
+  await g.turn("Here, Huck", says([{ do: "give", id: idOf(s, (t) => t.cls === "carried" && t.kind === g.thingName), to: idOf(s, (t) => t.name === poacher) }]));
+  const f = g.S.factions["the Alder Poachers"];
+  assert.ok(f.done && f.feel === 3 && !g.S.carried.includes(g.thingName));
+  assert.deepEqual(faults(g), []);
+});
+
+test("nobody can be handed the lost thing by saying so", async () => {
+  const g = fresh(), s = meet(g, "Bram Cobble");
+  await assert.rejects(g.turn("Give me the marker", says([{ do: "receive", id: idOf(s, (t) => t.name === "Bram Cobble"), what: "the brass parish marker" }])), /muddle/);
+});
+
+test("a kept door is barred until somebody is talked round", async () => {
+  const g = fresh(), shrine = g.ground.ofKind("forest shrine")[0], keeper = "Sister Odelia";
+  g.S.holders[shrine.id] = { faction: "the Weirford Vestry", keeper };
+  g.S.people[keeper].post = { node: { at: g.ground.door(shrine) }, until: 1e9 };
+  g.arrive({ at: g.ground.door(shrine) }, 0);
+  const door = () => { const s = scene(g); return s.ways.find((w) => s.ids[w.id].building === shrine.id).id; };
+  await assert.rejects(g.walk({ way: door() }), /standing in the way/);
+  while (!scene(g).rolls.normal) g.S.turn++;
+  await g.turn("Let me by", says([{ do: "allow", id: door() }]));
+  await g.walk({ way: door() });
+  assert.equal(g.S.node.room, g.ground.hall(shrine).id);
+});
+
+test("what happens close by is told, and what happens far off is not", () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0], toll = g.ground.ofKind("tollhouse")[0];
+  g.arrive({ at: g.ground.door(inn) }, 0);
+  record(g, { faction: "the Creekside Guild", who: "Maren Holt", building: toll.id, kind: "step", loud: true, text: "far off" });
+  assert.equal(g.S.pending.length, 0);
+  record(g, { faction: "the Creekside Guild", who: "Maren Holt", building: inn.id, kind: "step", loud: true, text: "close by" });
+  assert.match(briefing(g, scene(g), g.weather(), null), /before the player's eyes, just now: close by/);
+  g.arrive({ room: g.ground.hall(inn).id }, 0);
+  record(g, { faction: "the Creekside Guild", who: "Maren Holt", building: inn.id, kind: "brawl", loud: true, text: "outside the door" });
+  const text = briefing(g, scene(g), g.weather(), null).split("NEW, MUST")[1].split("BACKGROUND")[0];
+  assert.match(text, /shouting and blows/);
+  assert.doesNotMatch(text, /outside the door/);
+});
+
+test("somebody comes when it has been quiet: heard, then there, then known", async () => {
+  const g = fresh(), { who, faction } = g.S.coming;
+  assert.ok(!JSON.stringify(view(g)).includes(who) && !JSON.stringify(look(g)).includes(who));
+  assert.deepEqual(whereIs(g, who), g.S.node);
+  assert.equal(view(g).people.length, 0, "heard, but not on the page yet");
+  assert.ok(look(g).folk.some((f) => f.isComing), "but in sight, in 3D");
+  await g.turn("I listen", says([]));
+  assert.equal(g.S.coming.stage, 1, "not told, so still waiting to speak");
+  await g.turn("Who goes there?", says([], { telling: `"${who}, for ${faction}. About that map," says the stranger.` }));
+  assert.ok(g.S.known.factions.includes(faction) && g.S.known.people.includes(who) && !g.S.coming);
+});
+
+test("answers that say too much are refused", () => {
+  const g = fresh(), s = meet(g, "Huck Briar"), ok = { needs: [], can: "yes", gist: "", changes: [] };
+  assert.deepEqual(finish(g, s, { ...ok, telling: "He nods." }).wrong, []);
+  for (const [telling, why] of [["You walk north.", /compass/], ["{w99} it lies.", /no direction/], ["You see w1 there.", /id was left/], ["\"We're the Alder Poachers,\" he says.", /without tell/]]) assert.match(finish(g, s, { ...ok, telling }).wrong.join(), why, telling);
+  assert.match(finish(g, s, { ...ok, telling: "Fine.", needs: [{ thing: "a cloak", id: null }] }).wrong.join(), /not here/);
+  assert.match(finish(g, s, { ...ok, can: "no", telling: "No.", changes: [{ do: "open", id: "w1" }] }).wrong.join(), /cannot change/);
+});
+
+test("nonsense from the model is refused, not a crash", async () => {
+  for (const changes of [[null], [{}], [{ do: "constructor", id: "w1" }], [{ do: "__proto__", id: "w1" }], [{ do: "give", id: "c1", to: "c2" }], "all of it", [{ do: "wait", until: "constructor" }]]) {
+    const g = fresh();
+    await assert.rejects(g.turn("I try", says(changes)), /muddle/, JSON.stringify(changes));
+    assert.deepEqual(faults(g), []);
+  }
+});
+
+test("a long wild game keeps every promise", async () => { const { found } = await wander(77, 120, faults, "long"); assert.deepEqual(found, []); });
+
+test("the server lets in only its own page, and one turn at a time", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "walkable-test-")), port = 20_000 + (process.pid % 20_000);
+  let release;
+  const answer = { answer: { needs: [], can: "yes", telling: "So.", gist: "So.", changes: [] } };
+  const ask = () => (release ? answer : new Promise((done) => { release = () => done(answer); }));
+  const server = await makeServer({ folder, port, ask, painter: { want() {}, file: () => "/nowhere" } });
+  await new Promise((done) => server.listen(port, "127.0.0.1", done));
+  t.after(() => { server.close(); rmSync(folder, { recursive: true, force: true }); });
+  const post = (path, body = {}, headers = {}) => fetch(`http://127.0.0.1:${port}${path}`, { method: "POST", headers: { origin: `http://localhost:${port}`, "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  assert.equal((await post("/wait", { until: "hour" }, { origin: "http://evil.example" })).status, 403);
+  assert.equal((await post("/wait", { until: "hour" }, { "content-type": "text/plain" })).status, 415);
+  assert.equal((await post("/constructor")).status, 404);
+  assert.equal((await post("/walk", "{")).status, 400);
+  assert.equal((await post("/walk", "null")).status, 400);
+  assert.equal((await post("/walk", { at: ["a", null] })).status, 422);
+  assert.equal((await post("/turn", { words: "x".repeat(9000) })).status, 413);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/portrait/3`)).status, 404);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/saves/game.json`)).status, 404);
+  const first = post("/turn", { words: "Hello" });
+  while (!release) await new Promise((d) => setTimeout(d, 5));
+  assert.equal((await post("/undo")).status, 409);
+  release();
+  assert.equal((await first).status, 200);
+});
+
+test("if saving fails, the turn did not happen", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "walkable-save-")), port = 41_000 + (process.pid % 20_000), server = await makeServer({ folder, port, painter: { want() {}, file: () => "/nowhere" } });
+  await new Promise((done) => server.listen(port, "127.0.0.1", done));
+  t.after(() => { server.close(); rmSync(folder, { recursive: true, force: true }); });
+  const base = `http://127.0.0.1:${port}`, post = (path, body) => fetch(base + path, { method: "POST", headers: { origin: `http://localhost:${port}`, "content-type": "application/json" }, body: JSON.stringify(body) }), state = async () => (await fetch(`${base}/state`)).json();
+  await post("/wait", { until: "hour" });
+  const was = await state();
+  mkdirSync(join(folder, "game.json.new"));
+  t.mock.method(console, "error", () => {});
+  for (const [path, body] of [["/wait", { until: "evening" }], ["/undo", {}], ["/new", { seed: 5 }]]) { assert.equal((await post(path, body)).status, 500); assert.deepEqual(await state(), was); }
+  rmSync(join(folder, "game.json.new"), { recursive: true });
+  assert.equal((await post("/wait", { until: "evening" })).status, 200);
+  assert.notDeepEqual((await state()).clock, was.clock);
+  await post("/undo", {});
+  assert.equal((await post("/undo", {})).status, 200, "the failed undo did not use one up");
+});
+
+test("the painter asks once, and a bandaged face comes from the first picture", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "walkable-paint-")), calls = [], painter = new Painter(folder, { work: async (prompt, to, from) => { calls.push([to, from]); await new Promise((d) => setTimeout(d, 10)); writeFileSync(to, "x"); } });
+  const p = content.data.people[0];
+  painter.want(p, 1); painter.want(p, 1); painter.want(p, 1, true);
+  await new Promise((d) => setTimeout(d, 60));
+  assert.ok(calls.filter(([to]) => to.endsWith("holt.jpg")).length === 1);
+  assert.ok(calls.find(([to]) => to.endsWith("-hurt.jpg"))[1].endsWith("holt.jpg"));
+  rmSync(folder, { recursive: true, force: true });
+});
+
+test("words take nobody anywhere: they ask first, and only for places the player has been", async () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0], start = g.S.node.at, at = (id) => idOf(scene(g), (t) => t.cls === "known" && t.building === id);
+  await g.turn("I go to the inn", says([{ do: "travel", id: at(inn.id) }]));
+  assert.deepEqual(g.S.node.at, start);
+  assert.equal(g.S.trip.canGo, false);
+  assert.match(g.S.trip.words, /have not been to the inn yet.*It lies to the/);
+  await assert.rejects(g.walk({ building: inn.id }), /not been there/);
+  // Walking up to the door is enough to have been there.
+  goTo(g, inn.id); g.walkTo(start);
+  await g.turn("I go to the inn", says([{ do: "travel", id: at(inn.id) }]));
+  assert.deepEqual(g.S.node.at, start);
+  assert.deepEqual([g.S.trip.canGo, g.S.trip.building], [true, inn.id]);
+  await g.walk({ building: inn.id });
+  assert.deepEqual(g.S.node.at, g.ground.settle(g.ground.door(inn)));
+  assert.equal(g.S.trip, null, "the question goes once it is answered");
+});
+
+test("words take the player through a door at hand, but not through a far one, along a road or over a bridge", async () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0], door = g.ground.door(inn), front = () => idOf(scene(g), (t) => t.building === inn.id && t.cls === "way");
+  for (const [dx, dy] of [[25, 0], [-25, 0], [0, 25], [0, -25]]) {
+    g.arrive({ at: g.ground.settle([door[0] + dx, door[1] + dy]) }, 0);
+    const here = g.S.node.at, gap = Math.hypot(here[0] - door[0], here[1] - door[1]);
+    if (gap < 7 || !front()) continue;
+    await g.turn("I go into the inn", says([{ do: "go", id: front() }]));
+    assert.deepEqual(g.S.node.at, here);
+    assert.equal(g.S.trip.building, inn.id);
+  }
+  const points = g.ground.ways.find((w) => w.cls === "road").points;
+  g.walkTo(points[Math.floor(points.length / 2)]);
+  const road = idOf(scene(g), (t) => t.link?.id?.startsWith("path:"));
+  assert.ok(road, "standing on a road");
+  const here = g.S.node.at;
+  await g.turn("I follow the road", says([{ do: "go", id: road }]));
+  assert.deepEqual(g.S.node.at, here);
+  assert.match(g.S.trip.words, /walk that yourself/);
+  goTo(g, inn.id);
+  await g.turn("I go into the inn", says([{ do: "go", id: front() }]));
+  assert.ok(g.S.node.room, "through the door in front of them");
+});
+
+test("a save from before visits were counted knows the buildings the player went into", () => {
+  const g = fresh(), inn = g.ground.ofKind("inn")[0];
+  g.arrive({ room: g.ground.hall(inn).id }, 0);
+  const old = structuredClone(g.toSave());
+  delete old.S.been; delete old.S.trip;
+  const again = new Game(content, SEED, old);
+  assert.deepEqual(again.S.been, [inn.id]);
+  assert.deepEqual(faults(again), []);
+});
+
+test("telemetry tells what happened, once each, and what was taken back", async (t) => {
+  const g = fresh(), file = join(mkdtempSync(join(tmpdir(), "walkable-telemetry-")), "telemetry.json"), tm = new Telemetry(file, region(g));
+  t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
+  tm.update(view(g));
+  assert.equal(tm.events.length, 0, "starting is not an event");
+  const s = meet(g, "Bram Cobble");
+  tm.update(view(g), "/walk");
+  assert.ok(tm.events.some((e) => e.kind === "moved" && e.indoors));
+  const pay = s.carried.find((id) => /purse/.test(s.ids[id].kind)), bram = idOf(s, (x) => x.name === "Bram Cobble");
+  await g.turn("I pay", says([{ do: "give", id: pay, to: bram }, { do: "deal", id: bram, what: "a bed for the week" }], { telling: "Bram takes it." }));
+  tm.update(view(g), "/turn");
+  const kinds = tm.events.map((e) => e.kind);
+  for (const kind of ["turn", "parted_with", "promise", "met"]) assert.equal(kinds.filter((k) => k === kind).length, 1, kind);
+  assert.deepEqual(tm.events.map((e) => e.seq), tm.events.map((_, i) => i + 1));
+  const n = tm.seq;
+  tm.update(view(g), "/stride");
+  assert.equal(tm.seq, n, "nothing new, nothing told");
+  g.undo();
+  tm.update(view(g), "/undo");
+  assert.deepEqual(tm.events.slice(n).map((e) => e.kind), ["taken_back"]);
+  // The file appears only once somebody is at the page.
+  assert.equal(existsSync(file), false);
+  tm.here({ screen: "typing", looking: "x".repeat(999) });
+  while (tm.writing) await tm.writing;
+  const seen = JSON.parse(readFileSync(file, "utf8"));
+  assert.deepEqual([seen.format, seen.connected, seen.quiet, seen.looking_at.length], [1, true, true, 160]);
+  tm.here({ screen: "world", page: "played" });
+  tm.here({ screen: "away", page: "behind" });
+  assert.equal(tm.screen, "world", "a page behind does not speak for the one being played");
+  tm.here({ screen: "map", page: "behind", isFlat: true });
+  assert.equal(tm.screen, "world", "the flat map gives way to the 3D view");
+  tm.here({ screen: "away", page: "played" });
+  assert.equal(tm.screen, "away");
+  tm.hereAt = 0;
+  assert.deepEqual([tm.snapshot().connected, tm.snapshot().quiet, tm.snapshot().screen], [false, true, "away"]);
+  const old = tm.session;
+  tm.update(view(fresh()), "/new");
+  assert.notEqual(tm.session, old);
+  assert.deepEqual(tm.events.map((e) => [e.seq, e.kind]), [[1, "new_story"]]);
+});
+
+test("telemetry holds nothing the page is not allowed to know, through a long wild game", async () => {
+  let was = null, tm = null, told = 0;
+  const { found } = await wander(78, 90, (g) => {
+    const v = view(g);
+    tm ??= new Telemetry("/nowhere/telemetry.json", region(g));
+    tm.update(v);
+    // Every string in the file must already be on the page, or in the region the page was sent.
+    const page = JSON.stringify([v, region(g), was]), out = [], look = (x) => { if (typeof x === "string") { if (!page.includes(JSON.stringify(x).slice(1, -1))) out.push(x); } else if (x && typeof x === "object") Object.values(x).forEach(look); };
+    const { session_id, written_at, game, screen, events, ...rest } = tm.snapshot();
+    look(rest);
+    if (was) for (const { kind, ...e } of happened(was, v)) { told++; look(e); }
+    was = v;
+    return out.map((x) => `telemetry gave away: ${x}`);
+  }, "telemetry");
+  assert.deepEqual(found, []);
+  assert.ok(told > 40, `${told} events`);
+});

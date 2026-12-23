@@ -1,0 +1,4 @@
+1000 seeds in 381 s; 3 broken; by promise { '5': 1, '7': 2 }
+12287 1 7: road:1,-1>0,0 runs through building:1,-1:11
+12418 34 5: the ground beside creek is below its water at 374,919 | 5: the ground beside creek is below its water at 375,919 | 5: the ground beside creek is below its water at 376,919
+12823 1 7: road:-1,0>-1,-1 runs through building:-1,0:15/yard

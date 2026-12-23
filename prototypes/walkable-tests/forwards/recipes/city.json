@@ -1,0 +1,357 @@
+{
+ "area": "Tidal sluice-harbor and salt-crusted wharf basin",
+ "density": "city",
+ "sight": 55,
+ "roads": {
+  "main": {
+   "kind": "quayside cobble avenue",
+   "width": 10,
+   "look": "Greasy black cobblestones slick with standing rain, flanked by iron bollards and yellow gaslamps."
+  },
+  "lane": {
+   "kind": "fish-gutter wynd",
+   "width": 3,
+   "look": "Narrow flagged alley sloping toward a central drain coated in brine and grey scale-slime."
+  }
+ },
+ "water": {
+  "main": {
+   "kind": "tidal harbor basin",
+   "width": 45,
+   "look": "Oily dark water with a faint violet sheen, rising and falling along slime-stained masonry walls."
+  },
+  "branch": {
+   "kind": "municipal outflow culvert",
+   "width": 6,
+   "look": "Brick-lined spillway channel carrying frothy dark runoff between salt-crusted stone embankments."
+  }
+ },
+ "crossings": {
+  "wide": {
+   "kind": "stone viaduct bridge",
+   "look": "Soot-stained limestone arches carrying cobbles and riveted iron steam mains over the dark water."
+  },
+  "narrow": {
+   "kind": "iron sluice catwalk",
+   "look": "Perforated cast-iron grating with riveted handrails spanning above the tide-gates and frothy spillways."
+  }
+ },
+ "boundary": {
+  "kind": "salt-crusted seawall parapet",
+  "look": "Low soot-streaked limestone wall topped with corroded iron railings and crusted with pale mineral salt."
+ },
+ "buildings": [
+  {
+   "kind": "harbor trust dredging office",
+   "how_many": "one",
+   "size": [
+    14,
+    10
+   ],
+   "look": "Heavy soot-blackened limestone block with barred basement windows and a slate roof streaked with verdigris.",
+   "door": "Iron-bound oak door under a brass municipal crest and hooded yellow gaslamp."
+  },
+  {
+   "kind": "vinegar-boiler fish curing house",
+   "how_many": "few",
+   "size": [
+    12,
+    9
+   ],
+   "look": "Squat brick shed under green slate eaves, with riveted copper boilers venting pale steam plumes.",
+   "door": "Wide tarred timber double-doors warped by damp and bolted with iron bars."
+  },
+  {
+   "kind": "waterboard pumping station",
+   "how_many": "few",
+   "size": [
+    16,
+    12
+   ],
+   "look": "Windowless red-brick hall clasped by thick riveted mains, with tall iron chimneys puffing grey vapor.",
+   "door": "Recessed cast-iron door stamped with a municipal wheel seal and heavy padlock."
+  },
+  {
+   "kind": "wharfside tenement",
+   "how_many": "many",
+   "size": [
+    10,
+    8
+   ],
+   "look": "Leaning four-storey brick block with fogged sash windows, sagging gutters, and green slate roofs.",
+   "door": "Narrow painted plank door set two worn stone steps above the greasy cobbles."
+  },
+  {
+   "kind": "charcoal-baffle chandlery",
+   "how_many": "few",
+   "size": [
+    7,
+    8
+   ],
+   "look": "Narrow timber-fronted shop with fogged display panes packed with brass valves, filter-cloth, and respirator masks.",
+   "door": "Half-glazed wooden shop door with a tarnished brass handle and flaking sign."
+  },
+  {
+   "kind": "dockside tea-pantry",
+   "how_many": "few",
+   "size": [
+    8,
+    7
+   ],
+   "look": "Low limestone ground-floor front with condensation-streaked glass, glowing sickly yellow behind wet calico curtains.",
+   "door": "Swinging slatted timber door propped slightly ajar over a scrubbed wet threshold."
+  },
+  {
+   "kind": "boatbuilder slip-shed",
+   "how_many": "few",
+   "size": [
+    11,
+    16
+   ],
+   "look": "Long tarred-plank barn open toward the water, propped on barnacle-crusted timber pilings.",
+   "door": "Tall sliding plank shutter hung on a rusted overhead iron track."
+  },
+  {
+   "kind": "constabulary watch-box",
+   "how_many": "few",
+   "size": [
+    4,
+    4
+   ],
+   "look": "Octagonal soot-stained stone kiosk with narrow shuttered slits and a copper lantern on the roof.",
+   "door": "Thick plank door fitted with an iron peep-grille at eye level."
+  },
+  {
+   "kind": "salt-bonded warehouse",
+   "how_many": "many",
+   "size": [
+    18,
+    12
+   ],
+   "look": "Tall blind-walled limestone storehouse with vertical tiers of shuttered loading bays and iron hoist-beams.",
+   "door": "Low arched cart-entry closed by heavy sheet-iron gates and a chain."
+  },
+  {
+   "kind": "pneumatic telegraph kiosk",
+   "how_many": "one",
+   "size": [
+    5,
+    5
+   ],
+   "look": "Cast-iron and frosted-glass booth bolted beside thick brass dispatch tubes rising from the pavement.",
+   "door": "Narrow sliding brass-framed door with a steamed-over pane and ticket slot."
+  }
+ ],
+ "fixed": [
+  {
+   "kind": "hooded gaslamp post",
+   "look": "Fluted iron standard shedding a small pool of sickly yellow light through rain-streaked glass.",
+   "where": "road"
+  },
+  {
+   "kind": "licensed charcoal standpipe",
+   "look": "Brass municipal tap mounted on a squat cast-iron column packed with a bolted charcoal drum.",
+   "where": "road"
+  },
+  {
+   "kind": "overhead steam main",
+   "look": "Thick lagged iron pipe clamped to stone brackets, dripping dark condensation from flanged joints.",
+   "where": "road"
+  },
+  {
+   "kind": "iron mooring bollard",
+   "look": "Squat mushroom-shaped iron post wrapped in frayed hemp hawsers along the slick quay edge.",
+   "where": "road"
+  },
+  {
+   "kind": "timber jetty pier",
+   "look": "Weathered oak planking on slime-coated pilings jutting out over the dark tidal basin.",
+   "where": "water"
+  },
+  {
+   "kind": "counterweighted sluice-gate",
+   "look": "Heavy iron-and-oak floodgate hung on chains and stone counterweights, crusted with pale mineral salt.",
+   "where": "water"
+  },
+  {
+   "kind": "bronze intake portcullis",
+   "look": "Corroded vertical bronze bars spanning a culvert mouth, choked with tangled pondweed and silt.",
+   "where": "water"
+  },
+  {
+   "kind": "iron dredging crane",
+   "look": "Soot-blackened jib crane bolted to a stone plinth, dangling a rusted chain and iron claw.",
+   "where": "water"
+  }
+ ],
+ "landscape": [
+  {
+   "kind": "low-tide silt bank",
+   "look": "Glistening shelf of black mud exposed along the basin edge, littered with shells and weeds.",
+   "blocks_sight": false
+  },
+  {
+   "kind": "brick aqueduct pier",
+   "look": "Massive soot-stained masonry arch rising above the rooftops, carrying elevated municipal conduits into the haze.",
+   "blocks_sight": true
+  },
+  {
+   "kind": "coal-smog and steam veil",
+   "look": "Low hanging blanket of yellow-grey coal smoke mixed with white vapor from copper boilers.",
+   "blocks_sight": true
+  },
+  {
+   "kind": "stacked fish-crate pile",
+   "look": "Slick leaning stacks of brine-bleached timber crates and tarred barrels crowding the wharf apron.",
+   "blocks_sight": false
+  }
+ ],
+ "openings": {
+  "road": [
+   {
+    "kind": "iron cellar coal-chute",
+    "look": "Hinged cast-iron plate set flush in the wet pavement beside a tenement wall."
+   },
+   {
+    "kind": "vaulted undercroft archway",
+    "look": "Low stone arch recessed beneath a viaduct, closed only by a hanging iron chain."
+   },
+   {
+    "kind": "brick-lined alley passage",
+    "look": "Dark narrow gap between leaning tenements where cobbles vanish into hanging boiler-steam."
+   }
+  ],
+  "water": [
+   {
+    "kind": "arched intake culvert",
+    "look": "Semicircular brick tunnel mouth half-submerged at the waterline behind rusted iron bars."
+   },
+   {
+    "kind": "submerged stone steps",
+    "look": "Slimy limestone stairs descending straight down from the quay wall into the oily water."
+   },
+   {
+    "kind": "sluice bypass spillway",
+    "look": "Narrow gated masonry chute branching sideways off the main outflow into dark stonework."
+   }
+  ],
+  "building": [
+   {
+    "kind": "upper hoist hatch",
+    "look": "Shuttered double timber opening high on a warehouse wall beneath a projecting iron jib."
+   },
+   {
+    "kind": "barred cellar light-well",
+    "look": "Sunken iron-grated pit beside a foundation with a dark, salt-crusted casement behind the bars."
+   },
+   {
+    "kind": "copper pipe-duct louver",
+    "look": "Slatted iron vent set high in brick masonry, trailing thin wisps of white steam."
+   }
+  ]
+ },
+ "everyday": [
+  {
+   "kind": "zinc municipal specimen box",
+   "look": "Dented grey metal case sealed with stamped lead wire and smeared with black river-silt."
+  },
+  {
+   "kind": "fingered brown eel",
+   "look": "Thick dark eel writhing sluggishly on wet stone, its front fins ending in pale digits."
+  },
+  {
+   "kind": "lidded fish bucket",
+   "look": "Staved oak pail oozing dark brine along the seams, weighted down with a flat stone."
+  },
+  {
+   "kind": "iron dredge rake",
+   "look": "Long-handled iron tine rake encrusted with black mud, pondweed, and pale salt flakes."
+  },
+  {
+   "kind": "bullseye oil lantern",
+   "look": "Hooded brass hand-lantern casting a tight cone of yellow light through the drizzle."
+  },
+  {
+   "kind": "charcoal-weave respirator",
+   "look": "Stained canvas muzzle strapped with leather buckles and stuffed with dark granular charcoal."
+  },
+  {
+   "kind": "calcified silt figure",
+   "look": "Rough pale stone-like human form pulled from mud, wrapped hurriedly in wet sacking."
+  },
+  {
+   "kind": "tarred mooring skiff",
+   "look": "Low clinker-built rowboat bobbing against pilings with coils of wet rope and bailing tins."
+  },
+  {
+   "kind": "charcoal tea-wick flask",
+   "look": "Stoppered tin canteen fitted with a blackened cloth filter tied over the spout."
+  },
+  {
+   "kind": "brass-tipped clearing pike",
+   "look": "Eight-foot ash pole ending in a hooked brass head for prodding clogged sluice grates."
+  }
+ ],
+ "people": [
+  {
+   "kind": "night sluice-tender",
+   "look": "Oilskin-coated worker leaning over iron railings with a bullseye lantern and long brass-tipped pike."
+  },
+  {
+   "kind": "harbor mudlark",
+   "look": "Hunched figure in thigh-high rubberized boots sifting low-tide silt with an iron dredge rake."
+  },
+  {
+   "kind": "waterboard watchman",
+   "look": "Heavy-set guard in a gleaming rubberized cape carrying a truncheon and shielded gas-lantern."
+  },
+  {
+   "kind": "dockside fisherman",
+   "look": "Stooped figure in a tarred sou'wester hurrying off a pier with a heavy lidded bucket."
+  },
+  {
+   "kind": "constable on beat",
+   "look": "Tall uniformed officer in a wet wool greatcoat walking briskly with eyes fixed ahead."
+  },
+  {
+   "kind": "respirator-masked boilerman",
+   "look": "Soot-smeared laborer in a leather apron and charcoal muzzle lugging coal buckets to curing sheds."
+  },
+  {
+   "kind": "wharfside washerwoman",
+   "look": "Shawl-wrapped woman carrying a wicker linen basket and glancing warily toward the culvert grates."
+  },
+  {
+   "kind": "harbor trust clerk",
+   "look": "Thin figure in a damp bowler hat clutching oiled-cloth ledgers and a brass ink-case."
+  }
+ ],
+ "start": {
+  "kind": "tidal sluice archway and spillway",
+  "look": "Massive soot-stained limestone arch spanning a frothy outflow, topped by a grated iron catwalk and counterweighted floodgate.",
+  "size": [
+   12,
+   16
+  ],
+  "rooms": [
+   {
+    "kind": "lower dredging steps",
+    "look": "Narrow limestone stairs glazed in black river-slime, descending beside the bronze intake grate."
+   },
+   {
+    "kind": "overhead catwalk gallery",
+    "look": "Perforated iron walkway with riveted railings overlooking the spillway, lit by swinging bullseye lanterns."
+   },
+   {
+    "kind": "sluice-tender gear alcove",
+    "look": "Damp stone recess beside the counterweight chains holding spare clearing pikes, oil cans, and permit ledgers."
+   }
+  ]
+ },
+ "wanted": [
+  "Persistent non-visual atmosphere: smells of boiled cabbage, rancid vinegar, wet flannel, old copper, and coal smog.",
+  "Ambient soundscape: rhythmic hydraulic thuds in buried mains, groaning sluice counterweights, murmuring cisterns, and weeping fish buckets.",
+  "Tidal cycle state that shifts water depth, exposes slime-glazed steps and silt banks, and strands objects on intake grates.",
+  "Civic tension and hydraulic-osmosis rules: dredging permit enforcement, taboo on unfiltered tap water, and whispers rising in scald-steam."
+ ]
+}

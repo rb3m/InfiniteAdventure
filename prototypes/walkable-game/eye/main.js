@@ -1,0 +1,380 @@
+// The village through the surveyor's eyes. The server owns what is true; this page shows it, and says where
+// the player walks, what they touch and what they say.
+import * as THREE from "three";
+import { Materials } from "/lib/materials.js";
+import { Land } from "./land.js";
+import { Nature } from "./nature.js";
+import { Folk } from "./people.js";
+import { clamp, random } from "./random.js";
+import { Room } from "./rooms.js";
+import { trifle } from "./things.js";
+import { Weather } from "./weather.js";
+
+const EYE = 1.62, WALK = 2.9, RUN = 6.4, LOOK = 0.0021, STRIDE = 7, PATH = 90, LEASH = 5, { PI } = Math;
+const $ = (q) => document.querySelector(q), text = (el, words) => { el.textContent = words ?? ""; };
+const get = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error((await r.json()).error); return r.json(); };
+
+const renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.order = "YXZ";
+const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
+const [look, region] = await Promise.all([get("/look.json"), get("/region")]);
+const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look);
+const folk = { out: new Folk(out, look.cloth, materials), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
+const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
+let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy = false, isStriding = null, target = null, focus = null, toldAt = [0, 0], leash = null, shownStory = -1, carded = "";
+
+// --- Talking to the server ---
+
+/** `isRefusal` marks a plain no, after which nothing has changed. Anything else may or may not have happened. */
+async function post(path, body = {}) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, eye: true }) }), answer = await r.json();
+  if (!r.ok) throw Object.assign(new Error(answer.error), { isRefusal: r.status < 500 });
+  return answer;
+}
+
+/** Drops a crumb every pace or so. The trail is what the server is told, so it can check each step. */
+function trail() {
+  const last = crumbs.at(-1) ?? posted;
+  if (!state.room && !state.yard && Math.hypot(me.x - last[0], me.z - last[1]) > 1) crumbs.push([me.x, me.z]);
+}
+
+/** Sends one stretch of the trail. Nobody waits for it while walking. */
+function sendTrail() {
+  const path = crumbs.slice(0, PATH);
+  isStriding = post("/stride", { path }).then((s) => { crumbs.splice(0, path.length); posted = s.at; apply(s); return true; }, async (error) => {
+    // Refused: the page has gone where it may not, so it goes back to where the server has the player.
+    if (error.isRefusal && !isBusy) await reconcile();
+    return false;
+  }).finally(() => { isStriding = null; });
+  return isStriding;
+}
+function stride() { if (!isBusy && !isStriding && !state.room && !state.yard && crumbs.length && Math.hypot(me.x - posted[0], me.z - posted[1]) >= STRIDE) sendTrail(); }
+
+/** Takes up whatever the server holds, once it has finished what it is doing. */
+async function reconcile() {
+  let s;
+  for (let n = 0; n < 200; n++) { s = await get("/eye-state").catch(() => null); if (s && !s.isBusy) break; await new Promise((d) => setTimeout(d, s ? 1000 : 2500)); }
+  if (!s || s.isBusy) return say("The village is not answering. Reload the page.");
+  if (s.seed !== state.seed) return location.reload();
+  if (placeOf(s) === placeOf(state) && Math.hypot(s.at[0] - me.x, s.at[1] - me.z) < 2) { posted = s.at; return apply(s); }
+  await through(() => { posted = s.at; apply(s); arrive(); });
+}
+
+/** Runs one action. The page goes on moving, but nothing else can be done until it ends. */
+async function act(path, body, { isTold = false, link = null, isTrip = false } = {}) {
+  if (isBusy) return;
+  isBusy = true; isTelling = isTold; leash = isTold ? [me.x, me.z] : null; showBusy();
+  const started = Date.now(), clock = isTold && setInterval(() => { const el = $("#story .waiting"); if (el) text(el, `Being told… ${Math.round((Date.now() - started) / 1000)}s`); }, 500);
+  try {
+    // The server must know where the player stands before it judges what they do there.
+    await isStriding;
+    if (!state.room && !state.yard && Math.hypot(me.x - posted[0], me.z - posted[1]) > 0.3) crumbs.push([me.x, me.z]);
+    while (crumbs.length) if (!(await sendTrail())) { await reconcile(); throw Object.assign(new Error("Something was out of step. Try that again."), { isRefusal: true }); }
+    const b = typeof body === "function" ? body() : body;
+    if (!b) return;
+    const before = placeOf(state), next = await post(path, b); isTelling = false;
+    const isMoved = placeOf(next) !== before || (!next.room && Math.hypot(next.at[0] - posted[0], next.at[1] - posted[1]) > 1);
+    if (isTold) $("textarea").value = "";
+    used = link;
+    if (isMoved) await through(() => { crumbs = []; posted = next.at; const isFromInside = before !== "out"; apply(next); arrive(isFromInside); if (isTrip) faceDoor(body.building); });
+    else apply(next);
+  } catch (error) { isTelling = false; say(error.isRefusal ? error.message : "The answer was lost on the way. Checking what happened."); if (!error.isRefusal) await reconcile(); renderStory(true); } finally { clearInterval(clock); isBusy = false; leash = null; showBusy(); }
+}
+const placeOf = (s) => s.room?.id ?? (s.yard ? `yard${s.yard.at}` : "out");
+async function through(change) {
+  $("#black").classList.add("on"); await new Promise((d) => setTimeout(d, 230));
+  try { crumbs = []; await change(); toldAt = [me.x, me.z]; await land.load(state.hexes, me.x, me.z); } finally { $("#black").classList.remove("on"); }
+}
+
+// --- Showing what the server says ---
+
+let sky = "";
+function apply(s) {
+  const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (JSON.stringify(s.room) !== JSON.stringify(state.room) || s.clock.dark !== state.clock.dark));
+  state = s;
+  const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
+  if (now !== sky) { sky = now; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
+  if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
+  folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
+  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderJournal();
+  text($("#where b"), capital(s.title)); text($("#where span"), `Day ${s.clock.day}, ${s.clock.time}, ${s.clock.part}`); text($("#where i"), s.wounds === "unhurt" ? "" : `You are ${s.wounds}`);
+  showBusy();
+}
+const capital = (t) => t[0].toUpperCase() + t.slice(1);
+
+/** Reflections, from the sky as it is now. */
+let maker, glow;
+function light() { maker ??= new THREE.PMREMGenerator(renderer); const s = new THREE.Scene(), parent = weather.sky.parent; weather.sky.position.set(0, 0, 0); s.add(weather.sky); const old = glow; glow = maker.fromScene(s, 0.03, 0.1, 500); out.environment = glow.texture; parent.add(weather.sky); old?.dispose(); out.environmentIntensity = 0.45; indoors.environment = out.environment; indoors.environmentIntensity = 0.12; }
+
+/** People near the player stand round them, a little apart; others stand where the world has them. */
+function placeOutside(p) {
+  const v = random(p.key)(), here = state.folk.filter((q) => q.at && q.isHere), i = here.indexOf(p);
+  const spread = i < 0 ? 0 : i, a = v * PI * 2 + spread * 2.4, r = Math.hypot(p.at[0] - posted[0], p.at[1] - posted[1]) < 3 ? 2.3 + spread * 0.35 : 0.9;
+  const old = folk.out.people.get(p.key);
+  if (old && old.anchor?.[0] === p.at[0] && old.anchor?.[1] === p.at[1]) return old.to;
+  // Whoever the player is standing with stays where they are, though talk makes them "here" exactly.
+  if (old && p.isHere && Math.hypot(old.to[0] - me.x, old.to[1] - me.z) < 6) { old.anchor = p.at; return old.to; }
+  let best = [p.at[0] + Math.cos(a) * r, p.at[1] + Math.sin(a) * r];
+  for (let k = 0; k < 16 && land.solid && !land.isFree(...best, state.hexes); k++) best = [p.at[0] + Math.cos(a + k * 0.8) * (r + k * 0.12), p.at[1] + Math.sin(a + k * 0.8) * (r + k * 0.12)];
+  queueMicrotask(() => { const o = folk.out.people.get(p.key); if (o) o.anchor = p.at; });
+  return best;
+}
+function placeInside(p) {
+  const old = folk.in.people.get(p.key), r = state.room;
+  if (old && old.anchor === r.id) return old.to;
+  const taken = [...folk.in.people.values()].map((o) => o.to).filter(Boolean), v = random(p.key, r.id), spot = room.spot(r.rect.x + r.rect.w * v.between(0.08, 0.92), r.rect.y + r.rect.d * v.between(0.08, 0.92), [...taken, ...room.ways.map((w) => w.stand)]);
+  queueMicrotask(() => { const o = folk.in.people.get(p.key); if (o) o.anchor = r.id; });
+  return spot;
+}
+
+/** What lies about here, or is held out. */
+let laid = "";
+function layOut() {
+  const now = `${placeOf(state)}/${state.key}/${state.loose}`;
+  if (now === laid) return;
+  laid = now;
+  for (const l of lying) { l.mesh.removeFromParent(); l.mesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  lying.length = 0;
+  const cell = state.room ? null : state.key.startsWith("out:") ? state.key.slice(4).split(",").map((n) => n * 25) : null;
+  state.loose.forEach((kind, i) => {
+    const v = random(state.key, kind, i), mesh = trifle(kind, materials); let x, z, y = 0;
+    if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
+    else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z, state.hexes)) break; } else return;
+    mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; mesh.scale.setScalar(1.5); (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
+  });
+}
+
+/** Puts the player where the server says, just inside the way they came by. */
+function arrive(isFromInside = false) {
+  if (state.room) {
+    const w = room.ways.find((x) => x.link === used) ?? room.ways.find((x) => x.isFront) ?? room.ways[0], at = w ? room.spot(...w.stand) : room.spot(state.room.rect.x + state.room.rect.w / 2, state.room.rect.y + state.room.rect.d / 2);
+    Object.assign(me, { x: at[0], z: at[1], yaw: w?.yaw ?? 0, pitch: -0.04 });
+    return;
+  }
+  const b = land.buildings().reduce((n, x) => (!n || Math.hypot(x.at[0] - state.at[0], x.at[1] - state.at[1]) < Math.hypot(n.at[0] - state.at[0], n.at[1] - state.at[1]) ? x : n), null);
+  if (state.yard) {
+    // Beside the door or gate they came through, a pace towards the middle.
+    const y = state.yard, w = y.ways.find((x) => x.link === used), [x, z] = w ? w.at : y.at, d = Math.hypot(y.at[0] - x, y.at[1] - z) || 1;
+    Object.assign(me, { x: x + ((y.at[0] - x) / d) * Math.min(d, 1.4), z: z + ((y.at[1] - z) / d) * Math.min(d, 1.4), yaw: Math.atan2(x - y.at[0], z - y.at[1]), pitch: 0 });
+    if (!isFree(me.x, me.z)) Object.assign(me, { x: y.at[0], z: y.at[1] });
+    land.gather(me.x, me.z); return;
+  }
+  Object.assign(me, { x: state.at[0], z: state.at[1], pitch: 0 }); land.gather(me.x, me.z); clear();
+  if (isFromInside) me.yaw = b ? Math.atan2(b.at[0] - me.x, b.at[1] - me.z) : 0;
+}
+/** Looks straight at the front door, as somebody does who has just walked up to it. */
+function faceDoor(id) { const b = land.buildings().find((x) => x.id === id); if (b) Object.assign(me, { yaw: Math.atan2(b.dir[1], -b.dir[0]), pitch: 0 }); }
+function clear() { for (let r = 0; r < 12 && !land.isFree(me.x, me.z, state.hexes); r += 0.4) for (let k = 0; k < 12; k++) { const x = state.at[0] + Math.cos(k * 0.524) * r, z = state.at[1] + Math.sin(k * 0.524) * r; if (land.isFree(x, z, state.hexes)) { me.x = x; me.z = z; return; } } }
+
+// --- Words ---
+
+function renderStory(isForced = false) {
+  const last = state.story.at(-1), box = $("#story");
+  // The words waiting for an answer stay up until it comes.
+  if (isTelling || (!isForced && last?.n === shownStory)) return;
+  const fresh = shownStory < 0 ? state.story.slice(-1) : state.story.filter((t) => t.n > shownStory), list = fresh.length ? fresh : state.story.slice(-1);
+  box.replaceChildren(...list.flatMap((t) => [t.action && line("said", t.action), line(t.action || t.can ? "" : "plain", t.telling)].filter(Boolean)));
+  shownStory = last?.n ?? -1; toldAt = [me.x, me.z]; box.hidden = false; box.scrollTop = 0;
+  const names = new Set(state.folk.filter((p) => p.isHere).map((p) => p.key));
+  for (const f of [folk.out, folk.in]) for (const [key, o] of f.people) o.isTalking = names.has(key) && /["“]/.test(last?.telling ?? "");
+}
+const line = (cls, words) => Object.assign(document.createElement("p"), { className: cls, textContent: words });
+let hush;
+function say(words) { const el = $("#say"); text(el, words); el.classList.remove("gone"); clearTimeout(hush); hush = setTimeout(() => el.classList.add("gone"), 3800); }
+
+function renderCard() {
+  // Whoever was last spoken to, or else the only person close by.
+  const people = (state.room ? folk.in : folk.out).people, isClose = (p) => { const o = people.get(p.key); return o && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7; };
+  const here = state.folk.filter((p) => p.isHere && !p.isComing && isClose(p)), p = here.find((q) => q.key === focus) ?? (here.length === 1 ? here[0] : null), card = $("#card");
+  carded = here.map((q) => q.key).join();
+  card.hidden = !p;
+  if (!p) return;
+  text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role, p.state].filter(Boolean).join(", ")); text(card.querySelector("i"), p.faction);
+  const face = card.querySelector(".face");
+  if (!p.isMet) { face.dataset.url = ""; text(face, "You have not spoken yet"); return; }
+  if (face.dataset.url === p.portrait) return;
+  face.dataset.url = p.portrait; text(face, "being painted"); fetchFace(p.portrait);
+}
+/** One request at a time for each face, tried again while it is the one being shown. */
+function fetchFace(url) {
+  const img = new Image(), face = $("#card .face"); img.alt = "";
+  img.onload = () => { if (face.dataset.url === url) face.replaceChildren(img); };
+  img.onerror = () => setTimeout(() => { if (face.dataset.url === url) fetchFace(url); }, 12000);
+  img.src = url;
+}
+function showBusy() { for (const b of document.querySelectorAll("#menu [data-wait], #talk form button")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
+
+/** The journal, open beside the view on a wide window. Newest first; it stays where it was scrolled to. */
+let journalled = "";
+const el = (tag, cls, words, ...inside) => { const e = Object.assign(document.createElement(tag), { className: cls, textContent: words ?? "" }); e.append(...inside); return e; };
+function renderJournal() {
+  const { journal, factions, promises, seed } = state, now = JSON.stringify([seed, journal, factions, promises]), box = $("#journal div");
+  if (now === journalled) return;
+  journalled = now;
+  const DRAWN = { for: "You have drawn it as they wish.", against: "You have drawn it against them." }, high = box.scrollHeight, from = box.scrollTop;
+  box.replaceChildren(
+    el("h2", "", "Seen, heard and told"), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", `Day ${j.day}, ${String(j.hour).padStart(2, "0")}:00, ${j.how}`), j.text)) : [el("p", "none", "Nothing yet.")]),
+    el("h2", "", "Factions and the survey"), ...(factions.length ? factions.map((f) => el("p", "note", "", el("b", "", capital(f.name)), el("small", "", f.feeling), f.wish ? `Want: ${f.wish} ${DRAWN[f.drawn] ?? "Not drawn yet."}` : "You do not know what they want of the survey.")) : [el("p", "none", "You have not heard of any.")]),
+    ...(promises.length ? [el("h2", "", "Promises"), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
+  );
+  // Somebody reading further down is not moved by a new line at the top.
+  box.scrollTop = from > 4 ? from + box.scrollHeight - high : 0;
+}
+
+/** A place the player spoke of going to. They are only taken there if they say so, and have been there before. */
+let answered = -1;
+function renderTrip() {
+  const { trip, turn } = state, box = $("#trip");
+  box.hidden = !trip || answered === turn;
+  text(box.querySelector("p"), trip?.words); for (const b of box.querySelectorAll("button")) b.hidden = !trip?.canGo;
+}
+const isAsked = () => !$("#trip").hidden && state.trip.canGo && !isBusy;
+function answerTrip(isYes) {
+  if (!isAsked()) return;
+  const { building } = state.trip; answered = state.turn; renderTrip();
+  if (isYes) act("/walk", { building }, { isTrip: true });
+}
+
+function speak(words) {
+  if (isBusy || !words.trim()) return;
+  $("#story").replaceChildren(line("said", words), line("plain waiting", "Being told… 0s")); shownStory = state.story.at(-1)?.n ?? -1;
+  act("/turn", { words }, { isTold: true });
+}
+function listen() { $("#story").replaceChildren(line("plain waiting", "Being told… 0s")); shownStory = state.story.at(-1)?.n ?? -1; act("/turn", {}, { isTold: true }); }
+
+// --- What the player is looking at ---
+
+const REACH = { person: 4.2, door: 3, thing: 2.3 };
+function candidates() {
+  const list = [], people = state.room ? folk.in : folk.out;
+  for (const o of people.people.values()) list.push({ type: "person", at: o.body.position, y: 1.4, info: o.info, reach: REACH.person, words: `${o.info.name ?? capital(o.info.words)}${o.info.isComing ? ": hear what they want" : ": talk"}`, run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
+  for (const l of lying) list.push({ type: "thing", at: l.mesh.position, y: 0.1, reach: REACH.thing, words: `Pick up ${l.kind}`, run: () => act("/take", { kind: l.kind }) });
+  const go = (w, id) => () => act("/walk", { way: id }, { link: w.link }), note = (s) => (s === "open" ? "" : ` (${s})`);
+  if (state.room) for (const w of room.ways) list.push({ type: "door", at: w, y: 1.1, reach: REACH.door, words: `${w.where === "up" || w.where === "down" ? `Go ${w.where}` : w.to === "outside" ? "Go outside" : "Go through"}: ${w.kind}${note(w.state)}`, run: go(w, w.id) });
+  else if (state.yard) for (const w of state.yard.ways) list.push({ type: "door", at: { x: w.at[0], z: w.at[1] }, y: 1.1, reach: 3.4, words: `Go through: ${w.kind}${note(w.state)}`, run: go(w, w.id) });
+  else {
+    for (const b of land.solid?.boxes ?? []) {
+      const [ux, uz] = b.dir, i = b.front.x - b.w / 2, j = -b.d / 2, d = state.doors.find((x) => x.building === b.id);
+      list.push({ type: "door", at: { x: b.at[0] + ux * i - uz * j, z: b.at[1] + uz * i + ux * j }, y: 1.1, reach: REACH.door, words: `Go in: the ${b.kind}${d ? (d.guarded ? " (somebody bars the way)" : note(d.state)) : ""}`, run: () => act("/walk", () => { const now = state.doors.find((x) => x.building === b.id); if (!now) { say("You cannot reach the door from here."); return null; } return { way: now.id }; }, { link: `${b.id}/front` }) });
+    }
+    for (const m of state.mouths) list.push({ type: "door", at: { x: m.at[0], z: m.at[1] }, y: 0.4, reach: 3.5, words: `Climb into ${m.kind}`, run: go(m, m.id) });
+  }
+  return list;
+}
+const aim = new THREE.Vector3(), way = new THREE.Vector3();
+function find() {
+  camera.getWorldDirection(aim); let best = null, score = 0.8;
+  for (const c of candidates()) { way.set(c.at.x - me.x, c.y - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : 0); if (facing > score) { score = facing; best = c; } }
+  target = best;
+  const hint = $("#hint");
+  if (!best || isBusy || document.activeElement === $("textarea")) return text(hint, "");
+  const kbd = Object.assign(document.createElement("kbd"), { textContent: "E" }); hint.replaceChildren(kbd, ` ${best.words}`);
+}
+
+// --- Moving ---
+
+const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.55 && Math.abs(j) < state.yard.d / 2 - 0.55; } return land.isFree(x, z, state.hexes) && ![...folk.out.people.values()].some((o) => Math.hypot(o.body.position.x - x, o.body.position.z - z) < 0.5); };
+function move(dt) {
+  const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");
+  me.yaw += (has("ArrowLeft") - has("ArrowRight")) * dt * 1.9;
+  if (!ahead && !aside) return;
+  const go = ((has("ShiftLeft", "ShiftRight") && !state.room ? RUN : state.room ? 2.2 : WALK) * dt) / Math.hypot(ahead, aside), dx = (-Math.sin(me.yaw) * ahead + Math.cos(me.yaw) * aside) * go, dz = (-Math.cos(me.yaw) * ahead - Math.sin(me.yaw) * aside) * go;
+  const may = (x, z) => (!leash || Math.hypot(x - leash[0], z - leash[1]) < LEASH) && (isFree(x, z) || !isFree(me.x, me.z));
+  if (may(me.x + dx, me.z)) me.x += dx;
+  if (may(me.x, me.z + dz)) me.z += dz;
+  me.step += Math.hypot(dx, dz); trail();
+}
+
+// --- Hands ---
+
+const type = () => { keys.clear(); document.exitPointerLock?.(); $("textarea").focus(); };
+const hold = () => { $("textarea").blur(); $("#view").focus(); $("#view").requestPointerLock?.()?.catch?.(() => {}); };
+const map = $("#map");
+async function openMap() {
+  if (isBusy) return;
+  // The map opens where the player really is.
+  await isStriding; while (crumbs.length) if (!(await sendTrail())) break;
+  document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = "/"; f.title = "Map and journal"; map.append(f); map.showModal(); }
+map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
+const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false) };
+document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
+$("form").addEventListener("submit", (e) => { e.preventDefault(); const words = $("textarea").value; hold(); speak(words); });
+$("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
+addEventListener("keydown", (e) => {
+  if (map.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("button")) return;
+  if (e.code === "Enter") { e.preventDefault(); return type(); }
+  if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
+  if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
+  if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run(); return; }
+  keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
+});
+addEventListener("keyup", (e) => keys.delete(e.code)); addEventListener("blur", () => keys.clear());
+$("#view").addEventListener("click", hold);
+// The wheel turns the journal's pages even while the mouse is held by the view.
+$("#view").addEventListener("wheel", (e) => $("#journal div").scrollBy({ top: e.deltaY }), { passive: true });
+// When the page takes the mouse back, the browser reports its whole way from the text box as one movement.
+// That, and any other leap no hand could make, must not turn the player's head.
+const LEAP = 220, SETTLING = 150; let caughtAt = -Infinity;
+document.addEventListener("pointerlockchange", () => { caughtAt = performance.now(); });
+const isLeap = (e) => performance.now() - caughtAt < SETTLING || Math.hypot(e.movementX, e.movementY) > LEAP;
+addEventListener("mousemove", (e) => { if (isLeap(e)) return; if (document.pointerLockElement !== $("#view") && !(e.buttons & 1 && e.target === $("#view"))) return; me.yaw -= e.movementX * LOOK; me.pitch = clamp(me.pitch - e.movementY * LOOK, -1.4, 1.4); });
+
+// --- Chimney smoke ---
+
+const puff = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(210,208,200,.55)"); r.addColorStop(1, "rgba(210,208,200,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const smoke = Array.from({ length: 48 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false })); s.userData.i = i; s.visible = false; out.add(s); return s; });
+let stacks = [];
+function pickStacks() { stacks = land.smoke.filter((b) => Math.hypot(b.at[0] - me.x, b.at[1] - me.z) < 130).sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[1] - me.z) - Math.hypot(b.at[0] - me.x, b.at[1] - me.z)).slice(0, 8); }
+function drift(time) { for (const s of smoke) { const b = stacks[Math.floor(s.userData.i / 6)]; s.visible = Boolean(b); if (!b) continue; const t = ((time * 0.13 + s.userData.i / 6 + b.w) % 1), x = -(b.w / 2 - 0.65), high = (b.upper ? 5.1 : 2.9) + Math.min(b.w, b.d) * 0.5 + 1.4; s.position.set(b.at[0] + b.dir[0] * x + t * 2.6, high + t * 5, b.at[1] + b.dir[1] * x + t * 1.1); s.scale.setScalar(0.7 + t * 2.6); s.material.opacity = (1 - t) * 0.7; } }
+
+// --- For the telemetry file ---
+
+const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open ? "map" : isTelling ? "waiting" : document.activeElement === $("textarea") ? "typing" : "world");
+const PAGE = Math.random().toString(36).slice(2); let saidAt = 0, saidScreen = "";
+/** Says what is on screen: at once when it changes, and otherwise every few seconds. */
+function sayHere() {
+  const screen = onScreen();
+  if (screen === saidScreen && performance.now() - saidAt < 4000) return;
+  saidAt = performance.now(); saidScreen = screen;
+  fetch("/here", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: PAGE, screen, looking: screen === "world" ? target?.words : null }) }).catch(() => {});
+}
+
+// --- Every frame ---
+
+const frames = [];
+let last = performance.now(), lastFind = 0, lastStep = 0, isLoading = false;
+/** The picture fills whatever the journal leaves of the window. */
+function resize() { const { clientWidth: w, clientHeight: h } = renderer.domElement; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+function frame(now) {
+  const real = now - last, dt = Math.min(0.05, real / 1000), time = now / 1000; last = now; frames.push(real); if (frames.length > 300) frames.shift();
+  if ($("#start").hidden && !map.open) move(dt);
+  camera.position.set(me.x, EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
+  const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;
+  lantern[isIn ? 1 : 0].intensity = isDim && state.carried.some((c) => /lantern/.test(c)) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, 1.25, me.z - Math.sin(me.yaw) * 0.35);
+  if (isIn) room.flicker(time);
+  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => land.growth(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
+  (isIn ? folk.in : folk.out).update(time, dt, camera.position);
+  renderer.toneMappingExposure = isIn ? (isDim ? 1.5 : 1.15) : weather.exposure;
+  renderer.render(scene, camera);
+  if (now - lastFind > 120) {
+    lastFind = now; find();
+    if ([...(isIn ? folk.in : folk.out).people.values()].filter((o) => !o.info.isComing && o.info.isHere && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7).map((o) => o.info.key).sort().join() !== carded.split(",").sort().join()) renderCard();
+    // Words said back there make way for the view.
+    if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;
+  }
+  if (now - lastStep > 500) { lastStep = now; stride(); if (!isIn && !isLoading) { isLoading = true; land.load(state.hexes, me.x, me.z).then((added) => { if (added) { nature.at = null; pickStacks(); land.setMarks(state.marks); } }).finally(() => { isLoading = false; }); pickStacks(); } }
+}
+
+state = await get("/eye-state"); posted = state.at; me.x = state.at[0]; me.z = state.at[1];
+await land.load(state.hexes, me.x, me.z); land.gather(me.x, me.z);
+const first = state; state = undefined; apply(first); arrive(); if (!first.room) me.yaw = Math.atan2(me.x - region.town.at[0], me.z - region.town.at[1]);
+text($("#name"), region.name); text($("#who"), `${region.player}. ${region.who}`); pickStacks();
+if (first.isBusy) { isBusy = true; showBusy(); say("The last turn is still being told."); reconcile().finally(() => { isBusy = false; showBusy(); }); }
+renderer.setAnimationLoop(frame);
+sayHere(); setInterval(sayHere, 500); document.addEventListener("visibilitychange", sayHere);
+Object.assign($("#go"), { disabled: false, textContent: "Go in" }); $("#go").focus(); $("#go").addEventListener("click", () => { $("#start").hidden = true; hold(); });
+window.eye = { me, land, nature, folk, room, weather, renderer, frames, camera, act, speak, get state() { return state; }, get target() { return target; }, begin() { $("#start").hidden = true; }, stand(x, z, yaw = me.yaw, pitch = 0) { Object.assign(me, { x, z, yaw, pitch }); if (!state.room) { land.gather(x, z); crumbs = []; posted = [x, z]; } } };

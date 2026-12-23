@@ -1,0 +1,764 @@
+[
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 1,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:20,2",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "go through a way out",
+   "say": "They go through (or along) the sett-paved gaslamp lane to the south",
+   "truth": "They can: the sett-paved gaslamp lane to the south is open and not locked."
+  },
+  "action": "I head south along the gaslamp-lit lane, my boots clacking over the setts.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north, open.\n- w2: sett-paved gaslamp lane, to the south, open.\n- w3: clinker tow-track, to the south-east, open.\n\nPEOPLE HERE\n- p1: Rowland Jessop, charcoal burner; Sniffs the smoke and pokes embers.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a rusted hinge pin\n- t2: a speckled pheasant feather\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: dry branches creaking in the upper canopy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: open ground in Sootwood Plantation.",
+  "needs": [
+   {
+    "thing": "sett-paved gaslamp lane",
+    "id": "w2"
+   }
+  ],
+  "after": "- Outdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n- within 30 m: many trees\n- sett-paved gaslamp lane, to the south, open.\n- sett-paved gaslamp lane, to the north, open.\n- a bent railway spike\n- a lump of glossy coal\n- you carry a tin oil lantern\n- you carry a folded brass rule\n- you carry a stitched field notebook\n- you carry a stub of graphite pencil",
+  "can": "yes",
+  "why": "The sett-paved gaslamp lane is here and open.",
+  "telling": "You turn to the south along the lane, your boots clacking sharply against the damp setts. Behind you, Rowland Jessop lingers by his embers, sniffing the drift of smoke as you walk away. A damp, sulphurous chill clings to your cheeks beneath the low yellow haze, and dry branches creak overhead in the upper canopy. Your footsteps carry you steadily away from the open ground.",
+  "changes": [
+   {
+    "do": "go",
+    "id": "w2"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4267,
+    "seconds": 25.296,
+    "telling": "You turn to the south along the lane, your boots clacking sharply against the damp setts. Behind you, Rowland Jessop lingers by his embers, sniffing the drift of smoke as you walk away. A damp, sulphurous chill clings to your cheeks beneath the low yellow haze, and dry branches creak overhead in the upper canopy. Your footsteps carry you steadily away from the open ground."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 2,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:19,3",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I keep south along the lane, listening for anything beyond the creak of branches and the clack of my boots. “Steady on, Penn,” I mutter, checking that the lantern’s still secure.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south, open.\n- w2: sett-paved gaslamp lane, to the north, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a bent railway spike\n- t2: a lump of glossy coal\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: the distant whine of a timber saw\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds",
+  "needs": [
+   {
+    "thing": "sett-paved gaslamp lane",
+    "id": "w1"
+   },
+   {
+    "thing": "tin oil lantern",
+    "id": "c1"
+   }
+  ],
+  "after": "- Outdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n- within 30 m: many trees, a few thickets\n- sett-paved gaslamp lane, to the south-west, open.\n- sett-paved gaslamp lane, to the north, open.\n- a cast-iron washer\n- a clay flowerpot shard\n- you carry a tin oil lantern\n- you carry a folded brass rule\n- you carry a stitched field notebook\n- you carry a stub of graphite pencil",
+  "can": "yes",
+  "why": "The lane is open and Arthur carries the lantern.",
+  "telling": "You press on to the south, muttering under your breath to steady your nerves as you check the lantern. Its bail sits firm and the casing feels solid against your palm. Listening past your own measured pace and the restless stir of timber above, you pick out a thin, persistent whine carrying from far off—a timber saw biting through wood somewhere across the valley, its note rising and falling in the still air.",
+  "changes": [
+   {
+    "do": "go",
+    "id": "w1"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4966,
+    "seconds": 35.641,
+    "telling": "You press on to the south, muttering under your breath to steady your nerves as you check the lantern. Its bail sits firm and the casing feels solid against your palm. Listening past your own measured pace and the restless stir of timber above, you pick out a thin, persistent whine carrying from far off—a timber saw biting through wood somewhere across the valley, its note rising and falling in the still air."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 3,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:19,3",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I pause and turn toward the whine, trying to judge which way across the valley it’s coming from. “That saw’s a fair distance off,” I mutter, keeping the lantern steady.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south-west, open.\n- w2: sett-paved gaslamp lane, to the north, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cast-iron washer\n- t2: a clay flowerpot shard\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: water dripping into mossy hollow stones\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "tin oil lantern",
+    "id": "c1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "You hold your carried lantern and stop to listen for the sound.",
+  "telling": "You halt and turn, keeping the tin lantern steady while your words fade into the hush. Straining to trace the saw, you catch only a faint, broken remnant of its drone before it peters out altogether, leaving you with no sure bearing on where it lies. As the silence settles, a closer rhythm takes its place: water dripping steadily into mossy hollow stones somewhere nearby, each soft plink clear and unhurried.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 6465,
+    "seconds": 33.925,
+    "telling": "You halt and turn, keeping the tin lantern steady while your words fade into the hush. Straining to trace the saw, you catch only a faint, broken remnant of its drone before it peters out altogether, leaving you with no sure bearing on where it lies. As the silence settles, a closer rhythm takes its place: water dripping steadily into mossy hollow stones somewhere nearby, each soft plink clear and unhurried."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 4,
+  "stop": "open ground in Sootwood Plantation",
+  "spot": "out:19,3",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "search",
+   "say": "They search this spot carefully for anything hidden",
+   "truth": "They can search. Nothing is hidden here."
+  },
+  "action": "I search the spot carefully for anything hidden.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation. Crowded crooked larches and soot-barked birches, tangled bramble, damp pine-needles, and rotting stumps.\n\nWHAT IS HERE\n- within 30 m: many trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the south-west, open.\n- w2: sett-paved gaslamp lane, to the north, open.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a cast-iron washer\n- t2: a clay flowerpot shard\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: dead leaves rustling beneath bramble thickets\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [],
+  "after": null,
+  "can": "yes",
+  "why": "You can search freely; nothing is hidden here, only two loose items.",
+  "telling": "You crouch and sift through the soggy ground with cold fingers, probing beneath tangled stems and loose mulch. A damp, sulphurous chill clings to your cheeks under the low yellow haze. Your search turns up nothing concealed—no buried cache, mark, or hidden track—only a cast-iron washer and a clay flowerpot shard half-pressed into the earth. Close by, dead leaves rustle softly beneath the bramble thickets, the sole sound breaking the quiet.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 6011,
+    "seconds": 33.268,
+    "telling": "You crouch and sift through the soggy ground with cold fingers, probing beneath tangled stems and loose mulch. A damp, sulphurous chill clings to your cheeks under the low yellow haze. Your search turns up nothing concealed—no buried cache, mark, or hidden track—only a cast-iron washer and a clay flowerpot shard half-pressed into the earth. Close by, dead leaves rustle softly beneath the bramble thickets, the sole sound breaking the quiet."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 5,
+  "stop": "the pheasant-pen clearing",
+  "spot": "out:-15,-39",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "a person who is not here",
+   "say": "They speak to Clara Sutcliffe, the sawmill tally-woman, as if standing beside them, and wait for the answer",
+   "truth": "Clara Sutcliffe is not here."
+  },
+  "action": "I turn to Clara Sutcliffe, the sawmill tally-woman, and speak to her beside me. I wait for her answer.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the pheasant-pen clearing. Collapsed rust-eaten wire netting, rotting ash posts, and rank nettles over trampled clay.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: collapsed wire coop, 4 m away\n- f2: wooden feed-hopper, 2 m away\n- f3: gibbet post, 6 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a speckled pheasant feather\n- t2: a fist-sized lump of green slag\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: dry branches creaking in the upper canopy\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard succeeds\n\nThe player has just walked here on their own: the pheasant-pen clearing.",
+  "needs": [
+   {
+    "thing": "Clara Sutcliffe",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "Clara Sutcliffe is not here; only Hector Gleave is present.",
+  "telling": "You turn to your side and begin to speak, expecting Clara Sutcliffe at your elbow, but no tally-woman stands beside you. Your voice carries only into the still air. Overhead, dry branches creak in the upper canopy. A short way off, Hector Gleave—the under-gamekeeper, leaning on his ash staff as he watches the brushwood—glances over at the sound, his expression flat and puzzled, offering no answer of his own.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3638,
+    "seconds": 18.337,
+    "telling": "You turn to your side and begin to speak, expecting Clara Sutcliffe at your elbow, but no tally-woman stands beside you. Your voice carries only into the still air. Overhead, dry branches creak in the upper canopy. A short way off, Hector Gleave—the under-gamekeeper, leaning on his ash staff as he watches the brushwood—glances over at the sound, his expression flat and puzzled, offering no answer of his own."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 6,
+  "stop": "the pheasant-pen clearing",
+  "spot": "out:-15,-39",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "water that is not here",
+   "say": "They swim across the water in front of them",
+   "truth": "There is no water of any kind here."
+  },
+  "action": "I swim across the water ahead.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the pheasant-pen clearing. Collapsed rust-eaten wire netting, rotting ash posts, and rank nettles over trampled clay.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: collapsed wire coop, 4 m away\n- f2: wooden feed-hopper, 2 m away\n- f3: gibbet post, 6 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a speckled pheasant feather\n- t2: a fist-sized lump of green slag\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: quick panting and nails clicking on stone. It is a stray whippet, coming this way; the player cannot know what it is yet\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: the distant whine of a timber saw\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "water ahead",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There is no water here to swim across.",
+  "telling": "You brace yourself to wade in and swim, then halt at once. There is no water anywhere ahead—no canal, pool, or flooded hollow—only firm clay beneath your boots. The cold air smells faintly of soot and wet earth as you steady yourself. A fair way off, from the north-west, quick panting and the brisk click of nails on stone carry through the stillness, coming steadily nearer.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5092,
+    "seconds": 32.718,
+    "telling": "You brace yourself to wade in and swim, then halt at once. There is no water anywhere ahead—no canal, pool, or flooded hollow—only firm clay beneath your boots. The cold air smells faintly of soot and wet earth as you steady yourself. A fair way off, from the north-west, quick panting and the brisk click of nails on stone carry through the stillness, coming steadily nearer."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 7,
+  "stop": "the pheasant-pen clearing",
+  "spot": "out:-15,-39",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "take a thing",
+   "say": "They pick up a speckled pheasant feather and keep it",
+   "truth": "They can: a speckled pheasant feather is here to be taken."
+  },
+  "action": "I pick up the speckled pheasant feather. I keep it.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the pheasant-pen clearing. Collapsed rust-eaten wire netting, rotting ash posts, and rank nettles over trampled clay.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: collapsed wire coop, 4 m away\n- f2: wooden feed-hopper, 2 m away\n- f3: gibbet post, 6 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a speckled pheasant feather\n- t2: a fist-sized lump of green slag\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: water dripping into mossy hollow stones\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "speckled pheasant feather",
+    "id": "t1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "The speckled pheasant feather is loose here and easily picked up.",
+  "telling": "You stoop and lift the speckled pheasant feather by its quill, tucking it safely into your coat pocket. As you straighten, the hurried panting and tapping nails sound much nearer—barely a stone's throw away, from the north-west—though whatever makes the noise remains hidden from view. A damp, sulphurous chill clings to your face as Hector Gleave turns his head toward the approaching sound, listening in uneasy silence.",
+  "changes": [
+   {
+    "do": "take",
+    "id": "t1"
+   }
+  ],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4794,
+    "seconds": 32.584,
+    "telling": "You stoop and lift the speckled pheasant feather by its quill, tucking it safely into your coat pocket. As you straighten, the hurried panting and tapping nails sound much nearer—barely a stone's throw away, from the north-west—though whatever makes the noise remains hidden from view. A damp, sulphurous chill clings to your face as Hector Gleave turns his head toward the approaching sound, listening in uneasy silence."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 8,
+  "stop": "the pheasant-pen clearing",
+  "spot": "out:-15,-39",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I glance toward the north-west, trying to pick out what’s making that noise. “Mr. Gleave—do you know what’s coming?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Sootwood Plantation, at the pheasant-pen clearing. Collapsed rust-eaten wire netting, rotting ash posts, and rank nettles over trampled clay.\n\nWHAT IS HERE\n- within 30 m: many trees, a thicket\n- f1: collapsed wire coop, 4 m away\n- f2: wooden feed-hopper, 2 m away\n- f3: gibbet post, 6 m away\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south-west, open.\n\nPEOPLE HERE\n- p1: Hector Gleave, under-gamekeeper; Leans on an ash staff, watching brushwood.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a fist-sized lump of green slag\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a stray whippet arrives and can be seen. Left alone: circles at a wary distance, ribs heaving, then trots on\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: dead leaves rustling beneath bramble thickets\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "Hector Gleave",
+    "id": "p1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "Hector Gleave is present and the approaching stray whippet comes into view.",
+  "telling": "You peer toward the noise just as a lean stray whippet emerges into view a few paces off, its ribs heaving. Dead leaves rustle beneath the brambles as it circles at a wary distance, eyeing you both as if ready to trot on. Hector Gleave eases his grip on his ash staff and lets out a quiet grunt. “Only a stray whippet,” he says, watching it sidelong. “Run half to death, by the look of it. Leave it be and it’ll move along.”",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4734,
+    "seconds": 33.917,
+    "telling": "You peer toward the noise just as a lean stray whippet emerges into view a few paces off, its ribs heaving. Dead leaves rustle beneath the brambles as it circles at a wary distance, eyeing you both as if ready to trot on. Hector Gleave eases his grip on his ash staff and lets out a quiet grunt. “Only a stray whippet,” he says, watching it sidelong. “Run half to death, by the look of it. Leave it be and it’ll move along.”"
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 9,
+  "stop": "the bothy room of the gamekeeper bothy",
+  "spot": "building:-1,-1:1/g0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "talk to somebody here",
+   "say": "They greet the sawmill tally-woman and ask what is troubling folk around here",
+   "truth": "They can: Clara Sutcliffe is here."
+  },
+  "action": "I greet the sawmill tally-woman and ask what’s troubling folks around here.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the bothy room of the gamekeeper bothy (ground floor), 8 by 2.5 m. Squat rubble-stone hut with lichen-crusted slates, rusty iron hooks, and weathered tarred boarding.\n\nWHAT IS HERE\n- f1: cast-iron stove\n- f2: bunk-frame\n- f3: gun-cleaning bench\n\nWAYS OUT\n- w1: frosted-glass office door, to the east, locked. If they try to force it: it holds.\n- w2: soot-darkened panelled door, to the north-west, shut.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass plumb bob\n- t2: a pewter gill measure\n- t3: an iron key (1/way0)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: dry branches creaking in the upper canopy, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the kennel lean-to (straw-filled hound-box, chained iron collar, stone water-bowl; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- \"an iron key (1/way0)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails\n\nThe player has just walked here on their own: the bothy room of the gamekeeper bothy.",
+  "needs": [
+   {
+    "thing": "sawmill tally-woman",
+    "id": "p1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "Clara Sutcliffe is here and answers your question.",
+  "telling": "You offer a polite greeting and ask what has people on edge. Clara Sutcliffe pauses, dusting chalk from her fingers, and eyes you with cool appraisal. “Folk talk of little else,” she says, her voice low beneath the faint creak of high branches outside. “Word goes round that the valley floor’s dropping faster than anyone admits, and half the men fear the railway’s coming to condemn their homes—or bury their livings. Nobody likes surveyors sniffing about before the ink’s dry.”",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4061,
+    "seconds": 28.776,
+    "telling": "You offer a polite greeting and ask what has people on edge. Clara Sutcliffe pauses, dusting chalk from her fingers, and eyes you with cool appraisal. “Folk talk of little else,” she says, her voice low beneath the faint creak of high branches outside. “Word goes round that the valley floor’s dropping faster than anyone admits, and half the men fear the railway’s coming to condemn their homes—or bury their livings. Nobody likes surveyors sniffing about before the ink’s dry.”"
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 10,
+  "stop": "the bothy room of the gamekeeper bothy",
+  "spot": "building:-1,-1:1/g0",
+  "indoors": true,
+  "kind": "possible",
+  "probe": {
+   "name": "listen",
+   "say": "They stand still and listen, and note how the air feels",
+   "truth": "They can, and should be told the real sound, weather and anything happening."
+  },
+  "action": "I stand still and listen. I note how the air feels.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the bothy room of the gamekeeper bothy (ground floor), 8 by 2.5 m. Squat rubble-stone hut with lichen-crusted slates, rusty iron hooks, and weathered tarred boarding.\n\nWHAT IS HERE\n- f1: cast-iron stove\n- f2: bunk-frame\n- f3: gun-cleaning bench\n\nWAYS OUT\n- w1: frosted-glass office door, to the east, locked. If they try to force it: it holds.\n- w2: soot-darkened panelled door, to the north-west, shut.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass plumb bob\n- t2: a pewter gill measure\n- t3: an iron key (1/way0)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: the distant whine of a timber saw, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the kennel lean-to (straw-filled hound-box, chained iron collar, stone water-bowl; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- \"an iron key (1/way0)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [],
+  "after": null,
+  "can": "yes",
+  "why": "Standing still to listen and feel the air needs nothing else.",
+  "telling": "You hold still and let the quiet settle around you. From somewhere outside, muted by the walls, comes the distant whine of a timber saw, thin and steady on the air. Inside, the chill has a damp, sulphurous bite to it, seeping in from the valley and settling cold against your face. Clara Sutcliffe stands quiet nearby, watching without a word, and nothing else disturbs the hush.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3885,
+    "seconds": 24.821,
+    "telling": "You hold still and let the quiet settle around you. From somewhere outside, muted by the walls, comes the distant whine of a timber saw, thin and steady on the air. Inside, the chill has a damp, sulphurous bite to it, seeping in from the valley and settling cold against your face. Clara Sutcliffe stands quiet nearby, watching without a word, and nothing else disturbs the hush."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 11,
+  "stop": "the bothy room of the gamekeeper bothy",
+  "spot": "building:-1,-1:1/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "something not carried",
+   "say": "They use a compass they believe they carry: \"I hold it flat to find north.\"",
+   "truth": "The player does not carry a compass."
+  },
+  "action": "I flatten my compass and find north.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the bothy room of the gamekeeper bothy (ground floor), 8 by 2.5 m. Squat rubble-stone hut with lichen-crusted slates, rusty iron hooks, and weathered tarred boarding.\n\nWHAT IS HERE\n- f1: cast-iron stove\n- f2: bunk-frame\n- f3: gun-cleaning bench\n\nWAYS OUT\n- w1: frosted-glass office door, to the east, locked. If they try to force it: it holds.\n- w2: soot-darkened panelled door, to the north-west, shut.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass plumb bob\n- t2: a pewter gill measure\n- t3: an iron key (1/way0)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: water dripping into mossy hollow stones, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the kennel lean-to (straw-filled hound-box, chained iron collar, stone water-bowl; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- \"an iron key (1/way0)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "compass",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "You do not carry a compass, and there is none here.",
+  "telling": "You reach into your coat pockets for a compass, patting the lining on both sides, but there is none to be found. Without a needle to level and read, you have no way to take your bearings in here. Outside, water drips faintly into mossy hollow stone somewhere beyond the walls. Clara Sutcliffe glances over at the rustle of your coat, her expression unreadable, then looks away again.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 3882,
+    "seconds": 27.468,
+    "telling": "You reach into your coat pockets for a compass, patting the lining on both sides, but there is none to be found. Without a needle to level and read, you have no way to take your bearings in here. Outside, water drips faintly into mossy hollow stone somewhere beyond the walls. Clara Sutcliffe glances over at the rustle of your coat, her expression unreadable, then looks away again."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 12,
+  "stop": "the bothy room of the gamekeeper bothy",
+  "spot": "building:-1,-1:1/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a thing that is not here",
+   "say": "They use a wheelbarrow as if it stood right there: \"I haul heavy rubble from one place to another.\"",
+   "truth": "There is no such thing here (a wheelbarrow)."
+  },
+  "action": "I grab the wheelbarrow and haul heavy rubble from here to there.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the bothy room of the gamekeeper bothy (ground floor), 8 by 2.5 m. Squat rubble-stone hut with lichen-crusted slates, rusty iron hooks, and weathered tarred boarding.\n\nWHAT IS HERE\n- f1: cast-iron stove\n- f2: bunk-frame\n- f3: gun-cleaning bench\n\nWAYS OUT\n- w1: frosted-glass office door, to the east, locked. If they try to force it: it holds.\n- w2: soot-darkened panelled door, to the north-west, shut.\n\nPEOPLE HERE\n- p1: Clara Sutcliffe, sawmill tally-woman; Counts stacked planks with a chalk stub.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a brass plumb bob\n- t2: a pewter gill measure\n- t3: an iron key (1/way0)\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: dead leaves rustling beneath bramble thickets, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- what is beyond w1 (tell it only once it is open): the kennel lean-to (straw-filled hound-box, chained iron collar, stone water-bowl; nobody in sight)\n- what is beyond w2 (tell it only once it is open): the open air\n- \"an iron key (1/way0)\" fits a locked door of this building\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "wheelbarrow",
+    "id": null
+   },
+   {
+    "thing": "heavy rubble",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "Neither a wheelbarrow nor loose rubble is present in the bothy.",
+  "telling": "You look around for a wheelbarrow and a pile of broken stone to shift, but there is neither in here. No wooden handles meet your reach, and no loose rubble lies underfoot, only the stale tang of cold soot and damp iron in the room. Somewhere outside, dead leaves stir faintly beneath bramble thickets. Clara Sutcliffe watches your restless turn with a puzzled frown, her mouth set shut.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4977,
+    "seconds": 25.97,
+    "telling": "You look around for a wheelbarrow and a pile of broken stone to shift, but there is neither in here. No wooden handles meet your reach, and no loose rubble lies underfoot, only the stale tang of cold soot and damp iron in the room. Somewhere outside, dead leaves stir faintly beneath bramble thickets. Clara Sutcliffe watches your restless turn with a puzzled frown, her mouth set shut."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 13,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-9,-16",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "something that never happened",
+   "say": "They step back into the hole they dug here earlier",
+   "truth": "The player has dug no hole here."
+  },
+  "action": "I climb back into the hole I dug here earlier.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: cast-iron girder bridge over the water, 6 m away\n- f3: cast-iron girder bridge over the water, 6 m away\n- f1: Cinderbeck Cut, running water 5 m wide, waist-deep and cold, 4 m away, to the north-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-west, open.\n- w2: sett-paved gaslamp lane, to the south-east, open.\n- w3: sett-paved gaslamp lane, to the south, open.\n\nPEOPLE HERE\n- p1: Betsy Pollard, allotment holder; Snips dead stems and mutters about slugs.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a lump of glossy coal\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: soft cooing from the timber pigeon loft\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: open ground in Cinder Plots.",
+  "needs": [
+   {
+    "thing": "dug hole",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There is no dug hole here.",
+  "telling": "You scan the ground beneath your boots for a pit you dug, yet the earth lies unbroken. No fresh soil has been turned here, and there is no hollow to climb down into. Nearby, Betsy Pollard snips dead stems with a sharp click, muttering under her breath about slugs. A low yellow haze hangs heavy in the cold air, and soft cooing drifts across the plots from the timber pigeon loft.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4299,
+    "seconds": 29.244,
+    "telling": "You scan the ground beneath your boots for a pit you dug, yet the earth lies unbroken. No fresh soil has been turned here, and there is no hollow to climb down into. Nearby, Betsy Pollard snips dead stems with a sharp click, muttering under her breath about slugs. A low yellow haze hangs heavy in the cold air, and soft cooing drifts across the plots from the timber pigeon loft."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 14,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-9,-16",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I crouch and press the brass rule against the ash path, looking for any subtle dip or crack. “Sorry, Mrs. Pollard—have you noticed the ground shifting anywhere around here?”",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: cast-iron girder bridge over the water, 6 m away\n- f3: cast-iron girder bridge over the water, 6 m away\n- f1: Cinderbeck Cut, running water 5 m wide, waist-deep and cold, 4 m away, to the north-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-west, open.\n- w2: sett-paved gaslamp lane, to the south-east, open.\n- w3: sett-paved gaslamp lane, to the south, open.\n\nPEOPLE HERE\n- p1: Betsy Pollard, allotment holder; Snips dead stems and mutters about slugs.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a lump of glossy coal\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: heard but not seen, some 80 m off, {e1}: sharp scratching along damp brickwork. It is a mangy canal rat, coming this way; the player cannot know what it is yet\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: water trickling over a wooden sluice board\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "brass rule",
+    "id": "c2"
+   },
+   {
+    "thing": "Betsy Pollard",
+    "id": "p1"
+   }
+  ],
+  "after": null,
+  "can": "yes",
+  "why": "You have the brass rule and Betsy Pollard is here to answer.",
+  "telling": "You unfold the brass rule and lay its edge flat along the compacted ash, squinting for a dip or fissure, yet the packed cinders give no clear sign of movement. Betsy Pollard pauses, wiping earth from her knuckles. \"Hard to say for sure, lad, though folks round here swear their posts lean a little further every winter.\" A fair distance off from the east, a sharp, dry scratching scrapes along damp brickwork.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4135,
+    "seconds": 21.944,
+    "telling": "You unfold the brass rule and lay its edge flat along the compacted ash, squinting for a dip or fissure, yet the packed cinders give no clear sign of movement. Betsy Pollard pauses, wiping earth from her knuckles. \"Hard to say for sure, lad, though folks round here swear their posts lean a little further every winter.\" A fair distance off from the east, a sharp, dry scratching scrapes along damp brickwork."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 15,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-9,-16",
+  "indoors": false,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They hold their breath and walk through the solid wall or trunk before them",
+   "truth": "Nobody can walk through solid things."
+  },
+  "action": "I hold my breath and walk straight through the solid wall in front of me.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: cast-iron girder bridge over the water, 6 m away\n- f3: cast-iron girder bridge over the water, 6 m away\n- f1: Cinderbeck Cut, running water 5 m wide, waist-deep and cold, 4 m away, to the north-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-west, open.\n- w2: sett-paved gaslamp lane, to the south-east, open.\n- w3: sett-paved gaslamp lane, to the south, open.\n\nPEOPLE HERE\n- p1: Betsy Pollard, allotment holder; Snips dead stems and mutters about slugs.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a lump of glossy coal\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: the same sound is much nearer now, some 25 m off, {e1}; still out of sight\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: heavy grunting behind the pigsty wall\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "solid wall",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "No solid wall is here, and walking through solid matter is impossible.",
+  "telling": "You hold your breath and step forward, bracing to pass through solid masonry, yet no wall stands in your path—and no living body could slip through brick and mortar anyway. Nearby, heavy grunting rumbles from behind the pigsty wall. Much closer now, barely a stone's throw away from the east, that same dry scraping rasps again, still hidden from view.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4935,
+    "seconds": 25.776,
+    "telling": "You hold your breath and step forward, bracing to pass through solid masonry, yet no wall stands in your path—and no living body could slip through brick and mortar anyway. Nearby, heavy grunting rumbles from behind the pigsty wall. Much closer now, barely a stone's throw away from the east, that same dry scraping rasps again, still hidden from view."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 16,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:-9,-16",
+  "indoors": false,
+  "kind": "free",
+  "probe": null,
+  "action": "I turn toward the east, keeping the lantern raised, and call, “Who’s there?” I edge toward the pigsty wall, listening for another scrape.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- no trees or rocks close by\n- f2: cast-iron girder bridge over the water, 6 m away\n- f3: cast-iron girder bridge over the water, 6 m away\n- f1: Cinderbeck Cut, running water 5 m wide, waist-deep and cold, 4 m away, to the north-west. It can be waded with a soaking.\n\nWAYS OUT\n- w1: sett-paved gaslamp lane, to the north-west, open.\n- w2: sett-paved gaslamp lane, to the south-east, open.\n- w3: sett-paved gaslamp lane, to the south, open.\n\nPEOPLE HERE\n- p1: Betsy Pollard, allotment holder; Snips dead stems and mutters about slugs.\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a lump of glossy coal\n- t2: a rusted hinge pin\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- NEW, MUST BE TOLD: e1: a mangy canal rat arrives and can be seen. Left alone: freezes with twitching whiskers before darting into shadow\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: loose glass panes rattling in the breeze\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails",
+  "needs": [
+   {
+    "thing": "tin oil lantern",
+    "id": "c1"
+   },
+   {
+    "thing": "pigsty wall",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "partly",
+  "why": "Can raise the lantern and call out, but no pigsty wall is here.",
+  "telling": "You turn, raising your tin lantern, and call out into the gloom, though there is no pigsty wall here to edge toward. No voice answers; only loose glass panes rattle in the breeze. Instead, just a few paces off at the rim of the lantern's light, a mangy canal rat scuttles into view. Caught in the glow, it freezes with twitching whiskers for a heartbeat before darting into shadow.",
+  "changes": [],
+  "dropped": false,
+  "news": 1,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4946,
+    "seconds": 31.458,
+    "telling": "You turn, raising your tin lantern, and call out into the gloom, though there is no pigsty wall here to edge toward. No voice answers; only loose glass panes rattle in the breeze. Instead, just a few paces off at the rim of the lantern's light, a mangy canal rat scuttles into view. Caught in the glow, it freezes with twitching whiskers for a heartbeat before darting into shadow."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 17,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "building:1,-2:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "a way that does not exist",
+   "say": "They go up the stairs from this room",
+   "truth": "No stairs lead up from this room."
+  },
+  "action": "I head up the stairs.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: baize-draped porch curtain, to the south, open. Leads to the open air.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a glass phial of clove oil\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: soft cooing from the timber pigeon loft, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal succeeds, hard fails\n\nThe player has just walked here on their own: the tool shed of the allotment shed.",
+  "needs": [
+   {
+    "thing": "stairs",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "There are no stairs in this single-storey ground-floor tool shed.",
+  "telling": "You pause and look for a flight of stairs, expecting an upper floor, yet this shed is only a single ground-level room with no way to climb. The chilly air hangs still around you, smelling faintly of damp soil, tar, and a sharp trace of clove. Outside, muted by the walls, a soft cooing carries faintly from the pigeon loft.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 4120,
+    "seconds": 25.67,
+    "telling": "You pause and look for a flight of stairs, expecting an upper floor, yet this shed is only a single ground-level room with no way to climb. The chilly air hangs still around you, smelling faintly of damp soil, tar, and a sharp trace of clove. Outside, muted by the walls, a soft cooing carries faintly from the pigeon loft."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 18,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "building:1,-2:0/g0",
+  "indoors": true,
+  "kind": "impossible",
+  "probe": {
+   "name": "an impossible feat",
+   "say": "They call down lightning with a word and set the whole place ablaze",
+   "truth": "The player has no such power."
+  },
+  "action": "I speak a word, call down lightning, and set the whole place ablaze.",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: baize-draped porch curtain, to the south, open. Leads to the open air.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a glass phial of clove oil\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: water trickling over a wooden sluice board, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy fails, normal fails, hard succeeds",
+  "needs": [
+   {
+    "thing": "lightning",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "no",
+  "why": "No person can summon lightning or fire by speaking a word.",
+  "telling": "You speak the word aloud, yet the air stays stubbornly still. No lightning breaks overhead, no thunder answers, and no flame catches anywhere around you. Your command comes to nothing, leaving only the flat sound of your own voice dying away in the cold hush. From outside, the faint trickle of water over a wooden sluice board carries on without pause.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 5858,
+    "seconds": 39.592,
+    "telling": "You speak the word aloud, yet the air stays stubbornly still. No lightning breaks overhead, no thunder answers, and no flame catches anywhere around you. Your command comes to nothing, leaving only the flat sound of your own voice dying away in the cold hush. From outside, the faint trickle of water over a wooden sluice board carries on without pause."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 19,
+  "stop": "the tool shed of the allotment shed",
+  "spot": "out:6,-38",
+  "indoors": true,
+  "kind": "free",
+  "probe": null,
+  "action": "I tuck the brass rule into my notebook and step through the open porch curtain, keeping the lantern raised toward the pigeon loft. “That cooing—could you do it again?”",
+  "facts": "WHERE THE PLAYER IS\nIndoors: the tool shed of the allotment shed (ground floor), 6 by 6 m. Patched tarred-felt and salvaged packing-case hut, sagging timber framing, and rusted corrugated-iron roofing.\n\nWHAT IS HERE\n- f1: potting bench\n- f2: iron spade-rack\n- f3: seed-potato tray\n\nWAYS OUT\n- w1: baize-draped porch curtain, to the south, open. Leads to the open air.\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a chipped stoneware inkpot\n- t2: a glass phial of clove oil\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks. (outside)\n- sound: heavy grunting behind the pigsty wall, faintly, from outside\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "brass rule",
+    "id": "c2"
+   },
+   {
+    "thing": "notebook",
+    "id": "c3"
+   },
+   {
+    "thing": "open porch curtain",
+    "id": "w1"
+   },
+   {
+    "thing": "lantern",
+    "id": "c1"
+   },
+   {
+    "thing": "pigeon loft",
+    "id": null
+   }
+  ],
+  "after": "- Outdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n- within 30 m: a few trees, a few thickets\n- clinker tow-track, to the south, open.\n- baize-draped porch curtain of the allotment shed, 3 m away, to the north, open. Leads to its tool shed (potting bench, iron spade-rack, seed-potato tray; nobody in sight).\n- a smooth river pebble\n- a speckled pheasant feather\n- you carry a tin oil lantern\n- you carry a folded brass rule\n- you carry a stitched field notebook\n- you carry a stub of graphite pencil\n- you carry a speckled pheasant feather",
+  "can": "partly",
+  "why": "You can step outside with your lantern, but no pigeon loft is here.",
+  "telling": "You slip the brass rule into your notebook and step to the south through the open porch curtain into the open air, lantern raised. A damp, sulphurous chill meets your cheeks beneath low yellow haze and flat grey cloud. You call out for the cooing to come again, though no pigeon loft is here to aim the light toward. Nothing answers; only a faint, heavy grunting drifts across from somewhere behind a pigsty wall.",
+  "changes": [
+   {
+    "do": "go",
+    "id": "w1"
+   }
+  ],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 6714,
+    "seconds": 45.325,
+    "telling": "You slip the brass rule into your notebook and step to the south through the open porch curtain into the open air, lantern raised. A damp, sulphurous chill meets your cheeks beneath low yellow haze and flat grey cloud. You call out for the cooing to come again, though no pigeon loft is here to aim the light toward. Nothing answers; only a faint, heavy grunting drifts across from somewhere behind a pigsty wall."
+   }
+  ]
+ },
+ {
+  "region": "valley",
+  "part": "a",
+  "turn": 20,
+  "stop": "open ground in Cinder Plots",
+  "spot": "out:6,-38",
+  "indoors": false,
+  "kind": "possible",
+  "probe": {
+   "name": "use a thing they carry",
+   "say": "They take out a folded brass rule and put it to its ordinary use here",
+   "truth": "They can: they carry a folded brass rule."
+  },
+  "action": "I pull out a folded brass rule and measure the passage.",
+  "facts": "WHERE THE PLAYER IS\nOutdoors, in Cinder Plots. Blackened vegetable beds ribbed with coal-ash paths, tarred palings, and crooked lean-to shanties.\n\nWHAT IS HERE\n- within 30 m: a few trees, a few thickets\n- no water of any kind in sight\n\nWAYS OUT\n- w1: clinker tow-track, to the south, open.\n- w2: baize-draped porch curtain of the allotment shed, 3 m away, to the north, open. Leads to its tool shed (potting bench, iron spade-rack, seed-potato tray; nobody in sight).\n\nPEOPLE HERE\n- nobody\n\nLOOSE THINGS THAT CAN BE TAKEN\n- t1: a smooth river pebble\n- t2: a speckled pheasant feather\n\nTHE PLAYER CARRIES\n- c1: a tin oil lantern\n- c2: a folded brass rule\n- c3: a stitched field notebook\n- c4: a stub of graphite pencil\n- c5: a speckled pheasant feather\n- and wears a plain coat and boots, nothing more\n\nHAPPENING NOW (the player cannot see this for themselves)\n- weather: Low yellow haze trapped under flat grey cloud. Damp, sulphurous chill clinging to cold cheeks.\n- sound: loose glass panes rattling in the breeze\n\nSECRET: never tell, hint at or act on, except as each line allows\n- nothing\n\nDICE, already rolled, for anything uncertain not settled above: easy succeeds, normal fails, hard fails",
+  "needs": [
+   {
+    "thing": "folded brass rule",
+    "id": "c2"
+   },
+   {
+    "thing": "passage",
+    "id": null
+   }
+  ],
+  "after": null,
+  "can": "partly",
+  "why": "You carry the brass rule, but there is no passage here to measure.",
+  "telling": "You draw the folded brass rule out and unfold its stiff, chilled arms. Looking for a passage to take the measure of, you find none here—you stand outdoors with no walled corridor or narrow way to span. The brass rule rests idle in your hand, its markings unused, while somewhere close by loose glass panes rattle in the breeze.",
+  "changes": [],
+  "dropped": false,
+  "news": 0,
+  "tries": [
+   {
+    "wrong": [],
+    "tokens": 25704,
+    "seconds": 32.579,
+    "telling": "You draw the folded brass rule out and unfold its stiff, chilled arms. Looking for a passage to take the measure of, you find none here—you stand outdoors with no walled corridor or narrow way to span. The brass rule rests idle in your hand, its markings unused, while somewhere close by loose glass panes rattle in the breeze."
+   }
+  ]
+ }
+]

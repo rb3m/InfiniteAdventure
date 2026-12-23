@@ -1,0 +1,883 @@
+[
+ {
+  "turn": 2,
+  "action": "I stare guiltily at my inkpot, then whisper, “Goodwife, I’m only inspecting the cider for—well, dampness.” I feel along the nook’s back wall for a hidden way out.",
+  "before": "The player is in fen_alehouse_1 (fen alehouse).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- cask_hatch_1: cask hatch, here. Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill. BEYOND IT: inside or below, any size to 80 m\n- service_hatch_1: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_nook_1: under-stair cask nook, here. Warped stair treads hang over weeping oak firkins and a floor strewn with sodden rushes.\n- taproom_1: taproom, here. Wooden tankards crowd scarred tables, and a damp turf fire smokes in the hearth.\n- jug_scullery_1: jug scullery, here. Dented pewter jugs drain on a board above a stained basin.\n- open_doorway_1: open doorway of fen_alehouse_1, here: the way out. The way in, standing open.\n\nSmall things about today: butter tithe cart, empty cider firkin, eel fisher's punt. People about: parish beadle, hedge-witch.",
+  "narration": "You stare down at your horn inkpot, then mutter your excuse about inspecting the cider for dampness. Behind your back, your fingers scrabble across the nook's rear wall, finding only cold, weeping timber and the slick iron hoops of the oak firkins—no hidden catch, no secret panel.\n\nMorwen Grist snorts, a sound like wet peat collapsing in the hearth. \"Dampness in the fens? You'll be telling the bailiff next that the rain fell upward.\" She raps her iron bung-mallet softly against your shin, then tilts her chin past the barrels toward the low, iron-strapped cask hatch set above its scuffed loading sill.\n\nFrom the taproom, a heavy bench scrapes back. A parish beadle's boot thuds near the hearth, and the bailiff calls sharply for Goodwife Grist and a fresh jug. Morwen's squint narrows on you, waiting to see whether you will bolt for the cask hatch or try to buy her silence.",
+  "summary": "Barnaby found no hidden exit in the nook's back wall, and Goodwife Morwen gestured toward the cask hatch as the bailiff called for her from the taproom.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 37.8,
+    "tokens": 26265,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "fen_alehouse_1"
+ },
+ {
+  "turn": 3,
+  "action": "I slip through the cask hatch, trying not to catch my coat on the iron straps. I whisper an apology to Morwen and hope the bailiff’s boots don’t follow.",
+  "before": "The player is in fen_alehouse_1 (fen alehouse).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- cask_hatch_1: cask hatch, here. Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill. BEYOND IT: inside or below, any size to 80 m\n- service_hatch_1: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_nook_1: under-stair cask nook, here. Warped stair treads hang over weeping oak firkins and a floor strewn with sodden rushes.\n- taproom_1: taproom, here. Wooden tankards crowd scarred tables, and a damp turf fire smokes in the hearth.\n- jug_scullery_1: jug scullery, here. Dented pewter jugs drain on a board above a stained basin.\n- open_doorway_1: open doorway of fen_alehouse_1, here: the way out. The way in, standing open.\n\nSmall things about today: butter tithe cart, empty cider firkin, eel fisher's punt. People about: parish beadle, hedge-witch.",
+  "narration": "You mutter a hasty apology to Morwen Grist and haul open the iron-strapped leaves of the cask hatch. Keeping your coat tails tucked tight against your horn inkpot and vellum, you wriggle over the scuffed loading sill and drop into the gloom below. Your boots splash onto slick flagstones beside a stack of empty cider firkins.\n\nAbove you, Morwen swings the hatch shut with a muffled thud, sealing you inside the low, barrel-crammed cask cellar. The air reeks of sour lees, wet mortar, and rotting oak staves. Through the timber ceiling, heavy clogs and a parish beadle's hobnailed boots thump across the taproom floor, followed by the bailiff's sharp bark demanding fresh small beer and news of a certain clerk.\n\nFor the moment, nobody lifts the hatch leaves. You crouch between weeping barrels in the damp dark, listening to the boots pace overhead.",
+  "summary": "Barnaby apologized to Morwen Grist and slipped through the cask hatch into the damp cask cellar beneath the alehouse while the bailiff and beadle paced the taproom above.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "cask cellar",
+    "from": "cask_hatch_1",
+    "level": "below",
+    "size": [
+     8,
+     5
+    ],
+    "look": "Low timber beams press over rows of weeping cider barrels, slick flagstones, and a stacked pile of empty oak firkins.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "cask_cellar_1",
+    "name": "cask cellar",
+    "notes": "drawn below behind cask_hatch_1, 8 by 5 m",
+    "wish": {
+     "name": "cask cellar",
+     "from": "cask_hatch_1",
+     "level": "below",
+     "size": [
+      8,
+      5
+     ],
+     "look": "Low timber beams press over rows of weeping cider barrels, slick flagstones, and a stacked pile of empty oak firkins.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "cask cellar",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to cask_cellar_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 32.9,
+    "tokens": 25900,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cask_cellar_1"
+ },
+ {
+  "turn": 4,
+  "action": "I crouch behind the empty firkins and listen for the bailiff to move away from the hatch. Then I feel along the cellar wall for a passage or a loose stone that might lead to a back way.",
+  "before": "The player is in cask_cellar_1 (cask cellar).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- service_hatch_39: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_cellar_1: cask cellar, 8 by 5 m, below, here. Low timber beams press over rows of weeping cider barrels, slick flagstones, and a stacked pile of empty oak firkins. Ways out: cask_hatch_1, service_hatch_39.\n\nSmall things about today: drying wool stockings, rush basket of eggs, butter tithe cart. People about: nobody.",
+  "narration": "You crouch behind the stacked oak firkins, holding your horn inkpot tight so it will not clink. Overhead, heavy boots linger near the cask hatch, floorboards groaning as the bailiff and his beadle grumble over the sour small beer. At last, their footsteps clump away across the taproom above.\n\nDucking beneath the low timber beams, you edge over slick flagstones and feel along the damp cellar wall. Every stone sits fast in weeping mortar; no loose block shifts, and no hidden passage waits behind the cider barrels. Instead, your fingers meet wood. Set into the wall is a shuttered service hatch, its square wooden flap resting above a ledge worn smooth by crockery. You wait beside it in the dark, listening to the steady drip of sour cider and distant voices overhead.",
+  "summary": "Barnaby crouched behind the empty firkins until the footsteps overhead moved away, then found no loose stones in the cellar wall and discovered a shuttered service hatch instead.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 40.1,
+    "tokens": 26616,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cask_cellar_1"
+ },
+ {
+  "turn": 5,
+  "action": "I lift the shutter a crack and listen for anyone on the other side. If it’s quiet, I peer through to see where the hatch leads.",
+  "before": "The player is in cask_cellar_1 (cask cellar).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- service_hatch_39: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_cellar_1: cask cellar, 8 by 5 m, below, here. Low timber beams press over rows of weeping cider barrels, slick flagstones, and a stacked pile of empty oak firkins. Ways out: cask_hatch_1, service_hatch_39.\n\nSmall things about today: drying wool stockings, rush basket of eggs, butter tithe cart. People about: nobody.",
+  "narration": "You ease your fingertips under the wooden flap and lift it a cautious inch, wincing as the swollen timber gives a faint, damp groan. Holding your breath, you press an ear to the crack. Beyond the ledge, all is quiet save for the slow drip of water into a wooden tub and the distant, muffled rumble of voices from the alehouse floor overhead.\n\nSatisfied that no one lurks nearby, you raise the shutter a hand's breadth higher and peer through. The hatch opens into a cramped, sunken scullery of damp stone. A single stub of tallow guttering on a shelf lights a chipped oak sink piled with greasy pewter trenchers and stoneware crocks. Beside the basin sits a rush basket of speckled eggs, while a line of damp wool stockings hangs limp overhead. Nobody is in sight. You remain crouched by the open hatch in the dark cellar, listening.",
+  "summary": "Barnaby lifted the service hatch shutter, heard no one on the other side, and peered into an empty sunken scullery.",
+  "wish": "none",
+  "declared": [
+   {
+    "name": "scullery",
+    "from": "service_hatch_39",
+    "level": "below",
+    "size": [
+     5,
+     4
+    ],
+    "look": "A low stone scullery with a chipped oak sink, stacked pewter plates, a rush basket of eggs, and drying wool stockings strung overhead.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "scullery_1",
+    "name": "scullery",
+    "notes": "drawn below behind service_hatch_39, 5 by 4 m",
+    "wish": {
+     "name": "scullery",
+     "from": "service_hatch_39",
+     "level": "below",
+     "size": [
+      5,
+      4
+     ],
+     "look": "A low stone scullery with a chipped oak sink, stacked pewter plates, a rush basket of eggs, and drying wool stockings strung overhead.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 32.0,
+    "tokens": 6526,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cask_cellar_1"
+ },
+ {
+  "turn": 6,
+  "action": "I slip through the service hatch into the scullery and crouch beneath the hanging stockings, listening for footsteps overhead. Then I’ll look behind the sink for a back way or anything useful to hide my inkpot.",
+  "before": "The player is in cask_cellar_1 (cask cellar).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_cellar_1: cask cellar, 8 by 5 m, below, here. Low timber beams press over rows of weeping cider barrels, slick flagstones, and a stacked pile of empty oak firkins. Ways out: cask_hatch_1, service_hatch_39.\n- service_hatch_39: shuttered service hatch, here. LEADS TO scullery_1 A square wooden flap rests above a ledge worn smooth by crockery.\n- scullery_1: scullery, 5 by 4 m, below, here. A low stone scullery with a chipped oak sink, stacked pewter plates, a rush basket of eggs, and drying wool stockings strung overhead. Ways out: service_hatch_39, service_hatch_40.\n\nSmall things about today: drying wool stockings, rush basket of eggs, butter tithe cart. People about: nobody.",
+  "narration": "You hoist yourself over the worn crockery ledge and slip through the service hatch into the sunken scullery, easing the wooden flap shut behind you. Crouched beneath the limp line of damp wool stockings, you smell wet lanolin, cold grease, and guttering tallow. Overhead, heavy boots scrape across the floorboards as the parish bailiff's muffled, petulant voice complains about sour cider and forged tithe-rolls.\n\nWhen the footsteps drift away, you edge beside the chipped oak sink and peer behind its sodden legs. Solid, weeping stone meets your eyes—no back way hides there. Tucked in the shadow, however, sits a cracked stoneware crock wide enough to swallow your horn inkpot out of sight. Across the cramped scullery, a second service hatch waits closed in the stone wall. You kneel beside the sink, inkpot in hand, listening to the floor above.",
+  "summary": "Barnaby slipped through the service hatch into the scullery, listened to the bailiff overhead, and found no back way behind the sink—only a cracked stoneware crock for his inkpot and a second service hatch.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "scullery_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to scullery_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 40.0,
+    "tokens": 27289,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "scullery_1"
+ },
+ {
+  "turn": 7,
+  "action": "I set my horn inkpot inside the cracked crock and quietly test the second service hatch, listening for anyone beyond it before I lift the flap.",
+  "before": "The player is in scullery_1 (scullery).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- service_hatch_40: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- scullery_1: scullery, 5 by 4 m, below, here. A low stone scullery with a chipped oak sink, stacked pewter plates, a rush basket of eggs, and drying wool stockings strung overhead. Ways out: service_hatch_39, service_hatch_40.\n\nSmall things about today: reed bundle, reed bundle, empty cider firkin. People about: abbey fishery keeper, eel fisher.",
+  "narration": "You ease your horn inkpot into the cracked stoneware crock beside the oak sink, tucking it out of sight beneath the rim. Stepping carefully past the rush basket of eggs and stacked pewter plates, you duck under the limp wool stockings and reach the second service hatch.\n\nYou press an ear to the square wooden flap. Beyond the timber, two low, sour voices wrangle over marsh-tolls and smoked eels. Testing the flap with two fingers, you find it swings freely on greased iron hinges. You lift it a cautious finger's width and peer over the smooth crockery ledge.\n\nIn the dim salting larder beyond, an abbey fishery keeper in a damp woollen habit argues with a mud-splashed eel fisher beside stacked reed bundles, salt tubs, and an empty cider firkin. Neither looks your way yet, though the flap creaks faintly under your thumb.",
+  "summary": "Barnaby hid his horn inkpot in the cracked crock, listened at the second service hatch, and peeked into a salting larder where an abbey fishery keeper argued with an eel fisher.",
+  "wish": "none",
+  "declared": [
+   {
+    "name": "salting larder",
+    "from": "service_hatch_40",
+    "level": "below",
+    "size": [
+     6,
+     4
+    ],
+    "look": "A dim stone larder stacked with reed bundles, an empty cider firkin, salt tubs, and hanging smoked eels.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "salting_larder_1",
+    "name": "salting larder",
+    "notes": "drawn below behind service_hatch_40, 6 by 4 m",
+    "wish": {
+     "name": "salting larder",
+     "from": "service_hatch_40",
+     "level": "below",
+     "size": [
+      6,
+      4
+     ],
+     "look": "A dim stone larder stacked with reed bundles, an empty cider firkin, salt tubs, and hanging smoked eels.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.1,
+    "tokens": 7020,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "scullery_1"
+ },
+ {
+  "turn": 8,
+  "action": "I ease the hatch open and whisper, “Pardon me—might there be another way out?” Then I slip into the larder and edge toward the empty cider firkin, hoping it hides a passage.",
+  "before": "The player is in scullery_1 (scullery).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- scullery_1: scullery, 5 by 4 m, below, here. A low stone scullery with a chipped oak sink, stacked pewter plates, a rush basket of eggs, and drying wool stockings strung overhead. Ways out: service_hatch_39, service_hatch_40.\n- service_hatch_40: shuttered service hatch, here. LEADS TO salting_larder_1 A square wooden flap rests above a ledge worn smooth by crockery.\n- salting_larder_1: salting larder, 6 by 4 m, below, here. A dim stone larder stacked with reed bundles, an empty cider firkin, salt tubs, and hanging smoked eels. Ways out: service_hatch_40, service_hatch_41.\n\nSmall things about today: reed bundle, reed bundle, empty cider firkin. People about: abbey fishery keeper, eel fisher.",
+  "narration": "You ease the wooden flap open and whisper your question into the briny gloom. Both men freeze mid-quarrel beneath the hanging smoked eels, turning wide, suspicious eyes toward the hatch.\n\nBefore either can speak, you scramble over the smooth ledge and drop lightly onto the damp flagstones of the salting larder. You sidle past the salt tubs and stacked reed bundles toward the empty cider firkin, nudging its wet staves aside. Behind it lies only sweating mortared stone—no hidden passage waits there.\n\nThe eel fisher narrows his eyes, wiping brine on his apron. \"Another clerk dodging the ditch-cess?\" he mutters, jerking a thumb toward a second shuttered service hatch set in the far wall.\n\nThe abbey fishery keeper steps closer, clutching a damp tally-stick and squinting at your ink-stained sleeves. \"Hold fast, friend. What business have you crawling through the Mallard's larder?\"",
+  "summary": "Barnaby slipped through the service hatch into the salting larder, found only solid stone behind the empty cider firkin, and drew the attention of the eel fisher and abbey fishery keeper near another service hatch.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "salting_larder_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to salting_larder_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 30.6,
+    "tokens": 6593,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "salting_larder_1"
+ },
+ {
+  "turn": 9,
+  "action": "“I’m only trying to find a dry place to write, sir,” I say, a little awkwardly. “Could you point me toward a back way out—and perhaps tell me where the bullock carter is?”",
+  "before": "The player is in salting_larder_1 (salting larder).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- service_hatch_41: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- salting_larder_1: salting larder, 6 by 4 m, below, here. A dim stone larder stacked with reed bundles, an empty cider firkin, salt tubs, and hanging smoked eels. Ways out: service_hatch_40, service_hatch_41.\n\nSmall things about today: butter tithe cart, rush basket of eggs, coiled punt rope. People about: bullock carter.",
+  "narration": "You offer your awkward plea beneath the hanging smoked eels, tucking your ink-stained sleeves back.\n\nThe abbey fishery keeper snorts, tapping his damp tally-stick against his palm. \"A dry place to write? In a briny larder?\" He steps beside the salt tubs, eyes narrowing. \"No honest clerk crawls through hatches with mud on his shins.\"\n\nThe eel fisher chuckles sourly and lifts the wooden flap of the far shuttered service hatch a hand's breadth. Beyond the smooth ledge lies a dry stone cellar holding stacked hurdles, coiled punt rope, and a rush basket of eggs. A heavy boot scrapes inside.\n\n\"No back way here, clerk,\" the eel fisher mutters. \"Only the dry cellar, and the bullock carter is in there now, swearing over his eggs. Try him if you like, though the keeper wants your name first.\"",
+  "summary": "Barnaby asked for a back way out and the bullock carter's whereabouts, so the eel fisher cracked open the far service hatch to show a dry cellar holding the carter while the fishery keeper demanded Barnaby's name.",
+  "wish": "redirected",
+  "declared": [
+   {
+    "name": "dry cellar",
+    "from": "service_hatch_41",
+    "level": "below",
+    "size": [
+     7,
+     4
+    ],
+    "look": "A dry stone cellar with stacked hurdles, coiled punt rope, and a rush basket of eggs.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "dry_cellar_1",
+    "name": "dry cellar",
+    "notes": "drawn below behind service_hatch_41, 7 by 4 m",
+    "wish": {
+     "name": "dry cellar",
+     "from": "service_hatch_41",
+     "level": "below",
+     "size": [
+      7,
+      4
+     ],
+     "look": "A dry stone cellar with stacked hurdles, coiled punt rope, and a rush basket of eggs.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 42.7,
+    "tokens": 8448,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "salting_larder_1"
+ },
+ {
+  "turn": 10,
+  "action": "I edge through the hatch into the dry cellar and ask the bullock carter, as politely as I can, whether he knows a way out that avoids the bailiff.",
+  "before": "The player is in salting_larder_1 (salting larder).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- salting_larder_1: salting larder, 6 by 4 m, below, here. A dim stone larder stacked with reed bundles, an empty cider firkin, salt tubs, and hanging smoked eels. Ways out: service_hatch_40, service_hatch_41.\n- service_hatch_41: shuttered service hatch, here. LEADS TO dry_cellar_1 A square wooden flap rests above a ledge worn smooth by crockery.\n- dry_cellar_1: dry cellar, 7 by 4 m, below, here. A dry stone cellar with stacked hurdles, coiled punt rope, and a rush basket of eggs. Ways out: service_hatch_41, loading_door_34.\n\nSmall things about today: butter tithe cart, rush basket of eggs, coiled punt rope. People about: bullock carter.",
+  "narration": "You duck past the fishery keeper's tally-stick and wriggle over the smooth wooden ledge of the service hatch into the dry cellar. Behind you, the keeper barks a demand for your name before the eel fisher lets the square flap drop shut with a dry clack.\n\nStacked hurdles lean against the stonework beside coiled punt rope. A broad-shouldered bullock carter crouches over a rush basket of eggs, muttering curses at two cracked shells. He straightens, squinting at your mud-spattered shins and ink-stained sleeves.\n\nWhen you politely ask for a way clear of the bailiff, he jerks a calloused thumb toward the loading door in the far wall. \"Only way out from here, clerk,\" he grunts, wiping yolk from his knuckles. \"If the bailiff is still sniffing after his butter-tithe cart, you'd best be quick—and quieter than you came in.\"",
+  "summary": "Barnaby slipped through the service hatch into the dry cellar, where the bullock carter pointed him toward the loading door as the only way out.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "dry_cellar_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to dry_cellar_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 33.5,
+    "tokens": 6991,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "dry_cellar_1"
+ },
+ {
+  "turn": 11,
+  "action": "I inspect the lifting beam and rope groove, then quietly test the loading door to see if it opens without a creak.",
+  "before": "The player is in dry_cellar_1 (dry cellar).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- loading_door_34: loft loading door, here. A split-board door sits beneath a short lifting beam with a rope groove. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- dry_cellar_1: dry cellar, 7 by 4 m, below, here. A dry stone cellar with stacked hurdles, coiled punt rope, and a rush basket of eggs. Ways out: service_hatch_41, loading_door_34.\n\nSmall things about today: coiled punt rope, parish summons, butter tithe cart. People about: eel fisher, parish beadle.",
+  "narration": "You step past the stacked hurdles and run a thumb along the short lifting beam. Its oak grain is worn glossy in the rope groove, dusted with hemp fibres and smelling faintly of mutton tallow. No pulley hangs there now, only the polished channel where sacks and casks have been hauled.\n\nEasing both palms against the split boards of the loading door, you lift the latch and nudge the leaf ajar. The damp hinge gives a low, reluctant groan—quiet enough to vanish beneath the bullock carter's muttered grumbling behind you.\n\nThrough the crack, you peer into a dim, timber-roofed cart shed reeking of wet straw and axle grease. A mud-splashed butter-tithe cart rests on its shafts beside empty firkins. By its tailboard, a parish beadle in a sodden frieze cloak squints at a parish summons, his back half-turned toward you.",
+  "summary": "Barnaby inspected the lifting beam, eased open the loading door with a faint groan, and peered into a covered cart shed where a parish beadle stood beside the butter-tithe cart.",
+  "wish": "none",
+  "declared": [
+   {
+    "name": "covered cart shed",
+    "from": "loading_door_34",
+    "level": "inside",
+    "size": [
+     10,
+     6
+    ],
+    "look": "A dim, timber-roofed cart shed smelling of wet straw and axle grease, holding a mud-splashed butter-tithe cart and stacked empty firkins.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "cart_shed_1",
+    "name": "covered cart shed",
+    "notes": "drawn inside behind loading_door_34, 10 by 6 m",
+    "wish": {
+     "name": "covered cart shed",
+     "from": "loading_door_34",
+     "level": "inside",
+     "size": [
+      10,
+      6
+     ],
+     "look": "A dim, timber-roofed cart shed smelling of wet straw and axle grease, holding a mud-splashed butter-tithe cart and stacked empty firkins.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 35.0,
+    "tokens": 7118,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "dry_cellar_1"
+ },
+ {
+  "turn": 12,
+  "action": "I ease the loading door wider and slip into the cart shed, keeping low behind the butter-tithe cart. I try to read the parish summons over the beadle’s shoulder without being noticed.",
+  "before": "The player is in dry_cellar_1 (dry cellar).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- dry_cellar_1: dry cellar, 7 by 4 m, below, here. A dry stone cellar with stacked hurdles, coiled punt rope, and a rush basket of eggs. Ways out: service_hatch_41, loading_door_34.\n- loading_door_34: loft loading door, here. LEADS TO cart_shed_1 A split-board door sits beneath a short lifting beam with a rope groove.\n- cart_shed_1: covered cart shed, 10 by 6 m, inside, here. A dim, timber-roofed cart shed smelling of wet straw and axle grease, holding a mud-splashed butter-tithe cart and stacked empty firkins. Ways out: loading_door_34, cask_hatch_44.\n\nSmall things about today: coiled punt rope, parish summons, butter tithe cart. People about: eel fisher, parish beadle.",
+  "narration": "You ease the loading door wider, wincing as the damp timber whispers against the frame, and slip into the covered cart shed. Wet straw crunches softly beneath your boots as you duck behind the mud-splashed butter-tithe cart, the reek of axle grease and sour oak from the stacked empty firkins thick in your nose.\n\nCrouching by the tailboard, you crane your neck to peer past the parish beadle's sodden frieze shoulder. Rainwater drips from his hood onto the creased vellum of the parish summons. In the dim light, you make out the bailiff's wax seal and crabbed Latin: a writ to distrain Barnaby Clout for forging the late reeve's cross on the butter-tithe roll, with orders to seize his inkpot and vellum.\n\nThe beadle mutters at a smudged line and shifts his boots toward the cask hatch beside the empty firkins.",
+  "summary": "Barnaby slipped through the loading door into the cart shed, hid behind the butter-tithe cart, and read the parish summons over the beadle's shoulder.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "cart_shed_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to cart_shed_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.5,
+    "tokens": 26876,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cart_shed_1"
+ },
+ {
+  "turn": 13,
+  "action": "I stay tucked behind the cart and quietly inspect the cask hatch for a way through.",
+  "before": "The player is in cart_shed_1 (covered cart shed).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- cask_hatch_44: cask hatch, here. Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cart_shed_1: covered cart shed, 10 by 6 m, inside, here. A dim, timber-roofed cart shed smelling of wet straw and axle grease, holding a mud-splashed butter-tithe cart and stacked empty firkins. Ways out: loading_door_34, cask_hatch_44.\n\nSmall things about today: drying wool stockings, reed bundle, stray goose. People about: nobody.",
+  "narration": "You keep low behind the mud-splashed tailboard of the butter-tithe cart, letting the smell of wet straw and axle grease mask your breathing. Between the spokes and the stacked empty firkins, you study the cask hatch set low in the wall. Its iron-strapped leaves sit above a scuffed loading sill, wide enough for a lean clerk to wriggle through. No padlock hangs on the hasp—only a rusty iron drop-pin resting loosely in its staple, well within reach if you can cross the straw unseen.\n\nNear the firkins, the parish beadle pauses, squinting at the damp vellum summons while rain drums steadily on the timber roof. Beside a sagging line of drying wool stockings and a reed bundle, a stray goose waddles out from behind the barrels, hissing softly at his muddy boots. The beadle swears and flaps the parchment at the bird, his back half-turned to the hatch.",
+  "summary": "Barnaby stayed hidden behind the butter-tithe cart, noted that the cask hatch was secured only by a loose iron drop-pin, and watched a stray goose distract the parish beadle.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 30.0,
+    "tokens": 25831,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cart_shed_1"
+ },
+ {
+  "turn": 14,
+  "action": "I slip across the straw while the goose has the beadle’s attention and ease the iron drop-pin from its staple. Then I open the cask hatch just enough to peer through and see where it leads.",
+  "before": "The player is in cart_shed_1 (covered cart shed).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- cask_hatch_44: cask hatch, here. Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cart_shed_1: covered cart shed, 10 by 6 m, inside, here. A dim, timber-roofed cart shed smelling of wet straw and axle grease, holding a mud-splashed butter-tithe cart and stacked empty firkins. Ways out: loading_door_34, cask_hatch_44.\n\nSmall things about today: drying wool stockings, reed bundle, stray goose. People about: nobody.",
+  "narration": "While the stray goose snaps furiously at the beadle's boots, you crouch low and dart across the wet straw, ducking past the sagging line of drying wool stockings and the reed bundle. The beadle curses and waves his damp summons at the bird, giving you cover enough to reach the cask hatch. You wrap your sleeve around the rusty iron drop-pin and work it free from its staple with only a faint metallic scrape.\n\nResting one knee on the scuffed loading sill, you crack the iron-strapped hatch leaves an inch, then a hand's breadth. A sour whiff of fermenting apples and damp oak drifts out. Beyond lies a low stone cask vault stacked with iron-hooped cider barrels, curls of wood shavings, and a sputtering tallow stub perched on an upturned tun. No one stirs inside, though behind you the goose's indignant honking suddenly stops.",
+  "summary": "Barnaby slipped across the straw while the goose distracted the beadle, pulled the drop-pin from the cask hatch, and peered into an empty stone cask vault.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "cask vault",
+    "from": "cask_hatch_44",
+    "level": "inside",
+    "size": [
+     8,
+     5
+    ],
+    "look": "A low stone cask vault stacked with iron-hooped cider barrels, wood shavings, and a sputtering tallow stub on an upturned tun.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "cask_vault_1",
+    "name": "cask vault",
+    "notes": "drawn inside behind cask_hatch_44, 8 by 5 m",
+    "wish": {
+     "name": "cask vault",
+     "from": "cask_hatch_44",
+     "level": "inside",
+     "size": [
+      8,
+      5
+     ],
+     "look": "A low stone cask vault stacked with iron-hooped cider barrels, wood shavings, and a sputtering tallow stub on an upturned tun.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 35.0,
+    "tokens": 26261,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cart_shed_1"
+ },
+ {
+  "turn": 15,
+  "action": "I slip into the cask vault and pull the hatch nearly shut behind me, then feel along the stone wall for another way out.",
+  "before": "The player is in cart_shed_1 (covered cart shed).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cart_shed_1: covered cart shed, 10 by 6 m, inside, here. A dim, timber-roofed cart shed smelling of wet straw and axle grease, holding a mud-splashed butter-tithe cart and stacked empty firkins. Ways out: loading_door_34, cask_hatch_44.\n- cask_hatch_44: cask hatch, here. LEADS TO cask_vault_1 Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill.\n- cask_vault_1: cask vault, 8 by 5 m, inside, here. A low stone cask vault stacked with iron-hooped cider barrels, wood shavings, and a sputtering tallow stub on an upturned tun. Ways out: cask_hatch_44, loading_door_35.\n\nSmall things about today: parish summons, eel fisher's punt, empty cider firkin. People about: nobody.",
+  "narration": "You hoist yourself over the scuffed loading sill and roll into the cool gloom of the stone cask vault, kicking curls of wood shavings aside with your muddy boots. Reaching back, you ease the iron-strapped hatch leaves nearly shut, leaving only a thin dark crack. From the cart shed beyond comes the crunch of boots in wet straw and a muffled oath, though the beadle does not rattle the hatch.\n\nKeeping low beside the stacked iron-hooped cider barrels, you skirt the upturned tun where a tallow stub gutters in its own wax. The damp mortar sweats beneath your palm as you creep along the cold stone wall, sniffing sour apple lees and wet oak. Near the far end of the vault, beyond an empty cider firkin, your fingers meet heavy timber planks and cold iron strap-hinges—a solid loading door set into the masonry. Outside the nearly closed hatch, footsteps pause.",
+  "summary": "Barnaby slipped through the cask hatch into the stone cask vault, pulled the hatch nearly shut, and found a loading door along the wall.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "cask_vault_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to cask_vault_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 29.7,
+    "tokens": 25744,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cask_vault_1"
+ },
+ {
+  "turn": 16,
+  "action": "I press my ear to the loading door and listen for a moment, then ease it open just enough to see what lies beyond.",
+  "before": "The player is in cask_vault_1 (cask vault).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- loading_door_35: loft loading door, here. A split-board door sits beneath a short lifting beam with a rope groove. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_vault_1: cask vault, 8 by 5 m, inside, here. A low stone cask vault stacked with iron-hooped cider barrels, wood shavings, and a sputtering tallow stub on an upturned tun. Ways out: cask_hatch_44, loading_door_35.\n\nSmall things about today: peat fuel sack, eel fisher's punt, coiled punt rope. People about: nobody.",
+  "narration": "You press your ear against the damp split-board planks of the loading door beneath the grooved lifting beam. Behind you, the beadle's boots shift once in the straw outside the nearly shut cask hatch, then fall still. Through the heavy timber ahead, you hear no voices—only a slow drip and the soft lap of dark water.\n\nEasing the iron latch free, you pull the door ajar just enough to peer through. Below the sill lies a dim stone boathouse flooded with still black water, smelling sharply of reed-rot and wet turf. Moored to a mossy timber post sits an empty eel fisher's punt, a coiled punt rope resting neatly on its wet thwart beside a sagging peat fuel sack on the narrow stone ledge. No one is in sight, though the footsteps behind the cask hatch creak closer.",
+  "summary": "Barnaby listened at the loading door and eased it ajar to reveal an empty stone boathouse below holding a moored eel fisher's punt, a coiled punt rope, and a peat fuel sack.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "stone boathouse",
+    "from": "loading_door_35",
+    "level": "below",
+    "size": [
+     12,
+     6
+    ],
+    "look": "A dim stone boathouse over still black water, with a moored eel fisher's punt, a coiled punt rope, and a peat fuel sack.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "stone_boathouse_1",
+    "name": "stone boathouse",
+    "notes": "drawn below behind loading_door_35, 12 by 6 m",
+    "wish": {
+     "name": "stone boathouse",
+     "from": "loading_door_35",
+     "level": "below",
+     "size": [
+      12,
+      6
+     ],
+     "look": "A dim stone boathouse over still black water, with a moored eel fisher's punt, a coiled punt rope, and a peat fuel sack.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 35.3,
+    "tokens": 26595,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "cask_vault_1"
+ },
+ {
+  "turn": 17,
+  "action": "I ease the loading door wider and climb down into the boathouse, trying not to splash. I’ll take the punt rope and check whether the punt can carry me to another way out.",
+  "before": "The player is in cask_vault_1 (cask vault).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- cask_vault_1: cask vault, 8 by 5 m, inside, here. A low stone cask vault stacked with iron-hooped cider barrels, wood shavings, and a sputtering tallow stub on an upturned tun. Ways out: cask_hatch_44, loading_door_35.\n- loading_door_35: loft loading door, here. LEADS TO stone_boathouse_1 A split-board door sits beneath a short lifting beam with a rope groove.\n- stone_boathouse_1: stone boathouse, 12 by 6 m, below, here. A dim stone boathouse over still black water, with a moored eel fisher's punt, a coiled punt rope, and a peat fuel sack. Ways out: loading_door_35, service_hatch_42.\n\nSmall things about today: peat fuel sack, eel fisher's punt, coiled punt rope. People about: nobody.",
+  "narration": "You ease the split-board loading door wider with a faint groan of iron hinges, slip over the sill, and lower yourself down the slick masonry onto the narrow stone ledge beside the sagging peat fuel sack. Your boots land with a muted squelch rather than a splash, leaving the black water barely disturbed.\n\nStooping beside the mossy mooring post, you lift the coiled punt rope from the wet thwart and sling its damp hemp over your shoulder. The flat-bottomed eel fisher's punt bobs sluggishly when you test its gunwale, broad enough to bear your weight, yet a slow glance around the twelve-metre basin dims your hopes of rowing clear. Solid, dripping stone encloses the dark water on every side. Across the still surface, however, set into the stonework above the waterline, sits a heavy service hatch—the boathouse's only other way out. Overhead, heavy boots scrape across the vault floor.",
+  "summary": "Barnaby climbed quietly down into the stone boathouse, took the coiled punt rope, and found the basin enclosed by stone with only a service hatch across the water as another way out.",
+  "wish": "granted",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "stone_boathouse_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to stone_boathouse_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.7,
+    "tokens": 7288,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "stone_boathouse_1"
+ },
+ {
+  "turn": 18,
+  "action": "I climb into the punt and use the rope to pull it toward the service hatch, trying to keep the hull from knocking against the stone. Then I’ll ease the shutter open and see whether there’s room to slip through.",
+  "before": "The player is in stone_boathouse_1 (stone boathouse).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- service_hatch_42: shuttered service hatch, here. A square wooden flap rests above a ledge worn smooth by crockery. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- stone_boathouse_1: stone boathouse, 12 by 6 m, below, here. A dim stone boathouse over still black water, with a moored eel fisher's punt, a coiled punt rope, and a peat fuel sack. Ways out: loading_door_35, service_hatch_42.\n\nSmall things about today: reed bundle, rush basket of eggs, stray goose. People about: reed cutter, hedge-witch.",
+  "narration": "You step carefully into the eel fisher's punt, balancing as the flat hull settles a few centimetres deeper into the black water. Tossing a loop of the damp punt rope over the shutter's latch, you haul hand over hand, gliding quietly across the basin while fending off the slick stonework with one boot so the timber never knocks.\n\nAt the smooth-worn crockery ledge, you ease the square wooden flap open. The gap is snug, yet wide enough for a thin clerk to wriggle through. Beyond lies a low stone scullery, six metres by four, reeking of lye and wet wool, cluttered with greasy wash-tubs and stacked crockery. Beside a rush basket of eggs, a gaunt hedge-witch mutters a faint charm over a lukewarm pot of broth. At the shutter's soft creak, her eyes flick straight toward the hatch.",
+  "summary": "Barnaby climbed into the punt, pulled himself quietly to the service hatch with the rope, and eased the shutter open to reveal a stone scullery where a hedge-witch turned toward the sound.",
+  "wish": "granted",
+  "declared": [
+   {
+    "name": "stone scullery",
+    "from": "service_hatch_42",
+    "level": "below",
+    "size": [
+     6,
+     4
+    ],
+    "look": "A low stone scullery with greasy wash-tubs, stacked crockery, a rush basket of eggs, and a guttering tallow candle.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "stone_scullery_1",
+    "name": "stone scullery",
+    "notes": "drawn below behind service_hatch_42, 6 by 4 m",
+    "wish": {
+     "name": "stone scullery",
+     "from": "service_hatch_42",
+     "level": "below",
+     "size": [
+      6,
+      4
+     ],
+     "look": "A low stone scullery with greasy wash-tubs, stacked crockery, a rush basket of eggs, and a guttering tallow candle.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 43.5,
+    "tokens": 8278,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "stone_boathouse_1"
+ },
+ {
+  "turn": 19,
+  "action": "I freeze halfway through the hatch and raise both hands, whispering, “Good evening, mistress—I’m only looking for the back way out.” I ease myself into the scullery and edge toward the wash-tubs, watching for another door.",
+  "before": "The player is in stone_boathouse_1 (stone boathouse).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- stone_boathouse_1: stone boathouse, 12 by 6 m, below, here. A dim stone boathouse over still black water, with a moored eel fisher's punt, a coiled punt rope, and a peat fuel sack. Ways out: loading_door_35, service_hatch_42.\n- service_hatch_42: shuttered service hatch, here. LEADS TO stone_scullery_1 A square wooden flap rests above a ledge worn smooth by crockery.\n- stone_scullery_1: stone scullery, 6 by 4 m, below, here. A low stone scullery with greasy wash-tubs, stacked crockery, a rush basket of eggs, and a guttering tallow candle. Ways out: service_hatch_42, cask_hatch_45.\n\nSmall things about today: reed bundle, rush basket of eggs, stray goose. People about: reed cutter, hedge-witch.",
+  "narration": "You freeze across the worn crockery ledge with both palms raised, your horn inkpot knocking softly against your ribs. Beside the guttering tallow candle, the hedge-witch narrows her eyes, her wooden ladle stilling above the lukewarm broth.\n\n\"Keep your mud off my eggs, clerk,\" she mutters, flicking gnarled fingers as a faint, damp warmth sputters out over the pot. \"Parish trouble is no concern of mine, provided you leave the lye upright.\"\n\nTaking that for leave, you wriggle off the ledge onto the scullery's damp flagstones and edge past the stacked crockery toward the greasy wash-tubs, steering clear of her rush basket of eggs. No regular door breaks the low stone walls—only the shuttered service hatch behind you and, beyond the wash-tubs, a cask hatch. The witch watches over her ladle, waiting to see what you do next.",
+  "summary": "Barnaby eased into the stone scullery past the hedge-witch and spotted a cask hatch beyond the wash-tubs.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "stone_scullery_1",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "goes through to stone_scullery_1",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 32.3,
+    "tokens": 7027,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "stone_scullery_1"
+ },
+ {
+  "turn": 20,
+  "action": "I duck beneath the wash-tubs and feel along the stones for a hidden way through, trying not to jostle the eggs. If there’s nothing there, I’ll make for the cask hatch and listen before touching it.",
+  "before": "The player is in stone_scullery_1 (stone scullery).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- cask_hatch_45: cask hatch, here. Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- stone_scullery_1: stone scullery, 6 by 4 m, below, here. A low stone scullery with greasy wash-tubs, stacked crockery, a rush basket of eggs, and a guttering tallow candle. Ways out: service_hatch_42, cask_hatch_45.\n\nSmall things about today: rush basket of eggs, empty cider firkin, empty cider firkin. People about: bullock carter, eel fisher.",
+  "narration": "You drop to one knee beside the greasy wash-tubs, taking care not to brush the rush basket of eggs. The hedge-witch gives a dry snort over her pot, watching as your fingers trace the clammy stonework beneath the timber stands. Every block sits tight in its lime mortar, slick with soapy condensation and offering no secret seam or loose slab—nothing hides there save a damp draught and a pair of empty cider firkins wedged in the gloom.\n\nFinding no hidden way through, you rise and creep past the stacked crockery toward the low cask hatch. You crouch by its scuffed loading sill and press an ear close to the iron-strapped leaves without touching the wood. Beyond the planks, a slow, steady drip echoes faintly, followed by the hollow knock of wood against wood and a muffled, irritable mutter. Behind you, the tallow candle gutters low while the witch waits.",
+  "summary": "Barnaby searched beneath the wash-tubs without finding a hidden passage, then crept to the cask hatch and heard dripping, a hollow knock, and a muffled mutter beyond it.",
+  "wish": "redirected",
+  "declared": [],
+  "drawn": [],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 34.7,
+    "tokens": 7078,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "stone_scullery_1"
+ },
+ {
+  "turn": 21,
+  "action": "I ease the cask hatch open a finger’s width and whisper, “Who’s there?” Then I pull back and glance around the scullery for another way out.",
+  "before": "The player is in stone_scullery_1 (stone scullery).\n\nROADS AND WATER\n\n\nUNCLAIMED OPENINGS: nobody knows what is behind these. You may decide.\n- cask_hatch_45: cask hatch, here. Iron-strapped hatch leaves sit low in the wall above a scuffed loading sill. BEYOND IT: inside or below, any size to 80 m\n\nALREADY SEEN AND FIXED: cannot move, vanish, or gain a door or feature not listed\n- stone_scullery_1: stone scullery, 6 by 4 m, below, here. A low stone scullery with greasy wash-tubs, stacked crockery, a rush basket of eggs, and a guttering tallow candle. Ways out: service_hatch_42, cask_hatch_45.\n\nSmall things about today: rush basket of eggs, empty cider firkin, empty cider firkin. People about: bullock carter, eel fisher.",
+  "narration": "You ease the iron-strapped leaves of the cask hatch open a finger’s width and whisper, “Who’s there?” Through the narrow slit, damp air smells of sour apples and wet mortar. Beyond the scuffed sill lies a damp cider cellar of slick flagstones and weeping barrels. The hollow knocking stops. A bullock carter’s gruff voice mutters back from the gloom, “Just me, trying to seat a rotted bung before the bailiff’s men drink it dry. Shut that hatch—you’re letting in the fen chill.”\n\nYou pull back and scan the low stone scullery in the guttering tallow candlelight. Greasy wash-tubs, stacked crockery, empty cider firkins, and the rush basket of eggs crowd the clammy walls, but the stonework holds no hidden way out. Only the service hatch behind you and the cask hatch at your knees break the mortar. Beside her pot, the hedge-witch narrows her eyes, waiting to see which way you bolt.",
+  "summary": "Barnaby cracked open the cask hatch to discover a bullock carter in a damp cider cellar, then scanned the scullery and found no other way out besides the service hatch and cask hatch.",
+  "wish": "refused",
+  "declared": [
+   {
+    "name": "damp cider cellar",
+    "from": "cask_hatch_45",
+    "level": "below",
+    "size": [
+     6,
+     5
+    ],
+    "look": "A damp stone cellar of slick flagstones and weeping cider barrels, where a bullock carter mutters over a stubborn bung.",
+    "leads_to": ""
+   }
+  ],
+  "drawn": [
+   {
+    "id": "cider_cellar_1",
+    "name": "damp cider cellar",
+    "notes": "drawn below behind cask_hatch_45, 6 by 5 m",
+    "wish": {
+     "name": "damp cider cellar",
+     "from": "cask_hatch_45",
+     "level": "below",
+     "size": [
+      6,
+      5
+     ],
+     "look": "A damp stone cellar of slick flagstones and weeping cider barrels, where a bullock carter mutters over a stubborn bung.",
+     "leads_to": ""
+    }
+   }
+  ],
+  "move": {
+   "to": "",
+   "along": "",
+   "heading": "",
+   "metres": 0,
+   "by_water": false
+  },
+  "moved": "",
+  "refused": [],
+  "tries": [
+   {
+    "seconds": 36.7,
+    "tokens": 7427,
+    "complaints": []
+   }
+  ],
+  "at": [
+   750,
+   750
+  ],
+  "inside": "stone_scullery_1"
+ }
+]
