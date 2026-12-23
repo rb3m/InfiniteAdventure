@@ -1,7 +1,8 @@
 // Test G: serves the page and plays the turns, on this machine only.
 //
-//     node prototypes/walkable-game/serve.mjs [seed]      then http://localhost:6873
+//     node prototypes/walkable-game/serve.mjs [seed] [--telemetry-lan]      then http://localhost:6873
 //
+// With --telemetry-lan, other computers may read the telemetry, and only that, on port 6876: see TELEMETRY.md.
 // The page says what the player does and nothing else. What is true is decided here.
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -10,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { Game, Refusal } from "./src/game.mjs";
 import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
-import { Telemetry } from "./src/telemetry.mjs";
+import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
 import { land, look, region, view } from "./src/view.mjs";
 
 // Everything the 3D page may load, by name. Nothing else on disk is served.
@@ -20,7 +21,7 @@ const FILES = {
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
 };
-const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, MOST_BODY = 4096, SEED = 10001;
+const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 4096, SEED = 10001;
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 export const content = async () => ({ recipe: await load("../walkable-tests/telling/forest.recipe.json"), life: await load("../walkable-tests/telling/forest.life.json"), data: await load("data/alderweir.json") });
 class Fault extends Error { constructor(status, message) { super(message); this.status = status; } }
@@ -99,6 +100,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
 
   async function get(name) {
     if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
+    if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
     if (name === "/region") return ["application/json", JSON.stringify(region(game))];
     if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, isBusy })];
     if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, isBusy })];
@@ -111,7 +113,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     try { return ["image/jpeg", await readFile(painter.file(game.seed, person.name, Boolean(face[2])))]; } catch { throw new Fault(404, "Not painted yet."); }
   }
 
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     const send = (status, type, body) => response.writeHead(status, { "content-type": type.startsWith("image") ? type : `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff" }).end(body);
     try {
       if (!hosts.includes(request.headers.host)) throw new Fault(403, "Not from here.");
@@ -125,9 +127,14 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       return send(status, "application/json", JSON.stringify({ error: status === 500 ? (/game master/.test(error.message) ? error.message : "Something broke. Nothing has changed.") : error.message }));
     }
   });
+  return Object.assign(server, { telemetry });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const server = await makeServer({ seed: Number(process.argv[2]) || SEED });
+  const words = process.argv.slice(2), server = await makeServer({ seed: Number(words.find((w) => /^\d+$/.test(w))) || SEED });
   server.listen(PORT, "127.0.0.1", () => console.log(`http://localhost:${PORT}`));
+  if (words.includes("--telemetry-lan")) {
+    const file = join(HERE, "saves/telemetry.token");
+    telemetryDoor(server.telemetry, await tokenIn(file)).listen(TELEMETRY_PORT, "0.0.0.0", () => console.log(`telemetry for other computers: port ${TELEMETRY_PORT}, token in ${file}`));
+  }
 }

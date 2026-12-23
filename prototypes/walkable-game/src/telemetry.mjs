@@ -1,8 +1,9 @@
 // What the player is living through, written to one small file for a companion program (Familiar) to read.
 // It is built from the same view the page is sent, so it holds nothing the player has not learned.
 // TELEMETRY.md describes the file.
-import { randomUUID } from "node:crypto";
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { dirname } from "node:path";
 
 const FORMAT = 1, KEPT = 64, GONE = 12_000, STORY = 3, LONGEST = 160;
@@ -99,4 +100,29 @@ export class Telemetry {
       } catch (error) { console.error(`telemetry: ${error.message}`); } finally { this.writing = null; }
     })();
   }
+}
+
+/** The password for reading over the network: made once, and kept where only this user can read it. */
+export async function tokenIn(file) {
+  const old = await readFile(file, "utf8").catch((error) => { if (error.code === "ENOENT") return ""; throw error; });
+  if (old.trim()) return old.trim();
+  const token = randomBytes(24).toString("base64url");
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${token}\n`, { mode: 0o600 });
+  return token;
+}
+
+/**
+ * A door for other computers that opens on the telemetry and nothing else. The game itself stays on this
+ * machine: its other addresses move the story and start an agent.
+ */
+export function telemetryDoor(telemetry, token) {
+  const digest = (text) => createHash("sha256").update(text).digest(), wanted = digest(`Bearer ${token}`);
+  return createServer((request, response) => {
+    const send = (status, body, more = {}) => response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...more }).end(JSON.stringify(body));
+    if (!timingSafeEqual(digest(request.headers.authorization ?? ""), wanted)) return send(401, { error: "A token is needed." }, { "www-authenticate": "Bearer" });
+    if (request.method !== "GET") return send(405, { error: "This can only be read." }, { allow: "GET" });
+    if (request.url !== "/telemetry") return send(404, { error: "Only /telemetry is here." });
+    return send(200, telemetry.snapshot());
+  });
 }

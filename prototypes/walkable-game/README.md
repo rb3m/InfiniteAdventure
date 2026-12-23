@@ -20,7 +20,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/game.mjs` | The game: state, turns, walking, undo |
 | `src/view.mjs` | What the page is sent, and nothing the player has not learned |
 | `src/looks.mjs`, `src/painter.mjs` | Faces, painted in the background by Codex |
-| `src/telemetry.mjs` | Writes `saves/telemetry.json` for companion programs; see `TELEMETRY.md` |
+| `src/telemetry.mjs` | Writes `saves/telemetry.json` for companion programs, and serves it to other computers if asked; see `TELEMETRY.md` |
 | `serve.mjs`, `index.html` | A server for this machine only, and the map page |
 | `walk.html`, `eye/` | The 3D page: `main` (walking, hands, words), `land`, `houses`, `nature`, `weather`, `rooms`, `things`, `people` |
 | `data/look.json` | What each kind of building is made of, and the colours of land, leaves and cloth |

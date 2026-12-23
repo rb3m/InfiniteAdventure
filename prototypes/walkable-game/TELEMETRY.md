@@ -1,15 +1,28 @@
 # The telemetry file
 
-For a companion program, such as Familiar, that comments on the game. The game writes
-`saves/telemetry.json` (UTF-8 JSON, a few kB) and never reads anything back.
+For a companion program, such as Familiar, that comments on the game. UTF-8 JSON, a few kB. The game never
+reads anything back. There are two ways to it, with the same contents; let the user configure which.
 
-**Path now:** `~/Code/InfiniteAdventure/prototypes/walkable-game/saves/telemetry.json`, on the computer that
-runs the game. Keep it configurable: when the game moves to the M1, the file moves with it, and will need
-another way across.
+| Where the game runs | Read |
+| --- | --- |
+| Same computer | The file `~/Code/InfiniteAdventure/prototypes/walkable-game/saves/telemetry.json`, or `http://localhost:6873/telemetry` |
+| Another computer, such as the M1 | `http://<that computer>:6876/telemetry`, with a token |
+
+## Over the network
+- It is off unless the game is started with `--telemetry-lan`:
+  `node prototypes/walkable-game/serve.mjs --telemetry-lan`
+- Send `Authorization: Bearer <token>`. The token is made on the first start, in `saves/telemetry.token` on the
+  computer that runs the game. Give it to the reader through an environment variable, never in a URL or in git.
+- Port 6876 answers `GET /telemetry` and nothing else. The game itself (6873) stays closed to the network, because
+  its other addresses move the story and start an agent.
+- 401 means the token is wrong. No connection means the game is not running. Keep a timeout of a second or two, and
+  ask about once a second: it is made afresh for each request, so `connected` can be trusted here and
+  there is no modification time to check.
+- Plain HTTP, for the home network only. Never forward the port.
 
 ## Reading it
-- It is replaced whole (written beside, then renamed), so a read never sees half a file.
-- It is written on every change and every 4 s while the page is open. **Treat it as stale after 12 s** by its
+- The file is replaced whole (written beside, then renamed), so a read never sees half a file.
+- The file is written on every change and every 4 s while the page is open. **Treat it as stale after 12 s** by its
   modification time, whatever `connected` says: a stopped game cannot write that it has stopped.
 - `connected` turns false about 12 s after the page closes or is hidden.
 - `events` holds the last 64, numbered by `seq` from 1. Remember `(session_id, last seq)` and take only newer ones.

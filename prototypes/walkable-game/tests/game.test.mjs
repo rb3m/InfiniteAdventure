@@ -1,6 +1,6 @@
 // node --test tests/
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -10,7 +10,7 @@ import { finish } from "../src/master.mjs";
 import { Painter } from "../src/painter.mjs";
 import { whereIs } from "../src/people.mjs";
 import { briefing, scene } from "../src/scene.mjs";
-import { happened, Telemetry } from "../src/telemetry.mjs";
+import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
 import { land, look, region, view } from "../src/view.mjs";
 import { makeServer } from "../serve.mjs";
 import { content, faults, pageLeaks, wander } from "./check.mjs";
@@ -482,4 +482,21 @@ test("there is no hole in the land where hexes meet, and no land past its edge",
   assert.ok(inner > 20 && outer > 5, `${inner} ${outer}`);
   // The patch the Commander walked into, south-east of the watermill.
   assert.ok(ground.isInRegion([-250, 144.3]));
+});
+
+test("telemetry over the network needs the token, and opens on nothing else", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "walkable-door-")), file = join(folder, "deep", "telemetry.token"), token = await tokenIn(file);
+  assert.equal(await tokenIn(file), token, "made once");
+  assert.equal(statSync(file).mode & 0o777, 0o600);
+  const g = fresh(), tm = new Telemetry(join(folder, "telemetry.json"), region(g)), door = telemetryDoor(tm, token);
+  tm.update(view(g));
+  await new Promise((done) => door.listen(0, "127.0.0.1", done));
+  t.after(() => { door.close(); rmSync(folder, { recursive: true, force: true }); });
+  const call = (path, more = {}, auth = `Bearer ${token}`) => fetch(`http://127.0.0.1:${door.address().port}${path}`, { headers: auth ? { authorization: auth } : {}, ...more });
+  for (const auth of [null, "Bearer ", "Bearer wrong", token, `Bearer ${token}x`]) assert.equal((await call("/telemetry", {}, auth)).status, 401, `${auth}`);
+  for (const path of ["/", "/state", "/region", "/walk", "/saves/telemetry.token", "/telemetry/../state"]) assert.equal((await call(path)).status, 404, path);
+  for (const path of ["/turn", "/here", "/telemetry"]) assert.equal((await call(path, { method: "POST" })).status, 405, path);
+  const answer = await call("/telemetry"), seen = await answer.json();
+  assert.equal(answer.status, 200);
+  assert.deepEqual([seen.format, seen.connected, seen.place.title], [1, false, view(g).title]);
 });
