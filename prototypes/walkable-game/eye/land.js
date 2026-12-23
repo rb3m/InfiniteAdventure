@@ -61,6 +61,10 @@ function strip(points, profile, uv = 0.3) {
   return g;
 }
 
+const SLANT = Math.sqrt(3) / 2;
+/** Inside one of the hexes, corners and all. The server allows half a metre more, so the two never disagree. */
+export const isOnLand = (centres, x, z) => centres.some(({ centre: [cx, cz] }) => { const i = x - cx, j = z - cz; return Math.max(Math.abs(i), Math.abs(i / 2 + j * SLANT), Math.abs(i / 2 - j * SLANT)) <= 250.05; });
+
 export class Land {
   hexes = new Map(); #asked = new Set(); #strips = new Set();
   constructor(scene, materials, look) {
@@ -173,11 +177,11 @@ export class Land {
   isFree(x, z, centres) {
     if (Math.hypot(x - this.solid.x, z - this.solid.z) > 15) this.gather(x, z);
     const s = this.solid;
-    if (!centres.some((h) => Math.hypot(h.centre[0] - x, h.centre[1] - z) < 280)) return false;
+    if (!isOnLand(centres, x, z)) return false;
     if (s.boxes.some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.6 && Math.abs(j) < b.d / 2 + 0.6; })) return false;
     if (s.walls.some((y) => { const [i, j] = this.local(y, x, z); return Math.abs(i) < y.w / 2 + 0.4 && Math.abs(j) < y.d / 2 + 0.4; })) return false;
     if (s.round.some(([px, pz, r]) => Math.hypot(px - x, pz - z) < r + 0.25)) return false;
-    return this.shore(x, z) > 1.05 || this.isOnBridge(x, z);
+    return this.shore(x, z) > 1.1 || this.isOnBridge(x, z);
   }
   /** What grows at a point: the kind of land if grass may, or null. */
   growth(x, z) {

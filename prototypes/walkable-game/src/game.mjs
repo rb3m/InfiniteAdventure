@@ -25,6 +25,8 @@ export class Game {
     // Saves from before places were ticked off as visited: the buildings the player has been inside.
     for (const one of [S, ...this.past]) if (one) one.been ??= [...new Set(one.seen.rooms.map((id) => this.ground.building(id).id))];
     this.S = S ?? this.begin();
+    // An older save may stand just past the edge of the land.
+    if (this.S.node.at && !this.ground.isInRegion(this.S.node.at)) this.S.node.at = this.ground.settle(this.S.node.at);
   }
 
   person(name) { return this.data.people.find((p) => p.name === name); }

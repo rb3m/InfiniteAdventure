@@ -103,3 +103,13 @@ Not tested: a live agy turn on the M1, drawing on the Linux machine (it was off)
 - 34 tests, 100 new worlds without a broken promise, and two real Helium low calls, both right first time.
 - Then added at the Commander's request: the journal beside the view on wide windows, and `saves/telemetry.json` for
   Familiar (`TELEMETRY.md`). No agy used. Familiar's side is not written yet, so nothing has read the file.
+
+## The invisible barrier (found by the Commander, 2026-12-22)
+South-east of the watermill, at (-250, 144), there was a patch nobody could walk on with nothing there. Page and server both
+took a hex for a circle a little smaller than the hex, which left a hole of some 400 m² wherever three hexes meet. The same circle
+let the player step 30 m past the flat edge of the region. Both now use the hex itself.
+
+- Every inner corner of the region is tested, and one was walked through in the page.
+- The region still ends, but now says so when the player reaches the edge.
+- Added at the same time: a compass of eight points over the view, true indoors as well, and an arrow on the map for the way
+  the player is looking.

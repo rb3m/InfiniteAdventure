@@ -470,3 +470,16 @@ test("telemetry holds nothing the page is not allowed to know, through a long wi
   assert.deepEqual(found, []);
   assert.ok(told > 40, `${told} events`);
 });
+
+test("there is no hole in the land where hexes meet, and no land past its edge", () => {
+  const { ground } = fresh(), centres = ground.hexes.map((h) => h.centre), R = 500 / Math.sqrt(3), close = (p) => centres.filter((c) => Math.hypot(c[0] - p[0], c[1] - p[1]) < R + 1).length;
+  let inner = 0, outer = 0;
+  for (const [cx, cy] of centres) for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + (i * Math.PI) / 3, corner = [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
+    if (close(corner) === 3) { inner++; for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) assert.ok(ground.isInRegion([corner[0] + dx, corner[1] + dy]), `a hole at ${corner}`); }
+    if (close(corner) === 1) { outer++; assert.ok(!ground.isInRegion([cx + Math.cos(a) * (R + 3), cy + Math.sin(a) * (R + 3)])); }
+  }
+  assert.ok(inner > 20 && outer > 5, `${inner} ${outer}`);
+  // The patch the Commander walked into, south-east of the watermill.
+  assert.ok(ground.isInRegion([-250, 144.3]));
+});

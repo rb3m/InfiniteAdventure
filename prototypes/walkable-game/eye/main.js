@@ -2,7 +2,7 @@
 // the player walks, what they touch and what they say.
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
-import { Land } from "./land.js";
+import { isOnLand, Land } from "./land.js";
 import { Nature } from "./nature.js";
 import { Folk } from "./people.js";
 import { clamp, random } from "./random.js";
@@ -264,6 +264,24 @@ function candidates() {
   }
   return list;
 }
+/**
+ * Which way the player looks, in degrees clockwise from north. A room is laid out along its building's front,
+ * so indoors the building's own direction comes into it.
+ */
+function heading() {
+  let x = -Math.sin(me.yaw), z = -Math.cos(me.yaw);
+  if (state.room) { const [ux, uz] = state.room.dir; [x, z] = [ux * x - uz * z, uz * x + ux * z]; }
+  return ((Math.atan2(x, -z) * 180) / PI + 360) % 360;
+}
+const POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], marksOf = POINTS.map((name) => { const e = Object.assign(document.createElement("span"), { textContent: name }); $("#compass").append(e); return e; });
+let turned = null;
+/** Slides the eight names along so that whatever lies ahead is in the middle. */
+function showCompass() {
+  const h = heading();
+  if (turned !== null && Math.abs(h - turned) < 0.2) return;
+  turned = h;
+  marksOf.forEach((e, i) => { const off = ((i * 45 - h + 540) % 360) - 180, gap = Math.abs(off); e.style.transform = `translateX(calc(${(off * 1.35).toFixed(1)}px - 50%))`; e.style.opacity = Math.max(0, 1 - gap / 95).toFixed(2); e.className = gap <= 22.5 ? "ahead" : ""; });
+}
 const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
   camera.getWorldDirection(aim); let best = null, score = 0.8;
@@ -277,6 +295,14 @@ function find() {
 // --- Moving ---
 
 const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.55 && Math.abs(j) < state.yard.d / 2 - 0.55; } return land.isFree(x, z, state.hexes) && ![...folk.out.people.values()].some((o) => Math.hypot(o.body.position.x - x, o.body.position.z - z) < 0.5); };
+/** The land has to stop somewhere, but it should say so rather than be a wall nobody can see. */
+let edgeAt = -Infinity;
+function sayEdge() {
+  if (performance.now() - edgeAt < 6000) return;
+  edgeAt = performance.now();
+  const road = region.exits.find((e) => Math.hypot(e.at[0] - me.x, e.at[1] - me.z) < 30);
+  say(road ? `The way goes on to ${road.to}, but your work is here.` : "Your map ends here, and so does your work. You turn back.");
+}
 function move(dt) {
   const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");
   me.yaw += (has("ArrowLeft") - has("ArrowRight")) * dt * 1.9;
@@ -285,6 +311,7 @@ function move(dt) {
   const may = (x, z) => (!leash || Math.hypot(x - leash[0], z - leash[1]) < LEASH) && (isFree(x, z) || !isFree(me.x, me.z));
   if (may(me.x + dx, me.z)) me.x += dx;
   if (may(me.x, me.z + dz)) me.z += dz;
+  if (!state.room && !state.yard && !isOnLand(state.hexes, me.x + dx * 4, me.z + dz * 4)) sayEdge();
   me.step += Math.hypot(dx, dz); trail();
 }
 
@@ -297,7 +324,7 @@ async function openMap() {
   if (isBusy) return;
   // The map opens where the player really is.
   await isStriding; while (crumbs.length) if (!(await sendTrail())) break;
-  document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = "/"; f.title = "Map and journal"; map.append(f); map.showModal(); }
+  document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = "Map and journal"; map.append(f); map.showModal(); }
 map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
 const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false) };
 document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
@@ -360,6 +387,7 @@ function frame(now) {
   (isIn ? folk.in : folk.out).update(time, dt, camera.position);
   renderer.toneMappingExposure = isIn ? (isDim ? 1.5 : 1.15) : weather.exposure;
   renderer.render(scene, camera);
+  showCompass();
   if (now - lastFind > 120) {
     lastFind = now; find();
     if ([...(isIn ? folk.in : folk.out).people.values()].filter((o) => !o.info.isComing && o.info.isHere && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7).map((o) => o.info.key).sort().join() !== carded.split(",").sort().join()) renderCard();

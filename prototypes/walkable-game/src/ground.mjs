@@ -13,6 +13,10 @@ export const PACE = 75;
 export const REACH = 6;
 const WINDING = 1.25;
 
+/** Which side of a hex's six edges a point lies: the most it reaches towards any of them, in metres from the centre. */
+const SLANT = Math.sqrt(3) / 2, EDGE = 250;
+export const reachIn = ([cx, cy], [x, y]) => { const i = x - cx, j = y - cy; return Math.max(Math.abs(i), Math.abs(i / 2 + j * SLANT), Math.abs(i / 2 - j * SLANT)); };
+
 export class Ground {
   constructor(recipe, seed) {
     this.recipe = recipe;
@@ -39,7 +43,8 @@ export class Ground {
   /** Just outside the front door. */
   door(b) { return worldOf(b, [b.front.x, -2.5]); }
   hexAt(p) { return this.hexes.reduce((a, b) => (far(a.centre, p) < far(b.centre, p) ? a : b)); }
-  isInRegion(p) { return far(this.hexAt(p).centre, p) < 285; }
+  /** Inside a hex, right into its corners. A circle would leave a hole wherever three hexes meet. */
+  isInRegion(p) { return reachIn(this.hexAt(p).centre, p) < EDGE + 0.6; }
 
   /** Everywhere indoors that something is, or could be, hidden. */
   hidingPlaces() { return this.buildings.flatMap((b) => this.rooms(b).flatMap((r) => r.hidden.map((h) => ({ room: r.id, building: b.id, ...h })))); }
@@ -61,7 +66,7 @@ export class Ground {
 
   /** Where somebody who heads for a point ends up: the nearest spot that is not in a wall or the creek. */
   settle(p) {
-    if (this.isClear(p)) return p;
+    if (this.isClear(p) && this.isInRegion(p)) return p;
     const inside = this.buildings.find((x) => toBox(x, p) < 0.5);
     if (inside && this.isClear(this.door(inside))) return this.door(inside);
     for (let r = 1; r < 80; r += 1.5) for (let k = 0; k < 16; k++) {

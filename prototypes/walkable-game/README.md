@@ -38,6 +38,7 @@ noises and marks on doors are all code.
 
 ## The 3D view
 
+- The compass shows true directions, indoors too. On the map, the arrow is the way the player was looking when it opened.
 - In a window 1920 pixels wide or more, the journal stays open on the right. The mouse wheel scrolls it, even while
   the mouse is held by the view.
 - The server owns what is true. The page sends the path walked, a pace at a time, and every step is

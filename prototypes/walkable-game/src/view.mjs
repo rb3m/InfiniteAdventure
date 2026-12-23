@@ -115,7 +115,7 @@ function room(g, s) {
   if (!s.room) return null;
   const { room: r, building: b } = s, links = g.ground.links(b);
   return {
-    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, rect: r.rect, w: b.w, d: b.d,
+    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, rect: r.rect, w: b.w, d: b.d, dir: b.dir,
     furniture: r.furniture.map(({ kind, x, y, w, d }) => ({ kind, x, y, w, d })),
     ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
   };

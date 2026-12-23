@@ -9,6 +9,10 @@ button { font:inherit; font-size:15px; color:var(--ink); background:var(--paper)
 #top { position:fixed; top:12px; left:12px; right:calc(12px + var(--side)); display:flex; justify-content:space-between; align-items:flex-start; gap:10px; pointer-events:none } #top>* { pointer-events:auto }
 #where { padding:7px 13px; max-width:min(430px,60vw) } #where b { display:block; font-size:18px } #where span { font-size:14px } #where i { color:var(--red); font-size:14px }
 #menu { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
+#compass { position:fixed; top:12px; left:calc(50% - var(--side) / 2); transform:translateX(-50%); width:250px; height:34px; overflow:hidden; pointer-events:none } #compass span { position:absolute; left:50%; top:5px; font-size:16px; line-height:24px; color:#6b5236 } #compass .ahead { font-weight:bold; color:var(--red) }
+/* Below the buttons wherever the two would meet. */
+@media (max-width:1540px), (min-width:1920px) and (max-width:1980px) { #compass { top:56px } }
+@media (max-width:1000px) { #compass { top:94px } }
 #aim { position:fixed; left:calc(50% - var(--side) / 2); top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:#fff9; box-shadow:0 0 3px #000 }
 #hint { position:fixed; left:calc(50% - var(--side) / 2); top:56%; transform:translateX(-50%); color:#fff; text-shadow:0 1px 4px #000,0 0 12px #000; text-align:center; font-size:16px; pointer-events:none; max-width:80vw } #hint kbd { font:inherit; background:#000a; border:1px solid #fff8; border-radius:4px; padding:0 7px }
 #foot { position:fixed; left:12px; right:calc(12px + var(--side)); bottom:12px; display:flex; justify-content:center; align-items:flex-end; gap:12px; pointer-events:none } #foot>* { pointer-events:auto }
@@ -35,6 +39,7 @@ dialog { width:min(1180px,96vw); height:92vh; padding:0; border:1px solid var(--
 <div id="aim"></div><div id="hint"></div><div id="say" class="paper gone" role="status"></div>
 <div id="top"><div id="where" class="paper"><b></b><span></span> <i></i></div>
 <div id="menu"><button data-do="map">Map and journal (M)</button><button data-wait="hour">Wait an hour</button><button data-wait="evening">Until evening</button><button data-wait="morning">Until morning</button><button data-do="undo">Take back</button></div></div>
+<div id="compass" class="paper" role="img" aria-label="Compass"></div>
 <div id="foot"><aside id="card" class="paper" hidden><div class="face"></div><b></b><span></span><br><i></i></aside>
 <section id="talk" class="paper"><div id="story" aria-live="polite"></div><div id="trip" role="status" hidden><p></p><button data-do="go">Go there (Y)</button> <button data-do="stay">Stay (N)</button></div><form><textarea placeholder="Enter: say or do anything" aria-label="Say or do anything" maxlength="400"></textarea><button>Send</button></form></section></div>
 <aside id="journal" aria-label="Journal"><h1>Journal</h1><div tabindex="0"></div></aside>

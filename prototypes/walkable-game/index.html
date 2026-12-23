@@ -2078,7 +2078,30 @@
         ctx.fillText(text, x, y);
       }
 
-      function drawPlayerPin(ctx, sx, sy) {
+      // The 3D view says which way the player looks: on the map, and on a floor plan, which lies along the building's
+      // front. Once the player has been moved from here it no longer holds.
+      const looks = new URLSearchParams(location.search);
+      const looksFrom = { spot: null };
+      function drawPlayerPin(ctx, sx, sy, isPlan = false) {
+        const spot = JSON.stringify([gameState.at, gameState.inside?.kind, gameState.inside?.floor]);
+        looksFrom.spot ??= spot;
+        const degrees = looks.has("facing") && looksFrom.spot === spot ? Number(looks.get(isPlan ? "plan" : "facing")) : NaN;
+        if (Number.isFinite(degrees)) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate((degrees * Math.PI) / 180);
+          ctx.beginPath();
+          ctx.moveTo(0, -25);
+          ctx.lineTo(9, -7);
+          ctx.lineTo(-9, -7);
+          ctx.closePath();
+          ctx.fillStyle = "#8f3524";
+          ctx.strokeStyle = "#faf3e3";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fill();
+          ctx.restore();
+        }
         ctx.save();
         ctx.beginPath();
         ctx.arc(sx, sy, 8, 0, Math.PI * 2);
@@ -2573,7 +2596,7 @@
           const [sx, sy] = toScreen([cx, cy]);
           if (r.isHere) {
             drawHaloText(ctx, r.kind, sx, sy - 13, "#6b3e1e", "#fbf3e1");
-            drawPlayerPin(ctx, sx, sy + 5);
+            drawPlayerPin(ctx, sx, sy + 5, true);
           } else if (r.rect.w * scale > 44) {
             drawHaloText(ctx, r.kind, sx, sy, "#594636", "#efe2c9");
           }
