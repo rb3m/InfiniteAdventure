@@ -44,6 +44,20 @@
         "prototypes/walkable-game/serve.mjs"
       ],
       "port": 6873
+    },
+    {
+      "name": "shapes",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6877",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "prototypes"
+      ],
+      "port": 6877
     }
   ]
 }
