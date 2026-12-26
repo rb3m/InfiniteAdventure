@@ -34,7 +34,8 @@ function paint(v) {
   r.setSize(v.canvas.width, v.canvas.height, false); r.render(v.s, v.camera); (v.pen ??= v.canvas.getContext("2d")).drawImage(r.domElement, 0, 0);
 }
 const el = (tag, words, cls) => Object.assign(document.createElement(tag), { textContent: words ?? "", className: cls ?? "" }), kept = JSON.parse(localStorage.getItem(`shapes:${file}`) ?? "{}"), marks = kept.marks ?? {}, guesses = kept.guesses ?? {};
-const score = () => { const v = Object.values(marks); document.querySelector("#score").textContent = v.length ? `${v.filter(Boolean).length} right of ${v.length} looked at${v.length === things.length ? (v.filter(Boolean).length >= 8 ? ". Passed." : ". Not enough: 8 are needed.") : ""}` : ""; localStorage.setItem(`shapes:${file}`, JSON.stringify({ marks, guesses })); };
+/** Number 7 had a hint in the prompt, so it is shown but not counted. */
+const score = () => { const v = Object.values(marks), counted = Object.entries(marks).filter(([i]) => Number(i) !== 6); document.querySelector("#score").textContent = v.length ? `${v.filter(Boolean).length} right of ${v.length} looked at${v.length === things.length ? (counted.filter(([i]) => marks[i]).length >= 8 ? ". Passed." : ". Not enough: 8 are needed, and one of the ten does not count (see RESULTS.md).") : ""}` : ""; localStorage.setItem(`shapes:${file}`, JSON.stringify({ marks, guesses })); };
 things.forEach((t, i) => {
   const card = el("article"), canvas = el("canvas"), box = el("div", "", "in"); canvas.setAttribute("aria-label", `Thing ${i + 1}`); card.append(canvas, box); document.querySelector("main").append(card);
   stage(canvas, drawn(T, t.recipe, i + 1));

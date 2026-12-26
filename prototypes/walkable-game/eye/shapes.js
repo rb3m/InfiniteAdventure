@@ -33,7 +33,7 @@ export function shaper(T) {
       const g = new T.LatheGeometry(points, Math.max(5, Math.min(40, sides))); g.scale(1, 1, squash);
       return g;
     },
-    /** A solid lump. `cuts` breaks flat faces off it; with none it is a pebble. `rough` makes it knobbly. */
+    /** A solid lump. `cuts` breaks flat faces off it; with none it is smooth and round. `rough` makes it knobbly. */
     lump({ size, cuts = 0, rough = 0 }, rng) {
       const g = new T.IcosahedronGeometry(1, 7), at = g.attributes.position, v = new T.Vector3();
       const planes = Array.from({ length: Math.min(24, cuts) }, () => ({ n: new T.Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize(), d: rng.between(0.5, 0.86) })), a = rng() * 9, b = rng() * 9;
