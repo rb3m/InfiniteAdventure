@@ -2,12 +2,13 @@
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, delivered } from "./changes.mjs";
-import { advance, newFactions, PATIENCE, sendSomebody } from "./factions.mjs";
+import { advance, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
+import { newMasks } from "./masks.mjs";
 import { Routes } from "./routes.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
-import { briefing, keyFor, scene, shut, soundHere } from "./scene.mjs";
+import { briefing, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
 
 const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, TRIES = 2, PATH = 90, PACES = 3;
 export class Refusal extends Error {}
@@ -37,6 +38,8 @@ export class Game {
   /** Fills in what an older save did not keep, from what it did. */
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
+    if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
+    S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     // When each faction last came, and about what, is all in the journal.
     const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
     for (const [name, f] of Object.entries(S.factions)) if (!f.came) {
@@ -48,14 +51,17 @@ export class Game {
     for (const l of S.letters) { const j = S.journal.find((x) => x.text === `You brought ${l.to} the letter from ${l.from}`); if (j) delivered(S, l, j.day * DAY + j.hour * 60, j.day * DAY + j.hour * 60 + 59); }
   }
 
+  /** What others call the player when they talk of them. */
+  get called() { return this.life.player.called ?? "the surveyor"; }
+
   toSave() { return { S: this.S, past: this.past }; }
 
   begin() {
     const { data, ground, seed, life } = this, start = ground.world.sketch.start, inn = ground.ofKind("inn")[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, "a purse of county silver"], loose: {}, offers: {}, letters: [], deals: [], dealings: [], wounds: 0, been: [], trip: null,
-      seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], places: inn ? [inn.id] : [] },
+      carried: [...life.player.carries, "a purse of county silver"], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null,
+      seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
     };
@@ -129,11 +135,22 @@ export class Game {
     for (const m of members) if (this.factionOf(m) === name && !known.members.includes(m)) known.members.push(m);
   }
 
-  hear(e, how) {
+  /** Takes in a piece of news. Who told it is written down too, since not everybody tells the truth. */
+  hear(e, how, by = null) {
     if (e.heard !== null) return;
     e.heard = this.S.min;
-    this.note(how, e.text);
+    this.note(how, this.saidBy(by, e.text));
     for (const f of this.data.factions) if (e.text.includes(f.name)) this.learnFaction(f.name, [], false);
+  }
+
+  saidBy(name, text) { const p = name && this.person(name); return p ? `${this.S.known.people.includes(name) ? name : strangerWords(p)} says: ${text}` : text; }
+
+  /** Takes in a lie as if it were news. The truth stays unheard, for somebody else to tell. */
+  believe({ by, event, text }) {
+    if (this.S.lies.some((l) => l.who === by && l.event === event)) return;
+    this.S.lies.push({ who: by, event, text, min: this.S.min });
+    this.note("told", this.saidBy(by, text));
+    for (const f of this.data.factions) if (text.includes(f.name)) this.learnFaction(f.name, [], false);
   }
 
   /** Writes down the news that was told, and only that. Whatever was left out stays new. */

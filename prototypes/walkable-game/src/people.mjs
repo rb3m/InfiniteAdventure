@@ -1,6 +1,7 @@
 // Who is where, and what they know. Positions come from the clock, unless something has moved somebody.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
+import { hasSpyIn } from "./masks.mjs";
 
 export const DAY = 1440;
 export const hourOf = (min) => (min % DAY) / 60;
@@ -93,15 +94,16 @@ const isTownsfolk = (g, name) => g.ground.building(g.S.people[name].work).ground
 
 /** Whether this person would know of an event by now: they did it, it was done to them, or word has reached them. */
 export function knowsOf(g, name, e) {
-  if (e.who === name || e.about === name) return true;
+  if (e.who === name || e.about === name || e.witness === name) return true;
+  if (e.secret) return false;
   if (g.factionOf(name) && g.factionOf(name) === e.faction) return true;
-  if (!e.loud) return false;
+  if (!e.loud) return Boolean(e.faction) && g.S.min - e.min >= 120 && hasSpyIn(g, name, e.faction);
   const age = g.S.min - e.min;
   return isTownsfolk(g, name) === g.ground.building(e.building).ground ? age >= 30 : age >= 480;
 }
 
 /** News this person could pass on, newest first. A member does not give away their own side's quiet work. */
-export const newsFrom = (g, name) => g.S.events.filter((e) => e.heard === null && e.who !== "you" && knowsOf(g, name, e) && (e.loud || e.about === name)).sort((a, b) => b.min - a.min);
+export const newsFrom = (g, name) => g.S.events.filter((e) => e.heard === null && e.who !== "you" && knowsOf(g, name, e) && (e.loud || e.about === name || e.witness === name) && !(e.secret && e.witness !== name)).sort((a, b) => b.min - a.min);
 
 /** What this person has heard about the player. */
 export const talkOfYou = (g, name) => g.S.events.filter((e) => e.who === "you" && knowsOf(g, name, e)).slice(-2);

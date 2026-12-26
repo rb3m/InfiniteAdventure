@@ -2,11 +2,14 @@
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
+import { isDouble, trueSide } from "./masks.mjs";
 import { DAY, firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
 export const PATIENCE = 3;
 const NEAR = 45, CARRIES = 400;
+/** How far off somebody may see a meeting from, in the street or at a window. */
+const WINDOW = 90;
 
 export function newFactions(data, ground, seed) {
   const rng = random(seed, "factions"), spots = ground.hidingPlaces().filter((h) => h.hard < 3);
@@ -57,7 +60,7 @@ const STEPS_OF = {
     ({ b, f }) => ({ text: `everybody who passes ${b} now pays ${f}, who are getting rich on it`, loud: true, mark: "a board lists new charges, and the paint is still wet" }),
   ],
 };
-const NOISE = { step: "voices, and something being knocked about", search: "furniture being dragged and drawers tipped out", failed: "a sharp quarrel, then a slammed door", brawl: "shouting and blows" };
+const NOISE = { step: "voices, and something being knocked about", search: "furniture being dragged and drawers tipped out", failed: "a sharp quarrel, then a slammed door", brawl: "shouting and blows", meeting: "low voices", sold: "low voices" };
 
 /** Writes down a fact, leaves its mark, and notices whether the player is near enough to see or hear it. */
 export function record(g, e) {
@@ -91,7 +94,8 @@ function takeStep(g, f, x, rng) {
   const { S, ground, data } = g, state = S.factions[f.name], b = targetOf(g, f), who = f.goal === "oust" ? f.target : occupant(g, b, f.members);
   send(g, x, { at: ground.door(b) }, STAY);
   const base = { faction: f.name, who: x, building: b.id };
-  if (rng() > 0.72) {
+  // Somebody who serves another side sees to it that more goes wrong.
+  if (rng() > (isDouble(g, x) ? 0.4 : 0.72)) {
     const isHurt = rng() < 0.25;
     if (isHurt) hurtSomebody(g, x, 1);
     record(g, { ...base, kind: "failed", loud: true, about: who, text: `${S.people[x].work === b.id ? `${x} tried to press the claims of ${f.name} at ${the(b)} and was shouted down by the carters` : `${x} came to ${the(b)} on the business of ${f.name} and was sent off${who && who !== x ? ` by ${who}` : ""}`}${isHurt ? ", with a cut head to show for it" : ""}` });
@@ -146,6 +150,34 @@ export function move(g, slot) {
   if (choice === "goal") (f.goal === "find" ? search : takeStep)(g, f, x, rng);
 }
 
+/**
+ * What people do for the side they truly serve, whatever they have said. A double agent meets those they work
+ * for, and somebody may see it. A liar passes on what the player confided. These are real events, so they can be found out.
+ */
+export function serve(g, slot) {
+  const { S, data } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && S.coming?.who !== n;
+  for (const x of Object.keys(S.masks).filter((n) => isDouble(g, n) && isFree(n))) {
+    const rng = random(S.seed, "meeting", slot, x), theirs = g.faction(S.masks[x].heart).members.filter(isFree);
+    if (hour < 20 || hour > 22 || !theirs.length || rng() > 0.45) continue;
+    const y = rng.pick(theirs), known = [x, ...g.faction(S.masks[x].heart).members, ...g.faction(g.factionOf(x)).members], placeOf = (n) => { const w = whereIs(g, n); return w && (w.at ?? g.ground.door(g.ground.building(w.room ?? w.yard))); };
+    // Some nights they are careless, and meet within sight of somebody's window; otherwise by one of their own doors.
+    const about = data.people.map((p) => p.name).filter((n) => !known.includes(n) && S.people[n].hurt < 3), careless = rng() < 0.6 && about.length ? rng.pick(about) : null;
+    const b = careless ? rng.pick(g.ground.buildings.filter((h) => { const d = far(g.ground.door(h), placeOf(careless)); return d > 8 && d < WINDOW; }).concat(g.ground.building(S.people[y].work))) : g.ground.building(S.people[y].work);
+    const witness = about.filter((n) => far(placeOf(n), g.ground.door(b)) < WINDOW);
+    send(g, x, { at: g.ground.door(b) }, 40); send(g, y, { at: g.ground.door(b) }, 40);
+    record(g, { faction: g.factionOf(x), who: x, about: y, building: b.id, kind: "meeting", secret: true, witness: witness.length ? rng.pick(witness) : null, text: `${x} met ${y} outside ${the(b)} after dark, and each of them looked round first to see that nobody was watching` });
+  }
+  for (const d of S.deals) {
+    if (d.meant !== false || d.sold || S.min - d.min < 4 * 60 || !isFree(d.with) || !trueSide(g, d.with)) continue;
+    // It is done behind a door, by somebody who is really there, and never under the player's nose.
+    const b = g.ground.building(S.people[d.with].work), room = g.ground.hall(b).id;
+    if (S.node.room && g.ground.building(S.node.room) === b) continue;
+    d.sold = true;
+    send(g, d.with, { room }, 40);
+    record(g, { faction: g.factionOf(d.with), who: d.with, about: null, building: b.id, room, kind: "sold", secret: true, witness: g.faction(trueSide(g, d.with)).members.find((n) => n !== d.with) ?? null, text: `${d.with} told ${trueSide(g, d.with)} what had been agreed in private with ${g.called}: "${d.what}"` });
+  }
+}
+
 /** What is in a sealed letter. It exists before anybody thinks of opening it. */
 function letterSays(g, f, to) {
   const theirs = g.data.factions.find((o) => o.members.includes(to));
@@ -159,7 +191,7 @@ const HOUR = 60;
 /** How long before a faction comes about the same kind of thing again. */
 const AGAIN = { survey: DAY, warning: DAY, demand: 12 * HOUR, help: DAY, letter: 6 * HOUR, thanks: 6 * HOUR, press: DAY };
 /** What is said for the player's ears only. */
-const QUIET = new Set(["letter", "thanks", "demand", "warning"]);
+export const QUIET = new Set(["letter", "thanks", "demand", "warning"]);
 /** News of an insult or a kindness has to reach the others first. */
 const WORD_TRAVELS = 2 * HOUR;
 
@@ -199,7 +231,10 @@ function errandOf(g, f, rng, theirs, isTime) {
  * free to come, and is really gone from wherever they were. Private business waits until there is nobody to overhear.
  */
 export function sendSomebody(g) {
-  const { S, data } = g, hour = hourOf(S.min), c = S.coming;
+  const { S, data } = g, hour = hourOf(S.min);
+  // A visitor the player walked away from gives up.
+  if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) S.coming = null;
+  const c = S.coming;
   if (c?.hushed) return followUp(g, c);
   if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
   const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)]));
@@ -229,6 +264,7 @@ export function advance(g, minutes, stopsForNews = false) {
     S.min = next;
     for (const one of Object.values(S.people)) if (one.hurt && one.hurt < 4 && one.healsAt <= S.min) one.hurt = 0;
     move(g, next / SLOT);
+    if (S.isPlaying) serve(g, next / SLOT);
     if (!stopsForNews) continue;
     S.quiet++;
     sendSomebody(g);

@@ -46,7 +46,7 @@ export function pageLeaks(g, sent = JSON.stringify(view(g))) {
   for (const m of S.marks) if (!m.noticed && map.buildings.some((b) => b.id === m.building && b.marks.includes(m.text)) && !S.marks.some((x) => x.noticed && x.building === m.building && x.text === m.text)) out.push("the page was sent a mark nobody has noticed");
   if (!S.thing.found && !S.lore.told && told.includes(S.thing.how)) out.push("the page was sent where the lost thing is");
   if (inside) for (const r of inside.rooms) if (!S.seen.rooms.some((id) => { const x = g.ground.room(id); return x.kind === r.kind && x.rect.x === r.rect.x && x.rect.y === r.rect.y; })) out.push("the page was sent a room nobody has entered");
-  if (/"(isFound|rolls|secret|hidden|facts|tries|ask|gist)"/.test(sent)) out.push("the page was sent the workings");
+  if (/"(isFound|rolls|secret|hidden|facts|tries|ask|gist|masks|heart|hearts|nature|lies|meant|sold|witness|secret)"/.test(sent)) out.push("the page was sent the workings");
   return out;
 }
 

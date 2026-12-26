@@ -5,11 +5,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { delivered } from "../src/changes.mjs";
-import { advance, record, sendSomebody } from "../src/factions.mjs";
+import { advance, record, sendSomebody, serve } from "../src/factions.mjs";
 import { Game } from "../src/game.mjs";
 import { finish } from "../src/master.mjs";
+import { lieAbout, newMasks } from "../src/masks.mjs";
 import { Painter } from "../src/painter.mjs";
-import { presentAt, whereIs } from "../src/people.mjs";
+import { knowsOf, presentAt, whereIs } from "../src/people.mjs";
 import { briefing, memories, scene } from "../src/scene.mjs";
 import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
 import { land, look, region, view } from "../src/view.mjs";
@@ -741,8 +742,141 @@ test("the same faction does not come twice about the same thing in a day, in old
 });
 
 test("directions read properly however the marker was used", () => {
-  const g = fresh(), s = { where: { w1: "to the north-east", e1: "from the west" }, ids: {}, news: [], lines: [] }, said = (telling) => finish(g, s, { needs: [], can: "yes", telling }).telling;
+  const g = fresh(), s = { where: { w1: "to the north-east", e1: "from the west" }, ids: {}, news: [], lines: [], people: [] }, said = (telling) => finish(g, s, { needs: [], can: "yes", telling }).telling;
   assert.equal(said("He comes from {w1}, slowly."), "He comes from the north-east, slowly.");
   assert.equal(said("He comes {e1}."), "He comes from the west.");
   assert.equal(said("It lies to the {w1}."), "It lies to the north-east.");
+});
+
+/** A story in which everybody is plain, so that one test can say who is not. */
+const honest = () => { const g = fresh(); for (const m of Object.values(g.S.masks)) Object.assign(m, { nature: "plain", heart: null }); return g; };
+
+test("every story has liars and somebody who serves another side, and its data may name them", () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const masks = newMasks(content.data, seed), all = Object.entries(masks), agents = all.filter(([n, m]) => m.heart && content.data.factions.some((f) => f.members.includes(n) && f.name !== m.heart));
+    assert.equal(agents.length, 1, `seed ${seed}`);
+    assert.ok(all.filter(([, m]) => m.nature === "false").length >= 2 && all.filter(([, m]) => m.nature === "plain").length > all.length / 3);
+    seen.add(agents[0][0]);
+  }
+  assert.ok(seen.size > 4, "not the same person every time");
+  const data = structuredClone(content.data); Object.assign(data.people[0], { nature: "false", heart: data.factions[1].name });
+  assert.deepEqual(newMasks(data, 1)[data.people[0].name], { nature: "false", heart: data.factions[1].name });
+});
+
+test("a lie is told as news, the truth stays to be heard, and then the liar can be faced with it", async () => {
+  const g = honest(), f = g.data.factions.find((x) => x.members.length > 1), [doer, liar] = f.members, other = g.data.people.find((p) => !g.factionOf(p.name)).name;
+  g.S.masks[liar].nature = "false";
+  g.S.events.length = 0; g.S.pending = []; g.S.marks = [];
+  record(g, { faction: f.name, who: doer, building: g.ground.buildings[0].id, kind: "step", loud: true, text: `${doer} broke the shutters for ${f.name}` });
+  g.S.min += 2000; g.S.coming = null;
+  let s = meet(g, liar); const lie = idOf(s, (t) => t.cls === "lie");
+  assert.ok(lie, "the liar has a lie to tell");
+  assert.ok(!s.ids[lie].text.includes(doer) && !s.ids[lie].text.includes(f.name) && s.ids[lie].text.includes(f.enemy));
+  assert.match(briefing(g, s, g.weather(), null), /knows that this "news" is false/);
+  await g.turn("Who did it?", says([{ do: "tell", id: lie }]));
+  assert.match(g.S.journal.at(-1).text, / says: .*broke the shutters/);
+  assert.equal(g.S.events[0].heard, null, "nobody has heard the truth yet");
+  assert.ok(!Object.values(meet(g, liar).ids).some((t) => t.cls === "lie"), "not the same lie twice");
+  // Somebody else tells it as it was.
+  s = meet(g, other); const news = idOf(s, (t) => t.cls === "news");
+  await g.turn("And you, what did you see?", says([{ do: "tell", id: news }]));
+  assert.ok(g.S.journal.at(-1).text.includes(doer));
+  assert.match(briefing(g, meet(g, liar), g.weather(), null), /has lied to the player.*faced with it they squirm/s);
+  assert.deepEqual(faults(g), []);
+});
+
+test("a double agent speaks for one side and acts for the other, and can be found out", async () => {
+  const g = honest(), f = g.data.factions.find((x) => x.members.length > 1), agent = f.members[0], heart = f.enemy;
+  g.S.masks[agent] = { nature: "false", heart }; g.S.known.people.push(agent);
+  for (let day = 2; day < 30 && !g.S.events.some((e) => e.kind === "meeting" && e.witness); day++) { g.S.min = day * 1440 + 19 * 60; g.S.coming = null; advance(g, 5 * 60); }
+  const seen = g.S.events.find((e) => e.kind === "meeting" && e.witness);
+  assert.ok(seen && seen.who === agent && g.factionOf(seen.about) === heart, "they do meet the other side");
+  assert.ok(seen.witness && ![f.name, heart].includes(g.factionOf(seen.witness)), "and somebody outside it saw");
+  // Their own side knows nothing; the witness can say.
+  const mate = f.members.find((n) => n !== agent);
+  assert.ok(!knowsOf(g, mate, seen) && knowsOf(g, seen.witness, seen));
+  g.S.coming = null; g.S.min += 600;
+  const before = briefing(g, meet(g, agent), g.weather(), null);
+  assert.match(before, /truly serves/);
+  assert.ok(!Object.values(scene(g).ids).some((t) => t.cls === "heart"), "no owning up without proof");
+  g.S.known.members.push(agent); g.S.known.factions.push(f.name);
+  assert.ok(!JSON.stringify([view(g), look(g)]).includes("truly serves"));
+  let s = meet(g, seen.witness);
+  g.hear(seen, "told", seen.witness);
+  for (g.S.turn = 900; g.S.turn < 960 && !(s = meet(g, agent)).rolls.normal; g.S.turn++);
+  const id = idOf(s, (t) => t.cls === "heart");
+  assert.ok(id, "faced with it, they may");
+  await g.turn("You were seen.", says([{ do: "tell", id }]));
+  assert.ok(g.S.known.hearts.includes(agent));
+  assert.match(g.S.journal.at(-1).text, /owned up/);
+  assert.deepEqual(faults(g), []);
+});
+
+test("a spy's friends come to know the plans of the side they spy on, and nobody else does", () => {
+  const g = honest(), f = g.data.factions.find((x) => x.members.length > 1), agent = f.members[0], friend = g.faction(f.enemy).members[0], stranger = g.data.factions.find((x) => x !== f && x.name !== f.enemy).members[0];
+  const plan = record(g, { faction: f.name, who: f.members[1], building: g.ground.buildings[0].id, kind: "step", loud: false, text: "a quiet plan" });
+  g.S.min += 300;
+  assert.ok(!knowsOf(g, friend, plan));
+  g.S.masks[agent] = { nature: "false", heart: f.enemy };
+  assert.ok(knowsOf(g, friend, plan) && !knowsOf(g, stranger, plan));
+});
+
+test("a promise that is not meant is sold, and an old save gets its liars without a word changed", async () => {
+  const g = honest(), who = g.data.factions[0].members[0];
+  g.S.masks[who].nature = "false"; g.S.coming = null;
+  g.S.deals.push({ with: who, what: "say nothing of the map", min: g.S.min, meant: false });
+  assert.match(briefing(g, meet(g, who), g.weather(), null), /does not mean to keep their own side/);
+  g.S.people[who].post = null; g.arrive({ at: g.S.node.at ?? g.ground.settle(g.ground.world.sketch.start.at) }, 0);
+  advance(g, 9 * 60); g.S.coming = null;
+  assert.ok(g.S.events.some((e) => e.kind === "sold" && e.who === who));
+  const old = structuredClone(g.toSave()), story = JSON.stringify([old.S.story, old.S.journal]); delete old.S.masks; delete old.S.lies; delete old.S.known.hearts;
+  const again = new Game(content, SEED, old);
+  assert.ok(Object.keys(again.S.masks).length === g.data.people.length);
+  assert.equal(JSON.stringify([again.S.story, again.S.journal]), story);
+});
+
+test("nobody false gives themselves away unasked", () => {
+  const g = honest(), f = g.data.factions.find((x) => x.members.length > 1), agent = f.members[0], heart = f.enemy, short = heart.replace(/^the /, "");
+  g.S.masks[agent] = { nature: "false", heart }; g.S.known.factions.push(heart); g.S.coming = null; g.S.pending = [];
+  const s = meet(g, agent), wrong = (telling, changes = []) => finish(g, s, { needs: [], can: "yes", telling, changes }).wrong.join();
+  assert.match(wrong(`"If you must know, I serve the ${short}," she says.`), /gave away whom they serve/);
+  assert.equal(wrong(`"I never worked for the ${short} in my life," she says.`), "");
+  assert.equal(wrong(`"The ${short} are a plague on this place," she says.`), "");
+});
+
+test("a secret is only ever seen by somebody who was there", () => {
+  const g = honest(), f = g.data.factions.find((x) => x.members.length > 1), agent = f.members[0];
+  g.S.masks[agent] = { nature: "false", heart: f.enemy }; let met = 0;
+  for (let day = 2; day < 40; day++) for (const hour of [20, 22]) {
+    g.S.min = day * 1440 + hour * 60 - 1; g.S.coming = null; for (const p of g.data.people) g.S.people[p.name].post = null;
+    const n = g.S.events.length; g.S.min++; serve(g, g.S.min / 120);
+    for (const e of g.S.events.slice(n).filter((x) => x.kind === "meeting" && x.witness)) { met++; const w = whereIs(g, e.witness), at = w.at ?? g.ground.door(g.ground.building(w.room)), door = g.ground.door(g.ground.building(e.building)); assert.ok(Math.hypot(at[0] - door[0], at[1] - door[1]) < 95, `${e.witness} was elsewhere`); }
+  }
+  assert.ok(met > 0);
+  // Nor does the agent let it slip as if it were ordinary business.
+  g.S.known.people.push(agent); g.S.min = 45 * 1440 + 600;
+  const s = meet(g, agent);
+  assert.ok(!Object.values(s.ids).some((t) => t.cls === "news" && g.S.events[t.event - 1].secret));
+  // A bargain is never sold in front of the player.
+  const who = g.data.factions[0].members[0], hall = { room: g.ground.hall(g.ground.building(g.S.people[who].work)).id };
+  g.S.deals.push({ with: who, what: "x", min: 0, meant: false }); g.S.people[who].post = null; g.arrive(hall, 0); g.S.people[who].post = { node: { at: g.ground.settle(g.ground.world.sketch.start.at) }, until: g.S.min + 30 };
+  serve(g, 1);
+  assert.ok(!g.S.events.some((e) => e.kind === "sold"));
+});
+
+test("one lie is told once, blames nobody who was wronged, and a visitor left behind lets others come", () => {
+  const g = honest(), f = g.data.factions.find((x) => x.members.length > 1), [doer, liar] = f.members, victim = g.faction(f.enemy).members[0];
+  g.S.masks[liar].nature = "false";
+  const e = record(g, { faction: f.name, who: doer, about: victim, building: g.ground.buildings[0].id, kind: "brawl", loud: true, text: `${doer} and ${victim} came to blows over ${f.name} and ${f.enemy}` });
+  const text = lieAbout(g, liar, e);
+  assert.ok(text.includes(victim) && text.includes(f.enemy) && !text.includes(doer) && !text.includes(f.name), text);
+  g.believe({ by: liar, event: e.n, text }); g.believe({ by: liar, event: e.n, text });
+  assert.equal(g.S.lies.length, 1);
+  g.S.coming = { stage: 1, who: doer, faction: f.name, isQuiet: false, ask: { kind: "survey", text: "x" }, from: null };
+  g.S.people[doer].post = { node: { at: g.ground.settle(g.ground.door(g.ground.buildings[3])) }, until: g.S.min + 999 };
+  g.S.quiet = 0; sendSomebody(g);
+  assert.equal(g.S.coming, null);
+  const old = structuredClone(g.toSave()); old.S.coming = { stage: 1, who: doer, faction: f.name, ask: { kind: "letter", to: victim, says: "x", text: "x" }, from: null };
+  assert.equal(new Game(content, SEED, old).S.coming.isQuiet, true);
 });

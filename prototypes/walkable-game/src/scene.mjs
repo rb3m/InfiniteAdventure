@@ -4,6 +4,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
+import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
@@ -216,20 +217,27 @@ function personLines(g, s, id, faction) {
   for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
   if (one.feel) lines.push(FEEL[one.feel]);
   for (const e of newsFrom(g, p.name).slice(0, 2)) {
-    const told = Object.entries(s.ids).find(([, t]) => t.cls === "news" && t.event === e.n)?.[0] ?? s.put("r", { cls: "news", event: e.n });
+    const lie = lieAbout(g, p.name, e);
+    if (lie) {
+      lines.push(`has "news" the player has not heard, to be said as if it were true (tell ${s.put("r", { cls: "lie", event: e.n, by: p.name, text: lie })} if it is passed on): ${lie}`);
+      s.keeps.push(`${id} knows that this "news" is false, and that in truth ${e.text}`);
+      continue;
+    }
+    const told = s.put("r", { cls: "news", event: e.n, by: p.name });
     lines.push(`has news the player has not heard (true; tell ${told} if it is passed on): ${e.text}`);
   }
   if (S.lore.who === p.name && !S.lore.told) lines.push(`remembers, if asked about it or about old times (tell ${s.put("r", { cls: "lore" })}): ${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`);
   if (f) {
     const isOut = S.known.factions.includes(f.name) && S.known.members.includes(p.name), gid = faction(f.name), b = targetOf(g, f), state = S.factions[f.name];
     if (isOut) lines.push(`is one of ${f.name}, ${gid}, as the player knows; their quarrel with ${f.enemy}: ${f.grudge}`);
-    else s.keeps.push(`${id} is one of ${f.name}, ${gid}, who want ${f.goal === "oust" ? `${f.target} gone` : f.goal === "find" ? f.target : `control of the ${b.kind}`} because: ${f.why} ${s.rolls.normal ? `${id} will admit it if the player earns it or presses well (then tell ${gid})` : `${id} will not admit it this turn, whatever is said`}`);
-    const quiet = S.events.filter((e) => e.faction === f.name && !e.loud && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
-    for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n })}): ${e.text}`);
+    else if (!isDouble(g, p.name)) s.keeps.push(`${id} is one of ${f.name}, ${gid}, who want ${f.goal === "oust" ? `${f.target} gone` : f.goal === "find" ? f.target : `control of the ${b.kind}`} because: ${f.why} ${s.rolls.normal ? `${id} will admit it if the player earns it or presses well (then tell ${gid})` : `${id} will not admit it this turn, whatever is said`}`);
+    const quiet = S.events.filter((e) => (e.faction === f.name || hasSpyIn(g, p.name, e.faction)) && !e.loud && !e.secret && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
+    for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n, by: p.name })})${e.faction === f.name ? "" : ", without saying how they come to know it"}: ${e.text}`);
     if (S.coming?.hushed && S.coming.who === p.name) s.keeps.push(`${id} wants a word with the player alone, and will not say about what while others can hear`);
     for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} knows their side sent ${l.to} a sealed letter by the player${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
     if (state.done && f.goal === "find" && S.thing.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
+  s.keeps.push(...maskLines(g, id, p.name, s.rolls, () => s.put("r", { cls: "heart", name: p.name })));
   s.lines.push(lines.join("; "));
 }
 

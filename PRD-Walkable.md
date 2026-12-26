@@ -373,6 +373,19 @@ If the story waits to be walked into, it may never start. Faction moves reach yo
 smoke on the horizon, or somebody following you. The briefing says how long it has been quiet, and
 offers one. Nothing may move you, or change ground you have seen, to do it.
 
+### 7.3 What people hide
+
+*Built on 2026-12-26, from the Commander's play and idea.* **Everybody's words, wishes and deeds are kept apart.**
+
+| | Who decides | Can it be relied on? |
+| --- | --- | --- |
+| What they say | The game master, within what code lists for them | Not always. Some are guarded, some lie, and one serves another side |
+| What they want | Code, once, when the story begins | It never shows in words, unless they own up |
+| What they do | Code, by what they want | **Yes.** It leaves meetings, witnesses, leaked plans and failed errands |
+
+A lie is always made and recorded by code, so that it can be caught. Errands have time and secrecy too: nobody asks for an answer before there was time for one, or speaks of
+private business where others can hear.
+
 ---
 
 ## 8. People

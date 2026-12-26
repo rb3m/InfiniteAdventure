@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isDouble } from "./masks.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
 const REFUSALS = [
@@ -59,7 +60,7 @@ HOW TO TELL IT
 - The player walks on their own feet, on screen. If they say they are going somewhere out of doors, tell only the leave-taking and what anybody here says to it. NEVER tell of them turning away, setting off, walking, crossing or arriving. List it as travel; they are asked about it afterwards.
 - Every line under NEW, MUST BE TOLD goes into the telling, with a sense of how far off it is, in a person's words rather than in metres. Do not add any other creature, person, sound or arrival. Do not mention weather or sounds unless they are new or matter.
 - What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. A FACT outranks anything they are remembered as saying. If the player claims something between them that is not listed, they do not remember it.
-- People stay true to what they have said, promised and wanted, as their lines show it. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
+- People stay true to what they have said, promised and wanted, as their lines show it, unless a SECRET line says they are false. Then what they say serves what they really want: they lie calmly and in character, with nothing in the telling to mark it as a lie, and only what they do gives them away. They invent no false facts beyond those listed. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
 - People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
 - Somebody with news may pass on one piece of it when talk turns that way. They need not, and never in answer to something it has nothing to do with.
 - An unknown name stays unknown until its owner says it aloud.
@@ -107,6 +108,13 @@ function leaks(g, s, telling, isTold) {
   for (const [id, t] of Object.entries(s.ids)) {
     if (t.cls === "secret" && !isTold(id) && t.gives && said.includes(t.gives.toLowerCase().replace(/^(the|a) /, "")) && !news.includes(t.gives.toLowerCase())) found.push(`${id} was told without being found`);
     if (t.cls === "faction" && !g.S.known.factions.includes(t.name) && !isTold(id) && said.includes(t.name.toLowerCase().replace(/^the /, "")) && !news.includes(t.name.toLowerCase()) && !s.lines.some((l) => l.includes(`news`) && l.includes(t.name))) found.push(`${t.name} were named without tell ${id}`);
+  }
+  // Somebody who serves another side may be faced with it, but never lets it out unasked.
+  for (const id of s.people) {
+    const name = s.ids[id].name;
+    if (!isDouble(g, name) || g.S.known.hearts.includes(name) || Object.entries(s.ids).some(([k, t]) => t.cls === "heart" && t.name === name && isTold(k))) continue;
+    const side = g.S.masks[name].heart.toLowerCase().replace(/^the /, "");
+    if (said.split(/[.!?"“”]+/).some((x) => x.includes(side) && /\b(i|i'm|i am|my|we|our)\b/.test(x) && /\b(serve|work(ing)? for|answer to|belong to|stand with|loyal to|one of|paid by|true)\b/.test(x) && !/\b(not|never|no|nor|hardly|as if)\b|n't/.test(x))) found.push(`${id} gave away whom they serve; they must not`);
   }
   return found;
 }

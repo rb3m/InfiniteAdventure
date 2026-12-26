@@ -1,6 +1,7 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
+import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { keyFor, shut } from "./scene.mjs";
 
@@ -101,16 +102,18 @@ const RULES = {
   },
   allow: ({ s, t, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !s.rolls.normal ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
   tell: ({ g, s, t, S }) => {
-    if (t.cls === "news") g.hear(S.events[t.event - 1], "told");
+    if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
+    else if (t.cls === "lie") g.believe(t);
+    else if (t.cls === "heart") { addTo(S.known.hearts, t.name); g.note("told", `${t.name} owned up: they pass for one of ${g.factionOf(t.name)}, but serve ${S.masks[t.name].heart}`); }
     else if (t.cls === "lore") { S.lore.told = true; addTo(S.known.places, S.lore.building); g.note("told", `${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`); }
     else if (t.cls === "faction") g.learnFaction(t.name, s.people.map((id) => s.ids[id].name));
     else if (t.cls === "known") addTo(S.known.places, t.building);
     else return "tell needs the id of news, a faction or a place";
   },
-  deal: ({ t, c, S }) => {
+  deal: ({ g, t, c, S }) => {
     const what = String(c.what ?? "").trim().slice(0, 140);
     if (t.cls !== "person" || !what) return "deal needs a person's id and what was agreed";
-    S.deals.push({ with: t.name, what, min: S.min });
+    S.deals.push({ with: t.name, what, min: S.min, meant: means(g, t.name) });
   },
   favour: (x) => regard(x, 1),
   cross: (x) => regard(x, -1),

@@ -171,8 +171,24 @@ The game master did as it was told: the errand itself had no idea of time, of se
 - **Knowing.** The senders' own lines say whether they have heard yet that it came, and that it is private.
 - **No nagging.** A faction does not come twice about the same thing in a day. Once a day it may ask whether the player has decided about the map.
 - The same scene, replayed once with Helium low: *"When you have a spare moment, I'd be glad of a word alone."*
-- 54 tests. Codex has not seen this round.
 
 **What still belongs to this one story.** The rules above, memory and the hills name nobody and nowhere. These do not travel yet: the player is
 always "the surveyor", with a map and graphite and a "purse of county silver"; what each faction wants is a line on that map; people gather at an "inn";
 two lists name Weirford's own buildings (where the driven out go, and what can be heard); errands are always sealed letters; and every region has a creek. See test Q in `PRD-Walkable.md`.
+
+## Liars and double agents (2026-12-26, the Commander's idea)
+What somebody says, what they mean and what they do can be three things, and only the last can be relied on.
+
+- **Settled when a story begins**, from its seed, or by its own data (`nature`, `heart`): most people are plain, some guarded, some
+  liars, and one member of a faction serves another. An older save gets them without a word of its story changed.
+- **Code makes the lies,** by telling a true event with the two sides swapped. The game master may invent no others. The truth stays unheard, for
+  somebody else to tell, and the journal says who told what, so that two people can be compared.
+- **What they do is real, and can be found out.** A double agent meets the other side after dark, sometimes seen by a witness; the side they serve comes to know
+  plans it should not; errands in their hands go wrong more often; and a promise that was not meant is passed on.
+- **Owning up needs proof:** a lie since put right, or a meeting the player has heard of, and the dice.
+- The page is sent none of it. Asked once with Helium low, in a throwaway story, a planted double agent blamed the wrong person and side, then
+  insulted their real friends as cover.
+- Not measured: whether the game master drops hints it should not over a long game.
+- Over eight stories of a week each there were 22 such meetings, 16 of them seen, the first between day 1 and day 5.
+- Codex reviewed this and the errands and found eight faults, all fixed: among them a confession the game master could let out unasked, a
+  betrayal seen by a player who was elsewhere, and a witness in another building. Codex has not seen the fixes.
