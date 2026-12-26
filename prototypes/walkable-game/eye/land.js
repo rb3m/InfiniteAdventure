@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Batch } from "/lib/build.js";
 import { house, marks, tint, yawOf } from "./houses.js";
 import { random } from "./random.js";
+import { stoneMaterial } from "./stones.js";
 import { thing } from "./things.js";
 
 const SPAN = 600, PIXELS = 1400, TILE = 0.28, WATER = -0.32, BED = -1;
@@ -116,6 +117,7 @@ export class Land {
   /** Named surfaces, plus a few that are not made of anything the textures know. */
   surface(name) {
     this.special ??= {
+      rock: stoneMaterial(random("stones")),
       pane: new THREE.MeshStandardMaterial({ color: "#2a3238", roughness: 0.18, emissive: "#ffa040", emissiveIntensity: 0 }), daylight: new THREE.MeshBasicMaterial({ color: "#dfe6e2" }), "water-dark": new THREE.MeshStandardMaterial({ color: "#141a18", roughness: 0.08 }),
       out: (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 160; const g = c.getContext("2d"); g.fillStyle = "#f2ead8"; g.font = "bold 118px Georgia"; g.textAlign = "center"; g.translate(128, 118); g.rotate(-0.06); g.fillText("OUT", 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1 }); m.userData.isDecal = true; return m; })(),
     };
@@ -164,7 +166,7 @@ export class Land {
     const near = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r, hexes = [...this.hexes.values()], seen = new Set();
     this.solid = { x, z, boxes: hexes.flatMap((h) => h.buildings).filter((b) => near(b.at, 60)), round: [], walls: hexes.flatMap((h) => h.yards).filter((y) => near(y.at, 60)), creek: [], bridges: [] };
     for (const h of hexes) {
-      for (const [kind, px, pz, r] of h.scatter) if (kind !== 1 && near([px, pz], 35)) this.solid.round.push([px, pz, kind === 0 ? 0.3 : r * 0.9]);
+      for (const [kind, px, pz, r] of h.scatter) if (kind !== 1 && near([px, pz], 35)) this.solid.round.push([px, pz, kind === 0 ? 0.3 : r * 0.9, kind === 0 ? "tree" : "rock"]);
       for (const p of h.places) for (const o of p.holds) if (near(o.at, 35)) this.solid.round.push([...o.at, o.r * 0.7]);
       for (const c of h.creek) c.points.slice(1).forEach((b, i) => { const a = c.points[i], key = `${a}`; if (seen.has(key) || (!near(a, 70) && !near(b, 70))) return; seen.add(key); this.solid.creek.push([a, b, c.width / 2]); });
       for (const w of h.ways) for (const b of w.bridges) if (near(b.from, 70)) this.solid.bridges.push([b.from, b.to, Math.max(b.width, 1.4) / 2]);

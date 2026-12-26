@@ -289,6 +289,13 @@ function candidates() {
       const [ux, uz] = b.dir, i = b.front.x - b.w / 2, j = -b.d / 2, d = state.doors.find((x) => x.building === b.id);
       list.push({ type: "door", at: { x: b.at[0] + ux * i - uz * j, z: b.at[1] + uz * i + ux * j }, y: 1.1, reach: REACH.door, words: `Go in: the ${b.kind}${d ? (d.guarded ? " (somebody bars the way)" : note(d.state)) : ""}`, run: () => act("/walk", () => { const now = state.doors.find((x) => x.building === b.id); if (!now) { say("You cannot reach the door from here."); return null; } return { way: now.id }; }, { link: `${b.id}/front` }) });
     }
+    // Trees and rocks can be looked at too. The nearest will do: they are not things to pick out one by one.
+    for (const [x, z, r, kind] of land.solid?.round ?? []) {
+      const gap = Math.hypot(x - me.x, z - me.z);
+      if (!kind || gap > r + 2.2) continue;
+      // Aimed at from its near side, since a boulder is wider than its middle.
+      const k = Math.min(0.8, r / gap); list.push({ type: "fixture", kind, at: { x: x + (me.x - x) * k, z: z + (me.z - z) * k }, y: Math.min(kind === "tree" ? 2 : r, Math.max(0.2, EYE + aim.y * gap * 0.8)), reach: 2.6, words: capital(kind) });
+    }
     for (const y of state.gates) list.push({ type: "door", at: { x: y.at[0], z: y.at[1] }, y: 1, reach: 3.4, words: `Go through: ${y.kind}${note(y.state)}`, run: go(y) });
     for (const m of state.mouths) list.push({ type: "door", at: { x: m.at[0], z: m.at[1] }, y: 0.4, reach: 3.5, words: `Climb into ${m.kind}`, run: go(m) });
   }

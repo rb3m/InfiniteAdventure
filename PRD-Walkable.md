@@ -520,6 +520,8 @@ follow the rehearsal in `AGENTS.md`.
 
 ## 11. Deferred
 
+- **Seeing into rooms through open doors.** Decided on 2026-12-26: a door leads into the next room, as in Bethesda's games, and
+  nobody looks through it first.
 - New openings made by the player, such as breaking through a wall.
 - People who visibly walk between places or keep daily routines.
 - Weather and time of day changing while you watch.

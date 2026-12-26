@@ -1,8 +1,9 @@
 // Trees, thickets, rocks and grass: drawn once, then stood where the world says. Only what is near is drawn.
 import * as THREE from "three";
 import { random } from "./random.js";
+import { boulder, stoneMaterial } from "./stones.js";
 
-const { PI } = Math, NEAR = 75, FAR = 240, GRASS = 26;
+const { PI } = Math, NEAR = 75, FAR = 240, GRASS = 26, ROCKS = 6;
 
 /** Paints a small see-through picture to use on flat cards. */
 function card(size, draw) {
@@ -56,7 +57,6 @@ export class Nature {
   constructor(scene, materials, look) {
     this.look = look;
     const bark = materials.surface("timber", 0.75, 0.5).clone(); bark.vertexColors = false; bark.color.set("#8d8068");
-    const stone = materials.surface("ashlar", 0.75, 0.5).clone(); stone.vertexColors = false; stone.flatShading = true; stone.color.set("#b9b9a6");
     const leafy = (map) => new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 });
     const leaves = leafy(LEAVES()), blades = leafy(BLADES()), rng = random("trees");
     this.pools = {};
@@ -66,9 +66,8 @@ export class Nature {
       pool(`wood${k}`, near.wood, bark, 260); pool(`leaf${k}`, near.leaves, leaves, 260); pool(`farwood${k}`, far.wood, bark, 1400, false); pool(`farleaf${k}`, far.leaves, leaves, 1400, false);
     }
     pool("bush", crown(rng, [[0, 0.5, 0, 0.8], [0.5, 0.4, 0.3, 0.6], [-0.5, 0.4, -0.2, 0.6]], 16, 1), leaves, 900);
-    const rock = new THREE.IcosahedronGeometry(1, 1), at = rock.attributes.position;
-    for (let i = 0; i < at.count; i++) { const k = 0.8 + (Math.abs(Math.sin(at.getX(i) * 9.1 + at.getY(i) * 5.3 + at.getZ(i) * 7.7)) * 0.35); at.setXYZ(i, at.getX(i) * k, at.getY(i) * k * 0.7, at.getZ(i) * k); }
-    rock.computeVertexNormals(); pool("rock", rock, stone, 900);
+    const stones = random("stones"), stone = stoneMaterial(stones);
+    for (let k = 0; k < ROCKS; k++) pool(`rock${k}`, boulder(stones), stone, 400);
     const tuft = merge([0, 1, 2].map((i) => { const g = new THREE.PlaneGeometry(0.8, 0.5); g.translate(0, 0.23, 0).rotateY((i * PI) / 3); for (let k = 0; k < 4; k++) g.attributes.normal.setXYZ(k, 0, 1, 0); return g; }));
     pool("grass", tuft, blades, 2600, false);
     this.at = null;
@@ -86,7 +85,7 @@ export class Nature {
       const v = Math.abs(Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453) % 1, turn = v * 40, leaf = this.look.leaves[h.kind];
       if (kind === 0) { const k = Math.floor(v * 3), size = 0.85 + r * 0.6 + ((v * 7) % 1) * 0.5, tall = size * (0.9 + ((v * 13) % 1) * 0.35), pre = gap < NEAR ? "" : "far"; put(`${pre}wood${k}`, px, pz, 0, turn, size, tall); put(`${pre}leaf${k}`, px, pz, 0, turn, size, tall, leaf, 1.5 + ((v * 17) % 1) * 0.9); }
       if (kind === 1) put("bush", px, pz, 0, turn, r * 1.15, r * (0.9 + v * 0.7), leaf, 1.3 + v * 0.8);
-      if (kind === 2) put("rock", px, pz, r * 0.15, turn, r, r * (0.7 + v * 0.6), "#ffffff", 0.9 + v * 0.5);
+      if (kind === 2) put(`rock${Math.floor(v * ROCKS)}`, px, pz, r * 0.06, turn, r, r * (0.8 + ((v * 7) % 1) * 0.5), "#ffffff", 1.25 + ((v * 11) % 1) * 0.45);
     }
     const step = 1.15, x0 = Math.round(x / step), z0 = Math.round(z / step), reach = Math.ceil(GRASS / step);
     for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {

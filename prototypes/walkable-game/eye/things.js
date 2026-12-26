@@ -1,6 +1,7 @@
 // Furniture and things lying about, chosen by the words that name them. Each is built to fit the space the
 // world gives it: w along x, d along z, standing on the floor.
 import * as THREE from "three";
+import { boulder } from "./stones.js";
 import { tint } from "./houses.js";
 
 const { PI } = Math, OAK = tint("#a07c56", 1.2), PALE = tint("#d9b988", 1.25), IRON = tint("#ffffff", 1.5), LINEN = tint("#efe4c8", 1.5), STRAW = tint("#ffe6a0", 1.4);
@@ -61,7 +62,8 @@ const KINDS = [
   [/wellhead|wall/, (b, w, d, rng) => { for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; if (rng() > 0.2) b.box("ashlar", 0.4, rng.between(0.3, 0.75), 0.3, { x: Math.cos(a) * w * 0.45, y: 0.25, z: Math.sin(a) * d * 0.45, ry: -a + PI / 2, tint: tint("#b9c0a2") }); } }],
   [/wain|cart|barrow|truck|sled/, (b, w, d) => { b.box("timber", w * 0.95, 0.08, d * 0.7, { y: 0.7, tint: PALE }); for (const z of [-1, 1]) { b.box("timber", w * 0.95, 0.35, 0.05, { y: 0.9, z: z * d * 0.35, tint: OAK }); for (const x of [-0.3, 0.3]) b.add(new THREE.TorusGeometry(0.42, 0.05, 6, 18), "timber", { x: x * w, y: 0.45, z: z * d * 0.43, tint: OAK }); } }],
   [/causeway|log|balk|stump|trunk|snag|beam|headstock|post/, (b, w, d, rng) => { const isX = w >= d; for (let i = 0; i < 3; i++) b.tube("timber", 0.13, 0.15, Math.max(w, d), { x: isX ? 0 : (i - 1) * 0.3, y: 0.13, z: isX ? (i - 1) * 0.3 : 0, rz: isX ? PI / 2 : 0, rx: isX ? 0 : PI / 2, sides: 8, tint: tint("#9a8260", rng.between(0.9, 1.4)) }); }],
-  [/stone|boulder|cairn|rock|slate|marker/, (b, w, d, rng) => { for (let i = 0; i < 5; i++) b.ball("ashlar", Math.min(w, d) * rng.between(0.18, 0.35), { x: rng.between(-w, w) * 0.28, y: 0.12, z: rng.between(-d, d) * 0.28, sy: 0.75, flat: true, tint: tint("#b9b9a6") }); }],
+  [/stone|boulder|cairn|rock|slate|marker/, (b, w, d, rng, L, kind) => { const isTall = /standing|marker|menhir|monolith/.test(kind), long = Math.min(w, d);
+    for (let i = 0; i < (isTall ? 1 : 5); i++) { const r = isTall ? long * 0.4 : long * rng.between(0.16, 0.32); b.add(boulder(rng, { tall: isTall ? 2.6 : 1 }), "rock", { x: isTall ? 0 : rng.between(-w, w) * 0.28, y: r * (isTall ? 0.9 : 0.08), z: isTall ? 0 : rng.between(-d, d) * 0.28, ry: rng() * 6, sx: r, sy: r, sz: r }); } }],
   [/rag|quilt|blanket|cloth|scrap|linen|netting|register|sheet/, (b, w, d, rng) => b.box("cloth", Math.min(w, 0.6), 0.03, Math.min(d, 0.45), { y: 0.03, ry: rng() * 3, tint: tint("#b9a58c", 1.4) })],
   [/spade|shovel|rake|peel|axes|halberd|slane|poles|spud|knife|shears|scoop|hod|flail|fork|fan|ladder|rope|chain|horseshoe|bobbin|template|trap|perch/, (b, w, d, rng) => { for (let i = 0; i < 3; i++) b.tube("timber", 0.022, 0.026, 1.45, { x: (i - 1) * 0.18, y: 0.7, z: 0, rz: (i - 1) * 0.09, sides: 6, tint: PALE }).box("iron", 0.17, 0.24, 0.03, { x: (i - 1) * 0.12, y: 0.12, tint: IRON }); }],
   [/./, (b, w, d, rng) => { b.box("timber", Math.min(w, 0.7), 0.45, Math.min(d, 0.6), { y: 0.23, tint: PALE }); pots(b, w * 0.6, d * 0.6, 0.45, rng, 2); }],

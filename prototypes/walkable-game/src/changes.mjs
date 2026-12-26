@@ -27,6 +27,9 @@ export function sway(g, name, by) {
   if (Math.abs(by) >= 2) enemy.feel = clampFeel(enemy.feel - Math.sign(by));
 }
 
+/** Something between the player and one person, which that person will not forget. */
+const recall = (g, who, text) => { g.S.dealings.push({ who, text, min: g.S.min }); };
+
 /** Other people hear what the player does, so it goes down as an event like any other. */
 function deed(g, s, text, isLoud, about = null) {
   const b = s.building ?? g.ground.buildings.reduce((x, y) => (far(x.at, s.at) < far(y.at, s.at) ? x : y));
@@ -59,6 +62,7 @@ const RULES = {
     if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
     if (to?.cls !== "person") return "there is nobody of that id to give it to";
     drop(S.carried, t.kind);
+    if (!S.letters.some((l) => l.item === t.kind && l.to === to.name)) recall(g, to.name, `the player gave them ${t.kind}`);
     handOver(g, s, t.kind, to.name);
   },
   receive: ({ g, t, c, S, once }) => {
@@ -66,7 +70,7 @@ const RULES = {
     if (t.cls !== "person" || !what) return "receive needs a person's id and what they hand over";
     if (what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;
     if (once.has("receive")) return "one gift a turn";
-    once.add("receive"); S.carried.push(what);
+    once.add("receive"); S.carried.push(what); recall(g, t.name, `they gave the player ${what}`);
   },
   reveal: ({ t, S }) => {
     if (t.cls !== "secret") return "it is not a secret";
@@ -129,11 +133,17 @@ const RULES = {
     one.hurt = one.hurt === 0 ? 1 : one.hurt === 1 ? 3 : 4;
     one.healsAt = S.min + 3 * DAY;
     one.feel = -3;
+    recall(g, t.name, `the player ${one.hurt === 3 ? "beat them senseless" : "struck them"}`);
     if (one.hurt === 3) one.post = { node: S.node, until: S.min + 120 };
     if (faction) sway(g, faction, -2);
     deed(g, s, `the surveyor ${one.hurt === 4 ? "killed" : one.hurt === 3 ? "beat senseless" : "struck"} ${t.name}`, true, t.name);
   },
 };
+/** The letter has arrived, and so has any promise to bring it. */
+export function delivered(S, letter, min) {
+  letter.delivered = min;
+  for (const d of S.deals) if (d.done === undefined && /letter/.test(d.what) && d.what.includes(letter.to) && d.min <= min) d.done = min;
+}
 export const addTo = (list, x) => { if (!list.includes(x)) list.push(x); };
 const drop = (list, x) => { const i = list.indexOf(x); if (i >= 0) list.splice(i, 1); };
 
@@ -157,6 +167,7 @@ function handOver(g, s, kind, name) {
     deed(g, s, `the surveyor found ${g.thingName} and handed it to ${name}`, true, name);
   } else if (letter && letter.to === name) {
     sway(g, letter.from, 1);
+    delivered(g.S, letter, S.min);
     g.note("done", `You brought ${name} the letter from ${letter.from}`);
   }
 }

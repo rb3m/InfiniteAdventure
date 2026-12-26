@@ -1,7 +1,7 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { applyAll } from "./changes.mjs";
+import { applyAll, delivered } from "./changes.mjs";
 import { advance, newFactions, PATIENCE, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
@@ -24,8 +24,7 @@ export class Game {
     this.thingName = this.data.factions.find((f) => f.goal === "find").target;
     this.past = saved?.past ?? [];
     this.log = [];
-    // Saves from before places were ticked off as visited: the buildings the player has been inside.
-    for (const one of [S, ...this.past]) if (one) one.been ??= [...new Set(one.seen.rooms.map((id) => this.ground.building(id).id))];
+    for (const one of [S, ...this.past]) if (one) this.renew(one);
     this.S = S ?? this.begin();
     // An older save may stand just past the edge of the land.
     if (this.S.node.at && !this.ground.isInRegion(this.S.node.at)) this.S.node.at = this.ground.settle(this.S.node.at);
@@ -35,13 +34,21 @@ export class Game {
   faction(name) { return this.data.factions.find((f) => f.name === name); }
   factionOf(name) { return this.data.factions.find((f) => f.members.includes(name))?.name ?? null; }
 
+  /** Fills in what an older save did not keep, from what it did. */
+  renew(S) {
+    S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
+    if (S.dealings) return;
+    S.dealings = [];
+    for (const l of S.letters) { const j = S.journal.find((x) => x.text === `You brought ${l.to} the letter from ${l.from}`); if (j) delivered(S, l, j.day * DAY + j.hour * 60); }
+  }
+
   toSave() { return { S: this.S, past: this.past }; }
 
   begin() {
     const { data, ground, seed, life } = this, start = ground.world.sketch.start, inn = ground.ofKind("inn")[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, "a purse of county silver"], loose: {}, offers: {}, letters: [], deals: [], wounds: 0, been: [], trip: null,
+      carried: [...life.player.carries, "a purse of county silver"], loose: {}, offers: {}, letters: [], deals: [], dealings: [], wounds: 0, been: [], trip: null,
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
@@ -164,6 +171,7 @@ export class Game {
     this.learnFaction(c.faction, [c.who], c.ask.kind === "survey");
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
     this.note("told", `${c.who} came to find you from ${c.faction}, ${c.ask.text}`);
+    if (c.ask.kind === "thanks") for (const l of S.letters) if (l.from === c.faction && l.to === c.ask.to) l.thanked = true;
     if (c.ask.kind === "letter") { const item = `a sealed letter for ${c.ask.to}`; (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says }); }
     S.coming = null;
   }

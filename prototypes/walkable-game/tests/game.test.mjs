@@ -4,12 +4,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { advance, record } from "../src/factions.mjs";
+import { delivered } from "../src/changes.mjs";
+import { advance, record, sendSomebody } from "../src/factions.mjs";
 import { Game } from "../src/game.mjs";
 import { finish } from "../src/master.mjs";
 import { Painter } from "../src/painter.mjs";
 import { presentAt, whereIs } from "../src/people.mjs";
-import { briefing, scene } from "../src/scene.mjs";
+import { briefing, memories, scene } from "../src/scene.mjs";
 import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
 import { land, look, region, view } from "../src/view.mjs";
 import { makeServer } from "../serve.mjs";
@@ -584,4 +585,51 @@ test("somebody only passing neither guards a door nor keeps a shop open", () => 
   g.S.people[other].post.until = g.S.min;
   assert.ok(whereIs(g, other).isWalking, "now on the way elsewhere");
   assert.equal(guard(), undefined);
+});
+
+test("people remember what the player did with them, however long ago", async () => {
+  const g = fresh(), who = "Sister Odelia", item = `a sealed letter for ${who}`, says0 = "Come to the mill.";
+  g.S.letters.push({ item, to: who, from: "the Heath & Turf Kin", says: says0 }); g.S.carried.push(item);
+  g.S.deals.push({ with: "Vane Tolliver", what: `deliver the sealed letter to ${who}`, min: g.S.min });
+  let s = meet(g, who);
+  await g.turn("I give her the letter", says([{ do: "give", id: s.carried.find((id) => s.ids[id].kind === item), to: idOf(s, (t) => t.name === who) }], { gist: "Tomas handed her a letter." }));
+  assert.match(memories(g, who).join(), /have not read it yet/);
+  assert.ok(g.S.deals[0].done, "the promise to bring it is kept");
+  // Long afterwards, with thirty turns told in between, she still knows, and has read it.
+  for (let n = 0; n < 30; n++) g.S.story.push({ n: g.S.turn++, min: g.S.min += 20, action: "x", telling: "x", can: "yes", gist: `Something else, ${n}.`, place: "x", people: ["Bram Cobble"] });
+  s = meet(g, who);
+  const facts = briefing(g, s, g.weather(), null);
+  assert.match(facts, /REMEMBERS OF THE PLAYER.*FACT: the player brought them the sealed letter.*have read it since; it says: Come to the mill\./);
+  assert.match(facts, /Tomas handed her a letter\./);
+  assert.ok(!memories(g, who).join().includes("Something else"), "she was not there for the rest");
+  assert.equal(memories(g, "Huck Briar").length, 0);
+  // The page is told none of it.
+  assert.ok(!JSON.stringify([view(g), look(g)]).includes(says0));
+});
+
+test("a save from before memories were kept knows which letters arrived", async () => {
+  const g = fresh(), who = "Sister Odelia", item = `a sealed letter for ${who}`;
+  g.S.letters.push({ item, to: who, from: "the Heath & Turf Kin", says: "x" }); g.S.carried.push(item);
+  const s = meet(g, who);
+  await g.turn("I give her the letter", says([{ do: "give", id: s.carried.find((id) => s.ids[id].kind === item), to: idOf(s, (t) => t.name === who) }]));
+  const old = structuredClone(g.toSave());
+  delete old.S.dealings; delete old.S.letters[0].delivered; for (const p of old.past) { delete p.dealings; for (const l of p.letters) delete l.delivered; }
+  const again = new Game(content, SEED, old);
+  assert.match(memories(again, who).join(), /brought them the sealed letter/);
+  again.undo();
+  assert.equal(memories(again, who).length, 0, "taken back, it never happened");
+});
+
+test("a faction sends one letter at a time, and asks how the last one went", () => {
+  const g = fresh(), f = g.data.factions.find((x) => x.goal !== "find"), others = g.data.factions.filter((x) => x !== f), item = "a sealed letter for Bram Cobble";
+  for (const o of g.data.factions) g.S.factions[o.name].asked = 1;
+  const asks = () => { const out = new Set(); for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; g.S.min = 2 * 1440 + 600; sendSomebody(g); if (g.S.coming?.faction === f.name) out.add(g.S.coming.ask.kind); } g.S.coming = null; return [...out]; };
+  assert.deepEqual(asks(), ["letter"]);
+  g.S.letters.push({ item, to: "Bram Cobble", from: f.name, says: "x" }); g.S.carried.push(item);
+  assert.deepEqual(asks(), [], "not while the player still has one of theirs");
+  g.S.carried.pop(); delivered(g.S, g.S.letters[0], g.S.min);
+  assert.deepEqual(asks(), ["thanks"]);
+  g.S.letters[0].thanked = true;
+  assert.deepEqual(asks(), ["letter"]);
+  assert.ok(others.length);
 });

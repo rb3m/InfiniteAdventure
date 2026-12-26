@@ -2,7 +2,7 @@
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
-import { hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
+import { firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
 export const PATIENCE = 3;
@@ -162,7 +162,13 @@ function askOf(g, f, rng) {
   if (f.goal === "find" && (state.suspects || isHolding) && !state.done) return { kind: "demand", text: `because ${f.name} think the player has ${f.target}; they want it, and will ask politely once` };
   if (state.asked === 0) return { kind: "survey", text: `to put the case of ${f.name} about the new map. They want this: ${f.survey.replace(/\.$/, "")}. Their reason: ${f.why.replace(/\.$/, "")}` };
   if (f.goal === "find" && !state.done) return { kind: "help", text: `to ask, on behalf of ${f.name}, whether the player has come across ${f.target} on their rounds, and to promise a good turn for it` };
-  const to = rng.pick(g.data.people.filter((p) => !f.members.includes(p.name) && g.S.people[p.name].hurt < 4)).name;
+  const theirs = g.S.letters.filter((l) => l.from === f.name), carried = theirs.find((l) => l.delivered !== undefined && !l.thanked);
+  // One errand at a time. While the player still has a letter of theirs, they wait; once it has arrived, they say so.
+  if (theirs.some((l) => g.S.carried.includes(l.item))) return null;
+  if (carried) return { kind: "thanks", to: carried.to, text: `to thank the player for taking the letter to ${carried.to}, and to ask what ${firstName(carried.to)} said to it` };
+  const fresh = g.data.people.filter((p) => !f.members.includes(p.name) && g.S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
+  if (!fresh.length) return null;
+  const to = rng.pick(fresh).name;
   return { kind: "letter", to, says: letterSays(g, f, to), text: `to ask the player to carry a sealed letter to ${to}, for ${f.name}, and to say nothing about it` };
 }
 
@@ -173,12 +179,12 @@ function askOf(g, f, rng) {
 export function sendSomebody(g) {
   const { S, data } = g, hour = hourOf(S.min);
   if (S.coming || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
-  const rng = random(S.seed, "visit", S.turn, S.min), able = data.factions.filter((f) => hands(g, f).length);
+  const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)])), able = data.factions.filter((f) => asks.get(f) && hands(g, f).length);
   if (!able.length) return;
   const weight = (f) => 1 + Math.abs(S.factions[f.name].feel) + (S.factions[f.name].suspects ? 3 : 0) + (S.factions[f.name].asked ? 0 : 1.5);
   let at = rng() * able.reduce((n, f) => n + weight(f), 0);
   const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], who = rng.pick(hands(g, f)), from = whereIs(g, who);
-  S.coming = { stage: 0, who, faction: f.name, ask: askOf(g, f, rng), from: from ? spotOf(g, from) : null };
+  S.coming = { stage: 0, who, faction: f.name, ask: asks.get(f), from: from ? spotOf(g, from) : null };
 }
 
 /** Moves the clock on, letting factions act as it passes. Stops early, if asked, once there is news. */

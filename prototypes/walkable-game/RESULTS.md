@@ -129,5 +129,19 @@ No agy used: a stand-in answered.
 - Codex found seven faults and six were fixed, the worst being a gate that could lead through the front door. The seventh, that a
   gate opens only from about 3 m, is meant. 43 tests, and 40 new worlds without a broken promise.
 
-**Known gaps now.** Time moves only as the player does, so people on the road stand still when the player does. Rooms are still
-entered one at a time and not seen through doors. The land is flat (test J). There is one kind of region.
+**Known gaps now.** Time moves only as the player does, so people on the road stand still when the player does. Rooms are
+entered one at a time and not seen through doors, which the Commander has decided to keep. The land is flat (test J). There is one kind of region.
+
+## What people remember (2026-12-26, from the Commander's play)
+Sister Odelia denied ever having a letter that she was given thirty turns before. The game master was only shown the last ten
+turns, and nothing in her own lines said that they had met.
+
+- **Each person now has their own memory of the player:** the last six turns they were there for, from the gists the story already
+  keeps, and facts that code saw: letters, gifts, blows and promises kept. It costs no extra call and works on older saves.
+- They know what was in a letter an hour after it arrives. The page is never told.
+- Asked the Commander's own question again, once, with Helium low: *"I did read it, once the chapel was quiet."*
+- **One errand at a time.** A faction whose letter the player still carries waits, and once it has arrived sends somebody to
+  thank them and ask what was said. It never writes twice to the same person. People who know the player no longer introduce themselves.
+- **Rocks were balls wrapped in the texture for squared masonry.** They are now lumps with pieces broken off, in plain stone with some moss.
+  Rocks and trees can be looked at (F), and the game master has them by name, which it had not when "Examine object" failed.
+- 46 tests. Not measured: how a person with a long history changes the game master's answers. Codex has not seen this round.

@@ -113,7 +113,7 @@ function outScene(g, s) {
   s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}`;
   s.title = place ? `the ${place.kind}` : `open ground in ${kind.name}`;
   const near = hex.built.scatter.filter((x) => far(x.at, at) < 30), n = (k) => near.filter((x) => x.kind === k).length;
-  const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
+  const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${s.put("f", { cls: "fixture", kind: c === 1 ? one : many })}: ${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
   s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");
   for (const h of place?.holds ?? []) s.things.push(`${s.put("f", { cls: "fixture", kind: h.kind, where: far(h.at, at) > 2 ? `to the ${bearing(at, h.at)}` : null })}: ${h.kind}, ${metres(far(h.at, at))} away`);
   for (const r of ground.waysOn(at)) wayLine(g, s, { cls: "way", kind: r.kind, id: `path:${r.dir}`, end: { at: r.end } }, `to the ${r.dir}`, "");
@@ -181,6 +181,23 @@ function knowledge(g, s) {
   }
 }
 
+const REMEMBERED = 6, HOUR = 60;
+const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; };
+
+/**
+ * What somebody remembers of the player, oldest first. Facts are what code saw change hands or happen; the rest
+ * is the gist of every turn they were there for, which the story already keeps.
+ */
+export function memories(g, name) {
+  const { S } = g, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined);
+  const facts = [
+    ...letters.map((l) => ({ min: l.delivered, text: `FACT: the player brought them the sealed letter from ${l.from}${S.min - l.delivered >= HOUR ? `. They have read it since; it says: ${l.says} They may speak of it, dodge, or keep it to themselves` : ", and they have not read it yet"}` })),
+    ...S.dealings.filter((d) => d.who === name).map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
+  ];
+  const talks = S.story.filter((t) => t.gist && t.people.includes(name)).slice(-REMEMBERED).map((t) => ({ min: t.min, text: t.gist }));
+  return [...facts.slice(-REMEMBERED), ...talks].sort((a, b) => a.min - b.min).map((m) => `${when(m.min)}: ${m.text}`);
+}
+
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
   if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(p)}, ${HURT[one.hurt]}`); return; }
@@ -189,7 +206,9 @@ function personLines(g, s, id, faction) {
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(`is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to`);
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
-  for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}`);
+  const past = memories(g, p.name);
+  if (past.length) lines.push(`REMEMBERS OF THE PLAYER, having been there: ${past.join(" | ")}`);
+  for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}${d.done === undefined ? "" : ` (the player has done it, on ${when(d.done)}; they know only if they were told)`}`);
   for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
   if (one.feel) lines.push(FEEL[one.feel]);
   for (const e of newsFrom(g, p.name).slice(0, 2)) {
@@ -232,8 +251,8 @@ function happenings(g, s) {
     add("coming", c.who, `somebody is coming, heard but not seen yet, {${id}}${s.indoors ? " (outside, making for the door)" : ""}: ${g.person(c.who).gait}. The player cannot know who it is`, () => true);
   }
   if (c?.stage === 1) {
-    const id = s.people.find((x) => s.ids[x].name === c.who);
-    if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. They say who they are and who sent them, and come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)));
+    const id = s.people.find((x) => s.ids[x].name === c.who), isOld = S.known.people.includes(c.who) && S.known.members.includes(c.who);
+    if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)))));
   }
 }
 
