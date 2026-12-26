@@ -72,6 +72,8 @@ export function seenSearching(g, s, what) {
 }
 
 export const ARMS_FULL = "the player's arms are full";
+/** Nobody dies by the game master's own notion: the player's words have to be about killing. */
+const MEANS_DEATH = /\b(kill|murder|slay|execut|finish|throat|dead|death|die|stab|strangl|throttl|smother|drown|behead|hang|shoot|end (him|her|them|it)|run (him|her|them) through)/i;
 const RULES = {
   open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
@@ -199,10 +201,10 @@ const RULES = {
     if (t.cls !== "person") return "strike needs a person's id";
     if (S.people[t.name].hurt >= 3) return S.people[t.name].hurt === 3 ? "they are senseless already, and the fight is over" : "they are dead";
     if (once.has("blow")) return "one blow a turn is enough";
-    const tool = c.with ? s.ids[c.with] : null;
-    if (c.with && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
+    const isBare = c.with === "hands", tool = c.with && !isBare ? s.ids[c.with] : null;
+    if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
-    strike(g, s, t.name, tool ? tool.kind : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by) => sway(g, f, by), deed: (text) => deed(g, s, text, true, t.name) });
+    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by) => sway(g, f, by), deed: (text) => deed(g, s, text, true, t.name) });
   },
   struck: ({ g, s, t, S, once }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they have not come to fight";
@@ -210,8 +212,9 @@ const RULES = {
     once.add("blow");
     struckBy(g, s, t.name);
   },
-  kill: ({ g, s, t, S }) => {
+  kill: ({ g, s, t, S, words }) => {
     if (t.cls !== "person" || S.people[t.name].hurt !== 3) return "only somebody who lies senseless can be killed, and only if the player says so";
+    if (!MEANS_DEATH.test(words)) return "the player did not say that they kill anybody";
     S.people[t.name].hurt = 4;
     const faction = g.factionOf(t.name);
     if (faction) sway(g, faction, -2);
@@ -282,12 +285,13 @@ const MOVES = ["go", "travel", "wait"];
  * nothing may be done to it from somewhere else. `isSpoken` marks what came of the player's words.
  * `opened` is what was to be seen in each piece of furniture as it was opened.
  */
-export function applyAll(g, s, changes, { isSpoken = false } = {}) {
+export function applyAll(g, s, changes, { isSpoken = false, words = "" } = {}) {
   const done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel or wait a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[c?.id], needsNoId = c?.do === "wait" || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
-    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, opened });
+    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, words, opened });
+    if (once.has("blow")) g.isBlowDone = true;
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };
     done.push(c);
   }

@@ -263,6 +263,9 @@ function personLines(g, s, id, faction) {
 const strong = (text) => text.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4);
 const mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); };
 
+/** Somebody who comes for a fight has to be heard to say so. */
+const THREAT = /fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|sorry|settle|answer for|hiding|thrash/;
+
 /** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
 function happenings(g, s) {
   const { S, ground } = g, add = (kind, ref, text, isTold) => s.news.push({ kind, ref, text, isTold });
@@ -285,7 +288,7 @@ function happenings(g, s) {
     const others = c.isQuiet ? company(g, c.faction, c.who) : [];
     // Private business is not told before others: they ask for a word apart, and it waits.
     if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“]/.test(said));
-    else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said));
+    else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said) && (isOld || said.includes(firstName(c.who).toLowerCase())));
     else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)))));
   }
 }

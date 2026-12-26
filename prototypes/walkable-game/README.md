@@ -25,6 +25,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/master.mjs` | What agy is asked, and what is refused in its answer |
 | `src/changes.mjs` | The referee: every change agy proposes is judged here |
 | `src/game.mjs` | The game: state, turns, walking, undo |
+| `src/fight.mjs` | Stats, dice, blows, who is dangerous, and how much can be carried |
 | `src/view.mjs` | What the page is sent, and nothing the player has not learned |
 | `src/looks.mjs`, `src/painter.mjs` | Faces, painted in the background by Codex |
 | `src/telemetry.mjs` | Writes `saves/telemetry.json` for companion programs, and serves it to other computers if asked; see `TELEMETRY.md` |
@@ -32,7 +33,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `walk.html`, `eye/` | The 3D page: `main` (walking, hands, words), `land`, `houses`, `nature`, `weather`, `rooms`, `things`, `people` |
 | `data/look.json` | What each kind of building is made of, and the colours of land, leaves and cloth |
 
-Tests: `node --test tests/*.test.mjs`, `node tests/boxes.mjs 1 100` for chests and keys, then `node tests/sweep.mjs 1 300` (no model calls).
+Tests: `node --test tests/*.test.mjs`, `node tests/boxes.mjs 1 100` for chests and keys, `node tests/fights.mjs` for how often fights are won, then `node tests/sweep.mjs 1 300` (no model calls).
 `node tests/sitting.mjs <seed> <turns> <out.json>` has models play, and **spends agy's allowance: ask first**.
 
 The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.

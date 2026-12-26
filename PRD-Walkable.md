@@ -258,7 +258,7 @@ with 5 coins can buy a 100-coin sword, and end with the sword and no coins. It i
 
 ### 5.9 Stats, fighting and weapons
 
-*Agreed with the Commander on 2026-12-22. Nothing here is built yet.*
+*Agreed with the Commander on 2026-12-22, and built in the prototype on 2026-12-26, bags aside. The numbers are in `prototypes/walkable-game/src/fight.mjs`.*
 
 **What there is today.** Alderweir has a stand-in: no stats, four states of health, and a flat 55% chance of winning a blow against
 anybody. The original has four stats, health points and levels (`PRD.md` §5). In neither does it matter what you hit somebody
@@ -272,7 +272,7 @@ with. What Alderweir does well is what follows: people stay hurt or dead, factio
 | **Who starts it** | Others may too. A faction that hates you can send somebody, and you can fight, run, talk or pay |
 | **What follows** | As now: wounds last, a loss leaves you hurt and poorer but never ends the game, and people hear of it |
 
-**How much you can carry: bulk, not weight.** *Agreed with the Commander on 2026-12-26. Nothing here is built yet; today there is no limit.*
+**How much you can carry: bulk, not weight.** *Agreed with the Commander and built on 2026-12-26: the limit is one bulky thing, and one more for every 3 points of Might.*
 
 - Small things, such as letters, keys and feathers, never count. Only bulky ones do: a cask, an anvil, a sword.
 - Bulk belongs to the thing's own record and is set by code or the world's data, never by the game master. A thing nobody has described is small.
@@ -522,7 +522,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Passed** (2026-12-26, no model calls). The Commander, after trying it: "It works. I like it." How many they opened was not counted |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
-| **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | Not run. About fifteen turns |
+| **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | **Code's part passed but for one thing** (2026-12-26, no model calls): somebody strong or well armed is all but certain to beat the weak. The Commander's three fights not yet |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |
 | **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |

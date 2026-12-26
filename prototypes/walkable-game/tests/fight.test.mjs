@@ -78,6 +78,8 @@ test("nobody dies unless the player means it", async () => {
   assert.equal(g.S.people[ABLE].hurt, 3);
   await assert.rejects(g.turn("And again", says([{ do: "strike", id: id(g, ABLE) }])), /muddle/);
   assert.equal(g.S.people[ABLE].hurt, 3, "a fight stops when somebody goes down");
+  await assert.rejects(g.turn("I look around", says([{ do: "kill", id: id(g, ABLE) }])), /muddle/);
+  assert.equal(g.S.people[ABLE].hurt, 3, "the game master cannot decide it alone");
   await g.turn("I finish him off", says([{ do: "kill", id: id(g, ABLE) }]));
   assert.equal(g.S.people[ABLE].hurt, 4);
   assert.ok(g.S.events.some((e) => e.who === "you" && /killed/.test(e.text)));
@@ -132,6 +134,21 @@ test("a fight somebody else started can be talked down, paid off, run from, foug
 });
 
 const LANDS = Array.from({ length: 14 }, (_, i) => fresh(i + 1));
+test("a fighter strikes even if the game master forgets, once a turn, and never from afar", async () => {
+  let g = beset(22); until(g, (s) => s.dice.dodge === 1);
+  await g.turn("I look up", says([]));
+  assert.equal(g.S.wounds, 1); assert.match(g.S.story.map((t) => t.telling).join(" "), /Huck Briar lands a blow on you/);
+  g = beset(22); until(g, (s) => s.dice.dodge === 1); const s = scene(g), way = s.ways.find((w) => s.ids[w.id].state !== "locked").id;
+  await g.turn("I run", says([{ do: "struck", id: id(g, STRONG) }, { do: "go", id: way }]));
+  assert.deepEqual([g.S.wounds, g.S.foe], [1, null], "one blow, not two");
+  g = beset(22); g.S.people[STRONG].post = { node: { room: g.ground.hall(g.ground.ofKind("dovecote")[0]).id }, until: 1e9 }; g.arrive(g.S.node, 1);
+  assert.equal(g.S.foe, null); await g.wait("hour");
+  // Bare hands are bare, whatever is held.
+  g = beset(22); g.S.carried.push("an old short sword"); await g.hold("an old short sword"); until(g, (x) => x.dice.blow === 14);
+  await g.turn("I punch him", says([{ do: "strike", id: id(g, STRONG), with: "hands" }])); assert.equal(g.S.people[STRONG].hurt, 0);
+  await g.lay("an old short sword"); await g.take("an old short sword"); assert.equal(g.S.held, null, "what is laid down is not in hand when picked up again");
+});
+
 test("somebody only comes for a fight after a warning that has had time to sink in", () => {
   const ask = (change) => {
     const kinds = {};
@@ -157,6 +174,8 @@ test("whoever comes for a fight says so first, and the page hears of it", async 
   assert.match(briefing(g, scene(g), g.weather(), null), /they do not strike this turn/);
   assert.equal(look(g).foe, null);
   await assert.rejects(g.turn(undefined, says([{ do: "struck", id: id(g, STRONG) }], `"You were warned."`)), /muddle/);
+  await assert.rejects(new Game(content, 22, structuredClone(g.toSave())).turn(undefined, async () => ({ answer: null })), /muddle/);
+  assert.ok(!scene(g).news.at(-1).isTold('"hello."'), "a greeting is no challenge");
   await g.turn(undefined, says([], `"You were warned," says Huck Briar.`));
   const { foe, folk } = look(g);
   assert.equal(foe.who, STRONG); assert.equal(foe.purse, content.story.money); assert.match(folk.find((p) => p.key === foe.key).match, /match|take them/); assert.deepEqual(faults(g), []);

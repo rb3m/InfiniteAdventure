@@ -222,3 +222,26 @@ What somebody says, what they mean and what they do can be three things, and onl
   they can be searched (names and descriptions) and sorted by kind, by name or newest first. The list beside an open chest works the same way.
 - Kinds come from the words in a thing's name, by a list in the world's own things file (`sorts`). Whatever fits none is under odds and ends.
 - This is all in the 3D page. The map page still has its plain list, and the saved game has not changed.
+
+## Stats, fighting and the carrying limit (2026-12-26, no model calls)
+- **Stats.** Might, Wits, Charm and Guile, 20 points shared out once in a story; until then each counts as 5. Every die now goes by one of them: Might forces
+  locks, Wits finds things and reads faces, Charm persuades, Guile tricks and dodges. Wounds take from Might and Guile only.
+- **Blows.** A twenty-sided die, plus Might, plus 2 for something handy or 4 for a real weapon, against 10, 14 or 18 for somebody weak, able or dangerous, and more
+  if they are armed. The game master only says that somebody struck; what it did is worked out by code, and told to it beforehand.
+- **The first balance was wrong.** One blow had the odds agreed on, but a whole fight takes two or three, which were far kinder: Might 4 with bare hands beat
+  somebody able 88 times in 100. A clear miss now costs a wound, a bad one two, and it takes a better blow to fell somebody at once. In 10,035 fights:
+
+| Whole fight won, Might 5 | Weak | Able | Dangerous |
+| --- | --- | --- | --- |
+| Bare hands | 97% | 74% | 37% |
+| Something handy | 100% | 91% | 56% |
+| A real weapon | 100% | 97% | 76% |
+
+- **Killing** needs the player to say so, and somebody already senseless.
+- **Others may start it.** A faction that hates the player, has warned them at least six hours before, and has been crossed again or ignored for a day may send
+  somebody able. They say so first. They can be fought, talked down, paid with the purse, or run from, which costs a blow or does not. Losing ends the matter.
+- **Bulk.** One bulky thing, and one more for every 3 points of Might. What is handed over beyond that lies at the player's feet.
+- Five weapons were added, with shapes and descriptions by hand. Some chests hold one, and whoever is beaten drops theirs.
+- Found on the way: "Take back" had never worked in the 3D page, because it threw away any action sent without details. Fixed.
+- Not done: nobody steps in to help either side; those with the player do not run from a drawn weapon by themselves, only as the game master tells it;
+  there is no growth, no bag and nothing to buy. **The game master itself has not been tried with any of this.**

@@ -101,7 +101,7 @@ export function blowLines(g, s) {
     const { name } = s.ids[id], arms = armsOf(g, name), by = new Map();
     for (const [words, kind] of [["bare hands, or anything not listed", null], ...tools.map((t) => [`with ${t}`, s.ids[t].kind])]) { const o = outcome(g, s.dice, id, name, kind); by.set(o, [...(by.get(o) ?? []), words]); }
     return `${id} is ${METTLE[mettleOf(g, name)]} in a fight${arms ? `, and has ${arms}` : ""}. If the player strikes at them now: ${[...by].map(([o, how]) => (by.size === 1 ? `however they do it, ${o}` : `${how.join(", ")}: ${o}`)).join("; ")}`;
-  }).concat(held && up.length ? [`the player holds ${held} ready in plain sight, so people are wary, and a blow is struck with it unless they say otherwise`] : []);
+  }).concat(held && up.length ? [`the player holds ${held} ready in plain sight, so people are wary, and a blow is struck with it unless they say otherwise (with "hands" if they use none)`] : []);
 }
 
 /** Somebody here who means to fight: what each way out of it would come to. */
@@ -111,7 +111,7 @@ export function foeLines(g, s) {
   const purse = s.carried.find((c) => s.ids[c].kind === g.story.money);
   return [
     `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
-    `if the player tries to talk ${id} out of it: ${s.rolls.charm.normal ? `it works (calm ${id})` : "it does not work this turn"}`,
+    `if the player tries to talk ${id} out of it: ${s.rolls.charm.normal ? `it works (calm ${id})` : `it does not work this turn, and ${id} strikes, as below`}`,
     ...(purse && !S.foe.isMine ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
     `if the player goes out through a way here, code tells how they got clear. Out of doors they run on their own feet, on screen: do not tell it`,
     `if the player does anything else but strike, ${id} strikes at them (list struck ${id}): the player ${dodges(g, s.dice, S.foe.who) ? "gets out of the way" : S.wounds >= 2 ? "goes down" : "is hurt"}`,
@@ -166,16 +166,23 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
 /** The one who came for a fight strikes, because the player was busy with something else. */
 export function struckBy(g, s, name) { if (!dodges(g, s.dice, name)) g.S.wounds++; }
 
+/** A fighter does not stand and watch. If the game master forgot their blow, code strikes it, and tells of it if it lands. */
+export function strikeUnbidden(g, s, name) {
+  const { S } = g, before = S.wounds;
+  struckBy(g, s, name);
+  return S.wounds > before ? [`${capital(callThem(g, name))} lands a blow on you.`] : [];
+}
+
 /** Whether the player has got away from whoever is fighting them. */
 export function isClear(g) {
   const { S } = g, { at } = S.foe;
   return at.room ? S.node.room !== at.room : at.yard ? S.node.yard !== at.yard : !S.node.at || far(at.at, S.node.at) > LEASH;
 }
-/** Getting away costs a blow, or does not. Either way it ends there. Gives what there is to tell. */
+/** Getting away costs a blow, or does not, unless one has been struck this turn already. Either way it ends there. Gives what there is to tell. */
 export function breakOff(g) {
-  const { S } = g, name = S.foe.who, isFree = dodges(g, throwDice(g).dice, name), who = callThem(g, name);
+  const { S } = g, name = S.foe.who, isFree = g.isBlowDone || dodges(g, throwDice(g).dice, name), who = callThem(g, name);
   standDown(g);
-  if (isFree) return `You get clear of ${who} before a blow lands.`;
+  if (isFree) return `You get clear of ${who}${g.isBlowDone ? "" : " before a blow lands"}.`;
   S.wounds++;
   return `${capital(who)} catches you a blow as you break away.`;
 }

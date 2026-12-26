@@ -78,7 +78,7 @@ tell (r, g or k) when somebody passes on that news, admits to that faction, or g
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
 draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
-strike (a person's id), with "with": the id of what they strike with, if anything: whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
+strike (a person's id), with "with": the id of what they strike with, or "hands": whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
 calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
 hurt, with "id": "you", only for a mishap that is nobody's blow, and only if the dice say so`;
 }

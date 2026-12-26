@@ -160,7 +160,7 @@ function layOut() {
     // What was lying here stays where it was, and what turns up is laid by the player's feet, where they can see it.
     const n = was.findIndex((w) => w.kind === kind);
     if (n >= 0) [x, z] = was.splice(n, 1)[0].at;
-    else if (isStill) [x, z] = room.spot(me.x - Math.sin(me.yaw) * 0.8, me.z - Math.cos(me.yaw) * 0.8);
+    else if (isStill) [x, z] = room.spot(me.x - Math.sin(me.yaw) * 0.8 + v.between(-0.35, 0.35), me.z - Math.cos(me.yaw) * 0.8 + v.between(-0.35, 0.35));
     else if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
     else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z, state.hexes)) break; } else return;
     if (!state.room) y = land.height(x, z); mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });

@@ -6,7 +6,7 @@ import { advance, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
-import { breakOff, isClear, sheetFault, squareUp, standDown } from "./fight.mjs";
+import { breakOff, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
 import { newMasks } from "./masks.mjs";
 import { fill } from "./story.mjs";
 import { Routes } from "./routes.mjs";
@@ -107,6 +107,8 @@ export class Game {
       for (const p of ground.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
     }
     if (S.foe && isClear(this)) { this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(); }
+    // Whoever has gone their way in the meantime is not fighting anybody.
+    else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
   }
 
   /** Somebody who has stood at a door has been to the place. */
@@ -219,8 +221,8 @@ export class Game {
   async attempt(work, isStep = false) {
     const before = this.S;
     this.S = structuredClone(before);
-    Object.assign(this.S, { trip: null, notice: null }); this.asides = [];
-    try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+    Object.assign(this.S, { trip: null, notice: null }); this.asides = []; this.isBlowDone = false;
+    try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }
 
   /** Code tells of a blow, or of getting away from one, in a line of its own. */
@@ -396,8 +398,10 @@ export class Game {
         if (!telling.trim()) wrong.push("the telling is empty");
         if (missing.length && n < TRIES) wrong.push(`left out of the telling: ${missing.map((x) => x.text).join(" | ")}`);
         // Tried on a copy, so that a list with a fault in it leaves nothing behind.
-        this.S = structuredClone(S); this.asides = [];
-        const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true });
+        this.S = structuredClone(S); this.asides = []; this.isBlowDone = false;
+        const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, words: action });
+        // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
+        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
         if (reason) wrong.push(reason);
         tries.push({ telling, wrong, tokens, seconds });
         if (!wrong.length) {
