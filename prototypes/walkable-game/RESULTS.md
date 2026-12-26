@@ -72,8 +72,8 @@ played a live turn in this version**.
 Rooms are entered one at a time through doors, not seen through them. Yards can be left by the gate but not
 entered by it. A lost or stolen lantern leaves cellars nearly dark, on purpose.
 
-- **The bakery's upper floor shows its stair wrongly** *(found by the Commander)*: the stair and its label both say "up",
-  though it leads down to the ground floor. Left for the world-generation phase.
+- ~~**The bakery's upper floor shows its stair wrongly**~~ *(found by the Commander)*. Fixed on 2026-12-26: it was so on every
+  upper floor, 20 in this region, and the game master was told the same.
 
 ## Served from the M1 (2026-12-22)
 A copy ran on the M1 beside the live game, with the browser on the M4 over Wi-Fi, through an SSH tunnel. A stand-in
@@ -113,3 +113,21 @@ let the player step 30 m past the flat edge of the region. Both now use the hex 
 - The region still ends, but now says so when the player reaches the edge.
 - Added at the same time: a compass of eight points over the view, true indoors as well, and an arrow on the map for the way
   the player is looking.
+
+## World and interface, first round (2026-12-26)
+No agy used: a stand-in answered.
+
+- **Stairs** say and show the way they really go, from both ends.
+- **Yards** open by their gate from outside.
+- **People walk to where they are going**, along the roads and tracks, leaving up to 20 minutes after the hour. In Weirford eight
+  of them set out at about six in the evening. The game master is told that they are on their way, and they stop if spoken to.
+- **F looks closer** at a person, a thing or furniture. It writes the words and leaves the sending to the player, because an
+  answer takes a turn. The Commander had typed "Examine object" and got nowhere.
+- **A side panel** with the journal (J), the story so far (T) and what you carry (I). The view makes room for it from 1100 pixels
+  up, and it is always there from 1920.
+- One step costs the server about 1 ms while people are walking; the first long route takes about 0.14 s, once.
+- Codex found seven faults and six were fixed, the worst being a gate that could lead through the front door. The seventh, that a
+  gate opens only from about 3 m, is meant. 43 tests, and 40 new worlds without a broken promise.
+
+**Known gaps now.** Time moves only as the player does, so people on the road stand still when the player does. Rooms are still
+entered one at a time and not seen through doors. The land is flat (test J). There is one kind of region.

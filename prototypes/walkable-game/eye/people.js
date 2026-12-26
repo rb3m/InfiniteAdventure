@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { clamp, random } from "./random.js";
 
-const { PI } = Math, GIRTH = { thin: 0.86, sturdy: 0.98, stout: 1.12 }, TALL = { man: 1.74, woman: 1.64 }, PACE = 1.35;
+const { PI } = Math, GIRTH = { thin: 0.86, sturdy: 0.98, stout: 1.12 }, TALL = { man: 1.74, woman: 1.64 }, PACE = 1.35, HURRY = 3.4;
 const lathe = (points, n = 18) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), n);
 
 /** The colour a garment is described in, or something plain. */
@@ -111,7 +111,7 @@ export class Folk {
   update(time, dt, eye) {
     for (const one of this.people.values()) {
       const { body } = one, dx = one.to[0] - body.position.x, dz = one.to[1] - body.position.z, gap = Math.hypot(dx, dz), isWalking = gap > 0.06 && !one.isDown;
-      if (isWalking) { const go = Math.min(gap, PACE * dt); body.position.x += (dx / gap) * go; body.position.z += (dz / gap) * go; one.step += go * 4.6; }
+      if (isWalking) { const go = Math.min(gap, clamp(gap * 0.5, PACE, HURRY) * dt); body.position.x += (dx / gap) * go; body.position.z += (dz / gap) * go; one.step += go * 4.6; }
       const toEye = Math.hypot(eye.x - body.position.x, eye.z - body.position.z), want = isWalking ? Math.atan2(dx, dz) : toEye < 9 ? Math.atan2(eye.x - body.position.x, eye.z - body.position.z) : one.phase, turn = Math.atan2(Math.sin(want - body.rotation.y), Math.cos(want - body.rotation.y));
       body.rotation.y += turn * Math.min(1, dt * 4);
       const swing = isWalking ? Math.sin(one.step) * 0.5 : 0; body.legs[0].rotation.x = swing; body.legs[1].rotation.x = -swing;

@@ -37,6 +37,8 @@ export class Ground {
   rooms(b) { return this.world.inside(b.id).rooms; }
   room(id) { return this.rooms(this.building(id)).find((r) => r.id === id); }
   yard(id) { return this.yards.find((y) => y.id === id); }
+  /** The way into a yard from the open. */
+  gate(y) { return this.world.hex(y.id.split(":")[1]).links.find((l) => l.id === `${y.id.split("/")[0]}/gate`); }
   ofKind(kind) { return this.buildings.filter((b) => b.kind === kind); }
   /** The room behind the front door. */
   hall(b) { const front = this.links(b).find((l) => l.id === `${b.id}/front`); return this.rooms(b).find((r) => front.ends.includes(r.id)); }

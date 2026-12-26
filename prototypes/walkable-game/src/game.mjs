@@ -5,6 +5,7 @@ import { applyAll } from "./changes.mjs";
 import { advance, newFactions, PATIENCE, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
+import { Routes } from "./routes.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
 import { briefing, keyFor, scene, shut, soundHere } from "./scene.mjs";
 
@@ -19,6 +20,7 @@ export class Game {
     Object.assign(this, content);
     this.seed = S?.seed ?? seed;
     this.ground = new Ground(this.recipe, this.seed);
+    this.ground.routes = new Routes(this.ground);
     this.thingName = this.data.factions.find((f) => f.goal === "find").target;
     this.past = saved?.past ?? [];
     this.log = [];
@@ -302,7 +304,7 @@ export class Game {
   }
 
   /** People the player is talking to do not walk off in the middle of it. */
-  keepCompany() { for (const name of presentAt(this, this.S.node)) this.S.people[name].post = { node: this.S.node, until: this.S.min + 30 }; }
+  keepCompany() { for (const name of presentAt(this, this.S.node)) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
 
   carriedHome() {
     const { S, ground } = this, inn = ground.ofKind("inn")[0] ?? ground.buildings[0], lost = S.carried.find((x) => /purse/.test(x));

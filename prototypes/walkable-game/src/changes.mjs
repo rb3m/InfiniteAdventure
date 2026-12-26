@@ -78,7 +78,7 @@ const RULES = {
   go: ({ g, s, t, S, isSpoken }) => {
     if (isSpoken && S.node.at) {
       if (t.cls === "bridge" || t.link?.cls === "way") return offerTrip(g, s, null);
-      if (t.building && far(g.ground.door(g.ground.building(t.building)), S.node.at) > REACH) return offerTrip(g, s, t.building);
+      if (t.building && t.link?.cls !== "gate" && far(g.ground.door(g.ground.building(t.building)), S.node.at) > REACH) return offerTrip(g, s, t.building);
     }
     if (t.cls === "bridge") { const [a, b] = t.ends, here = S.node.at; g.arrive({ at: g.ground.settle(far(a, here) > far(b, here) ? a : b) }, 1); return undefined; }
     if (t.cls !== "way") return "go needs the id of a way out, or of a bridge";

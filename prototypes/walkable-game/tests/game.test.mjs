@@ -8,7 +8,7 @@ import { advance, record } from "../src/factions.mjs";
 import { Game } from "../src/game.mjs";
 import { finish } from "../src/master.mjs";
 import { Painter } from "../src/painter.mjs";
-import { whereIs } from "../src/people.mjs";
+import { presentAt, whereIs } from "../src/people.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
 import { land, look, region, view } from "../src/view.mjs";
@@ -499,4 +499,89 @@ test("telemetry over the network needs the token, and opens on nothing else", as
   const answer = await call("/telemetry"), seen = await answer.json();
   assert.equal(answer.status, 200);
   assert.deepEqual([seen.format, seen.connected, seen.place.title], [1, false, view(g).title]);
+});
+
+test("every stair says which way it really goes, from both ends", () => {
+  const g = fresh(), HEIGHT = { c: 0, g: 1, u: 2 };
+  let count = 0;
+  for (const b of g.ground.buildings) for (const l of g.ground.links(b).filter((x) => x.cls === "stair")) for (const e of l.ends) {
+    g.arrive({ room: e }, 0);
+    const other = l.ends.find((x) => x !== e), s = scene(g), t = Object.values(s.ids).find((x) => x.link?.id === l.id);
+    assert.equal(t.where, HEIGHT[g.ground.room(other).floor] > HEIGHT[g.ground.room(e).floor] ? "up" : "down", `${b.kind} ${e}`);
+    assert.equal(look(g).room.ways.find((w) => w.link === l.id).where, t.where);
+    count++;
+  }
+  assert.ok(count > 40, `${count} ends of stairs`);
+});
+
+test("a yard is entered and left by its gate", async () => {
+  const g = fresh();
+  for (const y of g.ground.yards.slice(0, 8)) {
+    const gate = g.ground.gate(y);
+    g.walkTo(gate.at);
+    const there = look(g), seen = there.gates.find((x) => x.link === gate.id);
+    assert.ok(seen, `the gate of ${y.id}`);
+    assert.ok(!there.doors.some((d) => d.id === seen.id), "a gate is not a front door");
+    await g.walk({ way: seen.id });
+    assert.equal(g.S.node.yard, y.id);
+    await g.walk({ way: look(g).yard.ways.find((w) => w.link === gate.id).id });
+    assert.ok(g.S.node.at && Math.hypot(g.S.node.at[0] - gate.at[0], g.S.node.at[1] - gate.at[1]) < 6);
+  }
+});
+
+test("people walk from place to place by a real way, at a walking pace, and stop for a talk", () => {
+  const g = fresh(), DAY = 1440, door = (w) => w.at ?? g.ground.door(g.ground.building(w.room));
+  let walked = 0;
+  for (const p of g.data.people) {
+    let last = null;
+    for (g.S.min = DAY * 2; g.S.min < DAY * 3; g.S.min++) {
+      const w = whereIs(g, p.name), at = door(w);
+      if (last) assert.ok(Math.hypot(at[0] - last[0], at[1] - last[1]) < 90, `${p.name} leapt at ${g.S.min}`);
+      if (w.isWalking) { walked++; assert.ok(g.ground.isClear(w.at) && g.ground.isInRegion(w.at), `${p.name} in a wall or the creek`); assert.ok(g.ground.byId.has(w.to)); }
+      last = at;
+    }
+  }
+  assert.ok(walked > 50, `${walked} minutes on the road`);
+  // Met on the way: too far off to talk to, then close enough, then kept there while they talk.
+  const name = g.data.people.map((p) => p.name).find((n) => { for (g.S.min = DAY * 2 + 17 * 60; g.S.min < DAY * 2 + 20 * 60; g.S.min++) if (whereIs(g, n).isWalking) return true; return false; }), w = whereIs(g, name);
+  g.S.node = { at: g.ground.settle([w.at[0] + 20, w.at[1]]) };
+  assert.ok(!presentAt(g, g.S.node).includes(name));
+  g.S.node = { at: w.at };
+  assert.ok(presentAt(g, g.S.node).includes(name));
+  assert.match(briefing(g, scene(g), g.weather(), null), /is on the way to the .*stops if spoken to/);
+  g.keepCompany(); g.S.min += 10;
+  assert.deepEqual(whereIs(g, name).at, w.at);
+});
+
+test("somebody sent elsewhere half way turns round there, and is in the same place after loading", () => {
+  const g = fresh(), DAY = 1440, door = (w) => w.at ?? g.ground.door(g.ground.building(w.room));
+  let turned = 0;
+  for (const p of g.data.people) for (const until of [1085, 1435, 415, 1315]) {
+    const end = DAY * 2 + until, far = g.ground.door(g.ground.buildings.find((b) => b.ground !== g.ground.building(g.S.people[p.name].home).ground));
+    g.S.people[p.name].post = { node: { at: g.ground.settle(far) }, until: end };
+    let last = null;
+    for (g.S.min = end - 2; g.S.min < end + 90; g.S.min++) {
+      const at = door(whereIs(g, p.name));
+      if (last) assert.ok(Math.hypot(at[0] - last[0], at[1] - last[1]) < 90, `${p.name} leapt at ${g.S.min - end} after ${until}`);
+      last = at; turned++;
+    }
+    g.S.min = end + 7;
+    assert.deepEqual(whereIs(new Game(content, SEED, structuredClone(g.toSave())), p.name), whereIs(g, p.name));
+  }
+  assert.ok(turned > 1000);
+});
+
+test("somebody only passing neither guards a door nor keeps a shop open", () => {
+  const g = fresh(), f = g.data.factions.find((x) => x.members.length > 1), [keeper, other] = f.members, shrine = g.ground.building(g.S.people[keeper].home);
+  g.S.holders[shrine.id] = { faction: f.name, keeper };
+  g.S.min = 2 * 1440 + 18 * 60 + 30;
+  g.S.people[keeper].post = { node: { room: g.ground.hall(shrine).id }, until: g.S.min + 999 };
+  const step = g.ground.settle([g.ground.door(shrine)[0] + 5, g.ground.door(shrine)[1]]);
+  g.S.node = { at: g.ground.settle(g.ground.door(shrine)) };
+  g.S.people[other].post = { node: { at: step }, until: g.S.min + 5 };
+  const guard = () => Object.values(scene(g).ids).find((t) => t.building === shrine.id && t.cls === "way" && t.link.cls !== "gate").guard;
+  assert.ok(guard(), "somebody standing there does bar the way");
+  g.S.people[other].post.until = g.S.min;
+  assert.ok(whereIs(g, other).isWalking, "now on the way elsewhere");
+  assert.equal(guard(), undefined);
 });

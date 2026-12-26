@@ -1,11 +1,13 @@
 // Who is where, and what they know. Positions come from the clock, unless something has moved somebody.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { far } from "./ground.mjs";
+import { far, PACE } from "./ground.mjs";
 
 export const DAY = 1440;
 export const hourOf = (min) => (min % DAY) / 60;
 export const firstName = (name) => name.replace(/^(Old|Sister|Reverend) /, "").split(" ")[0];
-const EARSHOT = 30;
+const EARSHOT = 30, PASSING = 8, LATE = 20, LOOK_BACK = 180;
+/** The hours at which somebody's place may change. */
+const TURNS = [0, 7, 8, 10, 12, 14, 16, 18, 20, 22];
 
 /** Gives everybody a home and a workplace that exist in this world. */
 export function settlePeople(data, ground, seed) {
@@ -22,33 +24,65 @@ export function settlePeople(data, ground, seed) {
   }));
 }
 
-/** A person's spot now: { room } or { at }. The dead have none. */
-export function whereIs(g, name) {
-  const { S, ground } = g, one = S.people[name], hour = hourOf(S.min);
-  if (one.hurt >= 4) return null;
-  if (one.post && one.post.until > S.min) return one.post.node;
+/** Where the clock wants somebody at a given minute, leaving out the walk there. */
+function placeAt(g, name, min) {
+  const { S, ground } = g, one = S.people[name], hour = hourOf(min);
   const inside = (id) => ({ room: ground.hall(ground.building(id)).id });
-  if (one.hurt >= 2) return inside(one.home);
   const keeps = Object.entries(S.holders).find(([, h]) => h.keeper === name)?.[0];
   if (keeps && hour >= 8 && hour < 20) return { at: ground.door(ground.building(keeps)) };
   if (hour < 7 || hour >= 22) return inside(one.home);
   const inn = ground.ofKind("inn")[0];
   if (hour >= 18) return inside(inn && g.person(name).evenings_at_inn ? inn.id : one.home);
-  const isOut = random(S.seed, "out", name, Math.floor(S.min / 120))() < 0.4;
+  const isOut = random(S.seed, "out", name, Math.floor(min / 120))() < 0.4;
   return isOut ? { at: ground.door(ground.building(one.work)) } : inside(one.work);
+}
+
+/**
+ * A person's spot now: { room } or { at }. The dead have none. Between two places they are on the road, by
+ * the way they would really go, with { isWalking, to }. Nothing is stored: it all follows from the clock.
+ */
+export function whereIs(g, name) {
+  const { S, ground } = g, one = S.people[name];
+  if (one.hurt >= 4) return null;
+  if (one.post && one.post.until > S.min) return one.post.node;
+  if (one.hurt >= 2) return { room: ground.hall(ground.building(one.home)).id };
+  // The player's own paces count, so that somebody walking beside them keeps moving.
+  const now = S.min + (S.paces ?? 0) / PACE, late = random(S.seed, "late", name)() * LATE;
+  // Followed forward from their last errand, or from long enough ago that every walk since has ended. Being
+  // sent elsewhere on the way means turning round from there, not starting again from the last door.
+  const isFresh = one.post && one.post.until > now - LOOK_BACK;
+  let at = isFresh ? one.post.until : now - LOOK_BACK, spot = isFresh ? one.post.node : placeAt(g, name, at - late);
+  for (;;) {
+    const next = nextTurn(at - late) + late, end = Math.min(next, now), to = placeAt(g, name, at - late);
+    spot = walk(g, spot, to, (end - at) * PACE) ?? to;
+    if (next >= now) return spot;
+    at = next;
+  }
+}
+/** The next minute at which somebody's place may change. */
+function nextTurn(min) { const day = Math.floor(min / DAY) * DAY, h = TURNS.find((x) => day + x * 60 > min); return h === undefined ? day + DAY : day + h * 60; }
+/** Out of doors, a spot that belongs to a node: its own, or the front door. */
+const stepOut = (g, node) => node.at ?? g.ground.door(g.ground.building(node.room ?? node.yard));
+function walk(g, from, to, metres) {
+  const a = stepOut(g, from), b = stepOut(g, to);
+  if (far(a, b) < 3) return null;
+  const route = g.ground.routes.between(a, b);
+  return metres < route.long ? { at: g.ground.routes.along(route, metres), isWalking: true, to: to.room ? g.ground.building(to.room).id : g.ground.buildings.reduce((x, y) => (far(g.ground.door(x), b) <= far(g.ground.door(y), b) ? x : y)).id } : null;
 }
 
 export const spotOf = (g, node) => (node.room ? g.ground.building(node.room).at : node.yard ? g.ground.yard(node.yard).at : node.at);
 
-/** Everybody in the same room, or within earshot in the open. */
+/** In the same room, or near enough in the open. Somebody on their way elsewhere is here only as they pass. */
+export function isWith(w, node) {
+  if (!w) return false;
+  if (node.room) return w.room === node.room;
+  if (node.yard) return w.yard === node.yard;
+  return Boolean(node.at && w.at) && far(w.at, node.at) < (w.isWalking ? PASSING : EARSHOT);
+}
+
+/** Everybody the player could speak to. */
 export function presentAt(g, node) {
-  return g.data.people.map((p) => p.name).filter((name) => {
-    const w = whereIs(g, name);
-    if (!w) return false;
-    if (node.room) return w.room === node.room;
-    if (node.yard) return w.yard === node.yard;
-    return Boolean(node.at && w.at) && far(w.at, node.at) < EARSHOT;
-  });
+  return g.data.people.map((p) => p.name).filter((name) => isWith(whereIs(g, name), node));
 }
 
 /** Sends somebody somewhere for a while. */

@@ -99,7 +99,7 @@ function apply(s) {
   if (now !== sky) { sky = now; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
-  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderJournal();
+  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderSide();
   text($("#where b"), capital(s.title)); text($("#where span"), `Day ${s.clock.day}, ${s.clock.time}, ${s.clock.part}`); text($("#where i"), s.wounds === "unhurt" ? "" : `You are ${s.wounds}`);
   showBusy();
 }
@@ -111,6 +111,8 @@ function light() { maker ??= new THREE.PMREMGenerator(renderer); const s = new T
 
 /** People near the player stand round them, a little apart; others stand where the world has them. */
 function placeOutside(p) {
+  // Somebody on their way is where the server says, step by step.
+  if (p.isWalking && !p.isHere) return p.at;
   const v = random(p.key)(), here = state.folk.filter((q) => q.at && q.isHere), i = here.indexOf(p);
   const spread = i < 0 ? 0 : i, a = v * PI * 2 + spread * 2.4, r = Math.hypot(p.at[0] - posted[0], p.at[1] - posted[1]) < 3 ? 2.3 + spread * 0.35 : 0.9;
   const old = folk.out.people.get(p.key);
@@ -207,21 +209,42 @@ function fetchFace(url) {
 }
 function showBusy() { for (const b of document.querySelectorAll("#menu [data-wait], #talk form button")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
-/** The journal, open beside the view on a wide window. Newest first; it stays where it was scrolled to. */
-let journalled = "";
+/** The side panel: always there on a wide window, and called up by a key on a narrow one. */
+const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings" }, side = $("#side"), book = $("#side > div");
+let shownPage = "journal", written = "";
+function openPage(name) {
+  const isSame = shownPage === name && side.classList.contains("open");
+  side.classList.toggle("open", !isSame); document.documentElement.classList.toggle("reading", !isSame); resize(); shownPage = name; written = ""; renderSide(); book.scrollTop = 0;
+}
+/** The 3D page is only sent the latest turns; the rest is fetched when the story is opened. */
+let older = [], olderOf = null;
+async function fetchOlder() {
+  const first = state.story[0]?.n ?? 0, id = `${state.seed}/${first}`;
+  if (olderOf === id) return;
+  olderOf = id;
+  try { older = (await get("/state")).story; if (shownPage === "story") renderSide(); } catch { olderOf = null; }
+}
+/** One element, its words, and what follows them. */
 const el = (tag, cls, words, ...inside) => { const e = Object.assign(document.createElement(tag), { className: cls, textContent: words ?? "" }); e.append(...inside); return e; };
-function renderJournal() {
-  const { journal, factions, promises, seed } = state, now = JSON.stringify([seed, journal, factions, promises]), box = $("#journal div");
-  if (now === journalled) return;
-  journalled = now;
-  const DRAWN = { for: "You have drawn it as they wish.", against: "You have drawn it against them." }, high = box.scrollHeight, from = box.scrollTop;
-  box.replaceChildren(
+const write = {
+  journal: ({ journal, factions, promises }) => [
     el("h2", "", "Seen, heard and told"), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", `Day ${j.day}, ${String(j.hour).padStart(2, "0")}:00, ${j.how}`), j.text)) : [el("p", "none", "Nothing yet.")]),
     el("h2", "", "Factions and the survey"), ...(factions.length ? factions.map((f) => el("p", "note", "", el("b", "", capital(f.name)), el("small", "", f.feeling), f.wish ? `Want: ${f.wish} ${DRAWN[f.drawn] ?? "Not drawn yet."}` : "You do not know what they want of the survey.")) : [el("p", "none", "You have not heard of any.")]),
     ...(promises.length ? [el("h2", "", "Promises"), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
-  );
+  ],
+  story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
+  belongings: ({ carried, wounds }) => [el("h2", "", "You carry"), ...(carried.length ? carried.map((c) => el("p", "note", capital(c))) : [el("p", "none", "Nothing.")]), el("h2", "", "You are"), el("p", "note", capital(wounds))],
+};
+const DRAWN = { for: "You have drawn it as they wish.", against: "You have drawn it against them." };
+function renderSide() {
+  if (shownPage === "story") fetchOlder();
+  const lines = write[shownPage](state), now = shownPage + lines.map((l) => l.outerHTML).join("");
+  for (const b of side.querySelectorAll("[data-page]")) b.setAttribute("aria-pressed", b.dataset.page === shownPage);
+  if (now === written) return;
+  const isNewPage = !written, high = book.scrollHeight, from = book.scrollTop;
+  written = now; book.replaceChildren(...lines);
   // Somebody reading further down is not moved by a new line at the top.
-  box.scrollTop = from > 4 ? from + box.scrollHeight - high : 0;
+  book.scrollTop = !isNewPage && from > 4 ? from + book.scrollHeight - high : 0;
 }
 
 /** A place the player spoke of going to. They are only taken there if they say so, and have been there before. */
@@ -248,19 +271,26 @@ function listen() { $("#story").replaceChildren(line("plain waiting", "Being tol
 // --- What the player is looking at ---
 
 const REACH = { person: 4.2, door: 3, thing: 2.3 };
+/** The part of a piece of furniture nearest to where the player is looking, since a bed is more than its middle. */
+const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
   const list = [], people = state.room ? folk.in : folk.out;
-  for (const o of people.people.values()) list.push({ type: "person", at: o.body.position, y: 1.4, info: o.info, reach: REACH.person, words: `${o.info.name ?? capital(o.info.words)}${o.info.isComing ? ": hear what they want" : ": talk"}`, run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
-  for (const l of lying) list.push({ type: "thing", at: l.mesh.position, y: 0.1, reach: REACH.thing, words: `Pick up ${l.kind}`, run: () => act("/take", { kind: l.kind }) });
-  const go = (w, id) => () => act("/walk", { way: id }, { link: w.link }), note = (s) => (s === "open" ? "" : ` (${s})`);
-  if (state.room) for (const w of room.ways) list.push({ type: "door", at: w, y: 1.1, reach: REACH.door, words: `${w.where === "up" || w.where === "down" ? `Go ${w.where}` : w.to === "outside" ? "Go outside" : "Go through"}: ${w.kind}${note(w.state)}`, run: go(w, w.id) });
-  else if (state.yard) for (const w of state.yard.ways) list.push({ type: "door", at: { x: w.at[0], z: w.at[1] }, y: 1.1, reach: 3.4, words: `Go through: ${w.kind}${note(w.state)}`, run: go(w, w.id) });
+  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: `${o.info.name ?? capital(o.info.words)}${o.info.isComing ? ": hear what they want" : ": talk"}`, run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
+  for (const l of lying) list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: REACH.thing, words: `Pick up ${l.kind}`, run: () => act("/take", { kind: l.kind }) });
+  // Furniture can only be looked at, so anything else within reach comes first.
+  if (state.room) for (const f of state.room.furniture) list.push({ type: "fixture", kind: f.kind, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: capital(f.kind) });
+  // A step sent first can change what each way out is called, so it is looked up again by its link.
+  const now = (link) => [...(state.room?.ways ?? []), ...(state.yard?.ways ?? []), ...state.gates, ...state.mouths].find((x) => x.link === link)?.id;
+  const go = (w) => () => act("/walk", () => { const way = now(w.link); if (!way) say("You cannot reach that from here."); return way ? { way } : null; }, { link: w.link }), note = (s) => (s === "open" ? "" : ` (${s})`);
+  if (state.room) for (const w of room.ways) list.push({ type: "door", at: w, y: 1.1, reach: REACH.door, words: `${w.where === "up" || w.where === "down" ? `Go ${w.where}` : w.to === "outside" ? "Go outside" : "Go through"}: ${w.kind}${note(w.state)}`, run: go(w) });
+  else if (state.yard) for (const w of state.yard.ways) list.push({ type: "door", at: { x: w.at[0], z: w.at[1] }, y: 1.1, reach: 3.4, words: `Go through: ${w.kind}${note(w.state)}`, run: go(w) });
   else {
     for (const b of land.solid?.boxes ?? []) {
       const [ux, uz] = b.dir, i = b.front.x - b.w / 2, j = -b.d / 2, d = state.doors.find((x) => x.building === b.id);
       list.push({ type: "door", at: { x: b.at[0] + ux * i - uz * j, z: b.at[1] + uz * i + ux * j }, y: 1.1, reach: REACH.door, words: `Go in: the ${b.kind}${d ? (d.guarded ? " (somebody bars the way)" : note(d.state)) : ""}`, run: () => act("/walk", () => { const now = state.doors.find((x) => x.building === b.id); if (!now) { say("You cannot reach the door from here."); return null; } return { way: now.id }; }, { link: `${b.id}/front` }) });
     }
-    for (const m of state.mouths) list.push({ type: "door", at: { x: m.at[0], z: m.at[1] }, y: 0.4, reach: 3.5, words: `Climb into ${m.kind}`, run: go(m, m.id) });
+    for (const y of state.gates) list.push({ type: "door", at: { x: y.at[0], z: y.at[1] }, y: 1, reach: 3.4, words: `Go through: ${y.kind}${note(y.state)}`, run: go(y) });
+    for (const m of state.mouths) list.push({ type: "door", at: { x: m.at[0], z: m.at[1] }, y: 0.4, reach: 3.5, words: `Climb into ${m.kind}`, run: go(m) });
   }
   return list;
 }
@@ -285,12 +315,17 @@ function showCompass() {
 const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
   camera.getWorldDirection(aim); let best = null, score = 0.8;
-  for (const c of candidates()) { way.set(c.at.x - me.x, c.y - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : 0); if (facing > score) { score = facing; best = c; } }
+  for (const c of candidates()) { way.set(c.at.x - me.x, c.y - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
   target = best;
   const hint = $("#hint");
   if (!best || isBusy || document.activeElement === $("textarea")) return text(hint, "");
-  const kbd = Object.assign(document.createElement("kbd"), { textContent: "E" }); hint.replaceChildren(kbd, ` ${best.words}`);
+  const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []));
 }
+/** What the player would say to look closer at something, or nothing if it is a door. */
+const closer = (t) => (t?.type === "person" ? `I look closely at ${t.info.name ?? t.info.words}.` : t?.kind ? `I look closely at ${/^(an?|the) /.test(t.kind) ? t.kind.replace(/^an? /, "the ") : `the ${t.kind}`}.` : null);
+/** Writes the words and leaves the sending to the player, since an answer takes a turn. */
+function lookCloser() { const words = closer(target); if (!words || isBusy) return; type(); $("textarea").value = words; }
 
 // --- Moving ---
 
@@ -327,7 +362,7 @@ async function openMap() {
   document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = "Map and journal"; map.append(f); map.showModal(); }
 map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
 const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false) };
-document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.page) { b.blur(); shownPage = b.dataset.page; written = ""; return renderSide(); } if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
 $("form").addEventListener("submit", (e) => { e.preventDefault(); const words = $("textarea").value; hold(); speak(words); });
 $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
 addEventListener("keydown", (e) => {
@@ -335,13 +370,15 @@ addEventListener("keydown", (e) => {
   if (e.code === "Enter") { e.preventDefault(); return type(); }
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
-  if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run(); return; }
+  if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run?.(); return; }
+  if (e.code === "KeyF") { e.preventDefault(); return lookCloser(); }
+  if (PAGES[e.code]) { e.preventDefault(); return openPage(PAGES[e.code]); }
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
 });
 addEventListener("keyup", (e) => keys.delete(e.code)); addEventListener("blur", () => keys.clear());
 $("#view").addEventListener("click", hold);
 // The wheel turns the journal's pages even while the mouse is held by the view.
-$("#view").addEventListener("wheel", (e) => $("#journal div").scrollBy({ top: e.deltaY }), { passive: true });
+$("#view").addEventListener("wheel", (e) => book.scrollBy({ top: e.deltaY }), { passive: true });
 // When the page takes the mouse back, the browser reports its whole way from the text box as one movement.
 // That, and any other leap no hand could make, must not turn the player's head.
 const LEAP = 220, SETTLING = 150; let caughtAt = -Infinity;

@@ -13,6 +13,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `data/alderweir.json` | Factions and villagers, written once by agy (`setup.py`) and checked by code |
 | `src/ground.mjs` | Questions about the fixed world, which is test E's builder |
 | `src/people.mjs` | Where everybody is by the clock, and what each would know |
+| `src/routes.mjs` | The way somebody walks from one door to another |
 | `src/factions.mjs` | Moves, dice, news, and who comes to find you |
 | `src/scene.mjs` | The briefing: everything true where you stand |
 | `src/master.mjs` | What agy is asked, and what is refused in its answer |
