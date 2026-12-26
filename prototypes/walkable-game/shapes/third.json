@@ -1,0 +1,2070 @@
+{
+ "seconds": 42,
+ "tokens": 29350,
+ "prompt": 4683,
+ "things": [
+  {
+   "thing": "a tin box of dry tinder",
+   "tell": "Small hinged tin box brimming with dark charred cloth.",
+   "look": "The thin tin snaps light in the palm, its lid rim rubbed bright where fingers pry it open. Inside, brittle charred rag smells faintly of cold woodsmoke and crumbles to black dust between the knuckles.",
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#a9aeb2",
+    "stain": "#5d4a3a",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -3
+       ],
+       [
+        4.5,
+        -3
+       ],
+       [
+        4.5,
+        3
+       ],
+       [
+        -4.5,
+        3
+       ]
+      ],
+      "thick": 0.3,
+      "bevel": 0.1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -3
+       ],
+       [
+        -4.5,
+        3
+       ],
+       [
+        4.5,
+        3
+       ],
+       [
+        4.5,
+        -3
+       ]
+      ],
+      "thick": 2,
+      "bevel": 0.15,
+      "holes": [
+       [
+        0,
+        0,
+        0.01
+       ]
+      ],
+      "at": [
+       0,
+       0.2,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "cloth",
+      "colour": "#2a2623",
+      "stain": "#141210",
+      "wear": 0.6,
+      "size": [
+       7.2,
+       1.2,
+       4.4
+      ],
+      "cuts": 10,
+      "rough": 0.7,
+      "at": [
+       0,
+       1.6,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -3
+       ],
+       [
+        4.5,
+        -3
+       ],
+       [
+        4.5,
+        3
+       ],
+       [
+        -4.5,
+        3
+       ]
+      ],
+      "thick": 0.25,
+      "bevel": 0.1,
+      "turn": [
+       -38,
+       0,
+       0
+      ],
+      "at": [
+       0,
+       2.8,
+       -2.8
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -3.6,
+        2.1,
+        -3
+       ],
+       [
+        3.6,
+        2.1,
+        -3
+       ]
+      ],
+      "thick": 0.22
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a wax-sealed miller's tally",
+   "tell": "Notched wooden stick split lengthwise with a red wax seal.",
+   "look": "Dense dry ash feels surprisingly stiff and splintery, its cut notches still sharp enough to catch a thumb. The crimson wax clings heavy and cool along the split edge, faintly sweet like tallow and pine resin.",
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#c7a878",
+    "stain": "#6e5332",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -9,
+        -0.8
+       ],
+       [
+        9,
+        -0.7
+       ],
+       [
+        9,
+        0.7
+       ],
+       [
+        -9,
+        0.8
+       ]
+      ],
+      "thick": 0.9,
+      "bevel": 0.1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -7,
+        0.7
+       ],
+       [
+        -6.4,
+        0.7
+       ],
+       [
+        -6.7,
+        0.2
+       ]
+      ],
+      "thick": 0.92,
+      "at": [
+       0,
+       0,
+       0.05
+      ],
+      "row": {
+       "n": 6,
+       "step": [
+        1.3,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        1.5,
+        0.7
+       ],
+       [
+        2.1,
+        0.7
+       ],
+       [
+        1.8,
+        0
+       ]
+      ],
+      "thick": 0.92,
+      "at": [
+       0,
+       0,
+       0.05
+      ],
+      "row": {
+       "n": 3,
+       "step": [
+        1.8,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "turned",
+      "stuff": "wax",
+      "colour": "#9b2323",
+      "stain": "#541111",
+      "wear": 0.2,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.1,
+        0.05
+       ],
+       [
+        1.2,
+        0.35
+       ],
+       [
+        0.9,
+        0.55
+       ],
+       [
+        0.55,
+        0.5
+       ],
+       [
+        0.2,
+        0.6
+       ],
+       [
+        0,
+        0.58
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       -1.5,
+       0.85,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#d2c4a3",
+      "stain": "#8f7f60",
+      "wear": 0.3,
+      "path": [
+       [
+        -2.1,
+        0.45,
+        -0.9
+       ],
+       [
+        -1.5,
+        0.95,
+        -0.9
+       ],
+       [
+        -1.5,
+        0.95,
+        0.9
+       ],
+       [
+        -2.1,
+        0.45,
+        0.9
+       ]
+      ],
+      "thick": 0.12
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a lead pilgrim badge",
+   "tell": "Openwork pewter medallion with tiny pins on the back.",
+   "look": "Cold and unexpectedly heavy for its size, the soft metal yields slightly to a fingernail along the cast rim. A chalky grey bloom sits inside the hollow tracery, dull and matte beside the rubbed high ridges.",
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#8c9094",
+    "stain": "#4e5255",
+    "wear": 0.4,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        2,
+        0.25,
+        0
+       ],
+       [
+        1.4,
+        0.25,
+        1.4
+       ],
+       [
+        0,
+        0.25,
+        2
+       ],
+       [
+        -1.4,
+        0.25,
+        1.4
+       ],
+       [
+        -2,
+        0.25,
+        0
+       ],
+       [
+        -1.4,
+        0.25,
+        -1.4
+       ],
+       [
+        0,
+        0.25,
+        -2
+       ],
+       [
+        1.4,
+        0.25,
+        -1.4
+       ]
+      ],
+      "closed": true,
+      "thick": 0.24
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        0,
+        -1.7
+       ],
+       [
+        0.45,
+        -0.55
+       ],
+       [
+        1.65,
+        -0.5
+       ],
+       [
+        0.7,
+        0.25
+       ],
+       [
+        1,
+        1.45
+       ],
+       [
+        0,
+        0.75
+       ],
+       [
+        -1,
+        1.45
+       ],
+       [
+        -0.7,
+        0.25
+       ],
+       [
+        -1.65,
+        -0.5
+       ],
+       [
+        -0.45,
+        -0.55
+       ]
+      ],
+      "thick": 0.22,
+      "bevel": 0.06,
+      "at": [
+       0,
+       0.12,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.55,
+        0.08
+       ],
+       [
+        0.5,
+        0.28
+       ],
+       [
+        0,
+        0.34
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       0,
+       0.18,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        0.2,
+        2
+       ],
+       [
+        0,
+        0.2,
+        2.8
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.16
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -0.35,
+        0.2,
+        2.5
+       ],
+       [
+        0.35,
+        0.2,
+        2.5
+       ]
+      ],
+      "thick": 0.16
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a flint arrowhead",
+   "tell": "Triangular chipped stone point with two small barbs.",
+   "look": "Glassy black ridges catch the light along every scalloped flake scar, cool and razor-sharp to the touch. It weighs almost nothing, yet its dense stone clinks brightly against metal instead of thudding like slate.",
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#3a3d40",
+    "stain": "#6f6a5e",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        3.2,
+        0
+       ],
+       [
+        1.4,
+        0.9
+       ],
+       [
+        -1.2,
+        1.65
+       ],
+       [
+        -2.1,
+        1.8
+       ],
+       [
+        -1.5,
+        0.6
+       ],
+       [
+        -1.3,
+        0
+       ],
+       [
+        -1.5,
+        -0.6
+       ],
+       [
+        -2.1,
+        -1.8
+       ],
+       [
+        -1.2,
+        -1.65
+       ],
+       [
+        1.4,
+        -0.9
+       ]
+      ],
+      "thick": 0.42,
+      "bevel": 0.18,
+      "smooth": false
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -1.2,
+        0.45
+       ],
+       [
+        -2.5,
+        0.5
+       ],
+       [
+        -2.5,
+        -0.5
+       ],
+       [
+        -1.2,
+        -0.45
+       ]
+      ],
+      "thick": 0.38,
+      "bevel": 0.14
+     },
+     {
+      "op": "lump",
+      "size": [
+       2.8,
+       0.55,
+       1.2
+      ],
+      "cuts": 8,
+      "rough": 0.35,
+      "at": [
+       0.2,
+       0.25,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a pale amber bead",
+   "tell": "Honey-pale translucent bead with a clean drilled hole.",
+   "look": "Surprisingly light and warm to the skin, it glows like pale honey when turned toward the light. Rubbing it softly raises a faint piney resin scent, far softer and warmer than cold glass.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#e8c87a",
+    "stain": "#b88738",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0.32,
+        0
+       ],
+       [
+        0.95,
+        0.18
+       ],
+       [
+        1.25,
+        0.7
+       ],
+       [
+        1.25,
+        1.2
+       ],
+       [
+        0.95,
+        1.72
+       ],
+       [
+        0.32,
+        1.9
+       ],
+       [
+        0.3,
+        1.7
+       ],
+       [
+        0.3,
+        0.2
+       ],
+       [
+        0.32,
+        0
+       ]
+      ],
+      "smooth": true,
+      "turn": [
+       0,
+       0,
+       90
+      ],
+      "at": [
+       -0.95,
+       1.25,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a rusted iron horseshoe",
+   "tell": "Heavy U-shaped iron band with evenly spaced nail holes.",
+   "look": "Thick flakes of orange rust dust the fingers, yet the iron beneath stays heavy and unyielding. One heel is ground thinner than the other from hard stone, and gritty soil packs deep into the nail grooves.",
+   "recipe": {
+    "stuff": "iron",
+    "colour": "#5c5550",
+    "stain": "#8f4324",
+    "wear": 0.7,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        5.5,
+        -3.6
+       ],
+       [
+        3.2,
+        -5.6
+       ],
+       [
+        0,
+        -6.2
+       ],
+       [
+        -3.4,
+        -5.4
+       ],
+       [
+        -5.5,
+        -3
+       ],
+       [
+        -5.8,
+        0
+       ],
+       [
+        -5.5,
+        3
+       ],
+       [
+        -3.4,
+        5.4
+       ],
+       [
+        0,
+        6.2
+       ],
+       [
+        3.2,
+        5.6
+       ],
+       [
+        5.5,
+        3.6
+       ],
+       [
+        4.5,
+        2.4
+       ],
+       [
+        2.6,
+        3.8
+       ],
+       [
+        0,
+        4.2
+       ],
+       [
+        -2.4,
+        3.6
+       ],
+       [
+        -3.6,
+        1.8
+       ],
+       [
+        -3.8,
+        0
+       ],
+       [
+        -3.6,
+        -1.8
+       ],
+       [
+        -2.4,
+        -3.6
+       ],
+       [
+        0,
+        -4.2
+       ],
+       [
+        2.6,
+        -3.8
+       ],
+       [
+        4.5,
+        -2.4
+       ]
+      ],
+      "thick": 0.95,
+      "bevel": 0.15,
+      "holes": [
+       [
+        -4.7,
+        0,
+        0.32
+       ],
+       [
+        -3.8,
+        3.2,
+        0.32
+       ],
+       [
+        -1.3,
+        5,
+        0.32
+       ],
+       [
+        2,
+        4.8,
+        0.32
+       ],
+       [
+        -3.8,
+        -3.2,
+        0.32
+       ],
+       [
+        -1.3,
+        -5,
+        0.32
+       ],
+       [
+        2,
+        -4.8,
+        0.32
+       ]
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        4.6,
+        -3.2
+       ],
+       [
+        5.8,
+        -3.2
+       ],
+       [
+        5.8,
+        -4.2
+       ],
+       [
+        4.6,
+        -4.2
+       ]
+      ],
+      "thick": 1.3,
+      "bevel": 0.1,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        4.6,
+        3.2
+       ],
+       [
+        5.8,
+        3.2
+       ],
+       [
+        5.8,
+        4.2
+       ],
+       [
+        4.6,
+        4.2
+       ]
+      ],
+      "thick": 1.3,
+      "bevel": 0.1,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a braided horsehair charm",
+   "tell": "Stiff dark braided loop bound tightly with a wooden toggle.",
+   "look": "Coarse tail hairs prickle lightly across the palm, stiffer and springier than twisted wool or hemp. It smells faintly dry and stable-warm, bound snug with a slick knot that refuses to slip.",
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#2b231d",
+    "stain": "#4a3a2c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.2,
+        0.4,
+        0
+       ],
+       [
+        2.3,
+        0.4,
+        2.3
+       ],
+       [
+        0,
+        0.4,
+        3.2
+       ],
+       [
+        -2.3,
+        0.4,
+        2.3
+       ],
+       [
+        -3.2,
+        0.4,
+        0
+       ],
+       [
+        -2.3,
+        0.4,
+        -2.3
+       ],
+       [
+        0,
+        0.4,
+        -3.2
+       ],
+       [
+        2.3,
+        0.4,
+        -2.3
+       ]
+      ],
+      "closed": true,
+      "thick": 0.42
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        2.8,
+        0.55,
+        0
+       ],
+       [
+        1.9,
+        0.25,
+        2
+       ],
+       [
+        0,
+        0.55,
+        2.8
+       ],
+       [
+        -1.9,
+        0.25,
+        2
+       ],
+       [
+        -2.8,
+        0.55,
+        0
+       ],
+       [
+        -1.9,
+        0.25,
+        -2
+       ],
+       [
+        0,
+        0.55,
+        -2.8
+       ],
+       [
+        1.9,
+        0.25,
+        -2
+       ]
+      ],
+      "closed": true,
+      "thick": 0.28,
+      "colour": "#423328"
+     },
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#a98658",
+      "stain": "#5c4427",
+      "wear": 0.2,
+      "profile": [
+       [
+        0.5,
+        0
+       ],
+       [
+        0.85,
+        0.2
+       ],
+       [
+        0.85,
+        1.2
+       ],
+       [
+        0.5,
+        1.4
+       ],
+       [
+        0.38,
+        1.2
+       ],
+       [
+        0.38,
+        0.2
+       ],
+       [
+        0.5,
+        0
+       ]
+      ],
+      "smooth": true,
+      "turn": [
+       0,
+       0,
+       90
+      ],
+      "at": [
+       2.5,
+       0.55,
+       0
+      ]
+     },
+     {
+      "op": "strands",
+      "colour": "#211a15",
+      "count": 18,
+      "length": 4.2,
+      "spread": 0.8,
+      "thick": 0.1,
+      "curl": 0.25,
+      "bundle": true,
+      "at": [
+       3.5,
+       0.4,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a tin tallow lantern",
+   "tell": "Cage-framed tin lantern with a domed vent cap.",
+   "look": "The thin tin rattles hollow when lifted, warm with a greasy film of cooled mutton fat around the door seam. A faint smoky smell lingers inside the dome, sharp and distinct from clean beeswax.",
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#9ca1a6",
+    "stain": "#4f3f30",
+    "wear": 0.45,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        4.8,
+        0
+       ],
+       [
+        4.8,
+        1.4
+       ],
+       [
+        4.2,
+        1.6
+       ],
+       [
+        4,
+        1.6
+       ],
+       [
+        4,
+        0.4
+       ],
+       [
+        0,
+        0.4
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#e8dfbe",
+      "stain": "#8c7650",
+      "wear": 0.3,
+      "profile": [
+       [
+        3.2,
+        0
+       ],
+       [
+        3.2,
+        8.5
+       ],
+       [
+        2.9,
+        8.5
+       ],
+       [
+        2.9,
+        0
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       0,
+       1.4,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.7,
+        1.4,
+        0
+       ],
+       [
+        3.7,
+        9.9,
+        0
+       ]
+      ],
+      "thick": 0.22,
+      "ring": {
+       "n": 4,
+       "radius": 3.7,
+       "turn": 90
+      }
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        4.6,
+        0
+       ],
+       [
+        4.2,
+        0.5
+       ],
+       [
+        2.8,
+        1.8
+       ],
+       [
+        1.2,
+        2.4
+       ],
+       [
+        1.1,
+        3.1
+       ],
+       [
+        1.6,
+        3.3
+       ],
+       [
+        0,
+        3.3
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       0,
+       9.8,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        12.8,
+        0
+       ],
+       [
+        1.4,
+        14.2,
+        0
+       ],
+       [
+        0,
+        15.6,
+        0
+       ],
+       [
+        -1.4,
+        14.2,
+        0
+       ]
+      ],
+      "closed": true,
+      "thick": 0.22
+     },
+     {
+      "op": "turned",
+      "stuff": "wax",
+      "colour": "#dfd2ad",
+      "stain": "#8a7446",
+      "wear": 0.3,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.1,
+        0
+       ],
+       [
+        1.1,
+        2.6
+       ],
+       [
+        0.7,
+        2.8
+       ],
+       [
+        0,
+        2.7
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       0,
+       0.4,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": [
+    "it is far too detailed"
+   ]
+  },
+  {
+   "thing": "a folded linen map",
+   "tell": "Flat folded cloth packet with creased square corners.",
+   "look": "Heavy woven linen stays limp and cool instead of crackling like stiff parchment. Its raised folds are softened grey with thumb-grease, and the fibres smell faintly of damp flax and dust.",
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#d9cfb4",
+    "stain": "#968768",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -6.5,
+        -4.5
+       ],
+       [
+        6.5,
+        -4.5
+       ],
+       [
+        6.5,
+        4.5
+       ],
+       [
+        -6.5,
+        4.5
+       ]
+      ],
+      "thick": 0.35,
+      "bevel": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -6.4,
+        -4.4
+       ],
+       [
+        6.4,
+        -4.4
+       ],
+       [
+        6.4,
+        4.4
+       ],
+       [
+        -6.4,
+        4.4
+       ]
+      ],
+      "thick": 0.32,
+      "bevel": 0.08,
+      "at": [
+       0.1,
+       0.3,
+       0.1
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -6.3,
+        -4.3
+       ],
+       [
+        6.3,
+        -4.3
+       ],
+       [
+        6.3,
+        4.3
+       ],
+       [
+        -6.3,
+        4.3
+       ]
+      ],
+      "thick": 0.28,
+      "bevel": 0.08,
+      "turn": [
+       0,
+       2,
+       0
+      ],
+      "at": [
+       -0.1,
+       0.58,
+       -0.08
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#6b4428",
+      "stain": "#3d2413",
+      "wear": 0.3,
+      "path": [
+       [
+        -0.3,
+        0,
+        -4.6
+       ],
+       [
+        -0.3,
+        0.95,
+        -4.6
+       ],
+       [
+        -0.3,
+        0.95,
+        4.6
+       ],
+       [
+        -0.3,
+        0,
+        4.6
+       ]
+      ],
+      "closed": true,
+      "thick": 0.16
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a stub of graphite",
+   "tell": "Short hexagonal dark stick worn to a bevelled tip.",
+   "look": "Slick and greasy between the fingers, it leaves an instant silver-black sheen on the skin without the dry grit of charcoal. It feels dense for a thumb-length stub and carries no smell at all.",
+   "recipe": {
+    "stuff": "coal",
+    "colour": "#3d4145",
+    "stain": "#1f2224",
+    "wear": 0.2,
+    "parts": [
+     {
+      "op": "turned",
+      "sides": 6,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.55,
+        0
+       ],
+       [
+        0.55,
+        3.8
+       ],
+       [
+        0.15,
+        4.9
+       ],
+       [
+        0,
+        5
+       ]
+      ],
+      "turn": [
+       0,
+       0,
+       90
+      ],
+      "at": [
+       -2.4,
+       0.55,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#c9be9f",
+      "stain": "#877b5f",
+      "wear": 0.4,
+      "outline": [
+       [
+        -1.8,
+        -0.62
+       ],
+       [
+        0.8,
+        -0.62
+       ],
+       [
+        0.8,
+        0.62
+       ],
+       [
+        -1.8,
+        0.62
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       -0.5,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a horn-handled pocketknife",
+   "tell": "Curved mottled horn handle with a folding steel blade.",
+   "look": "The curved horn warms quickly in a closed fist, its banded grain smoother than wood and less slippery than wet bone. The short blade opens with a stiff iron snap, cold and faintly oily at the hinge.",
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#5c4832",
+    "stain": "#2b2016",
+    "wear": 0.3,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -5.5,
+        -0.8
+       ],
+       [
+        -2.5,
+        -1.1
+       ],
+       [
+        2,
+        -0.95
+       ],
+       [
+        5.2,
+        -0.65
+       ],
+       [
+        5.6,
+        0
+       ],
+       [
+        5.2,
+        0.75
+       ],
+       [
+        2,
+        1.05
+       ],
+       [
+        -2.5,
+        0.9
+       ],
+       [
+        -5.5,
+        0.5
+       ]
+      ],
+      "thick": 1.2,
+      "bevel": 0.3,
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c29b42",
+      "stain": "#6e5520",
+      "wear": 0.25,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.9,
+        1.25
+       ],
+       [
+        0,
+        1.35
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       4.8,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c29b42",
+      "stain": "#6e5520",
+      "wear": 0.25,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.8,
+        0.08
+       ],
+       [
+        0.8,
+        1.25
+       ],
+       [
+        0,
+        1.35
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       -4.9,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "steel",
+      "colour": "#c8ced3",
+      "stain": "#6c6f72",
+      "wear": 0.2,
+      "outline": [
+       [
+        4.8,
+        -0.45
+       ],
+       [
+        7.8,
+        -0.65
+       ],
+       [
+        10.4,
+        -0.15
+       ],
+       [
+        11.2,
+        0.55
+       ],
+       [
+        8.5,
+        0.55
+       ],
+       [
+        4.8,
+        0.45
+       ]
+      ],
+      "thick": 0.22,
+      "bevel": 0.08,
+      "turn": [
+       0,
+       -18,
+       0
+      ],
+      "at": [
+       4.8,
+       0.5,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": [
+    "part 4 (plate) floats apart from the rest"
+   ]
+  },
+  {
+   "thing": "a purse of county silver",
+   "tell": "Plump tied leather pouch with coins peeking at the neck.",
+   "look": "Dense and slouching in the palm, the soft hide jingles with a bright, clear chime rather than the dull clack of copper. Sweat-darkened drawstrings bite deeply into the neck, faintly smelling of oiled leather and old metal.",
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#6b4b32",
+    "stain": "#3a2617",
+    "wear": 0.4,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.8,
+        0.2
+       ],
+       [
+        4.2,
+        1.6
+       ],
+       [
+        4.1,
+        3.8
+       ],
+       [
+        2.6,
+        5.4
+       ],
+       [
+        1.3,
+        6.2
+       ],
+       [
+        1.8,
+        7.3
+       ],
+       [
+        2.4,
+        8.2
+       ],
+       [
+        2,
+        8.3
+       ],
+       [
+        1.3,
+        7.2
+       ],
+       [
+        0,
+        6.5
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#3b2618",
+      "stain": "#24160d",
+      "wear": 0.35,
+      "path": [
+       [
+        1.4,
+        6.1,
+        0
+       ],
+       [
+        0,
+        6.1,
+        1.4
+       ],
+       [
+        -1.4,
+        6.1,
+        0
+       ],
+       [
+        0,
+        6.1,
+        -1.4
+       ]
+      ],
+      "closed": true,
+      "thick": 0.24
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#3b2618",
+      "stain": "#24160d",
+      "wear": 0.35,
+      "path": [
+       [
+        1.4,
+        6.1,
+        0
+       ],
+       [
+        2.6,
+        5.4,
+        1.2
+       ],
+       [
+        3.4,
+        4.2,
+        1.8
+       ]
+      ],
+      "thick": 0.16
+     },
+     {
+      "op": "turned",
+      "stuff": "silver",
+      "colour": "#d5d9dc",
+      "stain": "#6e7377",
+      "wear": 0.2,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.22
+       ],
+       [
+        0,
+        0.22
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       3.8,
+       0.2,
+       2.2
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "silver",
+      "colour": "#d5d9dc",
+      "stain": "#6e7377",
+      "wear": 0.2,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.15,
+        0
+       ],
+       [
+        1.15,
+        0.22
+       ],
+       [
+        0,
+        0.22
+       ]
+      ],
+      "smooth": true,
+      "turn": [
+       0,
+       0,
+       16
+      ],
+      "at": [
+       4.6,
+       0.25,
+       1.2
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "the brass parish marker",
+   "tell": "Heavy octagonal brass disc with a raised central stud.",
+   "look": "Surprisingly dense in the hand, the thick brass sits cool and solid with a bright bevelled rim rubbed clean of tarnish. Dull olive verdigris clings inside the corner grooves, smelling faintly sharp and metallic.",
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c7a246",
+    "stain": "#596342",
+    "wear": 0.3,
+    "parts": [
+     {
+      "op": "turned",
+      "sides": 8,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        4.4,
+        0
+       ],
+       [
+        4.4,
+        0.85
+       ],
+       [
+        4.1,
+        1.15
+       ],
+       [
+        0,
+        1.15
+       ]
+      ],
+      "smooth": false
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        3.4,
+        0
+       ],
+       [
+        3.7,
+        0
+       ],
+       [
+        3.7,
+        0.3
+       ],
+       [
+        3.4,
+        0.3
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       0,
+       1.1,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "sides": 8,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.8,
+        0
+       ],
+       [
+        1.8,
+        0.45
+       ],
+       [
+        1.3,
+        0.75
+       ],
+       [
+        0,
+        0.8
+       ]
+      ],
+      "smooth": false,
+      "at": [
+       0,
+       1.1,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -0.35,
+        -3.1
+       ],
+       [
+        0.35,
+        -3.1
+       ],
+       [
+        0.35,
+        3.1
+       ],
+       [
+        -0.35,
+        3.1
+       ]
+      ],
+      "thick": 0.25,
+      "at": [
+       0,
+       1.12,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.1,
+        -0.35
+       ],
+       [
+        3.1,
+        -0.35
+       ],
+       [
+        3.1,
+        0.35
+       ],
+       [
+        -3.1,
+        0.35
+       ]
+      ],
+      "thick": 0.25,
+      "at": [
+       0,
+       1.12,
+       0
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a sealed letter",
+   "tell": "Folded cream envelope pinned by a round red wax seal.",
+   "look": "Crisp rag paper crackles dryly along its tucked edges, heavier and tougher than thin writing leaf. The brittle crimson seal sits raised and glassy at the flap, carrying a faint resinous scent when warmed by a thumb.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#e8dec5",
+    "stain": "#b8a888",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -7.5,
+        -4.8
+       ],
+       [
+        7.5,
+        -4.8
+       ],
+       [
+        7.5,
+        4.8
+       ],
+       [
+        -7.5,
+        4.8
+       ]
+      ],
+      "thick": 0.22,
+      "bevel": 0.06
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -7.4,
+        -4.7
+       ],
+       [
+        7.4,
+        -4.7
+       ],
+       [
+        0,
+        0.6
+       ]
+      ],
+      "thick": 0.14,
+      "bevel": 0.04,
+      "at": [
+       0,
+       0.2,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "wax",
+      "colour": "#9b2323",
+      "stain": "#541111",
+      "wear": 0.18,
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.45,
+        0.04
+       ],
+       [
+        1.5,
+        0.32
+       ],
+       [
+        1.15,
+        0.52
+       ],
+       [
+        0.85,
+        0.44
+       ],
+       [
+        0.8,
+        0.5
+       ],
+       [
+        0,
+        0.48
+       ]
+      ],
+      "smooth": true,
+      "at": [
+       0,
+       0.32,
+       0.25
+      ]
+     }
+    ]
+   },
+   "wrong": []
+  },
+  {
+   "thing": "a door key",
+   "tell": "Oval bow, slender shaft and notched iron bit.",
+   "look": "Dense and cold in the palm, the iron rings with a dull short tone when tapped. Oil-darkened wear shines smooth inside the bow loop, while dry orange rust clings tightly inside the sharp corners of the teeth.",
+   "wrong": []
+  }
+ ]
+}

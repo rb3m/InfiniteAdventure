@@ -451,13 +451,13 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ### Things and bodies that look like what they are
 
-*Agreed with the Commander on 2026-12-22, for the characters phase. Nothing here is built or tried yet.*
+*Agreed with the Commander on 2026-12-22.*
 
 Today every object and person is put together from spheres, boxes and tubes, and people look like chess
 pieces. The aim is about *Vice City* (2002): simple shapes, outlines you recognise, good painted
 textures. A hinge should look like a hinge, and coal like coal. Not realism.
 
-**Things come from shape recipes.** Code gets a few more ways to make a shape: cut from an outline, turned as
+*Small things were done on 2026-12-26 (test H); furniture and people were not.* **Things come from shape recipes.** Code gets a few more ways to make a shape: cut from an outline, turned as
 on a lathe, chipped or worn, bent or twisted. A recipe says how to use them, such as *two plates, five
 holes, one pin, rusted iron*. A model writes it once and code draws it from then on. The same method
 serves any genre, with no packs to buy and no clash of styles.
@@ -505,7 +505,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **F · The telling** | Can the game master tell what can be done, and what is happening? 40 turns in each of two regions, read by a separate judge | In **each** region: at most 1 of 16 impossible things allowed, 1 of 12 possible things refused, 1 of 12 happenings missed, 2 false turns, 1 secret, 4 rewrites | **Passed on run 2.** 2.2 million agy tokens |
 | **G · The factions** | Does a story appear without a plot? | The Commander plays 30 turns and wants to go on | **Passed** after 15 of the 30 turns: the Commander chose to go on. About 30 s a turn, or 13 s with Helium at low effort |
 | **B · The portraits** | Do illustrations suit the world and stay consistent? | The Commander says so; time and cost are known | **Passed**: the Commander says they belong. The automatic judge failed its own check and was not counted |
-| **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | Not run |
+| **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | **Passed by the Commander** on 2026-12-26, with 7 of the 9 that counted: believable once named is enough, so the game names things and describes them |
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
 | **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **Passed** on 2026-12-26: 100 regions, no faults, and the Commander: *"The hills look great!"* No model calls |
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |

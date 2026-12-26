@@ -1,6 +1,7 @@
 // What is true where the player stands. The game master knows nothing except what is written here.
 // `ids` maps short names to things. `where` holds the direction words that code puts into the telling.
 import { random } from "../../walkable-tests/world/src/geometry.js";
+import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
@@ -291,6 +292,9 @@ export function soundHere(g, s) {
 
 const sealed = (S, kind) => { const l = letterOf(S, kind); return l ? ` (sealed; the player does not know what it says. If they open it, and only then, it reads: ${l.says} The broken seal will show)` : ""; };
 
+/** What the player can read about a thing for themselves, so that the game master says nothing against it. */
+const closely = (g, kind) => { const look = entryFor(g.things, kind)?.look; return look ? ` (up close: ${look})` : ""; };
+
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
   const { S } = g, c = clock(S.min), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
@@ -301,7 +305,7 @@ export function briefing(g, s, weather, sound) {
     list("PEOPLE HERE", s.lines, "nobody"),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
     list("FACTIONS THE PLAYER KNOWS OF, AND THE SURVEY", s.factions, "none yet"),
-    list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
+    list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}${closely(g, s.ids[id].kind)}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
     list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(S, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more"], ""),
     list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),
     list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),

@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as T from "../../mallard-walk/vendor/three.module.js";
-import { shaper } from "../eye/shapes.js";
-import { prompt } from "../shapes/write.mjs";
+import { entryFor, shaper } from "../eye/shapes.js";
+import { lookFaults, prompt } from "../shapes/write.mjs";
+import { content } from "./check.mjs";
 
 const { build, faults } = shaper(T), read = (f) => JSON.parse(readFileSync(new URL(`../shapes/${f}`, import.meta.url))), iron = (...parts) => ({ stuff: "iron", colour: "#777777", parts });
 const triangles = (r) => build(r).placed.reduce((n, p) => n + (p.geometry.index ? p.geometry.index.count : p.geometry.attributes.position.count) / 3, 0);
@@ -36,4 +37,23 @@ test("the same recipe always gives the same shape, and a dish sinks in the middl
 test("the shape tools and the prompt know none of the ten things by name", () => {
   const words = read("things.json").flatMap((t) => t.split(" ").slice(-1)), tools = readFileSync(new URL("../eye/shapes.js", import.meta.url), "utf8"), asked = prompt(["a thing"]);
   for (const w of words) assert.ok(!new RegExp(`\\b${w}\\b`, "i").test(tools.replace(/coal:|"coal"/g, "")) && !new RegExp(`"an? [a-z ]*\\b${w}\\b`).test(asked), w);
+});
+
+test("every small thing in the story has a shape and a description, whatever it is called", () => {
+  const kinds = [...content.life.loose.indoors, ...content.life.loose.outdoors, ...content.life.player.carries, "a purse of county silver", "the brass parish marker", "a flint arrowhead", "the key of the pine door at the inn", "a sealed letter for somebody"];
+  for (const kind of kinds) { const e = entryFor(content.things, kind); assert.ok(e?.recipe && e.look, kind); assert.deepEqual(faults(e.recipe), [], kind); }
+  assert.equal(entryFor(content.things, "a heel of bread"), null);
+  assert.equal(entryFor(undefined, "a heel of bread"), null, "a story without such data still plays");
+});
+
+test("a description may not invent an owner, a clue or a story", () => {
+  for (const bad of ["It is cold and heavy, and the initials H.B. are scratched on the back of the handle.", "Somebody has cleaned it recently, and it smells of soap and lamp oil and old rope.", "Short."]) assert.notEqual(lookFaults(bad).length, 0, bad);
+  for (const [kind, e] of Object.entries(content.things.things)) assert.deepEqual(lookFaults(e.look), [], kind);
+});
+
+test("a piece moved into place twice is put right", () => {
+  const post = { op: "rod", path: [[4, 0, 0], [4, 8, 0]], thick: 0.3 }, plate = { op: "plate", round: 4.5, thick: 0.5 };
+  const wide = (r) => build(iron(plate, r)).size[0];
+  assert.ok(wide({ ...post, ring: { n: 4, radius: 4 } }) < 10);
+  assert.ok(wide({ op: "lump", size: [1, 1, 1], at: [4, 0.4, 0], ring: { n: 6, radius: 4 } }) < 10);
 });

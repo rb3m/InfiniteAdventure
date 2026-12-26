@@ -726,7 +726,9 @@
      }
     ]
    },
-   "wrong": []
+   "wrong": [],
+   "look": "Thin and feather-light, the tin flexes slightly when squeezed and gives off a faint metallic ring. The salt in it has drawn damp and set to a hard pale crust, coarse between the fingers and sharp on the tongue.",
+   "lookBy": "Claude, to fit the shape"
   },
   {
    "thing": "a pale river pebble",
@@ -877,7 +879,9 @@
      }
     ]
    },
-   "wrong": []
+   "wrong": [],
+   "look": "Lightweight and dry, it keeps its rough brown bark for most of its length, notched here and there by a blade. The end is whittled to pale, pinkish wood in crisp facets, and smells faintly clean and green.",
+   "lookBy": "Claude, to fit the shape"
   },
   {
    "thing": "a bent iron nail",
@@ -1059,7 +1063,9 @@
      }
     ]
    },
-   "wrong": []
+   "wrong": [],
+   "look": "Cool, smooth and surprisingly brittle, the dark grey sheet leaves a faint dusty feel across dry skin. It has cracked right through, and the two halves show tight layers along their chipped, chalky edges.",
+   "lookBy": "Claude, to fit the shape"
   }
  ]
 }

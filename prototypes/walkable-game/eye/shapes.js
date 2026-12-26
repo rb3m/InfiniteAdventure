@@ -16,8 +16,8 @@ export function shaper(T) {
 
   const MAKE = {
     /** A flat piece with a thickness, cut to an outline seen from above. `bow` arches it along its length, `dish` hollows it like a bowl. */
-    plate({ outline, round, holes = [], thick = 0.3, bevel = 0.05, smooth = false, bow = 0, dish = 0 }, rng, copies) {
-      const s = new T.Shape(), isPlain = copies > 6;
+    plate({ outline, round, holes = [], thick = 0.3, bevel = 0.05, smooth = false, bow = 0, dish = 0 }, rng, copies, fine) {
+      const s = new T.Shape(), isPlain = copies > 6 || fine < 0.5;
       if (round) s.absarc(0, 0, round, 0, Math.PI * 2); else if (smooth) { s.moveTo(...outline[0]); s.splineThru([...outline.slice(1), outline[0]].map(v2)); } else s.setFromPoints(outline.map(v2));
       for (const [x, y, r] of holes) { const h = new T.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); s.holes.push(h); }
       const b = isPlain ? 0 : Math.min(bevel, thick * 0.45), g = new T.ExtrudeGeometry(s, { depth: Math.max(0.01, thick - b * 2), bevelEnabled: b > 0.005, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: isPlain ? 2 : 8, steps: 1 });
@@ -27,15 +27,15 @@ export function shaper(T) {
       return out;
     },
     /** A form turned about an upright axis: [radius, height] pairs, from the bottom up. */
-    turned({ profile, smooth = false, squash = 1, sides = 22 }) {
+    turned({ profile, smooth = false, squash = 1, sides = 22 }, rng, copies, fine) {
       let points = profile.map(([r, y]) => new T.Vector2(Math.max(0, r), y));
-      if (smooth) points = new T.SplineCurve(points).getPoints(Math.min(26, profile.length * 3)).map((p) => new T.Vector2(Math.max(0, p.x), p.y));
-      const g = new T.LatheGeometry(points, Math.max(5, Math.min(40, sides))); g.scale(1, 1, squash);
+      if (smooth) points = new T.SplineCurve(points).getPoints(Math.max(5, Math.min(26, profile.length * 3 * fine))).map((p) => new T.Vector2(Math.max(0, p.x), p.y));
+      const g = new T.LatheGeometry(points, Math.max(Math.min(6, sides), Math.min(40, Math.round(sides * fine)))); g.scale(1, 1, squash);
       return g;
     },
     /** A solid lump. `cuts` breaks flat faces off it; with none it is smooth and round. `rough` makes it knobbly. */
-    lump({ size, cuts = 0, rough = 0 }, rng) {
-      const g = new T.IcosahedronGeometry(1, 7), at = g.attributes.position, v = new T.Vector3();
+    lump({ size, cuts = 0, rough = 0 }, rng, copies, fine) {
+      const g = new T.IcosahedronGeometry(1, copies > 4 ? Math.max(1, Math.round(3 * fine)) : Math.max(2, Math.round(7 * fine))), at = g.attributes.position, v = new T.Vector3();
       const planes = Array.from({ length: Math.min(24, cuts) }, () => ({ n: new T.Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize(), d: rng.between(0.5, 0.86) })), a = rng() * 9, b = rng() * 9;
       for (let i = 0; i < at.count; i++) {
         v.fromBufferAttribute(at, i);
@@ -49,10 +49,10 @@ export function shaper(T) {
       return welded(g);
     },
     /** A rod along a path of [x, y, z] points. `thick` is its radius, or a list of them from one end to the other. */
-    rod({ path, thick = 0.3, flat = 1, closed = false, sharp = false, sides = 10 }) {
+    rod({ path, thick = 0.3, flat = 1, closed = false, sharp = false, sides = 10 }, rng, copies, fine) {
       const points = path.map(v3), curve = sharp ? new T.CurvePath() : new T.CatmullRomCurve3(points, closed, "centripetal");
       if (sharp) for (let i = 1; i < points.length; i++) curve.add(new T.LineCurve3(points[i - 1], points[i]));
-      const n = Math.min(90, Math.max(8, path.length * 8)), radii = Array.isArray(thick) ? thick : [thick], g = new T.TubeGeometry(sharp ? new T.CatmullRomCurve3(curve.getSpacedPoints(n), false, "catmullrom", 0) : curve, n, 1, sides, closed), at = g.attributes.position, mid = new T.Vector3(), v = new T.Vector3(), line = g.parameters.path;
+      sides = Math.max(5, Math.round(sides * fine)); const n = Math.max(6, Math.round(Math.min(90, Math.max(8, path.length * 8)) * fine)), radii = Array.isArray(thick) ? thick : [thick], g = new T.TubeGeometry(sharp ? new T.CatmullRomCurve3(curve.getSpacedPoints(n), false, "catmullrom", 0) : curve, n, 1, sides, closed), at = g.attributes.position, mid = new T.Vector3(), v = new T.Vector3(), line = g.parameters.path;
       for (let i = 0; i <= n; i++) {
         line.getPointAt(i / n, mid);
         const t = (i / n) * (radii.length - 1), k = Math.min(radii.length - 1, Math.floor(t)), r = radii[k] + ((radii[k + 1] ?? radii[k]) - radii[k]) * (t - k);
@@ -61,9 +61,9 @@ export function shaper(T) {
       return closed ? g : joined([g, ...[0, n].map((i) => cap(at, i, sides, line.getPointAt(i / n)))]);
     },
     /** Many thin strands: a tuft in every direction, or a bundle lying along x. */
-    strands({ count = 60, length = 6, spread = 3, thick = 0.05, curl = 0.5, bundle = false }, rng) {
+    strands({ count = 60, length = 6, spread = 3, thick = 0.05, curl = 0.5, bundle = false }, rng, copies, fine) {
       const all = [];
-      for (let i = 0; i < Math.min(160, count); i++) {
+      for (let i = 0; i < Math.min(160, count) * fine; i++) {
         const a = rng() * 6.28, r = Math.sqrt(rng()) * spread / 2, long = length * rng.between(0.6, 1), way = bundle ? new T.Vector3(1, rng.between(-0.08, 0.08), rng.between(-0.12, 0.12)) : new T.Vector3(rng() - 0.5, (rng() - 0.35) * 0.7, rng() - 0.5).normalize(), from = bundle ? new T.Vector3(-long / 2 + rng.between(-0.1, 0.1) * length, Math.sin(a) * r, Math.cos(a) * r) : new T.Vector3(Math.cos(a) * r * 0.5, 0, Math.sin(a) * r * 0.5);
         const path = [0, 0.33, 0.66, 1].map((t) => from.clone().addScaledVector(way, t * long * (bundle ? 1 : 0.5)).add(new T.Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).multiplyScalar(t * curl * (bundle ? 1.4 : 2.4))).toArray());
         all.push(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(v3)), 4, thick, 3, false));
@@ -79,29 +79,50 @@ export function shaper(T) {
   function finer(g, most) { let tris = [], at = (g.index ? g.toNonIndexed() : g).attributes.position; for (let i = 0; i < at.count; i += 3) tris.push([0, 1, 2].map((k) => [at.getX(i + k), at.getY(i + k), at.getZ(i + k)])); for (let pass = 0; pass < 7 && tris.length < 1500; pass++) { const next = []; let isDone = true; for (const t of tris) { const d = [0, 1, 2].map((k) => Math.hypot(...t[k].map((x, c) => x - t[(k + 1) % 3][c]))), k = d.indexOf(Math.max(...d)); if (d[k] <= most) { next.push(t); continue; } isDone = false; const [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]], m = a.map((x, q) => (x + b[q]) / 2); next.push([a, m, c], [m, b, c]); } tris = next; if (isDone) break; } const out = new T.BufferGeometry(); out.setAttribute("position", new T.Float32BufferAttribute(tris.flat(2), 3)); return welded(out); }
 
   /** One part in its place, and copies of it: in a row (`row`), or round an upright axis (`ring`), rising in a spiral if asked. */
-  function place(part, i, seed) {
-    const rng = random(seed, "part", i), n = Math.min(80, part.ring?.n ?? part.row?.n ?? 1), base = MAKE[part.op](part, rng, n), out = [];
+  function place(part, i, seed, fine) {
+    const rng = random(seed, "part", i), n = Math.min(80, part.ring?.n ?? part.row?.n ?? 1), base = MAKE[part.op](part, rng, n, fine), out = [];
     if (!base.attributes.normal) base.computeVertexNormals();
+    // The same slip in the piece itself: one drawn out at the ring's radius is brought back to the middle, and the ring takes it out.
+    if (part.ring?.radius && !part.turn) { base.computeBoundingBox(); const c = base.boundingBox.getCenter(new T.Vector3()); if (Math.abs(c.x - part.ring.radius) < part.ring.radius * 0.15) base.translate(-part.ring.radius, 0, 0); }
     for (let k = 0; k < n; k++) {
       const g = base.clone(), m = new T.Matrix4(), t = n > 1 ? k / (n - 1) : 0;
       if (part.ring) {
         const { radius = 0, turn = 360 / n, rise = 0, lean = 0, shrink = 1, bulge = 0 } = part.ring, grow = (1 + (shrink - 1) * t), r = radius * (1 + bulge * Math.sin(Math.PI * t)) * grow;
         g.applyMatrix4(m.makeRotationFromEuler(turnOf(part.turn))); g.scale(grow, grow, grow); g.applyMatrix4(m.makeRotationZ(lean * RAD)); g.translate(r, k * rise, 0); g.applyMatrix4(m.makeRotationY(k * turn * RAD));
       } else { g.applyMatrix4(m.makeRotationFromEuler(turnOf(part.turn))); if (part.row) g.translate(...(part.row.step ?? [1, 0, 0]).map((x) => x * k)); }
-      g.translate(...(part.at ?? [0, 0, 0])); out.push(g);
+      g.translate(...middle(part)); out.push(g);
     }
     return { part, geometry: out.length > 1 ? joined(out) : out[0], pieces: out };
   }
+  /** Where a part goes. A ring moved out by its own radius was moved twice: `at` is its middle, not its first piece. */
+  function middle({ at = [0, 0, 0], ring }) { return ring?.radius && Math.abs(at[0] - ring.radius) < ring.radius * 0.15 && !at[2] ? [0, at[1], 0] : at; }
   const turnOf = ([x, y, z] = [0, 0, 0]) => new T.Euler(x * RAD, y * RAD, z * RAD);
 
   /** Geometry for every part, in metres, resting on the ground about its middle. */
   function build(recipe, seed = 1) {
-    const placed = recipe.parts.map((p, i) => place(p, i, seed)), box = new T.Box3();
+    // Drawn as finely as the limit on triangles allows, and more plainly if it must be.
+    let placed; for (const fine of [1, 0.75, 0.55, 0.4]) { placed = recipe.parts.map((p, i) => place(p, i, seed, fine)); if (weight(placed) <= MOST) break; }
+    closeUp(placed);
+    const box = new T.Box3();
     for (const { geometry } of placed) { geometry.computeBoundingBox(); box.union(geometry.boundingBox); }
     const mid = box.getCenter(new T.Vector3());
     for (const p of placed) { p.box = p.geometry.boundingBox.clone(); p.geometry.translate(-mid.x, -box.min.y, -mid.z); p.geometry.scale(CM, CM, CM); }
     return { placed, size: box.getSize(new T.Vector3()).toArray() };
   }
+
+  /** Closes a near miss: a part that hangs a little way off is moved up to its neighbour, as its writer plainly meant. */
+  function closeUp(placed) {
+    const boxOf = (p) => { p.geometry.computeBoundingBox(); return p.geometry.boundingBox; }, gap = (a, b) => ["x", "y", "z"].map((k) => (b.min[k] > a.max[k] ? b.min[k] - a.max[k] : a.min[k] > b.max[k] ? b.max[k] - a.min[k] : 0));
+    const near = [placed[0]], left = placed.slice(1), whole = new T.Box3(); for (const p of placed) whole.union(boxOf(p));
+    const most = Math.max(2, whole.getSize(new T.Vector3()).length() * 0.2);
+    while (left.length) {
+      let best = null;
+      for (const p of left) for (const q of near) { const g = gap(boxOf(p), boxOf(q)), d = Math.hypot(...g); if (!best || d < best.d) best = { p, g, d }; }
+      if (best.d > 0.05 && best.d < most) best.p.geometry.translate(...best.g.map((x) => x * 1.05));
+      near.push(best.p); left.splice(left.indexOf(best.p), 1);
+    }
+  }
+  const weight = (placed) => placed.reduce((n, p) => n + (p.geometry.index ? p.geometry.index.count : p.geometry.attributes.position.count) / 3, 0);
 
   /** What is wrong with a recipe, in words its writer can act on. An empty list is a pass. */
   function faults(recipe) {
@@ -120,7 +141,7 @@ export function shaper(T) {
     });
     if (out.length) return out;
     let made; try { made = build(recipe); } catch (error) { return [`it could not be built: ${error.message}`]; }
-    const most = Math.max(...made.size), count = made.placed.reduce((n, p) => n + (p.geometry.index ? p.geometry.index.count : p.geometry.attributes.position.count) / 3, 0);
+    const most = Math.max(...made.size), count = weight(made.placed);
     if (!Number.isFinite(most)) return ["it has points that are not numbers"];
     if (most > 45 || most < 1) out.push(`it is ${most.toFixed(1)} cm across; it should be between 1 and 45`);
     if (count > MOST * SPARE) out.push("it is far too detailed");
@@ -169,4 +190,10 @@ function surface(T, face) {
   ({ pitted: () => { dot(900, 90, 160, 3.5); dot(500, 220, 255, 2); }, brushed: () => lines(260, 170, 255, 1, 2), grain: () => { lines(150, 110, 200, 2.2, 9); dot(12, 90, 120, 4); }, speckled: () => dot(1300, 130, 255, 1.6), woven: () => { for (let i = 0; i < 256; i += 4) { g.fillStyle = i % 8 ? "rgba(120,120,120,.35)" : "rgba(255,255,255,.4)"; g.fillRect(i, 0, 2, 256); g.fillRect(0, i, 256, 2); } }, barbs: () => { for (let i = -256; i < 512; i += 3) { g.strokeStyle = `rgba(60,60,70,${rng.between(0.15, 0.5)})`; g.lineWidth = 1; g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 120, 256); g.stroke(); } } })[face]();
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; made.set(face, t);
   return t;
+}
+
+/** What the story's data has on a kind of thing, whatever article it goes by: { recipe, look }, or nothing. */
+export function entryFor({ like = [], things = {} } = {}, kind) {
+  const bare = kind.replace(/^(an?|the) /i, "");
+  return things[bare] ?? things[like.find(([test]) => new RegExp(test, "i").test(bare))?.[1]] ?? null;
 }

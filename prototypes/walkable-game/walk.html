@@ -29,7 +29,7 @@ form { display:flex; gap:8px; padding:8px } textarea { flex:1; min-width:0; resi
 dialog { width:min(1180px,96vw); height:92vh; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--paper) } dialog::backdrop { background:#000a } dialog iframe { width:100%; height:calc(100% - 46px); border:0 } dialog header { display:flex; justify-content:space-between; align-items:center; padding:6px 12px; height:46px }
 #side { display:none; position:fixed; inset:0 0 0 auto; width:min(440px,92vw); flex-direction:column; background:var(--paper); border-left:1px solid var(--line); box-shadow:-4px 0 22px #0006 } #side.open { display:flex }
 #side nav { display:flex; gap:6px; padding:12px 16px 10px; border-bottom:1px solid var(--line) } #side kbd { font:inherit; font-size:12px; color:#6b5236; margin-left:3px } #side [aria-pressed=true] { background:var(--paper2); font-weight:bold; border-color:var(--red) }
-#side i { display:block; color:#6b5236 }
+#side i { display:block; color:#6b5236 } #side .note b { display:block }
   #side>div { flex:1; overflow:auto; padding:4px 20px 20px; scrollbar-color:var(--line) transparent } #side h2 { margin:16px 0 6px; font-size:16px; color:var(--red) }
   #side p { margin:0; padding:7px 0; font-size:15.5px; line-height:1.45; border-bottom:1px solid #a58d6244; overflow-wrap:anywhere } #side small { display:block; font-size:13.5px; color:#6b5236 } #side .none { font-style:italic }
 @media (min-width:1100px) { :root.reading { --side:440px } #side.open { box-shadow:none } }

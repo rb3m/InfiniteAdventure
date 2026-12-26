@@ -16,14 +16,14 @@ import { land, look, region, view } from "./src/view.mjs";
 
 // Everything the 3D page may load, by name. Nothing else on disk is served.
 const FILES = {
-  "/walk": "walk.html", "/look.json": "data/look.json",
-  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "stones", "things"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  "/walk": "walk.html", "/look.json": "data/look.json", "/things.json": "data/things.json",
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "shapes", "stones", "things"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
 };
 const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 4096, SEED = 10001;
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
-export const content = async () => ({ recipe: await load("../walkable-tests/telling/forest.recipe.json"), life: await load("../walkable-tests/telling/forest.life.json"), data: await load("data/alderweir.json") });
+export const content = async () => ({ recipe: await load("../walkable-tests/telling/forest.recipe.json"), life: await load("../walkable-tests/telling/forest.life.json"), data: await load("data/alderweir.json"), things: await load("data/things.json") });
 class Fault extends Error { constructor(status, message) { super(message); this.status = status; } }
 
 export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter = new Painter(join(folder, "portraits")) } = {}) {

@@ -7,6 +7,7 @@ import { Nature } from "./nature.js";
 import { Folk } from "./people.js";
 import { clamp, random } from "./random.js";
 import { Room } from "./rooms.js";
+import { drawn, entryFor } from "./shapes.js";
 import { trifle } from "./things.js";
 import { Weather } from "./weather.js";
 
@@ -20,7 +21,7 @@ Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.order = "YXZ";
 const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
-const [look, region] = await Promise.all([get("/look.json"), get("/region")]);
+const [look, region, known] = await Promise.all([get("/look.json"), get("/region"), get("/things.json")]);
 const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look);
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
@@ -132,6 +133,15 @@ function placeInside(p) {
   return spot;
 }
 
+/** A small thing by its recipe, or as something plain if it has none. Very small ones are drawn larger than life, or nobody would find them. */
+function make(kind) {
+  const recipe = entryFor(known, kind)?.recipe;
+  if (!recipe) { const plain = trifle(kind, materials); plain.scale.setScalar(1.5); return plain; }
+  const mesh = drawn(THREE, recipe), size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+  mesh.scale.setScalar(clamp(0.24 / Math.max(size.x, size.z, size.y), 1, 3));
+  return mesh;
+}
+
 /** What lies about here, or is held out. */
 let laid = "";
 function layOut() {
@@ -139,13 +149,13 @@ function layOut() {
   if (now === laid) return;
   laid = now;
   for (const l of lying) { l.mesh.removeFromParent(); l.mesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
-  lying.length = 0;
+  lying.length = 0; nature.at = null;
   const cell = state.room ? null : state.key.startsWith("out:") ? state.key.slice(4).split(",").map((n) => n * 25) : null;
   state.loose.forEach((kind, i) => {
-    const v = random(state.key, kind, i), mesh = trifle(kind, materials); let x, z, y = 0;
+    const v = random(state.key, kind, i), mesh = make(kind); let x, z, y = 0;
     if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
     else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z, state.hexes)) break; } else return;
-    if (!state.room) y = land.height(x, z); mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; mesh.scale.setScalar(1.5); (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
+    if (!state.room) y = land.height(x, z); mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
   });
 }
 
@@ -236,7 +246,7 @@ const write = {
     ...(promises.length ? [el("h2", "", "Promises"), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
   ],
   story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
-  belongings: ({ carried, wounds }) => [el("h2", "", "You carry"), ...(carried.length ? carried.map((c) => el("p", "note", capital(c))) : [el("p", "none", "Nothing.")]), el("h2", "", "You are"), el("p", "note", capital(wounds))],
+  belongings: ({ carried, wounds }) => [el("h2", "", "You carry"), ...(carried.length ? carried.map((c) => el("p", "note", "", el("b", "", capital(c)), entryFor(known, c)?.look ?? "")) : [el("p", "none", "Nothing.")]), el("h2", "", "You are"), el("p", "note", capital(wounds))],
 };
 const DRAWN = { for: "You have drawn it as they wish.", against: "You have drawn it against them." };
 function renderSide() {
@@ -273,13 +283,13 @@ function listen() { $("#story").replaceChildren(line("plain waiting", "Being tol
 
 // --- What the player is looking at ---
 
-const REACH = { person: 4.2, door: 3, thing: 2.3 };
+const REACH = { person: 4.2, door: 3, thing: 2.3 }, LABEL = 6;
 /** The part of a piece of furniture nearest to where the player is looking, since a bed is more than its middle. */
 const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
   const list = [], people = state.room ? folk.in : folk.out;
   for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: `${o.info.name ?? capital(o.info.words)}${o.info.isComing ? ": hear what they want" : ": talk"}`, run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
-  for (const l of lying) list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: REACH.thing, words: `Pick up ${l.kind}`, run: () => act("/take", { kind: l.kind }) });
+  for (const l of lying) { const isNear = Math.hypot(l.mesh.position.x - me.x, l.mesh.position.z - me.z) < REACH.thing; list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: LABEL, words: isNear ? `Pick up ${l.kind}` : capital(l.kind), run: isNear ? () => act("/take", { kind: l.kind }) : null }); }
   // Furniture can only be looked at, so anything else within reach comes first.
   if (state.room) for (const f of state.room.furniture) list.push({ type: "fixture", kind: f.kind, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: capital(f.kind) });
   // A step sent first can change what each way out is called, so it is looked up again by its link.
@@ -337,7 +347,12 @@ function find() {
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (t) => (t?.type === "person" ? `I look closely at ${t.info.name ?? t.info.words}.` : t?.kind ? `I look closely at ${/^(an?|the) /.test(t.kind) ? t.kind.replace(/^an? /, "the ") : `the ${t.kind}`}.` : null);
 /** Writes the words and leaves the sending to the player, since an answer takes a turn. */
-function lookCloser() { const words = closer(target); if (!words || isBusy) return; type(); $("textarea").value = words; }
+function lookCloser() {
+  const words = closer(target), look = target?.type !== "person" && target?.kind && entryFor(known, target.kind)?.look;
+  if (!words || isBusy) return;
+  // What is already written down costs nothing to read.
+  if (look) { const box = $("#story"); box.replaceChildren(line("said", capital(target.kind)), line("", look)); box.hidden = false; box.scrollTop = 0; shownStory = state.story.at(-1)?.n ?? -1; toldAt = [me.x, me.z]; return; }
+  type(); $("textarea").value = words; }
 
 // --- Moving ---
 
@@ -433,7 +448,7 @@ function frame(now) {
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;
   lantern[isIn ? 1 : 0].intensity = isDim && state.carried.some((c) => /lantern/.test(c)) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
-  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => land.growth(x, z), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
+  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
   (isIn ? folk.in : folk.out).update(time, dt, camera.position);
   renderer.toneMappingExposure = isIn ? (isDim ? 1.5 : 1.15) : weather.exposure;
   renderer.render(scene, camera);
