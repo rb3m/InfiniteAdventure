@@ -76,7 +76,9 @@
   "struck": "{you} struck {who}",
   "beaten": "{you} beat senseless {who}",
   "killed": "{you} killed {who}",
-  "handed": "{you} found {thing} and handed it to {who}"
+  "handed": "{you} found {thing} and handed it to {who}",
+  "stole": "{you} took {thing} from the {piece} at the {place}",
+  "broke": "{you} broke open the {piece} at the {place}"
  },
  "moves": {
   "hold": [

@@ -25,7 +25,7 @@ export class Room {
       const x = f.x + f.w / 2, z = f.y + f.d / 2, own = [];
       // Its back goes to the nearest wall.
       const gaps = [f.y - rect.y, f.x - rect.x, rect.y + rect.d - f.y - f.d, rect.x + rect.w - f.x - f.w], side = gaps.indexOf(Math.min(...gaps)), ry = [0, PI / 2, PI, -PI / 2][side], isTurned = side % 2 === 1;
-      b.at(x, 0, z, ry); thing(b, f.kind, isTurned ? f.d : f.w, isTurned ? f.w : f.d, random(r.id, f.kind), own);
+      b.at(x, 0, z, ry); thing(b, f.kind, isTurned ? f.d : f.w, isTurned ? f.w : f.d, random(r.id, f.kind), own, f.box?.hasLid && f.box.state === "open");
       for (const l of own) lights.push({ ...l, x: x + l.x * Math.cos(ry) + l.z * Math.sin(ry), z: z - l.x * Math.sin(ry) + l.z * Math.cos(ry) });
       if (!/hanging|rope|floorboards|rack/.test(f.kind)) this.boxes.push([f.x - 0.2, f.y - 0.2, f.x + f.w + 0.2, f.y + f.d + 0.2]);
     }

@@ -94,13 +94,15 @@ async function through(change) {
 
 let sky = "";
 function apply(s) {
-  const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (JSON.stringify(s.room) !== JSON.stringify(state.room) || s.clock.dark !== state.clock.dark));
+  // What has been searched, or lies in a chest, does not change how the room looks; a raised lid does.
+  const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
+  const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark));
   state = s;
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
   if (now !== sky) { sky = now; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
-  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderSide();
+  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderSide(); renderChest(); if (s.notice) say(s.notice);
   text($("#where b"), capital(s.title)); text($("#where span"), `Day ${s.clock.day}, ${s.clock.time}, ${s.clock.part}`); text($("#where i"), s.wounds === "unhurt" ? "" : `You are ${s.wounds}`);
   showBusy();
 }
@@ -145,7 +147,8 @@ function make(kind) {
 /** What lies about here, or is held out. */
 let laid = "";
 function layOut() {
-  const now = `${placeOf(state)}/${state.key}/${state.loose}`;
+  const here = `${placeOf(state)}/${state.key}`, isStill = Boolean(state.room) && laid.startsWith(`${here}/`), was = isStill ? lying.map((l) => ({ kind: l.kind, at: [l.mesh.position.x, l.mesh.position.z] })) : [];
+  const now = `${here}/${state.loose}`;
   if (now === laid) return;
   laid = now;
   for (const l of lying) { l.mesh.removeFromParent(); l.mesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
@@ -153,7 +156,11 @@ function layOut() {
   const cell = state.room ? null : state.key.startsWith("out:") ? state.key.slice(4).split(",").map((n) => n * 25) : null;
   state.loose.forEach((kind, i) => {
     const v = random(state.key, kind, i), mesh = make(kind); let x, z, y = 0;
-    if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
+    // What was lying here stays where it was, and what turns up is laid by the player's feet, where they can see it.
+    const n = was.findIndex((w) => w.kind === kind);
+    if (n >= 0) [x, z] = was.splice(n, 1)[0].at;
+    else if (isStill) [x, z] = room.spot(me.x - Math.sin(me.yaw) * 0.8, me.z - Math.cos(me.yaw) * 0.8);
+    else if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
     else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z, state.hexes)) break; } else return;
     if (!state.room) y = land.height(x, z); mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
   });
@@ -220,7 +227,7 @@ function fetchFace(url) {
   img.onerror = () => setTimeout(() => { if (face.dataset.url === url) fetchFace(url); }, 12000);
   img.src = url;
 }
-function showBusy() { for (const b of document.querySelectorAll("#menu [data-wait], #talk form button")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
+function showBusy() { renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
 /** The side panel: always there on a wide window, and called up by a key on a narrow one. */
 const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings" }, side = $("#side"), book = $("#side > div");
@@ -273,6 +280,42 @@ function answerTrip(isYes) {
   if (isYes) act("/walk", { building }, { isTrip: true });
 }
 
+// --- What is in a chest ---
+
+/** The piece that is being looked into, by its own name. It is opened by the server, and only listed here. */
+let chest = null;
+const pieceOf = (id) => state.room?.furniture.find((f) => f.piece === id), isStillBy = (f) => { const x = clamp(me.x, f.x, f.x + f.w), z = clamp(me.z, f.y, f.y + f.d); return Math.hypot(x - me.x, z - me.z) < REACH.chest; };
+/** Everybody in the room who would see a hand go into it. */
+const eyes = () => (state.room ? state.folk.filter((p) => p.isHere && !p.isComing && !/unconscious|dead/.test(p.state ?? "")).map((p) => p.name ?? p.words) : []);
+const seenBy = () => { const all = eyes(); return all.length ? ` ${capital(all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)} are` : `${all[0]} is`)} here to see you.` : ""; };
+async function openChest(piece) {
+  if (pieceOf(piece)?.box?.state !== "open") await act("/open", { piece });
+  if (pieceOf(piece)?.box?.state !== "open") return;
+  chest = piece; renderChest(); keys.clear(); document.exitPointerLock?.();
+}
+function closeChest() { if (!chest) return; chest = null; renderChest(); hold(); }
+const goods = () => pieceOf(chest).box.things;
+const takeOut = (kind) => act("/take-out", { piece: chest, kind }), putIn = (kind) => act("/put-in", { piece: chest, kind });
+/** Built only when something in it has changed, so that a button keeps its place under the mouse and the keyboard. */
+let chested = "";
+function renderChest() {
+  const box = $("#chest"), f = chest && pieceOf(chest);
+  if (!f?.box?.things) { chest = null; box.hidden = true; chested = ""; return; }
+  const now = JSON.stringify([chest, f.box.things, state.carried, seenBy(), isBusy]);
+  if (now === chested) return;
+  chested = now; box.hidden = false;
+  const button = (words, run, note, n) => { const b = el("button", "", words); b.disabled = isBusy; b.onclick = () => { b.blur(); run(); }; if (note) b.append(el("small", "", note)); if (n) b.prepend(Object.assign(document.createElement("kbd"), { textContent: n })); return b; };
+  box.replaceChildren(
+    el("header", "", "", el("b", "", `In the ${f.kind}`), button("Close (E)", closeChest)),
+    ...(f.box.things.length ? f.box.things.map((t, i) => button(`Take ${t.kind}`, () => takeOut(t.kind), t.isTheirs ? "not yours" : "", i < 9 ? String(i + 1) : "")) : [el("p", "none", "It is empty.")]),
+    ...(f.box.things.some((t) => t.isTheirs) && eyes().length ? [el("p", "warn", `Taking what is not yours will be remembered.${seenBy()}`)] : []),
+    el("b", "", "Put in"), ...state.carried.map((c) => button(capital(c), () => putIn(c))));
+}
+
+/** Searching takes game time, and nothing else: no game master is asked. */
+const SEARCH = (f) => (f?.look ? act("/search", { piece: f.piece }) : say("You have been over every inch of it. There is nothing more to find."));
+const minutes = (n) => `${n} minute${n === 1 ? "" : "s"}`;
+
 function speak(words) {
   if (isBusy || !words.trim()) return;
   $("#story").replaceChildren(line("said", words), line("plain waiting", "Being told… 0s")); shownStory = state.story.at(-1)?.n ?? -1;
@@ -282,15 +325,18 @@ function listen() { $("#story").replaceChildren(line("plain waiting", "Being tol
 
 // --- What the player is looking at ---
 
-const REACH = { person: 4.2, door: 3, thing: 2.3 }, LABEL = 6;
+const REACH = { person: 4.2, door: 3, thing: 2.3, chest: 1.9 }, LABEL = 6;
 /** The part of a piece of furniture nearest to where the player is looking, since a bed is more than its middle. */
 const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
   const list = [], people = state.room ? folk.in : folk.out;
   for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: `${o.info.name ?? capital(o.info.words)}${o.info.isComing ? ": hear what they want" : ": talk"}`, run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
   for (const l of lying) { const isNear = Math.hypot(l.mesh.position.x - me.x, l.mesh.position.z - me.z) < REACH.thing; list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: LABEL, words: isNear ? `Pick up ${l.kind}` : capital(l.kind), run: isNear ? () => act("/take", { kind: l.kind }) : null }); }
-  // Furniture can only be looked at, so anything else within reach comes first.
-  if (state.room) for (const f of state.room.furniture) list.push({ type: "fixture", kind: f.kind, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: capital(f.kind) });
+  // Anything else within reach comes before the furniture.
+  if (state.room) for (const f of state.room.furniture) {
+    const isNear = f.box && isStillBy(f), note = { locked: f.box?.hasKey ? " (locked; you have the key)" : " (locked)" }[f.box?.state] ?? "";
+    list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: f.box && isNear ? `${f.box.state === "open" ? "Look into" : "Open"} the ${f.kind}${note}` : capital(f.kind), run: isNear ? () => openChest(f.piece) : null });
+  }
   // A step sent first can change what each way out is called, so it is looked up again by its link.
   const now = (link) => [...(state.room?.ways ?? []), ...(state.yard?.ways ?? []), ...state.gates, ...state.mouths].find((x) => x.link === link)?.id;
   const go = (w) => () => act("/walk", () => { const way = now(w.link); if (!way) say("You cannot reach that from here."); return way ? { way } : null; }, { link: w.link }), note = (s) => (s === "open" ? "" : ` (${s})`);
@@ -339,14 +385,19 @@ function find() {
   for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
   target = best;
   const hint = $("#hint");
-  if (!best || isBusy || document.activeElement === $("textarea")) return text(hint, "");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
-  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []));
+  if (chest || isBusy || document.activeElement === $("textarea")) return text(hint, "");
+  // Looking down at bare boards is how to say that one means the room itself.
+  if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` Search the floor and walls (${minutes(state.room.base.look)})`) : text(hint, "");
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` Search it (${minutes(pieceOf(best.piece).look)})`] : []) : closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []));
 }
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (t) => (t?.type === "person" ? `I look closely at ${t.info.name ?? t.info.words}.` : t?.kind ? `I look closely at ${/^(an?|the) /.test(t.kind) ? t.kind.replace(/^an? /, "the ") : `the ${t.kind}`}.` : null);
 /** Writes the words and leaves the sending to the player, since an answer takes a turn. */
 function lookCloser() {
+  if (isBusy) return;
+  if (target?.piece) return SEARCH(pieceOf(target.piece));
+  if (state.room && !target) return SEARCH(state.room.base);
   const words = closer(target), look = target?.type !== "person" && target?.kind && entryFor(known, target.kind)?.look;
   if (!words || isBusy) return;
   // What is already written down costs nothing to read.
@@ -393,6 +444,11 @@ $("form").addEventListener("submit", (e) => { e.preventDefault(); const words = 
 $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
 addEventListener("keydown", (e) => {
   if (map.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("button")) return;
+  if (chest) {
+    const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
+    if (e.code === "KeyE" || e.code === "Escape") { e.preventDefault(); if (!e.repeat) closeChest(); return; }
+    if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1].kind); return; }
+  }
   if (e.code === "Enter") { e.preventDefault(); return type(); }
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
@@ -453,7 +509,7 @@ function frame(now) {
   renderer.render(scene, camera);
   showCompass();
   if (now - lastFind > 120) {
-    lastFind = now; find();
+    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); } find();
     if ([...(isIn ? folk.in : folk.out).people.values()].filter((o) => !o.info.isComing && o.info.isHere && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7).map((o) => o.info.key).sort().join() !== carded.split(",").sort().join()) renderCard();
     // Words said back there make way for the view.
     if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;

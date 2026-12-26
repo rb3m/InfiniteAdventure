@@ -12,6 +12,8 @@ import { Game, Refusal } from "./src/game.mjs";
 import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
+import { holdingFaults } from "./src/holding.mjs";
+import { entryFor } from "./eye/shapes.js";
 import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
 import { land, look, region, view } from "./src/view.mjs";
 
@@ -26,7 +28,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_POR
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD) {
-  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = storyFaults(parts.story, parts);
+  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind))];
   if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
   return parts;
 }
@@ -60,6 +62,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/walk": async (body) => { await game.walk(body); },
     "/stride": async (body) => { await game.stride(body); },
     "/take": async ({ kind }) => { await game.take(String(kind)); },
+    "/open": async ({ piece }) => { await game.open(String(piece)); },
+    "/take-out": async ({ piece, kind }) => { await game.takeOut(String(piece), String(kind)); },
+    "/put-in": async ({ piece, kind }) => { await game.putIn(String(piece), String(kind)); },
+    "/search": async ({ piece }) => { await game.search(String(piece)); },
     "/wait": async ({ until }) => { await game.wait(until); },
     "/undo": () => { game.undo(); },
     "/new": async ({ seed: wanted }) => {

@@ -4739,6 +4739,1864 @@
     ]
    },
    "look": "Dense and cold in the palm, the iron rings with a dull short tone when tapped. Oil-darkened wear shines smooth inside the bow loop, while dry orange rust clings tightly inside the sharp corners of the teeth."
+  },
+  "worn copper penny": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#a8623a",
+    "stain": "#4a5a3c",
+    "wear": 0.45,
+    "parts": [
+     {
+      "op": "plate",
+      "round": 1.6,
+      "thick": 0.22,
+      "bevel": 0.06
+     },
+     {
+      "op": "plate",
+      "round": 0.75,
+      "thick": 0.08,
+      "bevel": 0.03,
+      "at": [
+       0,
+       0.2,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "Thin and slightly dished, its rim is worn almost sharp. The copper has gone brown as a chestnut, with green in the low places, and whatever head was struck on it is now only a smooth swelling."
+  },
+  "small leather pouch": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#7a5230",
+    "stain": "#3a2616",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.2,
+        0.1
+       ],
+       [
+        4.4,
+        1.6
+       ],
+       [
+        4,
+        3.6
+       ],
+       [
+        1.9,
+        5.2
+       ],
+       [
+        1.3,
+        5.8
+       ],
+       [
+        2.1,
+        7
+       ],
+       [
+        1.9,
+        7.1
+       ],
+       [
+        1,
+        5.8
+       ]
+      ],
+      "smooth": true,
+      "squash": 0.72
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.45,
+        5.75,
+        0.0
+       ],
+       [
+        1.03,
+        5.75,
+        1.03
+       ],
+       [
+        0.0,
+        5.75,
+        1.45
+       ],
+       [
+        -1.03,
+        5.75,
+        1.03
+       ],
+       [
+        -1.45,
+        5.75,
+        0.0
+       ],
+       [
+        -1.03,
+        5.75,
+        -1.03
+       ],
+       [
+        -0.0,
+        5.75,
+        -1.45
+       ],
+       [
+        1.03,
+        5.75,
+        -1.03
+       ]
+      ],
+      "thick": 0.22,
+      "closed": true,
+      "stuff": "cloth",
+      "colour": "#c9b184"
+     }
+    ]
+   },
+   "look": "Soft, thick hide gathered at the neck with a twist of cord. It is limp and flat in the hand, smells of tallow and old hands, and its bottom seam has been sewn over twice with waxed thread."
+  },
+  "stick of red sealing wax": {
+   "recipe": {
+    "stuff": "wax",
+    "colour": "#a3261c",
+    "stain": "#4d120d",
+    "wear": 0.2,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        0.6,
+        0
+       ],
+       [
+        4,
+        0.6,
+        0
+       ],
+       [
+        8.5,
+        0.6,
+        0
+       ]
+      ],
+      "thick": 0.6
+     },
+     {
+      "op": "lump",
+      "size": [
+       1.5,
+       1.2,
+       1.3
+      ],
+      "at": [
+       8.6,
+       0.6,
+       0
+      ],
+      "colour": "#5d150f"
+     }
+    ]
+   },
+   "look": "Hard, brittle and faintly oily, with a smell of resin. One end is square from the mould; the other is melted to a dark, sooty drip that has set in the middle of falling."
+  },
+  "wooden scoop": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#b58c5a",
+    "stain": "#6d4c2a",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -5,
+        -3.4
+       ],
+       [
+        4,
+        -3.8
+       ],
+       [
+        7.5,
+        0
+       ],
+       [
+        4,
+        3.8
+       ],
+       [
+        -5,
+        3.4
+       ]
+      ],
+      "smooth": true,
+      "thick": 0.7,
+      "dish": 1.8,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -4.5,
+        1.6,
+        0
+       ],
+       [
+        -9,
+        2.2,
+        0
+       ],
+       [
+        -14.5,
+        2,
+        0
+       ]
+      ],
+      "thick": [
+       0.8,
+       0.7,
+       0.95
+      ]
+     }
+    ]
+   },
+   "look": "Carved from one piece, with the knife's flat strokes still plain on its back. The bowl is pale and polished by years of grain, and the handle dark where a palm has closed on it."
+  },
+  "ball of twine": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#b39a68",
+    "stain": "#6f5a36",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       6.8,
+       6.3919999999999995,
+       6.8
+      ],
+      "at": [
+       0,
+       3.1959999999999997,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.4,
+        3.2,
+        0.0
+       ],
+       [
+        2.94,
+        4.79,
+        0.0
+       ],
+       [
+        1.7,
+        5.96,
+        0.0
+       ],
+       [
+        0.0,
+        6.39,
+        0.0
+       ],
+       [
+        -1.7,
+        5.96,
+        -0.0
+       ],
+       [
+        -2.94,
+        4.79,
+        -0.0
+       ],
+       [
+        -3.4,
+        3.2,
+        -0.0
+       ],
+       [
+        -2.94,
+        1.6,
+        -0.0
+       ],
+       [
+        -1.7,
+        0.43,
+        -0.0
+       ],
+       [
+        -0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        1.7,
+        0.43,
+        0.0
+       ],
+       [
+        2.94,
+        1.6,
+        0.0
+       ]
+      ],
+      "thick": 0.34,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        2.75,
+        3.2,
+        2.0
+       ],
+       [
+        2.38,
+        4.79,
+        1.73
+       ],
+       [
+        1.38,
+        5.96,
+        1.0
+       ],
+       [
+        0.0,
+        6.39,
+        0.0
+       ],
+       [
+        -1.38,
+        5.96,
+        -1.0
+       ],
+       [
+        -2.38,
+        4.79,
+        -1.73
+       ],
+       [
+        -2.75,
+        3.2,
+        -2.0
+       ],
+       [
+        -2.38,
+        1.6,
+        -1.73
+       ],
+       [
+        -1.38,
+        0.43,
+        -1.0
+       ],
+       [
+        -0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        1.38,
+        0.43,
+        1.0
+       ],
+       [
+        2.38,
+        1.6,
+        1.73
+       ]
+      ],
+      "thick": 0.34,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.05,
+        3.2,
+        3.23
+       ],
+       [
+        0.91,
+        4.79,
+        2.8
+       ],
+       [
+        0.53,
+        5.96,
+        1.62
+       ],
+       [
+        0.0,
+        6.39,
+        0.0
+       ],
+       [
+        -0.53,
+        5.96,
+        -1.62
+       ],
+       [
+        -0.91,
+        4.79,
+        -2.8
+       ],
+       [
+        -1.05,
+        3.2,
+        -3.23
+       ],
+       [
+        -0.91,
+        1.6,
+        -2.8
+       ],
+       [
+        -0.53,
+        0.43,
+        -1.62
+       ],
+       [
+        -0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        0.53,
+        0.43,
+        1.62
+       ],
+       [
+        0.91,
+        1.6,
+        2.8
+       ]
+      ],
+      "thick": 0.34,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.05,
+        3.2,
+        3.23
+       ],
+       [
+        -0.91,
+        4.79,
+        2.8
+       ],
+       [
+        -0.53,
+        5.96,
+        1.62
+       ],
+       [
+        -0.0,
+        6.39,
+        0.0
+       ],
+       [
+        0.53,
+        5.96,
+        -1.62
+       ],
+       [
+        0.91,
+        4.79,
+        -2.8
+       ],
+       [
+        1.05,
+        3.2,
+        -3.23
+       ],
+       [
+        0.91,
+        1.6,
+        -2.8
+       ],
+       [
+        0.53,
+        0.43,
+        -1.62
+       ],
+       [
+        0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        -0.53,
+        0.43,
+        1.62
+       ],
+       [
+        -0.91,
+        1.6,
+        2.8
+       ]
+      ],
+      "thick": 0.34,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -2.75,
+        3.2,
+        2.0
+       ],
+       [
+        -2.38,
+        4.79,
+        1.73
+       ],
+       [
+        -1.38,
+        5.96,
+        1.0
+       ],
+       [
+        -0.0,
+        6.39,
+        0.0
+       ],
+       [
+        1.38,
+        5.96,
+        -1.0
+       ],
+       [
+        2.38,
+        4.79,
+        -1.73
+       ],
+       [
+        2.75,
+        3.2,
+        -2.0
+       ],
+       [
+        2.38,
+        1.6,
+        -1.73
+       ],
+       [
+        1.38,
+        0.43,
+        -1.0
+       ],
+       [
+        0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        -1.38,
+        0.43,
+        1.0
+       ],
+       [
+        -2.38,
+        1.6,
+        1.73
+       ]
+      ],
+      "thick": 0.34,
+      "closed": true
+     }
+    ]
+   },
+   "look": "Rough hemp wound tight and hard, prickly to the thumb and smelling of tar and dry grass. The loose end is tucked under, and the turns cross one another in a neat, slanting pattern."
+  },
+  "ball of grey yarn": {
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#8f8d88",
+    "stain": "#5a5852",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       8.4,
+       7.896,
+       8.4
+      ],
+      "at": [
+       0,
+       3.948,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        4.2,
+        3.95,
+        0.0
+       ],
+       [
+        3.64,
+        5.92,
+        0.0
+       ],
+       [
+        2.1,
+        7.37,
+        0.0
+       ],
+       [
+        0.0,
+        7.9,
+        0.0
+       ],
+       [
+        -2.1,
+        7.37,
+        -0.0
+       ],
+       [
+        -3.64,
+        5.92,
+        -0.0
+       ],
+       [
+        -4.2,
+        3.95,
+        -0.0
+       ],
+       [
+        -3.64,
+        1.97,
+        -0.0
+       ],
+       [
+        -2.1,
+        0.53,
+        -0.0
+       ],
+       [
+        -0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        2.1,
+        0.53,
+        0.0
+       ],
+       [
+        3.64,
+        1.97,
+        0.0
+       ]
+      ],
+      "thick": 0.5,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.4,
+        3.95,
+        2.47
+       ],
+       [
+        2.94,
+        5.92,
+        2.14
+       ],
+       [
+        1.7,
+        7.37,
+        1.23
+       ],
+       [
+        0.0,
+        7.9,
+        0.0
+       ],
+       [
+        -1.7,
+        7.37,
+        -1.23
+       ],
+       [
+        -2.94,
+        5.92,
+        -2.14
+       ],
+       [
+        -3.4,
+        3.95,
+        -2.47
+       ],
+       [
+        -2.94,
+        1.97,
+        -2.14
+       ],
+       [
+        -1.7,
+        0.53,
+        -1.23
+       ],
+       [
+        -0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        1.7,
+        0.53,
+        1.23
+       ],
+       [
+        2.94,
+        1.97,
+        2.14
+       ]
+      ],
+      "thick": 0.5,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.3,
+        3.95,
+        3.99
+       ],
+       [
+        1.12,
+        5.92,
+        3.46
+       ],
+       [
+        0.65,
+        7.37,
+        2.0
+       ],
+       [
+        0.0,
+        7.9,
+        0.0
+       ],
+       [
+        -0.65,
+        7.37,
+        -2.0
+       ],
+       [
+        -1.12,
+        5.92,
+        -3.46
+       ],
+       [
+        -1.3,
+        3.95,
+        -3.99
+       ],
+       [
+        -1.12,
+        1.97,
+        -3.46
+       ],
+       [
+        -0.65,
+        0.53,
+        -2.0
+       ],
+       [
+        -0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        0.65,
+        0.53,
+        2.0
+       ],
+       [
+        1.12,
+        1.97,
+        3.46
+       ]
+      ],
+      "thick": 0.5,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.3,
+        3.95,
+        3.99
+       ],
+       [
+        -1.12,
+        5.92,
+        3.46
+       ],
+       [
+        -0.65,
+        7.37,
+        2.0
+       ],
+       [
+        -0.0,
+        7.9,
+        0.0
+       ],
+       [
+        0.65,
+        7.37,
+        -2.0
+       ],
+       [
+        1.12,
+        5.92,
+        -3.46
+       ],
+       [
+        1.3,
+        3.95,
+        -3.99
+       ],
+       [
+        1.12,
+        1.97,
+        -3.46
+       ],
+       [
+        0.65,
+        0.53,
+        -2.0
+       ],
+       [
+        0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        -0.65,
+        0.53,
+        2.0
+       ],
+       [
+        -1.12,
+        1.97,
+        3.46
+       ]
+      ],
+      "thick": 0.5,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -3.4,
+        3.95,
+        2.47
+       ],
+       [
+        -2.94,
+        5.92,
+        2.14
+       ],
+       [
+        -1.7,
+        7.37,
+        1.23
+       ],
+       [
+        -0.0,
+        7.9,
+        0.0
+       ],
+       [
+        1.7,
+        7.37,
+        -1.23
+       ],
+       [
+        2.94,
+        5.92,
+        -2.14
+       ],
+       [
+        3.4,
+        3.95,
+        -2.47
+       ],
+       [
+        2.94,
+        1.97,
+        -2.14
+       ],
+       [
+        1.7,
+        0.53,
+        -1.23
+       ],
+       [
+        0.0,
+        0.0,
+        -0.0
+       ],
+       [
+        -1.7,
+        0.53,
+        1.23
+       ],
+       [
+        -2.94,
+        1.97,
+        2.14
+       ]
+      ],
+      "thick": 0.5,
+      "closed": true
+     }
+    ]
+   },
+   "look": "Loosely wound and springy, it gives under the fingers and comes back. The wool is undyed, a mix of dark and pale hairs, with a crumb of straw caught here and there in the strands."
+  },
+  "withered apple": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#9a5a2a",
+    "stain": "#5a3018",
+    "wear": 0.45,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       5.6,
+       4.8,
+       5.4
+      ],
+      "rough": 0.7,
+      "at": [
+       0,
+       2.3,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        4.3,
+        0
+       ],
+       [
+        0.2,
+        5.3,
+        0.1
+       ],
+       [
+        0.6,
+        6,
+        0.1
+       ]
+      ],
+      "thick": 0.17,
+      "stuff": "bark",
+      "colour": "#4a3422"
+     }
+    ]
+   },
+   "look": "Light for its size, with a skin gone to soft brown leather and drawn into fine wrinkles. It still smells sweet, a little like cider, and the stalk is as dry and hard as a thorn."
+  },
+  "folded linen shirt": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#e3d8bd",
+    "stain": "#b09c74",
+    "wear": 0.2,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -13,
+        -10
+       ],
+       [
+        13,
+        -10
+       ],
+       [
+        13,
+        10
+       ],
+       [
+        -13,
+        10
+       ]
+      ],
+      "thick": 1.6,
+      "bevel": 0.5
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -12.6,
+        -9.6
+       ],
+       [
+        12.6,
+        -9.6
+       ],
+       [
+        12.6,
+        9.4
+       ],
+       [
+        -12.6,
+        9.4
+       ]
+      ],
+      "thick": 1.5,
+      "bevel": 0.5,
+      "at": [
+       0,
+       1.5,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -9.4
+       ],
+       [
+        4.5,
+        -9.4
+       ],
+       [
+        3,
+        -5.6
+       ],
+       [
+        -3,
+        -5.6
+       ]
+      ],
+      "thick": 0.5,
+      "bevel": 0.15,
+      "at": [
+       0,
+       2.9,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "round": 0.6,
+      "thick": 0.3,
+      "at": [
+       0,
+       3,
+       -4.6
+      ],
+      "stuff": "bone",
+      "colour": "#d8ccb0"
+     },
+     {
+      "op": "plate",
+      "round": 0.6,
+      "thick": 0.3,
+      "at": [
+       0,
+       3,
+       -1.6
+      ],
+      "stuff": "bone",
+      "colour": "#d8ccb0"
+     }
+    ]
+   },
+   "look": "Coarse, clean linen, stiff from drying in the wind and creased sharp along its folds. The cuffs have been turned to hide their wear, and one bone button does not match the rest."
+  },
+  "horn comb": {
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#a98452",
+    "stain": "#4c3520",
+    "wear": 0.3,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -5,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5.2,
+        2.2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        -5.2,
+        2.2
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -4.7,
+        0.18,
+        0.2
+       ],
+       [
+        -4.7,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -3.98,
+        0.18,
+        0.2
+       ],
+       [
+        -3.98,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -3.26,
+        0.18,
+        0.2
+       ],
+       [
+        -3.26,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -2.54,
+        0.18,
+        0.2
+       ],
+       [
+        -2.54,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.82,
+        0.18,
+        0.2
+       ],
+       [
+        -1.82,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.1,
+        0.18,
+        0.2
+       ],
+       [
+        -1.1,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -0.38,
+        0.18,
+        0.2
+       ],
+       [
+        -0.38,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0.34,
+        0.18,
+        0.2
+       ],
+       [
+        0.34,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.06,
+        0.18,
+        0.2
+       ],
+       [
+        1.06,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.78,
+        0.18,
+        0.2
+       ],
+       [
+        1.78,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        2.5,
+        0.18,
+        0.2
+       ],
+       [
+        2.5,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.22,
+        0.18,
+        0.2
+       ],
+       [
+        3.22,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.94,
+        0.18,
+        0.2
+       ],
+       [
+        3.94,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        4.66,
+        0.18,
+        0.2
+       ],
+       [
+        4.66,
+        0.18,
+        -3.2
+       ]
+      ],
+      "thick": [
+       0.2,
+       0.09
+      ]
+     }
+    ]
+   },
+   "look": "Thin, springy horn, honey-coloured where the light comes through and nearly black at the back. The teeth are cut a little unevenly, and they click softly when a thumb is drawn along them."
+  },
+  "wooden spinning top": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#b07d48",
+    "stain": "#6b4726",
+    "wear": 0.3,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.35,
+        0.5
+       ],
+       [
+        2,
+        2.2
+       ],
+       [
+        3,
+        3.6
+       ],
+       [
+        2.8,
+        4.3
+       ],
+       [
+        0.7,
+        4.6
+       ],
+       [
+        0.5,
+        5
+       ],
+       [
+        0.5,
+        6.8
+       ],
+       [
+        0,
+        7
+       ]
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        2.99,
+        3.4
+       ],
+       [
+        3.12,
+        3.6
+       ],
+       [
+        3,
+        3.85
+       ]
+      ],
+      "colour": "#8c2f22"
+     }
+    ]
+   },
+   "look": "A turned pear of boxwood with a peg to twist between finger and thumb, and a band of worn red paint about its widest part. Its point is blunt and bright from spinning on stone floors."
+  },
+  "turned wooden bowl": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#a87c4c",
+    "stain": "#5f4226",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.6,
+        0
+       ],
+       [
+        3.8,
+        0.7
+       ],
+       [
+        7,
+        3
+       ],
+       [
+        8.2,
+        6
+       ],
+       [
+        7.6,
+        6.1
+       ],
+       [
+        6.4,
+        3.4
+       ],
+       [
+        3.4,
+        1.3
+       ],
+       [
+        0,
+        1.1
+       ]
+      ]
+     }
+    ]
+   },
+   "look": "Ash wood turned thin enough to ring when it is knocked. Fine circles from the lathe run round the inside, softened by scouring, and the rim is a little oval where the wood has dried."
+  },
+  "stoneware cup": {
+   "recipe": {
+    "stuff": "glaze",
+    "colour": "#7d6a4c",
+    "stain": "#43372a",
+    "wear": 0.3,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3.3,
+        0.5
+       ],
+       [
+        3.6,
+        4
+       ],
+       [
+        3.5,
+        8
+       ],
+       [
+        3.1,
+        8
+       ],
+       [
+        3.1,
+        4
+       ],
+       [
+        2.7,
+        0.9
+       ],
+       [
+        0,
+        0.8
+       ]
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.4,
+        6.6,
+        0
+       ],
+       [
+        5.6,
+        6.4,
+        0
+       ],
+       [
+        5.9,
+        4,
+        0
+       ],
+       [
+        5,
+        2.3,
+        0
+       ],
+       [
+        3.5,
+        2.3,
+        0
+       ]
+      ],
+      "thick": 0.5
+     }
+    ]
+   },
+   "look": "Squat and thick, with a salt glaze as pitted as orange peel. It sits well in the hand and keeps its cold a long time, and the foot is left bare, rough and pale where it stood in the kiln."
+  },
+  "beeswax candle": {
+   "recipe": {
+    "stuff": "wax",
+    "colour": "#d9b45c",
+    "stain": "#a07a34",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        1.1,
+        0
+       ],
+       [
+        8,
+        1.1,
+        0
+       ],
+       [
+        17,
+        1.1,
+        0
+       ]
+      ],
+      "thick": [
+       1.1,
+       1.1,
+       0.95
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        16.8,
+        1.1,
+        0
+       ],
+       [
+        18,
+        1.3,
+        0.1
+       ],
+       [
+        18.8,
+        1.7,
+        0.2
+       ]
+      ],
+      "thick": 0.13,
+      "stuff": "cloth",
+      "colour": "#e8e0c8"
+     }
+    ]
+   },
+   "look": "Whole and never lit, smooth and slightly tacky, with a smell of honey. It was dipped rather than moulded, so it swells a little towards the foot, and its white wick still stands stiff."
+  },
+  "goose quill": {
+   "recipe": {
+    "stuff": "feather",
+    "colour": "#ece6d6",
+    "stain": "#b8ac90",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -9,
+        -0.5
+       ],
+       [
+        -3,
+        -1.9
+       ],
+       [
+        6,
+        -2
+       ],
+       [
+        12,
+        -0.8
+       ],
+       [
+        13.5,
+        0.2
+       ],
+       [
+        10,
+        1
+       ],
+       [
+        3,
+        1.1
+       ],
+       [
+        -6,
+        0.8
+       ]
+      ],
+      "smooth": true,
+      "thick": 0.12,
+      "bow": 1.1
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -14.5,
+        0.25,
+        0
+       ],
+       [
+        -6,
+        0.75,
+        0
+       ],
+       [
+        2,
+        1.15,
+        0
+       ],
+       [
+        12.5,
+        0.3,
+        0
+       ]
+      ],
+      "thick": [
+       0.28,
+       0.32,
+       0.2,
+       0.07
+      ],
+      "stuff": "bone",
+      "colour": "#e6d9b0"
+     }
+    ]
+   },
+   "look": "Almost weightless, its barbs stripped back from the shaft where the fingers go. The tip has been cut to a slanting point and slit, and it is stained black for the width of a nail."
+  },
+  "small inkhorn": {
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#5a4630",
+    "stain": "#1d1712",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        2,
+        0
+       ],
+       [
+        3,
+        1.7,
+        0
+       ],
+       [
+        6,
+        1.2,
+        0.8
+       ],
+       [
+        8.4,
+        0.6,
+        2.2
+       ]
+      ],
+      "thick": [
+       2,
+       1.6,
+       1,
+       0.35
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -0.9,
+        2,
+        0
+       ],
+       [
+        0.4,
+        2,
+        0
+       ]
+      ],
+      "thick": 2.1,
+      "stuff": "brass",
+      "colour": "#a8873f"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -2,
+        2,
+        0
+       ],
+       [
+        -0.6,
+        2,
+        0
+       ]
+      ],
+      "thick": [
+       0.9,
+       1
+      ],
+      "stuff": "bark",
+      "colour": "#8a6a45"
+     }
+    ]
+   },
+   "look": "The tip of a cow's horn, polished, closed at the wide end with a brass collar and a cork. It is cold and heavier than it looks, and a dry black crust has gathered about the stopper."
   }
  }
 }

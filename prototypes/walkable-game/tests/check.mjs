@@ -28,7 +28,7 @@ export function faults(g) {
   for (const m of S.marks) say(ground.byId.has(m.building) && (!m.room || ground.building(m.room).id === m.building), "a mark is nowhere");
   for (const f of g.data.factions) { const s = S.factions[f.name]; say(s.progress >= 0 && s.progress <= STEPS + 1 && Math.abs(s.feel) <= 3, `${f.name} have an impossible record`); }
   // The lost thing is in exactly one place.
-  const lying = Object.values(S.loose).flat().filter((t) => t === g.thingName).length, carried = S.carried.filter((t) => t === g.thingName).length;
+  const lying = [...Object.values(S.loose).flat(), ...Object.values(S.boxes).flatMap((b) => b.things)].filter((t) => t === g.thingName).length, carried = S.carried.filter((t) => t === g.thingName).length;
   say(lying + carried + (S.thing.holder && S.thing.holder !== "you" ? 1 : 0) + (!S.thing.found && !S.thing.holder ? 1 : 0) === 1, "the lost thing is in no place, or in several");
   say(S.wounds >= 0 && S.wounds < 3, "the player's wounds are impossible");
   if (S.trip?.canGo && !S.been.includes(S.trip.building)) out.push("the player was offered a trip to a place they have not been");
@@ -55,6 +55,12 @@ function eyeLeaks(g) {
   const v = look(g), plain = { ...v, map: { buildings: v.marks.map((m) => ({ id: m.building, marks: m.texts })) }, inside: v.room ? { rooms: [v.room] } : null, things: [], title: "", ways: [], room: null };
   const out = pageLeaks(g, JSON.stringify(plain));
   if (v.room && g.S.node.room !== v.room.id) out.push("the 3D page was sent another room");
+  if (v.room) for (const f of v.room.furniture) {
+    if (f.box && f.box.state !== "open" && f.box.things) out.push(`the 3D page was sent what is in a shut ${f.kind}`);
+    if (!f.box && g.holding.piece(f.piece).rule) out.push("the 3D page was not told that a piece opens");
+  }
+  const room = v.room && g.S.node.room && JSON.stringify(v.room);
+  if (room) for (const h of [...g.holding.hiddenIn(v.room.id), ...g.ground.room(v.room.id).hidden]) if (!g.S.found.includes(`${v.room.id}:${h.kind}`) && !JSON.stringify(v.room.furniture.flatMap((f) => f.box?.things ?? [])).includes(h.kind) && room.includes(h.kind)) out.push(`the 3D page was sent ${h.kind}, which is still hidden`);
   for (const f of v.folk) if (f.isComing && (f.name || f.role)) if (!g.S.known.people.includes(f.name)) out.push("the 3D page was told who is coming");
   return out;
 }
@@ -64,8 +70,8 @@ const CHANGES = ["open", "close", "unlock", "force", "take", "drop", "give", "re
 export function wildMaster(g, rng) {
   return async () => {
     const s = scene(g), ids = Object.keys(s.ids), of = (cls) => ids.filter((i) => s.ids[i].cls === cls), one = (list) => (list.length ? rng.pick(list) : "x9");
-    const fit = { take: of("loose").concat(of("offered")), drop: of("carried"), give: of("carried"), receive: of("person"), reveal: of("secret"), travel: of("known"), tell: [...of("news"), ...of("faction"), ...of("known"), ...of("lore")], deal: of("person"), draw: of("faction"), hurt: [...of("person"), "you"], favour: [...of("person"), ...of("faction")], cross: [...of("person"), ...of("faction")] };
-    const changes = Array.from({ length: rng.whole(0, 3) }, () => { const what = rng.pick(CHANGES); return { do: what, id: rng() < 0.9 ? one(fit[what] ?? of("way")) : one(ids), to: one(of("person")), what: "a heel of bread", how: rng.pick(["for", "against"]), until: rng.pick(["hour", "evening", "morning", "never"]) }; });
+    const boxes = ids.filter((i) => s.ids[i].cls === "fixture" && s.ids[i].piece), fit = { open: [...of("way"), ...boxes], force: [...of("way"), ...boxes], unlock: [...of("way"), ...boxes], take: of("loose").concat(of("offered"), of("stored")), drop: of("carried"), give: of("carried"), receive: of("person"), reveal: of("secret"), travel: of("known"), tell: [...of("news"), ...of("faction"), ...of("known"), ...of("lore")], deal: of("person"), draw: of("faction"), hurt: [...of("person"), "you"], favour: [...of("person"), ...of("faction")], cross: [...of("person"), ...of("faction")] };
+    const changes = Array.from({ length: rng.whole(0, 3) }, () => { const what = rng.pick(CHANGES); return { do: what, id: rng() < 0.9 ? one(fit[what] ?? of("way")) : one(ids), to: one([...of("person"), ...boxes]), what: "a heel of bread", how: rng.pick(["for", "against"]), until: rng.pick(["hour", "evening", "morning", "never"]) }; });
     return { answer: { needs: [], can: rng() < 0.8 ? "yes" : "no", why: "", telling: rng() < 0.05 ? "You go north." : rng() < 0.6 ? s.news.map((n) => n.text.replace(/\{(\w+)\}/g, "off").replace(/\b[a-z]\d+\b/g, "they")).join(" ").replace(/\b(north|south|east|west)\w*/gi, "") + (g.S.coming ? ` ${g.S.coming.stage ? `"I am ${g.S.coming.who}."` : ""}` : "") || "Something comes of it." : "Something comes of it.", gist: "It happened.", changes }, tokens: 1, seconds: 0 };
   };
 }
@@ -77,7 +83,14 @@ export async function wander(seed, steps, watch, salt = "") {
   for (let i = 0; i < steps; i++) {
     const s = scene(g), roll = rng(), known = [...g.S.been, ...(rng() < 0.2 ? g.S.known.places : [])], at = g.spot();
     try {
-      if (roll < 0.45) await g.turn(rng() < 0.2 ? undefined : "I try something", wildMaster(g, rng));
+      const pieces = g.S.node.room ? g.holding.inRoom(g.S.node.room) : [], boxes = pieces.filter((p) => p.rule);
+      if (pieces.length && rng() < 0.35) {
+        const p = rng.pick(boxes.length ? boxes : pieces), what = rng();
+        if (what < 0.35) await g.search(rng.pick([...pieces.map((q) => q.id), `${g.S.node.room}#floor`]));
+        else if (what < 0.6) await g.open(p.id);
+        else if (what < 0.8) await g.takeOut(p.id, rng.pick([...(g.S.boxes[p.id]?.things ?? []), "a thing that is not there"]));
+        else await g.putIn(p.id, rng.pick(g.S.carried.length ? g.S.carried : ["nothing"]));
+      } else if (roll < 0.45) await g.turn(rng() < 0.2 ? undefined : "I try something", wildMaster(g, rng));
       else if (roll < 0.65 && s.ways.length) await g.walk({ way: rng.pick(s.ways).id });
       else if (roll < 0.8 && known.length) await g.walk({ building: rng.pick(known) });
       else if (roll < 0.84) { const [dx, dy] = [rng.between(-1.5, 1.5), rng.between(-1.5, 1.5)]; await g.stride({ path: Array.from({ length: rng.whole(1, 20) }, (_, i) => [at[0] + dx * (i + 1), at[1] + dy * (i + 1)]) }); }

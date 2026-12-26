@@ -1,5 +1,6 @@
 // What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
 import { corners } from "../../walkable-tests/world/src/geometry.js";
+import { FLOOR, inside as insideOf, isLocked, isOpen, isTheirs } from "./holding.mjs";
 import { far, worldOf } from "./ground.mjs";
 import { figureOf } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
@@ -74,7 +75,7 @@ export function view(g) {
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried],
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: S.known.factions.map((name) => ({ name, feeling: FEELINGS[S.factions[name].feel], wish: S.known.wishes.includes(name) ? g.faction(name).survey : null, drawn: S.survey[name] ?? null })),
-    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
+    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
     story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, clock: clock(t.min) })),
   };
 }
@@ -114,13 +115,20 @@ function folk(g) {
   });
 }
 
+/** A piece that opens. What is in it is sent only while it stands open. */
+function boxView(g, p) {
+  const isUp = isOpen(g, p);
+  return { hasLid: p.rule.hasLid, state: isUp ? "open" : isLocked(g, p) ? "locked" : "shut", ...(isLocked(g, p) && g.S.carried.includes(p.key) ? { hasKey: true } : {}), ...(isUp ? { things: insideOf(g, p).map((kind) => ({ kind, isTheirs: isTheirs(g, p, kind) })) } : {}) };
+}
+
 /** The room the player is in, in the building's own axes: x along the front, y inwards. */
 function room(g, s) {
   if (!s.room) return null;
   const { room: r, building: b } = s, links = g.ground.links(b);
   return {
     id: r.id, kind: r.kind, building: b.kind, floor: r.floor, rect: r.rect, w: b.w, d: b.d, dir: b.dir,
-    furniture: r.furniture.map(({ kind, x, y, w, d }) => ({ kind, x, y, w, d })),
+    furniture: g.holding.inRoom(r.id).map((p, i) => { const { kind, x, y, w, d } = r.furniture[i]; return { kind, x, y, w, d, piece: p.id, look: g.looking(p.id), ...(p.rule ? { box: boxView(g, p) } : {}) }; }),
+    base: { piece: `${r.id}#${FLOOR}`, look: g.looking(`${r.id}#${FLOOR}`) },
     ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
   };
 }

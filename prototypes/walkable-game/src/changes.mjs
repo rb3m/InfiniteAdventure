@@ -2,6 +2,7 @@
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
 import { fill } from "./story.mjs";
+import { inside, isLocked, isOpen, isTheirs, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { keyFor, shut } from "./scene.mjs";
@@ -39,25 +40,78 @@ function deed(g, s, text, isLoud, about = null) {
   record(g, { who: "you", kind: "deed", text, loud: isLoud, about, building: b.id, faction: null });
 }
 
+/** Those who are here and awake to see what the player does. */
+const watchers = (g, s) => s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3);
+const SAME = 60;
+/** Helping oneself to what is not one's own. It is only a deed if somebody sees it; then it is talked of like any other. */
+function steal(g, s, piece, kind) {
+  const { S } = g, seen = watchers(g, s), owners = ownersOf(g, s.building), key = `${s.building.id}/${S.key}`;
+  if (!seen.length) return;
+  for (const n of seen) recall(g, n, `they saw the player take ${kind} from the ${piece.kind}, which is not the player's`);
+  // Emptying one chest is one theft, not three.
+  if (S.stole && S.stole.key === key && S.min - S.stole.min < SAME) return;
+  S.stole = { key, min: S.min };
+  for (const n of seen.filter((x) => owners.includes(x))) { const one = S.people[n]; one.feel = clampFeel((one.feel ?? 0) - 1); }
+  deed(g, s, fill(g.story.deeds.stole, { you: g.called, thing: kind, piece: piece.kind, place: s.building.kind }), true, owners[0]);
+}
+
+const boxOf = (S, piece) => (S.boxes[piece.id] ??= { things: [...piece.things], mine: [] });
+/** Opens a piece of furniture, with its key if it has a lock and the player carries that. */
+function openPiece(g, piece) {
+  const { S } = g;
+  if (isLocked(g, piece)) { if (!S.carried.includes(piece.key)) return "it is locked"; addTo(S.unlocked, piece.id); }
+  boxOf(S, piece); addTo(S.open, piece.id);
+}
+
+/** Whoever is in the room sees the player going through it, and will not forget; once is enough to remember. */
+export function seenSearching(g, s, what) {
+  const { S } = g, text = `the player went through the ${s.building.kind} in front of them, searching ${what}`, start = `the player went through the ${s.building.kind}`;
+  for (const n of watchers(g, s)) if (!S.dealings.some((d) => d.who === n && d.text.startsWith(start) && S.min - d.min < DAY)) recall(g, n, text);
+}
+
 const RULES = {
-  open: ({ g, t, S }) => (t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
-  close: ({ t, S }) => (t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
+  open: ({ g, t, S }) => (t.piece ? openPiece(g, t.piece) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
+  close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
   force: ({ g, s, t, S }) => {
+    if (t.piece) {
+      if (!isLocked(g, t.piece)) return "it is not locked";
+      if (!s.rolls.hard) return "the dice say it holds";
+      addTo(S.unlocked, t.piece.id); openPiece(g, t.piece);
+      deed(g, s, fill(g.story.deeds.broke, { you: g.called, piece: t.piece.kind, place: s.building.kind }), true);
+      return undefined;
+    }
     if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
     if (!s.rolls.hard) return "the dice say it holds";
     addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
     if (t.building) deed(g, s, fill(g.story.deeds.forced, { you: g.called, place: g.ground.building(t.building).kind }), true);
   },
-  unlock: ({ g, t, S }) => (t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
-  take: ({ g, t, S }) => {
+  unlock: ({ g, t, S }) => (t.piece ? (!isLocked(g, t.piece) ? "it is not locked" : !S.carried.includes(t.piece.key) ? "the player does not carry its key" : void addTo(S.unlocked, t.piece.id)) : t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
+  take: ({ g, s, t, S }) => {
+    if (t.cls === "stored") {
+      if (!isOpen(g, t.piece) || !inside(g, t.piece).includes(t.kind)) return "it is not in there";
+      const box = boxOf(S, t.piece);
+      if (isTheirs(g, t.piece, t.kind)) steal(g, s, t.piece, t.kind);
+      drop(box.things, t.kind); drop(box.mine, t.kind); (box.gone ??= []).push(t.kind); S.carried.push(t.kind);
+      if (t.kind === g.thingName) S.thing.holder = "you";
+      return undefined;
+    }
     const from = t.cls === "loose" ? S.loose[S.key] : t.cls === "offered" ? S.offers[t.by] : null;
     if (!from?.includes(t.kind)) return "only a loose or offered thing listed here can be taken";
     drop(from, t.kind); S.carried.push(t.kind);
     if (t.kind === g.thingName) S.thing.holder = "you";
   },
-  drop: ({ g, t, S }) => {
+  drop: ({ g, s, t, c, S }) => {
     if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
-    drop(S.carried, t.kind); (S.loose[S.key] ??= []).push(t.kind);
+    const into = c.to === undefined || c.to === null || c.to === "" ? null : s.ids[c.to]?.piece;
+    if (into === undefined) return "a thing can only be put into a piece of furniture that opens";
+    if (into && !isOpen(g, into)) return "it has to be opened first";
+    drop(S.carried, t.kind);
+    if (into) {
+      const box = boxOf(S, into);
+      box.things.push(t.kind);
+      // Putting back what came out of there makes it no more the player's than it was.
+      if (box.gone?.includes(t.kind)) drop(box.gone, t.kind); else box.mine.push(t.kind);
+    } else (S.loose[S.key] ??= []).push(t.kind);
     if (t.kind === g.thingName) S.thing.holder = null;
   },
   give: ({ g, s, t, c, S }) => {

@@ -7,6 +7,7 @@ import { letterOf } from "./changes.mjs";
 import { fill } from "./story.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
+import { inside, isLocked, isOpen, spotIn } from "./holding.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
@@ -40,7 +41,7 @@ export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.buil
 export function scene(g) {
   const { S, ground } = g, rng = random(S.seed, "dice", S.turn);
   const s = {
-    ids: {}, where: {}, about: "", title: "", things: [], ways: [], people: [], loose: [], carried: [], offered: [], news: [], secrets: [], keeps: [], known: [], lines: [], factions: [],
+    ids: {}, where: {}, about: "", title: "", things: [], ways: [], people: [], loose: [], stored: [], carried: [], offered: [], news: [], secrets: [], keeps: [], known: [], lines: [], factions: [],
     water: null, indoors: Boolean(S.node.room), isDark: isDark(S.min), rolls: { easy: rng() < 0.85, normal: rng() < 0.55, hard: rng() < 0.25 }, refusal: rng.whole(0, 4),
   };
   s.put = (letter, thing) => { let n = 1; while (s.ids[letter + n]) n++; const id = letter + n; s.ids[id] = thing; if (thing.where) s.where[id] = thing.where; return id; };
@@ -73,9 +74,21 @@ function wayLine(g, s, l, where, beyond, note = "") {
   else s.secrets.push(`what is beyond ${id} (tell it only once it is open): ${beyond}`);
 }
 
-function secret(s, key, text, hard, found) {
-  const isFound = s.rolls[["easy", "normal", "hard"][hard - 1]], id = s.put("s", { cls: "secret", key, text, isFound, gives: found });
+/** `at` is the piece of furniture it lies by, or the floor and walls. */
+function secret(s, key, text, hard, found, at) {
+  const isFound = s.rolls[["easy", "normal", "hard"][hard - 1]], id = s.put("s", { cls: "secret", key, text, isFound, gives: found, hard, at });
   s.secrets.push(`${id}: ${text}. If the player searches here this turn, they ${isFound ? `find it (reveal ${id})` : "do not find it, and you must not hint at it"}`);
+}
+
+/** One piece of furniture. What is in it is a secret until it is opened. */
+function pieceLine(g, s, p) {
+  const id = s.put("f", { cls: "fixture", kind: p.kind, ...(p.rule ? { piece: p } : {}) });
+  if (!p.rule) return `${id}: ${p.kind}`;
+  const things = inside(g, p);
+  if (isOpen(g, p)) { for (const kind of things) s.stored.push(s.put("b", { cls: "stored", kind, piece: p, in: id })); return `${id}: ${p.kind} (open${things.length ? "" : ", empty"})`; }
+  const isShut = isLocked(g, p);
+  s.secrets.push(`what is in ${id} (tell it only if they open it now): ${things.join(", ") || "nothing"}${isShut ? `. It is locked${g.S.carried.includes(p.key) ? ", and the player carries its key" : ", and the player has no key to it"}. If they try to force it: ${s.rolls.hard ? "it gives (force)" : "it holds"}` : ""}`);
+  return `${id}: ${p.kind} (${isShut ? "locked" : "shut"})`;
 }
 
 function roomScene(g, s) {
@@ -83,12 +96,13 @@ function roomScene(g, s) {
   s.at = mid; s.building = b; s.room = r;
   s.about = `Indoors: the ${r.kind} of the ${b.kind} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}`;
   s.title = `the ${r.kind} of the ${b.kind}`;
-  for (const f of r.furniture) s.things.push(`${s.put("f", { cls: "fixture", kind: f.kind })}: ${f.kind}`);
+  const pieces = g.holding.inRoom(r.id), put = (key, text, hard, gives, how) => secret(s, key, text, hard, gives, spotIn(g, r.id, how));
+  for (const p of pieces) s.things.push(`${pieceLine(g, s, p)}`);
   for (const l of ground.links(b).filter((x) => x.ends.includes(r.id))) {
     const other = l.ends.find((e) => e !== r.id), room = ground.rooms(b).find((x) => x.id === other);
     if (l.cls === "concealed door") {
       const tunnel = ground.tunnels.find((t) => t.of === b.id);
-      if (!S.found.includes(l.id)) secret(s, l.id, `a concealed door, behind which runs a ${g.recipe.tunnel.kind}`, 3, null);
+      if (!S.found.includes(l.id)) put(l.id, `a concealed door, behind which runs a ${g.recipe.tunnel.kind}`, 3, null, null);
       else wayLine(g, s, { id: l.id, cls: "tunnel", kind: `the ${g.recipe.tunnel.kind}`, end: { at: ground.settle(tunnel.points.at(-1)) } }, "down a dark passage", "the open air, some way from the building");
       continue;
     }
@@ -96,8 +110,9 @@ function roomScene(g, s) {
     const where = l.cls === "stair" ? (HEIGHT[room.floor] > HEIGHT[r.floor] ? "up" : "down") : `to the ${bearing(mid, worldOf(b, l.at))}`;
     wayLine(g, s, l, where, beyond);
   }
-  for (const h of r.hidden) if (!S.found.includes(`${r.id}:${h.kind}`)) secret(s, `${r.id}:${h.kind}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`);
-  if (S.thing.room === r.id && !S.thing.found && !S.thing.holder) secret(s, "thing", `${g.thingName}, ${S.thing.how}`, S.thing.hard, g.thingName);
+  for (const h of r.hidden) if (!S.found.includes(`${r.id}:${h.kind}`)) put(`${r.id}:${h.kind}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`, h.how);
+  for (const h of g.holding.hiddenIn(r.id)) if (!S.found.includes(`${r.id}:${h.kind}`)) put(`${r.id}:${h.kind}`, `${h.kind}, ${h.how}`, h.hard, h.kind, h.how);
+  if (S.thing.room === r.id && !S.thing.found && !S.thing.holder) put("thing", `${g.thingName}, ${S.thing.how}`, S.thing.hard, g.thingName, S.thing.how);
 }
 
 function yardScene(g, s) {
@@ -299,7 +314,7 @@ export function briefing(g, s, weather, sound) {
     list("PEOPLE HERE", s.lines, "nobody"),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
     list(g.story.choice.heading, s.factions, "none yet"),
-    list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}${closely(g, s.ids[id].kind)}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
+    list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}${closely(g, s.ids[id].kind)}`), ...s.stored.map((id) => `${id}: ${s.ids[id].kind}, in ${s.ids[id].in}${closely(g, s.ids[id].kind)}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
     list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(g, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more"], ""),
     list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),
     list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),

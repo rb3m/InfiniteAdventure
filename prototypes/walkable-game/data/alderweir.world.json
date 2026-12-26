@@ -3,5 +3,6 @@
  "life": "../walkable-tests/telling/forest.life.json",
  "data": "data/alderweir.json",
  "things": "data/things.json",
- "story": "data/alderweir.story.json"
+ "story": "data/alderweir.story.json",
+ "holding": "data/holding.json"
 }

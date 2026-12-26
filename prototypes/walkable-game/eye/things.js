@@ -7,7 +7,12 @@ import { tint } from "./houses.js";
 const { PI } = Math, OAK = tint("#a07c56", 1.2), PALE = tint("#d9b988", 1.25), IRON = tint("#ffffff", 1.5), LINEN = tint("#efe4c8", 1.5), STRAW = tint("#ffe6a0", 1.4);
 const legs = (b, w, d, h, m = "timber", t = 0.07) => { for (const x of [-1, 1]) for (const z of [-1, 1]) b.box(m, t, h, t, { x: x * (w / 2 - t), y: h / 2, z: z * (d / 2 - t), tint: OAK }); };
 const top = (b, w, d, h, wood = OAK) => { b.box("timber", w, 0.06, d, { y: h, tint: wood, scale: 1 }); legs(b, w, d, h); };
-const chest = (b, w, d, h, m = "timber") => { b.box(m, w, h * 0.7, d, { y: h * 0.35, tint: OAK }).box(m, w + 0.04, h * 0.28, d + 0.04, { y: h * 0.84, tint: PALE }); for (const x of [-w * 0.3, w * 0.3]) b.box("iron", 0.05, h + 0.02, d + 0.06, { x, y: h / 2, tint: IRON }); };
+/** With its lid up, the dark inside shows and the lid leans back against the wall. */
+const chest = (b, w, d, h, isUp, m = "timber") => {
+  b.box(m, w, h * 0.7, d, { y: h * 0.35, tint: OAK });
+  if (isUp) b.box("soot", w - 0.1, 0.02, d - 0.1, { y: h * 0.7 + 0.005 }).box(m, w + 0.04, h * 0.28, d + 0.04, { y: h * 0.7 + d * 0.45, z: -d * 0.5, rx: -1.75, tint: PALE });
+  else b.box(m, w + 0.04, h * 0.28, d + 0.04, { y: h * 0.84, tint: PALE }); for (const x of [-w * 0.3, w * 0.3]) b.box("iron", 0.05, (isUp ? h * 0.7 : h) + (isUp ? -0.01 : 0.02), d + 0.06, { x, y: (isUp ? h * 0.7 : h) / 2, tint: IRON });
+};
 const barrel = (b, x, z, r, h, y = 0) => { b.add(new THREE.LatheGeometry([[0, 0], [r * 0.78, 0], [r, h * 0.5], [r * 0.78, h], [0, h]].map(([p, q]) => new THREE.Vector2(p, q)), 14), "timber", { x, y, z, tint: PALE, scale: 1 }); for (const k of [0.2, 0.8]) b.tube("iron", r * 0.93, r * 0.93, 0.04, { x, y: y + h * k, z, sides: 14, tint: IRON }); };
 const sack = (b, x, y, z, r, rng) => b.ball("cloth", r, { x, y: y + r * 0.7, z, sy: 0.85, sx: 1.15, detail: 2, tint: tint("#c9b184", rng.between(1.2, 1.6)) });
 const fire = (lights, x, y, z, power = 5) => lights.push({ x, y, z, power });
@@ -39,7 +44,7 @@ const KINDS = [
     b.ball("cloth", 0.2, { x: isX ? -long * 0.36 : 0, y: y + 0.17, z: isX ? 0 : -long * 0.36, sy: 0.5, sx: isX ? 0.8 : 1.4, sz: isX ? 1.4 : 0.8, detail: 2, tint: LINEN });
     if (/curtained/.test(kind)) for (const x of [-1, 1]) for (const z of [-1, 1]) b.box("timber", 0.07, 1.95, 0.07, { x: x * w * 0.48, y: 0.98, z: z * d * 0.48, tint: OAK });
   }],
-  [/chest|coffer|strongbox|blanket box|grain-chest|toll chest/, (b, w, d) => chest(b, w, d, Math.min(0.62, 0.35 + Math.min(w, d) * 0.4))],
+  [/chest|coffer|strongbox|blanket box|grain-chest|toll chest/, (b, w, d, rng, L, kind, isUp) => chest(b, w, d, Math.min(0.62, 0.35 + Math.min(w, d) * 0.4), isUp)],
   [/barrel|puncheon|cask|crock|tub$|quenching|tan-pits/, (b, w, d, rng, L, kind) => { const r = Math.min(w, d) * 0.46, n = Math.max(1, Math.floor(Math.max(w, d) / (r * 2.1))); if (/pits/.test(kind)) return void b.box("timber", w, 0.35, d, { y: 0.17, tint: OAK }).box("water-dark", w * 0.86, 0.02, d * 0.82, { y: 0.34 }); along(w, d, n, (x, z) => barrel(b, x, z, Math.min(r, 0.42), /crock/.test(kind) ? 0.5 : 0.85)); }],
   [/keg|bale|sack|wool|burlap/, (b, w, d, rng, L, kind) => { const r = Math.min(0.32, Math.min(w, d) * 0.45); along(w, d, Math.max(1, Math.round(Math.max(w, d) / (r * 2))), (x, z, i) => (/keg/.test(kind) ? barrel(b, x, z, r, r * 2.2) : /bale/.test(kind) ? b.box("cloth", r * 2, r * 1.6, r * 1.8, { x, y: r * 0.8, z, tint: tint("#8d8468", 1.3) }) : (sack(b, x, 0, z, r, rng), i % 2 && sack(b, x - r, r * 1.1, z, r * 0.9, rng)))); }],
   [/hay|straw|rush sheaves|pitchfork|flail|winnow/, (b, w, d, rng, L, kind) => (/fork|flail|fan/.test(kind) ? KINDS.at(-2)[1](b, w, d, rng, L, kind) : void b.ball("thatch", 0.5, { y: 0.3, sx: w, sz: d, sy: 0.9, detail: 2, tint: STRAW }))],
@@ -58,7 +63,7 @@ const KINDS = [
   [/counter/, (b, w, d, rng) => { b.box("timber", w, 0.95, d, { y: 0.48, tint: OAK }).box("timber", w + 0.1, 0.07, d + 0.12, { y: 0.98, tint: PALE }); pots(b, w, d, 1, rng, 5, "brick"); }],
   [/dresser|sideboard|press|shelving|racks?$|niches|slabs|nesting/, (b, w, d, rng, L, kind) => { const isX = w >= d; b.box("timber", isX ? w : 0.05, 1.9, isX ? 0.05 : d, { x: isX ? 0 : -w / 2 + 0.03, y: 0.95, z: isX ? -d / 2 + 0.03 : 0, tint: OAK }); for (const y of [0.35, 0.95, 1.5]) { b.box("timber", w, 0.05, d, { y, tint: PALE, scale: 1 }); pots(b, w, d, y, rng, 4, y > 1 ? "brick" : "iron"); } }],
   [/table|desk|workbench|block$|trays|trough/, (b, w, d, rng, L, kind) => { top(b, w, d, 0.76, PALE); if (/block/.test(kind)) b.box("timber", w * 0.9, 0.7, d * 0.9, { y: 0.36, tint: OAK }); else pots(b, w, d, 0.79, rng, 4, rng.pick(["iron", "brick"])); if (/desk/.test(kind)) b.box("cloth", 0.4, 0.015, 0.28, { y: 0.8, ry: 0.2, tint: LINEN }); }],
-  [/churn|hopper|sifter|chute|bunker|feed bin|flour bin|bin$|scales|steelyard|balance|weighing|vice/, (b, w, d, rng, L, kind) => { if (/scales|steelyard|balance|weighing/.test(kind)) { b.box("timber", 0.12, 1.3, 0.12, { y: 0.65, tint: OAK }).box("iron", Math.max(w, d) * 0.9, 0.05, 0.05, { y: 1.3, tint: IRON }); for (const x of [-1, 1]) b.tube("copper", 0.16, 0.1, 0.05, { x: x * Math.max(w, d) * 0.4, y: 0.85, tint: IRON }).tube("iron", 0.006, 0.006, 0.45, { x: x * Math.max(w, d) * 0.4, y: 1.08 }); return; } b.box("timber", w * 0.9, 0.75, d * 0.9, { y: 0.38, tint: OAK }).box("timber", w, 0.06, d, { y: 0.78, tint: PALE }); }],
+  [/churn|hopper|sifter|chute|bunker|feed bin|flour bin|bin$|scales|steelyard|balance|weighing|vice/, (b, w, d, rng, L, kind, isUp) => { if (/scales|steelyard|balance|weighing/.test(kind)) { b.box("timber", 0.12, 1.3, 0.12, { y: 0.65, tint: OAK }).box("iron", Math.max(w, d) * 0.9, 0.05, 0.05, { y: 1.3, tint: IRON }); for (const x of [-1, 1]) b.tube("copper", 0.16, 0.1, 0.05, { x: x * Math.max(w, d) * 0.4, y: 0.85, tint: IRON }).tube("iron", 0.006, 0.006, 0.45, { x: x * Math.max(w, d) * 0.4, y: 1.08 }); return; } b.box("timber", w * 0.9, 0.75, d * 0.9, { y: 0.38, tint: OAK }); if (isUp) b.box("soot", w * 0.8, 0.02, d * 0.8, { y: 0.76 }).box("timber", w, 0.06, d, { y: 0.76 + d * 0.45, z: -d * 0.48, rx: -1.75, tint: PALE }); else b.box("timber", w, 0.06, d, { y: 0.78, tint: PALE }); }],
   [/wellhead|wall/, (b, w, d, rng) => { for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; if (rng() > 0.2) b.box("ashlar", 0.4, rng.between(0.3, 0.75), 0.3, { x: Math.cos(a) * w * 0.45, y: 0.25, z: Math.sin(a) * d * 0.45, ry: -a + PI / 2, tint: tint("#b9c0a2") }); } }],
   [/wain|cart|barrow|truck|sled/, (b, w, d) => { b.box("timber", w * 0.95, 0.08, d * 0.7, { y: 0.7, tint: PALE }); for (const z of [-1, 1]) { b.box("timber", w * 0.95, 0.35, 0.05, { y: 0.9, z: z * d * 0.35, tint: OAK }); for (const x of [-0.3, 0.3]) b.add(new THREE.TorusGeometry(0.42, 0.05, 6, 18), "timber", { x: x * w, y: 0.45, z: z * d * 0.43, tint: OAK }); } }],
   [/causeway|log|balk|stump|trunk|snag|beam|headstock|post/, (b, w, d, rng) => { const isX = w >= d; for (let i = 0; i < 3; i++) b.tube("timber", 0.13, 0.15, Math.max(w, d), { x: isX ? 0 : (i - 1) * 0.3, y: 0.13, z: isX ? (i - 1) * 0.3 : 0, rz: isX ? PI / 2 : 0, rx: isX ? 0 : PI / 2, sides: 8, tint: tint("#9a8260", rng.between(0.9, 1.4)) }); }],
@@ -70,7 +75,7 @@ const KINDS = [
 ];
 
 /** Builds the thing named, at the batch's present place. Fires and candles are added to `lights`, in its own axes. */
-export function thing(b, kind, w, d, rng, lights = []) { KINDS.find(([test]) => test.test(kind))[1](b, Math.max(0.3, w), Math.max(0.3, d), rng, lights, kind); }
+export function thing(b, kind, w, d, rng, lights = [], isUp = false) { KINDS.find(([test]) => test.test(kind))[1](b, Math.max(0.3, w), Math.max(0.3, d), rng, lights, kind, isUp); }
 
 /** Something small enough to carry. */
 export function trifle(kind, materials) {

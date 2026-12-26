@@ -12,7 +12,7 @@ const MOVE = "x b f who sign neighbour to", NEEDS = {
   "visits.survey": "f wish why", "visits.warning": "f", "visits.demand": "f target", "visits.help": "f target", "visits.press": "f",
   "errand.item": "to", "errand.word": "", "errand.ask": "to f", "errand.thanks": "to first", "errand.says.oust": "f to", "errand.says.enemy": "f grudge", "errand.says.ally": "f enemy you", "errand.says.other": "f wish you",
   "errand.brought": "to f", "errand.fact": "f", "errand.read": "says", "errand.unread": "", "errand.sent": "to", "errand.closed": "says",
-  "deeds.forced": "you place", "deeds.struck": "you who", "deeds.beaten": "you who", "deeds.killed": "you who", "deeds.handed": "you thing who",
+  "deeds.forced": "you place", "deeds.struck": "you who", "deeds.beaten": "you who", "deeds.killed": "you who", "deeds.handed": "you thing who", "deeds.stole": "you thing piece place", "deeds.broke": "you piece place",
   "events.failedAtWork": "x f b", "events.failed": "x f b", "events.failedBy": "who", "events.failedHurt": "", "events.found": "x target room b", "events.foundMark": "room", "events.searched": "x room b", "events.searchedMark": "room",
   "events.brawl": "x y b f enemy loser", "events.brawlSetBack": "enemy", "events.brawlMark": "", "events.meeting": "x y b", "events.sold": "x side you what",
   ...Object.fromEntries(["step", "search", "failed", "brawl", "meeting", "sold"].map((k) => [`noises.${k}`, ""])),

@@ -1,10 +1,11 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { applyAll, delivered } from "./changes.mjs";
+import { applyAll, delivered, seenSearching } from "./changes.mjs";
 import { advance, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
+import { FLOOR, Holding } from "./holding.mjs";
 import { newMasks } from "./masks.mjs";
 import { fill } from "./story.mjs";
 import { Routes } from "./routes.mjs";
@@ -23,6 +24,7 @@ export class Game {
     this.seed = S?.seed ?? seed;
     this.ground = new Ground(this.recipe, this.seed);
     this.ground.routes = new Routes(this.ground);
+    this.holding = new Holding(this.ground, content.holding, this.seed);
     this.thingName = this.data.factions.find((f) => f.goal === "find").target;
     this.past = saved?.past ?? [];
     this.log = [];
@@ -40,6 +42,7 @@ export class Game {
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
+    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null;
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
     const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
@@ -61,7 +64,7 @@ export class Game {
     const { data, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null,
+      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null,
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
@@ -204,12 +207,15 @@ export class Game {
 
   // --- The player's moves ---
 
-  /** Runs `work` on a copy, and keeps the copy only if it finishes. A mere step is not a thing to take back. */
+  /**
+   * Runs `work` on a copy, and keeps the copy only if it finishes. A mere step is not a thing to take back;
+   * `isStep` may be a question asked of what `work` returned.
+   */
   async attempt(work, isStep = false) {
     const before = this.S;
     this.S = structuredClone(before);
-    this.S.trip = null;
-    try { const out = await work(); this.tellPlainly(); if (!isStep) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+    Object.assign(this.S, { trip: null, notice: null });
+    try { const out = await work(); this.tellPlainly(); if (!(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }
 
   undo() {
@@ -278,6 +284,47 @@ export class Game {
       const { reason } = applyAll(this, s, [{ do: "take", id }]);
       if (reason) throw new Refusal("You cannot take that.");
     });
+  }
+
+  /** One change the player makes with their own hands, by what it is done to. Everything goes past the same referee. */
+  byHand(s, change, no) {
+    const { reason } = applyAll(this, s, [change]);
+    if (reason) throw new Refusal(/locked/.test(reason) ? "It is locked." : no);
+  }
+  /** The piece of furniture of that name in this room, as the scene knows it. */
+  fixture(s, piece) { const id = Object.keys(s.ids).find((i) => s.ids[i].cls === "fixture" && s.ids[i].piece?.id === piece); if (!id) throw new Refusal("That is not here."); return id; }
+
+  open(piece) { return this.attempt(() => { const s = scene(this); this.byHand(s, { do: "open", id: this.fixture(s, piece) }, "That does not open."); }, true); }
+  takeOut(piece, kind) {
+    return this.attempt(() => { const s = scene(this), id = s.stored.find((i) => s.ids[i].piece.id === piece && s.ids[i].kind === kind); if (!id) throw new Refusal("That is not in there."); this.byHand(s, { do: "take", id }, "You cannot take that."); });
+  }
+  putIn(piece, kind) {
+    return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("You do not carry that."); this.byHand(s, { do: "drop", id, to: this.fixture(s, piece) }, "It has to be opened first."); });
+  }
+
+  /** How long the next look at a piece would take, or null once there is nothing left to find out. */
+  looking(piece) { return this.holding.rules.looking[this.S.searched[piece] ?? 0] ?? null; }
+
+  /**
+   * Searching a piece of furniture, or the floor and walls. No dice: each look is longer and more careful than
+   * the last, and the third misses nothing. What it costs is time, in which anybody may come in.
+   */
+  search(piece) {
+    return this.attempt(() => {
+      const { S } = this, room = S.node.room, minutes = this.looking(piece), known = room && (piece === `${room}#${FLOOR}` ? "the floor and walls" : this.holding.inRoom(room).find((p) => p.id === piece)?.kind);
+      if (!known) throw new Refusal(room ? "That is not here." : "There is nothing here to search that way.");
+      if (minutes === null) throw new Refusal("You have been over every inch of it. There is nothing more to find.");
+      const name = piece.endsWith(FLOOR) ? known : `the ${known}`, looks = S.searched[piece] = (S.searched[piece] ?? 0) + 1, s = scene(this), hits = Object.keys(s.ids).filter((i) => s.ids[i].cls === "secret" && s.ids[i].at === piece && s.ids[i].hard <= looks);
+      seenSearching(this, s, name);
+      for (const id of hits) { s.ids[id].isFound = true; this.byHand(s, { do: "reveal", id }, "Something was out of step. Try that again."); }
+      const found = hits.map((i) => s.ids[i].gives ?? s.ids[i].text);
+      this.arrive(S.node, minutes);
+      const next = this.looking(piece);
+      if (found.length) S.story.push({ n: S.turn++, min: S.min, action: null, telling: `You search ${name}, and find ${found.join(" and ")}.`, can: null, gist: "", place: s.title, people: [], byCode: true });
+      S.notice = found.length ? `You find ${found.join(" and ")}.` : next === null ? `You go over every inch of ${name}. There is nothing hidden there.` : `Nothing yet. A closer look at ${name} would take ${next} minutes.`;
+      sendSomebody(this);
+      return found.length;
+    }, (found) => !found);
   }
 
   wait(until) {

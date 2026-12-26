@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { inside, isOpen } from "./holding.mjs";
 import { isDouble } from "./masks.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
@@ -70,8 +71,8 @@ Reply with ONLY JSON:
 {"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows",
 "changes":[{"do":"","id":""}]}
 "changes" lists only what really changed, in order; an empty list is common. Each is one of:
-open, close, unlock, force (a way) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way)
-take (a loose or offered thing) | drop (a carried thing) | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over
+open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way)
+take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
@@ -86,7 +87,7 @@ export function finish(g, s, answer) {
   const telling = raw.replace(/\{(\w+)\}/g, (all, id) => { if (!s.where[id]) wrong.push(`${all} has no direction`); return s.where[id] ?? ""; })
     .replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
   if (/\b(north|south|east|west)(ern|ward|wards|erly)?\b/i.test(raw)) wrong.push("a compass direction was written out instead of a marker");
-  if (/\b[wpftcsegkro]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
+  if (/\b[wpftcsegkrob]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');
   if (changes !== undefined && !Array.isArray(changes)) wrong.push('"changes" must be a list');
   if (!Array.isArray(answer?.needs)) return { telling, wrong: [...wrong, '"needs" is missing'] };
@@ -96,19 +97,21 @@ export function finish(g, s, answer) {
   const list = Array.isArray(changes) ? changes : [], isTold = (id) => list.some((c) => ["tell", "reveal"].includes(c?.do) && c.id === id);
   // A refusal can still be spoken to somebody who tells you something.
   if (answer.can === "no" && list.some((c) => !["tell", "favour", "cross", "travel"].includes(c?.do))) wrong.push('"no" cannot change the world');
-  return { telling, wrong: [...wrong, ...leaks(g, s, telling, isTold)] };
+  return { telling, wrong: [...wrong, ...leaks(g, s, telling, isTold, (id) => list.some((c) => ["open", "force"].includes(c?.do) && c.id === id))] };
 }
 
 /** Lines of news that never made it into the telling. */
 export const untold = (s, answer) => { const said = String(answer?.telling ?? "").toLowerCase(); return s.news.filter((n) => !n.isTold(said)); };
 
 /** Secrets told without being earned: hidden things, the lost thing, and who belongs to what. */
-function leaks(g, s, telling, isTold) {
+function leaks(g, s, telling, isTold, opened) {
   const said = telling.toLowerCase(), found = [], news = s.news.map((n) => n.text).join(" ").toLowerCase();
   for (const [id, t] of Object.entries(s.ids)) {
     if (t.cls === "secret" && !isTold(id) && t.gives && said.includes(t.gives.toLowerCase().replace(/^(the|a) /, "")) && !news.includes(t.gives.toLowerCase())) found.push(`${id} was told without being found`);
     if (t.cls === "faction" && !g.S.known.factions.includes(t.name) && !isTold(id) && said.includes(t.name.toLowerCase().replace(/^the /, "")) && !news.includes(t.name.toLowerCase()) && !s.lines.some((l) => l.includes(`news`) && l.includes(t.name))) found.push(`${t.name} were named without tell ${id}`);
   }
+  // Nobody sees into a shut chest.
+  for (const [id, t] of Object.entries(s.ids)) if (t.piece && t.cls === "fixture" && !isOpen(g, t.piece) && !opened(id)) for (const kind of inside(g, t.piece)) if (said.includes(kind.replace(/^(the|an?) /, "").toLowerCase()) && !Object.values(s.ids).some((x) => ["loose", "carried", "stored", "offered"].includes(x.cls) && x.kind === kind)) found.push(`what is in ${id} was told while it is shut`);
   // Somebody who serves another side may be faced with it, but never lets it out unasked.
   for (const id of s.people) {
     const name = s.ids[id].name;
