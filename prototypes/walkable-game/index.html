@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
-  <title>Alderweir</title>
+  <title>Map</title>
   <style>
     :root {
       color-scheme: light;
@@ -1907,7 +1907,7 @@
 
         // 2. Factions known & survey
         const facSec = make("section", "ledger-section");
-        facSec.append(make("h2", "", "Factions and the survey"));
+        facSec.append(make("h2", "", regionData.choice.heading));
         if (gameState.factions?.length) {
           for (const f of gameState.factions) {
             const card = make("div", "faction-card");
@@ -1917,20 +1917,16 @@
             card.append(head);
 
             const wishText = f.wish
-              ? `Wish for the survey: ${f.wish}`
-              : "Their wish for the survey is not yet known.";
+              ? `Want: ${f.wish}`
+              : regionData.choice.unknown;
             card.append(make("p", "faction-wish", wishText));
 
-            const drawnText = f.drawn === "for"
-              ? "Survey status: drawn as they wish."
-              : f.drawn === "against"
-                ? "Survey status: drawn against their wish."
-                : "Survey status: not yet drawn.";
+            const drawnText = regionData.choice[f.drawn ?? "open"];
             card.append(make("p", "faction-drawn", drawnText));
             facSec.append(card);
           }
         } else {
-          facSec.append(make("p", "empty-note", "You have not yet learned of the parish factions."));
+          facSec.append(make("p", "empty-note", "You have not heard of any factions yet."));
         }
 
         // 3. People met (including people standing here now + met elsewhere)

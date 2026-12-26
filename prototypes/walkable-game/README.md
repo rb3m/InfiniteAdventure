@@ -10,6 +10,9 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 
 | File | Role |
 | --- | --- |
+| `data/alderweir.world.json` | The world's parts, and which file each is in. `serve.mjs --world <name>` starts another, with its own saves |
+| `data/alderweir.story.json` | What belongs to this story and not to the game: who the player is, what everybody wants, what an errand is, and the words for what happens |
+| `src/story.mjs` | Fills the gaps in those words, and says what is missing or wrong in a new story |
 | `data/alderweir.json` | Factions and villagers, written once by agy (`setup.py`) and checked by code |
 | `src/ground.mjs` | Questions about the fixed world, which is test E's builder |
 | `src/people.mjs` | Where everybody is by the clock, and what each would know |
@@ -27,7 +30,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `walk.html`, `eye/` | The 3D page: `main` (walking, hands, words), `land`, `houses`, `nature`, `weather`, `rooms`, `things`, `people` |
 | `data/look.json` | What each kind of building is made of, and the colours of land, leaves and cloth |
 
-Tests: `node --test tests/game.test.mjs`, then `node tests/sweep.mjs 1 300` (no model calls).
+Tests: `node --test tests/*.test.mjs`, then `node tests/sweep.mjs 1 300` (no model calls).
 `node tests/sitting.mjs <seed> <turns> <out.json>` has models play, and **spends agy's allowance: ask first**.
 
 The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.

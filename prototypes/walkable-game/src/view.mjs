@@ -9,11 +9,11 @@ const AROUND = 260, FEELINGS = { "-3": "They hate you", "-2": "Hostile", "-1": "
 const round = (p) => p.map((v) => Math.round(v * 10) / 10);
 const line = (points) => points.map(round);
 
-/** The surveyor's old map: land, water and roads. It never changes, so it is sent once. */
+/** The player's old map: land, water and roads. It never changes, so it is sent once. */
 export function region(g) {
   const { recipe, ground } = g, { sketch } = ground.world;
   return {
-    name: recipe.region.name, sentence: recipe.region.sentence, player: g.life.player.name, who: g.life.player.who,
+    name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, edge: g.story.edge, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
     hexes: ground.hexes.map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: recipe.kinds[h.kind].name })),
     creek: { name: recipe.region.creek.name, lines: sketch.creek.map((c) => ({ width: c.width, points: line(c.points) })) },
     roads: sketch.paths.map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),

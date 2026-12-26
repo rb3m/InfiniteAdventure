@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { Game, Refusal } from "./src/game.mjs";
 import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
+import { storyFaults } from "./src/story.mjs";
 import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
 import { land, look, region, view } from "./src/view.mjs";
 
@@ -21,13 +22,18 @@ const FILES = {
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
 };
-const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 4096, SEED = 10001;
+const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 4096, SEED = 10001, WORLD = "alderweir";
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
-export const content = async () => ({ recipe: await load("../walkable-tests/telling/forest.recipe.json"), life: await load("../walkable-tests/telling/forest.life.json"), data: await load("data/alderweir.json"), things: await load("data/things.json") });
+/** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
+export async function content(name = WORLD) {
+  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = storyFaults(parts.story, parts);
+  if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
+  return parts;
+}
 class Fault extends Error { constructor(status, message) { super(message); this.status = status; } }
 
-export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter = new Painter(join(folder, "portraits")) } = {}) {
-  const parts = await content(), path = join(folder, "game.json"), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter: given, world = WORLD, parts: ready } = {}) {
+  const parts = ready ?? await content(world), painter = given ?? new Painter(join(folder, "portraits"), { style: parts.story.style }), path = join(folder, "game.json"), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
   const saved = await readFile(path, "utf8").then(JSON.parse, (error) => { if (error.code === "ENOENT") return null; throw error; });
   let game = new Game(parts, seed, saved), isBusy = false, shown = { map: view(game), eye: look(game) };
   const telemetry = new Telemetry(join(folder, "telemetry.json"), region(game));
@@ -131,7 +137,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const words = process.argv.slice(2), server = await makeServer({ seed: Number(words.find((w) => /^\d+$/.test(w))) || SEED });
+  const words = process.argv.slice(2), at = words.indexOf("--world"), world = at < 0 ? WORLD : words[at + 1];
+  if (!/^[a-z][a-z0-9-]*$/.test(world ?? "")) throw new Error("--world needs the name of a world, as in data/<name>.world.json");
+  // Each world keeps its own saves; the first one has them where they have always been.
+  const folder = world === WORLD ? join(HERE, "saves") : join(HERE, "saves", world), server = await makeServer({ folder, world, seed: Number(words.find((w) => /^\d+$/.test(w))) || SEED });
   server.listen(PORT, "127.0.0.1", () => console.log(`http://localhost:${PORT}`));
   if (words.includes("--telemetry-lan")) {
     const file = join(HERE, "saves/telemetry.token");

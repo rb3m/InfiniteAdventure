@@ -4,6 +4,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
+import { fill } from "./story.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
@@ -181,8 +182,8 @@ function knowledge(g, s) {
   for (const [name, id] of Object.entries(factionIds)) {
     if (!S.known.factions.includes(name)) continue;
     const f = g.faction(name), drawn = S.survey[name];
-    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}; what they want of the survey is not known to the player`); continue; }
-    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; they want this on the new map: ${f.survey} ${drawn ? `The player has drawn it ${drawn === "for" ? "as they wish" : "against them"}.` : "The player has not decided it; they may draw it for or against, if they say so and carry map and graphite."}`);
+    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}; ${g.story.choice.unknown}`); continue; }
+    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${fill(g.story.choice.want, { wish: f.survey })} ${g.story.choice[drawn ?? "open"]}`);
   }
 }
 
@@ -194,10 +195,10 @@ const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; 
  * is the gist of every turn they were there for, which the story already keeps.
  */
 export function memories(g, name) {
-  const { S } = g, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined);
+  const { S } = g, say = g.story.errand, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined);
   // A letter is never crowded out by lesser things.
   const facts = [
-    ...letters.slice(-REMEMBERED).map((l) => ({ min: l.delivered, text: `FACT: the player brought them the sealed letter from ${l.from}${S.min - l.delivered >= HOUR ? `. They have read it since; it says: ${l.says} They may speak of it, dodge, or keep it to themselves, and in company they say as little as they can` : ", and they have not read it yet"}` })),
+    ...letters.slice(-REMEMBERED).map((l) => ({ min: l.delivered, text: `FACT: ${fill(say.fact, { f: l.from })}${S.min - l.delivered >= HOUR ? fill(say.read, { says: l.says }) : say.unread}` })),
     ...S.dealings.filter((d) => d.who === name).slice(-REMEMBERED).map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
   ];
   const talks = S.story.filter((t) => t.gist && t.people.includes(name)).slice(-REMEMBERED).map((t) => ({ min: t.min, text: t.gist }));
@@ -235,7 +236,7 @@ function personLines(g, s, id, faction) {
     const quiet = S.events.filter((e) => (e.faction === f.name || hasSpyIn(g, p.name, e.faction)) && !e.loud && !e.secret && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
     for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n, by: p.name })})${e.faction === f.name ? "" : ", without saying how they come to know it"}: ${e.text}`);
     if (S.coming?.hushed && S.coming.who === p.name) s.keeps.push(`${id} wants a word with the player alone, and will not say about what while others can hear`);
-    for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} knows their side sent ${l.to} a sealed letter by the player${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
+    for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
     if (state.done && f.goal === "find" && S.thing.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
   s.keeps.push(...maskLines(g, id, p.name, s.rolls, () => s.put("r", { cls: "heart", name: p.name })));
@@ -276,21 +277,14 @@ function happenings(g, s) {
 
 /** Sounds with something real behind them. Most turns offer none, so they stay worth hearing. */
 export function soundHere(g, s) {
-  const { S, ground } = g, h = hourOf(S.min), isWorking = h >= 7 && h < 18, at = s.at, options = [];
-  const near = (kind, d) => ground.ofKind(kind).some((b) => far(b.at, at) < d);
-  if (isWorking && near("smithy", 90)) options.push("a hammer at work in the smithy");
-  if (near("watermill", 80)) options.push("the mill wheel turning over");
-  if (ground.nearestWater(at).away < 25) options.push("the creek running over stones");
-  if (isWorking && near("dovecote", 60)) options.push("pigeons muttering in the dovecote");
-  if (isWorking && near("byre", 50)) options.push("cattle shifting in the byre");
-  if (h >= 18 && h < 23 && near("inn", 60)) options.push("a mutter of voices from the inn");
-  if (s.hex?.kind === "forest") options.push(s.isDark ? "an owl, a good way off" : "a woodpecker, a good way off");
-  if (s.hex?.kind === "heath") options.push("wind in the heather");
+  const { S, ground } = g, h = hourOf(S.min), at = s.at, isTime = { work: h >= 7 && h < 18, evening: h >= 18 && h < 23, dark: s.isDark, light: !s.isDark };
+  const isNear = ({ near, within }) => (near === "water" ? ground.nearestWater(at).away < within : ground.ofKind(near).some((b) => far(b.at, at) < within));
+  const options = g.story.sounds.filter((x) => (!x.when || isTime[x.when]) && (x.ground ? s.hex?.kind === x.ground : isNear(x))).map((x) => x.text);
   const fresh = options.filter((o) => !S.sounds.slice(-4).includes(o));
   return S.turn % 3 === 0 && fresh.length ? fresh[0] : null;
 }
 
-const sealed = (S, kind) => { const l = letterOf(S, kind); return l ? ` (sealed; the player does not know what it says. If they open it, and only then, it reads: ${l.says} The broken seal will show)` : ""; };
+const sealed = (g, kind) => { const l = letterOf(g.S, kind); return l ? ` (${fill(g.story.errand.closed, { says: l.says })})` : ""; };
 
 /** What the player can read about a thing for themselves, so that the game master says nothing against it. */
 const closely = (g, kind) => { const look = entryFor(g.things, kind)?.look; return look ? ` (up close: ${look})` : ""; };
@@ -304,9 +298,9 @@ export function briefing(g, s, weather, sound) {
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
-    list("FACTIONS THE PLAYER KNOWS OF, AND THE SURVEY", s.factions, "none yet"),
+    list(g.story.choice.heading, s.factions, "none yet"),
     list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}${closely(g, s.ids[id].kind)}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
-    list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(S, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more"], ""),
+    list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(g, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more"], ""),
     list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),
     list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),
     list("SECRET: never tell, hint at or act on, except as each line allows", [...s.secrets, ...s.keeps], "nothing"),

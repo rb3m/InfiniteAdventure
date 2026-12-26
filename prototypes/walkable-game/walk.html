@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
-<title>The surveyor</title>
+<title>Walk</title>
 <style>
 :root { --ink:#2c2620; --paper:#f3ead6; --paper2:#eadfc4; --line:#a58d62; --red:#8a3b1e; --side:0px }
 * { box-sizing:border-box } html,body { height:100%; margin:0; overflow:hidden; background:#1b1a17; color:var(--ink); font:17px/1.5 Georgia,"Iowan Old Style",serif }
@@ -45,7 +45,7 @@ dialog { width:min(1180px,96vw); height:92vh; padding:0; border:1px solid var(--
 <section id="talk" class="paper"><div id="story" aria-live="polite"></div><div id="trip" role="status" hidden><p></p><button data-do="go">Go there (Y)</button> <button data-do="stay">Stay (N)</button></div><form><textarea placeholder="Enter: say or do anything" aria-label="Say or do anything" maxlength="400"></textarea><button>Send</button></form></section></div>
 <aside id="side" aria-label="Journal, story and belongings"><nav><button data-page="journal">Journal <kbd>J</kbd></button><button data-page="story">Story <kbd>T</kbd></button><button data-page="belongings">You carry <kbd>I</kbd></button></nav><div tabindex="0"></div></aside>
 <div id="black"></div>
-<div id="start"><div class="paper"><h1 id="name">The surveyor</h1><p id="who"></p><dl><dt>Walk</dt><dd>W A S D or the arrows; Shift to hurry</dd><dt>Look</dt><dd>move the mouse</dd><dt>E</dt><dd>open, go in, pick up, talk</dd><dt>Enter</dt><dd>say or do anything, in your own words</dd><dt>F</dt><dd>look closer at what is in front of you</dd><dt>J, T, I</dt><dd>journal, story so far, what you carry</dd><dt>M</dt><dd>map; Esc frees the mouse</dd></dl><p><button id="go" disabled>Building the world…</button></p></div></div>
+<div id="start"><div class="paper"><h1 id="name"></h1><p id="who"></p><dl><dt>Walk</dt><dd>W A S D or the arrows; Shift to hurry</dd><dt>Look</dt><dd>move the mouse</dd><dt>E</dt><dd>open, go in, pick up, talk</dd><dt>Enter</dt><dd>say or do anything, in your own words</dd><dt>F</dt><dd>look closer at what is in front of you</dd><dt>J, T, I</dt><dd>journal, story so far, what you carry</dd><dt>M</dt><dd>map; Esc frees the mouse</dd></dl><p><button id="go" disabled>Building the world…</button></p></div></div>
 <dialog id="map"><header><b>Map</b><button data-do="close">Close (Esc)</button></header></dialog>
 <script type="importmap">{"imports":{"three":"/lib/three.module.js"}}</script>
 <script type="module" src="/eye/main.js"></script></html>

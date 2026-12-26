@@ -1,6 +1,7 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
+import { fill } from "./story.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { keyFor, shut } from "./scene.mjs";
@@ -45,7 +46,7 @@ const RULES = {
     if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
     if (!s.rolls.hard) return "the dice say it holds";
     addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
-    if (t.building) deed(g, s, `the surveyor forced a door at the ${g.ground.building(t.building).kind}`, true);
+    if (t.building) deed(g, s, fill(g.story.deeds.forced, { you: g.called, place: g.ground.building(t.building).kind }), true);
   },
   unlock: ({ g, t, S }) => (t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
   take: ({ g, t, S }) => {
@@ -120,11 +121,12 @@ const RULES = {
   draw: ({ g, s, t, c, S }) => {
     if (t.cls !== "faction" || !S.known.wishes.includes(t.name)) return "draw needs a faction whose wish the player knows";
     if (!["for", "against"].includes(c.how)) return "draw is for or against";
-    if (!["map", "graphite"].every((w) => S.carried.some((x) => x.includes(w)))) return "the player needs the map and the graphite";
-    if (S.survey[t.name] === c.how) return "it is drawn that way already";
+    const say = g.story.choice;
+    if (!say.needs.every((w) => S.carried.some((x) => x.includes(w)))) return say.lacking;
+    if (S.survey[t.name] === c.how) return say.already;
     S.survey[t.name] = c.how;
     sway(g, t.name, c.how === "for" ? 2 : -2);
-    deed(g, s, `the surveyor drew the new map ${c.how === "for" ? "as" : "against what"} ${t.name} wanted`, true);
+    deed(g, s, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: g.called, f: t.name }), true);
   },
   hurt: ({ g, s, t, c, S, once }) => {
     if (once.has("hurt")) return "one blow a turn is enough";
@@ -140,16 +142,16 @@ const RULES = {
     recall(g, t.name, `the player ${one.hurt === 3 ? "beat them senseless" : "struck them"}`);
     if (one.hurt === 3) one.post = { node: S.node, until: S.min + 120 };
     if (faction) sway(g, faction, -2);
-    deed(g, s, `the surveyor ${one.hurt === 4 ? "killed" : one.hurt === 3 ? "beat senseless" : "struck"} ${t.name}`, true, t.name);
+    deed(g, s, fill(g.story.deeds[one.hurt === 4 ? "killed" : one.hurt === 3 ? "beaten" : "struck"], { you: g.called, who: t.name }), true, t.name);
   },
 };
 /** Two factions may write to the same person, so letters can look alike: the first still to arrive is meant. */
 export const letterOf = (S, item) => S.letters.find((l) => l.item === item && l.delivered === undefined) ?? S.letters.find((l) => l.item === item);
 
 /** The letter has arrived, and so has any promise to bring it made up to then. */
-export function delivered(S, letter, min, promised = min) {
+export function delivered(S, letter, min, promised = min, word = "letter") {
   letter.delivered = min;
-  for (const d of S.deals) if (d.done === undefined && /letter/.test(d.what) && d.what.includes(letter.to) && d.min <= promised) d.done = min;
+  for (const d of S.deals) if (d.done === undefined && d.what.includes(word) && d.what.includes(letter.to) && d.min <= promised) d.done = min;
 }
 export const addTo = (list, x) => { if (!list.includes(x)) list.push(x); };
 const drop = (list, x) => { const i = list.indexOf(x); if (i >= 0) list.splice(i, 1); };
@@ -171,11 +173,11 @@ function handOver(g, s, kind, name) {
   if (kind === g.thingName) {
     S.thing.holder = name;
     if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3); }
-    deed(g, s, `the surveyor found ${g.thingName} and handed it to ${name}`, true, name);
+    deed(g, s, fill(g.story.deeds.handed, { you: g.called, thing: g.thingName, who: name }), true, name);
   } else if (letter && letter.to === name) {
     sway(g, letter.from, 1);
-    delivered(g.S, letter, S.min);
-    g.note("done", `You brought ${name} the letter from ${letter.from}`);
+    delivered(g.S, letter, S.min, S.min, g.story.errand.word);
+    g.note("done", fill(g.story.errand.brought, { to: name, f: letter.from }));
   }
 }
 

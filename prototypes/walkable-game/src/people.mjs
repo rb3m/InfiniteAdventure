@@ -32,7 +32,7 @@ function placeAt(g, name, min) {
   const keeps = Object.entries(S.holders).find(([, h]) => h.keeper === name)?.[0];
   if (keeps && hour >= 8 && hour < 20) return { at: ground.door(ground.building(keeps)) };
   if (hour < 7 || hour >= 22) return inside(one.home);
-  const inn = ground.ofKind("inn")[0];
+  const inn = ground.ofKind(g.story.gather)[0];
   if (hour >= 18) return inside(inn && g.person(name).evenings_at_inn ? inn.id : one.home);
   const isOut = random(S.seed, "out", name, Math.floor(min / 120))() < 0.4;
   return isOut ? { at: ground.door(ground.building(one.work)) } : inside(one.work);

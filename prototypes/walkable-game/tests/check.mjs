@@ -9,7 +9,7 @@ import { scene } from "../src/scene.mjs";
 import { look, view } from "../src/view.mjs";
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-export const content = { recipe: load("../../walkable-tests/telling/forest.recipe.json"), life: load("../../walkable-tests/telling/forest.life.json"), data: load("../data/alderweir.json"), things: load("../data/things.json") };
+export const content = Object.fromEntries(Object.entries(load("../data/alderweir.world.json")).map(([part, path]) => [part, load(`../${path}`)]));
 
 /** What is broken now, in words. An empty list is a pass. */
 export function faults(g) {

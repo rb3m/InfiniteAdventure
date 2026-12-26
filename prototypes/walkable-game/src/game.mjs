@@ -6,6 +6,7 @@ import { advance, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { newMasks } from "./masks.mjs";
+import { fill } from "./story.mjs";
 import { Routes } from "./routes.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
 import { briefing, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
@@ -40,7 +41,7 @@ export class Game {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
-    // When each faction last came, and about what, is all in the journal.
+    // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
     const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
     for (const [name, f] of Object.entries(S.factions)) if (!f.came) {
       f.came = {};
@@ -52,17 +53,17 @@ export class Game {
   }
 
   /** What others call the player when they talk of them. */
-  get called() { return this.life.player.called ?? "the surveyor"; }
+  get called() { return this.story.called; }
 
   toSave() { return { S: this.S, past: this.past }; }
 
   begin() {
-    const { data, ground, seed, life } = this, start = ground.world.sketch.start, inn = ground.ofKind("inn")[0];
+    const { data, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, "a purse of county silver"], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null,
+      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null,
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], places: inn ? [inn.id] : [] },
-      people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed),
+      people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
     };
     // The factions were at it before the player came, so there is already something to walk into.
@@ -131,7 +132,7 @@ export class Game {
   learnFaction(name, members = [], hasWish = true) {
     const { known } = this.S;
     if (!known.factions.includes(name)) known.factions.push(name);
-    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); this.note("faction", `${name[0].toUpperCase()}${name.slice(1)} want this of your survey: ${this.faction(name).survey}`); }
+    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); this.note("faction", fill(this.story.choice.note, { F: `${name[0].toUpperCase()}${name.slice(1)}`, wish: this.faction(name).survey })); }
     for (const m of members) if (this.factionOf(m) === name && !known.members.includes(m)) known.members.push(m);
   }
 
@@ -197,7 +198,7 @@ export class Game {
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
     this.note("told", `${c.who} came to find you from ${c.faction}, ${c.ask.text}`);
     if (c.ask.kind === "thanks") for (const l of S.letters) if (l.from === c.faction && l.to === c.ask.to) l.thanked = true;
-    if (c.ask.kind === "letter") { const item = `a sealed letter for ${c.ask.to}`; (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min }); }
+    if (c.ask.kind === "letter") { const item = fill(this.story.errand.item, { to: c.ask.to }); (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min }); }
     S.coming = null;
   }
 
@@ -340,10 +341,10 @@ export class Game {
   keepCompany() { for (const name of presentAt(this, this.S.node)) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
 
   carriedHome() {
-    const { S, ground } = this, inn = ground.ofKind("inn")[0] ?? ground.buildings[0], lost = S.carried.find((x) => /purse/.test(x));
+    const { S, ground } = this, inn = ground.ofKind(this.story.gather)[0] ?? ground.buildings[0], lost = S.carried.find((x) => x === this.story.money);
     if (lost) S.carried.splice(S.carried.indexOf(lost), 1);
     S.wounds = 2;
     this.arrive({ room: ground.hall(inn).id }, 600);
-    this.note("done", `You were found senseless and carried to the ${inn.kind}${lost ? "; your purse is gone" : ""}`);
+    this.note("done", `${fill(this.story.waking.found, { place: inn.kind })}${lost ? this.story.waking.poorer : ""}`);
   }
 }

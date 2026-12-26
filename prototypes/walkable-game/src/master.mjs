@@ -56,7 +56,7 @@ HOW TO JUDGE IT
 - "yes": everything it needs is here. Let it happen. If a listed roll says it fails, it is still "yes", and it fails.
 - "partly": some of it can be done. Do that part and stop where it cannot go on.
 HOW TO TELL IT
-- Second person, present tense, 15 to 110 words. If nothing comes of what they try, say so in a sentence or two and stop. If somebody speaks, give their actual words, in a voice of their own: they want things, they dodge, they joke, they ask questions back. Local people know their own parish: they can say where a listed place is and who is usually there.
+- Second person, present tense, 15 to 110 words. If nothing comes of what they try, say so in a sentence or two and stop. If somebody speaks, give their actual words, in a voice of their own: they want things, they dodge, they joke, they ask questions back. Local people know their own ${g.story.home}: they can say where a listed place is and who is usually there.
 - The player walks on their own feet, on screen. If they say they are going somewhere out of doors, tell only the leave-taking and what anybody here says to it. NEVER tell of them turning away, setting off, walking, crossing or arriving. List it as travel; they are asked about it afterwards.
 - Every line under NEW, MUST BE TOLD goes into the telling, with a sense of how far off it is, in a person's words rather than in metres. Do not add any other creature, person, sound or arrival. Do not mention weather or sounds unless they are new or matter.
 - What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. A FACT outranks anything they are remembered as saying. If the player claims something between them that is not listed, they do not remember it.
@@ -76,7 +76,7 @@ reveal (a secret found by searching) | wait, with "until": "hour", "evening" or 
 tell (r, g or k) when somebody passes on that news, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
-draw (a faction's id), with "how": "for" or "against", only when the player draws the new line on the map
+draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
 hurt (a person's id, or "you"), only when it comes to blows, and as the dice say`;
 }
 

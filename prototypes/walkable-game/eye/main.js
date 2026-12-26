@@ -1,4 +1,4 @@
-// The village through the surveyor's eyes. The server owns what is true; this page shows it, and says where
+// The world through the player's eyes. The server owns what is true; this page shows it, and says where
 // the player walks, what they touch and what they say.
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
@@ -242,13 +242,12 @@ const el = (tag, cls, words, ...inside) => { const e = Object.assign(document.cr
 const write = {
   journal: ({ journal, factions, promises }) => [
     el("h2", "", "Seen, heard and told"), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", `Day ${j.day}, ${String(j.hour).padStart(2, "0")}:00, ${j.how}`), j.text)) : [el("p", "none", "Nothing yet.")]),
-    el("h2", "", "Factions and the survey"), ...(factions.length ? factions.map((f) => el("p", "note", "", el("b", "", capital(f.name)), el("small", "", f.feeling), f.wish ? `Want: ${f.wish} ${DRAWN[f.drawn] ?? "Not drawn yet."}` : "You do not know what they want of the survey.")) : [el("p", "none", "You have not heard of any.")]),
+    el("h2", "", region.choice.heading), ...(factions.length ? factions.map((f) => el("p", "note", "", el("b", "", capital(f.name)), el("small", "", f.feeling), f.wish ? `Want: ${f.wish} ${region.choice[f.drawn ?? "open"]}` : region.choice.unknown)) : [el("p", "none", "You have not heard of any.")]),
     ...(promises.length ? [el("h2", "", "Promises"), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
   ],
   story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
   belongings: ({ carried, wounds }) => [el("h2", "", "You carry"), ...(carried.length ? carried.map((c) => el("p", "note", "", el("b", "", capital(c)), entryFor(known, c)?.look ?? "")) : [el("p", "none", "Nothing.")]), el("h2", "", "You are"), el("p", "note", capital(wounds))],
 };
-const DRAWN = { for: "You have drawn it as they wish.", against: "You have drawn it against them." };
 function renderSide() {
   if (shownPage === "story") fetchOlder();
   const lines = write[shownPage](state), now = shownPage + lines.map((l) => l.outerHTML).join("");
@@ -363,7 +362,7 @@ function sayEdge() {
   if (performance.now() - edgeAt < 6000) return;
   edgeAt = performance.now();
   const road = region.exits.find((e) => Math.hypot(e.at[0] - me.x, e.at[1] - me.z) < 30);
-  say(road ? `The way goes on to ${road.to}, but your work is here.` : "Your map ends here, and so does your work. You turn back.");
+  say(road ? region.edge.road.replace("{to}", road.to) : region.edge.end);
 }
 function move(dt) {
   const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");
@@ -465,7 +464,7 @@ function frame(now) {
 state = await get("/eye-state"); posted = state.at; me.x = state.at[0]; me.z = state.at[1];
 await land.load(state.hexes, me.x, me.z); land.gather(me.x, me.z);
 const first = state; state = undefined; apply(first); arrive(); if (!first.room) me.yaw = Math.atan2(me.x - region.town.at[0], me.z - region.town.at[1]);
-text($("#name"), region.name); text($("#who"), `${region.player}. ${region.who}`); pickStacks();
+text($("#name"), region.name); document.title = region.title; text($("#who"), `${region.player}. ${region.who}`); pickStacks();
 if (first.isBusy) { isBusy = true; showBusy(); say("The last turn is still being told."); reconcile().finally(() => { isBusy = false; showBusy(); }); }
 renderer.setAnimationLoop(frame);
 sayHere(); setInterval(sayHere, 500); document.addEventListener("visibilitychange", sayHere);

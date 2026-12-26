@@ -28,7 +28,7 @@ ${prompt}
 }
 
 export class Painter {
-  constructor(folder, { work = paint } = {}) { Object.assign(this, { folder, work, queue: [], busy: 0, failed: {}, wanted: new Set(), making: new Map() }); }
+  constructor(folder, { work = paint, style = "" } = {}) { Object.assign(this, { folder, work, style, queue: [], busy: 0, failed: {}, wanted: new Set(), making: new Map() }); }
 
   file(seed, name, isHurt) { return join(this.folder, String(seed), `${slug(name)}${isHurt ? "-hurt" : ""}.jpg`); }
 
@@ -54,8 +54,8 @@ export class Painter {
     try {
       await mkdir(join(this.folder, String(seed)), { recursive: true });
       const first = this.file(seed, person.name, false);
-      await this.make(first, portrait(person, seed), null);
-      if (isHurt) await this.make(to, bandaged(), first);
+      await this.make(first, portrait(person, seed, this.style), null);
+      if (isHurt) await this.make(to, bandaged(this.style), first);
     } catch (error) {
       this.failed[to] = (this.failed[to] ?? 0) + 1;
       console.error(`portrait of ${person.name}: ${error.message}`);
