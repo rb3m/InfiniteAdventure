@@ -24,7 +24,7 @@ const MUST = { "errand.item": ["to"], "errand.ask": ["to"], "errand.brought": ["
 const WHEN = ["work", "evening", "dark", "light"];
 
 /** What a story is missing or has wrong, in words its writer can act on. An empty list means it can be played. */
-export function storyFaults(story, { recipe, life, data } = {}) {
+export function storyFaults(story, { recipe, life, data, holding } = {}) {
   const out = [], gaps = (line) => [...(typeof line === "string" ? line : "").matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
   const check = (name, line, allowed) => {
     if (typeof line !== "string" || !line.trim()) return out.push(`${name} is missing`);
@@ -48,7 +48,7 @@ export function storyFaults(story, { recipe, life, data } = {}) {
   for (const s of story.sounds) { if (s.near && s.near !== "water") has("sounds", s.near); if (s.ground && !recipe.kinds[s.ground]) out.push(`sounds names the ground ${s.ground}, and there is none`); }
   for (const g of story.outOfTheWay) if (!recipe.kinds[g]) out.push(`outOfTheWay names the ground ${g}, and there is none`);
   const lost = data.factions.find((f) => f?.goal === "find")?.target;
-  if (lost && [...Object.values(story.folk?.arms ?? {}), story.folk?.sent].some((a) => a?.replace(/^(the|an?) /, "") === lost.replace(/^(the|an?) /, ""))) out.push(`folk arms somebody with ${lost}, and there is only one of it`);
+  if (lost && [...Object.values(story.folk?.arms ?? {}), story.folk?.sent, ...Object.values(holding?.stores ?? {}).flat(), ...(holding?.arms?.things ?? [])].some((a) => typeof a === "string" && a.replace(/^(the|an?) /, "") === lost.replace(/^(the|an?) /, ""))) out.push(`${lost} is also a weapon or lies in the furniture, and there is only one of it`);
   for (const n of story.choice.needs) if (!life.player.carries.some((c) => c.includes(n))) out.push(`the choice needs a ${n}, which the player does not start with`);
   if (data.factions.map((f) => f?.goal).sort().join() !== "find,grow,hold,oust") out.push("there must be four factions, one for each goal");
   for (const f of data.factions.filter(Boolean)) for (const k of ["name", "goal", "members", "target", "why", "enemy", "grudge", "survey", "sign"]) if (!f[k]) out.push(`${f.name ?? "a faction"} has no ${k}`);

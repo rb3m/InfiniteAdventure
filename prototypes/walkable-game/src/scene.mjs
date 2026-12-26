@@ -264,7 +264,7 @@ const strong = (text) => text.toLowerCase().split(/[^a-z]+/).filter((w) => w.len
 const mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); };
 
 /** Somebody who comes for a fight has to be heard to say so. */
-const THREAT = /fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|sorry|settle|answer for|hiding|thrash/;
+const THREAT = /fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|settle|answer for|hiding|thrash/;
 
 /** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
 function happenings(g, s) {

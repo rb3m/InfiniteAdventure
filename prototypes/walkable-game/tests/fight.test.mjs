@@ -78,7 +78,7 @@ test("nobody dies unless the player means it", async () => {
   assert.equal(g.S.people[ABLE].hurt, 3);
   await assert.rejects(g.turn("And again", says([{ do: "strike", id: id(g, ABLE) }])), /muddle/);
   assert.equal(g.S.people[ABLE].hurt, 3, "a fight stops when somebody goes down");
-  await assert.rejects(g.turn("I look around", says([{ do: "kill", id: id(g, ABLE) }])), /muddle/);
+  for (const words of ["I look around", "I will not kill him. I check his pulse.", "I don't finish him"]) await assert.rejects(g.turn(words, says([{ do: "kill", id: id(g, ABLE) }])), /muddle/);
   assert.equal(g.S.people[ABLE].hurt, 3, "the game master cannot decide it alone");
   await g.turn("I finish him off", says([{ do: "kill", id: id(g, ABLE) }]));
   assert.equal(g.S.people[ABLE].hurt, 4);
@@ -146,6 +146,8 @@ test("a fighter strikes even if the game master forgets, once a turn, and never 
   // Bare hands are bare, whatever is held.
   g = beset(22); g.S.carried.push("an old short sword"); await g.hold("an old short sword"); until(g, (x) => x.dice.blow === 14);
   await g.turn("I punch him", says([{ do: "strike", id: id(g, STRONG), with: "hands" }])); assert.equal(g.S.people[STRONG].hurt, 0);
+  g = beset(22); g.S.carried.push("an old short sword"); await g.hold("an old short sword"); until(g, (x) => x.dice.blow === 14);
+  await g.turn("I punch him with my bare hands", says([{ do: "strike", id: id(g, STRONG) }])); assert.equal(g.S.people[STRONG].hurt, 0);
   await g.lay("an old short sword"); await g.take("an old short sword"); assert.equal(g.S.held, null, "what is laid down is not in hand when picked up again");
 });
 
@@ -175,7 +177,7 @@ test("whoever comes for a fight says so first, and the page hears of it", async 
   assert.equal(look(g).foe, null);
   await assert.rejects(g.turn(undefined, says([{ do: "struck", id: id(g, STRONG) }], `"You were warned."`)), /muddle/);
   await assert.rejects(new Game(content, 22, structuredClone(g.toSave())).turn(undefined, async () => ({ answer: null })), /muddle/);
-  assert.ok(!scene(g).news.at(-1).isTold('"hello."'), "a greeting is no challenge");
+  assert.ok(!scene(g).news.at(-1).isTold('"hello, sorry to bother you," says huck.'), "a greeting is no challenge");
   await g.turn(undefined, says([], `"You were warned," says Huck Briar.`));
   const { foe, folk } = look(g);
   assert.equal(foe.who, STRONG); assert.equal(foe.purse, content.story.money); assert.match(folk.find((p) => p.key === foe.key).match, /match|take them/); assert.deepEqual(faults(g), []);

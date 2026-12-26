@@ -243,5 +243,7 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Bulk.** One bulky thing, and one more for every 3 points of Might. What is handed over beyond that lies at the player's feet.
 - Five weapons were added, with shapes and descriptions by hand. Some chests hold one, and whoever is beaten drops theirs.
 - Found on the way: "Take back" had never worked in the 3D page, because it threw away any action sent without details. Fixed.
+- **Codex reviewed it twice.** It found that the game master could kill somebody the player had only knocked down, that a forgotten blow never fell, and that
+  somebody who had left went on "fighting", among others. Eleven were fixed; four are as they should be or do no harm. It has not seen the last five fixes.
 - Not done: nobody steps in to help either side; those with the player do not run from a drawn weapon by themselves, only as the game master tells it;
   there is no growth, no bag and nothing to buy. **The game master itself has not been tried with any of this.**

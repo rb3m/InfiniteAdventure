@@ -73,7 +73,11 @@ export function seenSearching(g, s, what) {
 
 export const ARMS_FULL = "the player's arms are full";
 /** Nobody dies by the game master's own notion: the player's words have to be about killing. */
-const MEANS_DEATH = /\b(kill|murder|slay|execut|finish|throat|dead|death|die|stab|strangl|throttl|smother|drown|behead|hang|shoot|end (him|her|them|it)|run (him|her|them) through)/i;
+const MEANS_DEATH = /\b(kill|murder|slay|execut|finish|throat|dead|death|die|stab|strangl|throttl|smother|drown|behead|hang|shoot|end (him|her|them|it)|run (him|her|them) through)/i, SPARES = /\b(not|never|no|without|cannot|spare|instead of|rather than)\b|n['’]t\b/i;
+/** A sentence that is about killing, and not about leaving it be. */
+const saysDeath = (words) => words.split(/[.!?;\n]+/).some((x) => MEANS_DEATH.test(x) && !SPARES.test(x));
+/** Said to be done with no weapon at all. */
+const UNARMED = /\b(bare[- ]?(hand|fist|knuckle)|(my|a) fists?|punch|kick|slap|headbutt|elbow|knee)/i;
 const RULES = {
   open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
@@ -197,11 +201,11 @@ const RULES = {
     sway(g, t.name, c.how === "for" ? 2 : -2);
     deed(g, s, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: g.called, f: t.name }), true);
   },
-  strike: ({ g, s, t, c, S, once }) => {
+  strike: ({ g, s, t, c, S, once, words }) => {
     if (t.cls !== "person") return "strike needs a person's id";
     if (S.people[t.name].hurt >= 3) return S.people[t.name].hurt === 3 ? "they are senseless already, and the fight is over" : "they are dead";
     if (once.has("blow")) return "one blow a turn is enough";
-    const isBare = c.with === "hands", tool = c.with && !isBare ? s.ids[c.with] : null;
+    const isBare = c.with === "hands" || (!c.with && UNARMED.test(words)), tool = c.with && !isBare ? s.ids[c.with] : null;
     if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
     strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by) => sway(g, f, by), deed: (text) => deed(g, s, text, true, t.name) });
@@ -214,7 +218,7 @@ const RULES = {
   },
   kill: ({ g, s, t, S, words }) => {
     if (t.cls !== "person" || S.people[t.name].hurt !== 3) return "only somebody who lies senseless can be killed, and only if the player says so";
-    if (!MEANS_DEATH.test(words)) return "the player did not say that they kill anybody";
+    if (!saysDeath(words)) return "the player did not say that they kill anybody";
     S.people[t.name].hurt = 4;
     const faction = g.factionOf(t.name);
     if (faction) sway(g, faction, -2);

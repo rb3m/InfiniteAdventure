@@ -401,7 +401,7 @@ export class Game {
         this.S = structuredClone(S); this.asides = []; this.isBlowDone = false;
         const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, words: action });
         // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
-        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
+        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone && s.people.some((id) => s.ids[id].name === S.foe.who)) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
         if (reason) wrong.push(reason);
         tries.push({ telling, wrong, tokens, seconds });
         if (!wrong.length) {
