@@ -1,11 +1,12 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { applyAll, delivered, seenSearching } from "./changes.mjs";
+import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
 import { advance, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
+import { breakOff, isClear, sheetFault, squareUp, standDown } from "./fight.mjs";
 import { newMasks } from "./masks.mjs";
 import { fill } from "./story.mjs";
 import { Routes } from "./routes.mjs";
@@ -28,6 +29,8 @@ export class Game {
     this.thingName = this.data.factions.find((f) => f.goal === "find").target;
     this.past = saved?.past ?? [];
     this.log = [];
+    /** What code has to tell of a fight, until it is written down. */
+    this.asides = [];
     for (const one of [S, ...this.past]) if (one) this.renew(one);
     this.S = S ?? this.begin();
     // An older save may stand just past the edge of the land.
@@ -42,7 +45,7 @@ export class Game {
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
-    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null;
+    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null;
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
     const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
@@ -64,7 +67,7 @@ export class Game {
     const { data, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null,
+      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null,
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
@@ -103,6 +106,7 @@ export class Game {
       for (const b of ground.buildings) if (far(ground.door(b), node.at) < 90) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
       for (const p of ground.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
     }
+    if (S.foe && isClear(this)) { this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(); }
   }
 
   /** Somebody who has stood at a door has been to the place. */
@@ -203,6 +207,7 @@ export class Game {
     if (c.ask.kind === "thanks") for (const l of S.letters) if (l.from === c.faction && l.to === c.ask.to) l.thanked = true;
     if (c.ask.kind === "letter") { const item = fill(this.story.errand.item, { to: c.ask.to }); (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min }); }
     S.coming = null;
+    if (c.ask.kind === "reckoning") squareUp(this, c.who);
   }
 
   // --- The player's moves ---
@@ -214,8 +219,45 @@ export class Game {
   async attempt(work, isStep = false) {
     const before = this.S;
     this.S = structuredClone(before);
-    Object.assign(this.S, { trip: null, notice: null });
-    try { const out = await work(); this.tellPlainly(); if (!(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+    Object.assign(this.S, { trip: null, notice: null }); this.asides = [];
+    try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+  }
+
+  /** Code tells of a blow, or of getting away from one, in a line of its own. */
+  writeAsides() {
+    if (!this.asides.length) return;
+    const { S } = this, telling = this.asides.splice(0).join(" ");
+    S.story.push({ n: S.turn++, min: S.min, action: null, telling, can: null, gist: telling, place: scene(this).title, people: [], byCode: true });
+    S.notice = telling;
+  }
+
+  /** How the player shares out their points: once in a story, and for everything in it that can still be taken back to. */
+  choose(stats) {
+    if (this.S.stats) throw new Refusal("You have settled who you are already.");
+    const wrong = sheetFault(stats);
+    if (wrong) throw new Refusal(wrong);
+    this.past = this.past.map((S) => ({ ...S, stats: { ...stats } }));
+    this.S = { ...this.S, stats: { ...stats } };
+  }
+
+  /** Holds a thing ready, or puts it away again. */
+  hold(kind) {
+    return this.attempt(() => { if (kind !== null && !this.S.carried.includes(kind)) throw new Refusal("You do not carry that."); this.S.held = kind; }, true);
+  }
+  /** Puts something down where the player stands. */
+  lay(kind) {
+    return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("You do not carry that."); this.byHand(s, { do: "drop", id }, "You cannot put that down."); });
+  }
+  /** Buys off whoever has come to fight. */
+  pay() {
+    return this.attempt(() => {
+      const { S, story } = this, s = scene(this), id = s.carried.find((i) => s.ids[i].kind === story.money), to = S.foe && !S.foe.isMine && s.people.find((i) => s.ids[i].name === S.foe.who);
+      if (!to) throw new Refusal("Nobody here has come for a fight.");
+      if (!id) throw new Refusal("You have nothing to pay them with.");
+      const { who } = S.foe;
+      this.byHand(s, { do: "give", id, to }, "They will not take it.");
+      this.asides.push(`You hold out ${story.money}. ${who} weighs it in one hand, and lets it be.`);
+    });
   }
 
   undo() {
@@ -281,15 +323,14 @@ export class Game {
     return this.attempt(() => {
       const s = scene(this), id = [...s.loose, ...s.offered].find((x) => s.ids[x].kind === kind);
       if (!id) throw new Refusal("That is not here.");
-      const { reason } = applyAll(this, s, [{ do: "take", id }]);
-      if (reason) throw new Refusal("You cannot take that.");
+      this.byHand(s, { do: "take", id }, "You cannot take that.");
     });
   }
 
   /** One change the player makes with their own hands, by what it is done to. Everything goes past the same referee. */
   byHand(s, change, no) {
     const { reason } = applyAll(this, s, [change]);
-    if (reason) throw new Refusal(/locked/.test(reason) ? "It is locked." : no);
+    if (reason) throw new Refusal(reason.endsWith(ARMS_FULL) ? "Your arms are full. Put something down first." : /locked/.test(reason) ? "It is locked." : no);
   }
   /** The piece of furniture of that name in this room, as the scene knows it. */
   fixture(s, piece) { const id = Object.keys(s.ids).find((i) => s.ids[i].cls === "fixture" && s.ids[i].piece?.id === piece); if (!id) throw new Refusal("That is not here."); return id; }
@@ -312,6 +353,7 @@ export class Game {
    */
   search(piece) {
     return this.attempt(() => {
+      if (this.S.foe) throw new Refusal("Not with somebody here who means to fight you.");
       const { S } = this, room = S.node.room, minutes = this.looking(piece), known = room && (piece === `${room}#${FLOOR}` ? "the floor and walls" : this.holding.inRoom(room).find((p) => p.id === piece)?.kind);
       if (!known) throw new Refusal(room ? "That is not here." : "There is nothing here to search that way.");
       if (minutes === null) throw new Refusal("You have been over every inch of it. There is nothing more to find.");
@@ -330,6 +372,7 @@ export class Game {
 
   wait(until) {
     return this.attempt(() => {
+      if (this.S.foe) throw new Refusal("Not with somebody here who means to fight you.");
       const { reason } = applyAll(this, scene(this), [{ do: "wait", until }]);
       if (reason) throw new Refusal("Wait an hour, until evening, or until morning.");
     });
@@ -353,12 +396,12 @@ export class Game {
         if (!telling.trim()) wrong.push("the telling is empty");
         if (missing.length && n < TRIES) wrong.push(`left out of the telling: ${missing.map((x) => x.text).join(" | ")}`);
         // Tried on a copy, so that a list with a fault in it leaves nothing behind.
-        this.S = structuredClone(S);
+        this.S = structuredClone(S); this.asides = [];
         const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true });
         if (reason) wrong.push(reason);
         tries.push({ telling, wrong, tokens, seconds });
         if (!wrong.length) {
-          this.close(s, sound, isArrival, action, { ...answer, telling: [telling, ...this.sawInside(opened)].join(" ") }, s.news.filter((x) => !missing.includes(x)));
+          this.close(s, sound, isArrival, action, { ...answer, telling: [telling, ...this.sawInside(opened), ...this.asides.splice(0)].join(" ") }, s.news.filter((x) => !missing.includes(x)));
           this.log.push({ turn: S.turn, action, facts, changes: answer.changes ?? [], can: answer.can, telling, tries });
           return this.S.story.at(-1);
         }
@@ -385,17 +428,28 @@ export class Game {
     S.turn++;
     if (S.wounds >= 3) this.carriedHome();
     else if (!isAway) { this.keepCompany(); advance(this, isArrival ? 2 : TURN); }
+    this.holdFoe();
     sendSomebody(this);
   }
 
   /** People the player is talking to do not walk off in the middle of it. */
   keepCompany() { for (const name of presentAt(this, this.S.node)) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
 
+  /** Whoever is fighting the player moves with them, and does not stand there for ever. */
+  holdFoe() {
+    const { S } = this;
+    if (!S.foe) return;
+    if (S.min > S.foe.until || S.people[S.foe.who].hurt >= 3 || !presentAt(this, S.node).includes(S.foe.who)) standDown(this); else S.foe.at = { ...S.node };
+  }
+
   carriedHome() {
+    // Whoever did this has had what they came for, and so have those who sent them.
+    if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine) this.S.factions[faction].feel = Math.max(-1, this.S.factions[faction].feel); }
     const { S, ground } = this, inn = ground.ofKind(this.story.gather)[0] ?? ground.buildings[0], lost = S.carried.find((x) => x === this.story.money);
     if (lost) S.carried.splice(S.carried.indexOf(lost), 1);
     S.wounds = 2;
     this.arrive({ room: ground.hall(inn).id }, 600);
-    this.note("done", `${fill(this.story.waking.found, { place: inn.kind })}${lost ? this.story.waking.poorer : ""}`);
+    const told = `${fill(this.story.waking.found, { place: inn.kind })}${lost ? this.story.waking.poorer : ""}`;
+    this.note("done", told); this.asides.push(`${told}.`);
   }
 }

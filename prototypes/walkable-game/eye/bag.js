@@ -4,11 +4,20 @@
 const bare = (kind) => kind.replace(/^(an?|the|some) /i, "");
 const OTHER = "Odds and ends";
 
+/** The name a thing goes by in the world's own data: "the key of the …" is a door key. */
+export const nameIn = ({ like = [], things = {} } = {}, kind) => { const own = bare(kind); return things[own] ? own : like.find(([test]) => new RegExp(test, "i").test(own))?.[1] ?? own; };
+const has = (words, name) => new RegExp(`\\b(?:${words})s?\\b`, "i").test(name);
+/** How good a thing is to hit somebody with: 0 no use, 1 handy, 2 a real weapon. */
+export const gradeOf = (known = {}, kind) => { const name = nameIn(known, kind), { real, handy } = known.arms ?? {}; return real && has(real, name) ? 2 : handy && has(handy, name) ? 1 : 0; };
+/** Whether a thing takes up an arm. Whatever nobody has said is bulky is small. */
+export const isBulky = (known = {}, kind) => Boolean(known.bulky) && has(known.bulky, nameIn(known, kind));
+
 /** The first sort whose words are in the thing's name, or odds and ends. */
 export const sortOf = ({ sorts = [] } = {}, kind) => sorts.find((s) => new RegExp(`\\b(?:${s.words})s?\\b`, "i").test(bare(kind)))?.name ?? OTHER;
 
 /** What is wrong with a world's list of sorts, in words its writer can act on. Having none is allowed. */
-export function sortFaults({ sorts = [] } = {}) {
+export function sortFaults({ sorts = [], arms = {}, bulky } = {}) {
+  for (const [what, words] of [["arms.real", arms?.real], ["arms.handy", arms?.handy], ["bulky", bulky]]) if (words !== undefined) { try { if (typeof words !== "string" || !words.trim()) throw new Error(); new RegExp(words); } catch { return [`things: ${what} cannot be read as words to look for`]; } }
   if (!Array.isArray(sorts)) return ["things: sorts must be a list"];
   return sorts.flatMap((s, i) => {
     if (typeof s?.name !== "string" || !s.name.trim() || typeof s.words !== "string" || !s.words.trim()) return [`things: sort ${i + 1} needs a name and words`];

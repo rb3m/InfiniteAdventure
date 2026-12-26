@@ -1,5 +1,17 @@
 {
  "title": "The surveyor",
+ "stats": {
+  "might": { "name": "Might", "what": "force, endurance" },
+  "wits": { "name": "Wits", "what": "noticing, knowing, working out" },
+  "charm": { "name": "Charm", "what": "persuading, being liked" },
+  "guile": { "name": "Guile", "what": "sneaking, tricking, quick hands, dodging" }
+ },
+ "suggested": { "might": 4, "wits": 7, "charm": 5, "guile": 4 },
+ "folk": {
+  "strong": "blacksmith|woodcutter|charcoal burner|tanner",
+  "arms": { "blacksmith": "a forging hammer", "woodcutter": "a woodcutter's hatchet", "miller": "a heavy fire iron" },
+  "sent": "a hawthorn cudgel"
+ },
  "called": "the surveyor",
  "home": "parish",
  "money": "a purse of county silver",
@@ -49,6 +61,7 @@
  "visits": {
   "survey": "to put the case of {f} about the new map. They want this: {wish}. Their reason: {why}",
   "warning": "to warn the player that {f} have had enough of their meddling, and that they should leave the parish",
+  "reckoning": "because the player was warned and has not left off: {f} have had enough, and mean the player to be beaten for it",
   "demand": "because {f} think the player has {target}; they want it, and will ask politely once",
   "help": "to ask, on behalf of {f}, whether the player has come across {target} on their rounds, and to promise a good turn for it",
   "press": "to hear whether the player has decided about what {f} asked of the new map"
@@ -76,6 +89,7 @@
   "struck": "{you} struck {who}",
   "beaten": "{you} beat senseless {who}",
   "killed": "{you} killed {who}",
+  "foughtOff": "{you} knocked down {who}, who had come from {f} to give them a beating",
   "handed": "{you} found {thing} and handed it to {who}",
   "stole": "{you} took {thing} from the {piece} at the {place}",
   "broke": "{you} broke open the {piece} at the {place}"

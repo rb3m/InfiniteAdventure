@@ -1,6 +1,8 @@
 // What belongs to one story and not to the game: what the player is called, what the quarrel is about, what an errand looks like,
 // and how the things that happen are put into words. It is all in the world's own story file (see `data/alderweir.world.json`); the code knows only the gaps in it.
 
+import { fightFaults } from "./fight.mjs";
+
 /** Fills the gaps in a line. A gap with nothing to fill it is a fault in the story, so it is not passed over. */
 export const fill = (line, words = {}) => line.replace(/\{(\w+)\}/g, (gap, name) => { if (words[name] === undefined || words[name] === null) throw new Error(`nothing for ${gap} in "${line}"`); return words[name]; });
 
@@ -9,10 +11,10 @@ const MOVE = "x b f who sign neighbour to", NEEDS = {
   title: "", called: "", home: "", money: "", gather: "", style: "", "edge.road": "to", "edge.end": "", "waking.found": "place", "waking.poorer": "",
   "choice.heading": "", "choice.want": "wish", "choice.unknown": "", "choice.for": "", "choice.against": "", "choice.open": "", "choice.lacking": "", "choice.already": "", "choice.rule": "", "choice.didFor": "you f", "choice.didAgainst": "you f", "choice.note": "F wish",
   "choice.page.heading": "", "choice.page.for": "", "choice.page.against": "", "choice.page.open": "", "choice.page.unknown": "",
-  "visits.survey": "f wish why", "visits.warning": "f", "visits.demand": "f target", "visits.help": "f target", "visits.press": "f",
+  "visits.survey": "f wish why", "visits.warning": "f", "visits.demand": "f target", "visits.help": "f target", "visits.press": "f", "visits.reckoning": "f",
   "errand.item": "to", "errand.word": "", "errand.ask": "to f", "errand.thanks": "to first", "errand.says.oust": "f to", "errand.says.enemy": "f grudge", "errand.says.ally": "f enemy you", "errand.says.other": "f wish you",
   "errand.brought": "to f", "errand.fact": "f", "errand.read": "says", "errand.unread": "", "errand.sent": "to", "errand.closed": "says",
-  "deeds.forced": "you place", "deeds.struck": "you who", "deeds.beaten": "you who", "deeds.killed": "you who", "deeds.handed": "you thing who", "deeds.stole": "you thing piece place", "deeds.broke": "you piece place",
+  "deeds.forced": "you place", "deeds.struck": "you who", "deeds.beaten": "you who", "deeds.killed": "you who", "deeds.foughtOff": "you who f", "deeds.handed": "you thing who", "deeds.stole": "you thing piece place", "deeds.broke": "you piece place",
   "events.failedAtWork": "x f b", "events.failed": "x f b", "events.failedBy": "who", "events.failedHurt": "", "events.found": "x target room b", "events.foundMark": "room", "events.searched": "x room b", "events.searchedMark": "room",
   "events.brawl": "x y b f enemy loser", "events.brawlSetBack": "enemy", "events.brawlMark": "", "events.meeting": "x y b", "events.sold": "x side you what",
   ...Object.fromEntries(["step", "search", "failed", "brawl", "meeting", "sold"].map((k) => [`noises.${k}`, ""])),
@@ -38,6 +40,7 @@ export function storyFaults(story, { recipe, life, data } = {}) {
   if (!Array.isArray(story?.choice?.needs)) out.push("choice.needs must be a list, empty if the player needs nothing");
   for (const [i, s] of (Array.isArray(story?.sounds) ? story.sounds : (out.push("sounds must be a list"), [])).entries()) if (typeof s?.text !== "string" || !s.text || !(s.near || s.ground) || (s.near && !(s.within > 0)) || (s.when && !WHEN.includes(s.when))) out.push(`sounds[${i}] needs a text, a near with a within or a ground, and a when out of ${WHEN.join(", ")} if any`);
   if (!Array.isArray(story?.refuges)) out.push("refuges must be a list of building kinds"); if (!Array.isArray(story?.outOfTheWay)) out.push("outOfTheWay must be a list of kinds of ground");
+  out.push(...fightFaults(story ?? {}));
   if (!recipe || out.length) return out;
   // Then against the rest of the world: whatever it names must be there.
   const kinds = new Set(Object.values(recipe.kinds).flatMap((k) => k.buildings.map((b) => b.kind))), has = (what, kind) => { if (!kinds.has(kind)) out.push(`${what} names ${kind}, and there is no such building`); };

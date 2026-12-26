@@ -1,13 +1,18 @@
 {
+ "arms": {
+  "real": "sword|dagger|spear|axe|hatchet|pistol|musket|cutlass|sabre|halberd",
+  "handy": "fire iron|poker|cudgel|club|staff|hammer|pocketknife|knife|bottle|shard|jug|horseshoe|flint nodule|crowbar|spade|pitchfork|sickle"
+ },
+ "bulky": "sword|spear|axe|musket|halberd|staff|spade|pitchfork|anvil|cask|barrel|sack|crate|chest|chair|stool|bucket|cauldron|ladder|plank|log",
  "sorts": [
   { "name": "Keys", "words": "key" },
   { "name": "Letters and papers", "words": "letter|map|tally|note|notebook|book|ledger|deed|writ|scroll|page|paper|pamphlet|tablet" },
   { "name": "Money and valuables", "words": "purse|coin|penny|pennies|groat|shilling|money|amber|jewel|gem|ring|brooch|necklace|badge|pouch" },
-  { "name": "Weapons", "words": "sword|dagger|cutlass|spear|axe|bow|pistol|musket|club|cudgel" },
+  { "name": "Weapons", "words": "sword|dagger|cutlass|spear|axe|hatchet|bow|pistol|musket|club|cudgel|halberd" },
   { "name": "Light and fire", "words": "lantern|lamp|torch|torches|candle|beeswax|tinder|matches|charcoal" },
   { "name": "Food and herbs", "words": "bread|loaf|cheese|apple|pear|berries|meat|bacon|ham|egg|pie|cake|onion|thyme|herb|mushroom|ale|cider|wine|honey" },
   { "name": "Clothes and wool", "words": "shirt|cloak|coat|hat|cap|hood|glove|mitten|boot|shoe|scarf|shawl|belt|wool|yarn|cloth" },
-  { "name": "Tools", "words": "pocketknife|knife|knives|awl|graphite|pencil|quill|inkhorn|ink|sealing wax|shuttle|thimble|needle|needle-case|scissors|shears|hammer|chisel|saw|file|tongs|twine|rope|scoop|stamp|comb|oil" },
+  { "name": "Tools", "words": "fire iron|poker|crowbar|spade|pitchfork|sickle|pocketknife|knife|knives|awl|graphite|pencil|quill|inkhorn|ink|sealing wax|shuttle|thimble|needle|needle-case|scissors|shears|hammer|chisel|saw|file|tongs|twine|rope|scoop|stamp|comb|oil" },
   { "name": "Cups and dishes", "words": "jug|cup|mug|bowl|plate|dish|dishes|spoon|fork|bottle(?! shard)|flask|pot|pan|salt cellar" }
  ],
  "like": [
@@ -6608,6 +6613,11 @@
     ]
    },
    "look": "The tip of a cow's horn, polished, closed at the wide end with a brass collar and a cork. It is cold and heavier than it looks, and a dry black crust has gathered about the stopper."
-  }
+  },
+  "heavy fire iron": {"recipe": {"stuff": "iron", "colour": "#45413e", "stain": "#7a4630", "wear": 0.45, "parts": [{"op": "rod", "path": [[-19, 0.7, 0], [-6, 0.7, 0], [8, 0.7, 0], [15, 0.7, 0], [18, 0.7, 1.6], [17.4, 0.7, 3.4]], "thick": [0.7, 0.65, 0.6, 0.55, 0.5, 0.15]}, {"op": "turned", "profile": [[0, 0], [1.1, 0.3], [1.4, 1.2], [1.1, 2.1], [0, 2.4]], "smooth": true, "turn": [0, 0, 90], "at": [-19, 0.7, 0]}]}, "look": "Cold and surprisingly heavy, a square bar drawn out by the hammer to a hooked point. The knob at the other end is worn smooth, and black scale comes off on the palm."},
+  "hawthorn cudgel": {"recipe": {"stuff": "wood", "colour": "#6b4a2c", "stain": "#33231a", "wear": 0.35, "parts": [{"op": "rod", "path": [[-20, 1.5, 0], [-8, 1.6, 0.6], [6, 1.8, -0.4], [14, 2.1, 0]], "thick": [1, 1.1, 1.4, 1.9]}, {"op": "lump", "size": [8, 5.4, 5.6], "rough": 0.6, "at": [16, 2.4, 0]}]}, "look": "Hard, close-grained wood with the bark scraped away, swelling to a knotted head. It is heavier at one end than looks natural, and the narrow end is dark and smooth from the hand."},
+  "forging hammer": {"recipe": {"stuff": "wood", "colour": "#8a6238", "stain": "#4a321d", "wear": 0.35, "parts": [{"op": "rod", "path": [[-15, 2, 0], [-4, 2, 0.3], [13, 2, 0]], "thick": [1.2, 1, 1.15], "flat": 0.8}, {"op": "plate", "stuff": "iron", "colour": "#55524f", "stain": "#7d4a2c", "wear": 0.4, "outline": [[-2, -5], [2, -5], [2.2, -2], [2, 2], [1, 5.5], [-1, 5.5], [-2, 2], [-2.2, -2]], "thick": 4, "bevel": 0.4, "at": [13, 0, 0]}]}, "look": "The iron head is dense and cold, one face dished and bright from striking and the other drawn to a blunt wedge. The ash handle is scorched along one side and polished by sweat."},
+  "woodcutter's hatchet": {"recipe": {"stuff": "wood", "colour": "#9a7143", "stain": "#52381f", "wear": 0.3, "parts": [{"op": "rod", "path": [[-16, 1.3, -0.8], [-6, 1.3, 0.5], [6, 1.3, 0.2], [14, 1.3, 0]], "thick": [1.3, 1, 1, 1.1], "flat": 0.75}, {"op": "plate", "stuff": "steel", "colour": "#8f9498", "stain": "#5d4a3c", "wear": 0.35, "outline": [[9.5, -2], [13.5, -2], [14, 2], [16, 8], [7.5, 8], [9.5, 2]], "thick": 1.7, "bevel": 0.5, "at": [0, 0.4, 0]}]}, "look": "The steel bit is nicked but keen along its whole curve, and the cheeks above it are brown with old sap. The haft bends a little to fit the hand, and the weight swings forward by itself."},
+  "old short sword": {"recipe": {"stuff": "steel", "colour": "#9aa0a3", "stain": "#6e4c38", "wear": 0.4, "parts": [{"op": "plate", "outline": [[-8, -1.7], [14, -1.4], [21, 0], [14, 1.4], [-8, 1.7]], "thick": 0.6, "bevel": 0.25, "at": [0, 0.9, 0]}, {"op": "rod", "stuff": "brass", "colour": "#9c7a38", "stain": "#54401f", "wear": 0.35, "path": [[-8.3, 1.2, -4.4], [-8.3, 1.2, 0], [-8.3, 1.2, 4.4]], "thick": [0.8, 0.6, 0.8]}, {"op": "rod", "stuff": "leather", "colour": "#4a3324", "stain": "#23180f", "wear": 0.4, "path": [[-8, 1.2, 0], [-12, 1.2, 0], [-16.5, 1.2, 0]], "thick": [0.95, 1.15, 0.95]}, {"op": "turned", "stuff": "brass", "colour": "#9c7a38", "stain": "#54401f", "wear": 0.35, "profile": [[0, 0], [1.5, 0.4], [1.7, 1.4], [1.3, 2.3], [0, 2.7]], "smooth": true, "turn": [0, 0, 90], "at": [-17, 1.2, 0]}]}, "look": "Broad, straight and heavier than it looks, with rust freckled along a blade that has still kept its edge. The leather of the grip is cracked and dry, and the brass guard has gone brown."}
  }
 }

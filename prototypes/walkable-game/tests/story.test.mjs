@@ -89,7 +89,7 @@ test("a story with something missing or wrong says what, and does not start", ()
 
 test("nothing of Alderweir's business is left in the code", () => {
   // Comments may speak of it, and so may the line that reads the first story's oldest saves.
-  const files = ["changes", "factions", "game", "ground", "heights", "looks", "master", "masks", "painter", "people", "routes", "scene", "view"].map((n) => [`src/${n}.mjs`, `../src/${n}.mjs`]).concat([["eye/main.js", "../eye/main.js"]]);
+  const files = ["changes", "factions", "fight", "game", "ground", "heights", "looks", "master", "masks", "painter", "people", "routes", "scene", "view"].map((n) => [`src/${n}.mjs`, `../src/${n}.mjs`]).concat([["eye/main.js", "../eye/main.js"]]);
   for (const [name, path] of files) {
     const lines = readFileSync(new URL(path, import.meta.url), "utf8").split("\n").filter((l) => !/^\s*(\/\/|\/?\*)/.test(l) && !/const KINDS = \{ "to put the case"|l\.item === |You brought \$\{l\.to\}/.test(l));
     // Only words inside quotes can reach the player.

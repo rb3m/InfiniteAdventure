@@ -263,7 +263,7 @@ test("a kept door is barred until somebody is talked round", async () => {
   g.arrive({ at: g.ground.door(shrine) }, 0);
   const door = () => { const s = scene(g); return s.ways.find((w) => s.ids[w.id].building === shrine.id).id; };
   await assert.rejects(g.walk({ way: door() }), /standing in the way/);
-  while (!scene(g).rolls.normal) g.S.turn++;
+  while (!scene(g).rolls.charm.normal) g.S.turn++;
   await g.turn("Let me by", says([{ do: "allow", id: door() }]));
   await g.walk({ way: door() });
   assert.equal(g.S.node.room, g.ground.hall(shrine).id);
@@ -804,7 +804,7 @@ test("a double agent speaks for one side and acts for the other, and can be foun
   assert.ok(!JSON.stringify([view(g), look(g)]).includes("truly serves"));
   let s = meet(g, seen.witness);
   g.hear(seen, "told", seen.witness);
-  for (g.S.turn = 900; g.S.turn < 960 && !(s = meet(g, agent)).rolls.normal; g.S.turn++);
+  for (g.S.turn = 900; g.S.turn < 960 && !(s = meet(g, agent)).rolls.charm.normal; g.S.turn++);
   const id = idOf(s, (t) => t.cls === "heart");
   assert.ok(id, "faced with it, they may");
   await g.turn("You were seen.", says([{ do: "tell", id }]));

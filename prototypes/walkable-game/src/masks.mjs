@@ -2,8 +2,9 @@
 // they speak for. Who they are is settled when a story begins, by its seed or by its own data. The game always
 // knows the truth, so every lie is written down as one, and what people do can give them away.
 import { random } from "../../walkable-tests/world/src/geometry.js";
+import { passes, statOf } from "./fight.mjs";
 
-const LIARS = 0.15, GUARDED = 0.25, KEEPS = { plain: 0.97, guarded: 0.8, false: 0.35 };
+const READING = 14, LIARS = 0.15, GUARDED = 0.25, KEEPS = { plain: 0.97, guarded: 0.8, false: 0.35 };
 
 /** { nature: plain, guarded or false, heart: the faction they truly serve, if not the one they speak for }. */
 export function newMasks(data, seed) {
@@ -62,9 +63,12 @@ export function maskLines(g, id, name, rolls, ownUp) {
   const { S } = g, { nature, heart } = S.masks[name], out = [], proof = proofAgainst(g, name), side = g.factionOf(name);
   if (isDouble(g, name)) {
     if (S.known.hearts.includes(name)) out.push(`${id} has owned up to the player that they serve ${heart} while passing for one of ${side}. Others do not know`);
-    else out.push(`${id} passes for one of ${side} and speaks for them, but truly serves ${heart}, and wants what ${heart} want. What they say is meant to sound loyal while it helps ${heart}. They deny it smoothly${proof.length && rolls.normal ? `, but if the player faces them with what is known against them they may own up (then tell ${ownUp()})` : ", whatever is said, and nothing they say or do in this scene may give it away"}`);
+    else out.push(`${id} passes for one of ${side} and speaks for them, but truly serves ${heart}, and wants what ${heart} want. What they say is meant to sound loyal while it helps ${heart}. They deny it smoothly${proof.length && rolls.charm.normal ? `, but if the player faces them with what is known against them they may own up (then tell ${ownUp()})` : ", whatever is said, and nothing they say or do in this scene may give it away, beyond what a line about studying them allows"}`);
   } else if (nature === "false") out.push(`${id} is a liar${heart && !side ? `, and is paid by ${heart} to be one` : ""}. They may misstate their own feelings, reasons and plans, and lie about facts only as listed for them. They never admit to being false unless caught out`);
   else if (nature === "guarded") out.push(`${id} keeps their own counsel: they say less than they think, and may let it be seen that there is more`);
+  // Once a day each: looking at the same face again shows nothing new.
+  const isRead = passes(random(S.seed, "read", name, Math.floor(S.min / 1440)).whole(1, 20), statOf(g, "wits"), READING);
+  out.push(`if the player studies ${id} for signs of a lie: ${!isRead ? "they cannot tell" : nature === "false" ? "something about them rings false, though not what or why" : nature === "guarded" ? "they are holding something back, though not what" : "they seem to mean what they say"}`);
   for (const l of S.lies.filter((x) => x.who === name)) out.push(`${id} has lied to the player, saying: ${l.text}. The truth: ${S.events[l.event - 1].text}. They hold to the lie${S.events[l.event - 1].heard !== null ? ", but the player has since heard the truth: faced with it they squirm, call it a mistake or grow angry" : ""}`);
   for (const d of S.deals.filter((x) => x.with === name && x.meant === false && x.done === undefined)) out.push(`${id} does not mean to keep their own side of what was agreed ("${d.what}"), and says otherwise if asked`);
   return out;

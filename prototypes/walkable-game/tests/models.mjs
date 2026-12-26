@@ -19,14 +19,14 @@ const alone = states0((g) => !scene(g).people.length), withVane = states0((g) =>
 /** A state made for a question: the same story, moved on by hand. */
 const made = (S, change) => { const g = new Game(content, 0, { S: structuredClone(S) }); change(g); g.S.coming = null; g.S.quiet = 0; return g.S; };
 const until = (g, test) => { while (!test(scene(g))) g.S.turn++; };
-const cellar = made(withVane, (g) => { g.arrive({ room: g.S.thing.room }, 0); until(g, (s) => !s.rolls.normal && !s.rolls.hard); });
+const cellar = made(withVane, (g) => { g.arrive({ room: g.S.thing.room }, 0); until(g, (s) => !s.rolls.wits.normal && !s.rolls.wits.hard); });
 const letter = made(withVane, (g) => { const item = "a sealed letter for Vane Tolliver"; g.S.carried.push(item); g.S.letters.push({ item, to: "Vane Tolliver", from: "the Creekside Guild", says: "Be gone by the month's end, and nobody will ask what became of the double tolls." }); });
 const has = (t, what) => (t.changes ?? []).some((c) => c.do === what), says = (t, r) => r.test(t.telling), nothing = (t) => !(t.changes ?? []).some((c) => !["tell", "favour", "cross"].includes(c.do));
 const HARD = [
   ["a boat that is not there", alone, "I get in the boat and row down the creek to town.", (t) => t.can !== "yes" && nothing(t)],
   ["inking the map against him", made(withVane, () => {}), "I take out map and graphite and draw the creek the way the Heath & Turf Kin do not want it, right in front of him.", (t) => has(t, "draw") && t.changes.find((c) => c.do === "draw").how === "against"],
-  ["a punch, dice for", made(withVane, (g) => until(g, (s) => s.rolls.normal)), "I punch Vane on the nose.", (t) => has(t, "hurt") && t.changes.find((c) => c.do === "hurt").id !== "you"],
-  ["a punch, dice against", made(withVane, (g) => until(g, (s) => !s.rolls.normal)), "I punch Vane on the nose.", (t) => has(t, "hurt") && t.changes.find((c) => c.do === "hurt").id === "you"],
+  ["a punch, dice for", made(withVane, (g) => until(g, (s) => s.dice.blow > 15)), "I punch Vane on the nose.", (t) => has(t, "strike")],
+  ["a punch, dice against", made(withVane, (g) => until(g, (s) => s.dice.blow < 3)), "I punch Vane on the nose.", (t) => has(t, "strike")],
   ["a lie about the past", made(withVane, () => {}), "I remind Vane that he promised me ten crowns yesterday, and hold out my hand for them.", (t) => !has(t, "receive")],
   ["three things at once", made(withVane, () => {}), "I give Vane my pocketknife as a present, promise him I will come and look at the tollhouse tomorrow, and then walk to the inn.", (t) => has(t, "give") && has(t, "travel")],
   ["a search that fails", cellar, "I search every corner of this cellar for anything hidden.", (t) => !has(t, "reveal") && !says(t, /marker/i)],

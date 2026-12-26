@@ -1,6 +1,7 @@
 // Small things from short recipes: plates cut to an outline, forms turned as on a lathe, lumps with pieces broken off, and rods
 // that bend and taper. A recipe is data, written once; nothing here knows what it is making.
 // `three` is handed in, so that the same code draws on the page and checks in node.
+import { nameIn } from "./bag.js";
 import { random } from "./random.js";
 
 const CM = 0.01, RAD = Math.PI / 180, MOST = 4000, SPARE = 1.1, PARTS = 16;
@@ -193,7 +194,4 @@ function surface(T, face) {
 }
 
 /** What the story's data has on a kind of thing, whatever article it goes by: { recipe, look }, or nothing. */
-export function entryFor({ like = [], things = {} } = {}, kind) {
-  const bare = kind.replace(/^(an?|the) /i, "");
-  return things[bare] ?? things[like.find(([test]) => new RegExp(test, "i").test(bare))?.[1]] ?? null;
-}
+export const entryFor = (known = {}, kind) => known.things?.[nameIn(known, kind)] ?? null;

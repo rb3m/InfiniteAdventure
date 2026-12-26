@@ -26,6 +26,9 @@ export class Holding {
       p.things = rng.shuffle(rules.stores[p.rule.store].filter((t) => !used.has(t))).slice(0, rng.pick(rules.how_many));
       for (const t of p.things) used.add(t);
     }
+    // Something to fight with, in some houses. It has dice of its own, so that everything else lies where it always did.
+    const lot = random(this.seed, "arms", b.id), chests = pieces.filter((p) => p.rule?.hasLid);
+    if (rules.arms && chests.length && lot() < rules.arms.chance) lot.pick(chests).things.push(lot.pick(rules.arms.things));
     // One lock for each name in the whole land, so that a key opens one thing and nothing else.
     const isTaken = (kind) => this.ground.buildings.some((o) => o.kind === b.kind && o.id < b.id && this.ground.rooms(o).some((r) => r.furniture.some((f) => f.kind === kind))), locked = [];
     for (const p of pieces) if (p.rule && rng() < p.rule.locks && !locked.some((q) => q.kind === p.kind) && !isTaken(p.kind)) locked.push(p);
@@ -74,6 +77,7 @@ export function holdingFaults(rules, hasShape) {
   }
   if (!Array.isArray(rules.how_many) || !rules.how_many.length || !rules.how_many.every((n) => Number.isInteger(n) && n >= 0)) out.push("how_many must be a list of whole numbers");
   if (!Array.isArray(rules.looking) || rules.looking.length !== 3 || !rules.looking.every((n) => n > 0)) out.push("looking must be three lengths of time in minutes");
-  for (const t of new Set(Object.values(rules.stores).flat())) if (!hasShape(t)) out.push(`${t} has no shape or description`);
+  if (rules.arms !== undefined && (!isNames(rules.arms?.things) || !(rules.arms.chance >= 0 && rules.arms.chance <= 1))) return [...out, "arms needs a list of things and a chance between 0 and 1"];
+  for (const t of new Set([...Object.values(rules.stores).flat(), ...(rules.arms?.things ?? [])])) if (!hasShape(t)) out.push(`${t} has no shape or description`);
   return out;
 }

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { STEPS } from "../src/factions.mjs";
 import { Game, Refusal } from "../src/game.mjs";
+import { armful, sheetFault } from "../src/fight.mjs";
 import { far } from "../src/ground.mjs";
 import { presentAt, whereIs } from "../src/people.mjs";
 import { scene } from "../src/scene.mjs";
@@ -30,6 +31,9 @@ export function faults(g) {
   // The lost thing is in exactly one place.
   const lying = [...Object.values(S.loose).flat(), ...Object.values(S.boxes).flatMap((b) => b.things)].filter((t) => t === g.thingName).length, carried = S.carried.filter((t) => t === g.thingName).length;
   say(lying + carried + (S.thing.holder && S.thing.holder !== "you" ? 1 : 0) + (!S.thing.found && !S.thing.holder ? 1 : 0) === 1, "the lost thing is in no place, or in several");
+  if (S.foe) say(S.people[S.foe.who]?.hurt < 3 && presentAt(g, S.node).includes(S.foe.who), "somebody who is not here is fighting the player");
+  say(armful(g).has <= armful(g).limit, "the player carries more than they can");
+  say(!S.stats || !sheetFault(S.stats), "the player's stats are impossible");
   say(S.wounds >= 0 && S.wounds < 3, "the player's wounds are impossible");
   if (S.trip?.canGo && !S.been.includes(S.trip.building)) out.push("the player was offered a trip to a place they have not been");
   return [...out, ...pageLeaks(g), ...eyeLeaks(g)];
@@ -65,13 +69,13 @@ function eyeLeaks(g) {
   return out;
 }
 
-const CHANGES = ["open", "close", "unlock", "force", "take", "drop", "give", "receive", "reveal", "go", "travel", "wait", "allow", "tell", "deal", "favour", "cross", "draw", "hurt"];
+const CHANGES = ["open", "close", "unlock", "force", "take", "drop", "give", "receive", "reveal", "go", "travel", "wait", "allow", "tell", "deal", "favour", "cross", "draw", "hurt", "strike", "struck", "calm", "kill"];
 /** A game master who proposes anything at all, sensible or not. */
 export function wildMaster(g, rng) {
   return async () => {
     const s = scene(g), ids = Object.keys(s.ids), of = (cls) => ids.filter((i) => s.ids[i].cls === cls), one = (list) => (list.length ? rng.pick(list) : "x9");
-    const boxes = ids.filter((i) => s.ids[i].cls === "fixture" && s.ids[i].piece), fit = { open: [...of("way"), ...boxes], force: [...of("way"), ...boxes], unlock: [...of("way"), ...boxes], take: of("loose").concat(of("offered"), of("stored")), drop: of("carried"), give: of("carried"), receive: of("person"), reveal: of("secret"), travel: of("known"), tell: [...of("news"), ...of("faction"), ...of("known"), ...of("lore")], deal: of("person"), draw: of("faction"), hurt: [...of("person"), "you"], favour: [...of("person"), ...of("faction")], cross: [...of("person"), ...of("faction")] };
-    const changes = Array.from({ length: rng.whole(0, 3) }, () => { const what = rng.pick(CHANGES); return { do: what, id: rng() < 0.9 ? one(fit[what] ?? of("way")) : one(ids), to: one([...of("person"), ...boxes]), what: "a heel of bread", how: rng.pick(["for", "against"]), until: rng.pick(["hour", "evening", "morning", "never"]) }; });
+    const boxes = ids.filter((i) => s.ids[i].cls === "fixture" && s.ids[i].piece), fit = { open: [...of("way"), ...boxes], force: [...of("way"), ...boxes], unlock: [...of("way"), ...boxes], take: of("loose").concat(of("offered"), of("stored")), drop: of("carried"), give: of("carried"), receive: of("person"), reveal: of("secret"), travel: of("known"), tell: [...of("news"), ...of("faction"), ...of("known"), ...of("lore")], deal: of("person"), draw: of("faction"), hurt: [...of("person"), "you"], strike: of("person"), struck: of("person"), calm: of("person"), kill: of("person"), favour: [...of("person"), ...of("faction")], cross: [...of("person"), ...of("faction")] };
+    const changes = Array.from({ length: rng.whole(0, 3) }, () => { const what = rng.pick(CHANGES); return { do: what, id: rng() < 0.9 ? one(fit[what] ?? of("way")) : one(ids), to: one([...of("person"), ...boxes]), what: "a heel of bread", how: rng.pick(["for", "against"]), until: rng.pick(["hour", "evening", "morning", "never"]), ...(rng() < 0.3 && of("carried").length ? { with: rng.pick(of("carried")) } : {}) }; });
     return { answer: { needs: [], can: rng() < 0.8 ? "yes" : "no", why: "", telling: rng() < 0.05 ? "You go north." : rng() < 0.6 ? s.news.map((n) => n.text.replace(/\{(\w+)\}/g, "off").replace(/\b[a-z]\d+\b/g, "they")).join(" ").replace(/\b(north|south|east|west)\w*/gi, "") + (g.S.coming ? ` ${g.S.coming.stage ? `"I am ${g.S.coming.who}."` : ""}` : "") || "Something comes of it." : "Something comes of it.", gist: "It happened.", changes }, tokens: 1, seconds: 0 };
   };
 }
@@ -83,6 +87,8 @@ export async function wander(seed, steps, watch, salt = "") {
   for (let i = 0; i < steps; i++) {
     const s = scene(g), roll = rng(), known = [...g.S.been, ...(rng() < 0.2 ? g.S.known.places : [])], at = g.spot();
     try {
+      // Now and then something of one's own is readied or laid down, and an angry visitor is paid.
+      if (roll > 0.97) { const kind = rng.pick([...g.S.carried, "nothing"]); if (g.S.foe && rng() < 0.5) await g.pay(); else if (rng() < 0.6) await g.hold(rng() < 0.3 ? null : kind); else await g.lay(kind); }
       const pieces = g.S.node.room ? g.holding.inRoom(g.S.node.room) : [], boxes = pieces.filter((p) => p.rule);
       if (pieces.length && rng() < 0.35) {
         const p = rng.pick(boxes.length ? boxes : pieces), what = rng();

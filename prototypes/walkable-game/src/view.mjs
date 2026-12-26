@@ -2,6 +2,7 @@
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { far, worldOf } from "./ground.mjs";
+import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } from "./fight.mjs";
 import { figureOf } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
 import { clock, scene, strangerWords, WOUNDS } from "./scene.mjs";
@@ -55,7 +56,18 @@ function personView(g, name, isHere) {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(p), role: isKnown ? p.role : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
+    ...(isHere && one.hurt < 3 && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };
+}
+
+/** Who the player is. Until they have shared out their points, everything is middling. */
+const sheet = (g) => ({ isChosen: Boolean(g.S.stats), points: POINTS, list: STATS.map((k) => ({ key: k, ...statWords(g, k), value: statOf(g, k), suggested: g.story.suggested?.[k] ?? POINTS / STATS.length })) });
+/** Whoever is fighting the player, and whether money would settle it. */
+function foeView(g) {
+  const { S } = g;
+  if (!S.foe) return null;
+  const { key, name, words } = personView(g, S.foe.who, true);
+  return { key, who: name ?? words, purse: !S.foe.isMine && S.carried.includes(g.story.money) ? g.story.money : null };
 }
 
 /** Outdoors a door is just the building it belongs to. */
@@ -73,6 +85,7 @@ export function view(g) {
     title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : x.plain, state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried],
+    stats: sheet(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: S.known.factions.map((name) => ({ name, feeling: FEELINGS[S.factions[name].feel], wish: S.known.wishes.includes(name) ? g.faction(name).survey : null, drawn: S.survey[name] ?? null })),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),

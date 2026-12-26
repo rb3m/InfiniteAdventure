@@ -1,0 +1,194 @@
+// Stats, dice and blows. Every die is thrown before the game master is asked, so it reads what comes of a thing
+// and never decides it. The game master says that somebody struck; what the blow did is worked out here.
+import { random } from "../../walkable-tests/world/src/geometry.js";
+import { gradeOf, isBulky } from "../eye/bag.js";
+import { far } from "./ground.mjs";
+import { fill } from "./story.mjs";
+
+export const STATS = ["might", "wits", "charm", "guile"], POINTS = 20, LEAST = 1, MOST = 10;
+const PLAIN = 5, NEED = { easy: 10, normal: 14, hard: 18 }, METTLE = ["weak", "able", "dangerous"], METTLE_NEEDS = [10, 14, 18];
+/** What a weapon adds for each step it is better: bare hands, something handy, a real weapon. */
+const EDGE = 2, LEASH = 6, FIGHT = 60;
+const WORDS = { might: ["Might", "force, endurance"], wits: ["Wits", "noticing, knowing, working out"], charm: ["Charm", "persuading, being liked"], guile: ["Guile", "sneaking, tricking, quick hands, dodging"] };
+
+/** One throw of a twenty-sided die. A 20 always does it and a 1 never does. */
+export const passes = (roll, bonus, need) => roll === 20 || (roll !== 1 && roll + bonus >= need);
+export const chance = (bonus, need) => Math.max(1, Math.min(19, 21 - need + bonus)) / 20;
+
+/**
+ * By how much a blow must win to fell somebody at once, or lose to be paid back, or paid back twice over. Settled by playing
+ * whole fights (tests/fights.mjs): two or three exchanges in a row are far kinder to the player than the odds of one.
+ */
+const FELLS = 12, COSTS = -2, COSTS_TWICE = -8;
+/** What one exchange of blows does: how far the other is knocked down, and how badly the player is hurt. */
+export function blow(roll, bonus, need) {
+  const margin = roll + bonus - need;
+  if (passes(roll, bonus, need)) return { them: roll === 20 || margin >= FELLS ? 2 : 1, you: 0 };
+  return { them: 0, you: margin <= COSTS_TWICE ? 2 : roll === 1 || margin <= COSTS ? 1 : 0 };
+}
+
+// --- The player ---
+
+/** What a stat is called in this story, and what it is for. */
+export const statWords = (g, key) => { const own = g.story.stats?.[key]; return { name: own?.name ?? WORDS[key][0], what: own?.what ?? WORDS[key][1] }; };
+export const statOf = (g, key) => g.S.stats?.[key] ?? PLAIN;
+/** Wounds tell on the body, not on the tongue or the head. */
+const bodily = (g, key) => statOf(g, key) - (key === "might" || key === "guile" ? g.S.wounds : 0);
+
+/** What is wrong with a way of sharing out the points, or null. */
+export function sheetFault(stats) {
+  if (!stats || typeof stats !== "object" || Object.keys(stats).sort().join() !== [...STATS].sort().join()) return "Every stat needs a number.";
+  const list = STATS.map((k) => stats[k]);
+  if (!list.every((n) => Number.isInteger(n) && n >= LEAST && n <= MOST)) return `Each stat is a whole number from ${LEAST} to ${MOST}.`;
+  return list.reduce((a, b) => a + b, 0) === POINTS ? null : `There are ${POINTS} points to share out.`;
+}
+
+/** This turn's throws, and what they settle for each stat. The same turn always throws the same. */
+export function throwDice(g) {
+  const rng = random(g.S.seed, "dice", g.S.turn), dice = Object.fromEntries([...STATS, "blow", "dodge"].map((k) => [k, rng.whole(1, 20)]));
+  const rolls = Object.fromEntries(STATS.map((k) => [k, Object.fromEntries(Object.entries(NEED).map(([tier, need]) => [tier, passes(dice[k], bodily(g, k), need)]))]));
+  return { dice, rolls, refusal: rng.whole(0, 4) };
+}
+
+/** What the player holds ready, if they still have it. */
+export const heldBy = (S) => (S.held && S.carried.includes(S.held) ? S.held : null);
+
+/** How many bulky things the player carries, and how many they can. Small things never count. */
+export const armful = (g) => ({ has: g.S.carried.filter((k) => isBulky(g.things, k)).length, limit: 1 + Math.floor(statOf(g, "might") / 3) });
+export const hasRoomFor = (g, kind) => { const { has, limit } = armful(g); return !isBulky(g.things, kind) || has < limit; };
+
+// --- Everybody else ---
+
+/** Weak, able or dangerous: 0, 1 or 2. It follows from their trade and their years, unless the story says it outright. */
+export function mettleOf(g, name) {
+  const p = g.person(name), told = METTLE.indexOf(p.mettle), { strong, frail } = g.story.folk ?? {}, is = (words) => Boolean(words) && new RegExp(`\\b(?:${words})\\b`, "i").test(p.role);
+  return told >= 0 ? told : Math.max(0, Math.min(2, 1 + (is(strong) ? 1 : 0) - (is(frail) ? 1 : 0) - (p.age === "old" ? 1 : 0)));
+}
+/** What somebody would fight with: the tool of their trade where they work, or whatever they brought for the purpose. */
+export function armsOf(g, name) {
+  const { S } = g, one = S.people[name], folk = g.story.folk ?? {}, own = folk.arms?.[g.person(name).role] ?? null;
+  if (one.disarmed) return null;
+  if ((S.foe?.who === name && !S.foe.isMine) || (S.coming?.who === name && S.coming.ask.kind === "reckoning")) return own ?? folk.sent ?? null;
+  return S.node.room && g.ground.building(S.node.room).id === one.work ? own : null;
+}
+const needOf = (g, name) => { const arms = armsOf(g, name); return METTLE_NEEDS[mettleOf(g, name)] + (arms ? EDGE * gradeOf(g.things, arms) : 0); };
+const bonusWith = (g, kind) => bodily(g, "might") + (kind ? EDGE * gradeOf(g.things, kind) : 0);
+
+/** How a fight with somebody looks from where the player stands, with what they hold ready. */
+export function matchFor(g, name) {
+  const c = chance(bonusWith(g, heldBy(g.S)), needOf(g, name));
+  return c >= 0.75 ? "You could take them" : c >= 0.5 ? "A fair match for you" : "More than a match for you";
+}
+
+const callThem = (g, name) => (g.S.known.people.includes(name) ? name : `the ${g.person(name).age === "old" ? "old " : ""}${g.person(name).sex}`);
+const capital = (t) => t[0].toUpperCase() + t.slice(1);
+const isUp = (g, name) => g.S.people[name].hurt < 3;
+
+// --- What the game master is told ---
+
+function outcome(g, dice, id, name, kind) {
+  const { them, you } = blow(dice.blow, bonusWith(g, kind), needOf(g, name));
+  if (them) return g.S.people[name].hurt + them >= 2 ? `${id} goes down senseless` : `${id} is hurt but still up`;
+  return you ? `${id} gets the better of it and the player ${g.S.wounds + you >= 3 ? "goes down" : you > 1 ? "is badly hurt" : "is hurt"}` : "neither lands a blow that counts";
+}
+
+/** What the dice have settled for a blow at anybody here, with each thing worth hitting them with. */
+export function blowLines(g, s) {
+  const { S } = g, up = s.people.filter((id) => isUp(g, s.ids[id].name)).slice(0, 8), held = heldBy(S);
+  const all = [...s.carried, ...s.loose].filter((id) => gradeOf(g.things, s.ids[id].kind) > 0), kinds = new Set();
+  const tools = all.filter((id) => { const k = s.ids[id].kind; return kinds.has(k) ? false : kinds.add(k); }).slice(0, 5);
+  return up.map((id) => {
+    const { name } = s.ids[id], arms = armsOf(g, name), by = new Map();
+    for (const [words, kind] of [["bare hands, or anything not listed", null], ...tools.map((t) => [`with ${t}`, s.ids[t].kind])]) { const o = outcome(g, s.dice, id, name, kind); by.set(o, [...(by.get(o) ?? []), words]); }
+    return `${id} is ${METTLE[mettleOf(g, name)]} in a fight${arms ? `, and has ${arms}` : ""}. If the player strikes at them now: ${[...by].map(([o, how]) => (by.size === 1 ? `however they do it, ${o}` : `${how.join(", ")}: ${o}`)).join("; ")}`;
+  }).concat(held && up.length ? [`the player holds ${held} ready in plain sight, so people are wary, and a blow is struck with it unless they say otherwise`] : []);
+}
+
+/** Somebody here who means to fight: what each way out of it would come to. */
+export function foeLines(g, s) {
+  const { S } = g, id = S.foe && s.people.find((x) => s.ids[x].name === S.foe.who);
+  if (!id) return [];
+  const purse = s.carried.find((c) => s.ids[c].kind === g.story.money);
+  return [
+    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
+    `if the player tries to talk ${id} out of it: ${s.rolls.charm.normal ? `it works (calm ${id})` : "it does not work this turn"}`,
+    ...(purse && !S.foe.isMine ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
+    `if the player goes out through a way here, code tells how they got clear. Out of doors they run on their own feet, on screen: do not tell it`,
+    `if the player does anything else but strike, ${id} strikes at them (list struck ${id}): the player ${dodges(g, s.dice, S.foe.who) ? "gets out of the way" : S.wounds >= 2 ? "goes down" : "is hurt"}`,
+  ];
+}
+const dodges = (g, dice, name) => passes(dice.dodge, bodily(g, "guile"), needOf(g, name));
+
+// --- What comes of it ---
+
+const swing = (g, name, isMine) => { const { S } = g; S.foe = { who: name, faction: g.factionOf(name), at: { ...S.node }, until: S.min + FIGHT, isMine }; };
+
+/** Somebody has come for a fight, and has said so. */
+export const squareUp = (g, name) => { if (isUp(g, name)) swing(g, name, false); };
+
+/** They are done with it, and go about their business. */
+export function standDown(g) {
+  const { S } = g, one = S.people[S.foe.who];
+  if (one.post && one.hurt < 3) one.post = { node: { ...S.foe.at }, until: S.min };
+  S.foe = null;
+}
+
+/**
+ * The player strikes at somebody. `with` is the name of what they use, or nothing. `out` is what the other rules lend:
+ * recall, sway and deed. Whoever is struck at and can fight back does so from then on.
+ */
+export function strike(g, s, name, kind, { recall, sway, deed }) {
+  const { S } = g, one = S.people[name], faction = g.factionOf(name), wasFoe = S.foe?.who === name, isSent = wasFoe ? !S.foe.isMine : S.coming?.who === name && S.coming.ask.kind === "reckoning";
+  const arms = armsOf(g, name), { them, you } = blow(s.dice.blow, bonusWith(g, kind), needOf(g, name)), you_ = { you: g.called, who: name };
+  if (kind) S.held = kind;
+  one.feel = -3;
+  S.wounds = Math.min(3, S.wounds + you);
+  if (!them) {
+    if (!wasFoe && !isSent) { recall("the player went for them with intent to hurt"); if (faction) sway(faction, -1); }
+    if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent);
+    return;
+  }
+  one.hurt = one.hurt + them >= 2 ? 3 : 1;
+  one.healsAt = S.min + 3 * 1440;
+  const isDown = one.hurt === 3;
+  recall(`the player ${isDown ? "beat them senseless" : "struck them"}${isSent ? ", when they had come for a fight" : ""}`);
+  // Nobody can well complain who sent somebody for a fight.
+  if (faction && !isSent) sway(faction, -2);
+  if (isDown) {
+    if (wasFoe) S.foe = null;
+    one.post = { node: { ...S.node }, until: S.min + 120 };
+    if (arms) { (S.loose[S.key] ??= []).push(arms); one.disarmed = true; }
+  } else if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent);
+  if (isDown && isSent) deed(fill(g.story.deeds.foughtOff, { ...you_, f: faction }));
+  else if (!isSent) deed(fill(g.story.deeds[isDown ? "beaten" : "struck"], you_));
+}
+
+/** The one who came for a fight strikes, because the player was busy with something else. */
+export function struckBy(g, s, name) { if (!dodges(g, s.dice, name)) g.S.wounds++; }
+
+/** Whether the player has got away from whoever is fighting them. */
+export function isClear(g) {
+  const { S } = g, { at } = S.foe;
+  return at.room ? S.node.room !== at.room : at.yard ? S.node.yard !== at.yard : !S.node.at || far(at.at, S.node.at) > LEASH;
+}
+/** Getting away costs a blow, or does not. Either way it ends there. Gives what there is to tell. */
+export function breakOff(g) {
+  const { S } = g, name = S.foe.who, isFree = dodges(g, throwDice(g).dice, name), who = callThem(g, name);
+  standDown(g);
+  if (isFree) return `You get clear of ${who} before a blow lands.`;
+  S.wounds++;
+  return `${capital(who)} catches you a blow as you break away.`;
+}
+
+/** What is wrong with what a story says of its people's strength and its stats. Saying nothing is allowed. */
+export function fightFaults({ stats, folk, suggested } = {}) {
+  const out = [], isText = (x) => typeof x === "string" && x.trim();
+  if (stats !== undefined && (!stats || typeof stats !== "object" || !STATS.every((k) => isText(stats[k]?.name) && isText(stats[k]?.what)))) out.push(`stats must give a name and a what for each of ${STATS.join(", ")}`);
+  if (suggested !== undefined && sheetFault(suggested)) out.push(`suggested: ${sheetFault(suggested)}`);
+  if (folk === undefined) return out;
+  if (!folk || typeof folk !== "object") return [...out, "folk must say who is strong, who is frail and what they fight with"];
+  for (const k of ["strong", "frail"]) if (folk[k] !== undefined) { try { if (!isText(folk[k])) throw new Error(); new RegExp(folk[k]); } catch { out.push(`folk.${k} cannot be read as words to look for`); } }
+  if (folk.sent !== undefined && !isText(folk.sent)) out.push("folk.sent must be the name of a thing");
+  if (folk.arms !== undefined && (!folk.arms || typeof folk.arms !== "object" || !Object.values(folk.arms).every(isText))) out.push("folk.arms must give the name of a thing for each trade");
+  return out;
+}

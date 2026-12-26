@@ -61,6 +61,7 @@ HOW TO TELL IT
 - Every line under NEW, MUST BE TOLD goes into the telling, with a sense of how far off it is, in a person's words rather than in metres. Do not add any other creature, person, sound or arrival. Do not mention weather or sounds unless they are new or matter.
 - What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. A FACT outranks anything they are remembered as saying. If the player claims something between them that is not listed, they do not remember it.
 - People stay true to what they have said, promised and wanted, as their lines show it, unless a SECRET line says they are false. Then what they say serves what they really want: they lie calmly and in character, with nothing in the telling to mark it as a lie, and only what they do gives them away. They invent no false facts beyond those listed. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
+- A blow comes out as the dice have said, however good the plan. Nobody but the player is ever the first to strike, unless A FIGHT says so, and a fight stops when somebody goes down.
 - People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
 - Somebody with news may pass on one piece of it when talk turns that way. They need not, and never in answer to something it has nothing to do with.
 - An unknown name stays unknown until its owner says it aloud.
@@ -70,14 +71,16 @@ Reply with ONLY JSON:
 {"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows",
 "changes":[{"do":"","id":""}]}
 "changes" lists only what really changed, in order; an empty list is common. Each is one of:
-open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way)
+open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
 draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
-hurt (a person's id, or "you"), only when it comes to blows, and as the dice say`;
+strike (a person's id), with "with": the id of what they strike with, if anything: whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
+calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
+hurt, with "id": "you", only for a mishap that is nobody's blow, and only if the dice say so`;
 }
 
 /** Puts the real directions into the telling, and lists what is wrong with the answer. */

@@ -1,6 +1,7 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
+import { hasRoomFor, heldBy, standDown, strike, struckBy } from "./fight.mjs";
 import { fill } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
@@ -70,19 +71,20 @@ export function seenSearching(g, s, what) {
   for (const n of watchers(g, s)) if (!S.dealings.some((d) => d.who === n && d.text.startsWith(start) && S.min - d.min < DAY)) recall(g, n, text);
 }
 
+export const ARMS_FULL = "the player's arms are full";
 const RULES = {
   open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
   force: ({ g, s, t, S, opened }) => {
     if (t.piece) {
       if (!isLocked(g, t.piece)) return "it is not locked";
-      if (!s.rolls.hard) return "the dice say it holds";
+      if (!s.rolls.might.hard) return "the dice say it holds";
       addTo(S.unlocked, t.piece.id); openPiece(g, t.piece, opened);
       deed(g, s, fill(g.story.deeds.broke, { you: g.called, piece: t.piece.kind, place: s.building.kind }), true);
       return undefined;
     }
     if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
-    if (!s.rolls.hard) return "the dice say it holds";
+    if (!s.rolls.might.hard) return "the dice say it holds";
     addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
     if (t.building) deed(g, s, fill(g.story.deeds.forced, { you: g.called, place: g.ground.building(t.building).kind }), true);
   },
@@ -90,6 +92,7 @@ const RULES = {
   take: ({ g, s, t, S, once }) => {
     // Two things of one name have an id each, so one id is one thing.
     if (once.has(t)) return "it has been taken already";
+    if (["stored", "loose", "offered"].includes(t.cls) && !hasRoomFor(g, t.kind)) return ARMS_FULL;
     once.add(t);
     if (t.cls === "stored") {
       if (!isOpen(g, t.piece) || !inside(g, t.piece).includes(t.kind)) return "it is not in there";
@@ -133,7 +136,9 @@ const RULES = {
     // There is one of each key, and it lies where it lies.
     if (/\bkey of the .+ at the /i.test(what)) return "that key cannot be had that way";
     if (once.has("receive")) return "one gift a turn";
-    once.add("receive"); S.carried.push(what); recall(g, t.name, `they gave the player ${what}`);
+    once.add("receive"); recall(g, t.name, `they gave the player ${what}`);
+    // With both arms full, it is laid at the player's feet.
+    if (hasRoomFor(g, what)) S.carried.push(what); else (S.loose[S.key] ??= []).push(what);
   },
   reveal: ({ g, s, t, S, isSpoken }) => {
     if (t.cls !== "secret") return "it is not a secret";
@@ -160,9 +165,10 @@ const RULES = {
   wait: ({ g, c, S }) => {
     const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
     if (!until) return "wait until hour, evening or morning";
+    if (S.foe) return "nobody waits with somebody at their throat";
     g.rest(Math.min(until, c.until === "morning" ? DAY : LONGEST_WAIT));
   },
-  allow: ({ s, t, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !s.rolls.normal ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
+  allow: ({ s, t, c, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !(c.how === "trick" ? s.rolls.guile.normal : c.how === "talk" ? s.rolls.charm.normal : s.rolls.charm.normal || s.rolls.guile.normal) ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
   tell: ({ g, s, t, S }) => {
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
     else if (t.cls === "lie") g.believe(t);
@@ -189,23 +195,47 @@ const RULES = {
     sway(g, t.name, c.how === "for" ? 2 : -2);
     deed(g, s, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: g.called, f: t.name }), true);
   },
-  hurt: ({ g, s, t, c, S, once }) => {
-    if (once.has("hurt")) return "one blow a turn is enough";
-    once.add("hurt");
-    if (c.id === "you") { if (s.rolls.normal) return "the dice say the player is not hurt"; S.wounds++; return undefined; }
-    if (t?.cls !== "person") return "hurt needs a person's id, or you";
-    if (!s.rolls.normal) return "the dice say the player does not get the better of them";
-    const one = S.people[t.name], faction = g.factionOf(t.name);
-    if (one.hurt >= 4) return "they are dead";
-    one.hurt = one.hurt === 0 ? 1 : one.hurt === 1 ? 3 : 4;
-    one.healsAt = S.min + 3 * DAY;
-    one.feel = -3;
-    recall(g, t.name, `the player ${one.hurt === 3 ? "beat them senseless" : "struck them"}`);
-    if (one.hurt === 3) one.post = { node: S.node, until: S.min + 120 };
+  strike: ({ g, s, t, c, S, once }) => {
+    if (t.cls !== "person") return "strike needs a person's id";
+    if (S.people[t.name].hurt >= 3) return S.people[t.name].hurt === 3 ? "they are senseless already, and the fight is over" : "they are dead";
+    if (once.has("blow")) return "one blow a turn is enough";
+    const tool = c.with ? s.ids[c.with] : null;
+    if (c.with && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
+    once.add("blow");
+    strike(g, s, t.name, tool ? tool.kind : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by) => sway(g, f, by), deed: (text) => deed(g, s, text, true, t.name) });
+  },
+  struck: ({ g, s, t, S, once }) => {
+    if (t.cls !== "person" || S.foe?.who !== t.name) return "they have not come to fight";
+    if (once.has("blow")) return undefined;
+    once.add("blow");
+    struckBy(g, s, t.name);
+  },
+  kill: ({ g, s, t, S }) => {
+    if (t.cls !== "person" || S.people[t.name].hurt !== 3) return "only somebody who lies senseless can be killed, and only if the player says so";
+    S.people[t.name].hurt = 4;
+    const faction = g.factionOf(t.name);
     if (faction) sway(g, faction, -2);
-    deed(g, s, fill(g.story.deeds[one.hurt === 4 ? "killed" : one.hurt === 3 ? "beaten" : "struck"], { you: g.called, who: t.name }), true, t.name);
+    deed(g, s, fill(g.story.deeds.killed, { you: g.called, who: t.name }), true, t.name);
+  },
+  calm: ({ g, s, t, S }) => {
+    if (t.cls !== "person" || S.foe?.who !== t.name) return "they are not fighting the player";
+    if (!s.rolls.charm.normal) return "the dice say they are not talked round";
+    recall(g, t.name, "the player talked them out of a fight");
+    settle(g);
+  },
+  hurt: ({ s, t, c, S, once, ...rest }) => {
+    if (t?.cls === "person") return RULES.strike({ s, t, c, S, once, ...rest });
+    if (c.id !== "you") return "hurt needs you";
+    const foe = S.foe && s.people.find((id) => s.ids[id].name === S.foe.who);
+    if (foe) return RULES.struck({ s, t: s.ids[foe], c, S, once, ...rest });
+    if (once.has("blow")) return "one blow a turn is enough";
+    if (s.rolls.might.normal) return "the dice say the player is not hurt";
+    once.add("blow"); S.wounds++;
+    return undefined;
   },
 };
+/** The fight ends without a loser, and whoever sent them counts it as something. */
+function settle(g) { const { faction, isMine } = g.S.foe; standDown(g); if (faction && !isMine) sway(g, faction, 1); }
 /** Two factions may write to the same person, so letters can look alike: the first still to arrive is meant. */
 export const letterOf = (S, item) => S.letters.find((l) => l.item === item && l.delivered === undefined) ?? S.letters.find((l) => l.item === item);
 
@@ -230,7 +260,9 @@ function regard({ g, t, once }, by) {
 
 /** Some things matter to whoever is given them. */
 function handOver(g, s, kind, name) {
-  const { S } = g, letter = letterOf(S, kind), seeker = g.data.factions.find((f) => f.goal === "find");
+  const { S } = g, letter = letterOf(S, kind);
+  if (S.foe?.who === name && !S.foe.isMine && kind === g.story.money) { settle(g); return; }
+  const seeker = g.data.factions.find((f) => f.goal === "find");
   if (kind === g.thingName) {
     S.thing.holder = name;
     if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3); }

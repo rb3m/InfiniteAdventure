@@ -16,5 +16,6 @@
   "basket": ["a ball of grey yarn", "a ball of twine", "a withered apple", "a wooden shuttle", "a tuft of snagged sheep wool"]
  },
  "how_many": [0, 1, 1, 2, 2, 3],
- "looking": [1, 5, 15]
+ "looking": [1, 5, 15],
+ "arms": { "chance": 0.35, "things": ["a heavy fire iron", "a hawthorn cudgel", "a woodcutter's hatchet", "an old short sword"] }
 }

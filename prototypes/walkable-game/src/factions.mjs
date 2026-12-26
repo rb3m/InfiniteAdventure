@@ -2,6 +2,7 @@
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
+import { mettleOf } from "./fight.mjs";
 import { fill } from "./story.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
 import { DAY, firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
@@ -170,7 +171,7 @@ function letterSays(g, f, to) {
 
 const HOUR = 60;
 /** How long before a faction comes about the same kind of thing again. */
-const AGAIN = { survey: DAY, warning: DAY, demand: 12 * HOUR, help: DAY, letter: 6 * HOUR, thanks: 6 * HOUR, press: DAY };
+const AGAIN = { survey: DAY, warning: DAY, demand: 12 * HOUR, help: DAY, letter: 6 * HOUR, thanks: 6 * HOUR, press: DAY, reckoning: 2 * DAY };
 /** What is said for the player's ears only. */
 export const QUIET = new Set(["letter", "thanks", "demand", "warning"]);
 /** News of an insult or a kindness has to reach the others first. */
@@ -182,12 +183,23 @@ export const answerDue = (g, l) => l.delivered + (8 + random(g.S.seed, "answer",
 /** Everybody with the player who is not of this faction, and so should not hear its business. */
 export const company = (g, faction, who = null) => presentAt(g, g.S.node).filter((n) => n !== who && g.factionOf(n) !== faction);
 
+/** Those a faction could send for a fight. Nobody sends somebody who would only be knocked down. */
+const fighters = (g, f) => hands(g, f).filter((n) => mettleOf(g, n) > 0);
+/** How long a warning is given to sink in, and how badly off the player may be before it would only be cruelty. */
+const SINKS_IN = 6 * HOUR, FIT = 2;
+/** A faction that hates the player has warned them, and since then has been crossed again or ignored for a day. */
+function isReckoning(g, f, hasHeard, isTime) {
+  const { S } = g, state = S.factions[f.name], warned = state.came?.warning;
+  return warned !== undefined && hasHeard && isTime("reckoning") && S.wounds < FIT && S.min - warned >= SINKS_IN && ((state.stirred ?? 0) > warned || S.min - warned >= DAY) && fighters(g, f).length > 0;
+}
+
 /** What a faction would ask of the player now, or nothing: too soon, not theirs to know yet, or still waiting. */
 function askOf(g, f, rng) {
   const { S } = g, state = S.factions[f.name], isHolding = S.carried.includes(g.thingName), theirs = S.letters.filter((l) => l.from === f.name);
   const isTime = (kind) => S.min - (state.came?.[kind] ?? -Infinity) >= AGAIN[kind], hasHeard = S.min - (state.stirred ?? -Infinity) >= WORD_TRAVELS;
   const say = g.story.visits, words = { f: f.name, target: f.target, wish: f.survey.replace(/\.$/, ""), why: f.why.replace(/\.$/, "") };
   if (state.asked === 0) return { kind: "survey", text: fill(say.survey, words) };
+  if (state.feel <= -2 && isReckoning(g, f, hasHeard, isTime)) return { kind: "reckoning", text: fill(say.reckoning, words) };
   if (state.feel <= -2) return hasHeard && isTime("warning") ? { kind: "warning", text: fill(say.warning, words) } : null;
   if (f.goal === "find" && (state.suspects || isHolding) && !state.done && isTime("demand")) return { kind: "demand", text: fill(say.demand, words) };
   const arrived = theirs.find((l) => l.delivered !== undefined && !l.thanked && S.min >= answerDue(g, l));
@@ -214,17 +226,18 @@ function errandOf(g, f, rng, theirs, isTime) {
  */
 export function sendSomebody(g) {
   const { S, data } = g, hour = hourOf(S.min);
+  if (S.foe) return;
   // A visitor the player walked away from gives up.
   if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) S.coming = null;
   const c = S.coming;
   if (c?.hushed) return followUp(g, c);
   if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
   const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)]));
-  const able = data.factions.filter((f) => { const a = asks.get(f); return a && hands(g, f).length && !(QUIET.has(a.kind) && company(g, f.name).length); });
+  const able = data.factions.filter((f) => { const a = asks.get(f); return a && hands(g, f).length && !((QUIET.has(a.kind) || a.kind === "reckoning") && company(g, f.name).length); });
   if (!able.length) return;
   const weight = (f) => 1 + Math.abs(S.factions[f.name].feel) + (S.factions[f.name].suspects ? 3 : 0) + (S.factions[f.name].asked ? 0 : 1.5);
   let at = rng() * able.reduce((n, f) => n + weight(f), 0);
-  const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], who = rng.pick(hands(g, f)), from = whereIs(g, who), ask = asks.get(f);
+  const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], ask = asks.get(f), who = rng.pick(ask.kind === "reckoning" ? fighters(g, f) : hands(g, f)), from = whereIs(g, who);
   S.coming = { stage: 0, who, faction: f.name, ask, isQuiet: QUIET.has(ask.kind), from: from ? spotOf(g, from) : null };
 }
 
