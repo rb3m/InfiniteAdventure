@@ -160,3 +160,19 @@ The heights were in the builder all along. Now they are drawn, and nothing has m
 - Codex reviewed the memory and the hills together and found seven faults, all fixed: among them a bridge or bank drawn at the wrong
   height when its neighbour's land had not come yet, and two letters that looked alike being counted as one. Codex has not seen the
   fixes. 50 tests.
+
+## Errands have time, secrecy and a memory (2026-12-26, from the Commander's play)
+Two minutes after Huck pocketed a secret letter unopened, its sender walked up in front of four people to ask what he had made of it.
+The game master did as it was told: the errand itself had no idea of time, of secrecy, or of how the sender could know.
+
+- **Time.** Nobody asks for an answer until 8 to 18 hours after a letter arrives. A faction takes two hours to hear of an insult.
+- **Secrecy.** Letters, thanks for them, demands and warnings wait until nobody else can hear. A visitor who finds others there asks for a word
+  apart and names nothing, stays about, and speaks once the player is alone, or gives up after four hours.
+- **Knowing.** The senders' own lines say whether they have heard yet that it came, and that it is private.
+- **No nagging.** A faction does not come twice about the same thing in a day. Once a day it may ask whether the player has decided about the map.
+- The same scene, replayed once with Helium low: *"When you have a spare moment, I'd be glad of a word alone."*
+- 54 tests. Codex has not seen this round.
+
+**What still belongs to this one story.** The rules above, memory and the hills name nobody and nowhere. These do not travel yet: the player is
+always "the surveyor", with a map and graphite and a "purse of county silver"; what each faction wants is a line on that map; people gather at an "inn";
+two lists name Weirford's own buildings (where the driven out go, and what can be heard); errands are always sealed letters; and every region has a creek. See test Q in `PRD-Walkable.md`.

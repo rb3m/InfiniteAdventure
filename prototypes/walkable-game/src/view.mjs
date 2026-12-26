@@ -60,10 +60,13 @@ function personView(g, name, isHere) {
 /** Outdoors a door is just the building it belongs to. */
 function shortDoor(g, s, t) { const b = g.ground.building(t.building), gap = far(g.ground.door(b), s.at); return `the ${b.kind}, ${gap < 4 ? "right here" : `${Math.round(gap)} m ${t.where}`}`; }
 
+/** Whoever has come and not spoken yet. Somebody who only asked for a word apart is simply there. */
+const waiting = (S) => (S.coming && !S.coming.hushed ? S.coming.who : null);
+
 export function view(g) {
   const { S } = g, s = scene(g), w = g.weather();
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
-  const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== S.coming?.who);
+  const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
     seed: S.seed, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
@@ -106,7 +109,7 @@ function folk(g) {
   return g.data.people.flatMap((p, i) => {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
-    const isComing = S.coming?.who === p.name, v = personView(g, p.name, true);
+    const isComing = waiting(S) === p.name, v = personView(g, p.name, true);
     return [{ ...v, isMet: S.met.includes(p.name), faction: isComing ? null : v.faction, figure: figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });
 }
@@ -135,7 +138,7 @@ export function look(g) {
   return {
     ...rest, story: rest.story.slice(-12), hexes: g.ground.hexes.map((h) => ({ id: h.id, centre: h.centre })), key: S.key, yard: yardOf(g, s), words,
     promises: [...rest.people, ...met].flatMap((p) => p.deals.map((what) => ({ with: p.name ?? p.words, what }))),
-    folk: folk(g), room: room(g, s), isAwaited: Boolean(S.coming?.stage === 1),
+    folk: folk(g), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
     gates: S.node.at ? s.ways.filter((x) => s.ids[x.id].link.cls === "gate").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, state: s.ids[x.id].state, at: s.ids[x.id].link.at })) : [],
     doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard) }; }),
     mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),

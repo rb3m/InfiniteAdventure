@@ -24,6 +24,7 @@ function offerTrip(g, s, building) {
 export function sway(g, name, by) {
   const state = g.S.factions[name], enemy = g.S.factions[g.faction(name).enemy];
   state.feel = clampFeel(state.feel + by);
+  state.stirred = g.S.min;
   if (Math.abs(by) >= 2) enemy.feel = clampFeel(enemy.feel - Math.sign(by));
 }
 

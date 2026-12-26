@@ -59,6 +59,7 @@ HOW TO TELL IT
 - The player walks on their own feet, on screen. If they say they are going somewhere out of doors, tell only the leave-taking and what anybody here says to it. NEVER tell of them turning away, setting off, walking, crossing or arriving. List it as travel; they are asked about it afterwards.
 - Every line under NEW, MUST BE TOLD goes into the telling, with a sense of how far off it is, in a person's words rather than in metres. Do not add any other creature, person, sound or arrival. Do not mention weather or sounds unless they are new or matter.
 - What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. A FACT outranks anything they are remembered as saying. If the player claims something between them that is not listed, they do not remember it.
+- People stay true to what they have said, promised and wanted, as their lines show it. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
 - People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
 - Somebody with news may pass on one piece of it when talk turns that way. They need not, and never in answer to something it has nothing to do with.
 - An unknown name stays unknown until its owner says it aloud.
@@ -82,7 +83,7 @@ hurt (a person's id, or "you"), only when it comes to blows, and as the dice say
 export function finish(g, s, answer) {
   const wrong = [], raw = String(answer?.telling ?? ""), changes = answer?.changes;
   const telling = raw.replace(/\{(\w+)\}/g, (all, id) => { if (!s.where[id]) wrong.push(`${all} has no direction`); return s.where[id] ?? ""; })
-    .replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/ +([,.;])/g, "$1");
+    .replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
   if (/\b(north|south|east|west)(ern|ward|wards|erly)?\b/i.test(raw)) wrong.push("a compass direction was written out instead of a marker");
   if (/\b[wpftcsegkro]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');

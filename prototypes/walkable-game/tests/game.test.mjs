@@ -627,8 +627,10 @@ test("a faction sends one letter at a time, and asks how the last one went", () 
   const asks = () => { const out = new Set(); for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; g.S.min = 2 * 1440 + 600; sendSomebody(g); if (g.S.coming?.faction === f.name) out.add(g.S.coming.ask.kind); } g.S.coming = null; return [...out]; };
   assert.deepEqual(asks(), ["letter"]);
   g.S.letters.push({ item, to: "Bram Cobble", from: f.name, says: "x" }); g.S.carried.push(item);
-  assert.deepEqual(asks(), [], "not while the player still has one of theirs");
-  g.S.carried.pop(); delivered(g.S, g.S.letters[0], g.S.min);
+  assert.deepEqual(asks(), ["press"], "no new letter while the player still has one of theirs");
+  g.S.carried.pop(); delivered(g.S, g.S.letters[0], 2 * 1440 + 590);
+  assert.ok(!asks().includes("thanks"), "nobody asks for an answer the same hour");
+  g.S.letters[0].delivered -= 20 * 60;
   assert.deepEqual(asks(), ["thanks"]);
   g.S.letters[0].thanked = true;
   assert.deepEqual(asks(), ["letter"]);
@@ -674,8 +676,73 @@ test("a letter held out and not taken is waited for, but not for ever", () => {
   for (const o of g.data.factions) g.S.factions[o.name].asked = 1;
   g.S.min = 2 * 1440 + 600;
   g.S.letters.push({ item, to: "Bram Cobble", from: f.name, says: "x", min: g.S.min - 60 }); g.S.offers[f.members[0]] = [item];
-  const comes = () => { for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; sendSomebody(g); if (g.S.coming?.faction === f.name) return true; } return false; };
+  const comes = () => { for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; sendSomebody(g); if (g.S.coming?.faction === f.name && g.S.coming.ask.kind === "letter") return true; } return false; };
   assert.ok(!comes());
   g.S.min += 1440;
   assert.ok(comes());
+});
+
+/** The Commander's own scene: a secret letter handed over in the street, with half the village standing by. */
+function street() {
+  const g = fresh(), guild = g.data.factions.find((f) => f.members.includes("Gideon Ash")), crowd = ["Bram Cobble", "Sister Odelia", "Huck Briar", "Willa Rook"].filter((n) => !guild.members.includes(n));
+  for (const f of g.data.factions) Object.assign(g.S.factions[f.name], { asked: 1, came: { help: 2 * 1440 + 600, letter: 0 } });
+  g.S.min = 2 * 1440 + 11 * 60; g.S.coming = null;
+  g.arrive({ at: g.ground.settle(g.ground.door(g.ground.ofKind("inn")[0])) }, 0);
+  for (const n of crowd) g.S.people[n].post = { node: { ...g.S.node }, until: g.S.min + 99999 };
+  g.S.letters.push({ item: "a sealed letter for Huck Briar", to: "Huck Briar", from: guild.name, says: "x", min: 100 });
+  delivered(g.S, g.S.letters[0], g.S.min);
+  return { g, guild, crowd };
+}
+/** Everybody who would come over so many tries, by faction and errand. */
+function callers(g) { const out = new Set(); for (let n = 0; n < 80; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 500 + n; sendSomebody(g); if (g.S.coming) out.add(`${g.S.coming.faction}: ${g.S.coming.ask.kind}`); } g.S.coming = null; return [...out]; }
+
+test("nobody comes for an answer at once, nor about a secret while others can hear", () => {
+  const { g, guild, crowd } = street(), thanks = `${guild.name}: thanks`;
+  assert.ok(!callers(g).includes(thanks), "two minutes later, in a crowd");
+  g.S.min += 26 * 60;
+  assert.ok(!callers(g).some((c) => /thanks|letter|demand|warning/.test(c)), "a day later, but still in a crowd");
+  for (const n of crowd) g.S.people[n].post = { node: { room: g.ground.hall(g.ground.building(g.S.people[n].home)).id }, until: g.S.min + 99999 };
+  assert.ok(callers(g).includes(thanks), "a day later, and alone");
+});
+
+test("a visitor with a secret who finds others there asks for a word apart, and has it later", async () => {
+  const { g, guild, crowd } = street(), who = "Gideon Ash";
+  g.S.min += 26 * 60; g.S.known.people.push(who);
+  g.S.coming = { stage: 0, who, faction: guild.name, isQuiet: true, ask: { kind: "thanks", to: "Huck Briar", text: "to thank the player for taking the letter to Huck Briar" }, from: null };
+  g.tellPlainly();
+  const facts = briefing(g, scene(g), g.weather(), null), fresh1 = facts.split("NEW, MUST BE TOLD")[1].split("BACKGROUND")[0];
+  assert.match(fresh1, /ask for a word alone/);
+  assert.doesNotMatch(fresh1, /Huck Briar|letter to/);
+  await g.turn(undefined, says([], { telling: "\"A word, surveyor, when you have a moment alone.\"" }));
+  assert.ok(g.S.coming.hushed && !g.S.letters[0].thanked);
+  assert.ok(look(g).folk.find((f) => f.name === who) && !look(g).isAwaited, "he is simply there now");
+  assert.match(briefing(g, scene(g), g.weather(), null), /wants a word with the player alone/);
+  // While the others stand there nothing more is said; once they have gone it is.
+  sendSomebody(g);
+  assert.ok(g.S.coming.hushed);
+  for (const n of crowd) g.S.people[n].post = { node: { room: g.ground.hall(g.ground.building(g.S.people[n].home)).id }, until: g.S.min + 99999 };
+  for (const p of g.data.people) if (p.name !== who && !crowd.includes(p.name)) g.S.people[p.name].post = { node: { room: g.ground.hall(g.ground.building(g.S.people[p.name].home)).id }, until: g.S.min + 99999 };
+  sendSomebody(g);
+  assert.ok(!g.S.coming.hushed);
+  if (g.S.coming.stage === 0) g.tellPlainly();
+  assert.match(briefing(g, scene(g), g.weather(), null), /They have come from .*to thank the player for taking the letter/);
+});
+
+test("the same faction does not come twice about the same thing in a day, in old saves too", async () => {
+  const { g } = street(), poachers = g.data.factions.find((f) => f.goal === "find"), help = `${poachers.name}: help`;
+  g.S.min += 24 * 60;
+  for (const p of g.data.people) g.S.people[p.name].post = null;
+  assert.ok(callers(g).includes(help));
+  g.S.coming = { stage: 1, who: poachers.members[0], faction: poachers.name, ask: { kind: "help", text: `to ask, on behalf of ${poachers.name}, whether` }, from: null };
+  g.welcome();
+  assert.ok(!callers(g).includes(help));
+  const old = structuredClone(g.toSave()); for (const f of Object.values(old.S.factions)) delete f.came;
+  assert.ok(!callers(new Game(content, SEED, old)).includes(help), "read from the journal");
+});
+
+test("directions read properly however the marker was used", () => {
+  const g = fresh(), s = { where: { w1: "to the north-east", e1: "from the west" }, ids: {}, news: [], lines: [] }, said = (telling) => finish(g, s, { needs: [], can: "yes", telling }).telling;
+  assert.equal(said("He comes from {w1}, slowly."), "He comes from the north-east, slowly.");
+  assert.equal(said("He comes {e1}."), "He comes from the west.");
+  assert.equal(said("It lies to the {w1}."), "It lies to the north-east.");
 });

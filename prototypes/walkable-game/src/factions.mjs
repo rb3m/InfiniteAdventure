@@ -16,7 +16,7 @@ export function newFactions(data, ground, seed) {
   const seeker = data.factions.find((f) => f.goal === "find");
   const elders = data.people.filter((p) => !seeker.members.includes(p.name));
   return {
-    factions: Object.fromEntries(data.factions.map((f) => [f.name, { progress: 0, feel: 0, done: false, asked: 0, suspects: false, order: f.goal === "find" ? others : null }])),
+    factions: Object.fromEntries(data.factions.map((f) => [f.name, { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: f.goal === "find" ? others : null }])),
     thing: { room: spot.room, how: spot.how, hard: spot.hard, holder: null, found: false },
     lore: { who: rng.pick(elders).name, building: spot.building, told: false },
   };
@@ -155,38 +155,71 @@ function letterSays(g, f, to) {
   return `You are in nobody's pocket, so you will be believed. Tell the surveyor what we have told you: ${f.survey} ${f.name}.`;
 }
 
-/** What a faction asks of the surveyor when it comes to find them. */
+const HOUR = 60;
+/** How long before a faction comes about the same kind of thing again. */
+const AGAIN = { survey: DAY, warning: DAY, demand: 12 * HOUR, help: DAY, letter: 6 * HOUR, thanks: 6 * HOUR, press: DAY };
+/** What is said for the player's ears only. */
+const QUIET = new Set(["letter", "thanks", "demand", "warning"]);
+/** News of an insult or a kindness has to reach the others first. */
+const WORD_TRAVELS = 2 * HOUR;
+
+/** Hours for a letter to be read and thought about, and for its sender to hear that it came: not the same afternoon. */
+export const answerDue = (g, l) => l.delivered + (8 + random(g.S.seed, "answer", l.to, l.from)() * 10) * HOUR;
+
+/** Everybody with the player who is not of this faction, and so should not hear its business. */
+export const company = (g, faction, who = null) => presentAt(g, g.S.node).filter((n) => n !== who && g.factionOf(n) !== faction);
+
+/** What a faction would ask of the surveyor now, or nothing: too soon, not theirs to know yet, or still waiting. */
 function askOf(g, f, rng) {
-  const state = g.S.factions[f.name], isHolding = g.S.carried.includes(g.thingName);
-  if (state.feel <= -2) return { kind: "warning", text: `to warn the player that ${f.name} have had enough of their meddling, and that they should leave the parish` };
-  if (f.goal === "find" && (state.suspects || isHolding) && !state.done) return { kind: "demand", text: `because ${f.name} think the player has ${f.target}; they want it, and will ask politely once` };
+  const { S } = g, state = S.factions[f.name], isHolding = S.carried.includes(g.thingName), theirs = S.letters.filter((l) => l.from === f.name);
+  const isTime = (kind) => S.min - (state.came?.[kind] ?? -Infinity) >= AGAIN[kind], hasHeard = S.min - (state.stirred ?? -Infinity) >= WORD_TRAVELS;
   if (state.asked === 0) return { kind: "survey", text: `to put the case of ${f.name} about the new map. They want this: ${f.survey.replace(/\.$/, "")}. Their reason: ${f.why.replace(/\.$/, "")}` };
-  if (f.goal === "find" && !state.done) return { kind: "help", text: `to ask, on behalf of ${f.name}, whether the player has come across ${f.target} on their rounds, and to promise a good turn for it` };
-  const theirs = g.S.letters.filter((l) => l.from === f.name), carried = theirs.find((l) => l.delivered !== undefined && !l.thanked);
-  // One errand at a time. While the player still has a letter of theirs, they wait; once it has arrived, they say so.
+  if (state.feel <= -2) return hasHeard && isTime("warning") ? { kind: "warning", text: `to warn the player that ${f.name} have had enough of their meddling, and that they should leave the parish` } : null;
+  if (f.goal === "find" && (state.suspects || isHolding) && !state.done && isTime("demand")) return { kind: "demand", text: `because ${f.name} think the player has ${f.target}; they want it, and will ask politely once` };
+  const arrived = theirs.find((l) => l.delivered !== undefined && !l.thanked && S.min >= answerDue(g, l));
+  if (arrived && isTime("thanks")) return { kind: "thanks", to: arrived.to, text: `to thank the player for taking the letter to ${arrived.to}. They have only heard that it came, and wonder whether ${firstName(arrived.to)} said anything; they do not expect an answer in writing` };
+  return errandOf(g, f, rng, theirs, isTime) ?? (isTime("press") && isTime("survey") && !S.survey[f.name] ? { kind: "press", text: `to hear whether the player has decided about what ${f.name} asked of the new map` } : null);
+}
+
+/** Something new to ask, unless they are still waiting for the last thing. */
+function errandOf(g, f, rng, theirs, isTime) {
+  const { S } = g, state = S.factions[f.name];
   // A letter held out and not taken is waited for a day.
-  const isOffered = (l) => g.S.min - (l.min ?? 0) < DAY && Object.values(g.S.offers).some((list) => list.includes(l.item));
-  if (theirs.some((l) => l.delivered === undefined && (g.S.carried.includes(l.item) || isOffered(l)))) return null;
-  if (carried) return { kind: "thanks", to: carried.to, text: `to thank the player for taking the letter to ${carried.to}, and to ask what ${firstName(carried.to)} said to it` };
-  const fresh = g.data.people.filter((p) => !f.members.includes(p.name) && g.S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
-  if (!fresh.length) return null;
+  const isOffered = (l) => S.min - (l.min ?? 0) < DAY && Object.values(S.offers).some((list) => list.includes(l.item));
+  if (theirs.some((l) => l.delivered === undefined && (S.carried.includes(l.item) || isOffered(l)))) return null;
+  if (f.goal === "find" && !state.done) return isTime("help") ? { kind: "help", text: `to ask, on behalf of ${f.name}, whether the player has come across ${f.target} on their rounds, and to promise a good turn for it` } : null;
+  const fresh = g.data.people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
+  if (!fresh.length || !isTime("letter")) return null;
   const to = rng.pick(fresh).name;
   return { kind: "letter", to, says: letterSays(g, f, to), text: `to ask the player to carry a sealed letter to ${to}, for ${f.name}, and to say nothing about it` };
 }
 
 /**
  * If it has been quiet, somebody comes to find the player: first heard, then there. Whoever comes was
- * free to come, and is really gone from wherever they were.
+ * free to come, and is really gone from wherever they were. Private business waits until there is nobody to overhear.
  */
 export function sendSomebody(g) {
-  const { S, data } = g, hour = hourOf(S.min);
-  if (S.coming || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
-  const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)])), able = data.factions.filter((f) => asks.get(f) && hands(g, f).length);
+  const { S, data } = g, hour = hourOf(S.min), c = S.coming;
+  if (c?.hushed) return followUp(g, c);
+  if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
+  const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)]));
+  const able = data.factions.filter((f) => { const a = asks.get(f); return a && hands(g, f).length && !(QUIET.has(a.kind) && company(g, f.name).length); });
   if (!able.length) return;
   const weight = (f) => 1 + Math.abs(S.factions[f.name].feel) + (S.factions[f.name].suspects ? 3 : 0) + (S.factions[f.name].asked ? 0 : 1.5);
   let at = rng() * able.reduce((n, f) => n + weight(f), 0);
-  const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], who = rng.pick(hands(g, f)), from = whereIs(g, who);
-  S.coming = { stage: 0, who, faction: f.name, ask: asks.get(f), from: from ? spotOf(g, from) : null };
+  const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], who = rng.pick(hands(g, f)), from = whereIs(g, who), ask = asks.get(f);
+  S.coming = { stage: 0, who, faction: f.name, ask, isQuiet: QUIET.has(ask.kind), from: from ? spotOf(g, from) : null };
+}
+
+/** Somebody who only asked for a word apart comes after the player once they are alone, or gives up for now. */
+function followUp(g, c) {
+  const { S } = g, isHere = presentAt(g, S.node).includes(c.who), isAlone = !company(g, c.faction, c.who).length;
+  if (S.min > c.until) { S.coming = null; return; }
+  if (!isAlone) return;
+  const from = whereIs(g, c.who);
+  if (isHere) c.hushed = false;
+  else if (from) Object.assign(c, { hushed: false, stage: 0, from: spotOf(g, from) });
+  else S.coming = null;
 }
 
 /** Moves the clock on, letting factions act as it passes. Stops early, if asked, once there is news. */
@@ -199,7 +232,7 @@ export function advance(g, minutes, stopsForNews = false) {
     if (!stopsForNews) continue;
     S.quiet++;
     sendSomebody(g);
-    if (S.pending.length || S.coming) return;
+    if (S.pending.length || (S.coming && !S.coming.hushed)) return;
   }
   S.min = end;
 }

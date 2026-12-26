@@ -467,13 +467,14 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **B · The portraits** | Do illustrations suit the world and stay consistent? | The Commander says so; time and cost are known | **Passed**: the Commander says they belong. The automatic judge failed its own check and was not counted |
 | **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | Not run |
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
-| **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **The script's part passed** on 2026-12-26: 100 regions, no faults. The Commander has yet to say. No model calls |
+| **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **Passed** on 2026-12-26: 100 regions, no faults, and the Commander: *"The hills look great!"* No model calls |
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | Not run. No model calls |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | Not run. About fifteen turns |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
+| **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -491,6 +492,8 @@ test's detailed rules are written down before it runs, as for A and A2.
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
+**Every rule must serve new stories, not this one** (the Commander, 2026-12-26). What belongs to one story lives in its data: who the player is, what they decide, their
+money, where people gather, what an errand looks like, what can be heard. Test Q proves it, and should come before much more is built on Alderweir alone.
 **The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
 ahead only if the one before was worth having. P needs O, and may come before or after trade; animals join once the world has them.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.

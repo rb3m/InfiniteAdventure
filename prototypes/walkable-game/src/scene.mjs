@@ -3,7 +3,7 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
-import { STEPS, targetOf } from "./factions.mjs";
+import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
@@ -195,7 +195,7 @@ export function memories(g, name) {
   const { S } = g, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined);
   // A letter is never crowded out by lesser things.
   const facts = [
-    ...letters.slice(-REMEMBERED).map((l) => ({ min: l.delivered, text: `FACT: the player brought them the sealed letter from ${l.from}${S.min - l.delivered >= HOUR ? `. They have read it since; it says: ${l.says} They may speak of it, dodge, or keep it to themselves` : ", and they have not read it yet"}` })),
+    ...letters.slice(-REMEMBERED).map((l) => ({ min: l.delivered, text: `FACT: the player brought them the sealed letter from ${l.from}${S.min - l.delivered >= HOUR ? `. They have read it since; it says: ${l.says} They may speak of it, dodge, or keep it to themselves, and in company they say as little as they can` : ", and they have not read it yet"}` })),
     ...S.dealings.filter((d) => d.who === name).slice(-REMEMBERED).map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
   ];
   const talks = S.story.filter((t) => t.gist && t.people.includes(name)).slice(-REMEMBERED).map((t) => ({ min: t.min, text: t.gist }));
@@ -226,6 +226,8 @@ function personLines(g, s, id, faction) {
     else s.keeps.push(`${id} is one of ${f.name}, ${gid}, who want ${f.goal === "oust" ? `${f.target} gone` : f.goal === "find" ? f.target : `control of the ${b.kind}`} because: ${f.why} ${s.rolls.normal ? `${id} will admit it if the player earns it or presses well (then tell ${gid})` : `${id} will not admit it this turn, whatever is said`}`);
     const quiet = S.events.filter((e) => e.faction === f.name && !e.loud && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
     for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n })}): ${e.text}`);
+    if (S.coming?.hushed && S.coming.who === p.name) s.keeps.push(`${id} wants a word with the player alone, and will not say about what while others can hear`);
+    for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} knows their side sent ${l.to} a sealed letter by the player${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
     if (state.done && f.goal === "find" && S.thing.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
   s.lines.push(lines.join("; "));
@@ -254,9 +256,12 @@ function happenings(g, s) {
     const id = s.put("e", { cls: "noise", where: c.from && far(c.from, s.at) > 5 ? `from the ${bearing(s.at, c.from)}` : "from close by" });
     add("coming", c.who, `somebody is coming, heard but not seen yet, {${id}}${s.indoors ? " (outside, making for the door)" : ""}: ${g.person(c.who).gait}. The player cannot know who it is`, () => true);
   }
-  if (c?.stage === 1) {
+  if (c?.stage === 1 && !c.hushed) {
     const id = s.people.find((x) => s.ids[x].name === c.who), isOld = S.known.people.includes(c.who) && S.known.members.includes(c.who);
-    if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)))));
+    const others = c.isQuiet ? company(g, c.faction, c.who) : [];
+    // Private business is not told before others: they ask for a word apart, and it waits.
+    if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“]/.test(said));
+    else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)))));
   }
 }
 

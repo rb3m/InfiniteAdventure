@@ -37,6 +37,12 @@ export class Game {
   /** Fills in what an older save did not keep, from what it did. */
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
+    // When each faction last came, and about what, is all in the journal.
+    const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
+    for (const [name, f] of Object.entries(S.factions)) if (!f.came) {
+      f.came = {};
+      for (const j of S.journal) { const text = j.how === "told" && j.text.split(` came to find you from ${name}, `)[1], kind = text && Object.keys(KINDS).find((k) => text.startsWith(k)); if (kind) f.came[KINDS[kind]] = j.day * DAY + j.hour * 60; }
+    }
     if (S.dealings) return;
     S.dealings = [];
     for (const l of S.letters) { const j = S.journal.find((x) => x.text === `You brought ${l.to} the letter from ${l.from}`); if (j) delivered(S, l, j.day * DAY + j.hour * 60, j.day * DAY + j.hour * 60 + 59); }
@@ -140,10 +146,11 @@ export class Game {
       if (kind === "mark") { const m = S.marks.find((x) => x.event === ref); m.noticed = true; this.note("seen", `At the ${ground.building(m.building).kind}: ${m.text}`); }
       if (kind === "coming" && S.coming) { S.coming.stage = 1; S.people[ref].post = { node: S.node, until: S.min + 90 }; }
       if (kind === "visitor") this.welcome();
+      if (kind === "aside" && S.coming) { Object.assign(S.coming, { hushed: true, until: S.min + 240 }); S.people[ref].post = { node: { ...S.node }, until: S.min + 30 }; }
     }
     S.quiet = news.length ? 0 : S.quiet + 1;
     // A visitor the player walked away from gives up.
-    if (S.coming?.stage === 1 && !presentAt(this, S.node).includes(S.coming.who)) S.coming = null;
+    if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(this, S.node).includes(S.coming.who)) S.coming = null;
   }
 
   /**
@@ -168,6 +175,7 @@ export class Game {
   welcome() {
     const { S } = this, c = S.coming;
     S.factions[c.faction].asked++;
+    (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
     this.learnFaction(c.faction, [c.who], c.ask.kind === "survey");
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
     this.note("told", `${c.who} came to find you from ${c.faction}, ${c.ask.text}`);
