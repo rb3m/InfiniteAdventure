@@ -250,7 +250,7 @@ prices, containers or making.
 **Quick and cheap:** opening, storing, paying the asking price and making a known thing are code, with no model call. Only
 haggling and odd attempts, such as a lantern from a bottle and a candle stub, take a turn.
 
-**It must not become bookkeeping.** One kind of coin, few materials, no weights to count and nothing that wears out. Each step
+**It must not become bookkeeping.** One kind of coin, few materials, no weights to count (bulk, §5.9, is not a weight) and nothing that wears out. Each step
 should feed the story: a debt, a theft or a rare part is something for a faction to act on.
 
 **A gap to avoid, found in the original:** there, money and goods are changed separately, and money stops at zero. Somebody
@@ -271,6 +271,16 @@ with. What Alderweir does well is what follows: people stay hurt or dead, factio
 | **Objects as weapons** | Three levels, set by code when a thing is made: no use (a feather), handy (a poker, a bottle), a real weapon (a sword, a pistol). A better one hits harder. Carried openly, it makes people wary |
 | **Who starts it** | Others may too. A faction that hates you can send somebody, and you can fight, run, talk or pay |
 | **What follows** | As now: wounds last, a loss leaves you hurt and poorer but never ends the game, and people hear of it |
+
+**How much you can carry: bulk, not weight.** *Agreed with the Commander on 2026-12-26. Nothing here is built yet; today there is no limit.*
+
+- Small things, such as letters, keys and feathers, never count. Only bulky ones do: a cask, an anvil, a sword.
+- Bulk belongs to the thing's own record and is set by code or the world's data, never by the game master. A thing nobody has described is small.
+- **Might** sets how many bulky things you can manage. When your arms are full you are told so, and you put something down or store it.
+- Being full never loses anything. What somebody hands you then lies at your feet, and a story already over the limit keeps what it has but
+  picks up nothing more that is bulky.
+- **Later, bags:** a backpack adds room, and is itself a thing that can be found, bought, made or stolen. A bag of holding does the same and holds far
+  more, only in a world whose data says there is magic. A bag inside a bag adds nothing.
 
 **A fight stays turn by turn and in words,** one model call a turn, with the dice rolled first. Fighting in real time would need animation and is
 not planned. Anything stronger than bare hands comes from the object's record, never from the game master's say-so.
@@ -509,7 +519,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
 | **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **Passed** on 2026-12-26: 100 regions, no faults, and the Commander: *"The hills look great!"* No model calls |
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
-| **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Code's part passed** (2026-12-26, no model calls). The Commander's part not yet |
+| **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Passed** (2026-12-26, no model calls). The Commander, after trying it: "It works. I like it." How many they opened was not counted |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | Not run. About fifteen turns |

@@ -2,6 +2,7 @@
 // the player walks, what they touch and what they say.
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
+import { arrange, WAYS } from "./bag.js";
 import { isOnLand, Land } from "./land.js";
 import { Nature } from "./nature.js";
 import { Folk } from "./people.js";
@@ -231,9 +232,12 @@ function showBusy() { renderChest(); for (const b of document.querySelectorAll("
 
 /** The side panel: always there on a wide window, and called up by a key on a narrow one. */
 const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings" }, side = $("#side"), book = $("#side > div");
+const isTyping = () => document.activeElement?.matches("textarea, input");
 let shownPage = "journal", written = "";
 function openPage(name) {
   const isSame = shownPage === name && side.classList.contains("open");
+  // What one carries is there to be clicked on, so the mouse is let go for it.
+  if (name === "belongings") { if (isSame) hold(); else document.exitPointerLock?.(); }
   side.classList.toggle("open", !isSame); document.documentElement.classList.toggle("reading", !isSame); resize(); shownPage = name; written = ""; renderSide(); book.scrollTop = 0;
 }
 /** The 3D page is only sent the latest turns; the rest is fetched when the story is opened. */
@@ -246,6 +250,41 @@ async function fetchOlder() {
 }
 /** One element, its words, and what follows them. */
 const el = (tag, cls, words, ...inside) => { const e = Object.assign(document.createElement(tag), { className: cls, textContent: words ?? "" }); e.append(...inside); return e; };
+const button = (words, run) => { const b = el("button", "", words); b.type = "button"; b.onclick = () => { b.blur(); run(); }; return b; };
+
+// --- What the player carries: in the side panel, and beside an open chest ---
+
+const kept = "walkable.sort", sorting = { by: WAYS[localStorage[kept]] ? localStorage[kept] : "sort" }, unfolded = new Set();
+/** A search box and the ways of sorting. The box stays the same element throughout, so typing in it is never interrupted. */
+function makeSift(place, show) {
+  const box = Object.assign(el("input"), { type: "search", placeholder: "Search what you carry", ariaLabel: "Search what you carry", autocomplete: "off", spellcheck: false });
+  const ways = Object.entries(WAYS).map(([by, words]) => Object.assign(button(words, () => { sorting.by = localStorage[kept] = by; for (const s of Object.values(sifts)) { s.mark(); s.show(); } })));
+  const sift = { place, show, get seek() { return box.value; }, clear() { box.value = ""; }, mark() { ways.forEach((b, i) => b.setAttribute("aria-pressed", Object.keys(WAYS)[i] === sorting.by)); } };
+  box.addEventListener("input", () => show());
+  // Letters typed here are not steps, and numbers do not take things out of a chest. Escape clears, then goes back to the world.
+  box.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key !== "Escape") return; e.preventDefault(); if (box.value) { sift.clear(); show(); } else box.blur(); });
+  place.replaceChildren(box, ...ways); sift.mark();
+  return sift;
+}
+const sifts = { side: makeSift($("#side .sift"), () => { written = ""; renderSide(); }), chest: makeSift($("#chest .sift"), () => { chested = ""; renderChest(); }) };
+/** Everything carried that the search lets through, each as `line` shows it. */
+function bagged(sift, line) {
+  const groups = arrange(state.carried, { by: sorting.by, seek: sift.seek, known, lookOf: (kind) => entryFor(known, kind)?.look });
+  if (!groups.length) return [el("p", "none", state.carried.length ? "You carry nothing like that." : "Nothing.")];
+  return groups.flatMap((g) => [...(g.name ? [el("h3", "", g.name)] : []), ...g.things.map(line)]);
+}
+const counted = (t) => `${capital(t.words)}${t.n > 1 ? ` × ${t.n}` : ""}`;
+const pageNow = () => shownPage + [...book.children].map((l) => l.outerHTML).join("");
+/** One line, which opens to its description and stays open until it is folded again. */
+function thingLine(t) {
+  if (!t.look) return el("p", "bare", counted(t));
+  const line = el("details", "thing", "", el("summary", "", counted(t)), el("p", "", t.look));
+  line.open = unfolded.has(t.kind);
+  line.firstChild.onclick = (e) => { if (e.detail) e.currentTarget.blur(); };
+  line.ontoggle = () => { unfolded[line.open ? "add" : "delete"](t.kind); if (line.isConnected) written = pageNow(); };
+  return line;
+}
+
 const write = {
   journal: ({ journal, factions, promises }) => [
     el("h2", "", "Seen, heard and told"), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", `Day ${j.day}, ${String(j.hour).padStart(2, "0")}:00, ${j.how}`), j.text)) : [el("p", "none", "Nothing yet.")]),
@@ -253,10 +292,11 @@ const write = {
     ...(promises.length ? [el("h2", "", "Promises"), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
   ],
   story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
-  belongings: ({ carried, wounds }) => [el("h2", "", "You carry"), ...(carried.length ? carried.map((c) => el("p", "note", "", el("b", "", capital(c)), entryFor(known, c)?.look ?? "")) : [el("p", "none", "Nothing.")]), el("h2", "", "You are"), el("p", "note", capital(wounds))],
+  belongings: ({ carried, wounds }) => [el("h2", "", `You carry${carried.length > 1 ? ` ${carried.length} things` : ""}`), ...bagged(sifts.side, thingLine), el("h2", "", "You are"), el("p", "note", capital(wounds))],
 };
 function renderSide() {
   if (shownPage === "story") fetchOlder();
+  sifts.side.place.hidden = shownPage !== "belongings" || !state.carried.length;
   const lines = write[shownPage](state), now = shownPage + lines.map((l) => l.outerHTML).join("");
   for (const b of side.querySelectorAll("[data-page]")) b.setAttribute("aria-pressed", b.dataset.page === shownPage);
   if (now === written) return;
@@ -293,23 +333,26 @@ async function openChest(piece) {
   if (pieceOf(piece)?.box?.state !== "open") return;
   chest = piece; renderChest(); keys.clear(); document.exitPointerLock?.();
 }
-function closeChest() { if (!chest) return; chest = null; renderChest(); hold(); }
+function closeChest() { if (!chest) return; chest = null; sifts.chest.clear(); renderChest(); hold(); }
 const goods = () => pieceOf(chest).box.things;
 const takeOut = ({ kind, isTheirs }) => act("/take-out", { piece: chest, kind, isTheirs }), putIn = (kind) => act("/put-in", { piece: chest, kind });
 /** Built only when something in it has changed, so that a button keeps its place under the mouse and the keyboard. */
 let chested = "";
 function renderChest() {
   const box = $("#chest"), f = chest && pieceOf(chest);
-  if (!f?.box?.things) { chest = null; box.hidden = true; chested = ""; return; }
+  if (!f?.box?.things) { chest = null; sifts.chest.clear(); box.hidden = true; chested = ""; return; }
   const now = JSON.stringify([chest, f.box.things, state.carried, seenBy(), isBusy]);
   if (now === chested) return;
   chested = now; box.hidden = false;
-  const button = (words, run, note, n) => { const b = el("button", "", words); b.disabled = isBusy; b.onclick = () => { b.blur(); run(); }; if (note) b.append(el("small", "", note)); if (n) b.prepend(Object.assign(document.createElement("kbd"), { textContent: n })); return b; };
-  box.replaceChildren(
-    el("header", "", "", el("b", "", `In the ${f.kind}`), button("Close (E)", closeChest)),
-    ...(f.box.things.length ? f.box.things.map((t, i) => button(`Take ${t.kind}`, () => takeOut(t), t.isTheirs ? "not yours" : "", i < 9 ? String(i + 1) : "")) : [el("p", "none", "It is empty.")]),
+  const choice = (words, run, { note, n, look } = {}) => { const b = button(words, run); b.disabled = isBusy; if (look) b.title = look; if (note) b.append(el("small", "", note)); if (n) b.prepend(Object.assign(document.createElement("kbd"), { textContent: n })); return b; };
+  const [inside, mine] = box.querySelectorAll(":scope > div");
+  inside.replaceChildren(
+    el("header", "", "", el("b", "", `In the ${f.kind}`), choice("Close (E)", closeChest)),
+    ...(f.box.things.length ? f.box.things.map((t, i) => choice(`Take ${t.kind}`, () => takeOut(t), { note: t.isTheirs ? "not yours" : "", n: i < 9 ? String(i + 1) : "", look: entryFor(known, t.kind)?.look })) : [el("p", "none", "It is empty.")]),
     ...(f.box.things.some((t) => t.isTheirs) && eyes().length ? [el("p", "warn", `Taking what is not yours will be remembered.${seenBy()}`)] : []),
-    el("b", "", "Put in"), ...state.carried.map((c) => button(capital(c), () => putIn(c))));
+    el("b", "", "Put in"));
+  sifts.chest.place.hidden = !state.carried.length;
+  mine.replaceChildren(...bagged(sifts.chest, (t) => choice(counted(t), () => putIn(t.kind), { look: t.look })));
 }
 
 /** Searching takes game time, and nothing else: no game master is asked. */
@@ -386,7 +429,7 @@ function find() {
   target = best;
   const hint = $("#hint");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
-  if (chest || isBusy || document.activeElement === $("textarea")) return text(hint, "");
+  if (chest || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` Search the floor and walls (${minutes(state.room.base.look)})`) : text(hint, "");
   hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` Search it (${minutes(pieceOf(best.piece).look)})`] : []) : closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []));
@@ -450,7 +493,7 @@ addEventListener("keydown", (e) => {
     if (e.code === "KeyE" || e.code === "Escape") { e.preventDefault(); if (!e.repeat) closeChest(); return; }
     if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1]); return; }
   }
-  if (e.target.closest?.("button")) return;
+  if (e.target.closest?.("button, summary")) return;
   if (e.code === "Enter") { e.preventDefault(); return type(); }
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
@@ -480,7 +523,7 @@ function drift(time) { for (const s of smoke) { const b = stacks[Math.floor(s.us
 
 // --- For the telemetry file ---
 
-const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open ? "map" : isTelling ? "waiting" : document.activeElement === $("textarea") ? "typing" : "world");
+const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open ? "map" : isTelling ? "waiting" : isTyping() ? "typing" : "world");
 const PAGE = Math.random().toString(36).slice(2); let saidAt = 0, saidScreen = "";
 /** Says what is on screen: at once when it changes, and otherwise every few seconds. */
 function sayHere() {

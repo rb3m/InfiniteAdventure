@@ -210,9 +210,15 @@ What somebody says, what they mean and what they do can be three things, and onl
   and the third misses nothing. What it costs is time, in which somebody may come in. The answer is the same whether or not something is still there.
 - **Theft.** What is in somebody's house is marked "not yours". If anybody sees it taken they remember it, those who live or work there like the player less, and it is talked of. Unseen, nothing comes of it.
 - Fifteen small things were added, with shapes and descriptions written by hand.
-- **Test L, the part for code: passed.** In 100 regions nothing is lost, doubled or locked in with its own key, and every key of a chest opens one thing. A region has about 61 pieces that open, 10 of them empty and 8 locked. Whether opening them is worth doing is the Commander's to judge.
+- **Test L, the part for code: passed.** In 100 regions nothing is lost, doubled or locked in with its own key, and every key of a chest opens one thing. A region has about 61 pieces that open, 10 of them empty and 8 locked. The Commander's part: "It works. I like it."
 - **Codex reviewed both parts twice** and found 11 faults, then 5 in the fixes. Thirteen were fixed, one of them only partly: among them the player's own things turning into somebody
   else's, an absent owner knowing of a theft at once, and F held down spending several searches. It has not seen the last fixes.
 - Known and left: two doors of one name in a building share a key, as they did before. Things are known by name only, so the player's own copy of something
   can be taken for the one that came out of the same chest. A new world needs its own player, people and factions as well as its story file.
 - Not done: nobody misses what is gone if they did not see it taken; a lock can only be broken by saying so in words; nothing out of doors can be searched.
+
+## A tidier bag (2026-12-26, no model calls)
+- The Commander found the list of belongings unruly. Each thing is now one line that opens to its description, alike things share a line with a count, and
+  they can be searched (names and descriptions) and sorted by kind, by name or newest first. The list beside an open chest works the same way.
+- Kinds come from the words in a thing's name, by a list in the world's own things file (`sorts`). Whatever fits none is under odds and ends.
+- This is all in the 3D page. The map page still has its plain list, and the saved game has not changed.

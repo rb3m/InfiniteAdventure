@@ -1,4 +1,15 @@
 {
+ "sorts": [
+  { "name": "Keys", "words": "key" },
+  { "name": "Letters and papers", "words": "letter|map|tally|note|notebook|book|ledger|deed|writ|scroll|page|paper|pamphlet|tablet" },
+  { "name": "Money and valuables", "words": "purse|coin|penny|pennies|groat|shilling|money|amber|jewel|gem|ring|brooch|necklace|badge|pouch" },
+  { "name": "Weapons", "words": "sword|dagger|cutlass|spear|axe|bow|pistol|musket|club|cudgel" },
+  { "name": "Light and fire", "words": "lantern|lamp|torch|torches|candle|beeswax|tinder|matches|charcoal" },
+  { "name": "Food and herbs", "words": "bread|loaf|cheese|apple|pear|berries|meat|bacon|ham|egg|pie|cake|onion|thyme|herb|mushroom|ale|cider|wine|honey" },
+  { "name": "Clothes and wool", "words": "shirt|cloak|coat|hat|cap|hood|glove|mitten|boot|shoe|scarf|shawl|belt|wool|yarn|cloth" },
+  { "name": "Tools", "words": "pocketknife|knife|knives|awl|graphite|pencil|quill|inkhorn|ink|sealing wax|shuttle|thimble|needle|needle-case|scissors|shears|hammer|chisel|saw|file|tongs|twine|rope|scoop|stamp|comb|oil" },
+  { "name": "Cups and dishes", "words": "jug|cup|mug|bowl|plate|dish|dishes|spoon|fork|bottle(?! shard)|flask|pot|pan|salt cellar" }
+ ],
  "like": [
   [
    "^key of ",

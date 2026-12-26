@@ -13,6 +13,7 @@ import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
 import { holdingFaults } from "./src/holding.mjs";
+import { sortFaults } from "./eye/bag.js";
 import { entryFor } from "./eye/shapes.js";
 import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
 import { land, look, region, view } from "./src/view.mjs";
@@ -20,7 +21,7 @@ import { land, look, region, view } from "./src/view.mjs";
 // Everything the 3D page may load, by name. Nothing else on disk is served.
 const FILES = {
   "/walk": "walk.html", "/look.json": "data/look.json",
-  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "shapes", "stones", "things"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "shapes", "stones", "things", "bag"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
 };
@@ -28,7 +29,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_POR
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD) {
-  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind))];
+  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind))];
   if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
   return parts;
 }
