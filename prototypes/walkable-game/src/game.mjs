@@ -39,7 +39,7 @@ export class Game {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.dealings) return;
     S.dealings = [];
-    for (const l of S.letters) { const j = S.journal.find((x) => x.text === `You brought ${l.to} the letter from ${l.from}`); if (j) delivered(S, l, j.day * DAY + j.hour * 60); }
+    for (const l of S.letters) { const j = S.journal.find((x) => x.text === `You brought ${l.to} the letter from ${l.from}`); if (j) delivered(S, l, j.day * DAY + j.hour * 60, j.day * DAY + j.hour * 60 + 59); }
   }
 
   toSave() { return { S: this.S, past: this.past }; }
@@ -172,7 +172,7 @@ export class Game {
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
     this.note("told", `${c.who} came to find you from ${c.faction}, ${c.ask.text}`);
     if (c.ask.kind === "thanks") for (const l of S.letters) if (l.from === c.faction && l.to === c.ask.to) l.thanked = true;
-    if (c.ask.kind === "letter") { const item = `a sealed letter for ${c.ask.to}`; (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says }); }
+    if (c.ask.kind === "letter") { const item = `a sealed letter for ${c.ask.to}`; (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min }); }
     S.coming = null;
   }
 

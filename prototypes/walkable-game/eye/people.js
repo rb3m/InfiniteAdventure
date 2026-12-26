@@ -91,7 +91,8 @@ function build(f, key, cloth, materials) {
 /** Everybody in sight: where they stand, and how they get there. */
 export class Folk {
   people = new Map();
-  constructor(scene, cloth, materials) { Object.assign(this, { scene, cloth, materials }); }
+  /** `height` says how high the ground is under somebody. */
+  constructor(scene, cloth, materials, height = () => 0) { Object.assign(this, { scene, cloth, materials, height }); }
 
   /** `placeFor` gives somebody's spot. Newcomers from outside walk in from where they came. */
   set(list, placeFor, isIndoors) {
@@ -117,7 +118,7 @@ export class Folk {
       const swing = isWalking ? Math.sin(one.step) * 0.5 : 0; body.legs[0].rotation.x = swing; body.legs[1].rotation.x = -swing;
       const talk = one.isTalking ? Math.sin(time * 5 + one.phase) * 0.09 : 0; body.arms[0].rotation.x = -swing * 0.7 - 0.08 + talk; body.arms[1].rotation.x = swing * 0.7 - 0.08 - talk * 1.6;
       body.head.rotation.y = isWalking ? 0 : Math.sin(time * 0.4 + one.phase) * 0.08; body.head.rotation.z = talk * 0.35;
-      body.position.y = one.isDown ? 0.22 : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004; body.rotation.x = one.isDown ? -PI / 2 : 0;
+      body.position.y = this.height(body.position.x, body.position.z) + (one.isDown ? 0.22 : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004); body.rotation.x = one.isDown ? -PI / 2 : 0;
     }
   }
   get hasMovers() { return [...this.people.values()].some((o) => Math.hypot(o.to[0] - o.body.position.x, o.to[1] - o.body.position.z) > 0.3); }

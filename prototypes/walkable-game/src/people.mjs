@@ -73,16 +73,17 @@ function walk(g, from, to, metres) {
 export const spotOf = (g, node) => (node.room ? g.ground.building(node.room).at : node.yard ? g.ground.yard(node.yard).at : node.at);
 
 /** In the same room, or near enough in the open. Somebody on their way elsewhere is here only as they pass. */
-export function isWith(w, node) {
+export function isWith(g, w, node) {
   if (!w) return false;
   if (node.room) return w.room === node.room;
   if (node.yard) return w.yard === node.yard;
-  return Boolean(node.at && w.at) && far(w.at, node.at) < (w.isWalking ? PASSING : EARSHOT);
+  const gap = node.at && w.at ? far(w.at, node.at) : Infinity;
+  return gap < PASSING || (!w.isWalking && gap < EARSHOT && g.ground.heights.sees(node.at, w.at, 1.7));
 }
 
 /** Everybody the player could speak to. */
 export function presentAt(g, node) {
-  return g.data.people.map((p) => p.name).filter((name) => isWith(whereIs(g, name), node));
+  return g.data.people.map((p) => p.name).filter((name) => isWith(g, whereIs(g, name), node));
 }
 
 /** Sends somebody somewhere for a while. */

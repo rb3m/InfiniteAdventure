@@ -15,6 +15,7 @@ import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mj
 import { land, look, region, view } from "../src/view.mjs";
 import { makeServer } from "../serve.mjs";
 import { content, faults, pageLeaks, wander } from "./check.mjs";
+import { region as hills } from "./hills.mjs";
 
 const SEED = 10001;
 const fresh = () => new Game(content, SEED);
@@ -632,4 +633,49 @@ test("a faction sends one letter at a time, and asks how the last one went", () 
   g.S.letters[0].thanked = true;
   assert.deepEqual(asks(), ["letter"]);
   assert.ok(others.length);
+});
+
+test("the land has hills, with level ground for houses and bridges, and the page gets the same heights", () => {
+  for (const seed of [SEED, 7, 8]) { const { bad, worst } = hills(seed); assert.deepEqual(bad, []); assert.ok(worst.relief > 15, `${worst.relief} m of relief`); }
+  const g = fresh(), { heights } = g.ground, near = g.ground.hexAt(g.spot()), sheet = land(g, near.id).ground;
+  assert.equal(sheet.h.length, sheet.n ** 2);
+  for (let k = 0; k < sheet.h.length; k += 997) assert.equal(sheet.h[k], Math.round(heights.node(sheet.i0 + (k % sheet.n), sheet.j0 + Math.floor(k / sheet.n)) * 100));
+  // Walking anywhere is a slope and never a step.
+  for (let k = 0; k < 400; k++) { const p = [near.centre[0] - 200 + k, near.centre[1] - 150 + k / 2]; assert.ok(Math.abs(heights.at(p) - heights.at([p[0] + 0.5, p[1]])) < 0.4); }
+});
+
+test("a hill hides what is behind it, and a tall thing shows over a low one", () => {
+  const g = fresh(), { heights } = g.ground, at = heights.at.bind(heights);
+  heights.at = ([x]) => (Math.abs(x - 20) < 4 ? 5 : 0);
+  assert.ok(!heights.sees([0, 0], [40, 0], 1.7));
+  assert.ok(heights.sees([0, 0], [40, 0], 12));
+  assert.ok(heights.sees([0, 0], [14, 0], 1.7));
+  // The game master is not told of a door behind it.
+  const inn = g.ground.ofKind("inn")[0], door = g.ground.door(inn);
+  heights.at = at;
+  g.arrive({ at: g.ground.settle([door[0] + 25, door[1]]) }, 0);
+  const has = () => Object.values(scene(g).ids).some((t) => t.building === inn.id && t.cls === "way");
+  if (has()) { heights.sees = () => false; assert.ok(!has()); delete heights.sees; }
+});
+
+test("letters that look alike are each delivered once, and never forgotten for lesser things", async () => {
+  const g = fresh(), who = "Sister Odelia", item = `a sealed letter for ${who}`, [a, b] = g.data.factions.map((f) => f.name);
+  g.S.letters.push({ item, to: who, from: a, says: "first" }, { item, to: who, from: b, says: "second" }); g.S.carried.push(item, item);
+  for (let n = 0; n < 2; n++) { const s = meet(g, who); await g.turn("I give her a letter", says([{ do: "give", id: s.carried.find((id) => s.ids[id].kind === item), to: idOf(s, (t) => t.name === who) }])); }
+  assert.ok(g.S.letters.every((l) => l.delivered !== undefined));
+  assert.deepEqual([a, b].map((n) => g.S.factions[n].feel), [1, 1]);
+  for (let n = 0; n < 8; n++) g.S.dealings.push({ who, text: `the player gave them trinket ${n}`, min: g.S.min + n });
+  g.S.min += 90;
+  assert.match(memories(g, who).join(), /it says: first.*it says: second/);
+});
+
+test("a letter held out and not taken is waited for, but not for ever", () => {
+  const g = fresh(), f = g.data.factions.find((x) => x.goal !== "find"), item = "a sealed letter for Bram Cobble";
+  for (const o of g.data.factions) g.S.factions[o.name].asked = 1;
+  g.S.min = 2 * 1440 + 600;
+  g.S.letters.push({ item, to: "Bram Cobble", from: f.name, says: "x", min: g.S.min - 60 }); g.S.offers[f.members[0]] = [item];
+  const comes = () => { for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; sendSomebody(g); if (g.S.coming?.faction === f.name) return true; } return false; };
+  assert.ok(!comes());
+  g.S.min += 1440;
+  assert.ok(comes());
 });

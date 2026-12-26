@@ -6,7 +6,7 @@ import { random } from "./random.js";
 import { stoneMaterial } from "./stones.js";
 import { thing } from "./things.js";
 
-const SPAN = 600, PIXELS = 1400, TILE = 0.28, WATER = -0.32, BED = -1;
+const SPAN = 600, PIXELS = 1400, TILE = 0.28, BED = -0.7;
 
 /** Where paths, cobbles and water lie, painted in red, green and blue on one square per hex. */
 function maskOf(hex) {
@@ -37,6 +37,7 @@ function groundMaterial(hex, tiles, look) {
         float broad = texture2D(map, vMapUv * 0.09).a, patchy = texture2D(map, vMapUv * 0.031 + 0.4).a;
         vec2 wobble = (vec2(broad, patchy) - 0.5) * 0.0035;
         vec3 laid = texture2D(mask, (vGround - centre) / ${SPAN}.0 + 0.5 + wobble).rgb;
+        vec2 out2 = abs(vGround - centre); if (max(out2.x, out2.x * 0.5 + out2.y * 0.8660254) > 250.02) discard;
         if (texture2D(mask, (vGround - centre) / ${SPAN}.0 + 0.5).b > 0.5) discard;
         vec3 shade = own;
         for (int i = 0; i < 6; i++) { float a = float(i) * 1.0471976; float e = dot(vGround - centre, vec2(cos(a), sin(a))) - 250.0 + (patchy - 0.5) * 50.0; shade = mix(shade, near[i], smoothstep(-45.0, 0.0, e) * 0.5); }
@@ -48,14 +49,14 @@ function groundMaterial(hex, tiles, look) {
   return m;
 }
 
-/** A strip along a line: pairs of [sideways, height] make its profile. */
-function strip(points, profile, uv = 0.3) {
+/** A strip along a stream: [sideways, how high, above what] makes its profile, over the ground there or the water. */
+function strip(points, profile, height, uv = 0.3) {
   const at = [], tex = [], index = [];
   let run = 0;
   points.forEach((p, i) => {
     const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
     if (i) run += Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]);
-    profile.forEach(([side, y], k) => { at.push(p[0] + nx * side, y, p[1] + nz * side); tex.push(side * uv + (y < 0 ? y * uv : 0), run * uv); if (i && k) { const n = profile.length, q = i * n + k; index.push(q - n - 1, q - n, q - 1, q - 1, q - n, q); } });
+    profile.forEach(([side, over, base], k) => { const x = p[0] + nx * side, z = p[1] + nz * side, y = over + (base === "ground" ? height(x, z) : p[2]); at.push(x, y, z); tex.push(side * uv + (over < 0 ? over * uv : 0), run * uv); if (i && k) { const n = profile.length, q = i * n + k; index.push(q - n - 1, q - n, q - 1, q - 1, q - n, q); } });
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(tex, 2)); g.setIndex(index); g.computeVertexNormals();
@@ -66,8 +67,19 @@ const SLANT = Math.sqrt(3) / 2;
 /** Inside one of the hexes, corners and all. The server allows half a metre more, so the two never disagree. */
 export const isOnLand = (centres, x, z) => centres.some(({ centre: [cx, cz] }) => { const i = x - cx, j = z - cz; return Math.max(Math.abs(i), Math.abs(i / 2 + j * SLANT), Math.abs(i / 2 - j * SLANT)) <= 250.05; });
 
+/** The runs of a line that lie in one hex, each with a point beyond its ends so that neighbours meet. */
+function stretches(points, isOurs) {
+  const out = []; let run = null;
+  points.forEach((p, i) => {
+    const isIn = isOurs(p[0], p[1]);
+    if (isIn && !run) out.push((run = i ? [points[i - 1], p] : [p])); else if (run) run.push(p);
+    if (!isIn) run = null;
+  });
+  return out.filter((r) => r.length > 1);
+}
+
 export class Land {
-  hexes = new Map(); #asked = new Set(); #strips = new Set();
+  hexes = new Map(); grid = new Map(); cell = 5; #asked = new Set(); #strips = new Set();
   constructor(scene, materials, look) {
     Object.assign(this, { scene, materials, look, root: new THREE.Group(), marked: new Map(), smoke: [] });
     scene.add(this.root);
@@ -96,22 +108,54 @@ export class Land {
 
   #build(hex) {
     this.hexes.set(hex.id, hex);
-    const [cx, cz] = hex.centre, R = 288.8, corner = [0, 1, 2, 3, 4, 5].map((i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return [cx + Math.cos(a) * R, cz + Math.sin(a) * R]; }), at = [], uv = [];
-    corner.forEach((p, i) => { for (const q of [[cx, cz], corner[(i + 1) % 6], p]) { at.push(q[0], 0, q[1]); uv.push(q[0] * TILE, q[1] * TILE); } });
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
-    const ground = new THREE.Mesh(g, groundMaterial(hex, this.tiles, this.look)); ground.receiveShadow = true; this.root.add(ground);
+    const ground = new THREE.Mesh(this.#turf(hex), groundMaterial(hex, this.tiles, this.look)); ground.receiveShadow = true; this.root.add(ground);
+    const height = (x, z) => this.height(x, z);
 
     const batch = new Batch((name) => this.surface(name));
-    for (const b of hex.buildings) { batch.at(b.at[0], 0, b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? this.look.buildings["labourer's cottage"], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
+    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? this.look.buildings["labourer's cottage"], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
     for (const y of hex.yards) this.#yard(batch, y);
-    for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], 0, h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
-    for (const w of hex.ways) for (const b of w.bridges) if (this.#once(`bridge${b.from}`)) this.#bridge(batch, b, w.road);
+    for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
+    // A bridge or a stretch of creek belongs to the hex its middle is in, whose heights are here already.
+    const isOurs = (x, z) => isOnLand([hex], x, z);
+    for (const w of hex.ways) for (const b of w.bridges) if (isOurs((b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2) && this.#once(`bridge${b.from}`)) this.#bridge(batch, b, w.road);
     this.root.add(...batch.meshes());
-    for (const c of hex.creek) if (this.#once(`creek${c.points[0]}`)) {
-      const half = c.width / 2, bed = new THREE.Mesh(strip(c.points, [[-half - 0.7, 0.012], [-half - 0.1, -0.12], [-half + 0.5, BED], [half - 0.5, BED], [half + 0.1, -0.12], [half + 0.7, 0.012]]), this.bank), top = new THREE.Mesh(strip(c.points, [[-half - 0.15, WATER], [half + 0.15, WATER]], 0.16), this.water);
+    for (const c of hex.creek) for (const points of stretches(c.points, isOurs)) {
+      const half = c.width / 2, bed = new THREE.Mesh(strip(points, [[-half - 1.2, -0.12, "ground"], [-half - 0.38, -0.03, "ground"], [-half + 0.05, 0.03, "water"], [-half + 0.6, BED, "water"], [half - 0.6, BED, "water"], [half - 0.05, 0.03, "water"], [half + 0.38, -0.03, "ground"], [half + 1.2, -0.12, "ground"]], height), this.bank), top = new THREE.Mesh(strip(points, [[-half - 0.15, 0, "water"], [half + 0.15, 0, "water"]], height, 0.16), this.water);
       bed.receiveShadow = top.receiveShadow = true; this.root.add(bed, top);
     }
   }
+  /** The ground of one hex as squares of two triangles, on the heights the server sends. */
+  #turf(hex) {
+    const { cell, i0, j0, n, h } = hex.ground, [cx, cz] = hex.centre, slot = new Map(), at = [], uv = [], normal = [], index = [];
+    this.cell = cell;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this.grid.set((i0 + i) * 100_003 + j0 + j, h[j * n + i] / 100);
+    const node = (i, j) => this.grid.get(i * 100_003 + j), corner = (i, j) => {
+      const key = i * 100_003 + j;
+      if (!slot.has(key)) {
+        slot.set(key, at.length / 3); at.push(i * cell, node(i, j), j * cell); uv.push(i * cell * TILE, j * cell * TILE);
+        const y = node(i, j), v = new THREE.Vector3((node(i - 1, j) ?? y) - (node(i + 1, j) ?? y), 2 * cell, (node(i, j - 1) ?? y) - (node(i, j + 1) ?? y)).normalize(); normal.push(v.x, v.y, v.z);
+      }
+      return slot.get(key);
+    };
+    for (let j = j0 + 1; j < j0 + n - 2; j++) for (let i = i0 + 1; i < i0 + n - 2; i++) {
+      const dx = Math.abs((i + 0.5) * cell - cx), dz = Math.abs((j + 0.5) * cell - cz);
+      if (Math.max(dx, dx / 2 + dz * SLANT) > 250 + cell) continue;
+      const a = corner(i, j), b = corner(i + 1, j), c = corner(i, j + 1), d = corner(i + 1, j + 1);
+      index.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3)); g.setIndex(index);
+    return g;
+  }
+
+  /** How high the ground is, exactly as it is drawn. Zero where no land has come yet. */
+  height(x, z) {
+    const { cell, grid } = this, i = Math.floor(x / cell), j = Math.floor(z / cell), u = x / cell - i, v = z / cell - j, node = (a, c) => grid.get(a * 100_003 + c) ?? 0, b = node(i + 1, j), c = node(i, j + 1);
+    if (u + v <= 1) { const a = node(i, j); return a + (b - a) * u + (c - a) * v; }
+    const d = node(i + 1, j + 1);
+    return d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  }
+
   #once(key) { return this.#strips.has(key) ? false : Boolean(this.#strips.add(key)); }
 
   /** Named surfaces, plus a few that are not made of anything the textures know. */
@@ -125,8 +169,8 @@ export class Land {
   }
 
   #yard(b, y) {
-    b.at(y.at[0], 0, y.at[1], yawOf(y.dir));
-    const wall = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); if (w + d > 0.1) b.box("ashlar", w || 0.35, 1.7, d || 0.35, { x: (x0 + x1) / 2 - y.w / 2, y: 0.85, z: (z0 + z1) / 2 - y.d / 2, tint: tint("#a8a28f") }); };
+    b.at(y.at[0], this.height(...y.at), y.at[1], yawOf(y.dir));
+    const wall = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); if (w + d > 0.1) b.box("ashlar", w || 0.35, 2.7, d || 0.35, { x: (x0 + x1) / 2 - y.w / 2, y: 0.35, z: (z0 + z1) / 2 - y.d / 2, tint: tint("#a8a28f") }); };
     const { side, slide, width } = y.gate, cut = (length, is) => (is ? [[0, slide - width / 2], [slide + width / 2, length]] : [[0, length]]);
     for (const [a, z] of cut(y.d, side === "left")) wall(0, a, 0, z);
     for (const [a, z] of cut(y.d, side === "right")) wall(y.w, a, y.w, z);
@@ -137,7 +181,7 @@ export class Land {
 
   #bridge(b, { from, to, width }, isRoad) {
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]), w = Math.max(width, 1.4), wood = { tint: tint("#a88c66", 1.2) };
-    b.at((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2, -Math.atan2(to[1] - from[1], to[0] - from[0]));
+    b.at((from[0] + to[0]) / 2, Math.max(this.height(...from), this.height(...to)), (from[1] + to[1]) / 2, -Math.atan2(to[1] - from[1], to[0] - from[0]));
     if (isRoad) b.box("ashlar", long + 1, 0.4, w + 0.4, { y: -0.08 }); else for (let x = -long / 2; x < long / 2; x += 0.31) b.box("timber", 0.27, 0.07, w, { x, y: 0.09, ...wood });
     for (const z of [-1, 1]) { b.box("timber", long + 0.6, 0.09, 0.1, { y: 0.95, z: z * (w / 2 + 0.05), ...wood }); for (let x = -long / 2; x <= long / 2 + 0.01; x += long / Math.max(2, Math.round(long / 1.6))) b.box("timber", 0.1, 1.1, 0.1, { x, y: 0.45, z: z * (w / 2 + 0.05), ...wood }); }
   }
@@ -149,7 +193,7 @@ export class Land {
       if (!b || old?.key === key) continue;
       if (old) this.#drop(old.group);
       const batch = new Batch((name) => this.surface(name)), group = new THREE.Group();
-      batch.at(b.at[0], 0, b.at[1], yawOf(b.dir)); marks(batch, b, texts, random(building, "marks")); group.add(...batch.meshes()); this.root.add(group);
+      batch.at(b.at[0], this.height(...b.at), b.at[1], yawOf(b.dir)); marks(batch, b, texts, random(building, "marks")); group.add(...batch.meshes()); this.root.add(group);
       this.marked.set(building, { key, group });
     }
     for (const [id, m] of this.marked) if (!list.some((x) => x.building === id)) { this.#drop(m.group); this.marked.delete(id); }

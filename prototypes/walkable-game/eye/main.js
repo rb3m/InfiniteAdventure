@@ -22,7 +22,7 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.or
 const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
 const [look, region] = await Promise.all([get("/look.json"), get("/region")]);
 const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look);
-const folk = { out: new Folk(out, look.cloth, materials), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
+const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
 let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy = false, isStriding = null, target = null, focus = null, toldAt = [0, 0], leash = null, shownStory = -1, carded = "";
 
@@ -86,7 +86,7 @@ async function act(path, body, { isTold = false, link = null, isTrip = false } =
 const placeOf = (s) => s.room?.id ?? (s.yard ? `yard${s.yard.at}` : "out");
 async function through(change) {
   $("#black").classList.add("on"); await new Promise((d) => setTimeout(d, 230));
-  try { crumbs = []; await change(); toldAt = [me.x, me.z]; await land.load(state.hexes, me.x, me.z); } finally { $("#black").classList.remove("on"); }
+  try { crumbs = []; await change(); toldAt = [me.x, me.z]; await land.load(state.hexes, me.x, me.z); settle(); } finally { $("#black").classList.remove("on"); }
 }
 
 // --- Showing what the server says ---
@@ -145,9 +145,12 @@ function layOut() {
     const v = random(state.key, kind, i), mesh = trifle(kind, materials); let x, z, y = 0;
     if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
     else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z, state.hexes)) break; } else return;
-    mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; mesh.scale.setScalar(1.5); (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
+    if (!state.room) y = land.height(x, z); mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; mesh.scale.setScalar(1.5); (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
   });
 }
+
+/** Things lying about may have been put down before the ground under them had come. */
+function settle() { if (!state.room) for (const { mesh } of lying) mesh.position.y = land.height(mesh.position.x, mesh.position.z) + 0.01; }
 
 /** Puts the player where the server says, just inside the way they came by. */
 function arrive(isFromInside = false) {
@@ -319,10 +322,12 @@ function showCompass() {
   turned = h;
   marksOf.forEach((e, i) => { const off = ((i * 45 - h + 540) % 360) - 180, gap = Math.abs(off); e.style.transform = `translateX(calc(${(off * 1.35).toFixed(1)}px - 50%))`; e.style.opacity = Math.max(0, 1 - gap / 95).toFixed(2); e.className = gap <= 22.5 ? "ahead" : ""; });
 }
+/** The floor under a spot: the land out of doors, and level inside. */
+const floor = (x, z) => (state.room ? 0 : land.height(x, z));
 const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
   camera.getWorldDirection(aim); let best = null, score = 0.8;
-  for (const c of candidates()) { way.set(c.at.x - me.x, c.y - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
+  for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
   target = best;
   const hint = $("#hint");
   if (!best || isBusy || document.activeElement === $("textarea")) return text(hint, "");
@@ -399,7 +404,7 @@ const puff = (() => { const c = document.createElement("canvas"); c.width = c.he
 const smoke = Array.from({ length: 48 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false })); s.userData.i = i; s.visible = false; out.add(s); return s; });
 let stacks = [];
 function pickStacks() { stacks = land.smoke.filter((b) => Math.hypot(b.at[0] - me.x, b.at[1] - me.z) < 130).sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[1] - me.z) - Math.hypot(b.at[0] - me.x, b.at[1] - me.z)).slice(0, 8); }
-function drift(time) { for (const s of smoke) { const b = stacks[Math.floor(s.userData.i / 6)]; s.visible = Boolean(b); if (!b) continue; const t = ((time * 0.13 + s.userData.i / 6 + b.w) % 1), x = -(b.w / 2 - 0.65), high = (b.upper ? 5.1 : 2.9) + Math.min(b.w, b.d) * 0.5 + 1.4; s.position.set(b.at[0] + b.dir[0] * x + t * 2.6, high + t * 5, b.at[1] + b.dir[1] * x + t * 1.1); s.scale.setScalar(0.7 + t * 2.6); s.material.opacity = (1 - t) * 0.7; } }
+function drift(time) { for (const s of smoke) { const b = stacks[Math.floor(s.userData.i / 6)]; s.visible = Boolean(b); if (!b) continue; const t = ((time * 0.13 + s.userData.i / 6 + b.w) % 1), x = -(b.w / 2 - 0.65), high = land.height(...b.at) + (b.upper ? 5.1 : 2.9) + Math.min(b.w, b.d) * 0.5 + 1.4; s.position.set(b.at[0] + b.dir[0] * x + t * 2.6, high + t * 5, b.at[1] + b.dir[1] * x + t * 1.1); s.scale.setScalar(0.7 + t * 2.6); s.material.opacity = (1 - t) * 0.7; } }
 
 // --- For the telemetry file ---
 
@@ -423,11 +428,12 @@ addEventListener("resize", resize); resize();
 function frame(now) {
   const real = now - last, dt = Math.min(0.05, real / 1000), time = now / 1000; last = now; frames.push(real); if (frames.length > 300) frames.shift();
   if ($("#start").hidden && !map.open) move(dt);
-  camera.position.set(me.x, EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
+  const under = floor(me.x, me.z);
+  camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;
-  lantern[isIn ? 1 : 0].intensity = isDim && state.carried.some((c) => /lantern/.test(c)) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, 1.25, me.z - Math.sin(me.yaw) * 0.35);
+  lantern[isIn ? 1 : 0].intensity = isDim && state.carried.some((c) => /lantern/.test(c)) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
-  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => land.growth(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
+  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => land.growth(x, z), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
   (isIn ? folk.in : folk.out).update(time, dt, camera.position);
   renderer.toneMappingExposure = isIn ? (isDim ? 1.5 : 1.15) : weather.exposure;
   renderer.render(scene, camera);
@@ -438,7 +444,7 @@ function frame(now) {
     // Words said back there make way for the view.
     if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;
   }
-  if (now - lastStep > 500) { lastStep = now; stride(); if (!isIn && !isLoading) { isLoading = true; land.load(state.hexes, me.x, me.z).then((added) => { if (added) { nature.at = null; pickStacks(); land.setMarks(state.marks); } }).finally(() => { isLoading = false; }); pickStacks(); } }
+  if (now - lastStep > 500) { lastStep = now; stride(); if (!isIn && !isLoading) { isLoading = true; land.load(state.hexes, me.x, me.z).then((added) => { if (added) { settle(); nature.at = null; pickStacks(); land.setMarks(state.marks); } }).finally(() => { isLoading = false; }); pickStacks(); } }
 }
 
 state = await get("/eye-state"); posted = state.at; me.x = state.at[0]; me.z = state.at[1];

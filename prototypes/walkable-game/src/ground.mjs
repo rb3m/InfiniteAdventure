@@ -1,5 +1,6 @@
 // The fixed world, from test E's builder, and questions about it. Nothing here changes during play.
 import { distance, segments, segmentsCross, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
+import { Heights } from "./heights.mjs";
 import { World } from "../../walkable-tests/world/src/world.js";
 
 const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
@@ -29,6 +30,7 @@ export class Ground {
     this.tunnels = all("tunnels");
     this.ways = [...this.world.sketch.paths, ...all("tracks")];
     this.creek = this.world.sketch.creek.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width })));
+    this.heights = new Heights(this);
     this.byId = new Map(this.buildings.map((b) => [b.id, b]));
   }
 

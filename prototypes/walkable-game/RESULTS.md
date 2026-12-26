@@ -130,7 +130,7 @@ No agy used: a stand-in answered.
   gate opens only from about 3 m, is meant. 43 tests, and 40 new worlds without a broken promise.
 
 **Known gaps now.** Time moves only as the player does, so people on the road stand still when the player does. Rooms are
-entered one at a time and not seen through doors, which the Commander has decided to keep. The land is flat (test J). There is one kind of region.
+entered one at a time and not seen through doors, which the Commander has decided to keep. There is one kind of region.
 
 ## What people remember (2026-12-26, from the Commander's play)
 Sister Odelia denied ever having a letter that she was given thirty turns before. The game master was only shown the last ten
@@ -144,4 +144,19 @@ turns, and nothing in her own lines said that they had met.
   thank them and ask what was said. It never writes twice to the same person. People who know the player no longer introduce themselves.
 - **Rocks were balls wrapped in the texture for squared masonry.** They are now lumps with pieces broken off, in plain stone with some moss.
   Rocks and trees can be looked at (F), and the game master has them by name, which it had not when "Examine object" failed.
-- 46 tests. Not measured: how a person with a long history changes the game master's answers. Codex has not seen this round.
+- Not measured: how a person with a long history changes the game master's answers.
+
+## Test J: the hills (2026-12-26)
+The heights were in the builder all along. Now they are drawn, and nothing has moved on the map. No model calls.
+
+- **100 regions, no faults** (`node tests/hills.mjs 1 100`, about 15 s): every front door within 0.39 m of its floor, bridge ends within
+  0.2 m of each other, the creek at least 0.74 m below its banks, and roads no steeper than 24%. Regions have 23 to 39 m of relief.
+- One grid of heights, 5 m to a square, is worked out by the server and sent with each piece of land. The page draws that
+  grid and stands everything on it, so the picture and the game cannot disagree.
+- Ground is levelled under each house with its yard, and at bridges, and slopes back over 10 m. Houses have a stone base that goes down into the slope.
+- The game master is no longer told of doors, water, bridges or doings that a hill hides, and the page is not sent people behind one.
+- A frame took 3.7 ms to draw on the M4, 1280 by 760. A piece of land takes about 0.1 s to work out, once, and is about 107 kB instead of 33.
+- **Not settled yet:** whether the Commander prefers it to flat. Walking uphill takes no longer than walking down.
+- Codex reviewed the memory and the hills together and found seven faults, all fixed: among them a bridge or bank drawn at the wrong
+  height when its neighbour's land had not come yet, and two letters that looked alike being counted as one. Codex has not seen the
+  fixes. 50 tests.

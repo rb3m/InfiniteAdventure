@@ -201,9 +201,9 @@ it advances every 15 turns or so (a guess, to tune).
 
 ### 5.7 Hills and mountains
 
-*Agreed with the Commander on 2026-12-22, for the terrain phase. Nothing here is built yet.*
+*Agreed with the Commander on 2026-12-22. Step 1 was built on 2026-12-26; step 2 is not built.*
 
-**The land already has heights; the 3D view draws it flat.** The builder decides which way the water runs
+**The land always had heights; until step 1 the 3D view drew it flat.** The builder decides which way the water runs
 first and shapes the ground round it. In Alderweir, seed 10001 *(measured)*: sampled ground lies between about 10 and
 47 m, the creek falls from 34 to 8 m, roads slope 2% as a rule and 11% at worst, and the ground under a building
 falls half a metre as a rule and 1.2 m at worst.
@@ -467,7 +467,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **B · The portraits** | Do illustrations suit the world and stay consistent? | The Commander says so; time and cost are known | **Passed**: the Commander says they belong. The automatic judge failed its own check and was not counted |
 | **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | Not run |
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
-| **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | Not run. No model calls |
+| **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **The script's part passed** on 2026-12-26: 100 regions, no faults. The Commander has yet to say. No model calls |
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | Not run. No model calls |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | Not run. About five turns |

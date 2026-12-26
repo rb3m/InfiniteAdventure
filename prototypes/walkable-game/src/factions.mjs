@@ -2,7 +2,7 @@
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
-import { firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
+import { DAY, firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
 export const PATIENCE = 3;
@@ -69,7 +69,7 @@ export function record(g, e) {
   if (e.mark) S.marks.push({ building: b.id, room: e.room ?? null, text: e.mark, event: event.n, noticed: false });
   if (!S.isPlaying || e.who === "you") return event;
   const gap = far(spotOf(g, S.node), ground.door(b)), isInside = S.node.room && ground.building(S.node.room).id === b.id;
-  const isSeen = e.room ? S.node.room === e.room : S.node.at && gap < NEAR;
+  const isSeen = e.room ? S.node.room === e.room : S.node.at && gap < NEAR && ground.heights.sees(S.node.at, ground.door(b), 2);
   if (isSeen) S.pending.push({ event: event.n, how: "seen", key: S.key });
   else if (isInside || (event.loud && gap < CARRIES)) S.pending.push({ event: event.n, how: "heard", key: S.key, noise: NOISE[e.kind] });
   return event;
@@ -164,7 +164,9 @@ function askOf(g, f, rng) {
   if (f.goal === "find" && !state.done) return { kind: "help", text: `to ask, on behalf of ${f.name}, whether the player has come across ${f.target} on their rounds, and to promise a good turn for it` };
   const theirs = g.S.letters.filter((l) => l.from === f.name), carried = theirs.find((l) => l.delivered !== undefined && !l.thanked);
   // One errand at a time. While the player still has a letter of theirs, they wait; once it has arrived, they say so.
-  if (theirs.some((l) => g.S.carried.includes(l.item))) return null;
+  // A letter held out and not taken is waited for a day.
+  const isOffered = (l) => g.S.min - (l.min ?? 0) < DAY && Object.values(g.S.offers).some((list) => list.includes(l.item));
+  if (theirs.some((l) => l.delivered === undefined && (g.S.carried.includes(l.item) || isOffered(l)))) return null;
   if (carried) return { kind: "thanks", to: carried.to, text: `to thank the player for taking the letter to ${carried.to}, and to ask what ${firstName(carried.to)} said to it` };
   const fresh = g.data.people.filter((p) => !f.members.includes(p.name) && g.S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
   if (!fresh.length) return null;

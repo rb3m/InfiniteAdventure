@@ -74,11 +74,11 @@ export class Nature {
   }
 
   /** Stands everything near a point. `isOpen` says whether grass may grow somewhere. */
-  update(x, z, hexes, isOpen, force = false) {
+  update(x, z, hexes, isOpen, height, force = false) {
     if (!force && this.at && Math.hypot(x - this.at[0], z - this.at[1]) < 9) return;
     this.at = [x, z];
     const n = Object.fromEntries(Object.keys(this.pools).map((k) => [k, 0])), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
-    const put = (name, px, pz, y, turn, sx, sy, hex, shade) => { const p = this.pools[name]; if (n[name] >= p.instanceMatrix.count) return; m.compose(new THREE.Vector3(px, y, pz), q.setFromAxisAngle(up, turn), new THREE.Vector3(sx, sy, sx)); p.setMatrixAt(n[name], m); if (hex) p.setColorAt(n[name], colour.set(hex).multiplyScalar(shade)); n[name]++; };
+    const put = (name, px, pz, y, turn, sx, sy, hex, shade) => { const p = this.pools[name]; if (n[name] >= p.instanceMatrix.count) return; m.compose(new THREE.Vector3(px, y + height(px, pz), pz), q.setFromAxisAngle(up, turn), new THREE.Vector3(sx, sy, sx)); p.setMatrixAt(n[name], m); if (hex) p.setColorAt(n[name], colour.set(hex).multiplyScalar(shade)); n[name]++; };
     for (const h of hexes) for (const [kind, px, pz, r] of h.scatter) {
       const gap = Math.hypot(px - x, pz - z);
       if (gap > (kind === 0 ? FAR : 130)) continue;

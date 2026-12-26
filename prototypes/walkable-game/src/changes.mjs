@@ -139,10 +139,13 @@ const RULES = {
     deed(g, s, `the surveyor ${one.hurt === 4 ? "killed" : one.hurt === 3 ? "beat senseless" : "struck"} ${t.name}`, true, t.name);
   },
 };
-/** The letter has arrived, and so has any promise to bring it. */
-export function delivered(S, letter, min) {
+/** Two factions may write to the same person, so letters can look alike: the first still to arrive is meant. */
+export const letterOf = (S, item) => S.letters.find((l) => l.item === item && l.delivered === undefined) ?? S.letters.find((l) => l.item === item);
+
+/** The letter has arrived, and so has any promise to bring it made up to then. */
+export function delivered(S, letter, min, promised = min) {
   letter.delivered = min;
-  for (const d of S.deals) if (d.done === undefined && /letter/.test(d.what) && d.what.includes(letter.to) && d.min <= min) d.done = min;
+  for (const d of S.deals) if (d.done === undefined && /letter/.test(d.what) && d.what.includes(letter.to) && d.min <= promised) d.done = min;
 }
 export const addTo = (list, x) => { if (!list.includes(x)) list.push(x); };
 const drop = (list, x) => { const i = list.indexOf(x); if (i >= 0) list.splice(i, 1); };
@@ -160,7 +163,7 @@ function regard({ g, t, once }, by) {
 
 /** Some things matter to whoever is given them. */
 function handOver(g, s, kind, name) {
-  const { S } = g, letter = S.letters.find((l) => l.item === kind), seeker = g.data.factions.find((f) => f.goal === "find");
+  const { S } = g, letter = letterOf(S, kind), seeker = g.data.factions.find((f) => f.goal === "find");
   if (kind === g.thingName) {
     S.thing.holder = name;
     if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3); }

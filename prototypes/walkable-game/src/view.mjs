@@ -92,6 +92,7 @@ export function land(g, id) {
     places: built.places.map((p) => ({ kind: p.kind, at: p.at, dir: p.dir, w: p.w, d: p.d, holds: p.holds.map(({ kind, at, r }) => ({ kind, at, r })) })),
     scatter: built.scatter.map((x) => [x.kind[0] === "t" && x.kind[1] === "r" ? 0 : x.kind[0] === "t" ? 1 : 2, ...round(x.at), x.r]),
     ways: g.ground.ways.filter((w) => w.points.some(near)).map((w) => ({ road: w.cls === "road", width: w.width, points: line(w.points), bridges: w.bridges.map((b) => ({ from: b.from, to: b.to, width: b.width })) })),
+    ground: g.ground.heights.sheet(hex.centre),
     creek: g.ground.world.sketch.creek.filter((c) => c.points.some(near)).map((c) => ({ width: c.width, points: line(c.points) })),
   };
 }
@@ -103,8 +104,8 @@ const towards = (at, from) => { const d = far(at, from) || 1; return [at[0] + ((
 function folk(g) {
   const { S } = g, at = g.spot();
   return g.data.people.flatMap((p, i) => {
-    const w = whereIs(g, p.name), isHere = isWith(w, S.node);
-    if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT)) return [];
+    const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
+    if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
     const isComing = S.coming?.who === p.name, v = personView(g, p.name, true);
     return [{ ...v, isMet: S.met.includes(p.name), faction: isComing ? null : v.faction, figure: figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });

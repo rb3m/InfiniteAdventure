@@ -56,8 +56,8 @@ export class Weather {
   update(eye, time, dt) {
     this.sky.position.copy(eye); this.sky.material.uniforms.t.value = time;
     // Moved in whole steps, so that shadows do not shimmer as one walks.
-    const x = Math.round(eye.x / 3) * 3, z = Math.round(eye.z / 3) * 3;
-    this.sun.target.position.set(x, 0, z); this.sun.position.set(x, 0, z).addScaledVector(this.way, 75);
+    const x = Math.round(eye.x / 3) * 3, z = Math.round(eye.z / 3) * 3, y = Math.round(eye.y / 3) * 3 - 1.5;
+    this.sun.target.position.set(x, y, z); this.sun.position.set(x, y, z).addScaledVector(this.way, 75);
     this.rain.position.set(eye.x, eye.y - 5 - ((time * 7) % 1.8), eye.z);
   }
 }

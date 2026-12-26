@@ -104,11 +104,12 @@ function tower(b, style, w, d, rng) {
 /** Adds one building to a batch already placed at its centre, front to -z. */
 export function house(b, h, style, rng) {
   const { w, d } = h, doorX = h.front.x - w / 2, high = h.upper ? WALL.two : WALL.one, rise = Math.min(d, w) * (style.roof === "thatch" ? 0.56 : 0.46);
-  if (style.shape === "round") round(b, style, w);
-  else if (style.shape === "tower") tower(b, style, w, d, rng);
+  // The base goes down into the ground, which may fall away from a house that stands level.
+  if (style.shape === "round") { round(b, style, w); b.tube("ashlar", w / 2, w / 2 + 0.1, 1.5, { y: -0.76, sides: 18, tint: tint("#9c9686") }); }
+  else if (style.shape === "tower") { tower(b, style, w, d, rng); b.box("ashlar", w + 0.1, 1.5, d + 0.1, { y: -0.76, tint: tint("#9c9686") }); }
   else {
     const wall = { tint: tint(style.wallTint, 1.15 * rng.between(0.9, 1.08)) }, roof = { tint: tint(style.roofTint, 1.2 * rng.between(0.9, 1.1)) };
-    b.box(style.wall, w, high, d, { y: high / 2, ...wall }).box("ashlar", w + 0.16, 0.4, d + 0.16, { y: 0.2, tint: tint("#9c9686") });
+    b.box(style.wall, w, high, d, { y: high / 2, ...wall }).box("ashlar", w + 0.16, 1.9, d + 0.16, { y: -0.55, tint: tint("#9c9686") });
     b.add(prism(w - 0.04, rise, d), style.wall, { y: high, ...wall });
     const over = 0.5, slope = Math.hypot(rise, d / 2), angle = Math.atan2(rise, d / 2), long = slope + over, thick = style.roof === "thatch" ? 0.34 : 0.13;
     for (const side of [-1, 1]) {

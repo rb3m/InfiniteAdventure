@@ -2,6 +2,7 @@
 // `ids` maps short names to things. `where` holds the direction words that code puts into the telling.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
+import { letterOf } from "./changes.mjs";
 import { STEPS, targetOf } from "./factions.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
@@ -109,6 +110,8 @@ function yardScene(g, s) {
 function outScene(g, s) {
   const { S, ground, recipe } = g, at = S.node.at, hex = ground.hexAt(at), kind = recipe.kinds[hex.kind], sight = s.isDark ? DARK_SIGHT : SIGHT;
   const place = ground.places.find((p) => far(p.at, at) < Math.max(p.w, p.d) / 2 + 3);
+  // What a hill hides is not in sight, so nothing is said of it.
+  const isSeen = (p, high) => ground.heights.sees(at, p, high);
   s.at = at; s.hex = hex; s.place = place;
   s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}`;
   s.title = place ? `the ${place.kind}` : `open ground in ${kind.name}`;
@@ -117,7 +120,7 @@ function outScene(g, s) {
   s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");
   for (const h of place?.holds ?? []) s.things.push(`${s.put("f", { cls: "fixture", kind: h.kind, where: far(h.at, at) > 2 ? `to the ${bearing(at, h.at)}` : null })}: ${h.kind}, ${metres(far(h.at, at))} away`);
   for (const r of ground.waysOn(at)) wayLine(g, s, { cls: "way", kind: r.kind, id: `path:${r.dir}`, end: { at: r.end } }, `to the ${r.dir}`, "");
-  const doors = ground.buildings.map((b) => ({ b, gap: far(ground.door(b), at) })).filter((x) => x.gap < sight).sort((a, b) => a.gap - b.gap).slice(0, 6);
+  const doors = ground.buildings.map((b) => ({ b, gap: far(ground.door(b), at) })).filter((x) => x.gap < sight && isSeen(ground.door(x.b), 2.5)).sort((a, b) => a.gap - b.gap).slice(0, 6);
   s.building = doors[0]?.gap < 6 ? doors[0].b : null;
   for (const { b, gap } of doors) {
     const l = ground.links(b).find((x) => x.id === `${b.id}/front`), room = ground.hall(b);
@@ -131,13 +134,13 @@ function outScene(g, s) {
     if (gap < GATE) wayLine(g, s, gate, `to the ${bearing(at, gate.at)}`, "a bare walled yard, nobody in it", ` into the yard of the ${ground.building(y.id).kind}, ${metres(gap)} away`);
   }
   const w = ground.nearestWater(at);
-  if (w.away < sight) {
+  if (w.away < sight && isSeen(w.at, 0.5)) {
     const id = s.put("f", { cls: "water", kind: recipe.region.creek.name, where: `to the ${bearing(at, w.at)}` });
     s.water = `${id}: ${recipe.region.creek.name}, running water ${w.width.toFixed(0)} m wide, waist-deep and cold, ${metres(w.away)} away, ${s.where[id]}. It can be waded with a soaking.`;
   }
   for (const b of ground.ways.flatMap((x) => x.bridges.map((q) => ({ ...q, kind: recipe.region[x.cls === "road" ? "bridge" : "footbridge"].kind })))) {
     const m = [(b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2];
-    if (far(m, at) < sight) s.things.push(`${s.put("f", { cls: "bridge", kind: b.kind, where: far(m, at) > 3 ? `to the ${bearing(at, m)}` : null, ends: [b.from, b.to] })}: ${b.kind} over the water, ${metres(far(m, at))} away`);
+    if (far(m, at) < sight && isSeen(m, 1)) s.things.push(`${s.put("f", { cls: "bridge", kind: b.kind, where: far(m, at) > 3 ? `to the ${bearing(at, m)}` : null, ends: [b.from, b.to] })}: ${b.kind} over the water, ${metres(far(m, at))} away`);
   }
   for (const h of hex.built.hidden) if (far(h.at, at) < 20 && !S.found.includes(`${hex.id}:${h.kind}:${Math.round(h.at[0])}`)) secret(s, `${hex.id}:${h.kind}:${Math.round(h.at[0])}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`);
   for (const t of ground.tunnels) {
@@ -190,12 +193,13 @@ const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; 
  */
 export function memories(g, name) {
   const { S } = g, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined);
+  // A letter is never crowded out by lesser things.
   const facts = [
-    ...letters.map((l) => ({ min: l.delivered, text: `FACT: the player brought them the sealed letter from ${l.from}${S.min - l.delivered >= HOUR ? `. They have read it since; it says: ${l.says} They may speak of it, dodge, or keep it to themselves` : ", and they have not read it yet"}` })),
-    ...S.dealings.filter((d) => d.who === name).map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
+    ...letters.slice(-REMEMBERED).map((l) => ({ min: l.delivered, text: `FACT: the player brought them the sealed letter from ${l.from}${S.min - l.delivered >= HOUR ? `. They have read it since; it says: ${l.says} They may speak of it, dodge, or keep it to themselves` : ", and they have not read it yet"}` })),
+    ...S.dealings.filter((d) => d.who === name).slice(-REMEMBERED).map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
   ];
   const talks = S.story.filter((t) => t.gist && t.people.includes(name)).slice(-REMEMBERED).map((t) => ({ min: t.min, text: t.gist }));
-  return [...facts.slice(-REMEMBERED), ...talks].sort((a, b) => a.min - b.min).map((m) => `${when(m.min)}: ${m.text}`);
+  return [...facts, ...talks].sort((a, b) => a.min - b.min).map((m) => `${when(m.min)}: ${m.text}`);
 }
 
 function personLines(g, s, id, faction) {
@@ -272,7 +276,7 @@ export function soundHere(g, s) {
   return S.turn % 3 === 0 && fresh.length ? fresh[0] : null;
 }
 
-const sealed = (S, kind) => { const l = S.letters.find((x) => x.item === kind); return l ? ` (sealed; the player does not know what it says. If they open it, and only then, it reads: ${l.says} The broken seal will show)` : ""; };
+const sealed = (S, kind) => { const l = letterOf(S, kind); return l ? ` (sealed; the player does not know what it says. If they open it, and only then, it reads: ${l.says} The broken seal will show)` : ""; };
 
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
