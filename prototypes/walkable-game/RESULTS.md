@@ -172,9 +172,7 @@ The game master did as it was told: the errand itself had no idea of time, of se
 - **No nagging.** A faction does not come twice about the same thing in a day. Once a day it may ask whether the player has decided about the map.
 - The same scene, replayed once with Helium low: *"When you have a spare moment, I'd be glad of a word alone."*
 
-**What still belongs to this one story.** The rules above, memory and the hills name nobody and nowhere. These do not travel yet: the player is
-always "the surveyor", with a map and graphite and a "purse of county silver"; what each faction wants is a line on that map; people gather at an "inn";
-two lists name Weirford's own buildings (where the driven out go, and what can be heard); errands are always sealed letters; and every region has a creek. See test Q in `PRD-Walkable.md`.
+**What belonged only to this story** has since moved into its own file: see *Getting ready for a second world* below.
 
 ## Liars and double agents (2026-12-26, the Commander's idea)
 What somebody says, what they mean and what they do can be three things, and only the last can be relied on.
@@ -192,3 +190,29 @@ What somebody says, what they mean and what they do can be three things, and onl
 - Over eight stories of a week each there were 22 such meetings, 16 of them seen, the first between day 1 and day 5.
 - Codex reviewed this and the errands and found eight faults, all fixed: among them a confession the game master could let out unasked, a
   betrayal seen by a player who was elsewhere, and a witness in another building. Codex has not seen the fixes.
+
+## Getting ready for a second world (night of 2026-12-26, no model calls)
+- What belongs to Alderweir and not to the game is now in `data/alderweir.story.json`: who the player is, what every faction wants of them, the
+  errands, the money, where people gather, where the driven out go, the sounds, and the words for everything that happens.
+- `data/alderweir.world.json` lists the world's parts. `serve.mjs --world <name>` starts another, with its own saves. A story with something missing or
+  wrong does not start, and says what in words its writer can act on.
+- **Alderweir plays exactly as before:** 72 stories of 40 to 60 moves, and 16 more played on from a copy of the live save, gave the same states, prompts and
+  pages, letter for letter. That was checked before containers were added.
+- With every word of the story changed, 12 stories showed none of Alderweir's business in the prompts, the journal or the page.
+- **Still the same in every world:** each region has a creek and a town, goals are the four kinds (hold, find, oust, grow), clothes and faces are
+  drawn for village people, and `setup.py`'s questions to the model still speak of villages. The map page's own texts were only read, not tried.
+
+## Chests, cupboards and searching (night of 2026-12-26, no model calls)
+- **Opening.** Chests, presses, dressers, bins, desks and baskets hold small things that come from the seed. Neither the page nor the game master is told what
+  is in one until it is opened; when it is opened in words, code adds what is seen. Things can be taken out and put in.
+- **Locks.** Some are locked, and the key is somewhere else in the same building: in another piece, or hidden by one.
+- **Searching with F** replaces asking the game master. There are no dice. The first look takes 1 minute of game time, the second 5, the third 15,
+  and the third misses nothing. What it costs is time, in which somebody may come in. The answer is the same whether or not something is still there.
+- **Theft.** What is in somebody's house is marked "not yours". If anybody sees it taken they remember it, those who live or work there like the player less, and it is talked of. Unseen, nothing comes of it.
+- Fifteen small things were added, with shapes and descriptions written by hand.
+- **Test L, the part for code: passed.** In 100 regions nothing is lost, doubled or locked in with its own key, and every key of a chest opens one thing. A region has about 61 pieces that open, 10 of them empty and 8 locked. Whether opening them is worth doing is the Commander's to judge.
+- **Codex reviewed both parts twice** and found 11 faults, then 5 in the fixes. Thirteen were fixed, one of them only partly: among them the player's own things turning into somebody
+  else's, an absent owner knowing of a theft at once, and F held down spending several searches. It has not seen the last fixes.
+- Known and left: two doors of one name in a building share a key, as they did before. Things are known by name only, so the player's own copy of something
+  can be taken for the one that came out of the same chest. A new world needs its own player, people and factions as well as its story file.
+- Not done: nobody misses what is gone if they did not see it taken; a lock can only be broken by saying so in words; nothing out of doors can be searched.

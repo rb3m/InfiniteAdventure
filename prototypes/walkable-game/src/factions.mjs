@@ -15,7 +15,8 @@ const WINDOW = 90;
 export function newFactions(data, ground, seed, story) {
   const rng = random(seed, "factions"), spots = ground.hidingPlaces().filter((h) => h.hard < 3);
   const spot = rng.pick(spots.length ? spots : ground.hidingPlaces());
-  const others = rng.shuffle(ground.buildings.filter((b) => b.id !== spot.building && !story.outOfTheWay.includes(b.ground))).slice(0, SEARCHED - 1).map((b) => b.id);
+  // A story that calls nearly everywhere out of the way still needs enough places to search.
+  const rest = ground.buildings.filter((b) => b.id !== spot.building), near = rest.filter((b) => !story.outOfTheWay.includes(b.ground)), others = rng.shuffle(near.length < SEARCHED - 1 ? rest : near).slice(0, SEARCHED - 1).map((b) => b.id);
   others.splice(rng.whole(3, SEARCHED - 1), 0, spot.building);
   const seeker = data.factions.find((f) => f.goal === "find");
   const elders = data.people.filter((p) => !seeker.members.includes(p.name));

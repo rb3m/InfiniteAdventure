@@ -7,7 +7,7 @@ import { letterOf } from "./changes.mjs";
 import { fill } from "./story.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
-import { inside, isLocked, isOpen, spotIn } from "./holding.mjs";
+import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
@@ -84,10 +84,9 @@ function secret(s, key, text, hard, found, at) {
 function pieceLine(g, s, p) {
   const id = s.put("f", { cls: "fixture", kind: p.kind, ...(p.rule ? { piece: p } : {}) });
   if (!p.rule) return `${id}: ${p.kind}`;
-  const things = inside(g, p);
-  if (isOpen(g, p)) { for (const kind of things) s.stored.push(s.put("b", { cls: "stored", kind, piece: p, in: id })); return `${id}: ${p.kind} (open${things.length ? "" : ", empty"})`; }
+  if (isOpen(g, p)) { const things = contents(g, p); for (const t of things) s.stored.push(s.put("b", { cls: "stored", ...t, piece: p, in: id })); return `${id}: ${p.kind} (open${things.length ? "" : ", empty"})`; }
   const isShut = isLocked(g, p);
-  s.secrets.push(`what is in ${id} (tell it only if they open it now): ${things.join(", ") || "nothing"}${isShut ? `. It is locked${g.S.carried.includes(p.key) ? ", and the player carries its key" : ", and the player has no key to it"}. If they try to force it: ${s.rolls.hard ? "it gives (force)" : "it holds"}` : ""}`);
+  s.secrets.push(`${id}: you do not know what is in it. If they open it, tell only that it opens; code adds what they see in it${isShut ? `. It is locked${g.S.carried.includes(p.key) ? ", and the player carries its key" : ", and the player has no key to it"}. If they try to force it: ${s.rolls.hard ? "it gives (force)" : "it holds"}` : ""}`);
   return `${id}: ${p.kind} (${isShut ? "locked" : "shut"})`;
 }
 

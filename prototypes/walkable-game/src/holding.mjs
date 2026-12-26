@@ -48,8 +48,14 @@ export const isOpen = (g, p) => g.S.open.includes(p.id);
 
 /** Those who live or work in a building, and so would call what is in it theirs. */
 export const ownersOf = (g, b) => g.data.people.map((p) => p.name).filter((n) => { const one = g.S.people[n]; return one.hurt < 4 && [one.home, one.work].includes(b.id); });
-/** Whether taking a thing out would be taking what is somebody else's. What the player put in is their own. */
-export const isTheirs = (g, p, kind) => !g.S.boxes[p.id]?.mine.includes(kind) && ownersOf(g, g.ground.building(p.id)).length > 0;
+/**
+ * Everything in a piece, one by one, and whether taking it would be taking what is somebody else's. What the
+ * player put in is their own, even beside another just like it that is not.
+ */
+export function contents(g, p) {
+  const mine = [...(g.S.boxes[p.id]?.mine ?? [])], isOwned = ownersOf(g, g.ground.building(p.id)).length > 0;
+  return inside(g, p).map((kind) => { const i = mine.indexOf(kind); if (i >= 0) mine.splice(i, 1); return { kind, isTheirs: i < 0 && isOwned }; });
+}
 
 /** Where in a room a hidden thing lies: at one of its pieces, or else in its floor or walls. */
 export const FLOOR = "floor";
@@ -57,15 +63,17 @@ export function spotIn(g, room, how) { return g.holding.inRoom(room).find((p) =>
 
 /** What is wrong with a world's list, in words its writer can act on. */
 export function holdingFaults(rules, hasShape) {
-  const out = [];
-  if (!Array.isArray(rules?.holds) || !rules.stores) return ["the holding file needs holds and stores"];
+  const out = [], isNames = (list) => Array.isArray(list) && list.length > 0 && list.every((t) => typeof t === "string" && t.trim());
+  if (!Array.isArray(rules?.holds) || !rules.stores || typeof rules.stores !== "object") return ["the holding file needs holds and stores"];
+  for (const [name, list] of Object.entries(rules.stores)) if (!isNames(list)) return [`the store ${name} must be a list of names of things`];
   for (const h of rules.holds) {
+    if (typeof h?.words !== "string" || !h.words) { out.push("every entry in holds needs words to look for"); continue; }
     try { new RegExp(h.words); } catch { out.push(`"${h.words}" cannot be read as words to look for`); }
     if (!rules.stores[h.store]?.length) out.push(`${h.words} keeps its things in ${h.store}, and there is no such store`);
     if (!(h.locks >= 0 && h.locks <= 1)) out.push(`${h.words} needs locks between 0 and 1`);
   }
-  if (!rules.how_many?.length || !rules.how_many.every((n) => Number.isInteger(n) && n >= 0)) out.push("how_many must be a list of whole numbers");
-  if (rules.looking?.length !== 3 || !rules.looking.every((n) => n > 0)) out.push("looking must be three lengths of time in minutes");
+  if (!Array.isArray(rules.how_many) || !rules.how_many.length || !rules.how_many.every((n) => Number.isInteger(n) && n >= 0)) out.push("how_many must be a list of whole numbers");
+  if (!Array.isArray(rules.looking) || rules.looking.length !== 3 || !rules.looking.every((n) => n > 0)) out.push("looking must be three lengths of time in minutes");
   for (const t of new Set(Object.values(rules.stores).flat())) if (!hasShape(t)) out.push(`${t} has no shape or description`);
   return out;
 }

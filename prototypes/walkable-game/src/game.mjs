@@ -295,8 +295,9 @@ export class Game {
   fixture(s, piece) { const id = Object.keys(s.ids).find((i) => s.ids[i].cls === "fixture" && s.ids[i].piece?.id === piece); if (!id) throw new Refusal("That is not here."); return id; }
 
   open(piece) { return this.attempt(() => { const s = scene(this); this.byHand(s, { do: "open", id: this.fixture(s, piece) }, "That does not open."); }, true); }
-  takeOut(piece, kind) {
-    return this.attempt(() => { const s = scene(this), id = s.stored.find((i) => s.ids[i].piece.id === piece && s.ids[i].kind === kind); if (!id) throw new Refusal("That is not in there."); this.byHand(s, { do: "take", id }, "You cannot take that."); });
+  /** `isTheirs` tells apart two things of one name, only one of which is the player's own. */
+  takeOut(piece, kind, isTheirs = null) {
+    return this.attempt(() => { const s = scene(this), alike = s.stored.filter((i) => s.ids[i].piece.id === piece && s.ids[i].kind === kind), id = alike.find((i) => s.ids[i].isTheirs === isTheirs) ?? (isTheirs === null ? alike[0] : null); if (!id) throw new Refusal("That is not in there."); this.byHand(s, { do: "take", id }, "You cannot take that."); });
   }
   putIn(piece, kind) {
     return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("You do not carry that."); this.byHand(s, { do: "drop", id, to: this.fixture(s, piece) }, "It has to be opened first."); });
@@ -353,11 +354,11 @@ export class Game {
         if (missing.length && n < TRIES) wrong.push(`left out of the telling: ${missing.map((x) => x.text).join(" | ")}`);
         // Tried on a copy, so that a list with a fault in it leaves nothing behind.
         this.S = structuredClone(S);
-        const { reason } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true });
+        const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true });
         if (reason) wrong.push(reason);
         tries.push({ telling, wrong, tokens, seconds });
         if (!wrong.length) {
-          this.close(s, sound, isArrival, action, { ...answer, telling }, s.news.filter((x) => !missing.includes(x)));
+          this.close(s, sound, isArrival, action, { ...answer, telling: [telling, ...this.sawInside(opened)].join(" ") }, s.news.filter((x) => !missing.includes(x)));
           this.log.push({ turn: S.turn, action, facts, changes: answer.changes ?? [], can: answer.can, telling, tries });
           return this.S.story.at(-1);
         }
@@ -367,6 +368,9 @@ export class Game {
       throw new Refusal("The game master got in a muddle, so nothing has happened. Try again, or put it another way.");
     });
   }
+
+  /** What there is to see in whatever has just been opened. The game master never knows it beforehand, so it cannot let it out. */
+  sawInside(opened) { return opened.map(({ kind, things }) => (things.length ? `In the ${kind}: ${things.join(", ")}.` : `The ${kind} is empty.`)); }
 
   close(s, sound, isArrival, action, answer, news) {
     const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => c.do === "wait");

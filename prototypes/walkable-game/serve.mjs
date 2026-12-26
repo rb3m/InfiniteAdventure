@@ -19,7 +19,7 @@ import { land, look, region, view } from "./src/view.mjs";
 
 // Everything the 3D page may load, by name. Nothing else on disk is served.
 const FILES = {
-  "/walk": "walk.html", "/look.json": "data/look.json", "/things.json": "data/things.json",
+  "/walk": "walk.html", "/look.json": "data/look.json",
   ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "shapes", "stones", "things"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
@@ -53,6 +53,8 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   }
   const paintThose = (names) => { for (const n of names) { const one = game.S.people[n]; painter.want(game.person(n), game.seed); if (one.hurt) painter.want(game.person(n), game.seed, true); } };
 
+  const named = (x) => { if (typeof x !== "string" || !x) throw new Fault(400, "That was not a name."); return x; };
+
   const actions = {
     "/turn": async ({ words }) => {
       if (words !== undefined && (typeof words !== "string" || !words.trim())) throw new Fault(400, "Say what you do.");
@@ -62,10 +64,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/walk": async (body) => { await game.walk(body); },
     "/stride": async (body) => { await game.stride(body); },
     "/take": async ({ kind }) => { await game.take(String(kind)); },
-    "/open": async ({ piece }) => { await game.open(String(piece)); },
-    "/take-out": async ({ piece, kind }) => { await game.takeOut(String(piece), String(kind)); },
-    "/put-in": async ({ piece, kind }) => { await game.putIn(String(piece), String(kind)); },
-    "/search": async ({ piece }) => { await game.search(String(piece)); },
+    "/open": async ({ piece }) => { await game.open(named(piece)); },
+    "/take-out": async ({ piece, kind, isTheirs }) => { await game.takeOut(named(piece), named(kind), typeof isTheirs === "boolean" ? isTheirs : null); },
+    "/put-in": async ({ piece, kind }) => { await game.putIn(named(piece), named(kind)); },
+    "/search": async ({ piece }) => { await game.search(named(piece)); },
     "/wait": async ({ until }) => { await game.wait(until); },
     "/undo": () => { game.undo(); },
     "/new": async ({ seed: wanted }) => {
@@ -113,6 +115,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function get(name) {
     if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
     if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
+    if (name === "/things.json") return ["application/json", JSON.stringify(parts.things)];
     if (name === "/region") return ["application/json", JSON.stringify(region(game))];
     if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, isBusy })];
     if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, isBusy })];

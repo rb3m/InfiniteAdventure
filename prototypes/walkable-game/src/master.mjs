@@ -3,7 +3,6 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { inside, isOpen } from "./holding.mjs";
 import { isDouble } from "./masks.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
@@ -97,21 +96,19 @@ export function finish(g, s, answer) {
   const list = Array.isArray(changes) ? changes : [], isTold = (id) => list.some((c) => ["tell", "reveal"].includes(c?.do) && c.id === id);
   // A refusal can still be spoken to somebody who tells you something.
   if (answer.can === "no" && list.some((c) => !["tell", "favour", "cross", "travel"].includes(c?.do))) wrong.push('"no" cannot change the world');
-  return { telling, wrong: [...wrong, ...leaks(g, s, telling, isTold, (id) => list.some((c) => ["open", "force"].includes(c?.do) && c.id === id))] };
+  return { telling, wrong: [...wrong, ...leaks(g, s, telling, isTold)] };
 }
 
 /** Lines of news that never made it into the telling. */
 export const untold = (s, answer) => { const said = String(answer?.telling ?? "").toLowerCase(); return s.news.filter((n) => !n.isTold(said)); };
 
 /** Secrets told without being earned: hidden things, the lost thing, and who belongs to what. */
-function leaks(g, s, telling, isTold, opened) {
+function leaks(g, s, telling, isTold) {
   const said = telling.toLowerCase(), found = [], news = s.news.map((n) => n.text).join(" ").toLowerCase();
   for (const [id, t] of Object.entries(s.ids)) {
     if (t.cls === "secret" && !isTold(id) && t.gives && said.includes(t.gives.toLowerCase().replace(/^(the|a) /, "")) && !news.includes(t.gives.toLowerCase())) found.push(`${id} was told without being found`);
     if (t.cls === "faction" && !g.S.known.factions.includes(t.name) && !isTold(id) && said.includes(t.name.toLowerCase().replace(/^the /, "")) && !news.includes(t.name.toLowerCase()) && !s.lines.some((l) => l.includes(`news`) && l.includes(t.name))) found.push(`${t.name} were named without tell ${id}`);
   }
-  // Nobody sees into a shut chest.
-  for (const [id, t] of Object.entries(s.ids)) if (t.piece && t.cls === "fixture" && !isOpen(g, t.piece) && !opened(id)) for (const kind of inside(g, t.piece)) if (said.includes(kind.replace(/^(the|an?) /, "").toLowerCase()) && !Object.values(s.ids).some((x) => ["loose", "carried", "stored", "offered"].includes(x.cls) && x.kind === kind)) found.push(`what is in ${id} was told while it is shut`);
   // Somebody who serves another side may be faced with it, but never lets it out unasked.
   for (const id of s.people) {
     const name = s.ids[id].name;

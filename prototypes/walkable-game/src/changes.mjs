@@ -2,7 +2,7 @@
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
 import { fill } from "./story.mjs";
-import { inside, isLocked, isOpen, isTheirs, ownersOf } from "./holding.mjs";
+import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { keyFor, shut } from "./scene.mjs";
@@ -52,14 +52,15 @@ function steal(g, s, piece, kind) {
   if (S.stole && S.stole.key === key && S.min - S.stole.min < SAME) return;
   S.stole = { key, min: S.min };
   for (const n of seen.filter((x) => owners.includes(x))) { const one = S.people[n]; one.feel = clampFeel((one.feel ?? 0) - 1); }
-  deed(g, s, fill(g.story.deeds.stole, { you: g.called, thing: kind, piece: piece.kind, place: s.building.kind }), true, owners[0]);
+  deed(g, s, fill(g.story.deeds.stole, { you: g.called, thing: kind, piece: piece.kind, place: s.building.kind }), true, owners.find((n) => seen.includes(n)) ?? null);
 }
 
 const boxOf = (S, piece) => (S.boxes[piece.id] ??= { things: [...piece.things], mine: [] });
 /** Opens a piece of furniture, with its key if it has a lock and the player carries that. */
-function openPiece(g, piece) {
+function openPiece(g, piece, opened) {
   const { S } = g;
   if (isLocked(g, piece)) { if (!S.carried.includes(piece.key)) return "it is locked"; addTo(S.unlocked, piece.id); }
+  if (!isOpen(g, piece)) opened.push({ kind: piece.kind, things: [...inside(g, piece)] });
   boxOf(S, piece); addTo(S.open, piece.id);
 }
 
@@ -70,13 +71,13 @@ export function seenSearching(g, s, what) {
 }
 
 const RULES = {
-  open: ({ g, t, S }) => (t.piece ? openPiece(g, t.piece) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
+  open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
-  force: ({ g, s, t, S }) => {
+  force: ({ g, s, t, S, opened }) => {
     if (t.piece) {
       if (!isLocked(g, t.piece)) return "it is not locked";
       if (!s.rolls.hard) return "the dice say it holds";
-      addTo(S.unlocked, t.piece.id); openPiece(g, t.piece);
+      addTo(S.unlocked, t.piece.id); openPiece(g, t.piece, opened);
       deed(g, s, fill(g.story.deeds.broke, { you: g.called, piece: t.piece.kind, place: s.building.kind }), true);
       return undefined;
     }
@@ -86,12 +87,15 @@ const RULES = {
     if (t.building) deed(g, s, fill(g.story.deeds.forced, { you: g.called, place: g.ground.building(t.building).kind }), true);
   },
   unlock: ({ g, t, S }) => (t.piece ? (!isLocked(g, t.piece) ? "it is not locked" : !S.carried.includes(t.piece.key) ? "the player does not carry its key" : void addTo(S.unlocked, t.piece.id)) : t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
-  take: ({ g, s, t, S }) => {
+  take: ({ g, s, t, S, once }) => {
+    // Two things of one name have an id each, so one id is one thing.
+    if (once.has(t)) return "it has been taken already";
+    once.add(t);
     if (t.cls === "stored") {
       if (!isOpen(g, t.piece) || !inside(g, t.piece).includes(t.kind)) return "it is not in there";
       const box = boxOf(S, t.piece);
-      if (isTheirs(g, t.piece, t.kind)) steal(g, s, t.piece, t.kind);
-      drop(box.things, t.kind); drop(box.mine, t.kind); (box.gone ??= []).push(t.kind); S.carried.push(t.kind);
+      drop(box.things, t.kind); S.carried.push(t.kind);
+      if (t.isTheirs) { steal(g, s, t.piece, t.kind); (box.gone ??= []).push(t.kind); } else drop(box.mine, t.kind);
       if (t.kind === g.thingName) S.thing.holder = "you";
       return undefined;
     }
@@ -126,15 +130,18 @@ const RULES = {
     const what = String(c.what ?? "").trim().slice(0, 60);
     if (t.cls !== "person" || !what) return "receive needs a person's id and what they hand over";
     if (what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;
+    // There is one of each key, and it lies where it lies.
+    if (/\bkey of the .+ at the /i.test(what)) return "that key cannot be had that way";
     if (once.has("receive")) return "one gift a turn";
     once.add("receive"); S.carried.push(what); recall(g, t.name, `they gave the player ${what}`);
   },
-  reveal: ({ t, S }) => {
+  reveal: ({ g, s, t, S, isSpoken }) => {
     if (t.cls !== "secret") return "it is not a secret";
     if (!t.isFound) return "it was not found this turn";
     if (t.key === "thing" ? S.thing.found : S.found.includes(t.key)) return "it has been found already";
     if (t.key === "thing") S.thing.found = true; else addTo(S.found, t.key);
     if (t.gives) (S.loose[S.key] ??= []).push(t.gives);
+    if (isSpoken && t.at) seenSearching(g, s, t.at.endsWith(FLOOR) ? "the floor and walls" : `the ${g.holding.piece(t.at).kind}`);
   },
   go: ({ g, s, t, S, isSpoken }) => {
     if (isSpoken && S.node.at) {
@@ -241,15 +248,16 @@ const MOVES = ["go", "travel", "wait"];
  * Applies a list to `g.S`. Returns the first reason not to; the caller throws the copy away.
  * Going somewhere, or letting time pass, always comes last: every id belongs to the scene as it was, so
  * nothing may be done to it from somewhere else. `isSpoken` marks what came of the player's words.
+ * `opened` is what was to be seen in each piece of furniture as it was opened.
  */
 export function applyAll(g, s, changes, { isSpoken = false } = {}) {
-  const done = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
+  const done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel or wait a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[c?.id], needsNoId = c?.do === "wait" || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
-    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken });
+    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, opened });
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };
     done.push(c);
   }
-  return { done };
+  return { done, opened };
 }

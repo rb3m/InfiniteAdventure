@@ -4,7 +4,7 @@ import test from "node:test";
 import { applyAll } from "../src/changes.mjs";
 import { Game, Refusal } from "../src/game.mjs";
 import { holdingFaults } from "../src/holding.mjs";
-import { finish } from "../src/master.mjs";
+import { knowsOf } from "../src/people.mjs";
 import { briefing, memories, scene } from "../src/scene.mjs";
 import { look, view } from "../src/view.mjs";
 import { region } from "./boxes.mjs";
@@ -22,7 +22,7 @@ const boxOn = (g, id) => look(g).room.furniture.find((f) => f.piece === id).box;
 test("a shut chest tells the page nothing of what is in it, and an open one tells it all", async () => {
   const g = fresh(), p = all(g).find((x) => x.rule && !x.key && x.things.length > 1); alone(g); into(g, p);
   assert.equal(boxOn(g, p.id).state, "shut"); assert.equal(boxOn(g, p.id).things, undefined);
-  assert.match(briefing(g, scene(g), g.weather(), null), new RegExp(`what is in f\\d+ \\(tell it only if they open it now\\): ${p.things[0]}`));
+  const told = briefing(g, scene(g), g.weather(), null); assert.match(told, /you do not know what is in it/); for (const t of p.things) if (!scene(g).loose.some((i) => scene(g).ids[i].kind === t)) assert.ok(!told.includes(t), `the game master was told of ${t}`);
   await g.open(p.id);
   assert.deepEqual(boxOn(g, p.id).things.map((t) => t.kind), p.things);
   assert.deepEqual(faults(g), []);
@@ -34,6 +34,7 @@ test("things come out and go back, and nothing is lost or doubled, even over a s
   await g.takeOut(p.id, first);
   assert.deepEqual(g.S.carried, [...carried, first]); assert.ok(!boxOn(g, p.id).things.some((t) => t.kind === first));
   await assert.rejects(g.takeOut(p.id, first), Refusal);
+  assert.equal(g.S.boxes[p.id].things.includes(first), false);
   await g.putIn(p.id, first);
   assert.deepEqual(g.S.carried, carried); assert.equal(boxOn(g, p.id).things.find((t) => t.kind === first).isTheirs, true, "putting it back does not make it the player's");
   await g.putIn(p.id, carried[0]);
@@ -106,14 +107,40 @@ test("whoever is in the room remembers that the player went through it", async (
   assert.equal(memories(g, who).filter((m) => /went through the/.test(m)).length, 1);
 });
 
-test("the game master works by the same rules: shut things stay secret, and open ones can be used", () => {
+test("the player's own thing stays theirs however often it goes in and out, even beside one just like it", async () => {
+  const g = fresh(), p = all(g).find((x) => x.rule && !x.key && x.things.length && g.data.people.some((q) => x.id.startsWith(`${g.S.people[q.name].home}/`))); alone(g); into(g, p); await g.open(p.id);
+  const own = g.S.carried[0], [kind] = p.things, of = (k) => boxOn(g, p.id).things.filter((t) => t.kind === k).map((t) => t.isTheirs).sort();
+  for (let n = 0; n < 3; n++) { await g.putIn(p.id, own); assert.deepEqual(of(own), [false]); await g.takeOut(p.id, own, false); }
+  g.S.carried.push(kind); await g.putIn(p.id, kind); assert.deepEqual(of(kind), [false, true]);
+  await g.takeOut(p.id, kind, false); assert.deepEqual(of(kind), [true]); await assert.rejects(g.takeOut(p.id, kind, false), Refusal);
+});
+
+test("somebody who was not there does not know of a theft at once", async () => {
+  const g = fresh(), b = g.ground.buildings.find((x) => g.data.people.filter((q) => [g.S.people[q.name].home, g.S.people[q.name].work].includes(x.id)).length && g.holding.of(x).pieces.some((q) => q.rule && !q.key && q.things.length)), p = g.holding.of(b).pieces.find((q) => q.rule && !q.key && q.things.length);
+  const owner = g.data.people.find((q) => [g.S.people[q.name].home, g.S.people[q.name].work].includes(b.id)).name, other = g.data.people.find((q) => ![g.S.people[q.name].home, g.S.people[q.name].work].includes(b.id)).name;
+  alone(g); into(g, p); put(g, other); await g.open(p.id); await g.takeOut(p.id, p.things[0]);
+  const e = g.S.events.at(-1); assert.equal(e.who, "you"); assert.equal(knowsOf(g, owner, e), false); g.S.min += 500; assert.equal(knowsOf(g, owner, e), true);
+});
+
+test("no key can be had as a gift, and a search told by the game master is remembered too", async () => {
+  const g = fresh(), p = all(g).find((x) => x.key), who = g.data.people[0].name; alone(g); into(g, p); put(g, who); let s = scene(g);
+  assert.match(applyAll(g, s, [{ do: "receive", id: idOf(s, (t) => t.name === who), what: p.key }]).reason, /cannot be had/);
+  const spot = g.ground.buildings.flatMap((b) => g.ground.rooms(b)).find((r) => { g.arrive({ room: r.id }, 0); return Object.values(scene(g).ids).some((t) => t.cls === "secret" && t.at); });
+  g.arrive({ room: spot.id }, 0); put(g, who); s = scene(g); const id = idOf(s, (t) => t.cls === "secret" && t.at); s.ids[id].isFound = true;
+  assert.equal(applyAll(g, s, [{ do: "reveal", id }], { isSpoken: true }).reason, undefined); assert.equal(memories(g, who).filter((m) => /went through the/.test(m)).length, 1);
+});
+
+test("the game master works by the same rules: it opens without knowing, code tells what is inside, and open ones can be used", async () => {
   const g = fresh(), p = all(g).find((x) => x.rule && !x.key && x.things.length); alone(g); into(g, p);
-  let s = scene(g); const f = idOf(s, (t) => t.piece?.id === p.id), bare = p.things[0].replace(/^an? /, ""), answer = (telling, changes = []) => ({ needs: [], can: "yes", telling, changes });
-  assert.match(finish(g, s, answer(`You peer at it and see ${bare}.`)).wrong.join(), /while it is shut/);
-  assert.deepEqual(finish(g, s, answer(`You open it on ${bare}.`, [{ do: "open", id: f }])).wrong, []);
+  let s = scene(g); const f = idOf(s, (t) => t.piece?.id === p.id);
   assert.match(applyAll(g, s, [{ do: "drop", id: "c1", to: f }]).reason, /opened first/);
-  assert.equal(applyAll(g, s, [{ do: "open", id: f }]).reason, undefined);
-  s = scene(g); const [id] = s.stored;
+  const told = await g.turn("I open it", async () => ({ answer: { needs: [], can: "yes", why: "", telling: "The lid lifts.", gist: "They opened it.", changes: [{ do: "open", id: f }] } }));
+  assert.equal(told.telling, `The lid lifts. In the ${p.kind}: ${p.things.join(", ")}.`);
+  const own = g.S.carried[1]; await g.turn("I shut it", async () => ({ answer: { needs: [], can: "yes", why: "", telling: "It shuts.", gist: "", changes: [{ do: "close", id: idOf(scene(g), (t) => t.piece?.id === p.id) }] } }));
+  const both = await g.turn("I look in and shut it, putting something in", async () => { const now = scene(g), box = idOf(now, (t) => t.piece?.id === p.id); return { answer: { needs: [], can: "yes", why: "", telling: "You peep in.", gist: "", changes: [{ do: "open", id: box }, { do: "drop", id: idOf(now, (t) => t.kind === own), to: box }, { do: "close", id: box }] } }; });
+  assert.equal(both.telling, `You peep in. In the ${p.kind}: ${p.things.join(", ")}.`, "what was seen is told, even if it is shut again, and without what was put in");
+  await g.open(p.id); await g.takeOut(p.id, own); s = scene(g); const [id] = s.stored, one = structuredClone(g.S);
+  assert.match(applyAll(g, s, [{ do: "take", id }, { do: "take", id }]).reason, /taken already/); g.S = one;
   assert.equal(applyAll(g, s, [{ do: "take", id }]).reason, undefined); s = scene(g);
   assert.match(applyAll(g, s, [{ do: "drop", id: "c1", to: "f99" }]).reason, /opens/);
   assert.equal(applyAll(g, s, [{ do: "drop", id: "c1", to: f }]).reason, undefined); assert.deepEqual(faults(g), []);

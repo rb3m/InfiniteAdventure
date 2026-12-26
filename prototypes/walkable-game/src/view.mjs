@@ -1,6 +1,6 @@
 // What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
 import { corners } from "../../walkable-tests/world/src/geometry.js";
-import { FLOOR, inside as insideOf, isLocked, isOpen, isTheirs } from "./holding.mjs";
+import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { far, worldOf } from "./ground.mjs";
 import { figureOf } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
@@ -118,7 +118,7 @@ function folk(g) {
 /** A piece that opens. What is in it is sent only while it stands open. */
 function boxView(g, p) {
   const isUp = isOpen(g, p);
-  return { hasLid: p.rule.hasLid, state: isUp ? "open" : isLocked(g, p) ? "locked" : "shut", ...(isLocked(g, p) && g.S.carried.includes(p.key) ? { hasKey: true } : {}), ...(isUp ? { things: insideOf(g, p).map((kind) => ({ kind, isTheirs: isTheirs(g, p, kind) })) } : {}) };
+  return { hasLid: p.rule.hasLid, state: isUp ? "open" : isLocked(g, p) ? "locked" : "shut", ...(isLocked(g, p) && g.S.carried.includes(p.key) ? { hasKey: true } : {}), ...(isUp ? { things: contents(g, p) } : {}) };
 }
 
 /** The room the player is in, in the building's own axes: x along the front, y inwards. */

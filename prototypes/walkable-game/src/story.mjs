@@ -1,4 +1,4 @@
-// What belongs to one story and not to the game: who the player is, what everybody wants of them, what an errand looks like,
+// What belongs to one story and not to the game: what the player is called, what the quarrel is about, what an errand looks like,
 // and how the things that happen are put into words. It is all in the world's own story file (see `data/alderweir.world.json`); the code knows only the gaps in it.
 
 /** Fills the gaps in a line. A gap with nothing to fill it is a fault in the story, so it is not passed over. */
@@ -23,7 +23,7 @@ const WHEN = ["work", "evening", "dark", "light"];
 
 /** What a story is missing or has wrong, in words its writer can act on. An empty list means it can be played. */
 export function storyFaults(story, { recipe, life, data } = {}) {
-  const out = [], gaps = (line) => [...line.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+  const out = [], gaps = (line) => [...(typeof line === "string" ? line : "").matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
   const check = (name, line, allowed) => {
     if (typeof line !== "string" || !line.trim()) return out.push(`${name} is missing`);
     for (const g of gaps(line)) if (!allowed.split(" ").includes(g)) out.push(`${name} has the gap {${g}}, which cannot be filled there; it may use ${allowed ? allowed.split(" ").map((x) => `{${x}}`).join(", ") : "none"}`);
@@ -33,10 +33,10 @@ export function storyFaults(story, { recipe, life, data } = {}) {
   for (const goal of ["hold", "oust", "grow"]) {
     const steps = story?.moves?.[goal];
     if (!Array.isArray(steps) || steps.length !== 5) { out.push(`moves.${goal} needs five steps`); continue; }
-    steps.forEach((s, i) => { for (const k of ["text", ...(s.alone ? ["alone"] : []), ...(s.mark ? ["mark"] : [])]) check(`moves.${goal}[${i}].${k}`, s[k], MOVE); if (s.about && !["who", "neighbour"].includes(s.about)) out.push(`moves.${goal}[${i}].about must be who or neighbour`); if (goal !== "oust" && gaps(s.text ?? "").includes("who") && !s.alone) out.push(`moves.${goal}[${i}] speaks of {who}, who may not exist, so it needs an "alone" line too`); });
+    steps.forEach((s, i) => { if (!s || typeof s !== "object") return out.push(`moves.${goal}[${i}] is missing`); for (const k of ["text", ...(s.alone ? ["alone"] : []), ...(s.mark ? ["mark"] : [])]) check(`moves.${goal}[${i}].${k}`, s[k], MOVE); if (s.about && !["who", "neighbour"].includes(s.about)) out.push(`moves.${goal}[${i}].about must be who or neighbour`); if (goal !== "oust" && gaps(s.text).includes("who") && !s.alone) out.push(`moves.${goal}[${i}] speaks of {who}, who may not exist, so it needs an "alone" line too`); });
   }
   if (!Array.isArray(story?.choice?.needs)) out.push("choice.needs must be a list, empty if the player needs nothing");
-  for (const [i, s] of (Array.isArray(story?.sounds) ? story.sounds : (out.push("sounds must be a list"), [])).entries()) if (!s.text || !(s.near || s.ground) || (s.near && !(s.within > 0)) || (s.when && !WHEN.includes(s.when))) out.push(`sounds[${i}] needs a text, a near with a within or a ground, and a when out of ${WHEN.join(", ")} if any`);
+  for (const [i, s] of (Array.isArray(story?.sounds) ? story.sounds : (out.push("sounds must be a list"), [])).entries()) if (typeof s?.text !== "string" || !s.text || !(s.near || s.ground) || (s.near && !(s.within > 0)) || (s.when && !WHEN.includes(s.when))) out.push(`sounds[${i}] needs a text, a near with a within or a ground, and a when out of ${WHEN.join(", ")} if any`);
   if (!Array.isArray(story?.refuges)) out.push("refuges must be a list of building kinds"); if (!Array.isArray(story?.outOfTheWay)) out.push("outOfTheWay must be a list of kinds of ground");
   if (!recipe || out.length) return out;
   // Then against the rest of the world: whatever it names must be there.
@@ -45,6 +45,7 @@ export function storyFaults(story, { recipe, life, data } = {}) {
   for (const s of story.sounds) { if (s.near && s.near !== "water") has("sounds", s.near); if (s.ground && !recipe.kinds[s.ground]) out.push(`sounds names the ground ${s.ground}, and there is none`); }
   for (const g of story.outOfTheWay) if (!recipe.kinds[g]) out.push(`outOfTheWay names the ground ${g}, and there is none`);
   for (const n of story.choice.needs) if (!life.player.carries.some((c) => c.includes(n))) out.push(`the choice needs a ${n}, which the player does not start with`);
-  for (const f of data.factions) for (const k of ["name", "goal", "members", "target", "why", "enemy", "grudge", "survey", "sign"]) if (!f[k]) out.push(`${f.name ?? "a faction"} has no ${k}`);
+  if (data.factions.map((f) => f?.goal).sort().join() !== "find,grow,hold,oust") out.push("there must be four factions, one for each goal");
+  for (const f of data.factions.filter(Boolean)) for (const k of ["name", "goal", "members", "target", "why", "enemy", "grudge", "survey", "sign"]) if (!f[k]) out.push(`${f.name ?? "a faction"} has no ${k}`);
   return out;
 }

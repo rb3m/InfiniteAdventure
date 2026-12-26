@@ -295,7 +295,7 @@ async function openChest(piece) {
 }
 function closeChest() { if (!chest) return; chest = null; renderChest(); hold(); }
 const goods = () => pieceOf(chest).box.things;
-const takeOut = (kind) => act("/take-out", { piece: chest, kind }), putIn = (kind) => act("/put-in", { piece: chest, kind });
+const takeOut = ({ kind, isTheirs }) => act("/take-out", { piece: chest, kind, isTheirs }), putIn = (kind) => act("/put-in", { piece: chest, kind });
 /** Built only when something in it has changed, so that a button keeps its place under the mouse and the keyboard. */
 let chested = "";
 function renderChest() {
@@ -307,7 +307,7 @@ function renderChest() {
   const button = (words, run, note, n) => { const b = el("button", "", words); b.disabled = isBusy; b.onclick = () => { b.blur(); run(); }; if (note) b.append(el("small", "", note)); if (n) b.prepend(Object.assign(document.createElement("kbd"), { textContent: n })); return b; };
   box.replaceChildren(
     el("header", "", "", el("b", "", `In the ${f.kind}`), button("Close (E)", closeChest)),
-    ...(f.box.things.length ? f.box.things.map((t, i) => button(`Take ${t.kind}`, () => takeOut(t.kind), t.isTheirs ? "not yours" : "", i < 9 ? String(i + 1) : "")) : [el("p", "none", "It is empty.")]),
+    ...(f.box.things.length ? f.box.things.map((t, i) => button(`Take ${t.kind}`, () => takeOut(t), t.isTheirs ? "not yours" : "", i < 9 ? String(i + 1) : "")) : [el("p", "none", "It is empty.")]),
     ...(f.box.things.some((t) => t.isTheirs) && eyes().length ? [el("p", "warn", `Taking what is not yours will be remembered.${seenBy()}`)] : []),
     el("b", "", "Put in"), ...state.carried.map((c) => button(capital(c), () => putIn(c))));
 }
@@ -443,17 +443,19 @@ document.addEventListener("click", (e) => { const b = e.target.closest("button")
 $("form").addEventListener("submit", (e) => { e.preventDefault(); const words = $("textarea").value; hold(); speak(words); });
 $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
 addEventListener("keydown", (e) => {
-  if (map.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("button")) return;
+  if (map.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  // These work wherever the keyboard is, one of the chest's own buttons included.
   if (chest) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
     if (e.code === "KeyE" || e.code === "Escape") { e.preventDefault(); if (!e.repeat) closeChest(); return; }
-    if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1].kind); return; }
+    if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1]); return; }
   }
+  if (e.target.closest?.("button")) return;
   if (e.code === "Enter") { e.preventDefault(); return type(); }
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
   if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run?.(); return; }
-  if (e.code === "KeyF") { e.preventDefault(); return lookCloser(); }
+  if (e.code === "KeyF") { e.preventDefault(); if (!e.repeat) lookCloser(); return; }
   if (PAGES[e.code]) { e.preventDefault(); return openPage(PAGES[e.code]); }
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
 });
@@ -509,7 +511,7 @@ function frame(now) {
   renderer.render(scene, camera);
   showCompass();
   if (now - lastFind > 120) {
-    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); } find();
+    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); $("#view").focus(); } find();
     if ([...(isIn ? folk.in : folk.out).people.values()].filter((o) => !o.info.isComing && o.info.isHere && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7).map((o) => o.info.key).sort().join() !== carded.split(",").sort().join()) renderCard();
     // Words said back there make way for the view.
     if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;
