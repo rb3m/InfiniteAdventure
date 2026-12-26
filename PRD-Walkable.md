@@ -386,6 +386,33 @@ offers one. Nothing may move you, or change ground you have seen, to do it.
 A lie is always made and recorded by code, so that it can be caught. Errands have time and secrecy too: nobody asks for an answer before there was time for one, or speaks of
 private business where others can hear.
 
+### 7.4 What people are to each other
+
+*Agreed with the Commander on 2026-12-26, for later. Not built; an untested draft without the scale is on the local branch `ties-draft`.*
+
+Today people have feelings about the player and loyalties to a faction, but nothing between each other. They should: friends, rivals, families, and love, including
+the kind where C loves D, who loves E.
+
+**One number, 0 to 16,** for what one person feels about another: 0 is hate, 8 is indifference, 16 is love.
+
+- **It is only kept where there is something to keep.** People who do not know each other, or do not care, have no entry, and count as 8. That saves space, and
+  keeps the briefing short.
+- **It goes one way.** C may feel 16 for D while D feels 9 for C. A love polygon is nothing more than that.
+- **Family is kept apart from feeling:** somebody can be your daughter and still dislike you.
+- **It moves with what happens,** slowly: a kindness, an insult, a betrayal found out. The player's own standing could use the same scale, in place of today's -3 to 3.
+- **Settled when a story begins,** by its seed or its own data, for whatever people it has.
+
+**What it is for.** People act on it, and code decides how:
+
+| Because of it | For example |
+| --- | --- |
+| They shield somebody | A father keeps quiet, or lies, about what his daughter did. Code makes the lie, as in §7.3 |
+| They hold it against you | Hurt somebody's wife and he turns on you, once word reaches him, whatever his faction thinks |
+| They do something about it | They linger outside a door, leave a gift, settle a score. Somebody may see it and talk |
+| They colour what they say | They are glad to pass on anything against somebody they cannot stand |
+
+As with liars, the game knows who feels what, the page is never sent it, and the player finds out by watching and asking.
+
 ---
 
 ## 8. People
@@ -488,6 +515,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | Not run. About fifteen turns |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |
+| **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -505,6 +533,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
+**R can come any time after Q,** since feelings must be made for a new story's people as well.
 **Every rule must serve new stories, not this one** (the Commander, 2026-12-26). What belongs to one story lives in its data: who the player is, what they decide, their
 money, where people gather, what an errand looks like, what can be heard. Test Q proves it, and should come before much more is built on Alderweir alone.
 **The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
