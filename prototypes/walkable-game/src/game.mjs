@@ -9,6 +9,7 @@ import { FLOOR, Holding } from "./holding.mjs";
 import { breakOff, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
 import { newMasks } from "./masks.mjs";
 import { fill } from "./story.mjs";
+import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
 import { briefing, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
@@ -47,6 +48,7 @@ export class Game {
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null;
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
+    if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data }, text); }
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
     const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
     for (const [name, f] of Object.entries(S.factions)) if (!f.came) {
@@ -68,7 +70,7 @@ export class Game {
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
       carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null,
-      seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], places: inn ? [inn.id] : [] },
+      seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
     };
@@ -136,7 +138,7 @@ export class Game {
 
   // --- What the player comes to know ---
 
-  note(how, text) { this.S.journal.push({ day: Math.floor(this.S.min / DAY), hour: Math.floor(hourOf(this.S.min)), how, text }); }
+  note(how, text) { hearQuarrels(this, text); this.S.journal.push({ day: Math.floor(this.S.min / DAY), hour: Math.floor(hourOf(this.S.min)), how, text }); }
 
   learnFaction(name, members = [], hasWish = true) {
     const { known } = this.S;
@@ -149,6 +151,7 @@ export class Game {
   hear(e, how, by = null) {
     if (e.heard !== null) return;
     e.heard = this.S.min;
+    if (e.kind === "brawl" && !this.S.known.quarrels.includes(e.faction)) this.S.known.quarrels.push(e.faction);
     this.note(how, this.saidBy(by, e.text));
     for (const f of this.data.factions) if (e.text.includes(f.name)) this.learnFaction(f.name, [], false);
   }
@@ -427,6 +430,7 @@ export class Game {
     if (sound) S.sounds.push(sound);
     S.met = [...new Set([...S.met, ...names])];
     for (const name of names) if (!S.known.people.includes(name) && new RegExp(`\\b${firstName(name)}\\b`).test(answer.telling)) S.known.people.push(name);
+    hearQuarrels(this, answer.telling);
     for (const f of this.data.factions) if (answer.telling.includes(f.name.replace(/^the /, ""))) this.learnFaction(f.name, [], false);
     S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), place: s.title, people: names });
     S.turn++;
@@ -448,7 +452,7 @@ export class Game {
 
   carriedHome() {
     // Whoever did this has had what they came for, and so have those who sent them.
-    if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine) this.S.factions[faction].feel = Math.max(-1, this.S.factions[faction].feel); }
+    if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, "They gave you a beating, and count it as settled"); }
     const { S, ground } = this, inn = ground.ofKind(this.story.gather)[0] ?? ground.buildings[0], lost = S.carried.find((x) => x === this.story.money);
     if (lost) S.carried.splice(S.carried.indexOf(lost), 1);
     S.wounds = 2;

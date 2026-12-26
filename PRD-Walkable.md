@@ -374,6 +374,10 @@ Nothing makes them act on it. Here, each one also has:
 sabotage, lie low), weighted by its goal and by who it hates. Dice decide how it goes. Your actions
 count too: the game master may propose that you helped or hurt a faction, and code limits by how much.
 
+**Factions belong to places.** Some matter in one town, others across a region, a nation or a galaxy. The Factions page (G, built)
+shows those that matter where you are, and folds the rest away by place. How much it tells you beyond what you were told depends
+on your Wits.
+
 Moves happen in real places with real people, so you can walk into one. The game master is told only
 what has happened, never what is planned, because nothing is.
 

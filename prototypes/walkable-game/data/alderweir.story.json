@@ -55,7 +55,8 @@
    "for": "You have drawn it as they wish.",
    "against": "You have drawn it against them.",
    "open": "Not drawn yet.",
-   "unknown": "You do not know what they want of the survey."
+   "unknown": "You do not know what they want of the survey.",
+   "cost": "It matters to {enemy} too, who would be annoyed if you drew it as asked, and pleased if you drew it against."
   }
  },
  "visits": {

@@ -26,6 +26,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/changes.mjs` | The referee: every change agy proposes is judged here |
 | `src/game.mjs` | The game: state, turns, walking, undo |
 | `src/fight.mjs` | Stats, dice, blows, who is dangerous, and how much can be carried |
+| `src/standing.mjs` | Where the player stands with each faction, how much of it their Wits let them see, and which factions matter here |
 | `src/view.mjs` | What the page is sent, and nothing the player has not learned |
 | `src/looks.mjs`, `src/painter.mjs` | Faces, painted in the background by Codex |
 | `src/telemetry.mjs` | Writes `saves/telemetry.json` for companion programs, and serves it to other computers if asked; see `TELEMETRY.md` |
@@ -49,6 +50,8 @@ noises and marks on doors are all code.
 - The compass shows true directions, indoors too. On the map, the arrow is the way the player was looking when it opened.
 - In a window 1920 pixels wide or more, the journal stays open on the right. The mouse wheel scrolls it, even while
   the mouse is held by the view.
+- **Factions (G)** come by place: first those of the town, then those with longer arms, then the rest folded under Elsewhere. A world says
+  where with `here`, `places` (which place lies in which) and a faction's `where`; left out, a faction is everywhere.
 - The server owns what is true. The page sends the path walked, a pace at a time, and every step is
   checked. If the two disagree, the page goes back to where the server has the player.
 - Nothing is drawn that the game master does not know of, apart from grass, smoke, rain and the chimneys,

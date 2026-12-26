@@ -144,7 +144,7 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
   one.feel = -3;
   S.wounds = Math.min(3, S.wounds + you);
   if (!them) {
-    if (!wasFoe && !isSent) { recall("the player went for them with intent to hurt"); if (faction) sway(faction, -1); }
+    if (!wasFoe && !isSent) { recall("the player went for them with intent to hurt"); if (faction) sway(faction, -1, `You went for ${name}`); }
     if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent);
     return;
   }
@@ -153,7 +153,7 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
   const isDown = one.hurt === 3;
   recall(`the player ${isDown ? "beat them senseless" : "struck them"}${isSent ? ", when they had come for a fight" : ""}`);
   // Nobody can well complain who sent somebody for a fight.
-  if (faction && !isSent) sway(faction, -2);
+  if (faction && !isSent) sway(faction, -2, fill(g.story.deeds[isDown ? "beaten" : "struck"], { ...you_, you: "You" }));
   if (isDown) {
     if (wasFoe) S.foe = null;
     one.post = { node: { ...S.node }, until: S.min + 120 };

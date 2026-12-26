@@ -247,3 +247,16 @@ What somebody says, what they mean and what they do can be three things, and onl
   somebody who had left went on "fighting", among others. Eleven were fixed; four are as they should be or do no harm. It has not seen the last five fixes.
 - Not done: nobody steps in to help either side; those with the player do not run from a drawn weapon by themselves, only as the game master tells it;
   there is no growth, no bag and nothing to buy. **The game master itself has not been tried with any of this.**
+
+## The Factions page (2026-12-26, no model calls)
+- **G opens it.** For each faction heard of: how they feel, what they want and what it would cost with their rival, who they are at odds with and why, their
+  people as far as known, letters and promises still open, and what moved them. The card of whoever is close by says the same in short.
+- **By place.** The town's own come first, then those that reach across the region or beyond, then the rest, folded by place. Tested with five
+  made-up towns. The game itself still has one town, so `here` never changes yet.
+- **Wits decide what is picked up unasked**: 7 or more read a faction exactly, 4 to 6 roughly, fewer only love and hate; 6 or more work out a quarrel
+  once they know what a faction wants. Whatever is told is known. How feelings move has not changed; only how much of it is seen.
+- Whether a quarrel was *told* is judged by words of the grudge in what was said, so a free paraphrase may be missed.
+- **Codex reviewed it** and called five things blocking. Three were fixed. A quarrel naming a rival not yet met is as agreed. One is older than this page and still open:
+  when somebody admits to a faction, any other of its members in the room is known for one too. It has not seen the fixes.
+- What moved a faction is only written down from now on.
+- For when there are more towns: the game master is still told of every faction the player knows, wherever it is.

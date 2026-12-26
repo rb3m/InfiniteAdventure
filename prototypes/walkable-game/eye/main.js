@@ -215,7 +215,7 @@ function renderCard() {
   carded = here.map((q) => q.key).join();
   card.hidden = !p;
   if (!p) return;
-  text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role, p.state].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, p.match && `${p.match}${p.arms ? `. Has ${p.arms}` : ""}`].filter(Boolean).join(". "));
+  text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role, p.state].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, p.standing, p.match && `${p.match}${p.arms ? `. Has ${p.arms}` : ""}`].filter(Boolean).join(". "));
   const face = card.querySelector(".face");
   if (!p.isMet) { face.dataset.url = ""; text(face, "You have not spoken yet"); return; }
   if (face.dataset.url === p.portrait) return;
@@ -231,13 +231,13 @@ function fetchFace(url) {
 function showBusy() { renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
 /** The side panel: always there on a wide window, and called up by a key on a narrow one. */
-const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings" }, side = $("#side"), book = $("#side > div");
+const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings", KeyG: "factions" }, side = $("#side"), book = $("#side > div");
 const isTyping = () => document.activeElement?.matches("textarea, input");
 let shownPage = "journal", written = "";
 function openPage(name) {
   const isSame = shownPage === name && side.classList.contains("open");
-  // What one carries is there to be clicked on, so the mouse is let go for it.
-  if (name === "belongings") { if (isSame) hold(); else document.exitPointerLock?.(); }
+  // These are there to be clicked on, so the mouse is let go for them.
+  if (name === "belongings" || name === "factions") { if (isSame) hold(); else document.exitPointerLock?.(); }
   side.classList.toggle("open", !isSame); document.documentElement.classList.toggle("reading", !isSame); resize(); shownPage = name; written = ""; renderSide(); book.scrollTop = 0;
 }
 /** The 3D page is only sent the latest turns; the rest is fetched when the story is opened. */
@@ -289,12 +289,43 @@ function thingLine(t) {
   return line;
 }
 
+/** Something that folds, and stays as the player left it. */
+const folded = new Set();
+function folding(key, isOpenAtFirst, head, inside) {
+  const line = el("details", "", "", el("summary", "", "", ...head), ...inside), changed = isOpenAtFirst ? folded : unfolded;
+  line.open = changed.has(key) !== isOpenAtFirst;
+  line.firstChild.onclick = (e) => { if (e.detail) e.currentTarget.blur(); };
+  line.ontoggle = () => { changed[line.open === isOpenAtFirst ? "delete" : "add"](key); if (line.isConnected) written = pageNow(); };
+  return line;
+}
+/** From hate to firm friendship in seven steps, for whoever can read it. */
+const scale = (step) => { const s = el("span", "scale", "", ...Array.from({ length: 7 }, (_, i) => el("span", i - 3 === step ? "on" : i === 3 ? "mid" : ""))); s.ariaHidden = "true"; return s; };
+function factionLine(f) {
+  const row = (name, ...words) => el("p", "bare", "", el("b", "", `${name} `), ...words), last = (s) => s.replace(/\.$/, "");
+  return folding(`faction:${f.name}`, f.isHere, [capital(f.name), el("small", "", f.feeling), ...(f.step === null ? [] : [scale(f.step)])], [
+    row("Want", f.wish ? `${f.wish} ${region.choice[f.drawn ?? "open"]}` : region.choice.unknown, ...(f.cost && !f.drawn ? [el("i", "", f.cost)] : [])),
+    row("At odds with", f.quarrel ? `${last(f.quarrel.with)}: “${last(f.quarrel.why)}.”` : "nobody that you know of."),
+    ...(f.rivals.length ? [row("Disliked by", `${f.rivals.join(", ").replace(/, ([^,]*)$/, " and $1")}.`)] : []),
+    ...(f.members.length ? [row("Their people", `${f.members.map((m) => `${m.name}${m.role ? `, ${m.role}` : ""}${m.serves ? ` (owned up to serving ${m.serves})` : ""}`).join("; ")}.`)] : []),
+    ...(f.business.length ? [row("With you", ...f.business.map((b) => el("i", "", `${last(b)}.`)))] : []),
+    ...(f.past.length ? [row("What moved them", ...f.past.map((x) => el("i", "", `Day ${x.day}: ${x.why} (${x.isGood ? "better" : "worse"})`)))] : []),
+  ]);
+}
+
 const write = {
-  journal: ({ journal, factions, promises }) => [
+  journal: ({ journal, promises }) => [
     el("h2", "", "Seen, heard and told"), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", `Day ${j.day}, ${String(j.hour).padStart(2, "0")}:00, ${j.how}`), j.text)) : [el("p", "none", "Nothing yet.")]),
-    el("h2", "", region.choice.heading), ...(factions.length ? factions.map((f) => el("p", "note", "", el("b", "", capital(f.name)), el("small", "", f.feeling), f.wish ? `Want: ${f.wish} ${region.choice[f.drawn ?? "open"]}` : region.choice.unknown)) : [el("p", "none", "You have not heard of any.")]),
     ...(promises.length ? [el("h2", "", "Promises"), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
   ],
+  factions: ({ factions, insight }) => {
+    const here = factions.filter((f) => f.isHere), away = factions.filter((f) => !f.isHere), places = [...new Set(away.map((f) => f.place))];
+    if (!factions.length) return [el("h2", "", "Factions"), el("p", "none", "You have not heard of any.")];
+    return [
+      ...(insight ? [el("p", "none", insight)] : []),
+      ...(here.length ? here.flatMap((f, i) => [...(i && here[i - 1].place === f.place ? [] : [el("h2", "", !f.place ? "Everywhere" : `${f.isWide ? "Across" : "In"} ${f.place}`)]), factionLine(f)]) : [el("p", "none", "You know of none in these parts.")]),
+      ...(away.length ? [el("h2", "", "Elsewhere"), ...places.map((p) => { const there = away.filter((f) => f.place === p), n = there.filter((f) => f.business.length).length; return folding(`place:${p}`, false, [`${p} (${there.length})`, ...(n ? [el("small", "", "business with you")] : [])], there.map(factionLine)); })] : []),
+    ];
+  },
   story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
   belongings: ({ carried, wounds, stats, bulk }) => [el("h2", "", `You carry${carried.length > 1 ? ` ${carried.length} things` : ""}`), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", "You are"), el("p", "note", capital(wounds)),
     el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", s.name), el("span", "", String(s.value)), el("i", "", s.what)])), ...(stats.isChosen ? [] : [button("Share out your points", openSheet)])],

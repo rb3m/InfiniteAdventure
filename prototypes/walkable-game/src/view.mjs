@@ -6,8 +6,9 @@ import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } fr
 import { figureOf } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
 import { clock, scene, strangerWords, WOUNDS } from "./scene.mjs";
+import { factionsView, inBrief, insight } from "./standing.mjs";
 
-const AROUND = 260, FEELINGS = { "-3": "They hate you", "-2": "Hostile", "-1": "Cool", 0: "Undecided about you", 1: "Friendly", 2: "They trust you", 3: "Firm friends" };
+const AROUND = 260;
 const round = (p) => p.map((v) => Math.round(v * 10) / 10);
 const line = (points) => points.map(round);
 
@@ -54,7 +55,7 @@ function personView(g, name, isHere) {
   const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.data.people.indexOf(p);
   return {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(p), role: isKnown ? p.role : null,
-    faction: S.known.members.includes(name) ? g.factionOf(name) : null, portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
+    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
     ...(isHere && one.hurt < 3 && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };
@@ -87,7 +88,7 @@ export function view(g) {
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried],
     stats: sheet(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
-    factions: S.known.factions.map((name) => ({ name, feeling: FEELINGS[S.factions[name].feel], wish: S.known.wishes.includes(name) ? g.faction(name).survey : null, drawn: S.survey[name] ?? null })),
+    factions: factionsView(g), insight: insight(g),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
     story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, clock: clock(t.min) })),
   };
@@ -124,7 +125,7 @@ function folk(g) {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
     const isComing = waiting(S) === p.name, v = personView(g, p.name, true);
-    return [{ ...v, isMet: S.met.includes(p.name), faction: isComing ? null : v.faction, figure: figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
+    return [{ ...v, isMet: S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });
 }
 

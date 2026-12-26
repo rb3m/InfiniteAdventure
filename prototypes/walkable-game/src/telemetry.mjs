@@ -85,7 +85,7 @@ export class Telemetry {
       people_here: v.people.map((p) => ({ name: p.name, looks: p.words, role: p.role, faction: p.faction, state: p.state || null })),
       question: v.trip?.canGo ? v.trip.words : null,
       recent: v.story.slice(-STORY).map((t) => ({ said: t.action, telling: t.telling, can: t.can, place: t.place, day: t.clock.day, time: t.clock.time })),
-      factions: v.factions, promises: promises(v), events: this.events,
+      factions: v.factions.map(({ name, feeling, wish, drawn }) => ({ name, feeling, wish, drawn })), promises: promises(v), events: this.events,
     };
   }
 

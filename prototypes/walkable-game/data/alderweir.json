@@ -1,4 +1,8 @@
 {
+ "here": "Weirford",
+ "places": {
+  "Weirford": "Alderweir"
+ },
  "factions": [
   {
    "goal": "hold",
@@ -13,7 +17,8 @@
    "enemy": "the Heath & Turf Kin",
    "grudge": "They stack wet peat against the churchyard wall and skip Sunday service.",
    "survey": "Keep the forest shrine inside Weirford parish so the vestry collects its alms.",
-   "sign": "a stub of yellow tallow candle"
+   "sign": "a stub of yellow tallow candle",
+   "where": "Weirford"
   },
   {
    "goal": "find",
@@ -27,7 +32,8 @@
    "enemy": "the Weirford Vestry",
    "grudge": "The vestry fined them for cutting windfall branches during last winter's storm.",
    "survey": "Leave the alder thicket outside Weirford so the bailiff cannot tax their timber.",
-   "sign": "three charred alder twigs tied together"
+   "sign": "three charred alder twigs tied together",
+   "where": "Weirford"
   },
   {
    "goal": "oust",
@@ -42,7 +48,8 @@
    "enemy": "the Heath & Turf Kin",
    "grudge": "They back Vane's steep tolls while sneaking their own turf carts across free.",
    "survey": "Draw the tollhouse outside Weirford parish so Vane loses his county warrant.",
-   "sign": "a chalk tally-mark on a post"
+   "sign": "a chalk tally-mark on a post",
+   "where": "Weirford"
   },
   {
    "goal": "grow",
@@ -56,7 +63,8 @@
    "enemy": "the Creekside Guild",
    "grudge": "The townsfolk dump tannery brine into the creek that waters their heath.",
    "survey": "Ink the creek's new channel on the far side of the tollhouse, so it stands on dry ground and keeps its toll rights.",
-   "sign": "a braided tuft of dried heather"
+   "sign": "a braided tuft of dried heather",
+   "where": "Weirford"
   }
  ],
  "people": [

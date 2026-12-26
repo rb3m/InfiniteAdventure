@@ -7,6 +7,7 @@ import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { keyFor, shut } from "./scene.mjs";
+import { shift } from "./standing.mjs";
 
 const clampFeel = (n) => Math.max(-3, Math.min(3, n));
 const LONGEST_WAIT = 600;
@@ -25,11 +26,10 @@ function offerTrip(g, s, building) {
 }
 
 /** Changes how a faction feels, and its enemy the other way when it matters. */
-export function sway(g, name, by) {
-  const state = g.S.factions[name], enemy = g.S.factions[g.faction(name).enemy];
-  state.feel = clampFeel(state.feel + by);
-  state.stirred = g.S.min;
-  if (Math.abs(by) >= 2) enemy.feel = clampFeel(enemy.feel - Math.sign(by));
+export function sway(g, name, by, why, who = null) {
+  shift(g, name, by, why, { who });
+  g.S.factions[name].stirred = g.S.min;
+  if (Math.abs(by) >= 2) shift(g, g.faction(name).enemy, -Math.sign(by), why, { who, via: name });
 }
 
 /** Something between the player and one person, which that person will not forget. */
@@ -198,7 +198,7 @@ const RULES = {
     if (!say.needs.every((w) => S.carried.some((x) => x.includes(w)))) return say.lacking;
     if (S.survey[t.name] === c.how) return say.already;
     S.survey[t.name] = c.how;
-    sway(g, t.name, c.how === "for" ? 2 : -2);
+    sway(g, t.name, c.how === "for" ? 2 : -2, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: "You", f: t.name }));
     deed(g, s, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: g.called, f: t.name }), true);
   },
   strike: ({ g, s, t, c, S, once, words }) => {
@@ -208,7 +208,7 @@ const RULES = {
     const isBare = c.with === "hands" || (!c.with && UNARMED.test(words)), tool = c.with && !isBare ? s.ids[c.with] : null;
     if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
-    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by) => sway(g, f, by), deed: (text) => deed(g, s, text, true, t.name) });
+    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by, why) => sway(g, f, by, why, t.name), deed: (text) => deed(g, s, text, true, t.name) });
   },
   struck: ({ g, s, t, S, once }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they have not come to fight";
@@ -221,7 +221,7 @@ const RULES = {
     if (!saysDeath(words)) return "the player did not say that they kill anybody";
     S.people[t.name].hurt = 4;
     const faction = g.factionOf(t.name);
-    if (faction) sway(g, faction, -2);
+    if (faction) sway(g, faction, -2, fill(g.story.deeds.killed, { you: "You", who: t.name }), t.name);
     deed(g, s, fill(g.story.deeds.killed, { you: g.called, who: t.name }), true, t.name);
   },
   calm: ({ g, s, t, S }) => {
@@ -242,7 +242,7 @@ const RULES = {
   },
 };
 /** The fight ends without a loser, and whoever sent them counts it as something. */
-function settle(g) { const { faction, isMine } = g.S.foe; standDown(g); if (faction && !isMine) sway(g, faction, 1); }
+function settle(g) { const { who, faction, isMine } = g.S.foe; standDown(g); if (faction && !isMine) sway(g, faction, 1, `You settled a fight with ${who}`, who); }
 /** Two factions may write to the same person, so letters can look alike: the first still to arrive is meant. */
 export const letterOf = (S, item) => S.letters.find((l) => l.item === item && l.delivered === undefined) ?? S.letters.find((l) => l.item === item);
 
@@ -258,11 +258,11 @@ function regard({ g, t, once }, by) {
   // One is enough; a second is dropped rather than sending the whole turn back.
   if (once.has("regard")) return undefined;
   once.add("regard");
-  if (t.cls === "faction") { sway(g, t.name, by); return undefined; }
+  if (t.cls === "faction") { sway(g, t.name, by, `You ${by > 0 ? "pleased" : "angered"} them`); return undefined; }
   if (t.cls !== "person") return "that needs the id of a person or a faction";
   const one = g.S.people[t.name], faction = g.factionOf(t.name);
   one.feel = clampFeel((one.feel ?? 0) + by);
-  if (faction) sway(g, faction, by);
+  if (faction) sway(g, faction, by, `You ${by > 0 ? "pleased" : "angered"} ${t.name}`, t.name);
 }
 
 /** Some things matter to whoever is given them. */
@@ -272,10 +272,10 @@ function handOver(g, s, kind, name) {
   const seeker = g.data.factions.find((f) => f.goal === "find");
   if (kind === g.thingName) {
     S.thing.holder = name;
-    if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3); }
+    if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3, fill(g.story.deeds.handed, { you: "You", thing: g.thingName, who: name }), name); }
     deed(g, s, fill(g.story.deeds.handed, { you: g.called, thing: g.thingName, who: name }), true, name);
   } else if (letter && letter.to === name) {
-    sway(g, letter.from, 1);
+    sway(g, letter.from, 1, fill(g.story.errand.brought, { to: name, f: letter.from }));
     delivered(g.S, letter, S.min, S.min, g.story.errand.word);
     g.note("done", fill(g.story.errand.brought, { to: name, f: letter.from }));
   }
