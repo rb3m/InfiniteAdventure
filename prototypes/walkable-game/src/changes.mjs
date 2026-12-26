@@ -1,4 +1,5 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { nameIn } from "../eye/bag.js";
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
 import { hasRoomFor, heldBy, standDown, strike, struckBy } from "./fight.mjs";
@@ -8,6 +9,7 @@ import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { keyFor, shut } from "./scene.mjs";
 import { shift } from "./standing.mjs";
+import { buy, coinsIn, countIn, gain, limitIn, offerIn, pay, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
 
 const clampFeel = (n) => Math.max(-3, Math.min(3, n));
 const LONGEST_WAIT = 600;
@@ -103,14 +105,14 @@ const RULES = {
     if (t.cls === "stored") {
       if (!isOpen(g, t.piece) || !inside(g, t.piece).includes(t.kind)) return "it is not in there";
       const box = boxOf(S, t.piece);
-      drop(box.things, t.kind); S.carried.push(t.kind);
+      drop(box.things, t.kind); gain(g, t.kind);
       if (t.isTheirs) { steal(g, s, t.piece, t.kind); (box.gone ??= []).push(t.kind); } else drop(box.mine, t.kind);
       if (t.kind === g.thingName) S.thing.holder = "you";
       return undefined;
     }
     const from = t.cls === "loose" ? S.loose[S.key] : t.cls === "offered" ? S.offers[t.by] : null;
     if (!from?.includes(t.kind)) return "only a loose or offered thing listed here can be taken";
-    drop(from, t.kind); S.carried.push(t.kind);
+    drop(from, t.kind); gain(g, t.kind);
     if (t.kind === g.thingName) S.thing.holder = "you";
   },
   drop: ({ g, s, t, c, S }) => {
@@ -141,8 +143,12 @@ const RULES = {
     if (what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;
     // There is one of each key, and it lies where it lies.
     if (/\bkey of the .+ at the /i.test(what)) return "that key cannot be had that way";
+    // Money is counted, and goods are paid for.
+    if (g.trade && (coinsIn(g, what) || new RegExp(`\\b(?:coins?|money|purse|${Object.keys(g.trade.coin.units).join("|")})\\b`, "i").test(what))) return "money cannot be had that way";
+    if (Object.keys(g.trade?.traders[g.person(t.name).role]?.sells ?? {}).some((k) => nameIn(g.things, k) === nameIn(g.things, what))) return "that is one of their wares, and has to be bought";
     if (once.has("receive")) return "one gift a turn";
     once.add("receive"); recall(g, t.name, `they gave the player ${what}`);
+    if (g.trade) S.given.push(what);
     // With both arms full, it is laid at the player's feet.
     if (hasRoomFor(g, what)) S.carried.push(what); else (S.loose[S.key] ??= []).push(what);
   },
@@ -188,6 +194,41 @@ const RULES = {
     const what = String(c.what ?? "").trim().slice(0, 140);
     if (t.cls !== "person" || !what) return "deal needs a person's id and what was agreed";
     S.deals.push({ with: t.name, what, min: S.min, meant: means(g, t.name) });
+  },
+  haggle: ({ g, s, t, c, words }) => {
+    const isSale = t.cls === "carried", to = isSale ? s.ids[c.to] : null, name = isSale ? to?.cls === "person" && to.name : t.cls === "ware" && t.by;
+    if (!name || !s.shops?.includes(name)) return "haggling needs one of the wares, or a carried thing and a trader here";
+    return settleTerms(g, s, name, t.kind, isSale, offerIn(g, words)) ? undefined : "there is no deal to be had over that";
+  },
+  buy: ({ g, s, t, c, S, once, words }) => {
+    if (t.cls !== "ware" || !s.shops?.includes(t.by)) return "only the wares listed here can be bought";
+    const swaps = (Array.isArray(c.with) ? c.with : c.with ? [c.with] : []).map((id) => s.ids[id]);
+    if (!swaps.every((x) => x?.cls === "carried")) return "the player does not carry what they would swap";
+    // Nobody is made to pay more than they said they would, all told, or to take more of a thing than they spoke of.
+    once.bought ??= new Map(); once.bought.set(t, (once.bought.get(t) ?? 0) + 1);
+    if (once.bought.get(t) > countIn(g, words)) return "the player did not ask for so many";
+    const before = S.coins, reason = buy(g, t.by, t.kind, swaps.map((x) => x.kind), limitIn(g, words) - (once.spent ?? 0));
+    once.spent = (once.spent ?? 0) + before - S.coins;
+    return reason ?? undefined;
+  },
+  sell: ({ g, s, t, c, words }) => {
+    const to = s.ids[c.to];
+    if (t.cls !== "carried" || to?.cls !== "person" || !s.shops?.includes(to.name)) return "selling needs a carried thing and a trader here";
+    const offer = offerIn(g, words), price = priceOf(g, to.name, t.kind, true);
+    if (offer !== null && price !== null && price < offer) return `the player asked more than ${price}, and has not agreed to less`;
+    return sell(g, to.name, t.kind) ?? undefined;
+  },
+  pay: ({ g, s, t, c, S, once, words }) => {
+    if (!g.trade || t.cls !== "person") return "pay needs a person's id";
+    const n = Number(c.amount), isForPeace = S.foe?.who === t.name && !S.foe.isMine;
+    if (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !(isForPeace && offerIn(g, words) === null && n === g.trade.coin.peace) && !(n === S.coins && /\b(all|everything|every|purse)\b/i.test(words))) return "the player named no such sum";
+    if (once.has("pay")) return "money is handed over once a turn";
+    once.add("pay");
+    const reason = pay(g, t.name, n);
+    if (reason) return reason;
+    recall(g, t.name, `the player gave them ${pence(g, n)}`);
+    if (isForPeace && n >= g.trade.coin.peace) settle(g);
+    return undefined;
   },
   favour: (x) => regard(x, 1),
   cross: (x) => regard(x, -1),

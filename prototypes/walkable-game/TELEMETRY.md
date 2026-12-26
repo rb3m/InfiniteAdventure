@@ -42,7 +42,7 @@ reads anything back. There are two ways to it, with the same contents; let the u
 | Field | Holds |
 | --- | --- |
 | `story` | `region`, `about`, `seed`, `turn` |
-| `player` | `name`, `who`, `wounds` (unhurt, hurt, badly hurt, down), `carried` |
+| `player` | `name`, `who`, `wounds` (unhurt, hurt, badly hurt, down), `carried`, `money` (in words, or null where the story does not count it) |
 | `clock` | `day`, `time` (HH:MM, game time), `part`, `dark` |
 | `weather` | `sky`, `feel` |
 | `place` | `title`, `look`, `indoors`, `building`, `floor`, `at_m` (metres, east and south) |

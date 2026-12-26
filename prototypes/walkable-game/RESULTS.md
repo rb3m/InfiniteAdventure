@@ -260,3 +260,27 @@ What somebody says, what they mean and what they do can be three things, and onl
   when somebody admits to a faction, any other of its members in the room is known for one too. It has not seen the fixes.
 - What moved a faction is only written down from now on.
 - For when there are more towns: the game master is still told of every faction the player knows, wherever it is.
+
+## Lasting memories (2026-12-26, from the Commander's play, no model calls)
+- **What went wrong.** At turn 158 Tamsin denied an evening at the inn with the player. Everybody was told only of the last six turns they were present for,
+  whoever those were about, and the talk in the shop had pushed the inn out. The rule was as old as memory itself, not one of the latest changes.
+- **Strong impressions last** (the Commander's rule). The game master marks who will not forget a turn, in the same answer as the turn. Those are kept however old.
+- Small talk fades, but the player's own words bring back what was said of the same place or thing, and every meeting is kept as one line, so nobody denies having been there.
+- Letters, gifts, thefts and blows were cut to six as well. They are kept now, and a day's trade is one line.
+- Turns from before this have no marks: the ones that were about that person stand in for them. On a copy of the live save, Tamsin is told of the whole evening again.
+- Every strong one is told, without a limit; small talk goes after three days at the latest. Whether the game master marks the right turns has not been tried.
+
+## Trade and haggling (2026-12-26, no model calls)
+- **Money is counted.** The purse became 60 pence, in old saves too, and so do coins that are picked up. Being carried home senseless costs all of it.
+- **Nine trades** sell and buy at their own place, by day. Stock is made again one a day, their money daily. Six new goods got shapes and descriptions by hand.
+- **Code sets every price.** The game master is told each one, and what haggling would come to, before it writes. A sum nobody has settled sends the telling back once.
+- **Haggling is a guess.** Dice, Charm and the trader's liking decide how far they would go. An offer within that is taken as it is, one a little beyond is met half way,
+  and an insult ends it. Whatever comes of it stands for that day.
+- **Swaps** count the player's goods at what that trader would pay for them. They give no change.
+- **Not bought:** the lost thing, letters, keys, what the story needs, and what was taken from that trader's own furniture.
+- **Checked:** in 10,000 random trades no coin or thing appeared or vanished. Over every priced thing and pair of traders, the best haggled sale never beats the cheapest haggled purchase.
+- A gift cannot be sold on. A named sum is the most that is paid in that turn, all told.
+- **Codex reviewed it and the memories**, and called eight things blocking. Six were fixed: an offer charged twice, a swap costing more cash than was named, gifts sold on, shops with
+  things the story needs, made-up prices, and strong impressions beyond the 24th. Daily restocking and losing the purse in a defeat are meant. That a telling may name
+  somebody the player has not met is older, and how people here are spoken of. It has not seen the fixes.
+- **Not done:** a price for several together, commissions, debts and any use for what is bought beyond carrying, giving, swapping and fighting with it. **The game master has not been tried with it.**

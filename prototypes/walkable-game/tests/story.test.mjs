@@ -18,9 +18,11 @@ const story = { ...strange(content.story), gather: "smithy", refuges: ["byre"], 
 story.choice.needs = ["zorp-stick"]; story.errand.item = "a zorp bundle for {to}"; story.errand.word = "bundle";
 const life = { ...content.life, player: { name: "Zo Zorp", who: "A zorper.", carries: ["a zorp-stick"] } };
 const data = { ...content.data, factions: content.data.factions.map((f) => ({ ...f, survey: "Zorp it.", why: "Zorp.", grudge: "Zorp.", sign: "a zorp", target: f.goal === "find" ? "the zorp disc" : f.target })) };
-const other = { ...content, story, life, data };
+/** Money by another name, and nothing sold that belongs to the first story's business. */
+const trade = { ...content.trade, coin: { one: "zorpin", many: "zorpins", start: 9, peace: 2, units: { "zorpins?": 1 } }, traders: Object.fromEntries(Object.entries(content.trade.traders).map(([k, t]) => [k, { ...t, sells: Object.fromEntries(Object.entries(t.sells).filter(([x]) => !/pocketknife|poker/.test(x))) }])) };
+const other = { ...content, story, life, data, trade };
 /** Words of the first story's business. Its buildings and people are still those of the world used here. */
-const BUSINESS = /survey|\bmaps?\b|graphite|letter|\bsealed?\b|parish|county|purse|carters|poker|handcart|\begg\b|cartload|tolls|wind in the heather|pocketknife|linen map|Finch/i;
+const BUSINESS = /survey|\bmaps?\b|graphite|letter|(?<!wax-)\bsealed?\b|parish|county|purse|carters|poker|handcart|\begg\b|cartload|tolls|wind in the heather|pocketknife|linen map|Finch|\bpence\b/i;
 
 /** Every sentence in a thing, without the code's own names for its kinds of business, which nobody is shown. */
 const sentences = (x) => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.entries(x).filter(([k]) => k !== "kind").flatMap(([, v]) => sentences(v)) : []);

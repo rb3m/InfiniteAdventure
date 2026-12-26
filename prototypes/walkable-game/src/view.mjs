@@ -6,6 +6,7 @@ import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } fr
 import { figureOf } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
 import { clock, scene, strangerWords, WOUNDS } from "./scene.mjs";
+import { canPayOff, pence, shopsHere, shopView } from "./trade.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
 
 const AROUND = 260;
@@ -16,7 +17,7 @@ const line = (points) => points.map(round);
 export function region(g) {
   const { recipe, ground } = g, { sketch } = ground.world;
   return {
-    name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, edge: g.story.edge, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
+    name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, edge: g.story.edge, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
     hexes: ground.hexes.map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: recipe.kinds[h.kind].name })),
     creek: { name: recipe.region.creek.name, lines: sketch.creek.map((c) => ({ width: c.width, points: line(c.points) })) },
     roads: sketch.paths.map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
@@ -68,7 +69,7 @@ function foeView(g) {
   const { S } = g;
   if (!S.foe) return null;
   const { key, name, words } = personView(g, S.foe.who, true);
-  return { key, who: name ?? words, purse: !S.foe.isMine && S.carried.includes(g.story.money) ? g.story.money : null };
+  return { key, who: name ?? words, purse: !S.foe.isMine && canPayOff(g) ? (g.trade ? pence(g, g.trade.coin.peace) : g.story.money) : null };
 }
 
 /** Outdoors a door is just the building it belongs to. */
@@ -85,7 +86,7 @@ export function view(g) {
     seed: S.seed, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : x.plain, state: t.state, guarded: Boolean(t.guard) }; }),
-    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried],
+    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null,
     stats: sheet(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
@@ -160,7 +161,7 @@ export function look(g) {
   return {
     ...rest, story: rest.story.slice(-12), hexes: g.ground.hexes.map((h) => ({ id: h.id, centre: h.centre })), key: S.key, yard: yardOf(g, s), words,
     promises: [...rest.people, ...met].flatMap((p) => p.deals.map((what) => ({ with: p.name ?? p.words, what }))),
-    folk: folk(g), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
+    folk: folk(g), shops: shopsHere(g).map((name) => ({ who: personView(g, name, true).key, ...shopView(g, name) })), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
     gates: S.node.at ? s.ways.filter((x) => s.ids[x.id].link.cls === "gate").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, state: s.ids[x.id].state, at: s.ids[x.id].link.at })) : [],
     doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard) }; }),
     mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),

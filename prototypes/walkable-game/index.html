@@ -1964,6 +1964,7 @@
         if (!gameState) return;
         const sec = make("section", "ledger-section");
         sec.append(make("h2", "", "Carried with you"));
+        if (gameState.purse) sec.append(make("p", "", `Money: ${gameState.purse.words}`));
         if (gameState.carried?.length) {
           const ul = make("ul", "plain-list");
           for (const item of gameState.carried) {

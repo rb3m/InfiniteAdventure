@@ -12,6 +12,7 @@ import { Game, Refusal } from "./src/game.mjs";
 import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
+import { tradeFaults } from "./src/trade.mjs";
 import { holdingFaults } from "./src/holding.mjs";
 import { sortFaults } from "./eye/bag.js";
 import { entryFor } from "./eye/shapes.js";
@@ -29,7 +30,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_POR
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD) {
-  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind))];
+  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind))];
   if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
   return parts;
 }
@@ -56,6 +57,9 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
 
   const named = (x) => { if (typeof x !== "string" || !x) throw new Fault(400, "That was not a name."); return x; };
 
+  const sum = (n) => { if (!Number.isInteger(n)) throw new Fault(400, "That was not a price."); return n; };
+  const seller = (key) => { const n = /^n(\d{1,3})$/.exec(named(key))?.[1]; if (n === undefined) throw new Fault(400, "That was not a person."); return Number(n); };
+
   const actions = {
     "/turn": async ({ words }) => {
       if (words !== undefined && (typeof words !== "string" || !words.trim())) throw new Fault(400, "Say what you do.");
@@ -71,6 +75,8 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/hold": async ({ kind }) => { await game.hold(kind === null ? null : named(kind)); },
     "/lay": async ({ kind }) => { await game.lay(named(kind)); },
     "/pay": async () => { await game.pay(); },
+    "/buy": async ({ who, kind, price }) => { await game.deal(seller(who), named(kind), false, sum(price)); },
+    "/sell": async ({ who, kind, price }) => { await game.deal(seller(who), named(kind), true, sum(price)); },
     "/stats": ({ stats }) => { game.choose(stats); },
     "/search": async ({ piece }) => { await game.search(named(piece)); },
     "/wait": async ({ until }) => { await game.wait(until); },

@@ -4,5 +4,6 @@
  "data": "data/alderweir.json",
  "things": "data/things.json",
  "story": "data/alderweir.story.json",
- "holding": "data/holding.json"
+ "holding": "data/holding.json",
+ "trade": "data/alderweir.trade.json"
 }

@@ -1,0 +1,264 @@
+// Money, stock, prices and haggling. Code owns every number: the game master is told what a trader asks and how far
+// they would move, before it writes a word, and never picks a price. Goods and payment change hands together or not at all.
+import { random } from "../../walkable-tests/world/src/geometry.js";
+import { nameIn } from "../eye/bag.js";
+import { hasRoomFor } from "./fight.mjs";
+import { far } from "./ground.mjs";
+import { DAY, hourOf, presentAt, whereIs } from "./people.mjs";
+
+const OPENS = 7, SHUTS = 22, AT_THE_DOOR = 6, WILL_NOT = -2;
+/**
+ * In hundredths of what a thing is worth. A trader never sells for less than LEAST nor buys for more than MOST, whatever
+ * is said, and since the one is above the other nothing can be bought and sold again at a profit.
+ */
+const ASKS = 100, LEAST = 75, PAYS = 50, MOST = 70, FOND = { ask: 5, pay: 3 }, MOVES = { ask: [0, 7, 15, 25], pay: [0, 6, 12, 20] };
+/** An offer below this share of what they would take, or as far above what they would give, is an insult. */
+const INSULT = 0.6;
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n)), today = (g) => Math.floor(g.S.min / DAY);
+
+// --- Money ---
+
+export const isCounted = (g) => Boolean(g.trade);
+export const pence = (g, n) => `${n} ${n === 1 ? g.trade.coin.one : g.trade.coin.many}`;
+/** What a thing is worth as money: a purse, or a coin found somewhere. 0 for anything that is not money. */
+export const coinsIn = (g, kind) => (!g.trade ? 0 : kind === g.story.money ? g.trade.coin.start : g.trade.coin.things?.[nameIn(g.things, kind)] ?? 0);
+/** Something comes into the player's hands. Money goes in with the rest of it. */
+export function gain(g, kind) { const n = coinsIn(g, kind); if (n) g.S.coins += n; else g.S.carried.push(kind); }
+/** A save from before money was counted carries it as things. */
+export function countUp(g, S) {
+  S.trade ??= {}; S.purses ??= {}; S.given ??= [];
+  if (!g.trade || Number.isInteger(S.coins)) { S.coins ??= 0; return; }
+  S.coins = S.carried.reduce((n, k) => n + coinsIn(g, k), 0); S.carried = S.carried.filter((k) => !coinsIn(g, k));
+}
+
+const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const NUMBER = `\\d{1,5}|(?:${TENS.join("|")})(?:[- ](?:${ONES.slice(1, 10).join("|")}))?|${[...ONES].reverse().join("|")}|a dozen|an?`;
+function numberOf(word) {
+  const w = word.toLowerCase();
+  if (/^\d/.test(w)) return Number(w);
+  if (/^an?$/.test(w)) return 1; if (w === "a dozen") return 12;
+  const [a, b] = w.split(/[- ]/), ten = TENS.indexOf(a);
+  return ten < 0 ? ONES.indexOf(a) : (ten + 2) * 10 + (b ? ONES.indexOf(b) : 0);
+}
+/** Every sum of money somebody names, in the smallest coin: "a shilling and two pence" is one sum. */
+export function sumsIn(g, text) {
+  const { units } = g.trade.coin, unit = Object.keys(units).join("|"), one = `(?:${NUMBER})\\s+(?:${unit})`;
+  return [...text.matchAll(new RegExp(`\\b${one}(?: and ${one}| ${one})*\\b`, "gi"))].filter((m) => !/\b(?:not|never)\s+$/i.test(text.slice(0, m.index)))
+    .map((m) => [...m[0].matchAll(new RegExp(`\\b(${NUMBER})\\s+(${unit})\\b`, "gi"))].reduce((n, [, a, u]) => n + numberOf(a) * Object.entries(units).find(([w]) => new RegExp(`^(?:${w})$`, "i").test(u))[1], 0));
+}
+/** What the player offers or asks. A bare number counts only where it cannot be a number of things. */
+export function offerIn(g, text) {
+  const [sum] = sumsIn(g, text);
+  if (sum !== undefined) return sum;
+  const bare = [...text.matchAll(new RegExp(`\\b(${NUMBER.replace("|a dozen|an?", "")})\\b(?=\\s*(?:$|[.,;!?"”]|(?:for|and|or|then|if|each|apiece|is|no more|now)\\b))`, "gi"))].filter((m) => m[1].toLowerCase() !== "one").map((m) => numberOf(m[1]));
+  return bare.length === 1 ? bare[0] : null;
+}
+
+/** How many of one thing the player's words can stand for: a number of things, or any number for "all" or "some"; otherwise one. */
+export function countIn(g, text) {
+  if (/\b(all|every|both|some|several|few|couple|pair|more|rest|lot)\b/i.test(text)) return Infinity;
+  const unit = Object.keys(g.trade.coin.units).join("|");
+  return Math.max(1, ...[...text.matchAll(new RegExp(`\\b(${NUMBER})\\s+(?!(?:${unit})\\b)(?=\\p{L})`, "giu"))].map((m) => numberOf(m[1])));
+}
+/** The most the player has said they would pay this turn, for all of it together. "Two at 3 pence each" is six. */
+export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g, text); return offer === null ? Infinity : /\b(each|apiece)\b/i.test(text) ? offer * n : offer; }
+
+// --- Shops ---
+
+const rulesFor = (g, name) => g.trade?.traders[g.person(name).role] ?? null;
+const feelOf = (g, name) => clamp(g.S.people[name].feel ?? 0, -3, 3);
+
+/** Whoever here has goods with them and is minded to deal: awake, at their own place of work, by day. */
+export function shopsHere(g) {
+  const { S, ground } = g, hour = hourOf(S.min);
+  if (!g.trade) return [];
+  return presentAt(g, S.node).filter((name) => {
+    const one = S.people[name], w = whereIs(g, name), b = ground.building(one.work);
+    if (!rulesFor(g, name) || one.hurt >= 2 || w.isWalking || S.foe || S.coming?.who === name || feelOf(g, name) <= WILL_NOT || hour < OPENS || hour >= SHUTS) return false;
+    return w.at ? far(w.at, ground.door(b)) < AT_THE_DOOR : ground.building(w.room ?? w.yard).id === b.id;
+  });
+}
+
+/** What a trader has now. Every day they make one more of each thing, up to what they keep, and have their money made up again. */
+export function shopOf(g, name) {
+  const { sells, till } = rulesFor(g, name), kept = g.S.trade[name], day = today(g);
+  if (!kept) { const rng = random(g.S.seed, "stock", name); return { day, till, goods: Object.fromEntries(Object.entries(sells).map(([k, n]) => [k, rng.whole(1, n)])), terms: {} }; }
+  if (kept.day === day) return kept;
+  const goods = { ...kept.goods };
+  for (const [k, n] of Object.entries(sells)) goods[k] = Math.max(goods[k] ?? 0, Math.min(n, (goods[k] ?? 0) + day - kept.day));
+  return { day, till, goods, terms: {} };
+}
+const shopToKeep = (g, name) => (g.S.trade[name] = structuredClone(shopOf(g, name)));
+
+export const worth = (g, kind) => g.trade?.prices[nameIn(g.things, kind)] ?? 0;
+const part = (n, hundredths) => (n * hundredths) / 100;
+const askOf = (g, name, kind) => Math.max(1, Math.round(part(worth(g, kind), Math.max(LEAST, ASKS - FOND.ask * feelOf(g, name)))));
+const payOf = (g, name, kind) => Math.floor(part(worth(g, kind), Math.min(MOST, PAYS + FOND.pay * feelOf(g, name))));
+
+/** Not for sale, whatever is offered: what there is only one of, what is somebody else's, and what the story cannot go on without. */
+const isKept = (g, kind) => kind === g.thingName || g.S.letters.some((l) => l.item === kind) || g.story.choice.needs.some((n) => kind.includes(n));
+/** What was given to the player for nothing is not sold on, or kindness would be a mint. One bought beside it still can be. */
+const isGift = (g, kind) => { const n = (list) => list.filter((k) => k === kind).length, given = n(g.S.given); return given > 0 && n(g.S.carried) <= given; };
+/** Taken out of this trader's own furniture, and never put back. */
+const isTheirOwn = (g, name, kind) => { const { home, work } = g.S.people[name]; return Object.entries(g.S.boxes).some(([id, box]) => box.gone?.includes(kind) && [home, work].includes(g.ground.building(id).id)); };
+const wants = (g, name, kind) => { const { sells, buys } = rulesFor(g, name), own = nameIn(g.things, kind); return !isKept(g, kind) && !isTheirOwn(g, name, kind) && (Object.keys(sells).some((k) => nameIn(g.things, k) === own) || new RegExp(`\\b(?:${buys})s?\\b`, "i").test(own)); };
+
+/** The price now, for the player to buy or to sell at: what was settled today by haggling, or what the trader asks or pays. Null if there is no deal to be had. */
+export function priceOf(g, name, kind, isSale = false) {
+  const shop = shopOf(g, name), settled = shop.terms[`${isSale ? "sell" : "buy"}|${kind}`];
+  if (!isSale) return shop.goods[kind] > 0 && !isKept(g, kind) ? settled ?? askOf(g, name, kind) : null;
+  return wants(g, name, kind) && !isGift(g, kind) && payOf(g, name, kind) > 0 ? settled ?? payOf(g, name, kind) : null;
+}
+export const isSettled = (g, name, kind, isSale = false) => shopOf(g, name).terms[`${isSale ? "sell" : "buy"}|${kind}`] !== undefined;
+
+// --- Haggling ---
+
+/**
+ * What haggling over one thing would come to, by this turn's dice, the player's Charm and how the trader likes them. An offer they
+ * could live with is taken as it is, so a good guess pays; one a little beyond it is met half way; an insult ends the matter.
+ */
+export function haggled(g, s, name, kind, isSale, offer) {
+  const now = priceOf(g, name, kind, isSale);
+  if (now === null) return null;
+  if (isSettled(g, name, kind, isSale)) return { how: "said", price: now };
+  const r = s.rolls.charm, step = r.hard ? 3 : r.normal ? 2 : r.easy ? 1 : 0, value = worth(g, kind), liked = feelOf(g, name);
+  const end = isSale ? Math.max(now, Math.floor(part(value, Math.min(MOST, PAYS + FOND.pay * liked + MOVES.pay[step])))) : Math.min(now, Math.max(1, Math.round(part(value, Math.max(LEAST, ASKS - FOND.ask * liked - MOVES.ask[step])))));
+  // From here on, better for the player is less when they buy and more when they sell.
+  const isBetter = (a, b) => (isSale ? a > b : a < b);
+  if (offer !== null && !isBetter(offer, now)) return { how: "taken", price: now };
+  if (offer !== null && (isSale ? offer * INSULT > end : offer < end * INSULT)) return { how: "insult", price: now };
+  if (end === now) return { how: "firm", price: now };
+  if (offer !== null && !isBetter(offer, end)) return { how: "taken", price: offer };
+  const half = isSale ? Math.floor((now + end) / 2) : Math.ceil((now + end) / 2);
+  return { how: "moved", price: half === now ? end : half };
+}
+/** Whatever comes of it stands for the rest of the day. Gives what there is to tell. */
+export function settleTerms(g, s, name, kind, isSale, offer) {
+  const out = haggled(g, s, name, kind, isSale, offer);
+  if (!out) return null;
+  if (out.how !== "said") shopToKeep(g, name).terms[`${isSale ? "sell" : "buy"}|${kind}`] = out.price;
+  if (out.how === "moved") g.receipts.push(`The price of ${kind} is now ${pence(g, out.price)}, for today.`);
+  return out;
+}
+
+// --- Buying and selling ---
+
+/** One line for a day's business, however much of it there was. */
+function remember(g, name, what) {
+  const { S } = g, day = today(g), last = S.dealings.find((d) => d.who === name && d.trades && Math.floor(d.min / DAY) === day), one = last ?? { who: name, min: S.min, trades: [] };
+  if (!last) S.dealings.push(one);
+  one.trades = [...one.trades, what].slice(-6); one.min = S.min; one.text = `the player ${one.trades.join("; ")}`;
+}
+const dropOne = (list, x) => { const i = list.indexOf(x); if (i >= 0) list.splice(i, 1); };
+export const NO_MONEY = "the player has not the money for it";
+
+/** `swaps` are things of the player's own handed over in part payment, at what this trader would give for them. No more than `limit` is paid. Gives a reason why not, or null. */
+export function buy(g, name, kind, swaps = [], limit = Infinity) {
+  const { S } = g, price = priceOf(g, name, kind);
+  if (price === null) return "it is not for sale here";
+  const left = [...S.carried], credits = [];
+  for (const k of swaps) { const n = left.includes(k) ? priceOf(g, name, k, true) : null; if (n === null) return "they do not want that in exchange"; dropOne(left, k); credits.push(n); }
+  const due = Math.max(0, price - credits.reduce((a, b) => a + b, 0));
+  if (due > limit) return `that would cost ${due}, and the player has not agreed to pay so much`;
+  if (S.coins < due) return NO_MONEY;
+  if (!hasRoomFor({ ...g, S: { ...S, carried: left } }, kind)) return "the player's arms are full";
+  const shop = shopToKeep(g, name);
+  S.carried = left; S.coins -= due; shop.till += due; shop.goods[kind]--;
+  for (const k of swaps) shop.goods[k] = (shop.goods[k] ?? 0) + 1;
+  if (!shop.goods[kind] && !(kind in rulesFor(g, name).sells)) delete shop.goods[kind];
+  gain(g, kind);
+  const paid = [...swaps, ...(due || !swaps.length ? [pence(g, due)] : [])].join(" and ");
+  remember(g, name, `bought ${kind} from them for ${paid}`);
+  g.receipts.push(`You buy ${kind} for ${paid}. You have ${pence(g, S.coins)} left.`);
+  return null;
+}
+export function sell(g, name, kind) {
+  const { S } = g, price = S.carried.includes(kind) ? priceOf(g, name, kind, true) : null;
+  if (price === null) return "they do not buy that";
+  const shop = shopToKeep(g, name);
+  if (shop.till < price) return "they have not the money for it today";
+  dropOne(S.carried, kind); S.coins += price; shop.till -= price; shop.goods[kind] = (shop.goods[kind] ?? 0) + 1;
+  remember(g, name, `sold them ${kind} for ${pence(g, price)}`);
+  g.receipts.push(`You sell ${kind} for ${pence(g, price)}. You have ${pence(g, S.coins)}.`);
+  return null;
+}
+/** Money handed over for whatever reason. What becomes of it is theirs to say. */
+export function pay(g, name, n) {
+  const { S } = g;
+  if (!Number.isInteger(n) || n < 1) return "pay needs a whole number of coins";
+  if (S.coins < n) return NO_MONEY;
+  S.coins -= n; S.purses[name] = (S.purses[name] ?? 0) + n;
+  g.receipts.push(`You hand over ${pence(g, n)}. You have ${pence(g, S.coins)} left.`);
+  return null;
+}
+/** What it takes to send somebody away who has come for a fight. */
+export const canPayOff = (g) => (g.trade ? g.S.coins >= g.trade.coin.peace : g.S.carried.includes(g.story.money));
+
+// --- What the game master is told ---
+
+const HOW = {
+  taken: (g, x, offer) => (offer === null ? `stands at ${pence(g, x.price)}` : `agrees to ${pence(g, x.price)}`), moved: (g, x, offer) => `${offer === null ? "" : "refuses that, but "}moves to ${pence(g, x.price)}, and no further`,
+  firm: (g, x) => `will not move from ${pence(g, x.price)}`, insult: (g, x) => `is insulted by that offer, and stays at ${pence(g, x.price)}`, said: (g, x) => `has said their last word today: ${pence(g, x.price)}`,
+};
+const MOST_LINES = 12;
+/** The market as it stands, with what haggling would come to. Every sum in it is put in `s.sums`, so that a made-up one can be told apart. */
+export function tradeLines(g, s, words) {
+  if (!g.trade) return [];
+  const { S } = g, offer = offerIn(g, words), shops = shopsHere(g), out = [`the player has ${S.coins ? pence(g, S.coins) : `no ${g.trade.coin.many} at all`}, and no other money`];
+  s.shops = shops; s.sums = new Set([S.coins, ...sumsIn(g, words)]);
+  if (shops.length) out.push(offer === null ? "the player names no sum" : `the player names ${pence(g, offer)}; it is taken as meant for one thing`);
+  const line = (name, kind, isSale) => { const price = priceOf(g, name, kind, isSale), h = haggled(g, s, name, kind, isSale, offer); s.sums.add(price).add(h.price); return `${pence(g, price)}; if haggled over now, the trader ${HOW[h.how](g, h, offer)}`; };
+  for (const id of s.people) {
+    const { name } = s.ids[id];
+    if (!rulesFor(g, name)) continue;
+    if (!shops.includes(name)) { out.push(`${id} ${feelOf(g, name) <= WILL_NOT ? "will have no dealings with the player" : `has nothing to sell here and now; they trade at the ${g.ground.building(S.people[name].work).kind}, from ${OPENS} in the morning until ${SHUTS - 12} at night`}`); continue; }
+    const shop = shopOf(g, name);
+    for (const [kind, n] of Object.entries(shop.goods).filter(([k]) => priceOf(g, name, k) !== null).slice(0, MOST_LINES)) out.push(`${s.put("q", { cls: "ware", kind, by: name })}: ${kind}, ${n} left, sold by ${id} for ${line(name, kind, false)}`);
+    const theirs = new Set(), ids = s.carried.filter((c) => { const k = s.ids[c].kind; return priceOf(g, name, k, true) !== null && !theirs.has(k) && theirs.add(k); }).slice(0, MOST_LINES);
+    for (const c of ids) out.push(`${c}: ${s.ids[c].kind}, which ${id} would buy for ${line(name, s.ids[c].kind, true)}`);
+    out.push(`${id} sells nothing else and buys nothing else${shop.till < 20 ? `, and has only ${pence(g, shop.till)} to buy with` : ""}`); s.sums.add(shop.till);
+  }
+  return out;
+}
+/** Sums the telling names that nobody has settled. */
+export const wrongSums = (g, s, telling) => (s.shops?.length ? [...new Set(sumsIn(g, telling))].filter((n) => !s.sums.has(n)).map((n) => pence(g, n)) : []);
+
+/** If a made-up price slips through all the same, code sets it right: what the things spoken of really cost. */
+export function trueSums(g, s, telling) {
+  const said = telling.toLowerCase(), told = s.shops.flatMap((name) => Object.entries(shopOf(g, name).goods).filter(([k, n]) => n > 0 && said.includes(nameIn(g.things, k).split(" ").at(-1))).map(([k]) => [k, priceOf(g, name, k)])).filter(([, p]) => p !== null);
+  return told.length ? `As it stands: ${told.map(([k, p]) => `${k}, ${pence(g, p)}`).join("; ")}.` : "No price has been settled.";
+}
+
+/** What the page shows of a shop. */
+export function shopView(g, name) {
+  const shop = shopOf(g, name), seen = new Set(), row = (kind, isSale) => ({ kind, price: priceOf(g, name, kind, isSale), isSettled: isSettled(g, name, kind, isSale) });
+  return {
+    wares: Object.entries(shop.goods).filter(([k]) => priceOf(g, name, k) !== null).map(([kind, n]) => ({ ...row(kind, false), n })),
+    buys: g.S.carried.filter((k) => !seen.has(k) && seen.add(k) && priceOf(g, name, k, true) !== null).map((k) => row(k, true)).map((x) => ({ ...x, canPay: shop.till >= x.price })),
+  };
+}
+
+// --- A world's own list ---
+
+/** What is wrong with a world's money, prices and traders, in words its writer can act on. A world may do without. */
+export function tradeFaults(trade, { data, things, thingName, story } = {}, hasShape = () => true) {
+  if (trade === undefined) return [];
+  const { coin, prices, traders } = trade ?? {}, out = [], isText = (x) => typeof x === "string" && Boolean(x.trim()), isWhole = (n) => Number.isInteger(n) && n > 0, isList = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
+  if (!isList(coin) || !isList(prices) || !isList(traders)) return ["the trade file needs coin, prices and traders"];
+  for (const k of ["one", "many"]) if (!isText(coin[k])) out.push(`coin.${k} must be a word for the money`);
+  for (const k of ["start", "peace"]) if (!isWhole(coin[k])) out.push(`coin.${k} must be a whole number`);
+  if (!isList(coin.units) || !Object.keys(coin.units).length || !Object.values(coin.units).every(isWhole)) out.push("coin.units must give each coin's words and what it is worth"); else for (const w of Object.keys(coin.units)) try { new RegExp(w); } catch { out.push(`"${w}" cannot be read as words for a coin`); }
+  for (const [k, n] of [...Object.entries(prices), ...Object.entries(coin.things ?? {})]) if (!isWhole(n)) out.push(`${k} needs a price that is a whole number`);
+  for (const [role, t] of Object.entries(traders)) {
+    if (data && !data.people.some((p) => p.role === role)) out.push(`there is no ${role} to trade`);
+    if (!isList(t?.sells) || !isText(t.buys) || !isWhole(t.till)) { out.push(`the ${role} needs what they sell, what they buy and a till`); continue; }
+    try { new RegExp(t.buys); } catch { out.push(`what the ${role} buys cannot be read as words to look for`); }
+    for (const [kind, n] of Object.entries(t.sells)) {
+      if (!isWhole(n)) out.push(`the ${role} needs a number of ${kind}`);
+      if (!prices[nameIn(things, kind)]) out.push(`${kind} has no price`);
+      if (!hasShape(kind)) out.push(`${kind} has no shape or description`);
+      if (kind === thingName || story?.choice?.needs?.some?.((n) => kind.includes(n)) || coin.things?.[nameIn(things, kind)]) out.push(`${kind} cannot be sold`);
+    }
+  }
+  return out;
+}

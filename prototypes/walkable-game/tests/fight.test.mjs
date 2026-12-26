@@ -112,7 +112,7 @@ test("a fight somebody else started can be talked down, paid off, run from, foug
 
   g = beset(22);
   await g.pay();
-  assert.ok(!g.S.foe && !g.S.carried.includes(content.story.money)); assert.match(g.S.story.at(-1).telling, /purse/); assert.deepEqual(faults(g), []);
+  assert.ok(!g.S.foe && g.S.coins === content.trade.coin.start - content.trade.coin.peace); assert.match(g.S.story.at(-1).telling, /15 pence/); assert.deepEqual(faults(g), []);
   await assert.rejects(g.pay(), /Nobody here/);
 
   for (const isLucky of [true, false]) {
@@ -129,7 +129,7 @@ test("a fight somebody else started can be talked down, paid off, run from, foug
 
   g = beset(22); g.S.wounds = 2; until(g, (s) => s.dice.dodge === 1);
   await g.turn("I look at the ceiling", says([{ do: "struck", id: id(g, STRONG) }]));
-  assert.deepEqual([g.S.foe, g.S.wounds > 0 && g.S.wounds < 3, g.S.carried.includes(content.story.money)], [null, true, false]); assert.match(g.S.story.map((t) => t.telling).join(" "), /found senseless/);
+  assert.deepEqual([g.S.foe, g.S.wounds > 0 && g.S.wounds < 3, g.S.coins], [null, true, 0]); assert.match(g.S.story.map((t) => t.telling).join(" "), /found senseless/);
   assert.equal(g.S.factions[g.factionOf(STRONG)].feel, -1, "they have had what they came for"); assert.deepEqual(faults(g), []);
 });
 
@@ -180,7 +180,7 @@ test("whoever comes for a fight says so first, and the page hears of it", async 
   assert.ok(!scene(g).news.at(-1).isTold('"hello, sorry to bother you," says huck.'), "a greeting is no challenge");
   await g.turn(undefined, says([], `"You were warned," says Huck Briar.`));
   const { foe, folk } = look(g);
-  assert.equal(foe.who, STRONG); assert.equal(foe.purse, content.story.money); assert.match(folk.find((p) => p.key === foe.key).match, /match|take them/); assert.deepEqual(faults(g), []);
+  assert.equal(foe.who, STRONG); assert.equal(foe.purse, "15 pence"); assert.match(folk.find((p) => p.key === foe.key).match, /match|take them/); assert.deepEqual(faults(g), []);
 });
 
 test("only bulky things count, Might says how many, and being full loses nothing", async () => {

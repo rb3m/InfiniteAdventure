@@ -327,7 +327,7 @@ const write = {
     ];
   },
   story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
-  belongings: ({ carried, wounds, stats, bulk }) => [el("h2", "", `You carry${carried.length > 1 ? ` ${carried.length} things` : ""}`), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", "You are"), el("p", "note", capital(wounds)),
+  belongings: ({ carried, wounds, stats, bulk, purse }) => [...(purse ? [el("h2", "", "Your purse"), el("p", "note", capital(purse.words))] : []), el("h2", "", `You carry${carried.length > 1 ? ` ${carried.length} things` : ""}`), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", "You are"), el("p", "note", capital(wounds)),
     el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", s.name), el("span", "", String(s.value)), el("i", "", s.what)])), ...(stats.isChosen ? [] : [button("Share out your points", openSheet)])],
 };
 function renderSide() {
@@ -348,7 +348,7 @@ function renderFoe() {
   box.hidden = !foe;
   if (!foe) return;
   text(box.querySelector("p"), `${capital(foe.who)} means to fight you. Strike, say what you do, or get away on foot.`);
-  text($("[data-do=strike]"), state.held ? `Strike with ${state.held}` : "Strike"); $("[data-do=pay]").hidden = !foe.purse; for (const b of box.querySelectorAll("button")) b.disabled = isBusy;
+  text($("[data-do=strike]"), state.held ? `Strike with ${state.held}` : "Strike"); $("[data-do=pay]").hidden = !foe.purse; text($("[data-do=pay]"), `Pay them off (${foe.purse})`); for (const b of box.querySelectorAll("button")) b.disabled = isBusy;
 }
 const strikeFoe = () => { if (state.foe) speak(`I strike at ${state.foe.who}${state.held ? ` with ${state.held}` : ""}.`); };
 
@@ -380,6 +380,21 @@ function answerTrip(isYes) {
   if (isYes) act("/walk", { building }, { isTrip: true });
 }
 
+// --- Buying and selling ---
+
+/** Whoever the player is trading with, by key. The server owns the prices; the asking price needs no game master, and haggling is talk. */
+let seller = null;
+const shopOf = (key) => state.shops.find((s) => s.who === key), traderNear = () => (shopOf(target?.info?.key) ?? shopOf(focus) ?? state.shops[0])?.who ?? null;
+const isStillWith = (key) => { const o = (state.room ? folk.in : folk.out).people.get(key); return Boolean(o && shopOf(key)) && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < REACH.shop; };
+function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say("Step closer to whoever is selling."); chest = null; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
+const coins = (n) => (n === 1 ? `1 ${region.coin.one}` : `${n} ${region.coin.many}`);
+const buyOne = (w) => act("/buy", { who: seller, kind: w.kind, price: w.price }), sellOne = (w) => act("/sell", { who: seller, kind: w.kind, price: w.price });
+/** Writes the start of an offer, and leaves the sum to the player: a turn like any other. */
+function haggleOver(kind, isSale) {
+  const thing = kind.replace(/^an? /, "the "), box = $("textarea"), before = isSale ? `Would you give me ` : `I'll give you `;
+  closeChest(); type(); box.value = `${before}__ ${region.coin.many} for ${thing}.`; box.setSelectionRange(before.length, before.length + 2);
+}
+
 // --- What is in a chest ---
 
 /** The piece that is being looked into, by its own name. It is opened by the server, and only listed here. */
@@ -393,13 +408,14 @@ async function openChest(piece) {
   if (pieceOf(piece)?.box?.state !== "open") return;
   chest = piece; renderChest(); keys.clear(); document.exitPointerLock?.();
 }
-function closeChest() { if (!chest) return; chest = null; sifts.chest.clear(); renderChest(); hold(); }
+function closeChest() { if (!chest && !seller) return; chest = seller = null; sifts.chest.clear(); renderChest(); hold(); }
 const goods = () => pieceOf(chest).box.things;
 const takeOut = ({ kind, isTheirs }) => act("/take-out", { piece: chest, kind, isTheirs }), putIn = (kind) => act("/put-in", { piece: chest, kind });
 /** Built only when something in it has changed, so that a button keeps its place under the mouse and the keyboard. */
 let chested = "";
 function renderChest() {
   const box = $("#chest"), f = chest && pieceOf(chest);
+  if (seller) return renderShop(box);
   if (!f?.box?.things) { chest = null; sifts.chest.clear(); box.hidden = true; chested = ""; return; }
   const now = JSON.stringify([chest, f.box.things, state.carried, seenBy(), isBusy]);
   if (now === chested) return;
@@ -415,6 +431,26 @@ function renderChest() {
   mine.replaceChildren(...bagged(sifts.chest, (t) => choice(counted(t), () => putIn(t.kind), { look: t.look })));
 }
 
+function renderShop(box) {
+  const shop = shopOf(seller), who = state.folk.find((p) => p.key === seller);
+  if (!shop || !who) { seller = null; sifts.chest.clear(); box.hidden = true; chested = ""; return; }
+  const now = JSON.stringify([shop, who.name, state.purse, state.bulk, isBusy]);
+  if (now === chested) return;
+  chested = now; box.hidden = false; sifts.chest.place.hidden = true;
+  const line = (w, i, isSale) => {
+    const cannot = isSale ? !w.canPay && "they are out of money" : state.purse.n < w.price ? "too dear for you" : isBulky(known, w.kind) && state.bulk.has >= state.bulk.limit && "your arms are full";
+    const main = button(`${isSale ? "Sell" : "Buy"} ${w.kind}`, () => (isSale ? sellOne : buyOne)(w)), talk = button("Haggle", () => haggleOver(w.kind, isSale));
+    main.append(el("small", "", [coins(w.price), w.isSettled && "their last word today", w.n > 1 && `${w.n} left`, cannot].filter(Boolean).join(", ")));
+    main.title = entryFor(known, w.kind)?.look ?? ""; main.disabled = isBusy || Boolean(cannot); talk.disabled = isBusy || w.isSettled; talk.setAttribute("aria-label", `Haggle over ${w.kind}`);
+    if (!isSale && i < 9) main.prepend(Object.assign(document.createElement("kbd"), { textContent: String(i + 1) }));
+    return el("div", "ware", "", main, talk);
+  };
+  const [theirs, mine] = box.querySelectorAll(":scope > div");
+  theirs.replaceChildren(el("header", "", "", el("b", "", `Trading with ${who.name ?? who.words}`), button("Close (E)", closeChest)), el("p", "", `You have ${state.purse.words}.`),
+    ...(shop.wares.length ? shop.wares.map((w, i) => line(w, i, false)) : [el("p", "none", "Everything is sold for today.")]));
+  mine.replaceChildren(el("b", "", "They would buy"), ...(shop.buys.length ? shop.buys.map((w, i) => line(w, i, true)) : [el("p", "none", "Nothing that you carry.")]));
+}
+
 /** Searching takes game time, and nothing else: no game master is asked. */
 const SEARCH = (f) => (f?.look ? act("/search", { piece: f.piece }) : say("You have been over every inch of it. There is nothing more to find."));
 const minutes = (n) => `${n} minute${n === 1 ? "" : "s"}`;
@@ -428,7 +464,7 @@ function listen() { $("#story").replaceChildren(line("plain waiting", "Being tol
 
 // --- What the player is looking at ---
 
-const REACH = { person: 4.2, door: 3, thing: 2.3, chest: 1.9 }, LABEL = 6;
+const REACH = { person: 4.2, door: 3, thing: 2.3, chest: 1.9, shop: 5 }, LABEL = 6;
 /** The part of a piece of furniture nearest to where the player is looking, since a bed is more than its middle. */
 const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
@@ -489,10 +525,10 @@ function find() {
   target = best;
   const hint = $("#hint");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
-  if (chest || isBusy || isTyping()) return text(hint, "");
+  if (chest || seller || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` Search the floor and walls (${minutes(state.room.base.look)})`) : text(hint, "");
-  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` Search it (${minutes(pieceOf(best.piece).look)})`] : []) : closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []));
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` Search it (${minutes(pieceOf(best.piece).look)})`] : []) : closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), " Buy or sell"] : []));
 }
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (t) => (t?.type === "person" ? `I look closely at ${t.info.name ?? t.info.words}.` : t?.kind ? `I look closely at ${/^(an?|the) /.test(t.kind) ? t.kind.replace(/^an? /, "the ") : `the ${t.kind}`}.` : null);
@@ -548,9 +584,10 @@ $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.s
 addEventListener("keydown", (e) => {
   if (map.open || sheet.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   // These work wherever the keyboard is, one of the chest's own buttons included.
-  if (chest) {
+  if (chest || seller) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
     if (e.code === "KeyE" || e.code === "Escape") { e.preventDefault(); if (!e.repeat) closeChest(); return; }
+    if (n && seller) { e.preventDefault(); $("#chest").querySelectorAll(":scope > div:first-child .ware > button:first-child")[n - 1]?.click(); return; }
     if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1]); return; }
   }
   if (e.target.closest?.("button, summary")) return;
@@ -558,6 +595,7 @@ addEventListener("keydown", (e) => {
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
   if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run?.(); return; }
+  if (e.code === "KeyB") { e.preventDefault(); if (!e.repeat && !isBusy) { const key = traderNear(); if (key) openShop(key); else say("Nobody here is selling anything just now."); } return; }
   if (e.code === "KeyF") { e.preventDefault(); if (!e.repeat) lookCloser(); return; }
   if (PAGES[e.code]) { e.preventDefault(); return openPage(PAGES[e.code]); }
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
@@ -614,7 +652,7 @@ function frame(now) {
   renderer.render(scene, camera);
   showCompass();
   if (now - lastFind > 120) {
-    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); $("#view").focus(); } find();
+    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); $("#view").focus(); } if (seller && !isStillWith(seller)) closeChest(); find();
     if ([...(isIn ? folk.in : folk.out).people.values()].filter((o) => !o.info.isComing && o.info.isHere && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7).map((o) => o.info.key).sort().join() !== carded.split(",").sort().join()) renderCard();
     // Words said back there make way for the view.
     if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;

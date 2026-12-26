@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDouble } from "./masks.mjs";
+import { isCounted } from "./trade.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
 const REFUSALS = [
@@ -34,6 +35,14 @@ export async function ask(text) {
   }
 }
 
+/** What can be done with money. Buying and selling are only spoken of where somebody trades. */
+const MONEY = (s) => `pay (a person's id), with "amount": how many ${"coins"}, as a number: whenever the player really hands money to somebody for anything but goods. The sum is one the player named
+${s.shops?.length ? `haggle (a ware's id, q; or a carried thing's id, with "to": the trader's id), whenever the player tries for a better price. What it comes to is under MONEY AND TRADE: tell it so
+buy (a ware's id, q), once for each piece, when the player takes it at the price it has now or has just been brought down to; with "with": [ids of carried things], if they swap those for it. Not if they only ask or haggle
+sell (a carried thing's id), with "to": the trader's id, when the player agrees to what the trader gives
+Name no sum that is not under MONEY AND TRADE or in the player's words. Money is never received or taken, and wares are never given away. Code adds what was paid and what is left, so leave that out
+` : ""}`;
+
 export function prompt(g, s, facts, action, complaints) {
   const { S, life, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode).slice(-2).map((t) => t.telling).join(" // ");
   return `You are the game master of an adventure the player walks through and SEES on screen: the place, its buildings, its doors, its furniture. Do not use any tools.
@@ -59,7 +68,7 @@ HOW TO TELL IT
 - Second person, present tense, 15 to 110 words. If nothing comes of what they try, say so in a sentence or two and stop. If somebody speaks, give their actual words, in a voice of their own: they want things, they dodge, they joke, they ask questions back. Local people know their own ${g.story.home}: they can say where a listed place is and who is usually there.
 - The player walks on their own feet, on screen. If they say they are going somewhere out of doors, tell only the leave-taking and what anybody here says to it. NEVER tell of them turning away, setting off, walking, crossing or arriving. List it as travel; they are asked about it afterwards.
 - Every line under NEW, MUST BE TOLD goes into the telling, with a sense of how far off it is, in a person's words rather than in metres. Do not add any other creature, person, sound or arrival. Do not mention weather or sounds unless they are new or matter.
-- What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. A FACT outranks anything they are remembered as saying. If the player claims something between them that is not listed, they do not remember it.
+- What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. What made a strong impression stays vivid however long ago it was. A FACT outranks anything they are remembered as saying. Where they HAVE BEEN WITH THE PLAYER they remember being: they never deny it, though small talk that is not listed may have grown hazy. If the player claims something else between them that is not listed, they do not remember it.
 - People stay true to what they have said, promised and wanted, as their lines show it, unless a SECRET line says they are false. Then what they say serves what they really want: they lie calmly and in character, with nothing in the telling to mark it as a lie, and only what they do gives them away. They invent no false facts beyond those listed. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
 - A blow comes out as the dice have said, however good the plan. Nobody but the player is ever the first to strike, unless A FIGHT says so, and a fight stops when somebody goes down.
 - People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
@@ -68,15 +77,16 @@ HOW TO TELL IT
 - Do not invent a way out, a person, a building, water, or a thing they could use. Small harmless detail is free.
 - Never write a compass direction yourself. Write a marker such as {w1} and code puts in the words "to the north-east", "up", or "from the west". Only these have one: ${Object.keys(s.where).join(", ") || "none here"}. Never write an id outside a marker.
 Reply with ONLY JSON:
-{"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows",
+{"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows","strong":[],
 "changes":[{"do":"","id":""}]}
+"strong" lists the ids of the people who will not forget this turn as long as they live near the player: a promise, a quarrel, a kindness, an insult, a flirtation, a secret shared, a fright. Not for small talk or business; usually empty.
 "changes" lists only what really changed, in order; an empty list is common. Each is one of:
 open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
-favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
+${isCounted(g) ? MONEY(s) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
 draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
 strike (a person's id), with "with": the id of what they strike with, or "hands": whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
 calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
@@ -89,7 +99,7 @@ export function finish(g, s, answer) {
   const telling = raw.replace(/\{(\w+)\}/g, (all, id) => { if (!s.where[id]) wrong.push(`${all} has no direction`); return s.where[id] ?? ""; })
     .replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
   if (/\b(north|south|east|west)(ern|ward|wards|erly)?\b/i.test(raw)) wrong.push("a compass direction was written out instead of a marker");
-  if (/\b[wpftcsegkrob]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
+  if (/\b[wpftcsegkrobq]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');
   if (changes !== undefined && !Array.isArray(changes)) wrong.push('"changes" must be a list');
   if (!Array.isArray(answer?.needs)) return { telling, wrong: [...wrong, '"needs" is missing'] };
@@ -98,7 +108,7 @@ export function finish(g, s, answer) {
   if (answer.can === "yes" && missing.length) wrong.push(`${missing.map((n) => n.thing).join(", ")} is not here, so it cannot simply be "yes"`);
   const list = Array.isArray(changes) ? changes : [], isTold = (id) => list.some((c) => ["tell", "reveal"].includes(c?.do) && c.id === id);
   // A refusal can still be spoken to somebody who tells you something.
-  if (answer.can === "no" && list.some((c) => !["tell", "favour", "cross", "travel"].includes(c?.do))) wrong.push('"no" cannot change the world');
+  if (answer.can === "no" && list.some((c) => !["tell", "favour", "cross", "travel", "haggle"].includes(c?.do))) wrong.push('"no" cannot change the world');
   return { telling, wrong: [...wrong, ...leaks(g, s, telling, isTold)] };
 }
 

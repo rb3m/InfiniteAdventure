@@ -4,6 +4,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky } from "../eye/bag.js";
 import { far } from "./ground.mjs";
 import { fill } from "./story.mjs";
+import { canPayOff, pence } from "./trade.mjs";
 
 export const STATS = ["might", "wits", "charm", "guile"], POINTS = 20, LEAST = 1, MOST = 10;
 const PLAIN = 5, NEED = { easy: 10, normal: 14, hard: 18 }, METTLE = ["weak", "able", "dangerous"], METTLE_NEEDS = [10, 14, 18];
@@ -108,10 +109,11 @@ export function blowLines(g, s) {
 export function foeLines(g, s) {
   const { S } = g, id = S.foe && s.people.find((x) => s.ids[x].name === S.foe.who);
   if (!id) return [];
-  const purse = s.carried.find((c) => s.ids[c].kind === g.story.money);
+  const purse = s.carried.find((c) => s.ids[c].kind === g.story.money), peace = g.trade?.coin.peace;
   return [
     `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
     `if the player tries to talk ${id} out of it: ${s.rolls.charm.normal ? `it works (calm ${id})` : `it does not work this turn, and ${id} strikes, as below`}`,
+    ...(peace && !S.foe.isMine ? [canPayOff(g) ? `if the player gives them ${pence(g, peace)} or more, ${id} takes it and goes (pay ${id}); less than that does not settle it` : `${id} would go for ${pence(g, peace)}, which the player has not got`] : []),
     ...(purse && !S.foe.isMine ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
     `if the player goes out through a way here, code tells how they got clear. Out of doors they run on their own feet, on screen: do not tell it`,
     `if the player does anything else but strike, ${id} strikes at them (list struck ${id}): the player ${dodges(g, s.dice, S.foe.who) ? "gets out of the way" : S.wounds >= 2 ? "goes down" : "is hurt"}`,

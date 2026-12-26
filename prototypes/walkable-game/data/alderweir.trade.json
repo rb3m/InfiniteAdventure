@@ -1,0 +1,22 @@
+{
+ "coin": { "one": "penny", "many": "pence", "start": 60, "peace": 15, "units": {"penny|pennies|pence": 1, "groats?": 4, "shillings?": 12}, "things": {"worn copper penny": 1, "tarnished silver groat": 4} },
+ "prices": {
+  "beeswax candle": 6, "half-burned beeswax stub": 2, "tin tallow lantern": 24, "tin box of dry tinder": 5, "ball of twine": 3, "stick of red sealing wax": 4, "glass phial of linseed oil": 8, "coil of hemp rope": 14,
+  "loaf of brown bread": 2, "wedge of hard cheese": 5, "withered apple": 1, "bundle of dried thyme": 3, "stoneware cup": 4, "turned wooden bowl": 4, "pewter spoon": 5, "chipped stoneware jug": 5, "tin salt cellar": 7,
+  "heavy fire iron": 14, "rusted iron horseshoe": 3, "rusted iron hinge": 2, "bent iron nail": 1, "horn-handled pocketknife": 18, "woodcutter's hatchet": 30, "forging hammer": 26, "old short sword": 96, "grey whetstone": 8, "hawthorn cudgel": 7,
+  "wooden scoop": 3, "wooden butter stamp": 5, "wooden shuttle": 4, "wooden spinning top": 3, "folded wool blanket": 22, "ash shepherd's crook": 12, "ball of grey yarn": 4, "tuft of snagged sheep wool": 1, "folded linen shirt": 18,
+  "leather awl": 5, "small leather pouch": 8, "horn comb": 6, "brass thimble": 5, "carved bone needle-case": 9, "goose quill": 2, "small inkhorn": 7, "braided horsehair charm": 3, "cracked clay pipe": 2,
+  "lead pilgrim badge": 10, "pale amber bead": 20, "flint arrowhead": 3, "mossy flint nodule": 2, "damp lump of charcoal": 1, "cracked slate tablet": 2
+ },
+ "traders": {
+  "chandler": { "sells": {"a beeswax candle": 4, "a ball of twine": 3, "a tin box of dry tinder": 2, "a stick of red sealing wax": 2, "a tin tallow lantern": 1, "a glass phial of linseed oil": 2, "a coil of hemp rope": 1}, "buys": "beeswax|wax|lantern|twine|tinder|oil|rope|thyme", "till": 48 },
+  "innkeeper": { "sells": {"a loaf of brown bread": 4, "a wedge of hard cheese": 3, "a stoneware cup": 2, "a turned wooden bowl": 2, "a pewter spoon": 2}, "buys": "bread|cheese|apple|thyme|cup|bowl|spoon|jug|salt cellar|candle|blanket|clay pipe", "till": 60 },
+  "blacksmith": { "sells": {"a heavy fire iron": 2, "a rusted iron horseshoe": 3, "a horn-handled pocketknife": 1, "a woodcutter's hatchet": 1, "a forging hammer": 1, "a grey whetstone": 2, "an old short sword": 1}, "buys": "iron|knife|pocketknife|hatchet|sword|hammer|brass|pewter|tin|charcoal|whetstone|flint", "till": 72 },
+  "miller": { "sells": {"a loaf of brown bread": 3, "a wooden scoop": 2, "a ball of twine": 1}, "buys": "scoop|twine|candle|lantern|rope", "till": 40 },
+  "tanner": { "sells": {"a small leather pouch": 2, "a leather awl": 2}, "buys": "leather|horn|horsehair|awl|hatchet|pocketknife", "till": 48 },
+  "dairymaid": { "sells": {"a wedge of hard cheese": 4, "a wooden butter stamp": 1}, "buys": "wooden|comb|thimble|yarn|shirt|spinning top", "till": 20 },
+  "shepherd": { "sells": {"a folded wool blanket": 1, "a ball of grey yarn": 3, "an ash shepherd's crook": 1}, "buys": "wool|yarn|shuttle|shirt|bread|cheese|tinder", "till": 24 },
+  "woodcutter": { "sells": {"a hawthorn cudgel": 2, "a turned wooden bowl": 2, "a coil of hemp rope": 1}, "buys": "whetstone|hatchet|rope|wooden|tinder|bread", "till": 24 },
+  "tollkeeper": { "sells": {"a goose quill": 3, "a small inkhorn": 1, "a stick of red sealing wax": 1}, "buys": "badge|bead|comb|thimble|needle-case|inkhorn|quill|sealing wax|slate|arrowhead|charm|salt cellar|shirt", "till": 90 }
+ }
+}

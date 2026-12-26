@@ -423,7 +423,7 @@ test("telemetry tells what happened, once each, and what was taken back", async 
   const s = meet(g, "Bram Cobble");
   tm.update(view(g), "/walk");
   assert.ok(tm.events.some((e) => e.kind === "moved" && e.indoors));
-  const pay = s.carried.find((id) => /purse/.test(s.ids[id].kind)), bram = idOf(s, (x) => x.name === "Bram Cobble");
+  const pay = s.carried.find((id) => /lantern/.test(s.ids[id].kind)), bram = idOf(s, (x) => x.name === "Bram Cobble");
   await g.turn("I pay", says([{ do: "give", id: pay, to: bram }, { do: "deal", id: bram, what: "a bed for the week" }], { telling: "Bram takes it." }));
   tm.update(view(g), "/turn");
   const kinds = tm.events.map((e) => e.kind);

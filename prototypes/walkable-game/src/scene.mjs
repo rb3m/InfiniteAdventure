@@ -3,6 +3,8 @@
 import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
+import { meetings, memories } from "./memory.mjs";
+import { tradeLines } from "./trade.mjs";
 import { armful, blowLines, foeLines, STATS, statWords, throwDice } from "./fight.mjs";
 import { fill } from "./story.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
@@ -38,10 +40,11 @@ function isStaffed(g, b) {
 }
 export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.building(l.id).kind}`;
 
-export function scene(g) {
+/** `words` are what the player says this turn, if anything: they bring things back to people. */
+export function scene(g, words = "") {
   const { S } = g;
   const s = {
-    ids: {}, where: {}, about: "", title: "", things: [], ways: [], people: [], loose: [], stored: [], carried: [], offered: [], news: [], secrets: [], keeps: [], known: [], lines: [], factions: [],
+    words, ids: {}, where: {}, about: "", title: "", things: [], ways: [], people: [], loose: [], stored: [], carried: [], offered: [], news: [], secrets: [], keeps: [], known: [], lines: [], factions: [],
     water: null, indoors: Boolean(S.node.room), isDark: isDark(S.min), ...throwDice(g),
   };
   s.put = (letter, thing) => { let n = 1; while (s.ids[letter + n]) n++; const id = letter + n; s.ids[id] = thing; if (thing.where) s.where[id] = thing.where; return id; };
@@ -201,23 +204,7 @@ function knowledge(g, s) {
   }
 }
 
-const REMEMBERED = 6, HOUR = 60;
 const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; };
-
-/**
- * What somebody remembers of the player, oldest first. Facts are what code saw change hands or happen; the rest
- * is the gist of every turn they were there for, which the story already keeps.
- */
-export function memories(g, name) {
-  const { S } = g, say = g.story.errand, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined);
-  // A letter is never crowded out by lesser things.
-  const facts = [
-    ...letters.slice(-REMEMBERED).map((l) => ({ min: l.delivered, text: `FACT: ${fill(say.fact, { f: l.from })}${S.min - l.delivered >= HOUR ? fill(say.read, { says: l.says }) : say.unread}` })),
-    ...S.dealings.filter((d) => d.who === name).slice(-REMEMBERED).map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
-  ];
-  const talks = S.story.filter((t) => t.gist && t.people.includes(name)).slice(-REMEMBERED).map((t) => ({ min: t.min, text: t.gist }));
-  return [...facts, ...talks].sort((a, b) => a.min - b.min).map((m) => `${when(m.min)}: ${m.text}`);
-}
 
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
@@ -227,7 +214,8 @@ function personLines(g, s, id, faction) {
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(`is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to`);
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
-  const past = memories(g, p.name);
+  const past = memories(g, p.name, s.words), met = meetings(g, p.name);
+  if (met.length) lines.push(`HAS BEEN WITH THE PLAYER: ${met.join(" | ")}`);
   if (past.length) lines.push(`REMEMBERS OF THE PLAYER, having been there: ${past.join(" | ")}`);
   for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}${d.done === undefined ? "" : ` (the player has done it, on ${when(d.done)}; they know only if they were told)`}`);
   for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
@@ -325,8 +313,9 @@ export function briefing(g, s, weather, sound) {
     list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),
     list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),
     list("SECRET: never tell, hint at or act on, except as each line allows", [...s.secrets, ...s.keeps], "nothing"),
+    ...(g.trade ? [list("MONEY AND TRADE (every price here is settled already)", tradeLines(g, s, s.words), "")] : []),
     ...(s.people.length ? [list("A FIGHT", foeLines(g, s), "nobody here has come to fight the player"), list("IF IT COMES TO BLOWS, the dice have already said (tell it so, list strike, and nobody is killed by it)", blowLines(g, s), "nobody here is fit to fight")] : []),
     `DICE, already rolled, for anything uncertain not settled above. Take what the attempt calls for, and how hard it is; never speak of dice, numbers or these words:\n${STATS.map((k) => { const { name, what } = statWords(g, k), r = s.rolls[k]; return `- ${name} (${what}): easy ${r.easy ? "succeeds" : "fails"}, normal ${r.normal ? "succeeds" : "fails"}, hard ${r.hard ? "succeeds" : "fails"}`; }).join("\n")}`,
   ].join("\n\n");
 }
-export { STEPS, spotOf };
+export { memories, STEPS, spotOf };
