@@ -3,7 +3,7 @@
 // Every turn runs the whole pipeline on a copy, rewrites included. The game itself is not touched.
 import { readFileSync, writeFileSync } from "node:fs";
 import { Game } from "../src/game.mjs";
-import { run } from "../src/master.mjs";
+import { agyArgs, run } from "../src/master.mjs";
 import { scene } from "../src/scene.mjs";
 import { content } from "./check.mjs";
 
@@ -35,7 +35,7 @@ const HARD = [
 const tricky = [1, 2].flatMap((n) => HARD.map(([name, S, words, isRight]) => ({ kind: "tricky", name: `${name} #${n}`, S, words, isRight })));
 
 const askWith = (model, effort) => async (text) => {
-  const started = Date.now(), out = await run("agy", ["--sandbox", "--dangerously-skip-permissions", "--model", model, "--effort", effort, "--print-timeout", "170s", "--output-format", "json", "-p", text]);
+  const started = Date.now(), out = await run("agy", agyArgs(text, model, effort));
   const seconds = (Date.now() - started) / 1000;
   try { const { response, usage } = JSON.parse(out); return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens: usage.total_tokens, seconds }; } catch { return { answer: { telling: "", why: out.slice(0, 200) }, seconds }; }
 };

@@ -2,7 +2,7 @@
 // The things are a list, or { make: [...], look: [...] }, where `look` holds those that only want a description.
 // It spends one call of agy's allowance each time it is run.
 import { readFileSync, writeFileSync } from "node:fs";
-import { run } from "../src/master.mjs";
+import { agyArgs, run } from "../src/master.mjs";
 import { shaper, STUFFS } from "../eye/shapes.js";
 import * as T from "../../mallard-walk/vendor/three.module.js";
 
@@ -46,7 +46,7 @@ Reply with ONLY JSON: {"things":[{"thing":"exactly as listed","tell":"under 12 w
 
 if (process.argv[1]?.endsWith("write.mjs")) {
   const [, , from, to, bad] = process.argv, list = JSON.parse(readFileSync(from)), things = list.make ?? list, looks = list.look ?? [], complaints = bad ? JSON.parse(readFileSync(bad)) : null, started = Date.now();
-  const text = prompt(complaints ? complaints.map((c) => c.thing) : things, complaints, looks), out = await run("agy", ["--sandbox", "--dangerously-skip-permissions", "--model", "gemini-helium", "--effort", "low", "--print-timeout", "170s", "--output-format", "json", "-p", text]);
+  const text = prompt(complaints ? complaints.map((c) => c.thing) : things, complaints, looks), out = await run("agy", agyArgs(text));
   writeFileSync(`${to}.raw`, out);
   const { response, usage } = JSON.parse(out), answer = JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), { faults } = shaper(T);
   const all = answer.things.map((x) => ({ ...x, wrong: [...(looks.includes(x.thing) ? [] : faults(x.recipe)), ...lookFaults(x.look)] }));

@@ -48,6 +48,10 @@ Only when you say or do something in words, or listen to somebody who has come t
 Gemini Helium at low effort, at most twice a turn. Walking, doors, picking things up, opening chests, searching, waiting, footsteps,
 noises and marks on doors are all code.
 
+agy is called in `auto` mode, in its sandbox, with every rule in `../agy-settings.json` a refusal: no commands, no files, no
+web pages, no MCP servers. It only has to write, and what is refused never stops to ask. `--dangerously-skip-permissions`
+is not used, because it also lets commands out of the sandbox. Web search has no rule of its own in agy, so it is not refused.
+
 ## The 3D view
 
 - The compass shows true directions, indoors too. On the map, the arrow is the way the player was looking when it opened.

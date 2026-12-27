@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isDouble } from "./masks.mjs";
 import { STATS } from "./fight.mjs";
 import { isCounted } from "./trade.mjs";
@@ -12,6 +13,12 @@ const REFUSALS = [
   "begin with what their hands or feet meet", "let somebody or something here answer it, if there is anybody; otherwise one dry sentence", "begin with what is there instead",
   "one short, blunt sentence, then what happens meanwhile", "let them realise it themselves, half way through",
 ];
+
+/** agy only ever has to write an answer here, so every tool that has a permission is denied. A denied tool is
+ *  refused at once and never asks, so nothing waits for a yes. Never add --dangerously-skip-permissions: it also
+ *  lets commands out of --sandbox. */
+const SETTINGS = fileURLToPath(new URL("../../agy-settings.json", import.meta.url));
+export const agyArgs = (text, model = MODEL, effort = EFFORT) => ["--mode", "auto", "--sandbox", "--settings", SETTINGS, "--model", model, "--effort", effort, "--print-timeout", "170s", "--output-format", "json", "-p", text];
 
 /** Runs a command in an empty folder. Nothing from the project is in its reach by accident. */
 export function run(command, args, { limit = LIMIT, env = process.env } = {}) {
@@ -28,7 +35,7 @@ export function run(command, args, { limit = LIMIT, env = process.env } = {}) {
 
 export async function ask(text) {
   for (let attempt = 0; ; attempt++) {
-    const started = Date.now(), out = await run("agy", ["--sandbox", "--dangerously-skip-permissions", "--model", MODEL, "--effort", EFFORT, "--print-timeout", "170s", "--output-format", "json", "-p", text]);
+    const started = Date.now(), out = await run("agy", agyArgs(text));
     try {
       const { response, usage } = JSON.parse(out);
       return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens: usage?.total_tokens ?? 0, seconds: (Date.now() - started) / 1000 };

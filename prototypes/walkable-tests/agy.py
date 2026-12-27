@@ -3,6 +3,10 @@ import json
 import subprocess
 import tempfile
 import time
+from pathlib import Path
+
+# Denies every tool: agy only has to answer here, and a denied tool never stops to ask.
+SETTINGS = Path(__file__).resolve().parent.parent / "agy-settings.json"
 
 
 def ask_json(model, prompt, effort="medium"):
@@ -11,7 +15,7 @@ def ask_json(model, prompt, effort="medium"):
     for attempt in range(2):
         with tempfile.TemporaryDirectory() as empty:
             out = subprocess.run(
-                ["agy", "--sandbox", "--dangerously-skip-permissions", "--model", model, "--effort", effort,
+                ["agy", "--mode", "auto", "--sandbox", "--settings", str(SETTINGS), "--model", model, "--effort", effort,
                  "--print-timeout", "170s", "--output-format", "json", "-p", prompt],
                 cwd=empty, capture_output=True, text=True, timeout=190, stdin=subprocess.DEVNULL).stdout
         try:
