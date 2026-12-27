@@ -10,6 +10,7 @@ import { fill } from "./story.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
+import { makingLines } from "./making.mjs";
 import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
@@ -323,6 +324,7 @@ export function briefing(g, s, weather, sound) {
     list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),
     list("SECRET: never tell, hint at or act on, except as each line allows", [...s.secrets, ...s.keeps], "nothing"),
     ...(g.trade ? [list("MONEY AND TRADE (every price here is settled already)", tradeLines(g, s, s.words), "")] : []),
+    ...(g.making ? [list("WHAT CAN BE MADE HERE (code tells how it turns out)", makingLines(g, s), "nothing on the list of known things")] : []),
     ...(s.people.length ? [list("A FIGHT", foeLines(g, s), "nobody here has come to fight the player"), list("IF IT COMES TO BLOWS, the dice have already said (tell it so, list strike, and nobody is killed by it)", blowLines(g, s), "nobody here is fit to fight")] : []),
     ...(g.skills ? [list("WHAT THE PLAYER IS SKILLED IN, with the dice already rolled for it", skillLines(g, s), "nothing beyond what anybody can do")] : []),
     `DICE, already rolled, for anything uncertain not settled above. Take what the attempt calls for, and how hard it is; never speak of dice, numbers or these words:\n${STATS.map((k) => { const { name, what } = statWords(g, k), r = s.rolls[k]; return `- ${name} (${what}): easy ${r.easy ? "succeeds" : "fails"}, normal ${r.normal ? "succeeds" : "fails"}, hard ${r.hard ? "succeeds" : "fails"}`; }).join("\n")}`,

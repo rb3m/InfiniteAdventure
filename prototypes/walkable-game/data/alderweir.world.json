@@ -6,5 +6,6 @@
  "story": "data/alderweir.story.json",
  "holding": "data/holding.json",
  "trade": "data/alderweir.trade.json",
- "skills": "data/alderweir.skills.json"
+ "skills": "data/alderweir.skills.json",
+ "making": "data/alderweir.making.json"
 }

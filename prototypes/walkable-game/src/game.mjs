@@ -7,6 +7,7 @@ import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
 import { breakOff, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
+import { make, order, ordersFrom, skillUsed, worksHere } from "./making.mjs";
 import { newMasks } from "./masks.mjs";
 import { fill } from "./story.mjs";
 import { namer } from "../lang/words.js";
@@ -61,7 +62,7 @@ export class Game {
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
-    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null;
+    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {};
     countUp(this, S); newSkills(S);
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data }, text); }
@@ -85,7 +86,7 @@ export class Game {
     const { data, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null,
+      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {},
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
@@ -281,6 +282,23 @@ export class Game {
       if (!one || one.why) throw new Refusal("no.lesson");
       if (price !== null && price !== one.price) throw new Refusal("no.price-changed");
       if (teach(this, name, skill)) throw new Refusal("no.money-for-that");
+      const telling = this.receipts.splice(0).join(" ");
+      S.story.push({ n: S.turn++, min: S.min, action: null, telling, can: null, gist: "", place: s.title, people: [], byCode: true });
+      S.notice = telling;
+      sendSomebody(this);
+    });
+  }
+
+  /** Makes or betters something, or has somebody here do it at the price it has now. None of it needs a game master. */
+  make(id, who = null, price = null) {
+    return this.attempt(() => {
+      const { S } = this, name = who === null ? null : this.data.people[who]?.name, s = scene(this), one = (who === null ? worksHere(this) : name && presentAt(this, S.node).includes(name) ? ordersFrom(this, name) : []).find((w) => w.id === id);
+      if (!one) throw new Refusal("no.make-here");
+      if (one.not) throw new Refusal(one.not === "lacking" ? "no.make-lacking" : `make.not-${one.not}`, { skill: one.r.skill ?? "" });
+      if (name && price !== null && price !== one.price) throw new Refusal("no.price-changed");
+      const skill = name ? null : skillUsed(this, id);
+      if (name ? order(this, name, id) : make(this, id)) throw new Refusal(name ? "no.money-for-that" : "no.make-here");
+      if (skill) practise(this, skill);
       const telling = this.receipts.splice(0).join(" ");
       S.story.push({ n: S.turn++, min: S.min, action: null, telling, can: null, gist: "", place: s.title, people: [], byCode: true });
       S.notice = telling;
@@ -520,7 +538,7 @@ export class Game {
   sawInside(opened) { return opened.map(({ kind, things }) => this.say(things.length ? "told.contents" : "told.empty", { piece: this.named(kind), things: things.map(this.named).join(", ") })); }
 
   close(s, sound, isArrival, action, answer, news) {
-    const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => ["wait", "teach"].includes(c.do));
+    const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => ["wait", "teach", "make", "craft"].includes(c.do));
     const { S } = this;
     this.settleNews(s, news);
     if ((answer.changes ?? []).some((c) => c.do === "tell")) S.quiet = 0;

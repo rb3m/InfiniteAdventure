@@ -308,3 +308,11 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Found by looking:** the flat map matched doors to ways by their English words, and broke in Spanish. It goes by fixed names now, and a test keeps sentences out of the pages.
 - **Codex** found two faults, a trip shown as [object Object] on the flat map and a refusal that carried the way to a place not yet found, and some smaller ones. All are mended.
 - **Not done, and only needed for a story in Spanish:** what the player types, the checks on what agy writes, and agy itself. Nobody but its writer has read the Spanish yet.
+
+## Making things (2026-12-27, no model calls)
+- **C** lists what can be made where the player stands. Fourteen things are on Alderweir's list, and five materials are new in its shops: iron, ash wood, hide, beeswax and flour.
+- **Works at** a fire, a forge, an oven, a loom or a spinning wheel, by what the furniture is called. All five are in each of 60 worlds.
+- **Test N, first half:** over 300 days a trader bought three pouches and no more.
+- **Checked:** 60 worlds played by somebody well supplied, and 24 played twice, with nothing broken. The live save on a copy plays on. Looked at in the browser, in both languages.
+- **Codex** found eight faults, then five more in the mending: ways to cheat by a badly written list, by swapping, by naming one sum for two things, and by working while somebody has come to fight. All are mended and tested, but it has not seen the last round.
+- **Not tried:** agy with any of it, in words. The second half of N is the Commander's.

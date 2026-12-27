@@ -1,4 +1,13 @@
 {
+ "make.poor": "No es tu mejor trabajo, pero ya está: {thing}.",
+ "make.sound": "El trabajo sale bastante bien: {thing}.",
+ "make.fine": "El trabajo sale mejor de lo que esperabas: {thing}.",
+ "make.several": "{thing}, {n} en total",
+ "make.better": "El trabajo rinde frutos: {thing}.",
+ "make.no-better": "Le dedicas un buen rato, pero no queda mejor que antes: {thing}.",
+ "make.paid": "Pagas {sum} por el trabajo.",
+ "made.finely": "{thing} de muy buena factura",
+ "made.poorly": "{thing} de mala factura",
  "and": " y ",
  "stranger.man.young": "un hombre joven, con {coat}",
  "stranger.man.middle": "un hombre de mediana edad, con {coat}",

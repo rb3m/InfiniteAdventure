@@ -9,7 +9,8 @@ import { message } from "./words.mjs";
 
 export const LEVELS = ["", "beginner", "able", "master"], OWN = 3, LESSONS = 3, LESSON = 120;
 /** What each level adds to a throw, and on how many different days a skill must have been used to reach it. */
-const ADDS = 2, PRACTICE = [0, 0, 5, 15];
+export const ADDS = 2;
+const PRACTICE = [0, 0, 5, 15];
 const FEE = 10, FROM = 7, UNTIL = 20, FRIEND = 1, TRUSTED = 2, WHO_KNOW = 3, STIFF = 0.35;
 const NAME = /^\p{L}[\p{L}' -]{2,31}$/u, LONGEST = 120;
 const today = (g) => Math.floor(g.S.min / DAY), plain = (name) => name.trim().toLowerCase();

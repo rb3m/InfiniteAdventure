@@ -234,7 +234,7 @@ the server use one rule for slopes, and a place that can only be reached over a 
 
 ### 5.8 Containers, trade and making
 
-*Agreed with the Commander on 2026-12-22. Containers and trade were built in the prototype on 2026-12-26; making is not built. What follows describes the game before that.*
+*Agreed with the Commander on 2026-12-22. All three steps were built in the prototype on 2026-12-26 and 27. What follows describes the game before that.*
 
 **What there is today.** Alderweir's houses are full of chests, casks, boxes and tools that cannot be opened or used, and money is
 one object, "a purse of county silver", with no amount. The original game has a real sum of money and a bag, but no
@@ -256,6 +256,18 @@ should feed the story: a debt, a theft or a rare part is something for a faction
 
 **Robbers and the bank.** *Agreed and built on 2026-12-26.* A lost fight costs no money. A robber, who is somebody real and comes only in the dark, takes what is
 carried and perhaps one good thing, and can be made to give it back. Money put by with whoever keeps it in this world is safe.
+
+**Making, as built** *(2026-12-27, `prototypes/walkable-game/src/making.mjs`)*:
+
+| Part | Rule |
+| --- | --- |
+| **What can be made** | The world's data lists it: materials used up, tools kept, a place to work at, a skill, how hard, how long. Code knows no thing by name |
+| **How it turns out** | Poor, sound or fine, by the turn's dice, the stat and the skill. Nothing is ever ruined. Only somebody with the skill makes a fine thing, and some work, such as forging, cannot be done at all without it |
+| **What quality does** | It is part of the name. A fine thing is worth half as much again and a fine weapon hits a little harder; a poor one is worth half |
+| **Mending** | A blade can be bettered a step at a time with a whetstone |
+| **A craftsman** | Does it at their own work, for half of what it is worth, with the player's materials; a friend asks half of that, and somebody who trusts the player makes it fine |
+| **No endless profit** | A trader takes three, ever, of any kind of thing the player has once made |
+| **Anything else** | Tried in words. The game master says only whether it could work; it can never be a priced thing, a key, money, a lockpick, or a better weapon than its parts |
 
 **A gap to avoid, found in the original:** there, money and goods are changed separately, and money stops at zero. Somebody
 with 5 coins can buy a 100-coin sword, and end with the sword and no coins. It is not fixed there yet.
@@ -560,7 +572,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Passed** (2026-12-26, no model calls). The Commander, after trying it: "It works. I like it." How many they opened was not counted |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | **Code's part passed** (2026-12-26, no model calls). The Commander's five not yet |
-| **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | Not run. A few turns at most |
+| **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | **Built 2026-12-27; the first half holds in tests.** The Commander's three things are still to be made |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | **Code's part passed but for one thing** (2026-12-26, no model calls): somebody strong or well armed is all but certain to beat the weak. The Commander's three fights not yet: picking one is out of character for the surveyor, and the Commander chose to go on to M |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |

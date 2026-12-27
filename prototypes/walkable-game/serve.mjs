@@ -13,6 +13,7 @@ import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
 import { tradeFaults } from "./src/trade.mjs";
+import { makingFaults } from "./src/making.mjs";
 import { skillFaults } from "./src/skills.mjs";
 import { holdingFaults } from "./src/holding.mjs";
 import { sortFaults } from "./eye/bag.js";
@@ -33,7 +34,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_POR
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD) {
-  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)];
+  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)];
   if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
   return parts;
 }
@@ -83,6 +84,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/sell": async ({ who, kind, price }) => { await game.deal(seller(who), named(kind), true, sum(price)); },
     "/bank": async ({ who, amount }) => { if (!Number.isInteger(amount) || !amount) throw new Fault(400, "no.sum"); await game.save(seller(who), amount); },
     "/learn": async ({ who, skill, price }) => { await game.learn(seller(who), named(skill), sum(price)); },
+    "/make": async ({ id, who, price }) => { await (who === undefined ? game.make(named(id)) : game.make(named(id), seller(who), sum(price))); },
     "/pick": async ({ piece, way }) => { await game.pick(piece ? { piece: named(piece) } : { way: named(way) }); },
     "/skills": ({ skills }) => { game.chooseSkills(skills); },
     "/stats": ({ stats }) => { game.choose(stats); },

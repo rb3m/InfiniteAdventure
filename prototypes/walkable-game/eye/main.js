@@ -415,10 +415,10 @@ function answerTrip(isYes) {
 // --- Buying and selling ---
 
 /** Whoever the player is trading with, by key. The server owns the prices; the asking price needs no game master, and haggling is talk. */
-let seller = null;
+let seller = null, isMaking = false;
 const shopOf = (key) => state.shops.find((s) => s.who === key), traderNear = () => (shopOf(target?.info?.key) ?? shopOf(focus) ?? state.shops[0])?.who ?? null;
 const isStillWith = (key) => { const o = (state.room ? folk.in : folk.out).people.get(key); return Boolean(o && shopOf(key)) && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < REACH.shop; };
-function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say(t("no.closer-to-them")); chest = null; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
+function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say(t("no.closer-to-them")); chest = null; isMaking = false; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
 const coins = (n) => (n === 1 ? `1 ${region.coin.one}` : `${n} ${region.coin.many}`);
 const buyOne = (w) => act("/buy", { who: seller, kind: w.kind, price: w.price }), sellOne = (w) => act("/sell", { who: seller, kind: w.kind, price: w.price });
 /** Writes the start of an offer, and leaves the sum to the player: a turn like any other. */
@@ -438,11 +438,11 @@ const seenBy = () => { const all = eyes(); return all.length ? ` ${t(all.length 
 async function openChest(piece) {
   if (pieceOf(piece)?.box?.state !== "open") await act("/open", { piece });
   if (pieceOf(piece)?.box?.state !== "open") return;
-  chest = piece; renderChest(); keys.clear(); document.exitPointerLock?.();
+  chest = piece; isMaking = false; renderChest(); keys.clear(); document.exitPointerLock?.();
 }
 /** A lock that gives leaves the piece open. */
 async function pickChest(piece) { await act("/pick", { piece }); if (pieceOf(piece)?.box?.state === "open") openChest(piece); }
-function closeChest() { if (!chest && !seller) return; chest = seller = null; sifts.chest.clear(); renderChest(); hold(); }
+function closeChest() { if (!chest && !seller && !isMaking) return; chest = seller = null; isMaking = false; sifts.chest.clear(); renderChest(); hold(); }
 const goods = () => pieceOf(chest).box.things;
 const takeOut = ({ kind, isTheirs }) => act("/take-out", { piece: chest, kind, isTheirs }), putIn = (kind) => act("/put-in", { piece: chest, kind });
 /** Built only when something in it has changed, so that a button keeps its place under the mouse and the keyboard. */
@@ -450,6 +450,7 @@ let chested = "";
 function renderChest() {
   const box = $("#chest"), f = chest && pieceOf(chest);
   if (seller) return renderShop(box);
+  if (isMaking) return renderMaking(box);
   if (!f?.box?.things) { chest = null; sifts.chest.clear(); box.hidden = true; chested = ""; return; }
   const now = JSON.stringify([chest, f.box.things, state.carried, seenBy(), isBusy]);
   if (now === chested) return;
@@ -483,7 +484,7 @@ function renderShop(box) {
   theirs.replaceChildren(el("header", "", "", el("b", "", capital(who.name ?? who.words)), button(t("chest.close"), closeChest)), ...(state.purse ? [el("p", "", t("shop.have", { sum: state.purse.words }))] : []),
     ...(!shop.isShop ? [] : shop.wares.length ? shop.wares.map((w, i) => line(w, i, false)) : [el("p", "none", t("shop.sold-out"))]));
   mine.replaceChildren(...(shop.isShop ? [el("b", "", t("shop.would-buy")), ...(shop.buys.length ? shop.buys.map((w, i) => line(w, i, true)) : [el("p", "none", t("shop.nothing-to-buy"))])] : []),
-    ...(shop.isBank ? bankLines() : []), ...(shop.lessons.length ? [el("b", "", t("shop.would-teach")), ...shop.lessons.map(lessonLine)] : []));
+    ...(shop.isBank ? bankLines() : []), ...(shop.lessons.length ? [el("b", "", t("shop.would-teach")), ...shop.lessons.map(lessonLine)] : []), ...(shop.orders.length ? [el("b", "", t("shop.would-make")), ...shop.orders.map((w) => workLine(w, seller))] : []));
 }
 
 /** Money put by is safe from robbers. Any sum can be named in words; these are the common ones. */
@@ -496,6 +497,29 @@ function lessonLine(l) {
   const cannot = l.why ? told(l.why) : l.price > (state.purse?.n ?? 0) ? t("shop.dear") : null, b = button(capital(l.skill), () => act("/learn", { who: seller, skill: l.skill, price: l.price }));
   b.append(el("small", "", [t("lesson.n", { n: l.n, of: l.of }), t("lesson.hours"), l.price ? coins(l.price) : t("lesson.free"), cannot].filter(Boolean).join(", "))); b.title = l.what; b.disabled = isBusy || Boolean(cannot);
   return b;
+}
+
+// --- Making things ---
+
+/** What can be made where the player stands, out of what they carry. The server knows how; nothing here takes a game master. */
+function openMaking() { if (isBusy || !state.making) return; chest = seller = null; isMaking = true; renderChest(); keys.clear(); document.exitPointerLock?.(); }
+const inWords = (kinds) => listed([...new Set(kinds)].map((k) => { const n = kinds.filter((x) => x === k).length; return n > 1 ? `${shown(k)} ×${n}` : shown(k); }));
+/** One piece of work: the player's own, or one somebody would do for them at a price. */
+function workLine(w, who = null, n = null) {
+  const isDear = who && w.price > (state.purse?.n ?? 0), cannot = w.why ? told(w.why) : w.lacking.length ? t("make.lacks", { things: inWords(w.lacking) }) : isDear ? t("shop.dear") : null;
+  const b = button(t(w.isBetter ? "make.improve" : w.n > 1 ? "make.make-n" : "make.make", { thing: shown(w.kind), n: w.n }), () => act("/make", { id: w.id, ...(who ? { who, price: w.price } : {}) }));
+  b.append(el("small", "", [minutes(w.minutes), who && coins(w.price), w.uses.length && !cannot && t("make.uses", { things: inWords(w.uses) }), w.skill && t("make.skill", { skill: w.skill }), cannot].filter(Boolean).join(", ")));
+  b.title = entryFor(known, w.kind)?.look ?? ""; b.disabled = isBusy || Boolean(cannot);
+  if (n) b.prepend(Object.assign(document.createElement("kbd"), { textContent: n }));
+  return b;
+}
+function renderMaking(box) {
+  const { list, elsewhere } = state.making, now = JSON.stringify([state.making, isBusy]);
+  if (now === chested) return;
+  chested = now; box.hidden = false; sifts.chest.place.hidden = true;
+  const [all, more] = box.querySelectorAll(":scope > div");
+  all.replaceChildren(el("header", "", "", el("b", "", t("make.title")), button(t("chest.close"), closeChest)), ...(list.length ? list.map((w, i) => workLine(w, null, i < 9 ? String(i + 1) : null)) : [el("p", "none", t("make.none"))]));
+  more.replaceChildren(...(elsewhere.length ? [el("p", "none", t("make.elsewhere", { places: listed(elsewhere.map(full)) }))] : []), el("p", "none", t("make.odd")));
 }
 
 /** Searching takes game time, and nothing else: no game master is asked. */
@@ -573,10 +597,10 @@ function find() {
   target = best;
   const hint = $("#hint");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
-  if (chest || seller || isBusy || isTyping()) return text(hint, "");
+  if (chest || seller || isMaking || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` ${t("hint.search-room", { time: minutes(state.room.base.look) })}`) : text(hint, "");
-  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []));
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []), ...(state.making?.spots.includes(best.piece) ? [document.createElement("br"), key("C"), ` ${t("hint.make")}`] : []));
 }
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (x) => (x?.type === "person" ? speech("say.look-person", { who: x.info.name ?? x.info.words }) : x?.kind ? speech("say.look", { thing: full(x.kind) }) : null);
@@ -632,9 +656,11 @@ $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.s
 addEventListener("keydown", (e) => {
   if (map.open || sheet.open || skillSheet.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   // These work wherever the keyboard is, one of the chest's own buttons included.
-  if (chest || seller) {
+  if (chest || seller || isMaking) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
     if (e.code === "KeyE" || e.code === "Escape") { e.preventDefault(); if (!e.repeat) closeChest(); return; }
+    if (e.code === "KeyC" && isMaking) { e.preventDefault(); if (!e.repeat) closeChest(); return; }
+    if (n && isMaking) { e.preventDefault(); if (!e.repeat) $("#chest").querySelectorAll(":scope > div:first-child > button")[n - 1]?.click(); return; }
     if (n && seller) { e.preventDefault(); $("#chest").querySelectorAll(":scope > div:first-child .ware > button:first-child")[n - 1]?.click(); return; }
     if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1]); return; }
   }
@@ -644,6 +670,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
   if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run?.(); return; }
   if (e.code === "KeyB") { e.preventDefault(); if (!e.repeat && !isBusy) { const key = traderNear(); if (key) openShop(key); else say(t("no.nobody-sells")); } return; }
+  if (e.code === "KeyC") { e.preventDefault(); if (!e.repeat) openMaking(); return; }
   if (e.code === "KeyF") { e.preventDefault(); if (!e.repeat) lookCloser(); return; }
   if (PAGES[e.code]) { e.preventDefault(); return openPage(PAGES[e.code]); }
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
@@ -715,5 +742,6 @@ text($("#name"), region.name); document.title = region.title; text($("#who"), `$
 if (first.isBusy) { isBusy = true; showBusy(); say(t("no.busy")); reconcile().finally(() => { isBusy = false; showBusy(); }); }
 renderer.setAnimationLoop(frame);
 sayHere(); setInterval(sayHere, 500); document.addEventListener("visibilitychange", sayHere);
+if (!state.making) for (const e of document.querySelectorAll("[data-needs=making]")) e.hidden = true;
 Object.assign($("#go"), { disabled: false, textContent: t("start.go") }); $("#go").focus(); $("#go").addEventListener("click", () => { $("#start").hidden = true; if (state.stats.isChosen) hold(); else openSheet(); });
 window.eye = { me, land, nature, folk, room, weather, renderer, frames, camera, act, speak, get state() { return state; }, get target() { return target; }, begin() { $("#start").hidden = true; }, stand(x, z, yaw = me.yaw, pitch = 0) { Object.assign(me, { x, z, yaw, pitch }); if (!state.room) { land.gather(x, z); crumbs = []; posted = [x, z]; } } };

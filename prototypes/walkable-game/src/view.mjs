@@ -7,6 +7,7 @@ import { figureOf, SHADE } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
 import { clock, isInReach, scene, strangerWords, WOUNDS } from "./scene.mjs";
 import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trade.mjs";
+import { makingView, ordersView } from "./making.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
 import { message } from "./words.mjs";
@@ -170,8 +171,8 @@ function yardOf(g, s) {
 function dealers(g, s) {
   const shops = shopsHere(g), banker = bankHere(g);
   return s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(g.S)).flatMap((name) => {
-    const isShop = shops.includes(name), lessons = lessonView(g, name), isBank = name === banker;
-    return isShop || isBank || lessons.length ? [{ who: personView(g, name, true).key, isShop, ...(isShop ? shopView(g, name) : { wares: [], buys: [] }), lessons, isBank }] : [];
+    const isShop = shops.includes(name), lessons = lessonView(g, name), orders = ordersView(g, name), isBank = name === banker;
+    return isShop || isBank || lessons.length || orders.length ? [{ who: personView(g, name, true).key, isShop, ...(isShop ? shopView(g, name) : { wares: [], buys: [] }), lessons, orders, isBank }] : [];
   });
 }
 /** Whether the player could try a lock now. What would come of it is not theirs to know. */
@@ -183,7 +184,7 @@ export function look(g) {
   return {
     ...rest, story: rest.story.slice(-12), hexes: g.ground.hexes.map((h) => ({ id: h.id, centre: h.centre })), key: S.key, yard: yardOf(g, s), words,
     promises: [...rest.people, ...met].flatMap((p) => p.deals.map((what) => ({ with: p.name ?? p.words, what }))),
-    folk: folk(g), shops: dealers(g, s), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
+    folk: folk(g), shops: dealers(g, s), making: makingView(g), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
     gates: S.node.at ? s.ways.filter((x) => s.ids[x.id].link.cls === "gate").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, state: s.ids[x.id].state, at: s.ids[x.id].link.at })) : [],
     doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard), ...(t.state === "locked" && canPick(g, s, t.link.id, t) ? { canPick: true } : {}) }; }),
     mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),

@@ -1,4 +1,13 @@
 {
+ "make.poor": "It is not your best work, but it is done: {thing}.",
+ "make.sound": "The work turns out well enough: {thing}.",
+ "make.fine": "The work turns out better than you hoped: {thing}.",
+ "make.several": "{thing}, {n} of them",
+ "make.better": "The work pays off: {thing}.",
+ "make.no-better": "You work at it for a good while, but it is no better than it was: {thing}.",
+ "make.paid": "You pay {sum} for the work.",
+ "made.finely": "{thing}, finely made",
+ "made.poorly": "{thing}, poorly made",
  "and": " and ",
  "stranger.man.young": "a young man in a {coat}",
  "stranger.man.middle": "a middle-aged man in a {coat}",

@@ -458,7 +458,7 @@ test("telemetry tells what happened, once each, and what was taken back", async 
 
 test("telemetry holds nothing the page is not allowed to know, through a long wild game", async () => {
   let was = null, tm = null, told = 0;
-  const { found } = await wander(78, 90, (g) => {
+  const { found } = await wander(78, 110, (g) => {
     const v = view(g);
     tm ??= new Telemetry("/nowhere/telemetry.json", region(g));
     tm.update(v);

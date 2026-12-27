@@ -130,7 +130,7 @@ test("traders deal at their own place, by day, with people they can stand; stock
 test("the game master is told every price and what haggling would come to, and may name no other", async () => {
   const g = shop(), ask = (words) => { const s = scene(g, words), facts = briefing(g, s, g.weather(), null); return prompt(g, s, facts, words); }; charm(g, 3);
   const told = ask("Five pence for the candle?"); assert.match(told, /q\d+: a beeswax candle, 4 left, sold by p1 for 6 pence; if haggled over now, the trader agrees to 5 pence/); assert.match(told, /buy \(a ware's id/); assert.match(told, /the player has 60 pence/);
-  let tries = 0; await g.turn("How much is a candle?", async () => { tries++; return says([], { telling: tries === 1 ? '"Nine pence," she says.' : '"Six pence," she says.' })(); }); assert.equal(tries, 2);
+  let tries = 0; await g.turn("How much is a candle?", async () => { tries++; return says([], { telling: tries === 1 ? '"Eleven pence," she says.' : '"Six pence," she says.' })(); }); assert.equal(tries, 2);
   const away = start(22); assert.ok(!/buy \(a ware's id/.test(prompt(away, scene(away), briefing(away, scene(away), away.weather(), null), "Hello")), "nothing of buying where nobody sells");
 });
 

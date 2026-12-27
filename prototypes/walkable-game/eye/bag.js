@@ -4,8 +4,18 @@
 const bare = (kind) => kind.replace(/^(an?|the|some) /i, "");
 const OTHER = "Odds and ends";
 
+/** How well a thing was made is part of its name, and of nothing else about it: "a finely made hatchet" is drawn and sorted like any hatchet. */
+const MADE = /^(an? |some )?(finely|poorly) made /i, VOWEL = /^(?:[aei]|o(?!ne)|u(?!ni|se)|hour|heir|hon(?:est|our))/i;
+/** -1 for something poorly made, 1 for something finely made, and 0 for all the rest. */
+export const qualityOf = (kind) => { const how = MADE.exec(kind)?.[2].toLowerCase(); return how === "finely" ? 1 : how === "poorly" ? -1 : 0; };
+const isSome = (kind) => /^some /i.test(kind);
+/** A bare name with the article it needs. */
+export const withArticle = (name) => `${VOWEL.test(name) ? "an" : "a"} ${name}`;
+export const plainly = (kind) => { if (!qualityOf(kind)) return kind; const name = kind.replace(MADE, ""); return isSome(kind) ? `some ${name}` : withArticle(name); };
+export const madeAs = (kind, quality) => (quality ? `${isSome(kind) ? "some" : "a"} ${quality > 0 ? "finely" : "poorly"} made ${bare(plainly(kind))}` : plainly(kind));
+
 /** The name a thing goes by in the world's own data: "the key of the …" is a door key. */
-export const nameIn = ({ like = [], things = {} } = {}, kind) => { const own = bare(kind); return things[own] ? own : like.find(([test]) => new RegExp(test, "i").test(own))?.[1] ?? own; };
+export const nameIn = ({ like = [], things = {} } = {}, kind) => { const own = bare(kind).replace(MADE, ""); return things[own] ? own : like.find(([test]) => new RegExp(test, "i").test(own))?.[1] ?? own; };
 const has = (words, name) => new RegExp(`\\b(?:${words})s?\\b`, "i").test(name);
 /** How good a thing is to hit somebody with: 0 no use, 1 handy, 2 a real weapon. */
 export const gradeOf = (known = {}, kind) => { const name = nameIn(known, kind), { real, handy } = known.arms ?? {}; return real && has(real, name) ? 2 : handy && has(handy, name) ? 1 : 0; };

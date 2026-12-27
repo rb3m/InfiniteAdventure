@@ -1,7 +1,7 @@
 // Stats, dice and blows. Every die is thrown before the game master is asked, so it reads what comes of a thing
 // and never decides it. The game master says that somebody struck; what the blow did is worked out here.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { gradeOf, isBulky } from "../eye/bag.js";
+import { gradeOf, isBulky, qualityOf } from "../eye/bag.js";
 import { far } from "./ground.mjs";
 import { fill } from "./story.mjs";
 import { canPayOff, peaceOf, pence, recover } from "./trade.mjs";
@@ -77,7 +77,7 @@ export function armsOf(g, name) {
   return S.node.room && g.ground.building(S.node.room).id === one.work ? own : null;
 }
 const needOf = (g, name) => { const arms = armsOf(g, name); return METTLE_NEEDS[mettleOf(g, name)] + (arms ? EDGE * gradeOf(g.things, arms) : 0); };
-const bonusWith = (g, kind) => bodily(g, "might") + (kind ? EDGE * gradeOf(g.things, kind) : 0);
+const bonusWith = (g, kind) => bodily(g, "might") + (kind && gradeOf(g.things, kind) ? EDGE * gradeOf(g.things, kind) + qualityOf(kind) : 0);
 
 /** How a fight with somebody looks from where the player stands, with what they hold ready. */
 export function matchFor(g, name) {

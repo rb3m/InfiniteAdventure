@@ -59,6 +59,11 @@ const SKILLS = (s) => { const has = (cls) => Object.values(s.ids).some((t) => t.
 ` : ""}pick (a locked way or piece of furniture): when the player tries to pick its lock and its line allows it, whether it opens or not
 `; };
 
+/** What can be done with materials, where a world has any. */
+const MAKING = (s) => `${Object.values(s.ids).some((t) => t.cls === "work") ? `make (a work's id, h), when the player sets about it now, or agrees to somebody else doing it at the price listed. Code takes the time, the money and what is used up, and tells how it turns out: tell only how it begins
+` : ""}craft, with "what": the thing made, in under 6 words, "from": [the ids of the carried things it uses up], "stat" (${STATS.join(", ")}) and "skill": a skill's id if one fits, or null: when the player puts together some simple thing that is not under WHAT CAN BE MADE HERE, out of things they carry, and it would really work. Code tells how well it turns out: tell only how it begins. Never a weapon better than its parts, a key, money, or anything that traders sell
+`;
+
 export function prompt(g, s, facts, action, complaints) {
   const { S, life, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode).slice(-2).map((t) => t.telling).join(" // ");
   return `You are the game master of an adventure the player walks through and SEES on screen: the place, its buildings, its doors, its furniture. Do not use any tools.
@@ -103,7 +108,7 @@ take (a loose or offered thing, or one in open furniture) | drop (a carried thin
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
-${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
+${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
 draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
 strike (a person's id), with "with": the id of what they strike with, or "hands": whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
 calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
@@ -116,7 +121,7 @@ export function finish(g, s, answer) {
   const telling = raw.replace(/\{(\w+)\}/g, (all, id) => { if (!s.where[id]) wrong.push(`${all} has no direction`); return s.where[id] ?? ""; })
     .replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
   if (/\b(north|south|east|west)(ern|ward|wards|erly)?\b/i.test(raw)) wrong.push("a compass direction was written out instead of a marker");
-  if (/\b[wpftcsegkrobqlm]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
+  if (/\b[wpftcsegkrobqlmh]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');
   if (changes !== undefined && !Array.isArray(changes)) wrong.push('"changes" must be a list');
   if (!Array.isArray(answer?.needs)) return { telling, wrong: [...wrong, '"needs" is missing'] };
