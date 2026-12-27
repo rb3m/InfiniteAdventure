@@ -48,10 +48,10 @@ export function offerIn(g, said) {
 
 /** How many of one thing the player's words can stand for: a number of things, or any number for "all" or "some"; otherwise one. */
 export function countIn(g, said) {
-  const { NUMBER, numberOf, MANY, fold } = g.reads, text = fold(said);
+  const { NUMBER, RUNS_ON, numberOf, MANY, fold } = g.reads, text = fold(said);
   if (MANY.test(text)) return Infinity;
   const unit = Object.keys(g.trade.coin.units).join("|");
-  return Math.max(1, ...[...text.matchAll(new RegExp(`\\b(${NUMBER})\\s+(?!(?:${unit})\\b)(?=\\p{L})`, "giu"))].map((m) => numberOf(m[1])));
+  return Math.max(1, ...[...text.matchAll(new RegExp(`\\b(${NUMBER})\\s+${RUNS_ON}(?!(?:${unit})\\b)(?=\\p{L})`, "giu"))].map((m) => numberOf(m[1])));
 }
 /** The most the player has said they would pay this turn, for all of it together. "Two at 3 pence each" is six. */
 export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g, text); return offer === null ? Infinity : g.reads.EACH.test(g.reads.fold(text)) ? offer * n : offer; }

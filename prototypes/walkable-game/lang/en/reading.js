@@ -11,6 +11,8 @@ export const needsNames = false;
 const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 /** A number on its own, and one before the word for a coin, where "a" is one as well. */
 export const PLAIN_NUMBER = `\\d{1,5}|(?:${TENS.join("|")})(?:[- ](?:${ONES.slice(1, 10).join("|")}))?|${[...ONES].reverse().join("|")}`, NUMBER = `${PLAIN_NUMBER}|a dozen|an?`;
+/** What may not follow a number of things. */
+export const RUNS_ON = "";
 export function numberOf(word) {
   const w = word.toLowerCase();
   if (/^\d/.test(w)) return Number(w);
