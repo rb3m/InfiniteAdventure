@@ -2,7 +2,7 @@
 title: "Walkable Worlds — Product Requirements Document"
 author: "Quartermaster"
 created: 2026-12-21
-last_modified: 2026-12-22
+last_modified: 2026-12-27
 description: "A walkable Infinite Adventure campaign: code builds and remembers the world, dice and factions move it, and the game master tells what happens"
 tags:
   - "infinite-adventure"
@@ -69,6 +69,8 @@ Confirmed with the Commander:
 | How real? | **Feel before fact.** No care for the right helmet in the right century |
 | Mixing | **Archetypes that combine**, to save drawing and computing; the player may still type anything |
 | Going further | **Another town, with other people and factions**, once one is far enough. Between zones, a passage: at once, and with no flying or fighting to do |
+| Who plays | **Several people, each with an account and stories of their own** (§4c). A world can be shared; a story never is, and nobody meets another player |
+| What other players leave behind | **Tales only.** Their greatest deeds are told of in the same world, and change nothing in it (§4c) |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
 | Models | A Gemini API key may be used, as Familiar does |
@@ -251,7 +253,7 @@ Found in the code while drafting this:
 2. ~~The first people and factions are the only ones there will ever be, and every rule about them looks at one single list.~~ Mended in step 2.
 3. The first region always has exactly one town, and the ground comes in four kinds with fixed names: town, farmland, forest and heath. A creek always runs through.
 4. ~~The sentences for what happens are kept with Alderweir's story, though most would serve any world.~~ Mended in step 3.
-5. There is room for one story at a time. Others are put away in files that no page can open.
+5. ~~There is room for one story at a time.~~ Several are kept side by side since step 4, though only one is open at a time for the whole server (§4c).
 
 ### The order
 
@@ -265,10 +267,112 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **4. Creation** *(built 2026-12-27, in English and Spanish; settings other than open land come with step 7)* | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
 | **5. Towns that fill themselves** *(built 2026-12-27)* | People with habits and wishes, sides, and something the matter, written once as the player comes near | U | One a town, and none for three in ten |
 | **6. Danger on the way** *(built 2026-12-27)* | By the violence dial: people and beasts of the kits, seen from afar, that can be avoided, talked to, paid or fought | V | None |
-| **7. Passages and closed places** | The station | Z | One a zone |
-| **8. The sea, by one's own means** | | W | None |
+| **6b. Several people, shared worlds, tales** *(next)* | §4c, in five parts | AA to AD | None but for trying it: a town and a few turns |
+| **7. Passages and closed places** | A space station and an underground refuge first; the great ship later | Z | One a zone |
+| **8. Great empty crossings, by one's own means** | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 
 Companions (P) come after that. Steps 1 and 2 are the dull ones, and everything else stands on them.
+
+---
+
+### Great empty crossings
+
+Settled with the Commander on 2026-12-27. **The sea is one kind of a more general thing: a wide stretch with almost nobody in it.** A great
+desert and the ice are others. They share one set of rules, and each has its own dangers and its own means of crossing.
+
+| | |
+| --- | --- |
+| **How it is played** | Day by day. Each day the player chooses the pace and the rations; food, water, weather and health are counted by code. When something happens, they stand there in 3D and play it |
+| **By what means** | Whatever can be had: a boat, a raft, a beast, a sledge, one's own feet. Bought, made, begged or stolen |
+| **The worst that can happen** | **Never death, in any world.** One is washed ashore, found or carried, and may have lost belongings, time and health, or be somewhere one never meant to go |
+| **The far side** | There always is one |
+
+---
+
+## 4c. Several people, and worlds they share
+
+Settled with the Commander on 2026-12-27. **What is played on the workstation is development.** When the game is ready it goes to
+home-server as a clean slate: no Weirford, no worlds and no accounts made here. So nothing here plans a move of
+saves, and an empty server must be able to make its first administrator. Reaching it from outside is Tailscale's
+work, set up on the server by the Commander, and no part of this plan.
+
+### A world, and a story in it
+
+Today one story is open for the whole server: two people would share a character, and one of them changing story
+would change the other's. So two things that are now one folder come apart:
+
+| | What is in it | Who changes it |
+| --- | --- | --- |
+| **The world** | As first made: land and its seed, starting people, factions and secrets, language, dials; distant towns as first written; portraits; the tales (below) | Nobody by playing. It only gains towns, portraits and tales |
+| **The story** | One player's character, journal, belongings, position, and everything that has changed since day 1 | Its player alone |
+
+- **Several stories are open at once,** each with its own turn under way. Calls to agy and Codex wait in one line, since the
+  server is small; how many may run together is measured there. Walking, looking and trading wait for nobody.
+- **A distant town is written once for each world.** The first player to come near has it written, and everybody later finds the same
+  starting people. If two come near together, one call is made and both get its answer.
+- **It is written from the world as first made, never from the story of whoever came first.** Today it is asked for
+  from the running game, so this has to change.
+
+### Accounts
+
+| Part | How |
+| --- | --- |
+| **The first administrator** | Made by a command on the server, as `infinite set-password` does for the text game |
+| **Joining** | An invitation token from the administrator. It works once and ends after seven days *(assumed)*. Its holder chooses a name and a password |
+| **Signing in** | Name and password, and then a session token in a cookie that scripts cannot read. It ends on signing out, after 30 days unused *(assumed)*, or when the password changes |
+| **A forgotten password** | The administrator gives out a reset token, on the same terms as an invitation |
+| **What is stored** | Passwords as slow, salted hashes; tokens as hashes only. Neither is ever logged |
+| **Guessing** | Slowed down after a few failures, as the text game does |
+| **Every request** | Refused unless signed in, sign-in and joining apart; and refused unless the story asked for belongs to whoever asks. Requests from other pages stay refused |
+| **The interface's language** | Remembered for each person |
+
+**The administrator sees who has which stories, by title, when they were last played, and what they used. Never the text.** The
+files can still be read by whoever runs the server, and people are told so when they join.
+
+### Sharing a world
+
+- **With everyone on the server at once,** by its maker only. A shelf lists the shared worlds. Worlds start out private.
+- **The other player gets day 1:** the same land, people and secrets, with nothing its maker did. They make their own
+  character; that part of creation is asked again, and the rest is not.
+- **The language and the dials belong to the world,** violence included.
+- **Sharing can stop.** Nobody new can begin there, and those already playing go on. A world stays on disk while any story needs it.
+
+### Tales of other players
+
+**The greatest things a player did are told of in the other stories of that world, under their character's name:** *"A man called
+Tomas Finch stole from the church, some while before you came."* Nobody remembers a sandwich.
+
+| Question | Answer |
+| --- | --- |
+| **What counts?** | Deeds code already records as widely known, such as killing, beating, robbing and breaking in. For what fits none of these, a dragon slain, agy marks the turn in the answer it already gives. No extra call |
+| **What does it change?** | **Nothing in the world.** People tell of it, and may be warier or kinder to strangers. No door is broken, and nobody is missing |
+| **Who tells it?** | People in the town where it happened, and later those further off, as news already travels |
+| **What if somebody was killed?** | Beasts and wanderers may die in a tale. One of the world's own people cannot, since they are alive here: it is told as an attack they lived through |
+| **How many?** | At most five in a world at a time *(assumed)*, the greatest first, and never two much alike |
+| **When?** | Those of the day a story begins are written into it. They do not change under a player's feet, and undoing a turn takes back a deed not yet told |
+| **What never travels?** | What a player typed; anything secret, or that gives a secret away; a deed nobody saw |
+| **Can one keep out of it?** | Yes. Each story has a choice to keep its deeds to itself |
+
+The words of a tale are code's own sentences, in the world's language, with names put in. The one
+exception is agy's few words for an unusual deed: code checks them for length and secrets, and they are given to
+the next game master as something people say, never as an instruction. The same goes for a character's name.
+
+### Heavy use
+
+No limits. Calls and tokens are counted for each person, and **the administrator sees a notice in the game when somebody passes a
+number that can be changed**, 100 calls to agy in a day to begin with *(assumed)*. A page shows the use of each person, for agy and Codex.
+
+### The order within it
+
+| Part | What | Test |
+| --- | --- | --- |
+| **a. Worlds and stories apart** | Several open at once; towns and portraits kept with the world | AA |
+| **b. Accounts** | First administrator, invitations, sign-in, ownership checked everywhere | AB |
+| **c. The shelf** | Sharing, and beginning in somebody else's world | AC |
+| **d. Tales** | Deeds kept, chosen and told, in both languages | AD |
+| **e. Use** | Counting, the page and the notice | AB |
+
+**b comes before anybody else is let in.** Each part is checked by a second vendor's model before it is merged, since accounts and saves are both at stake.
 
 ---
 
@@ -753,7 +857,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **G · The factions** | Does a story appear without a plot? | The Commander plays 30 turns and wants to go on | **Passed** after 15 of the 30 turns: the Commander chose to go on. About 30 s a turn, or 13 s with Helium at low effort |
 | **B · The portraits** | Do illustrations suit the world and stay consistent? | The Commander says so; time and cost are known | **Passed**: the Commander says they belong. The automatic judge failed its own check and was not counted |
 | **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | **Passed by the Commander** on 2026-12-26, with 7 of the 9 that counted: believable once named is enough, so the game names things and describes them |
-| **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | Not run |
+| **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | **Shelved by the Commander** on 2026-12-27, who has grown fond of how people look. Animals follow the same style |
 | **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **Passed** on 2026-12-26: 100 regions, no faults, and the Commander: *"The hills look great!"* No model calls |
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Passed** (2026-12-26, no model calls). The Commander, after trying it: "It works. I like it." How many they opened was not counted |
@@ -767,10 +871,14 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Passed by the Commander** on 2026-12-27, after walking to a house past the old edge: "I like it, I think it works." |
 | **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | **Two towns written and three turns played in each on 2026-12-27**, one call and some 26,000 tokens a town. The twenty turns are the Commander's |
 | **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | **The part code can answer passed on 2026-12-27.** What it feels like is the Commander's |
-| **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
+| **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can meet a storm, pirates, a creature, scurvy, hunger or plain boredom, and a desert or the ice its own; none ever ends in death, and there is always a far side: 1,000 crossings of each kind by code alone | Not run |
 | **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | **Code's half passed** (2026-12-27, no model calls): 1,000 games, nobody stopped, chased or stuck. The Commander's turns are still to come |
 | **Y · The kits** | Do mixed worlds hold together? | 200 worlds mixed at random from two kits: nothing without a price, a shape or a place, and test E's promises kept; the Commander looks at five and can tell them apart | **Half passed, 2026-12-27:** the 200 hold together, and the Commander has yet to look at five (`node tests/mixed.mjs`). No model calls |
 | **Z · The passage** | Is a closed place a world, and is leaving it easy? | 1,000 stations with every room reached and no way out but the dock; a passage there and back finds both ends as they were; the Commander takes a shuttle | Not run. One call a zone |
+| **AA · Side by side** | Can several people play at once and never touch each other's story? | In 1,000 mixed runs by code alone, stories in one world and in several, no story ever changes by another's move; a distant town comes out the same whoever nears it first, whatever they did before; two who near it together cost one call | Not run. No model calls |
+| **AB · The door** | Does an account keep others out? | Code tries every page and request with no session, an ended one and somebody else's, and gets nothing; used and old tokens fail; no password or token is in any file or log; the count of calls is right for each person | Not run. No model calls |
+| **AC · The same first day** | Is a shared world really as first made? | A story begun after its maker has played 200 turns is the same as one begun before, tales apart, and no page gives away a secret | Not run. No model calls |
+| **AD · The tales** | Are they worth hearing, and do they harm nothing? | In 1,000 worlds no tale kills one of the world's people, lets out a secret or carries a player's own words, and small deeds leave none; with tales or without, the world is the same; the Commander meets one and likes it | Not run. A few turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -792,7 +900,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 **R can come any time after Q,** since feelings must be made for a new story's people as well.
 **Every rule must serve new stories, not this one** (the Commander, 2026-12-26). What belongs to one story lives in its data: who the player is, what they decide, their
 money, where people gather, what an errand looks like, what can be heard. Test Q proves it, and should come before much more is built on Alderweir alone.
-**From here the order is that of §4b:** X, Y, Q with S, U, V, Z, W, and then P, so that companions have somewhere to travel.
+**From here the order is that of §4b:** X, Y, Q with S, U, V, AA to AD, Z, W, and then P, so that companions have somewhere to travel.
 **The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
 ahead only if the one before was worth having. P needs O, and may come before or after trade; animals join once the world has them.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.
@@ -829,7 +937,8 @@ follow the rehearsal in `AGENTS.md`.
 - Weather and time of day changing while you watch.
 - A local model as a second proofreader. It read changes from prose correctly in 6 of 6 cases
   *(measured, small sample)*.
-- Cheaper recipe writers, sound, combat animation, phones, other players.
+- Cheaper recipe writers, sound, combat animation, phones.
+- Players meeting each other in one story, and what one player did changing the world of another beyond a tale (§4c).
 - Making existing campaigns walkable.
 
 ---
@@ -864,8 +973,14 @@ code that knows who is there, and test P.
 landscape. *Mitigation:* code checks size, joins and gaps, a person looks at a sheet of pictures before a set is used, and test H.
 
 **The M1 is small,** and turns drive an agent with its permissions skipped. *Mitigation:* one model
-call at a time, no drawing on the server, the existing password and LAN-only rule, and refusing
-requests from other pages.
+call at a time, no drawing on the server, accounts (§4c) with nothing open to the internet, and refusing
+requests from other pages. With several people playing, calls to the model may have to wait for each other.
+
+**One player's story leaks into another's,** by a mixed-up save, a town that knows what its first visitor did, or a tale that says too
+much. *Mitigation:* worlds that playing cannot change, tales that only add talk, and tests AA to AD.
+
+**Somebody writes to another player's game master** through a character's name or a deed. *Mitigation:* code's own sentences, short checked names, and
+telling it as hearsay (§4c).
 
 ---
 
