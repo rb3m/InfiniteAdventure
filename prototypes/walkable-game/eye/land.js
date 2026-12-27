@@ -12,6 +12,8 @@ const SPAN = 600, PIXELS = 1400, TILE = 0.28, BED = -0.7;
 /** The bare ground by the sea and round a lake. */
 const SAND = "#b9aa86";
 
+/** What a street may be made of besides dirt and cobbles, and the pattern that shows it. */
+const PAVED = { ashlar: "ashlar", plaster: "plaster", metal: "iron" };
 /** Where paths, cobbles and water lie, painted in red, green and blue on one square per hex. */
 function maskOf(hex) {
   const c = document.createElement("canvas"); c.width = c.height = PIXELS;
@@ -91,6 +93,7 @@ export class Land {
     // The textures were made for a darker place.
     for (const [name, k] of [["timber", 2.3], ["slate", 1.5], ["iron", 1.8], ["peat", 2], ["thatch", 1.25], ["ashlar", 1.15]]) materials.surface(name, 0.5, 0.5).color.setScalar(k);
     this.tiles = { grass: materials.tile("grass", 0.25, 0.25), mud: materials.tile("mud", 0.5, 0.5), cobble: materials.tile("cobble", 0.5, 0.5) };
+    if (PAVED[look.street]) this.tiles[look.street] ??= materials.tile(PAVED[look.street], 0.5, 0.25);
     this.water = materials.water(); this.water.color.set("#4d5f58"); this.water.opacity = 0.8;
     this.bank = materials.surface("mud", 0.5, 0.75).clone(); this.bank.vertexColors = false; this.bank.color.set("#b8a88c"); this.bank.side = THREE.DoubleSide;
   }
@@ -190,10 +193,13 @@ export class Land {
 
   #once(hex, key) { if (this.#strips.has(key)) return false; hex.keys.push(key); return Boolean(this.#strips.add(key)); }
 
+  /** A surface with the pattern of another and a finish of its own. */
+  #like(name, finish, k) { const m = this.materials.surface(name, 0.5, 0.5).clone(); Object.assign(m, finish); m.color.setScalar(k); return m; }
   /** Named surfaces, plus a few that are not made of anything the textures know. */
   surface(name) {
     this.special ??= {
-      rock: stoneMaterial(random("stones")),
+      rock: stoneMaterial(random("stones")), glow: new THREE.MeshBasicMaterial({ vertexColors: true }), plastic: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38 }), lamp: new THREE.MeshStandardMaterial({ color: "#d8cfae", roughness: 0.2, emissive: "#ffb964", emissiveIntensity: 0.15 }),
+      metal: this.#like("iron", { metalness: 0.25, roughness: 0.5 }, 2.6), tile: this.#like("slate", { roughness: 0.85 }, 1.7),
       pane: new THREE.MeshStandardMaterial({ color: "#2a3238", roughness: 0.18, emissive: "#ffa040", emissiveIntensity: 0 }), daylight: new THREE.MeshBasicMaterial({ color: "#dfe6e2" }), "water-dark": new THREE.MeshStandardMaterial({ color: "#141a18", roughness: 0.08 }),
       out: (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 160; const g = c.getContext("2d"); g.fillStyle = "#f2ead8"; g.font = "bold 118px Georgia"; g.textAlign = "center"; g.translate(128, 118); g.rotate(-0.06); g.fillText("OUT", 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1 }); m.userData.isDecal = true; return m; })(),
     };

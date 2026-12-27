@@ -105,7 +105,7 @@ function apply(s) {
   const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark));
   state = s;
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
-  if (now !== sky) { sky = now; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
+  if (now !== sky) { sky = now; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
   land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);

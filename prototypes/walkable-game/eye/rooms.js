@@ -15,11 +15,11 @@ export class Room {
     this.clear();
     const { rect } = r, style = this.look.buildings[r.building], isCellar = r.floor === "c", b = new Batch((n) => this.land.surface(n)), wall = isCellar ? ["ashlar", tint("#8f897c", 1.1)] : [style.wall, tint(style.wallTint, 1.3)], rng = random(r.id), cx = rect.x + rect.w / 2, cz = rect.y + rect.d / 2, lights = [];
     b.at(cx, 0, cz);
-    const floor = isCellar ? "cobble" : r.floor === "u" ? "timber" : style.floor;
-    b.box(floor, rect.w, 0.1, rect.d, { y: -0.05, tint: tint("#ffffff", floor === "timber" ? 1.5 : 1.35) }).box(isCellar ? "ashlar" : "timber", rect.w, 0.08, rect.d, { y: HIGH + 0.04, tint: tint("#d8c8ac") });
+    const beam = /metal|plastic|iron/.test(style.wall) ? "metal" : "timber", floor = isCellar ? "cobble" : r.floor === "u" ? beam : style.floor;
+    b.box(floor, rect.w, 0.1, rect.d, { y: -0.05, tint: tint("#ffffff", floor === "timber" ? 1.5 : 1.35) }).box(isCellar ? "ashlar" : beam, rect.w, 0.08, rect.d, { y: HIGH + 0.04, tint: tint("#d8c8ac") });
     for (const s of [-1, 1]) b.box(wall[0], rect.w + 0.3, HIGH, 0.15, { y: HIGH / 2, z: s * (rect.d / 2 + 0.075), tint: wall[1] }).box(wall[0], 0.15, HIGH, rect.d, { x: s * (rect.w / 2 + 0.075), y: HIGH / 2, tint: wall[1] });
     const isWide = rect.w >= rect.d, span = isWide ? rect.w : rect.d;
-    if (!isCellar) for (let t = -span / 2 + 0.8; t < span / 2; t += 1.5) b.box("timber", isWide ? 0.17 : rect.w, 0.17, isWide ? rect.d : 0.17, { x: isWide ? t : 0, y: HIGH - 0.09, z: isWide ? 0 : t, tint: OAK });
+    if (!isCellar) for (let t = -span / 2 + 0.8; t < span / 2; t += 1.5) b.box(beam, isWide ? 0.17 : rect.w, 0.17, isWide ? rect.d : 0.17, { x: isWide ? t : 0, y: HIGH - 0.09, z: isWide ? 0 : t, tint: OAK });
     this.boxes = []; this.ways = [];
     for (const f of r.furniture) {
       const x = f.x + f.w / 2, z = f.y + f.d / 2, own = [];
