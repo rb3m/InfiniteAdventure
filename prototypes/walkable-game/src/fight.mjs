@@ -171,9 +171,9 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
   } else if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent, isRobber);
   // Nobody talks of a wolf that was struck at, and there is no town to be sorry for it.
   if (g.person(name).beast) return;
-  if (isDown && isSent && isRoad) deed(g.say.fill(g.story.deeds.beaten, you_));
+  if (isDown && isSent && isRoad) deed(g.say.fill(g.story.deeds.beaten, you_), "beaten");
   else if (isDown && isSent) deed(isRobber ? g.say.fill(g.story.robbery.foughtOff, you_) : g.say.fill(g.story.deeds.foughtOff, { ...you_, f: faction }));
-  else if (!isSent) deed(g.say.fill(g.story.deeds[isDown ? "beaten" : "struck"], you_));
+  else if (!isSent) deed(g.say.fill(g.story.deeds[isDown ? "beaten" : "struck"], you_), isDown ? "beaten" : null);
 }
 
 /** The one who came for a fight strikes, because the player was busy with something else. */

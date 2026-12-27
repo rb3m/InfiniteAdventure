@@ -116,10 +116,11 @@ ${g.skills ? `- When what they try truly falls under one of the player's skills,
 - Do not invent a way out, a person, a building, water, or a thing they could use. Small harmless detail is free.
 - Never write a compass direction yourself. Write a marker such as {w1} and code puts in the words "to the north-east", "up", or "from the west". Only these have one: ${Object.keys(s.where).join(", ") || "none here"}. Never write an id outside a marker.
 Reply with ONLY JSON:
-{"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows","strong":[],${g.skills ? '"skill":null,' : ""}
+{"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows","strong":[],${g.made ? '"feat":null,' : ""}${g.skills ? '"skill":null,' : ""}
 "changes":[{"do":"","id":""}]}
 "strong" lists the ids of the people who will not forget this turn as long as they live near the player: a promise, a quarrel, a kindness, an insult, a flirtation, a secret shared, a fright. Not for small talk or business; usually empty.
-"changes" lists only what really changed, in order; an empty list is common. Each is one of:
+${g.made ? `"feat" is null, except in the rare turn, one in hundreds, in which the player really did something so far out of the ordinary that strangers would still tell of it in years, and somebody saw it: then it is what they did in under 15 words${g.say.code === DEFAULT ? "" : " and in the language of the story"}, with {name} for the player, such as "${g.say("feat.example", { name: "{name}" })}". Never for a fight, a theft, a killing or a broken lock, which code keeps by itself.
+` : ""}"changes" lists only what really changed, in order; an empty list is common. Each is one of:
 open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over${named(g)}
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
@@ -156,7 +157,7 @@ export function finish(g, s, answer) {
 export const untold = (g, s, answer) => { const said = g.reads.fold(String(answer?.telling ?? "")).toLowerCase(); return s.news.filter((n) => !n.isTold(said)); };
 
 /** Secrets told without being earned: hidden things, the lost thing, and who belongs to what. */
-function leaks(g, s, telling, isTold) {
+export function leaks(g, s, telling, isTold) {
   const low = (x) => g.reads.fold(x).toLowerCase(), bare = (x) => low(g.say.form("bare", x)), said = low(telling), found = [], news = low(s.news.map((n) => n.text).join(" "));
   for (const [id, t] of Object.entries(s.ids)) {
     if (t.cls === "secret" && !isTold(id) && t.gives && said.includes(bare(g.named(t.gives))) && !news.includes(low(t.gives)) && !news.includes(low(g.named(t.gives)))) found.push(`${id} was told without being found`);

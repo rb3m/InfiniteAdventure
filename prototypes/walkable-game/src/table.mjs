@@ -6,6 +6,7 @@ import { wakeTowns } from "./factions.mjs";
 import { Fault } from "./fault.mjs";
 import { Game } from "./game.mjs";
 import { orNull, writeWhole } from "./stories.mjs";
+import { chosen, talesOf } from "./tales.mjs";
 import { townWanted } from "./towns.mjs";
 import { writeIn } from "./casts.mjs";
 import { look, view } from "./view.mjs";
@@ -50,7 +51,7 @@ const ACTIONS = (t) => ({
     // The old story is kept beside the new one, never thrown away.
     await mkdir(t.home, { recursive: true });
     await writeFile(join(t.home, `game-${t.game.seed}-${Date.now()}.json`), JSON.stringify(t.game.toSave()));
-    t.game = next;
+    t.game = next; t.begin();
   },
 });
 
@@ -59,7 +60,7 @@ export const MOVES = new Set(Object.keys(ACTIONS({})));
 
 export class Table {
   /** `ask` and `want` go through whoever plays here, so that what they use is counted as theirs. `stories` keeps the note for the list. */
-  constructor(all) { Object.assign(this, { isBusy: false, isWriting: false, isGone: false, last: Date.now(), ...all }); this.actions = ACTIONS(this); this.shown = this.#show(); }
+  constructor(all) { Object.assign(this, { isBusy: false, isWriting: false, isGone: false, last: Date.now(), ...all }); this.actions = ACTIONS(this); if (this.isNew) this.begin(); this.shown = this.#show(); }
 
   /** Reads a story from the shelf, all of it, before anybody is told that it is open. */
   static async open({ id, home, parts, world, seed, ...more }) {
@@ -68,6 +69,10 @@ export class Table {
   }
 
   #show() { return { map: view(this.game), eye: look(this.game) }; }
+  /** A new story begins with what others are remembered for, and that does not change under its player's feet. */
+  begin() { if (this.game.made) this.game.S.tales = chosen(this.world.heardBy(this.id), this.game); }
+  /** Whether others may come to hear of what is done here is for its player to say, at any time. */
+  async keepQuiet(isQuiet) { this.isQuiet = isQuiet; await this.world.tell(this.id, isQuiet ? [] : talesOf(this.game)); }
   /** What the list of stories says of this one. */
   about() { const { S, story } = this.game; return { title: story.title, who: S.self.name, what: S.self.who, town: this.parts.recipe.kinds.town.name, day: Math.floor(S.min / 1440), turn: S.turn, last: Date.now() }; }
 
@@ -76,6 +81,7 @@ export class Table {
     await writeWhole(join(this.home, "game.json"), JSON.stringify(this.game.toSave()));
     // The list can do without its few words; a move cannot be lost for them.
     await this.stories.note(this.id, this.about()).catch((error) => console.error(error));
+    try { if (!this.isQuiet) await this.world.tell(this.id, talesOf(this.game)); } catch (error) { console.error(error); }
   }
   /** What the game master was told and answered, one line a turn, for finding out why something was said. */
   async #keepLog() {

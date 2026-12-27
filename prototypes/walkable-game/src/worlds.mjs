@@ -12,9 +12,23 @@ const NOBODY = { name: "", was: [] };
 
 export class World {
   /** `towns` holds what was written, by the number of the land and the town's hex: the same world may be begun again with other land. */
-  constructor(folder, painter, towns) { Object.assign(this, { folder, painter, towns, writing: new Map(), given: new Map(), isClosed: false }); }
+  constructor(folder, painter, towns, tales = {}) { Object.assign(this, { folder, painter, towns, tales, keeping: Promise.resolve(), writing: new Map(), given: new Map(), isClosed: false }); }
 
-  static async open(folder, painter) { return new World(folder, painter, await readFile(join(folder, "towns.json"), "utf8").then(JSON.parse).catch(() => ({}))); }
+  static async open(folder, painter) { const [towns, tales] = await Promise.all(["towns.json", "tales.json"].map((f) => readFile(join(folder, f), "utf8").then(JSON.parse).catch(() => ({})))); return new World(folder, painter, towns, tales); }
+
+  /**
+   * Keeps what is worth telling elsewhere of one story, as it stands now: a deed that was taken back is gone from it. None at all
+   * if its player keeps out of it.
+   */
+  tell(story, tales) {
+    const old = this.tales[story] ?? [], next = tales.map((t) => ({ ...t, told: old.find((o) => o.key === t.key && o.text === t.text)?.told ?? Date.now() }));
+    if (JSON.stringify(old) === JSON.stringify(next)) return this.keeping;
+    if (next.length) this.tales[story] = next; else delete this.tales[story];
+    const work = this.keeping.then(async () => { await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "tales.json"), JSON.stringify(this.tales)); });
+    this.keeping = work.catch((error) => console.error(error)); return this.keeping;
+  }
+  /** The tales of every other story of this world. */
+  heardBy(story) { return Object.entries(this.tales).filter(([id]) => id !== story).flatMap(([id, list]) => list.map((t) => ({ ...t, story: id }))); }
 
   /** The written towns of one land. */
   townsOf(seed) { return (this.towns[seed] ??= {}); }

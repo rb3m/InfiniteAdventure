@@ -23,8 +23,9 @@ export class Stories {
   constructor(folder) { Object.assign(this, { folder, shelf: join(folder, "stories"), worlds: join(folder, "worlds") }); }
 
   folderOf(id) { if (id === FIRST) return this.folder; if (!ID.test(id)) throw new Error("that is no story's name"); return join(this.shelf, id); }
-  /** Whose a story is and which world it is played in: { owner, world }, either of them null in an older one. */
-  async linkOf(id) { return { owner: null, world: null, ...(id === FIRST ? null : await readJson(join(this.folderOf(id), "link.json")).catch(orNull)) }; }
+  /** Whose a story is, which world it is played in, and whether it keeps its deeds to itself. An older one has neither owner nor world. */
+  async linkOf(id) { return { owner: null, world: null, isQuiet: false, ...(id === FIRST ? null : await readJson(join(this.folderOf(id), "link.json")).catch(orNull)) }; }
+  async link(id, link) { await writeWhole(join(this.folderOf(id), "link.json"), JSON.stringify(link)); }
   /** Where a story's world is kept, with its towns and faces: a folder of its own, or the story's. */
   async homeOf(id) { const { world } = await this.linkOf(id); return world ? this.worldAt(world) : this.folderOf(id); }
 

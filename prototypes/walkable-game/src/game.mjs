@@ -4,7 +4,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
 import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { bearing, far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
-import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
+import { ask as askMaster, finish, leaks, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
 import { breakOff, callThem, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
 import { make, order, ordersFrom, skillUsed, worksHere } from "./making.mjs";
@@ -13,6 +13,7 @@ import { namer } from "../lang/words.js";
 import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
 import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
+import { featFrom, hearTales } from "./tales.mjs";
 import { Routes } from "./routes.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
@@ -635,7 +636,9 @@ export class Game {
     // Whoever talks with one of them again may be asked again.
     if (!isArrival) for (const n of names) { const f = this.factionOf(n); if (f) S.factions[f].missed = 0; }
     for (const name of names) if (!S.known.people.includes(name) && !this.person(name).beast && new RegExp(`(?<!\\p{L})${firstName(name)}(?!\\p{L})`, "u").test(answer.telling)) S.known.people.push(name);
-    hearQuarrels(this, answer.telling);
+    hearQuarrels(this, answer.telling); hearTales(this, answer.telling);
+    const feat = this.made && answer.can !== "no" ? featFrom(this, s, answer.feat, action, (text) => leaks(this, s, text, () => false).length > 0) : null;
+    if (feat) (S.feats ??= []).push({ min: S.min, text: feat, at: this.spot(), town: castsOf(this).all.reduce((a, b) => (far(b.centre, this.spot()) < far(a.centre, this.spot()) ? b : a)).name });
     for (const f of this.data.factions) if ((this.castOf(f.name).isHome || this.castOf(f.name).isNear(this.spot())) && answer.telling.includes(this.say.form("bare", f.name))) this.learnFaction(f.name, [], false);
     S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), ...(answer.skill ? { skill: answer.skill } : {}), place: s.title, people: names });
     S.turn++;

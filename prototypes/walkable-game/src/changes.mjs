@@ -13,6 +13,7 @@ import { claim } from "./self.mjs";
 import { callIt, improvise, isUnnamed, make, order, skillUsed } from "./making.mjs";
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
+import { retold } from "./tales.mjs";
 import { bank, buy, coinsIn, countIn, gain, limitIn, offerIn, pay, peaceOf, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
 
 const clampFeel = (n) => Math.max(-3, Math.min(3, n));
@@ -40,10 +41,12 @@ export function sway(g, name, by, why, who = null) {
 const recall = (g, who, text) => { g.S.dealings.push({ who, text, min: g.S.min }); };
 
 /** Other people hear what the player does, so it goes down as an event like any other. */
-function deed(g, s, text, isLoud, about = null) {
+function deed(g, s, text, isLoud, about = null, more = {}) {
   const near = g.ground.around(s.at).buildings, b = s.building ?? (near.length ? near : g.ground.buildings).reduce((x, y) => (far(x.at, s.at) < far(y.at, s.at) ? x : y));
-  record(g, { who: "you", kind: "deed", text, loud: isLoud, about, building: b.id, faction: null });
+  record(g, { who: "you", kind: "deed", text, loud: isLoud, about, building: b.id, faction: null, ...more });
 }
+/** The same for a deed by its name, which may be told again in another story. `kind` is what was taken, if anything was. */
+function doneBy(g, s, name, words, about = null, kind = null) { deed(g, s, g.say.fill(g.story.deeds[name] ?? PICKED, { you: g.called, ...words }), true, about, retold(g, name, words, kind)); }
 
 /** Those who are here and awake to see what the player does. */
 const watchers = (g, s) => s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3);
@@ -57,7 +60,7 @@ function steal(g, s, piece, kind) {
   if (S.stole && S.stole.key === key && S.min - S.stole.min < SAME) return;
   S.stole = { key, min: S.min };
   for (const n of seen.filter((x) => owners.includes(x))) { const one = S.people[n]; one.feel = clampFeel((one.feel ?? 0) - 1); }
-  deed(g, s, g.say.fill(g.story.deeds.stole, { you: g.called, thing: g.named(kind), piece: g.named(piece.kind), place: g.named(s.building.kind) }), true, owners.find((n) => seen.includes(n)) ?? null);
+  doneBy(g, s, "stole", { thing: g.named(kind), piece: g.named(piece.kind), place: g.named(s.building.kind) }, owners.find((n) => seen.includes(n)) ?? null, kind);
 }
 
 const boxOf = (S, piece) => (S.boxes[piece.id] ??= { things: [...piece.things], mine: [] });
@@ -87,14 +90,14 @@ const RULES = {
       if (!isLocked(g, t.piece)) return "it is not locked";
       if (!s.rolls.might.hard) return "the dice say it holds";
       addTo(S.unlocked, t.piece.id); openPiece(g, t.piece, opened);
-      deed(g, s, g.say.fill(g.story.deeds.broke, { you: g.called, piece: g.named(t.piece.kind), place: g.named(s.building.kind) }), true);
+      doneBy(g, s, "broke", { piece: g.named(t.piece.kind), place: g.named(s.building.kind) });
       return undefined;
     }
     if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
     if (!isInReach(g, t)) return "it is too far off";
     if (!s.rolls.might.hard) return "the dice say it holds";
     addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
-    if (t.building) deed(g, s, g.say.fill(g.story.deeds.forced, { you: g.called, place: g.named(g.ground.building(t.building).kind) }), true);
+    if (t.building) doneBy(g, s, "forced", { place: g.named(g.ground.building(t.building).kind) });
   },
   unlock: ({ g, t, S }) => (t.piece ? (!isLocked(g, t.piece) ? "it is not locked" : !S.carried.includes(t.piece.key) ? "the player does not carry its key" : void addTo(S.unlocked, t.piece.id)) : t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
   /** Quietly, with the right skill and tools. Whether it opens was settled by the dice. */
@@ -106,7 +109,7 @@ const RULES = {
     if (!can) return why;
     triedLock(g, id); practise(g, name);
     // Somebody bent over a lock that is not theirs is seen for what they are.
-    if (watchers(g, s).length) { for (const n of watchers(g, s)) recall(g, n, `they saw the player picking the lock of the ${kind}`); deed(g, s, g.say.fill(g.story.deeds.picked ?? PICKED, { you: g.called, piece: g.named(kind), place: g.named(place) }), true); }
+    if (watchers(g, s).length) { for (const n of watchers(g, s)) recall(g, n, `they saw the player picking the lock of the ${kind}`); doneBy(g, s, "picked", { piece: g.named(kind), place: g.named(place) }); }
     if (!opens) return undefined;
     addTo(S.unlocked, id);
     return t.piece ? openPiece(g, t.piece, opened) : undefined;
@@ -312,7 +315,7 @@ const RULES = {
     const isBare = c.with === "hands" || (!c.with && g.reads.UNARMED.test(words)), tool = c.with && !isBare ? s.ids[c.with] : null;
     if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
-    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by, why) => sway(g, f, by, why, t.name), deed: (text) => deed(g, s, text, true, t.name) });
+    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by, why) => sway(g, f, by, why, t.name), deed: (text, name) => deed(g, s, text, true, t.name, name ? retold(g, name, { who: t.name }) : {}) });
   },
   struck: ({ g, s, t, S, once }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they have not come to fight";
@@ -327,7 +330,7 @@ const RULES = {
     const faction = g.factionOf(t.name);
     if (g.person(t.name).beast) return;
     if (faction) sway(g, faction, -2, yours(g, "killed", { who: t.name }), t.name);
-    deed(g, s, g.say.fill(g.story.deeds.killed, { you: g.called, who: t.name }), true, t.name);
+    doneBy(g, s, "killed", { who: t.name }, t.name);
   },
   calm: ({ g, s, t, S }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they are not fighting the player";

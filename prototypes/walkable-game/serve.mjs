@@ -105,7 +105,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function readTable(person, id) {
     const parts = id === FIRST ? ready ?? await content(world, seed) : await stories.world(id), home = await stories.homeOf(id);
     const place = await once(worlds, home, () => World.open(home, given ?? new Painter(join(home, "portraits"), { style: parts.story.style, work: (prompt, to, from, by) => pictures.run(() => { usage.add(by, { pictures: 1 }); return paint(prompt, to, from); }) })));
-    const table = await Table.open({ id, home: stories.folderOf(id), parts, world: place, seed, stories, hasTowns, ask: askerFor(person), want: (one, number, isHurt) => place.painter.want(one, number, isHurt, person.id), moved: (name) => { if (telling === id) telemetry.update(table.shown.map, name); } });
+    const table = await Table.open({ id, home: stories.folderOf(id), parts, world: place, seed, stories, hasTowns, isQuiet: (await linkOf(id)).isQuiet, ask: askerFor(person), want: (one, number, isHurt) => place.painter.want(one, number, isHurt, person.id), moved: (name) => { if (telling === id) telemetry.update(table.shown.map, name); } });
     return table;
   }
   async function tableOf(person, id) {
@@ -166,6 +166,11 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   /** What is done with stories and worlds, and not within a story. */
   const shelfWork = {
     "/stories/open": async (person, { id }) => { await choose(person, typeof id === "string" ? id : ""); return { id }; },
+    // Only a story in a world of its own folder has others to be heard of in.
+    "/stories/quiet": async (person, { id, isQuiet }) => {
+      const table = await tableOf(person, typeof id === "string" ? id : ""), link = await linkOf(id); if (!link.world || typeof isQuiet !== "boolean") throw new Fault(404, "no.story");
+      link.isQuiet = isQuiet; await stories.link(id, link); await table.keepQuiet(isQuiet); return {};
+    },
     // A page says which world it is looking at, by its key: another may have been made since, in another tab.
     "/create/world": (person, { draft, key }) => alone(person, async (bench) => { await keepMaking(bench, { ...(await makerFor(person).draw(draft, bench.making && bench.making.key === key ? bench.making : null)), key: randomUUID() }); return shownMaking(bench); }),
     "/create/begin": (person, { draft, key }) => alone(person, async (bench) => {
@@ -254,7 +259,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (name === "/house.json") return json(await household());
     if (name === "/stories.json") {
       const now = await currentOf(person), hasFirst = !accounts || (await stories.hasFirst()), mine = (await stories.all()).filter((s) => (s.id !== FIRST || hasFirst) && (s.owner === null ? person.isFirst : s.owner === person.id));
-      return json(await Promise.all(mine.map(async ({ owner, world: place, ...s }) => (s.id === now ? { ...(await tableOf(person, s.id)).about(), ...s, last: undefined, isOpen: true } : { ...s, isOpen: false }))));
+      return json(await Promise.all(mine.map(async ({ owner, world: place, isQuiet, ...one }) => { const s = { ...one, ...(place ? { isQuiet } : {}) }; return (s.id === now ? { ...(await tableOf(person, s.id)).about(), ...s, last: undefined, isOpen: true } : { ...s, isOpen: false }); })));
     }
     if (name === "/worlds.json") return json((await stories.allWorlds()).filter((w) => w.isShared || w.maker === person.id).map((w) => shownWorld(person, w)));
     if (name === "/create.json") { const bench = await benchOf(person); return json({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(bench), isMaking: bench.isMaking, tells: Object.fromEntries(TELLS.map((code) => [code, LANGUAGES[code]])) }); }

@@ -255,6 +255,7 @@
  "tales.now": "Open now",
  "tales.at": "{who} · {town} · day {day}",
  "tales.first": "The first story",
+ "tales.heard": "People in other stories of this world may tell of your greatest deeds, under your character's name",
  "tales.none": "You have no story yet. Make a world of your own, or begin in one that somebody shares.",
  "worlds.title": "Worlds",
  "worlds.how": "Begin a new story in one of these, with a character of your own. You find it as it was on its first day, whatever others have done there.",

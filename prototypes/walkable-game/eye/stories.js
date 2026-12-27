@@ -81,7 +81,8 @@ async function shelf() {
   $("#tales").replaceChildren(...list.map((s) => {
     const open = el("button", { textContent: t(s.isOpen ? "tales.now" : "tales.open"), disabled: s.isOpen });
     open.addEventListener("click", async () => { try { await ask("/stories/open", { id: s.id }); location.href = "/walk"; } catch (error) { open.textContent = error.message; } });
-    return el("li", { className: "tale" }, el("div", {}, el("b", { textContent: s.title ?? t("tales.first") }), s.who ? el("small", { textContent: t("tales.at", { who: s.who, town: s.town, day: s.day }) }) : null), open);
+    const quiet = s.isQuiet !== undefined && el("input", { type: "checkbox", checked: !s.isQuiet }); if (quiet) quiet.addEventListener("change", async () => { try { await ask("/stories/quiet", { id: s.id, isQuiet: !quiet.checked }); } catch { quiet.checked = !quiet.checked; } });
+    return el("li", { className: "tale" }, el("div", {}, el("b", { textContent: s.title ?? t("tales.first") }), s.who ? el("small", { textContent: t("tales.at", { who: s.who, town: s.town, day: s.day }) }) : null, quiet && el("label", { className: "line" }, quiet, " ", el("small", { textContent: t("tales.heard") }))), open);
   }));
 }
 function forge(title, to) { $("#shelf").hidden = true; $("#forge").hidden = false; $("#title").textContent = document.title = title; go(to); }
