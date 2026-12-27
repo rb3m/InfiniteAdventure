@@ -1,15 +1,12 @@
 // What people remember of the player. The story keeps every turn and who was there; this picks out what one person
 // would still have in mind. A strong impression is kept for good, small talk fades, and being reminded brings it back.
 import { DAY, firstName, hourOf } from "./people.mjs";
-import { fill } from "./story.mjs";
 
 /** How much of each sort is told: what lately passed, what the player's words bring back, where they met, and what is never let go. */
 const LATELY = 4, STALE = 3 * DAY, BROUGHT_BACK = 6, MEETINGS = 8, TRADES = 3, UNMARKED = 12, HOUR = 60, APART = 45;
 const when = (min) => { const h = Math.floor(hourOf(min)), m = Math.floor(min % 60); return `day ${Math.floor(min / DAY)}, ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; };
 
-/** Words too common to bring anything back. */
-const PLAIN = new Set("the and for you your are was were what who how why when where that this with have has had not but can could would should from about into out did does all any one she her his him they them their our there here then than just like will know think see say said tell told talk talking remember some more very well been being get got let yes good now".split(" "));
-const stems = (text) => new Set((text.toLowerCase().match(/\p{L}{3,}/gu) ?? []).filter((w) => !PLAIN.has(w)).map((w) => w.slice(0, 5)));
+const stemsBy = (reads) => (text) => new Set((reads.fold(text).toLowerCase().match(/\p{L}{3,}/gu) ?? []).filter((w) => !reads.COMMON.has(w)).map((w) => w.slice(0, 5)));
 
 /** Who a turn left a strong impression on, as the game master marked it. Older turns have no marks. */
 const isStrong = (t, name) => Boolean(t.strong?.includes(name));
@@ -28,10 +25,10 @@ export function meetings(g, name) {
  * of turns they were there for. `words` are the player's own this turn: they bring back what was said of the same things.
  */
 export function memories(g, name, words = "") {
-  const { S } = g, say = g.story.errand, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined), dealings = S.dealings.filter((d) => d.who === name);
+  const { S } = g, stems = stemsBy(g.reads), say = g.story.errand, letters = S.letters.filter((l) => l.to === name && l.delivered !== undefined), dealings = S.dealings.filter((d) => d.who === name);
   // A letter is never crowded out by lesser things, and nor is a blow by a sale.
   const facts = [
-    ...letters.map((l) => ({ min: l.delivered, text: `FACT: ${fill(say.fact, { f: l.from })}${S.min - l.delivered >= HOUR ? fill(say.read, { says: l.says }) : say.unread}` })),
+    ...letters.map((l) => ({ min: l.delivered, text: `FACT: ${g.say.fill(say.fact, { f: l.from })}${S.min - l.delivered >= HOUR ? g.say.fill(say.read, { says: l.says }) : say.unread}` })),
     ...[...dealings.filter((d) => !d.trades), ...dealings.filter((d) => d.trades).slice(-TRADES)].map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
   ];
   const turns = S.story.filter((t) => t.gist && t.people.includes(name)), first = firstName(name).toLowerCase(), names = new Set([...stems(name), ...[g.S.self, ...g.S.self.was].flatMap((x) => stems(x.name))]);

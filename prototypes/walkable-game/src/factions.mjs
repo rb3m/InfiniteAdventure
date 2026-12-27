@@ -3,7 +3,6 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
 import { mettleOf } from "./fight.mjs";
-import { fill } from "./story.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
 import { castsOf, folkNear } from "./casts.mjs";
 import { isDark } from "./scene.mjs";
@@ -45,14 +44,14 @@ export function targetOf(g, f) {
   return g.ground.building(g.S.factions[f.name].order[g.S.factions[f.name].progress % SEARCHED]);
 }
 
-const the = (b) => `the ${b.kind}`;
+const the = (g, b) => g.say.form("the", g.named(b.kind));
 /** Whoever lives or works there and is not one of `not`. */
 const occupant = (g, b, not = []) => g.data.people.map((p) => p.name).find((n) => !not.includes(n) && !g.S.people[n].leftFor && g.S.people[n].hurt < 4 && [g.S.people[n].work, g.S.people[n].home].includes(b.id));
 
 /** One step of a plan, in the story's words: what happened, and optionally a mark it leaves. `loud` means people talk about it. */
 function stepOf(g, goal, n, words) {
   const step = g.story.moves[goal][n], line = step.alone && !words.who ? step.alone : step.text;
-  return { text: fill(line, words), loud: Boolean(step.loud), ...(step.about ? { about: words[step.about] } : {}), ...(step.mark ? { mark: fill(step.mark, words) } : {}) };
+  return { text: g.say.fill(line, words), loud: Boolean(step.loud), ...(step.about ? { about: words[step.about] } : {}), ...(step.mark ? { mark: g.say.fill(step.mark, words) } : {}) };
 }
 
 /** Writes down a fact, leaves its mark, and notices whether the player is near enough to see or hear it. */
@@ -92,13 +91,13 @@ function takeStep(g, f, x, rng) {
   if (rng() > (isDouble(g, x) ? 0.4 : 0.72)) {
     const isHurt = rng() < 0.25;
     if (isHurt) hurtSomebody(g, x, 1);
-    const say = g.story.events, words = { x, f: f.name, b: the(b) };
-    record(g, { ...base, kind: "failed", loud: true, about: who, text: `${S.people[x].work === b.id ? fill(say.failedAtWork, words) : `${fill(say.failed, words)}${who && who !== x ? fill(say.failedBy, { who }) : ""}`}${isHurt ? say.failedHurt : ""}` });
+    const say = g.story.events, words = { x, f: f.name, b: the(g, b) };
+    record(g, { ...base, kind: "failed", loud: true, about: who, text: `${S.people[x].work === b.id ? g.say.fill(say.failedAtWork, words) : `${g.say.fill(say.failed, words)}${who && who !== x ? g.say.fill(say.failedBy, { who }) : ""}`}${isHurt ? say.failedHurt : ""}` });
     return;
   }
   const refuge = g.castOf(f.name).buildings.find((h) => g.story.refuges.includes(h.kind) && h.id !== b.id && !occupant(g, h)) ?? ground.building(S.people[x].home);
   const neighbour = rng.pick(g.castOf(f.name).people.filter((p) => !f.members.includes(p.name)))?.name ?? x;
-  const step = stepOf(g, f.goal, state.progress, { x, b: the(b), f: f.name, who, sign: f.sign, neighbour, to: the(refuge) });
+  const step = stepOf(g, f.goal, state.progress, { x, b: the(g, b), f: f.name, who, sign: f.sign, neighbour, to: the(g, refuge) });
   state.progress++;
   record(g, { ...base, kind: "step", ...step, text: step.text });
   if (state.progress < STEPS) return;
@@ -110,16 +109,16 @@ function takeStep(g, f, x, rng) {
 function search(g, f, x) {
   const { S, ground } = g, state = S.factions[f.name], b = targetOf(g, f), room = b.id === ground.building(S.thing.room).id ? ground.room(S.thing.room) : ground.hall(b);
   send(g, x, { room: room.id }, STAY);
-  const isHere = room.id === S.thing.room && !S.thing.found && !S.thing.holder, base = { faction: f.name, who: x, building: b.id, room: room.id, kind: "search" }, say = g.story.events, words = { x, room: room.kind, b: the(b), target: f.target };
+  const isHere = room.id === S.thing.room && !S.thing.found && !S.thing.holder, base = { faction: f.name, who: x, building: b.id, room: room.id, kind: "search" }, say = g.story.events, words = { x, room: g.named(room.kind), b: the(g, b), target: g.named(f.target) };
   state.progress++;
   if (isHere) {
     S.thing.holder = x;
     state.done = true;
-    record(g, { ...base, loud: false, mark: fill(say.foundMark, words), text: fill(say.found, words) });
+    record(g, { ...base, loud: false, mark: g.say.fill(say.foundMark, words), text: g.say.fill(say.found, words) });
     return;
   }
   if (room.id === S.thing.room) state.suspects = true;
-  record(g, { ...base, loud: S.min % 3 !== 0, about: occupant(g, b, f.members), mark: fill(say.searchedMark, words), text: fill(say.searched, words) });
+  record(g, { ...base, loud: S.min % 3 !== 0, about: occupant(g, b, f.members), mark: g.say.fill(say.searchedMark, words), text: g.say.fill(say.searched, words) });
 }
 
 function brawl(g, f, x, enemy, rng) {
@@ -129,8 +128,8 @@ function brawl(g, f, x, enemy, rng) {
   hurtSomebody(g, loser, 1);
   const state = g.S.factions[enemy.name], isSetBack = loser === y && state.progress > 0 && !state.done && enemy.goal !== "find";
   if (isSetBack) state.progress--;
-  const say = g.story.events, words = { x, y, b: the(b), f: f.name, enemy: enemy.name, loser };
-  record(g, { faction: f.name, who: x, about: y, building: b.id, kind: "brawl", loud: true, mark: say.brawlMark, text: `${fill(say.brawl, words)}${isSetBack ? fill(say.brawlSetBack, words) : ""}` });
+  const say = g.story.events, words = { x, y, b: the(g, b), f: f.name, enemy: enemy.name, loser };
+  record(g, { faction: f.name, who: x, about: y, building: b.id, kind: "brawl", loud: true, mark: say.brawlMark, text: `${g.say.fill(say.brawl, words)}${isSetBack ? g.say.fill(say.brawlSetBack, words) : ""}` });
 }
 
 /** One faction's turn to act. Called by the clock every two hours, in rotation. */
@@ -164,7 +163,7 @@ export function serve(g, slot) {
     const b = careless ? rng.pick(g.castOf(x).buildings.filter((h) => { const d = far(g.ground.door(h), placeOf(careless)); return d > 8 && d < WINDOW; }).concat(g.ground.building(S.people[y].work))) : g.ground.building(S.people[y].work);
     const witness = about.filter((n) => far(placeOf(n), g.ground.door(b)) < WINDOW);
     send(g, x, { at: g.ground.door(b) }, 40); send(g, y, { at: g.ground.door(b) }, 40);
-    record(g, { faction: g.factionOf(x), who: x, about: y, building: b.id, kind: "meeting", secret: true, witness: witness.length ? rng.pick(witness) : null, text: fill(g.story.events.meeting, { x, y, b: the(b) }) });
+    record(g, { faction: g.factionOf(x), who: x, about: y, building: b.id, kind: "meeting", secret: true, witness: witness.length ? rng.pick(witness) : null, text: g.say.fill(g.story.events.meeting, { x, y, b: the(g, b) }) });
   }
   for (const d of S.deals) {
     if (d.meant !== false || d.sold || S.min - d.min < 4 * 60 || !isFree(d.with) || !trueSide(g, d.with)) continue;
@@ -173,14 +172,14 @@ export function serve(g, slot) {
     if (S.node.room && g.ground.building(S.node.room) === b) continue;
     d.sold = true;
     send(g, d.with, { room }, 40);
-    record(g, { faction: g.factionOf(d.with), who: d.with, about: null, building: b.id, room, kind: "sold", secret: true, witness: g.faction(trueSide(g, d.with)).members.find((n) => n !== d.with) ?? null, text: fill(g.story.events.sold, { x: d.with, side: trueSide(g, d.with), you: g.called, what: d.what }) });
+    record(g, { faction: g.factionOf(d.with), who: d.with, about: null, building: b.id, room, kind: "sold", secret: true, witness: g.faction(trueSide(g, d.with)).members.find((n) => n !== d.with) ?? null, text: g.say.fill(g.story.events.sold, { x: d.with, side: trueSide(g, d.with), you: g.called, what: d.what }) });
   }
 }
 
 /** What is in a letter, or whatever this story's errands are. It exists before anybody thinks of opening it. */
 function letterSays(g, f, to) {
   const theirs = g.data.factions.find((o) => o.members.includes(to)), { says } = g.story.errand, kind = f.goal === "oust" && to === f.target ? "oust" : theirs && theirs.name === f.enemy ? "enemy" : theirs && f.enemy ? "ally" : "other";
-  return fill(says[kind], { f: f.name, to, enemy: f.enemy, grudge: f.grudge, wish: wishOf(g, f), you: g.called });
+  return g.say.fill(says[kind], { f: f.name, to, enemy: f.enemy, grudge: f.grudge, wish: wishOf(g, f), you: g.called });
 }
 
 const HOUR = 60;
@@ -214,18 +213,18 @@ function askOf(g, f, rng) {
   const { S } = g, state = S.factions[f.name], isHolding = Boolean(g.thingName) && S.carried.includes(g.thingName), theirs = S.letters.filter((l) => l.from === f.name);
   const isTime = (kind) => S.min - (state.came?.[kind] ?? -Infinity) >= AGAIN[kind], hasHeard = S.min - (state.stirred ?? -Infinity) >= WORD_TRAVELS;
   const isOnce = (kind) => (state.times?.[kind] ?? 0) < AT_MOST;
-  const say = g.story.visits, words = { f: f.name, target: f.target, wish: wishOf(g, f).replace(/\.$/, ""), why: f.why.replace(/\.$/, "") };
+  const say = g.story.visits, words = { f: f.name, target: g.named(f.target), wish: wishOf(g, f).replace(/\.$/, ""), why: f.why.replace(/\.$/, "") };
   // Somebody who came here with no ties, or has shed them, is nobody's business until they make themselves so.
   const isUndecided = g.choice && !S.isDone, isInvolved = (S.ties && !S.isDone) || state.asked > 0 || f.members.some((n) => S.known.members.includes(n)) || state.feel !== 0 || state.suspects || isHolding;
   // Nor of anybody they keep walking away from, unless it is in anger.
   if (!isInvolved || (state.missed >= AT_MOST && state.feel > -2)) return null;
-  if (state.asked === 0 && isUndecided && S.ties) return { kind: "survey", text: fill(say.survey, words) };
-  if (state.feel <= -2 && isReckoning(g, f, hasHeard, isTime)) return { kind: "reckoning", text: fill(say.reckoning, words) };
-  if (state.feel <= -2) return hasHeard && isTime("warning") ? { kind: "warning", text: fill(say.warning, words) } : null;
-  if (f.goal === "find" && (state.suspects || isHolding) && !state.done && isOnce("demand") && isTime("demand")) return { kind: "demand", text: fill(say.demand, words) };
+  if (state.asked === 0 && isUndecided && S.ties) return { kind: "survey", text: g.say.fill(say.survey, words) };
+  if (state.feel <= -2 && isReckoning(g, f, hasHeard, isTime)) return { kind: "reckoning", text: g.say.fill(say.reckoning, words) };
+  if (state.feel <= -2) return hasHeard && isTime("warning") ? { kind: "warning", text: g.say.fill(say.warning, words) } : null;
+  if (f.goal === "find" && (state.suspects || isHolding) && !state.done && isOnce("demand") && isTime("demand")) return { kind: "demand", text: g.say.fill(say.demand, words) };
   const arrived = theirs.find((l) => l.delivered !== undefined && !l.thanked && S.min >= answerDue(g, l));
-  if (arrived && isTime("thanks")) return { kind: "thanks", to: arrived.to, text: fill(g.story.errand.thanks, { to: arrived.to, first: firstName(arrived.to) }) };
-  return errandOf(g, f, rng, theirs, isTime) ?? (isUndecided && S.ties && isOnce("press") && isTime("press") && isTime("survey") && !S.survey[f.name] ? { kind: "press", text: fill(say.press, words) } : null);
+  if (arrived && isTime("thanks")) return { kind: "thanks", to: arrived.to, text: g.say.fill(g.story.errand.thanks, { to: arrived.to, first: firstName(arrived.to) }) };
+  return errandOf(g, f, rng, theirs, isTime) ?? (isUndecided && S.ties && isOnce("press") && isTime("press") && isTime("survey") && !S.survey[f.name] ? { kind: "press", text: g.say.fill(say.press, words) } : null);
 }
 
 /** Something new to ask, unless they are still waiting for the last thing. */
@@ -234,13 +233,13 @@ function errandOf(g, f, rng, theirs, isTime) {
   // A letter held out and not taken is waited for a day.
   const isOffered = (l) => S.min - (l.min ?? 0) < DAY && Object.values(S.offers).some((list) => list.includes(l.item));
   if (theirs.some((l) => l.delivered === undefined && (S.carried.includes(l.item) || isOffered(l)))) return null;
-  if (f.goal === "find" && !state.done) return isTime("help") && (state.times?.help ?? 0) < AT_MOST ? { kind: "help", text: fill(g.story.visits.help, { f: f.name, target: f.target }) } : null;
+  if (f.goal === "find" && !state.done) return isTime("help") && (state.times?.help ?? 0) < AT_MOST ? { kind: "help", text: g.say.fill(g.story.visits.help, { f: f.name, target: g.named(f.target) }) } : null;
   // Letters never taken, or taken and laid aside, are an answer too.
   if (theirs.filter((l) => l.delivered === undefined && !S.carried.includes(l.item)).length >= AT_MOST) return null;
   const fresh = g.castOf(f.name).people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
   if (!fresh.length || !isTime("letter")) return null;
   const to = rng.pick(fresh).name;
-  return { kind: "letter", to, says: letterSays(g, f, to), text: fill(g.story.errand.ask, { to, f: f.name }) };
+  return { kind: "letter", to, says: letterSays(g, f, to), text: g.say.fill(g.story.errand.ask, { to, f: f.name }) };
 }
 
 /** How much money draws a robber, how likely one is in any hour of the dark, and how long before there is another. */

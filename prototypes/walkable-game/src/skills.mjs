@@ -29,7 +29,7 @@ function madeUpFault(g, s) {
   if (typeof s?.name !== "string" || !NAME.test(s.name.trim())) return message("no.skill-name");
   if (typeof s.what !== "string" || !s.what.trim() || s.what.length > LONGEST) return message("no.skill-what", { skill: s.name.trim() });
   if (!STATS.includes(s.stat)) return message("no.skill-stat", { skill: s.name.trim() });
-  const isLike = (x) => plain(x.name) === plain(s.name) || (x.words && new RegExp(`\\b(?:${x.words})`, "i").test(`${s.name} ${s.what}`));
+  const isLike = (x) => plain(x.name) === plain(s.name) || (x.words && new RegExp(`\\b(?:${x.words})`, "i").test(g.reads.fold(`${s.name} ${s.what}`)));
   return listed(g).some(isLike) ? message("no.skill-taught", { skill: s.name.trim() }) : null;
 }
 
@@ -133,9 +133,6 @@ export function lockLook(g, dice, id) {
 export const triedLock = (g, id) => { g.S.picked[id] = today(g); };
 export const lockWords = (g, s, id) => { if (!g.skills) return ""; const x = lockLook(g, s.dice, id); return ` If they try to pick the lock: ${x.can ? `${x.opens ? "it opens without a sound" : "it does not give today"} (list pick, either way)` : `it cannot be done, since ${x.why}`}.`; };
 
-/** Whether the player is asking somebody, rather than speaking of the thing in passing. */
-const ASKS = /\?|\b(ask|asks|know|knows|teach|learn|show|tell|who|skill|skilled|help)\b/i;
-
 // --- What the game master is told ---
 
 export function skillLines(g, s) {
@@ -154,7 +151,7 @@ export function teachingLines(g, s, id, name) {
     if (has(g, x.name) || g.S.known.adepts.includes(x.name) || !who || g.S.people[who].hurt >= 4) continue;
     const feel = g.S.people[name].feel ?? 0, tell = () => s.put("r", { cls: "adept", name: who, skill: x.name, by: name });
     // It is not brought up unasked, and never owned to in company.
-    if (!new RegExp(`\\b(?:${x.words ?? x.name})`, "i").test(s.words ?? "") || !ASKS.test(s.words)) continue;
+    if (!new RegExp(`\\b(?:${x.words ?? x.name})`, "i").test(g.reads.fold(s.words ?? "")) || !g.reads.ASKS.test(g.reads.fold(s.words))) continue;
     if (who === name) keeps.push(`${id} is skilled in ${x.name}, and hides it. ${s.people.length > 1 ? `With others here, ${id} denies it` : feel >= TRUSTED ? `If the player asks about it when nobody else is by, ${id} owns up, and might teach them (tell ${tell()})` : `${id} denies it, whoever asks: they do not trust the player enough`}`);
     else if (gossips(g, x).includes(name)) keeps.push(`${id} believes that ${who} is skilled in ${x.name}. ${s.people.length === 1 && (feel >= FRIEND || s.rolls.charm.normal) ? `If the player asks who might know of such things, ${id} says so under their breath (tell ${tell()})` : `${id} will not say so this turn`}`);
   }

@@ -67,7 +67,7 @@ function inside(g) {
 function personView(g, name, isHere) {
   const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name);
   return {
-    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? p.role : null,
+    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? g.roleOf(name) : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
     ...(isHere && one.hurt < 3 && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
@@ -102,7 +102,7 @@ export function view(g) {
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
     seed: S.seed, wandered: S.wandered.length, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
-    title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
+    named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
     self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),

@@ -2,6 +2,7 @@
 // kit as its ground, may take any part from another, and lays its own story over them. Nothing here knows any kit by name.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { nameIn } from "../eye/bag.js";
+import { DEFAULT, storyWords } from "./words.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 
 const HERE = new URL("../", import.meta.url), read = (path) => JSON.parse(readFileSync(new URL(path, HERE), "utf8"));
@@ -97,12 +98,12 @@ function furnishedHas(recipe, words) {
 
 /** The names and the traveller a world needs before anybody has written them, out of its own lists. */
 export function nameless(parts, seed) {
-  const rng = random(seed, "nameless"), { starts, ends } = parts.wild.towns, places = rng.shuffle(starts.flatMap((a) => ends.map((b) => `${a}${b}`))), [region, town, farmland, forest, heath, water, ...beyond] = places, { folk } = parts, carries = rng.shuffle(parts.life.loose.indoors).slice(0, 3);
+  const say = storyWords(parts.language?.code ?? DEFAULT), rng = random(seed, "nameless"), { starts, ends } = parts.wild.towns, places = rng.shuffle(starts.flatMap((a) => ends.map((b) => `${a}${b}`))), [region, town, farmland, forest, heath, water, ...beyond] = places, { folk } = parts, carries = rng.shuffle(parts.life.loose.indoors).slice(0, 3);
   // Whatever the world says for itself stands.
   return laidOver({
-    recipe: { region: { name: region, sentence: `${parts.recipe.kinds.forest.look} ${parts.recipe.kinds.heath.look}`, creek: { name: `${water} water` }, beyond: beyond.slice(0, 4) }, kinds: { town: { name: town }, farmland: { name: farmland }, forest: { name: forest }, heath: { name: heath } } },
-    life: { player: { name: `${rng.pick([...folk.women, ...folk.men])} ${rng.pick(folk.surnames)}`, who: "A traveller with no business here but their own.", carries, ties: false } },
-    story: { title: region, called: "the traveller", suggested: { might: 5, wits: 5, charm: 5, guile: 5 } },
+    recipe: { region: { name: region, sentence: `${parts.recipe.kinds.forest.look} ${parts.recipe.kinds.heath.look}`, creek: { name: say("creek.name", { name: water }) }, beyond: beyond.slice(0, 4) }, kinds: { town: { name: town }, farmland: { name: farmland }, forest: { name: forest }, heath: { name: heath } } },
+    life: { player: { name: `${rng.pick([...folk.women, ...folk.men])} ${rng.pick(folk.surnames)}`, who: say("self.stranger"), carries, ties: false } },
+    story: { title: region, called: say("self.traveller"), suggested: { might: 5, wits: 5, charm: 5, guile: 5 } },
   }, parts);
 }
 

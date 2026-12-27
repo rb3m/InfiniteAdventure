@@ -14,6 +14,8 @@ dress(); offerLanguages();
 const lang = document.documentElement.lang || here, known = await ask("/create.json"), named = (x) => x[lang] ?? x.en;
 let draft = { dials: {}, you: {}, archetypes: [], changes: [] }, made = known.made, at = 0, isBusy = false;
 try { draft = { ...draft, ...JSON.parse(localStorage[KEPT] ?? "{}") }; } catch { /* a spoilt draft is no draft */ }
+if (!Object.hasOwn(known.tells, draft.language ?? "")) draft.language = Object.hasOwn(known.tells, lang) ? lang : "en";
+if (made && made.language !== draft.language) made = null;
 const keep = () => { localStorage[KEPT] = JSON.stringify(draft); };
 
 const field = (label, input, how = null) => el("label", { className: "field" }, el("span", { textContent: t(label) }), input, how && el("small", { textContent: t(how) }));
@@ -32,12 +34,19 @@ async function draw(isPlain) {
   show();
 }
 
+/** The language of the story itself. A world is written in it, so another one means another world. */
+function tongue() {
+  const list = el("select", {}, ...Object.entries(known.tells).map(([value, name]) => el("option", { value, textContent: name, lang: value })));
+  list.value = draft.language; list.addEventListener("change", () => { draft.language = list.value; if (made?.language !== list.value) made = null; keep(); foot(); });
+  return list;
+}
+
 const STEPS = [
   () => [...head("forge.idea", "forge.idea-how"), el("div", { className: "cards" }, ...known.archetypes.map((a) => {
     const i = el("input", { type: "checkbox", checked: draft.archetypes.includes(a.id) }), n = draft.archetypes.indexOf(a.id);
     i.addEventListener("change", () => { draft.archetypes = i.checked ? [...draft.archetypes, a.id].slice(-2) : draft.archetypes.filter((x) => x !== a.id); keep(); show(); $(`[data-id="${a.id}"] input`)?.focus(); });
     const card = el("label", { className: "card" }, i, el("b", { textContent: named(a.name) }), el("span", { textContent: named(a.about) }), n >= 0 && draft.archetypes.length > 1 ? el("i", { textContent: String(n + 1) }) : null); card.dataset.id = a.id; return card;
-  })), field("forge.words", line(() => draft.idea, (v) => { draft.idea = v; }, "forge.words-hint"), "forge.words-how"), el("p", { className: "how", textContent: t("forge.english") })],
+  })), field("forge.words", line(() => draft.idea, (v) => { draft.idea = v; }, "forge.words-hint"), "forge.words-how"), field("forge.told-in", tongue(), "forge.told-how")],
   () => [...head("forge.tone", "forge.tone-how"), ...known.dials.map((k) => { const out = el("output", { textContent: draft.dials[k] ?? 5 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.dials[k] ?? 5 }); i.addEventListener("input", () => { draft.dials[k] = Number(i.value); out.textContent = i.value; keep(); }); return el("label", { className: "dial" }, el("span", { textContent: t(`forge.${k}`) }), i, out); }),
     el("div", { className: "row" }, ...[["forge.real", "isReal"], ["forge.believed", "isBelieved"]].map(([words, k]) => el("div", {}, el("span", { textContent: t(words) }), choice(k, [[null, "forge.as-dial"], [true, "forge.yes"], [false, "forge.no"]], draft[k] ?? null, (v) => { draft[k] = v; }))), el("div", {}, el("span", { textContent: t("forge.dice") }), choice("hardness", known.hardness.map((h) => [h, `forge.${h}`]), draft.hardness ?? "standard", (v) => { draft.hardness = v; })))],
   () => [...head("forge.wishes", "forge.wishes-how"), line(() => draft.wishes, (v) => { draft.wishes = v; }, "forge.wishes-hint", 500, "textarea")],

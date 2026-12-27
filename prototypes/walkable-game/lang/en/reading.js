@@ -1,0 +1,59 @@
+// What English words mean to the game: sums, offers, promises, threats, and slips of the tongue. The server reads what the
+// player types and what the game master writes with these; nothing here is ever shown.
+
+/** The text as every rule below gets it, and as names are looked for in it. */
+export const fold = (text) => text;
+/** Whether whoever writes in this language must also say what they call a thing, besides its fixed English name. */
+export const needsNames = false;
+
+// --- Sums of money ---
+
+const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+/** A number on its own, and one before the word for a coin, where "a" is one as well. */
+export const PLAIN_NUMBER = `\\d{1,5}|(?:${TENS.join("|")})(?:[- ](?:${ONES.slice(1, 10).join("|")}))?|${[...ONES].reverse().join("|")}`, NUMBER = `${PLAIN_NUMBER}|a dozen|an?`;
+export function numberOf(word) {
+  const w = word.toLowerCase();
+  if (/^\d/.test(w)) return Number(w);
+  if (/^an?$/.test(w)) return 1; if (w === "a dozen") return 12;
+  const [a, b] = w.split(/[- ]/), ten = TENS.indexOf(a);
+  return ten < 0 ? ONES.indexOf(a) : (ten + 2) * 10 + (b ? ONES.indexOf(b) : 0);
+}
+/** What joins two coins into one sum, what takes a sum back, and what may follow a bare number that is an offer. */
+export const AND = "and", NOT_BEFORE = /\b(?:not|never)\s+$/i, AFTER_OFFER = "for|and|or|then|if|each|apiece|is|no more|now";
+/** A number too common to be an offer by itself. */
+export const isLoose = (word) => word.toLowerCase() === "one";
+export const MANY = /\b(all|every|both|some|several|few|couple|pair|more|rest|lot)\b/i, EACH = /\b(each|apiece)\b/i, ALL_OF_IT = /\b(all|everything|every|purse)\b/i, THE_REST = /\b(all|everything|every|purse|rest)\b/i, MONEY = "coins?|money|purse";
+
+// --- What the player means ---
+
+/** Nobody dies by the game master's own notion: the player's words have to be about killing. */
+const MEANS_DEATH = /\b(kill|murder|slay|execut|finish|throat|dead|death|die|stab|strangl|throttl|smother|drown|behead|hang|shoot|end (him|her|them|it)|run (him|her|them) through)/i, SPARES = /\b(not|never|no|without|cannot|spare|instead of|rather than)\b|n['’]t\b/i;
+/** A sentence that is about killing, and not about leaving it be. */
+export const saysDeath = (words) => words.split(/[.!?;\n]+/).some((x) => MEANS_DEATH.test(x) && !SPARES.test(x));
+/** Said to be done with no weapon at all. */
+export const UNARMED = /\b(bare[- ]?(hand|fist|knuckle)|(my|a) fists?|punch|kick|slap|headbutt|elbow|knee)/i;
+/** The player's own words for a promise, and the game master's for there being none. */
+export const PROMISES = /\b(i['’]ll|i will|i shall|i promise|let me|owe|favou?r|in return|in exchange|you have my word)\b/i, NOTHING = /^\W*(nothing|none|no|n\/?a|null)\b/i;
+export const PUTS_IN = /\b(put|leave|keep|deposit|store|stow|look after|hold|save|bank|entrust|hand|add|lodge)\b/i, COMES_BACK = /\b(out|back|withdraw)\b/i;
+const TAKES_OUT = /\b(take|withdraw|draw|fetch|get|have|give me|collect|return)\b/i;
+/** Whether money is to come out: that is what is spoken of first, or all that is spoken of. "Take this and keep it safe" is neither. */
+export const isTakingOut = (words) => { const a = words.search(TAKES_OUT), b = words.search(PUTS_IN); return a >= 0 ? (b < 0 || a < b) && !/\b(safe|look after)\b/i.test(words) : b < 0 && /\b(need|want|back|out)\b/i.test(words); };
+/** Whether the player is asking somebody, rather than speaking of the thing in passing. */
+export const ASKS = /\?|\b(ask|asks|know|knows|teach|learn|show|tell|who|skill|skilled|help)\b/i;
+
+// --- What the game master wrote ---
+
+/** Words worth looking for, to see whether something made it into the telling. */
+export const strongWords = (text) => text.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4);
+/** Somebody who comes for a fight has to be heard to say so. */
+export const THREAT = /money|purse|coin|pence|fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|settle|answer for|hiding|thrash/;
+export const COMPASS = /\b(north|south|east|west)(ern|ward|wards|erly)?\b/i;
+/** The directions as code puts them in, made to fit whatever stood before them. */
+export const fitWhere = (telling) => telling.replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
+/** Whether a sentence that names a side has somebody own to serving it. */
+export const ownsUp = (x) => /\b(i|i'm|i am|my|we|our)\b/.test(x) && /\b(serve|work(ing)? for|answer to|belong to|stand with|loyal to|one of|paid by|true)\b/.test(x) && !/\b(not|never|no|nor|hardly|as if)\b|n't/.test(x);
+/** The word of a thing's name that people would use for it. */
+export const headOf = (bareName) => bareName.split(" ").at(-1);
+
+/** Words too common to bring anything back to anybody. */
+export const COMMON = new Set("the and for you your are was were what who how why when where that this with have has had not but can could would should from about into out did does all any one she her his him they them their our there here then than just like will know think see say said tell told talk talking remember some more very well been being get got let yes good now".split(" "));

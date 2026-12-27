@@ -32,37 +32,29 @@ export function countUp(g, S) {
   S.coins = S.carried.reduce((n, k) => n + coinsIn(g, k), 0); S.carried = S.carried.filter((k) => !coinsIn(g, k));
 }
 
-const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
-const NUMBER = `\\d{1,5}|(?:${TENS.join("|")})(?:[- ](?:${ONES.slice(1, 10).join("|")}))?|${[...ONES].reverse().join("|")}|a dozen|an?`;
-function numberOf(word) {
-  const w = word.toLowerCase();
-  if (/^\d/.test(w)) return Number(w);
-  if (/^an?$/.test(w)) return 1; if (w === "a dozen") return 12;
-  const [a, b] = w.split(/[- ]/), ten = TENS.indexOf(a);
-  return ten < 0 ? ONES.indexOf(a) : (ten + 2) * 10 + (b ? ONES.indexOf(b) : 0);
-}
 /** Every sum of money somebody names, in the smallest coin: "a shilling and two pence" is one sum. */
-export function sumsIn(g, text) {
-  const { units } = g.trade.coin, unit = Object.keys(units).join("|"), one = `(?:${NUMBER})\\s+(?:${unit})`;
-  return [...text.matchAll(new RegExp(`\\b${one}(?: and ${one}| ${one})*\\b`, "gi"))].filter((m) => !/\b(?:not|never)\s+$/i.test(text.slice(0, m.index)))
+export function sumsIn(g, said) {
+  const { units } = g.trade.coin, { NUMBER, numberOf, AND, NOT_BEFORE, fold } = g.reads, text = fold(said), unit = Object.keys(units).join("|"), one = `(?:${NUMBER})\\s+(?:${unit})`;
+  return [...text.matchAll(new RegExp(`\\b${one}(?: ${AND} ${one}| ${one})*\\b`, "gi"))].filter((m) => !NOT_BEFORE.test(text.slice(0, m.index)))
     .map((m) => [...m[0].matchAll(new RegExp(`\\b(${NUMBER})\\s+(${unit})\\b`, "gi"))].reduce((n, [, a, u]) => n + numberOf(a) * Object.entries(units).find(([w]) => new RegExp(`^(?:${w})$`, "i").test(u))[1], 0));
 }
 /** What the player offers or asks. A bare number counts only where it cannot be a number of things. */
-export function offerIn(g, text) {
-  const [sum] = sumsIn(g, text);
+export function offerIn(g, said) {
+  const { PLAIN_NUMBER, numberOf, AFTER_OFFER, isLoose, fold } = g.reads, text = fold(said), [sum] = sumsIn(g, text);
   if (sum !== undefined) return sum;
-  const bare = [...text.matchAll(new RegExp(`\\b(${NUMBER.replace("|a dozen|an?", "")})\\b(?=\\s*(?:$|[.,;!?"”]|(?:for|and|or|then|if|each|apiece|is|no more|now)\\b))`, "gi"))].filter((m) => m[1].toLowerCase() !== "one").map((m) => numberOf(m[1]));
+  const bare = [...text.matchAll(new RegExp(`\\b(${PLAIN_NUMBER})\\b(?=\\s*(?:$|[.,;!?"”]|(?:${AFTER_OFFER})\\b))`, "gi"))].filter((m) => !isLoose(m[1])).map((m) => numberOf(m[1]));
   return bare.length === 1 ? bare[0] : null;
 }
 
 /** How many of one thing the player's words can stand for: a number of things, or any number for "all" or "some"; otherwise one. */
-export function countIn(g, text) {
-  if (/\b(all|every|both|some|several|few|couple|pair|more|rest|lot)\b/i.test(text)) return Infinity;
+export function countIn(g, said) {
+  const { NUMBER, numberOf, MANY, fold } = g.reads, text = fold(said);
+  if (MANY.test(text)) return Infinity;
   const unit = Object.keys(g.trade.coin.units).join("|");
   return Math.max(1, ...[...text.matchAll(new RegExp(`\\b(${NUMBER})\\s+(?!(?:${unit})\\b)(?=\\p{L})`, "giu"))].map((m) => numberOf(m[1])));
 }
 /** The most the player has said they would pay this turn, for all of it together. "Two at 3 pence each" is six. */
-export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g, text); return offer === null ? Infinity : /\b(each|apiece)\b/i.test(text) ? offer * n : offer; }
+export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g, text); return offer === null ? Infinity : g.reads.EACH.test(g.reads.fold(text)) ? offer * n : offer; }
 
 // --- Shops ---
 
@@ -293,7 +285,7 @@ export const wrongSums = (g, s, telling) => (s.shops?.length ? [...new Set(sumsI
 
 /** If a made-up price slips through all the same, code sets it right: what the things spoken of really cost. */
 export function trueSums(g, s, telling) {
-  const said = telling.toLowerCase(), told = s.shops.flatMap((name) => Object.entries(shopOf(g, name).goods).filter(([k, n]) => n > 0 && said.includes(nameIn(g.things, k).split(" ").at(-1))).map(([k]) => [k, priceOf(g, name, k)])).filter(([, p]) => p !== null);
+  const { fold, headOf } = g.reads, said = fold(telling).toLowerCase(), told = s.shops.flatMap((name) => Object.entries(shopOf(g, name).goods).filter(([k, n]) => n > 0 && said.includes(headOf(g.reads.needsNames ? g.say.form("bare", g.named(k)) : nameIn(g.things, k)))).map(([k]) => [k, priceOf(g, name, k)])).filter(([, p]) => p !== null);
   return told.length ? g.say("trade.stands", { prices: told.map(([k, p]) => `${g.named(k)}, ${pence(g, p)}`).join("; ") }) : g.say("trade.unsettled");
 }
 

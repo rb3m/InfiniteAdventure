@@ -77,7 +77,7 @@ function someone(folk, { role, wears, hat }, kind, i, rng) {
 }
 
 /** Two towns a very long way apart may have somebody of one name. Whoever is met second goes by their town as well. */
-const named = (g, id, people) => people.map((p) => (g.S.people[p.name] ? { ...p, name: `${p.name} of ${g.ground.wild.townName(id)}` } : p));
+const named = (g, id, people) => people.map((p) => (g.S.people[p.name] ? { ...p, name: g.say("name.of-town", { name: p.name, town: g.ground.wild.townName(id) }) } : p));
 
 /** Gives a town its people, and everything the game keeps about each of them. There is one lost thing in a world, so nobody here seeks another. */
 export function settle(g, id, { people: folk, factions: all = [] }) {

@@ -1,0 +1,100 @@
+{
+ "names": {
+  "tree": "un árbol", "trees": "unos árboles", "thicket": "un matorral", "thickets": "unos matorrales", "rock": "una roca", "rocks": "unas rocas",
+  "walled yard": "un patio con muros", "door key": "una llave de puerta", "sealed letter": "una carta sellada", "a sealed letter for {to}": "una carta sellada para {to}",
+  "the mouth of the {way}": "la boca de {way:the}"
+ },
+ "story": {
+  "waking": { "found": "Te hallaron sin sentido y te llevaron a {place:the}", "poorer": "; te falta esto: {what}" },
+  "robbery": {
+   "ask": "a robarle a quien juega: quiere todo el dinero que lleve encima, ahora mismo y sin ruido",
+   "foughtOff": "{you} derribó a {who}, que había intentado robarle en la oscuridad"
+  },
+  "visits": {
+   "warning": "para advertirte que {f} están hartos de que te metas en sus asuntos, y que más te vale irte de aquí",
+   "reckoning": "porque ya te lo advirtieron y no has hecho caso: {f} están hartos, y quieren que te den una paliza",
+   "demand": "porque {f} creen que tienes {target}; lo quieren, y van a pedirlo por las buenas una sola vez",
+   "help": "para preguntarte, de parte de {f}, si te has topado con {target} en tus andanzas, y prometerte un favor a cambio"
+  },
+  "errand": {
+   "word": "carta",
+   "ask": "para pedirte que le lleves una carta sellada a {to}, de parte de {f}, y que no digas nada",
+   "thanks": "para darte las gracias por llevarle la carta a {to}. Solo saben que llegó, y se preguntan si {first} dijo algo; no esperan respuesta por escrito",
+   "says": {
+    "oust": "Vete antes de que acabe el mes, y nadie preguntará qué fue del dinero. Quédate, y preguntarán todos. {f:The}.",
+    "enemy": "Sabemos en qué andan. Déjenlo ya, y no se hablará más de esto: «{grudge}» {f:The}.",
+    "ally": "Su gente y la nuestra tienen el mismo problema con {enemy}. Hablen bien de nosotros con {you}, y nosotros hablaremos bien de ustedes. {f:The}.",
+    "other": "No le debes nada a nadie, así que a ti te van a creer. Dile a {you} lo que te hemos contado: {wish} {f:The}."
+   },
+   "brought": "Le llevaste a {to} la carta de {f}",
+   "fact": "quien juega le trajo la carta sellada de {f}",
+   "read": ". Ya la leyó; dice: {says} Puede hablar de ella, irse por las ramas o callarse, y delante de otros dice lo menos posible",
+   "unread": ", y todavía no la ha leído",
+   "sent": "sabe que su bando le mandó a {to} una carta sellada, y quién la llevó",
+   "closed": "sellada; quien juega no sabe qué dice. Si la abre, y solo entonces, dice: {says} El sello roto se va a notar"
+  },
+  "deeds": {
+   "forced": "{you} forzó una puerta en {place:the}",
+   "struck": "{you} golpeó a {who}",
+   "beaten": "{you} golpeó a {who} hasta dejarle sin sentido",
+   "killed": "{you} mató a {who}",
+   "foughtOff": "{you} derribó a {who}, que venía de parte de {f} a darle una paliza",
+   "handed": "{you} encontró {thing} y se lo entregó a {who}",
+   "stole": "{you} se llevó {thing} de {piece:the}, en {place:the}",
+   "broke": "{you} rompió la cerradura de {piece:the}, en {place:the}",
+   "picked": "vieron a {you} abrir sin llave la cerradura de {piece:the}, en {place:the}"
+  },
+  "yours": {
+   "struck": "Golpeaste a {who}",
+   "beaten": "Golpeaste a {who} hasta dejarle sin sentido",
+   "killed": "Mataste a {who}",
+   "handed": "Encontraste {thing} y se lo entregaste a {who}"
+  },
+  "moves": {
+   "hold": [
+    { "text": "{x} dio dos vueltas alrededor de {b}, contando las ventanas y apuntando en una libreta" },
+    { "text": "{x} le exigió a {who} que entregara a {f} la llave de {b}", "alone": "{x} se plantó delante de {b} a decirle a todo el mundo que eso es de {f}", "loud": true, "about": "who" },
+    { "text": "{x} colgó {sign} en la puerta de {b}, como señal de {f}", "loud": true, "mark": "en la puerta cuelga {sign}" },
+    { "text": "{x} metió un arcón y un banco en {b} en nombre de {f}, y ahí se quedó", "loud": true, "mark": "alguien se ha instalado: hay un arcón y un banco ajenos justo al entrar" },
+    { "text": "{f} se quedaron con {b}; {x} cuida ahora la puerta de día", "loud": true, "mark": "hay quien cuida la puerta, y le han atornillado un pasador nuevo" }
+   ],
+   "oust": [
+    { "text": "{x} fue de puerta en puerta diciendo que {who} le hace trampa a la gente honrada", "loud": true, "about": "who" },
+    { "text": "{x} dejó {sign} y la palabra FUERA en {b}, donde trabaja {who}", "loud": true, "about": "who", "mark": "aquí han pintado la palabra FUERA, con {sign}" },
+    { "text": "{x} le dijo a todo el mundo que quien le venda a {who} aunque sea un mendrugo se las verá con {f}", "loud": true, "about": "who" },
+    { "text": "{x} rompió los postigos de {b}, y {who} pasó la noche en vela con la puerta atrancada", "loud": true, "about": "who", "mark": "los postigos están rotos, y las astillas son recientes" },
+    { "text": "{who} cedió ante {f}, empacó todo y se fue de {b} a {to}", "loud": true, "about": "who", "mark": "vaciaron el lugar a toda prisa; unas huellas de carga se alejan" }
+   ],
+   "grow": [
+    { "text": "{x} midió el terreno junto a {b} con una cuerda de nudos", "mark": "cuatro estacas nuevas y una cuerda de nudos marcan un terreno al lado" },
+    { "text": "{x} le cobró el doble a {neighbour} en {b}, por el bien de {f}", "loud": true, "about": "neighbour" },
+    { "text": "{x} mandó descargar un montón de piedra labrada junto a {b}", "loud": true, "mark": "al lado hay un montón de piedra recién labrada" },
+    { "text": "{x} tendió una cadena que cierra el paso en {b}", "loud": true, "mark": "una cadena pesada cierra ahora el paso" },
+    { "text": "todo el que pasa por {b} les paga ahora a {f}, que se están haciendo ricos con eso", "loud": true, "mark": "un tablero anuncia nuevos cobros, y la pintura sigue fresca" }
+   ]
+  },
+  "events": {
+   "failedAtWork": "{x} quiso defender lo que piden {f} en {b}, y todos los que estaban ahí le callaron a gritos",
+   "failed": "{x} fue a {b} por encargo de {f}, y se tuvo que ir sin nada",
+   "failedBy": "; {who} no quiso ni oír hablar del asunto",
+   "failedHurt": ", y se llevó de recuerdo una herida en la cabeza",
+   "found": "{x} encontró {target} en {room:the} de {b}, y se lo llevó escondido entre la ropa",
+   "foundMark": "alguien revolvió {room:the}, y arrancó algo pequeño de donde estaba escondido",
+   "searched": "{x} revolvió {room:the} de {b} buscando algo, y se fue sin nada",
+   "searchedMark": "en {room:the} todo está fuera de lugar, como si alguien hubiera estado buscando algo",
+   "brawl": "{x} y {y} se agarraron a golpes afuera de {b}, por el pleito entre {f} y {enemy}; a {loser} le fue peor",
+   "brawlSetBack": ", y {enemy} perdieron terreno por eso",
+   "brawlMark": "el suelo está revuelto, y hay un poco de sangre en las piedras",
+   "meeting": "{x} se encontró con {y} afuera de {b} ya de noche, y cada quien miró primero alrededor para ver que nadie los observara",
+   "sold": "{x} les contó a {side} lo que había acordado en privado con {you}: «{what}»"
+  },
+  "noises": {
+   "step": "voces, y golpes de cosas que se mueven",
+   "search": "muebles que se arrastran y cajones que se vacían",
+   "failed": "una discusión áspera, y luego un portazo",
+   "brawl": "gritos y golpes",
+   "meeting": "voces bajas",
+   "sold": "voces bajas"
+  }
+ }
+}

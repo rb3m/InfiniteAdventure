@@ -6,7 +6,6 @@ import { letterOf } from "./changes.mjs";
 import { meetings, memories } from "./memory.mjs";
 import { tradeLines } from "./trade.mjs";
 import { armful, blowLines, foeLines, STATS, statWords, throwDice } from "./fight.mjs";
-import { fill } from "./story.mjs";
 import { answerDue, wishOf, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
@@ -217,7 +216,7 @@ function knowledge(g, s) {
     if (!S.known.factions.includes(name)) continue;
     const f = g.faction(name), drawn = S.survey[name];
     if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}${g.choice ? `; ${g.choice.unknown}` : ""}`); continue; }
-    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${g.choice ? `${fill(g.choice.want, { wish: wishOf(g, f) })} ${S.isDone && !drawn ? "The player has given up deciding it" : g.choice[drawn ?? "open"]}` : `what they want: ${wishOf(g, f)}`}`);
+    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${g.choice ? `${g.say.fill(g.choice.want, { wish: wishOf(g, f) })} ${S.isDone && !drawn ? "The player has given up deciding it" : g.choice[drawn ?? "open"]}` : `what they want: ${wishOf(g, f)}`}`);
   }
 }
 
@@ -256,7 +255,7 @@ function personLines(g, s, id, faction) {
     const quiet = S.events.filter((e) => (e.faction === f.name || hasSpyIn(g, p.name, e.faction)) && !e.loud && !e.secret && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
     for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n, by: p.name })})${e.faction === f.name ? "" : ", without saying how they come to know it"}: ${e.text}`);
     if (S.coming?.hushed && S.coming.who === p.name) s.keeps.push(`${id} wants a word with the player alone, and will not say about what while others can hear`);
-    for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
+    for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${g.say.fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
     if (state.done && f.goal === "find" && S.thing?.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
   const taught = teachingLines(g, s, id, p.name); lines.push(...taught.lines); s.keeps.push(...taught.keeps);
@@ -266,16 +265,10 @@ function personLines(g, s, id, faction) {
 
 // --- What is new ---
 
-/** Words worth looking for, to see whether a line of news made it into the telling. */
-const strong = (text) => text.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4);
-const mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); };
-
-/** Somebody who comes for a fight has to be heard to say so. */
-const THREAT = /money|purse|coin|pence|fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|settle|answer for|hiding|thrash/;
-
 /** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
 function happenings(g, s) {
-  const { S, ground } = g, add = (kind, ref, text, isTold) => s.news.push({ kind, ref, text, isTold });
+  const { S, ground } = g, { strongWords: strong, THREAT } = g.reads, mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); }, isNamed = (said, name) => said.includes(g.reads.fold(firstName(name)).toLowerCase());
+  const add = (kind, ref, text, isTold) => s.news.push({ kind, ref, text, isTold });
   for (const p of S.pending) {
     const e = S.events[p.event - 1];
     if (p.how === "seen") { add("seen", p, `${p.key === S.key && S.min - e.min < 30 ? "before the player's eyes, just now" : "a little while ago the player saw this happen, where they then were; it is over"}: ${e.text}`, (said) => mentions(said, e.text)); continue; }
@@ -296,8 +289,8 @@ function happenings(g, s) {
     // Private business is not told before others: they ask for a word apart, and it waits.
     if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“]/.test(said));
     else if (id && c.ask.kind === "robbery") add("visitor", c.who, `${id} steps out of the dark in front of the player. They have come ${c.ask.text}. They say so, short and low, and make plain that they will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said));
-    else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said) && (isOld || said.includes(firstName(c.who).toLowerCase())));
-    else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)))));
+    else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said) && (isOld || isNamed(said, c.who)));
+    else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (isNamed(said, c.who) && strong(c.faction).some((w) => said.includes(w)))));
   }
 }
 
@@ -310,7 +303,7 @@ export function soundHere(g, s) {
   return S.turn % 3 === 0 && fresh.length ? fresh[0] : null;
 }
 
-const sealed = (g, kind) => { const l = letterOf(g.S, kind); return l ? ` (${fill(g.story.errand.closed, { says: l.says })})` : ""; };
+const sealed = (g, kind) => { const l = letterOf(g.S, kind); return l ? ` (${g.say.fill(g.story.errand.closed, { says: l.says })})` : ""; };
 
 /** What the player can read about a thing for themselves, so that the game master says nothing against it. */
 const closely = (g, kind) => { const look = entryFor(g.things, kind)?.look; return look ? ` (up close: ${look})` : ""; };

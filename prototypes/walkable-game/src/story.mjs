@@ -1,11 +1,15 @@
 // What belongs to one story and not to the game: what the player is called, what the quarrel is about, what an errand looks like,
 // and how the things that happen are put into words. It is all in the world's own story file (see `data/alderweir.world.json`); the code knows only the gaps in it.
 
+import { DEFAULT, storyWords } from "./words.mjs";
 import { fightFaults } from "./fight.mjs";
 import { placeFaults } from "./standing.mjs";
 
-/** Fills the gaps in a line. A gap with nothing to fill it is a fault in the story, so it is not passed over. */
-export const fill = (line, words = {}) => line.replace(/\{(\w+)\}/g, (gap, name) => { if (words[name] === undefined || words[name] === null) throw new Error(`nothing for ${gap} in "${line}"`); return words[name]; });
+/** Fills the gaps in a line of an English story. A game fills those of its own through its `say`, in its own language. */
+export const fill = storyWords(DEFAULT).fill;
+
+/** What the player did, said to them. A language that cannot say "you" where it says somebody's name has lines of its own for it, under `yours`. */
+export const yours = (g, name, words) => g.say.fill(g.story.yours?.[name] ?? g.story.deeds[name], { you: "You", ...words });
 
 /** Each line the game asks for, and the gaps it can fill there. */
 const MOVE = "x b f who sign neighbour to", NEEDS = {
@@ -26,7 +30,7 @@ const WHEN = ["work", "evening", "dark", "light"];
 
 /** What a story is missing or has wrong, in words its writer can act on. An empty list means it can be played. */
 export function storyFaults(story, { recipe, life, data, holding } = {}) {
-  const out = [], gaps = (line) => [...(typeof line === "string" ? line : "").matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+  const out = [], gaps = (line) => [...(typeof line === "string" ? line : "").matchAll(/\{(\w+)(?::\w+)?\}/g)].map((m) => m[1]);
   const check = (name, line, allowed) => {
     if (typeof line !== "string" || !line.trim()) return out.push(`${name} is missing`);
     for (const g of gaps(line)) if (!allowed.split(" ").includes(g)) out.push(`${name} has the gap {${g}}, which cannot be filled there; it may use ${allowed ? allowed.split(" ").map((x) => `{${x}}`).join(", ") : "none"}`);
@@ -38,6 +42,7 @@ export function storyFaults(story, { recipe, life, data, holding } = {}) {
   // Newer than some stories, so they may do without it.
   if (story?.choice?.page?.cost !== undefined) check("choice.page.cost", story.choice.page.cost, "enemy");
   if (story?.deeds?.picked !== undefined) check("deeds.picked", story.deeds.picked, "you piece place");
+  for (const k of ["struck", "beaten", "killed", "handed"]) if (story?.yours?.[k] !== undefined) check(`yours.${k}`, story.yours[k], k === "handed" ? "thing who" : "who");
   // Robbers too: a story that names none has none.
   if (story?.robbery !== undefined) { check("robbery.ask", story.robbery?.ask, ""); check("robbery.foughtOff", story.robbery?.foughtOff, "you who"); try { if (!story.robbery?.who) throw new Error(); new RegExp(story.robbery.who); } catch { out.push("robbery.who cannot be read as words to look for"); } }
   for (const goal of ["hold", "oust", "grow"].filter((k) => data?.factions?.some((f) => f?.goal === k))) {

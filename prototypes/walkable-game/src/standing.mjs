@@ -3,7 +3,6 @@
 import { wishOf } from "./factions.mjs";
 import { statOf } from "./fight.mjs";
 import { strangerWords } from "./scene.mjs";
-import { fill } from "./story.mjs";
 import { message } from "./words.mjs";
 
 const EXACT = { "-3": "They hate you", "-2": "Hostile", "-1": "Cool", 0: "Undecided about you", 1: "Friendly", 2: "They trust you", 3: "Firm friends" };
@@ -23,11 +22,11 @@ export function shift(g, name, by, why, { who = null, via = null } = {}) {
  * and more of it. Being named in one breath is not enough.
  */
 export function hearQuarrels(g, text) {
-  const { known } = g.S, said = text.toLowerCase(), isNamed = (name) => said.includes(name.replace(/^the /, "").toLowerCase());
+  const { known } = g.S, low = (x) => g.reads.fold(x).toLowerCase(), said = low(text), isNamed = (name) => said.includes(low(g.say.form("bare", name)));
   for (const f of g.data.factions) {
     if (known.quarrels.includes(f.name) || !f.enemy || !f.grudge) continue;
-    const names = [f.name, f.enemy], sides = names.filter(isNamed).length, own = names.join(" ").toLowerCase();
-    const words = new Set((f.grudge.toLowerCase().match(/\p{L}{5,}/gu) ?? []).filter((w) => !own.includes(w) && said.includes(w))).size;
+    const names = [f.name, f.enemy], sides = names.filter(isNamed).length, own = low(names.join(" "));
+    const words = new Set((low(f.grudge).match(/\p{L}{5,}/gu) ?? []).filter((w) => !own.includes(w) && said.includes(w))).size;
     if (sides && words >= (sides === 2 ? 1 : 3)) known.quarrels.push(f.name);
   }
 }
@@ -76,9 +75,9 @@ export function factionsView(g) {
     const state = S.factions[f.name], hasQuarrel = isQuarrelKnown(f.name), hasWish = known.wishes.includes(f.name), mine = known.members.filter((n) => f.members.includes(n));
     return {
       name: f.name, place: f.where ?? null, isHere: rank(f) <= chain.length, isWide: rank(f) > 0 && rank(f) <= chain.length, ...feeling(state, wits),
-      wish: hasWish ? wishOf(g, f) : null, drawn: S.survey[f.name] ?? null, cost: hasWish && hasQuarrel && f.enemy && say.cost ? fill(say.cost, { enemy: f.enemy }) : null,
+      wish: hasWish ? wishOf(g, f) : null, drawn: S.survey[f.name] ?? null, cost: hasWish && hasQuarrel && f.enemy && say.cost ? g.say.fill(say.cost, { enemy: f.enemy }) : null,
       quarrel: hasQuarrel && f.enemy ? { with: f.enemy, why: f.grudge } : null, rivals: data.factions.filter((o) => o.enemy === f.name && known.factions.includes(o.name) && isQuarrelKnown(o.name)).map((o) => o.name),
-      members: mine.map((n) => ({ name: called(n), role: known.people.includes(n) ? g.person(n).role : null, serves: known.hearts.includes(n) ? S.masks[n].heart : null })),
+      members: mine.map((n) => ({ name: called(n), role: known.people.includes(n) ? g.roleOf(n) : null, serves: known.hearts.includes(n) ? S.masks[n].heart : null })),
       business: [...S.letters.filter((l) => l.from === f.name && l.delivered === undefined && S.carried.includes(l.item)).map((l) => message("business.carry", { thing: g.named(l.item) })), ...S.deals.filter((d) => d.done === undefined && mine.includes(d.with)).map((d) => message("business.deal", { who: called(d.with), what: d.what }))],
       past: noticed(g, state, wits, isQuarrelKnown),
     };

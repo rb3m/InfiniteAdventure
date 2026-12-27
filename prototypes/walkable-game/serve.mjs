@@ -26,7 +26,7 @@ import { sortFaults } from "./eye/bag.js";
 import { entryFor } from "./eye/shapes.js";
 import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
 import { land, look, region, view } from "./src/view.mjs";
-import { languageFaults, LANGUAGES, message } from "./src/words.mjs";
+import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 
 // Everything the 3D page may load, by name. Nothing else on disk is served.
 const FILES = {
@@ -207,7 +207,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (/^\/(portrait|land)\/|state$/.test(name)) sameStory(which);
     if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
     if (name === "/stories.json") return ["application/json", JSON.stringify((await stories.all()).map((s) => (s.isOpen ? { ...about(), ...s, last: undefined } : s)))];
-    if (name === "/create.json") return ["application/json", JSON.stringify({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(), isMaking })];
+    if (name === "/create.json") return ["application/json", JSON.stringify({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(), isMaking, tells: Object.fromEntries(TELLS.map((code) => [code, LANGUAGES[code]])) })];
     if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
     if (name === "/look.json") return ["application/json", JSON.stringify(parts.look)];
     if (name === "/things.json") return ["application/json", JSON.stringify(parts.things)];

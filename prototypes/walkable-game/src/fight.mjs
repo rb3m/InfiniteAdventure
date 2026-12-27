@@ -3,7 +3,7 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky, qualityOf } from "../eye/bag.js";
 import { far } from "./ground.mjs";
-import { fill } from "./story.mjs";
+import { yours } from "./story.mjs";
 import { canPayOff, peaceOf, pence, recover } from "./trade.mjs";
 import { message } from "./words.mjs";
 
@@ -160,15 +160,15 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
   const isDown = one.hurt === 3;
   recall(`the player ${isDown ? "beat them senseless" : "struck them"}${isRobber ? ", when they had come to rob the player" : isSent ? ", when they had come for a fight" : ""}`);
   // Nobody can well complain who sent somebody for a fight.
-  if (faction && !isSent) sway(faction, -2, fill(g.story.deeds[isDown ? "beaten" : "struck"], { ...you_, you: "You" }));
+  if (faction && !isSent) sway(faction, -2, yours(g, isDown ? "beaten" : "struck", { who: name }));
   if (isDown) {
     if (wasFoe) S.foe = null;
     one.post = { node: { ...S.node }, until: S.min + 120 };
     if (arms) { (S.loose[S.key] ??= []).push(arms); one.disarmed = true; }
     const back = recover(g, name); if (back) g.asides.push(back);
   } else if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent, isRobber);
-  if (isDown && isSent) deed(isRobber ? fill(g.story.robbery.foughtOff, you_) : fill(g.story.deeds.foughtOff, { ...you_, f: faction }));
-  else if (!isSent) deed(fill(g.story.deeds[isDown ? "beaten" : "struck"], you_));
+  if (isDown && isSent) deed(isRobber ? g.say.fill(g.story.robbery.foughtOff, you_) : g.say.fill(g.story.deeds.foughtOff, { ...you_, f: faction }));
+  else if (!isSent) deed(g.say.fill(g.story.deeds[isDown ? "beaten" : "struck"], you_));
 }
 
 /** The one who came for a fight strikes, because the player was busy with something else. */

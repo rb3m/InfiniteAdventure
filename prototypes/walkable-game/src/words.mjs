@@ -1,14 +1,15 @@
 // The sentences of every language, for the server. The game master's instructions are not among them: those stay in English.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { gapsIn, speaker } from "../lang/words.js";
 
 export const DEFAULT = "en";
 const load = (path) => JSON.parse(readFileSync(new URL(`../lang/${path}`, import.meta.url), "utf8"));
 export const LANGUAGES = load("languages.json");
-const kept = { interface: {}, story: {} };
+const kept = { interface: {}, story: {} }, read = {};
+const english = await import("../lang/en/reading.js");
 /** Takes in one language. Whatever it has not got is said in English. */
-export function learn(code, texts, grammar) { for (const part of Object.keys(kept)) kept[part][code] = speaker(code, { ...load(`${DEFAULT}/${part}.json`), ...texts[part] }, grammar); }
-for (const code of Object.keys(LANGUAGES)) learn(code, { interface: load(`${code}/interface.json`), story: load(`${code}/story.json`) }, await import(`../lang/${code}/grammar.js`));
+export function learn(code, texts, grammar, reading = english) { read[code] = reading; for (const part of Object.keys(kept)) kept[part][code] = speaker(code, { ...load(`${DEFAULT}/${part}.json`), ...texts[part] }, grammar); }
+for (const code of Object.keys(LANGUAGES)) learn(code, { interface: load(`${code}/interface.json`), story: load(`${code}/story.json`) }, await import(`../lang/${code}/grammar.js`), await import(`../lang/${code}/reading.js`));
 
 /** What is wrong with a world's language, in words its writer can act on. A world without one is English. */
 export function languageFaults(language) {
@@ -19,6 +20,10 @@ export function languageFaults(language) {
 }
 /** What code tells in a story, in the language of that story. */
 export const storyWords = (code) => kept.story[code];
+/** How the words of a story are read: sums, promises, threats and slips, by the rules of its language. */
+export const readingOf = (code) => read[code];
+/** The languages a new story can be told in: English, and every other that has words for the things of a world. */
+export const TELLS = Object.keys(LANGUAGES).filter((code) => code === DEFAULT || existsSync(new URL(`../lang/${code}/world/common.json`, import.meta.url)));
 /**
  * Something for the page to say in whatever language the player reads. Here it is plain English, for the tests, the telemetry
  * and the record; what is sent is the name of the sentence and what goes in it.

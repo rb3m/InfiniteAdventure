@@ -133,22 +133,32 @@ export function order(g, name, id, limit = Infinity) {
  * Something that is on nobody's list, put together out of what the player carries. The game master says that it could work;
  * code sees to it that it is not a way round prices, locks or weapons. Gives a reason why not, or null.
  */
-export function improvise(g, { what, from, stat }, skill, dice) {
+export function improvise(g, { what, called, from, stat }, skill, dice) {
   const { S } = g, kind = plainly((typeof what === "string" ? what : "").trim().toLowerCase()), name = plainName(kind);
   if (isBeset(g)) return WHY_NOT.foe;
   if (!ODD_NAME.test(name)) return "craft needs what is made, in a few plain words";
+  const unnamed = isUnnamed(g, name, called);
+  if (unnamed) return unnamed;
   if (!STATS.includes(stat)) return `craft needs a stat, one of ${STATS.join(", ")}`;
   if (!from.length || from.length > MOST_PARTS || from.some((k) => count(from, k) > count(S.carried, k))) return `craft needs the ids of the one to ${MOST_PARTS} carried things that are used up`;
   if (from.some((k) => isSpared(g, k))) return "the player cannot do without one of those";
   if (g.things.things?.[nameIn(g.things, name)] || coinsIn(g, name) || isKept(g, kind) || (g.thingName && name.includes(plainName(g.thingName))) || /\b(key|letter|coins?|money|purse)\b/.test(name) || opensLocks(g.skills, name)) return `${name} cannot be made that way`;
   if (gradeOf(g.things, name) > Math.max(...from.map((k) => gradeOf(g.things, k)))) return "it would be a better weapon than what it is made of";
   const quality = turnsOut(g, dice, { stat, hard: "normal", skill });
-  useUp(g, from);
+  callIt(g, name, called); useUp(g, from);
   const told = bringForth(g, madeAs(/^(some|the|an?) /.test(kind) ? kind : withArticle(name), quality), 1);
   g.receipts.push(g.say(["make.poor", "make.sound", "make.fine"][quality + 1], { thing: told }));
   g.arrive(S.node, ODD_JOB);
   return null;
 }
+/** A name for something nobody has named yet, in the language of the story. Things go by English names in every world, so elsewhere the game master has to give both. */
+const CALLED = /^(un|una|unos|unas) \p{L}[\p{L}\p{M}\d' ,-]{1,60}$/u, tidied = (x) => (typeof x === "string" ? x.trim().replace(/\.$/, "") : ""), lower = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+export const isUnnamed = (g, what, called) => (g.reads.needsNames && g.named(what) === what && !CALLED.test(lower(tidied(called))) ? `"called" must say what ${what} is called in the language of the story, with "un" or "una"` : null);
+export function callIt(g, what, called) {
+  if (!g.reads.needsNames || g.named(what) !== what) return;
+  g.S.names = { ...g.S.names, [plainName(plainly(what))]: lower(tidied(called)) }; Object.assign(g.found, g.S.names);
+}
+
 /** Whether a thing is what somebody picks locks with. */
 const opensLocks = (skills, kind) => [...(skills?.own ?? []), ...Object.values(skills?.taught ?? {}), ...(skills?.secret ?? [])].some((s) => s?.opensLocks && s.tools && [kind, plainName(kind), withArticle(plainName(kind))].some((k) => new RegExp(`\\b(?:${s.tools})\\b`, "i").test(k)));
 const plainName = (kind) => kind.toLowerCase().replace(/^(an?|the|some) /, "");
@@ -160,7 +170,7 @@ const WHY_NOT = { foe: "nobody works with somebody at their throat", trade: "it 
 
 /** Only what could be done now, and what the player speaks of: the rest would be a long list of nothing. */
 export function makingLines(g, s) {
-  const say = (kind) => kind.replace(/^(an?|the|some) /, ""), isNamed = (w) => new RegExp(`\\b${say(plainly(w.kind)).split(" ").at(-1)}`, "i").test(s.words ?? "");
+  const say = (kind) => kind.replace(/^(an?|the|some) /, ""), isNamed = (w) => new RegExp(`\\b${g.reads.headOf(g.reads.needsNames ? g.say.form("bare", g.named(plainly(w.kind))) : say(plainly(w.kind)))}`, "i").test(g.reads.fold(s.words ?? ""));
   const what = (w) => (w.isBetter ? `bettering ${w.kind}` : `${w.n > 1 ? `${w.n} times ` : ""}${w.kind}`), of = (w) => (w.uses.length ? `, using up ${w.uses.join(" and ")}` : ""), lacks = (w) => [...w.lacking, ...w.tools].join(" and ");
   const mine = worksHere(g).flatMap((w) => (!w.not ? [`${s.put("h", { cls: "work", work: w.id })}: ${what(w)}${of(w)}; ${w.r.minutes} minutes`] : isNamed(w) ? [`${what(w)} cannot be made now: ${w.not === "lacking" ? `the player lacks ${lacks(w)}` : WHY_NOT[w.not]}`] : []));
   // A price is settled once it is written here, and only then.

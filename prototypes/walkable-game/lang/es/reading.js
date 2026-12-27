@@ -1,0 +1,50 @@
+// What Spanish words mean to the game. See `lang/en/reading.js` for what each of these is for. All accents are taken off
+// first, so that somebody who types "cuanto" or "cuánto" is understood alike, and none may stand in the rules below.
+
+export const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "");
+export const needsNames = true;
+
+// --- Sums of money ---
+
+const ONES = { cero: 0, uno: 1, un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
+const TEENS = { diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiun: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29 };
+const TENS = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+const HUNDREDS = { cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, trescientas: 300, cuatrocientos: 400, cuatrocientas: 400, quinientos: 500, quinientas: 500 };
+const VALUES = { ...ONES, ...TEENS, ...TENS, ...HUNDREDS }, any = (o) => Object.keys(o).sort((a, b) => b.length - a.length).join("|");
+const BELOW = `(?:${any(TENS)})(?: y (?:${any(ONES)}))?|${any(TEENS)}|${any(ONES)}`;
+export const PLAIN_NUMBER = `\\d{1,5}|(?:${any(HUNDREDS)})(?: (?:${BELOW}))?|${BELOW}`, NUMBER = `(?:media|una) docena|${PLAIN_NUMBER}`;
+export function numberOf(word) {
+  const w = word.toLowerCase();
+  if (/^\d/.test(w)) return Number(w);
+  if (/docena/.test(w)) return /^media/.test(w) ? 6 : 12;
+  return w.split(/ y | /).reduce((n, x) => n + VALUES[x], 0);
+}
+export const AND = "y", NOT_BEFORE = /\b(?:no|nunca|ni)\s+$/i, AFTER_OFFER = "por|y|o|entonces|si|cada|es|son|ni uno mas|nada mas|no mas|ahora|maximo|a lo mucho";
+export const isLoose = (word) => /^(uno|una|un)$/i.test(word);
+export const MANY = /\b(tod[oa]s?|cada|amb[oa]s|algun[oa]s|vari[oa]s|unos|unas|poc[oa]s|par|mas|resto|demas|monton)\b/i, EACH = /\b(cada (?:un[oa]|pieza)|por (?:pieza|cabeza))\b/i, ALL_OF_IT = /\b(tod[oa]s?|bolsa)\b/i, THE_REST = /\b(tod[oa]s?|bolsa|resto|demas)\b/i, MONEY = "coins?|money|purse|monedas?|dinero|plata|lana";
+
+// --- What the player means ---
+
+const MEANS_DEATH = /\b((?<!\b(?:la|una|las|unas) )mat(?:o|a|ar|as|e|en|alo|ala|arl[oae]s?|ando|andol[oa])\b|asesin|ejecut|remat|acab(?:o|ar|arl[oae]) con|degoll|degue|garganta|muert|muer[ae]|morir|apunal|acuchill|estrangul|asfixi|ahog|ahorc|decapit|dispar|(?:quit|arranc)\w* la vida|atravies)/i, SPARES = /\b(no|nunca|jamas|sin|ni|perdon\w*|en vez de|en lugar de|dejo vivir|dejarl[oae] vivir)\b/i;
+export const saysDeath = (words) => words.split(/[.!?;\n]+/).some((x) => MEANS_DEATH.test(x) && !SPARES.test(x));
+export const UNARMED = /\b(a mano limpia|manos (?:desnudas|vacias)|punos?|punetazos?|patad|pate[oa]|bofetada|cachetada|cabezazo|codazo|rodillazo|trompada|trancazo)/i;
+/** In Spanish a promise is mostly a verb in the future, or "voy a". */
+export const PROMISES = /\b(prometo|te lo juro|juro|voy a|deb[oe]|deberia|favor|a cambio|tienes mi palabra|palabra de honor|me encargo|dejame|yo te|cuenta conmigo|(?!(?:re)?quiere\b|prefiere\b|hiere\b|muere\b)\w{2,}(?:are|ere|ire)|\w{2,}(?:aremos|eremos|iremos))\b/i, NOTHING = /^\W*(nada|ningun[oa]?|no|n\/?a|null|nothing|none)\b/i;
+export const PUTS_IN = /\b(pon\w*|dej\w+|guard\w+|deposit\w+|mete\w*|meto|cuid\w+|ahorr\w+|confi\w+|entreg\w+|encarg\w+|agreg\w+)\b/i, COMES_BACK = /\b(sac\w+|retir\w+|de vuelta|devuel\w+|regres\w+)\b/i;
+const TAKES_OUT = /\b(sac\w+|retir\w+|recog\w+|recoj\w+|cobr\w+|devuel\w+|devolv\w+|dame|deme|regres\w+|llevarme|me llevo)\b/i;
+export const isTakingOut = (words) => { const a = words.search(TAKES_OUT), b = words.search(PUTS_IN); return a >= 0 ? (b < 0 || a < b) && !/\b(a salvo|segur[oa]|cuid\w+)\b/i.test(words) : b < 0 && /\b(necesito|quiero|vuelta)\b/i.test(words); };
+export const ASKS = /\?|\b(pregunt\w*|sabe[ns]?|saben|sabes|conoce[ns]?|ensen\w*|aprend\w*|muestr\w*|di|dime|digame|cuent\w*|quien(?:es)?|habil\w*|ayud\w*)\b/i;
+
+// --- What the game master wrote ---
+
+export const strongWords = (text) => fold(text).toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4);
+export const THREAT = /dinero|bolsa|moneda|golpe|golpiz|golpear|\bpunos?\b|paliza|pelea|hueso|diente|leccion|ensenar|advert|avis|lastim|herir|basta|harto|pagar|\bpagas|cobrar|cuentas|romper|\brompo|partir|sangre|arrepent/;
+/** "Este" is also "this", so it only counts where it can be nothing else. */
+export const COMPASS = /\b(norte|sur|oeste|noreste|nordeste|noroeste|sureste|sudeste|suroeste|sudoeste|oriente|poniente|occidente)\b|\b(?:al|del|hacia el|desde el) este\b(?=\s*(?:$|[.,;:!?"”»)]|(?:de|del|y|hay|esta|queda)\b))/i;
+export const fitWhere = (telling) => telling.replace(/\b(al|hacia el|desde el) (al|desde el) /g, "$2 ").replace(/\b(hacia|desde) al /gi, "$1 el ").replace(/\bhacia (arriba|abajo|desde)\b/g, "$1").replace(/\bdesde desde\b/g, "desde").replace(/\bde al /g, "del ").replace(/ +([,.;])/g, "$1");
+/** The verb alone says who is speaking, so "sirvo" is enough. */
+export const ownsUp = (x) => /\b(sirvo|servimos|trabajo (?:para|con)|trabajamos (?:para|con)|respondo ante|pertenezco|estoy con|soy (?:de|leal|fiel|uno|una)|somos (?:de|leales)|me pagan?|mi lealtad|(?:mi|mis|nuestr[oa]s?) (?:verdader[oa]s?|gente|bando))\b/.test(x) && !/\b(no|nunca|jamas|ni|tampoco|como si|apenas)\b/.test(x);
+/** In Spanish the thing itself comes first: "una llave de hierro" is a key. */
+export const headOf = (bareName) => fold(bareName).split(" ")[0];
+
+export const COMMON = new Set("que los las una unos unas del por para con sin sus mis tus nos les como cuando donde quien cual pero mas muy esta este esto estos estas ese esa eso esos esas aqui ahi alla hay ser era eres soy son fue han has hay habia tiene tengo tienes algo nada todo toda todos todas bien ahora luego entonces solo tambien porque dijo dice decir digo dime hablar habla sabe saber sabes recuerda recuerdas creo ver voy vas hacer hace quiero quiere puede puedo desde hasta entre sobre otro otra cada tan ella ellos ellas usted ustedes".split(" "));
