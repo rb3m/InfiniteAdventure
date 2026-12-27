@@ -1256,7 +1256,8 @@
         town: "#eadbc0",
         farmland: "#e4deb8",
         forest: "#d1dbc0",
-        heath: "#dfd2bd"
+        heath: "#dfd2bd",
+        sea: "#8fa7b0"
       };
 
       const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1518,7 +1519,10 @@
       }
 
       function applyState(nextState, { scrollStory = true } = {}) {
+        const hasWandered = gameState && gameState.seed === nextState.seed && gameState.wandered !== nextState.wandered;
         gameState = nextState;
+        // The map grows as the player walks into new land.
+        if (hasWandered) fetch("/region").then((r) => r.json()).then(takeRegion).then(() => { drawLocalMap(); }).catch(() => {});
         el.btnListen.hidden = !nextState.hasNews;
         const spotKey = `${nextState.inside ? `in:${nextState.inside.kind}:${nextState.inside.floor}` : "out"}:${nextState.at[0]},${nextState.at[1]}`;
         if (spotKey !== lastSpotKey) {
@@ -2241,6 +2245,14 @@
           ctx.strokeStyle = "#6c8794";
           ctx.lineWidth = Math.max(1.6, line.width * scale);
           ctx.stroke();
+        }
+
+        for (const lake of regionData.lakes || []) {
+          const [lx, ly] = toScreen(lake.at);
+          ctx.beginPath();
+          ctx.arc(lx, ly, lake.r * scale, 0, Math.PI * 2);
+          ctx.fillStyle = "#6c8794";
+          ctx.fill();
         }
 
         // 4. Local tracks & Regional roads
@@ -2984,6 +2996,14 @@
           ctx.stroke();
         }
 
+        for (const lake of regionData.lakes || []) {
+          const [lx, ly] = toScreen(lake.at);
+          ctx.beginPath();
+          ctx.arc(lx, ly, lake.r * scale, 0, Math.PI * 2);
+          ctx.fillStyle = "#6c8794";
+          ctx.fill();
+        }
+
         // 3. Roads & bridges
         for (const rd of regionData.roads || []) {
           tracePolyline(ctx, rd.points, toScreen);
@@ -3059,6 +3079,12 @@
           const clampedX = Math.max(tw / 2 + 8, Math.min(w - tw / 2 - 8, rawX));
           const clampedY = Math.max(14, Math.min(h - 14, exY + (Math.abs(ex.at[0]) < 350 ? (ex.at[1] > 0 ? 15 : -15) : 0)));
           drawHaloText(ctx, label, clampedX, clampedY, "#513822", "#f5ebd6");
+        }
+
+        for (const town of regionData.towns || []) {
+          const [tx, ty] = toScreen(town.at);
+          ctx.font = `700 14px ${fontFam}`;
+          drawHaloText(ctx, town.name, tx, ty - 14, "#2b1e15", "#f8efd9");
         }
 
         // 6. Town label

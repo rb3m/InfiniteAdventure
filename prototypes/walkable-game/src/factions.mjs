@@ -246,6 +246,8 @@ export function callOff(g) {
  * free to come, and is really gone from wherever they were. Private business waits until there is nobody to overhear.
  */
 export function sendSomebody(g) {
+  // Nobody from the first region goes looking for the player in the wild.
+  if (g.ground.isFarOut(g.spot())) return;
   const { S, data } = g, hour = hourOf(S.min);
   if (S.foe) return;
   // A visitor the player walked away from gives up.

@@ -2,6 +2,8 @@
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { far, worldOf } from "./ground.mjs";
+import { centre } from "../../walkable-tests/world/src/sketch.js";
+import { beside, hexOf, isHexName, reachOf } from "./wild.mjs";
 import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } from "./fight.mjs";
 import { figureOf, SHADE } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
@@ -16,29 +18,34 @@ const AROUND = 260;
 const round = (p) => p.map((v) => Math.round(v * 10) / 10);
 const line = (points) => points.map(round);
 
-/** The player's old map: land, water and roads. It never changes, so it is sent once. */
-export function region(g) {
-  const { recipe, ground } = g, { sketch } = ground.world;
+/** The player's old map: land, water and roads, and whatever they have walked through since. */
+const TRAIL = 200;
+export function region(g, hasTrail = true) {
+  const { recipe, ground } = g, { sketch } = ground.world, middle = (id) => centre(...id.split(",").map(Number)), here = g.spot();
+  // Of a very long walk, only the nearer part is drawn.
+  const walked = hasTrail ? [...g.S.wandered].sort((a, b) => far(middle(a), here) - far(middle(b), here)).slice(0, TRAIL) : [], trail = walked.map((id) => ground.plan(id)), outer = [...new Set(walked.flatMap((id) => [id, ...beside(id)]))].filter((id) => !ground.wild.isHome(id)).map((id) => ({ id, centre: middle(id), kind: ground.wild.kind(id) }));
   return {
-    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, edge: g.story.edge, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
-    hexes: ground.hexes.map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: recipe.kinds[h.kind].name })),
-    creek: { name: recipe.region.creek.name, lines: sketch.creek.map((c) => ({ width: c.width, points: line(c.points) })) },
-    roads: sketch.paths.map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
-    exits: sketch.exits.map((e) => ({ at: round(e.at), to: e.to })), town: { at: round(ground.hexes.find((h) => h.kind === "town").hub), name: recipe.kinds.town.name },
+    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
+    hexes: [...ground.hexes, ...outer].map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: ground.kindOf(h).name })),
+    creek: { name: recipe.region.creek.name, lines: [...sketch.creek, ...trail.flatMap((h) => h.creek)].map((c) => ({ width: c.width, points: line(c.points) })) },
+    lakes: trail.filter((h) => h.pool).map((h) => ({ at: h.pool.at, r: h.pool.r })), roads: [...sketch.paths, ...trail.flatMap((h) => h.paths)].map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
+    exits: sketch.exits.map((e) => ({ at: round(e.at), to: e.to })), towns: trail.filter((h) => h.kind === "town").map((h) => ({ at: round(h.hub ?? h.centre), name: ground.kindOf(h).name })), town: { at: round(ground.hexes.find((h) => h.kind === "town").hub), name: recipe.kinds.town.name },
   };
 }
 
 function around(g) {
-  const { S, ground } = g, at = g.spot(), isNear = (p) => far(p, at) < AROUND;
+  const { S, ground } = g, at = g.spot(), isNear = (p) => far(p, at) < AROUND, near = ground.around(at), hexes = ground.hexesAround(at);
+  // Houses far from the first region are only on the map while they are near, or once the player has been to them.
+  const wild = new Map([...near.buildings.filter((b) => b.isWild), ...S.been.filter((id) => !ground.byId.has(id)).map((id) => ground.building(id))].map((b) => [b.id, b])), all = [...ground.buildings, ...wild.values()];
   return {
-    buildings: ground.buildings.filter((b) => S.seen.buildings.includes(b.id) || S.known.places.includes(b.id)).map((b) => {
+    buildings: all.filter((b) => S.seen.buildings.includes(b.id) || S.known.places.includes(b.id)).map((b) => {
       const noticed = S.marks.filter((m) => m.building === b.id && !m.room && m.noticed).map((m) => m.text);
-      return { id: b.id, kind: b.kind, isNotable: ground.ofKind(b.kind).length === 1 || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
+      return { id: b.id, kind: ground.nameOf(b), isNotable: (b.isWild ? Boolean(b.town) && S.been.includes(b.id) : ground.ofKind(b.kind).length === 1) || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
     }),
-    places: ground.places.filter((p) => S.seen.places.includes(p.id)).map((p) => ({ kind: p.kind, corners: corners(p).map(round), at: round(p.at), holds: p.holds.map((h) => ({ kind: h.kind, at: round(h.at), r: h.r })) })),
-    yards: ground.yards.filter((y) => S.seen.buildings.includes(y.id.split("/")[0])).map((y) => ({ corners: corners(y).map(round) })),
-    tracks: ground.hexes.filter((h) => far(h.centre, at) < AROUND + 300).flatMap((h) => h.built.tracks).map((t) => ({ width: t.width, points: line(t.points) })),
-    scatter: ground.hexes.filter((h) => far(h.centre, at) < AROUND + 300).flatMap((h) => h.built.scatter).filter((x) => isNear(x.at)).map((x) => ({ kind: x.kind, at: round(x.at), r: x.r })),
+    places: near.places.filter((p) => S.seen.places.includes(p.id)).map((p) => ({ kind: p.kind, corners: corners(p).map(round), at: round(p.at), holds: p.holds.map((h) => ({ kind: h.kind, at: round(h.at), r: h.r })) })),
+    yards: near.yards.filter((y) => S.seen.buildings.includes(y.id.split("/")[0])).map((y) => ({ corners: corners(y).map(round) })),
+    tracks: hexes.flatMap((h) => h.built.tracks).map((t) => ({ width: t.width, points: line(t.points) })),
+    scatter: hexes.flatMap((h) => h.built.scatter).filter((x) => isNear(x.at)).map((x) => ({ kind: x.kind, at: round(x.at), r: x.r })),
   };
 }
 
@@ -92,8 +99,8 @@ export function view(g) {
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
-    seed: S.seed, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
-    title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
+    seed: S.seed, wandered: S.wandered.length, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
+    title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
     stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
@@ -110,18 +117,18 @@ const EYESHOT = 150, LAND = 900;
 
 /** One hex as it looks from outside. Nothing hidden, no insides: only what anybody passing could see. */
 export function land(g, id) {
-  const hex = g.ground.hexes.find((h) => h.id === id);
-  if (!hex || far(hex.centre, g.spot()) > LAND) return null;
-  const { built } = hex, near = (p) => far(p, hex.centre) < 330;
+  if (!isHexName(id) || far(centre(...id.split(",").map(Number)), g.spot()) > LAND) return null;
+  const { ground } = g, hex = ground.hex(id), { built } = hex, near = (p) => far(p, hex.centre) < 330, close = ground.around(hex.centre), sheet = ground.heights.sheet(hex.centre), isWild = !ground.wild.isHome(id);
   return {
-    id, kind: hex.kind, centre: hex.centre, neighbours: g.ground.hexes.filter((h) => h.id !== id && far(h.centre, hex.centre) < 520).map((h) => ({ centre: h.centre, kind: h.kind })),
+    id, kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
+    pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && sheet.h.some((h) => h < 40),
     buildings: built.buildings.map((b) => ({ id: b.id, kind: b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: b.front.kind }, back: b.back ? { x: b.back.x } : null })),
     yards: built.yards.map(({ at, dir, w, d, gate }) => ({ at, dir, w, d, gate })),
     places: built.places.map((p) => ({ kind: p.kind, at: p.at, dir: p.dir, w: p.w, d: p.d, holds: p.holds.map(({ kind, at, r }) => ({ kind, at, r })) })),
     scatter: built.scatter.map((x) => [x.kind[0] === "t" && x.kind[1] === "r" ? 0 : x.kind[0] === "t" ? 1 : 2, ...round(x.at), x.r]),
-    ways: g.ground.ways.filter((w) => w.points.some(near)).map((w) => ({ road: w.cls === "road", width: w.width, points: line(w.points), bridges: w.bridges.map((b) => ({ from: b.from, to: b.to, width: b.width })) })),
-    ground: g.ground.heights.sheet(hex.centre),
-    creek: g.ground.world.sketch.creek.filter((c) => c.points.some(near)).map((c) => ({ width: c.width, points: line(c.points) })),
+    ways: close.ways.filter((w) => w.points.some(near)).map((w) => ({ road: w.cls === "road", width: w.width, points: line(w.points), bridges: w.bridges.map((b) => ({ from: b.from, to: b.to, width: b.width })) })),
+    ground: sheet,
+    creek: close.streams.filter((c) => c.points.some(near)).map((c) => ({ width: c.width, points: line(c.points) })),
   };
 }
 
@@ -178,16 +185,19 @@ function dealers(g, s) {
 /** Whether the player could try a lock now. What would come of it is not theirs to know. */
 const canPick = (g, s, id, way = null) => Boolean(g.skills) && (!way || isInReach(g, way)) && lockLook(g, s.dice, id).can;
 
+/** The hexes the page may want next: the one the player is in and two rings round it. */
+const nearHexes = (g) => { const id = hexOf(g.spot()).join(), ids = new Set([id, ...beside(id)]); for (const x of [...ids]) for (const y of beside(x)) ids.add(y); return [...ids].map((x) => ({ id: x, centre: round(centre(...x.split(",").map(Number))) })); };
+
 /** Everything the 3D page needs after a move, without the flat map. */
 export function look(g) {
   const { map, inside: _, look: words, things, met, ...rest } = view(g), { S } = g, s = scene(g);
   return {
-    ...rest, story: rest.story.slice(-12), hexes: g.ground.hexes.map((h) => ({ id: h.id, centre: h.centre })), key: S.key, yard: yardOf(g, s), words,
+    ...rest, story: rest.story.slice(-12), hexes: nearHexes(g), key: S.key, yard: yardOf(g, s), words,
     promises: [...rest.people, ...met].flatMap((p) => p.deals.map((what) => ({ with: p.name ?? p.words, what }))),
     folk: folk(g), shops: dealers(g, s), making: makingView(g), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
     gates: S.node.at ? s.ways.filter((x) => s.ids[x.id].link.cls === "gate").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, state: s.ids[x.id].state, at: s.ids[x.id].link.at })) : [],
     doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard), ...(t.state === "locked" && canPick(g, s, t.link.id, t) ? { canPick: true } : {}) }; }),
-    mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),
+    mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.around(g.spot()).tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),
     marks: map.buildings.filter((b) => b.marks.length).map((b) => ({ building: b.id, texts: b.marks })),
     known: map.buildings.filter((b) => b.isNotable && S.known.places.includes(b.id)).map((b) => ({ id: b.id, kind: b.kind, at: b.at })),
   };

@@ -28,7 +28,7 @@ const goTo = (g, id) => g.walkTo(g.ground.door(g.ground.building(id)));
 const idOf = (s, test) => Object.keys(s.ids).find((i) => test(s.ids[i]));
 
 const PLANTS = {
-  "a person nowhere": (g) => { g.S.people["Bram Cobble"].post = { node: { at: [9999, 9999] }, until: 1e9 }; },
+  "a person nowhere": (g) => { g.S.people["Bram Cobble"].post = { node: { at: [9e9, 9e9] }, until: 1e9 }; },
   "a person in a room that is not there": (g) => { g.S.people["Bram Cobble"].post = { node: { room: "building:9,9:9/g0" }, until: 1e9 }; },
   "the player in the creek": (g) => { g.S.node = { at: [...g.ground.creek[5].a] }; },
   "an event in no building": (g) => { g.S.events[0].building = "building:9,9:9"; },
@@ -474,17 +474,10 @@ test("telemetry holds nothing the page is not allowed to know, through a long wi
   assert.ok(told > 40, `${told} events`);
 });
 
-test("there is no hole in the land where hexes meet, and no land past its edge", () => {
-  const { ground } = fresh(), centres = ground.hexes.map((h) => h.centre), R = 500 / Math.sqrt(3), close = (p) => centres.filter((c) => Math.hypot(c[0] - p[0], c[1] - p[1]) < R + 1).length;
-  let inner = 0, outer = 0;
-  for (const [cx, cy] of centres) for (let i = 0; i < 6; i++) {
-    const a = Math.PI / 6 + (i * Math.PI) / 3, corner = [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
-    if (close(corner) === 3) { inner++; for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) assert.ok(ground.isInRegion([corner[0] + dx, corner[1] + dy]), `a hole at ${corner}`); }
-    if (close(corner) === 1) { outer++; assert.ok(!ground.isInRegion([cx + Math.cos(a) * (R + 3), cy + Math.sin(a) * (R + 3)])); }
-  }
-  assert.ok(inner > 20 && outer > 5, `${inner} ${outer}`);
-  // The patch the Commander walked into, south-east of the watermill.
-  assert.ok(ground.isInRegion([-250, 144.3]));
+test("the land has no end, and no hole where hexes meet", () => {
+  const { ground } = fresh();
+  for (let i = 0; i < 400; i++) { const a = i * 2.4, r = i * 40, p = [Math.cos(a) * r, Math.sin(a) * r]; assert.ok(ground.isInRegion(p)); const hex = ground.wild.isHome(ground.hexAt(p).id) ? ground.hexAt(p) : ground.plan(ground.hexAt(p).id), [i1, j1] = [Math.abs(p[0] - hex.centre[0]), Math.abs(p[1] - hex.centre[1])]; assert.ok(Math.max(i1, i1 / 2 + (j1 * Math.sqrt(3)) / 2) < 250.01, `${p}`); }
+  assert.ok(ground.isInRegion([-250, 144.3])); assert.ok(!ground.isInRegion([1e9, 0]));
 });
 
 test("telemetry over the network needs the token, and opens on nothing else", async (t) => {

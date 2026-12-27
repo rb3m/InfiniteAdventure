@@ -23,7 +23,7 @@ export function faults(g) {
   for (const p of g.data.people) { const w = whereIs(g, p.name); if (S.people[p.name].hurt < 4) say(w && isReal(w), `${p.name} is nowhere`); }
   S.events.forEach((e, i) => {
     say(e.n === i + 1 && e.min <= S.min, `event ${e.n} is out of order`);
-    say(ground.byId.has(e.building), `event ${e.n} happened nowhere`);
+    say(Boolean(ground.building(e.building)), `event ${e.n} happened nowhere`);
     say(e.who === "you" || g.person(e.who), `event ${e.n} was done by nobody`);
     say(e.who === "you" || g.factionOf(e.who) === e.faction, `event ${e.n} was done by somebody from another faction`);
     say(!/undefined|null|NaN|\[object/.test(e.text), `event ${e.n} reads badly: ${e.text}`);

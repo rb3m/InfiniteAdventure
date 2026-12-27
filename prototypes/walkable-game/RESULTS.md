@@ -316,3 +316,12 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Checked:** 60 worlds played by somebody well supplied, and 24 played twice, with nothing broken. The live save on a copy plays on. Looked at in the browser, in both languages.
 - **Codex** found eight faults, then five more in the mending: ways to cheat by a badly written list, by swapping, by naming one sum for two things, and by working while somebody has come to fight. All are mended and tested, but it has not seen the last round.
 - **Not tried:** agy with any of it, in words. The second half of N is the Commander's.
+
+## Land that never ends (2026-12-27, no model calls)
+- **Found by the Commander,** who walked to the rim of the 19 hexes: a wall, and no ground beyond it. The plan had never said what lies there.
+- **Now** the hex one is in and the six beside it are made, and the next ones on entering another. Coasts, lakes, creeks, roads, towns and lone houses go on in every direction.
+- **Checked:** about 650 hexes outside some 50 regions. No road, creek or hill failed to meet at a join, the steepest rise in 3 m was 3.5 m, on a bank above a creek, and hexes made twice in another order were the same.
+  Four of some 1,500 ways found no route through their hex and stop at its edge.
+- **Speed:** entering a new hex costs the server 0.2 to 0.3 s in pieces, and the page one frame of about 0.2 s; other frames took 6 to 9 ms.
+- **Codex** found seven faults, then five more small ones in the mending: a lake crossed by a click on the map, a key that opened boxes in two towns of one name, saves that grew with every step, and smaller ones. All are mended, but for a page that stops 3 cm sooner at the water than the server would, which is meant. It has not seen the last round.
+- **Not there yet:** towns out there have nobody in them, nothing on the road is dangerous, and the sea stops whoever has no boat, since there are none.

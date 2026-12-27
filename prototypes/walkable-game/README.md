@@ -17,6 +17,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/story.mjs` | Fills the gaps in those words, and says what is missing or wrong in a new story |
 | `data/alderweir.json` | Factions and villagers, written once by agy (`setup.py`) and checked by code |
 | `src/ground.mjs` | Questions about the fixed world, which is test E's builder |
+| `src/wild.mjs`, `data/alderweir.wild.json` | The land beyond the first region, which never ends, a hex at a time; and what this world calls things out there |
 | `src/people.mjs` | Where everybody is by the clock, and what each would know |
 | `src/heights.mjs` | How high the ground is, with level places for houses and bridges, and what a hill hides |
 | `src/routes.mjs` | The way somebody walks from one door to another |

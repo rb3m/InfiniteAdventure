@@ -123,6 +123,32 @@ creek; moorland to the north"*. Code turns that into a map and refuses what it c
 A hex is about **500 m** across, some three minutes' walk. **The sketch fixes what crosses each edge**
 (which creek or road, where, how wide, how high), so two neighbours agree whichever is built first.
 
+### 5.1b The land has no end
+
+*Ruled by the Commander on 2026-12-27, after walking to the edge of the first region: "No matter what direction the player goes or what they decide to do, the
+world and the adventure must be infinite. It could be boring and at times feel like a walking simulator, but it doesn't matter, the player can come back the way they came."*
+
+**How it works** *(built, `prototypes/walkable-game/src/wild.mjs`)*. The hex the player is in and the six beside it are made; on entering another, those beside
+that one. Each follows from the seed and from where it is, and never from the way one came, so what is left behind can be forgotten and comes back the same.
+
+| Part | Rule |
+| --- | --- |
+| **Heights** | One smooth land under everything. It takes up the first region's own heights at the rim, so that nothing there changes |
+| **Water** | Each hex drains into its lowest neighbour. Springs feed creeks, which grow, end in lakes, or reach the sea |
+| **Sea** | Wherever the land lies below nought. There is always land somewhere beyond it |
+| **Towns** | About one to every 4.5 km, on dry land. The roads out of the first region lead to the places its people name |
+| **Between** | Woods, moor and fields, paths, lone houses and things to find |
+
+**Still to come, in this order:**
+
+1. **Somewhere to arrive (U).** A town beyond has streets and houses, but nobody in it yet. agy describes its people and their quarrels once, as the player comes
+   near, and code keeps it. A kind of world decides what is out there: villages, cities, fields, stations.
+2. **The road is not safe (V).** The text game asks at creation *how often trouble turns violent*, 0 to 10, and passes the number to the game master, who does as it
+   sees fit; no rule there depends on it. Here code keeps the dial and throws for what is met on the way: by day or night, near a town or far from one. At 0
+   trouble is weather, a lost path or a broken bridge. The game master tells it.
+3. **The sea (W).** Anybody may try to cross by any means they can get: a boat bought, made or stolen, a passage, a raft, a swim. Storms, pirates, creatures, scurvy,
+   hunger and boredom are all fair. Losing never ends the game, as anywhere else.
+
 ### 5.2 Recipes
 
 A recipe describes a *kind* of area, never one place in it. In A2, one recipe each was enough for a
@@ -572,7 +598,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Passed** (2026-12-26, no model calls). The Commander, after trying it: "It works. I like it." How many they opened was not counted |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | **Code's part passed** (2026-12-26, no model calls). The Commander's five not yet |
-| **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | **Built 2026-12-27; the first half holds in tests.** The Commander's three things are still to be made |
+| **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | **Built 2026-12-27; the first half holds in tests.** Passed by the Commander on 2026-12-27: "It works. I like it." |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | **Code's part passed but for one thing** (2026-12-26, no model calls): somebody strong or well armed is all but certain to beat the weak. The Commander's three fights not yet: picking one is out of character for the surveyor, and the Commander chose to go on to M |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |
@@ -599,6 +625,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 **R can come any time after Q,** since feelings must be made for a new story's people as well.
 **Every rule must serve new stories, not this one** (the Commander, 2026-12-26). What belongs to one story lives in its data: who the player is, what they decide, their
 money, where people gather, what an errand looks like, what can be heard. Test Q proves it, and should come before much more is built on Alderweir alone.
+**T, U, V and W come before P** (the Commander, 2026-12-27: land that never ends "is a must"), and companions then have somewhere to travel.
 **The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
 ahead only if the one before was worth having. P needs O, and may come before or after trade; animals join once the world has them.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.
@@ -617,6 +644,10 @@ cannot describe truthfully is not worth drawing in 3D.
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
 | **6 · Own** | Containers, then stats and fighting, then trade, then making, after tests L, O, M and N | Yes |
 | **7 · Travel together** | Companions, then animals that help, after test P | Yes |
+| **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Built 2026-12-27; code's half holds.** The Commander's walk is still to come |
+| **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | Not run. A few calls for each town, not measured |
+| **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
+| **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.

@@ -4,27 +4,46 @@ import { clamp, cm, distance as far, toBox, toSegment } from "../../walkable-tes
 import { groundAt } from "../../walkable-tests/world/src/sketch.js";
 
 export const CELL = 5;
+const MOST = 400_000;
 const FLAT = 4, BLEND = 14, BANK = 0.3, EYE = 1.6;
 
 export class Heights {
   constructor(ground) {
     Object.assign(this, { ground, grid: new Map() });
-    const sk = ground.world.sketch, h = (p) => groundAt(sk, p), mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+    const sk = ground.world.sketch;
+    this.pads = this.level(ground.buildings, ground.yards, ground.ways, (p) => groundAt(sk, p));
+    this.outer = new WeakMap();
+  }
+
+  /** Level places for houses, yards and the ends of bridges. `h` is the natural height. */
+  level(buildings, yards, ways, h) {
+    const { ground } = this, mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
     // A house and its yard share one level, so that the back door opens onto the yard.
-    this.pads = ground.buildings.map((b) => {
-      const yard = ground.yards.find((y) => y.id.split("/")[0] === b.id), boxes = yard ? [b, yard] : [b], step = ground.door(b);
+    const pads = buildings.map((b) => {
+      const yard = yards.find((y) => y.id.split("/")[0] === b.id), boxes = yard ? [b, yard] : [b], step = ground.door(b);
       return { at: b.at, reach: Math.max(b.w, b.d) + (yard ? yard.w + yard.d : 0) + BLEND, level: mean([h(b.at), h(ground.door(b))]), away: (p) => Math.min(far(p, step) - 1, ...boxes.map((x) => toBox(x, p))) };
     });
-    for (const w of ground.ways) for (const b of w.bridges) this.pads.push({ at: b.from, reach: 40, level: Math.max(h(b.from), h(b.to)), away: (p) => toSegment(p, b.from, b.to).away });
+    for (const w of ways) for (const b of w.bridges) pads.push({ at: b.from, reach: 40, level: Math.max(h(b.from), h(b.to)), away: (p) => toSegment(p, b.from, b.to).away });
+    return pads;
+  }
+
+  /** The natural height of a spot and the level places near it: the first region's own inside it, and those of the hexes round it beyond. */
+  lie(p) {
+    const { ground } = this, { wild } = ground;
+    if (wild.outBy(p) <= 0) return { natural: groundAt(ground.world.sketch, p), pads: this.pads };
+    const near = ground.around(p), natural = (q) => wild.height(q, near.plans);
+    const of = (hex) => { if (!this.outer.has(hex)) { const plans = ground.around(hex.centre).plans; this.outer.set(hex, this.level(hex.built.buildings, hex.built.yards, [...hex.paths, ...hex.built.tracks], (q) => wild.height(q, plans))); } return this.outer.get(hex); };
+    return { natural: natural(p), pads: near.plans.flatMap(of) };
   }
 
   /** The height at a crossing of the grid. */
   node(i, j) {
-    const key = i * 100_003 + j, known = this.grid.get(key);
+    const key = i * 4_000_037 + j, known = this.grid.get(key);
     if (known !== undefined) return known;
-    const p = [i * CELL, j * CELL], natural = groundAt(this.ground.world.sketch, p);
+    if (this.grid.size > MOST) this.grid.clear();
+    const p = [i * CELL, j * CELL], { natural, pads } = this.lie(p);
     let most = 0, sum = 0, weight = 0;
-    for (const pad of this.pads) {
+    for (const pad of pads) {
       if (Math.abs(pad.at[0] - p[0]) > pad.reach || Math.abs(pad.at[1] - p[1]) > pad.reach) continue;
       const away = Math.max(0, pad.away(p));
       if (away >= BLEND) continue;
@@ -39,7 +58,7 @@ export class Heights {
   /** Beside water the ground always stands above it, whatever has been levelled there. */
   bank(p) {
     let least = -Infinity;
-    for (const c of this.ground.creek) {
+    for (const c of this.ground.around(p).creek) {
       if (Math.abs(c.a[0] - p[0]) > 40 || Math.abs(c.a[1] - p[1]) > 40) continue;
       const { t, away } = toSegment(p, c.a, c.b);
       if (away < c.width / 2 + CELL * 2) least = Math.max(least, c.a[2] + (c.b[2] - c.a[2]) * t + BANK);

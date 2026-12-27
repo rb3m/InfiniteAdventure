@@ -38,7 +38,7 @@ export class Game {
     /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
     const { full, shown } = namer(this.language?.names, this.say);
     this.named = full; this.shown = shown;
-    this.ground = new Ground(this.recipe, this.seed);
+    this.ground = new Ground(this.recipe, this.seed, this.wild);
     this.ground.routes = new Routes(this.ground);
     this.holding = new Holding(this.ground, content.holding, this.seed);
     this.thingName = this.data.factions.find((f) => f.goal === "find").target;
@@ -62,7 +62,7 @@ export class Game {
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
-    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {};
+    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= [];
     countUp(this, S); newSkills(S);
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data }, text); }
@@ -86,7 +86,7 @@ export class Game {
     const { data, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {},
+      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [],
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
@@ -107,24 +107,37 @@ export class Game {
 
   keyOf(node) { return node.room ?? node.yard ?? `out:${node.at.map((v) => Math.round(v / 25)).join(",")}`; }
 
+  /** What lies about in a place before anybody has touched it. */
+  lyingAt(node, key) {
+    const { S, ground, life } = this, out = node.yard ? [] : random(S.seed, "loose", key).shuffle(node.room ? life.loose.indoors : life.loose.outdoors).slice(0, 2);
+    if (node.room) for (const l of ground.links(ground.building(node.room))) if (l.lock?.key === node.room && !S.unlocked.includes(l.id)) out.push(keyFor(this, l));
+    return out;
+  }
+  /** Far from the first region, a place where nothing was touched need not be remembered: it will be the same again. */
+  leaveAsFound() {
+    const { S, ground } = this, { node, key } = S;
+    if (!key || !S.loose[key] || (node.at ? ground.wild.outBy(node.at) <= 0 : !ground.building(node.room ?? node.yard).isWild)) return;
+    if (S.loose[key].join("|") === this.lyingAt(node, key).join("|")) delete S.loose[key];
+  }
+
   arrive(node, minutes) {
     const { S, ground } = this;
+    this.leaveAsFound();
     S.node = node;
     S.key = this.keyOf(node);
     // A noise that was not told is lost once the player has moved on; a sight is not.
     S.pending = S.pending.filter((p) => p.how === "seen" || p.key === S.key);
     if (minutes) advance(this, minutes);
     if (!(S.key in S.loose)) {
-      const pool = node.room ? this.life.loose.indoors : this.life.loose.outdoors;
-      S.loose[S.key] = node.yard ? [] : random(S.seed, "loose", S.key).shuffle(pool).slice(0, 2);
-      if (node.room) for (const l of ground.links(ground.building(node.room))) if (l.lock?.key === node.room && !S.unlocked.includes(l.id)) S.loose[S.key].push(keyFor(this, l));
+      S.loose[S.key] = this.lyingAt(node, S.key);
     }
     const add = (list, id) => { if (!list.includes(id)) list.push(id); };
     if (node.room) { add(S.seen.rooms, node.room); add(S.seen.buildings, ground.building(node.room).id); add(S.been, ground.building(node.room).id); }
     if (node.at) {
       this.visit(node.at);
-      for (const b of ground.buildings) if (far(ground.door(b), node.at) < 90) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
-      for (const p of ground.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
+      const near = ground.around(node.at);
+      for (const b of near.buildings) if (far(ground.door(b), node.at) < 90) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
+      for (const p of near.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
     }
     if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
@@ -132,7 +145,11 @@ export class Game {
   }
 
   /** Somebody who has stood at a door has been to the place. */
-  visit(at) { for (const b of this.ground.buildings) if (!this.S.been.includes(b.id) && far(this.ground.door(b), at) < REACH) this.S.been.push(b.id); }
+  visit(at) {
+    const { S, ground } = this, { id } = ground.hexAt(at);
+    if (!ground.wild.isHome(id) && !S.wandered.includes(id)) S.wandered.push(id);
+    for (const b of ground.around(at).buildings) if (!this.S.been.includes(b.id) && far(this.ground.door(b), at) < REACH) this.S.been.push(b.id);
+  }
 
   /** Where a way out leads. */
   through(l) {
@@ -403,6 +420,8 @@ export class Game {
       } else {
         if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal("no.edge");
         if (far(this.spot(), at) > FARTHEST) throw new Refusal("no.too-far");
+        if (ground.isUnder(at)) throw new Refusal("no.deep-water");
+        if (ground.isCutOff(this.spot(), at)) throw new Refusal("no.water-between");
         this.walkTo(at);
       }
       sendSomebody(this);
@@ -420,9 +439,11 @@ export class Game {
       if (!Array.isArray(path) || !path.length || path.length > PATH) throw new Refusal("no.bad-walk");
       let here = S.node.at;
       for (const at of path) {
-        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at) || !ground.isClear(at)) throw new Refusal("no.nobody-walks");
+        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite)) throw new Refusal("no.nobody-walks");
+        // Asked before anything about the spot itself, or a wild guess would have land made for it.
         const gone = far(here, at);
         if (gone > PACES) throw new Refusal("no.long-step");
+        if (!ground.isInRegion(at) || !ground.isClear(at)) throw new Refusal("no.nobody-walks");
         S.paces = (S.paces ?? 0) + gone;
         this.visit(at);
         here = at;

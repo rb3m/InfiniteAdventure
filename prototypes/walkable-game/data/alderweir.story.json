@@ -25,10 +25,6 @@
   "heath"
  ],
  "style": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features.",
- "edge": {
-  "road": "The way goes on to {to}, but your work is here.",
-  "end": "Your map ends here, and so does your work. You turn back."
- },
  "waking": {
   "found": "You were found senseless and carried to the {place}",
   "poorer": "; {what} gone"

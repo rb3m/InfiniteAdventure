@@ -25,7 +25,7 @@ Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.order = "YXZ";
 const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
-const [look, region, known] = await Promise.all([get("/look.json"), get("/region"), get("/things.json")]);
+const [look, region, known] = await Promise.all([get("/look.json"), get("/words"), get("/things.json")]);
 /** What the player says is in the language of the story, whatever the page is in; and things are called what the story calls them. */
 const speech = await load(region.language, "story"), { full, shown } = namer(region.names, speech);
 const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look);
@@ -128,7 +128,7 @@ function placeOutside(p) {
   // Whoever the player is standing with stays where they are, though talk makes them "here" exactly.
   if (old && p.isHere && Math.hypot(old.to[0] - me.x, old.to[1] - me.z) < 6) { old.anchor = p.at; return old.to; }
   let best = [p.at[0] + Math.cos(a) * r, p.at[1] + Math.sin(a) * r];
-  for (let k = 0; k < 16 && land.solid && !land.isFree(...best, state.hexes); k++) best = [p.at[0] + Math.cos(a + k * 0.8) * (r + k * 0.12), p.at[1] + Math.sin(a + k * 0.8) * (r + k * 0.12)];
+  for (let k = 0; k < 16 && land.solid && !land.isFree(...best); k++) best = [p.at[0] + Math.cos(a + k * 0.8) * (r + k * 0.12), p.at[1] + Math.sin(a + k * 0.8) * (r + k * 0.12)];
   queueMicrotask(() => { const o = folk.out.people.get(p.key); if (o) o.anchor = p.at; });
   return best;
 }
@@ -166,7 +166,7 @@ function layOut() {
     if (n >= 0) [x, z] = was.splice(n, 1)[0].at;
     else if (isStill) [x, z] = room.spot(me.x - Math.sin(me.yaw) * 0.8 + v.between(-0.35, 0.35), me.z - Math.cos(me.yaw) * 0.8 + v.between(-0.35, 0.35));
     else if (state.room) [x, z] = room.spot(state.room.rect.x + state.room.rect.w * v.between(0.15, 0.85), state.room.rect.y + state.room.rect.d * v.between(0.15, 0.85));
-    else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z, state.hexes)) break; } else return;
+    else if (cell) for (let k = 0; k < 20; k++) { x = cell[0] + v.between(-9, 9); z = cell[1] + v.between(-9, 9); if (land.isFree(x, z)) break; } else return;
     if (!state.room) y = land.height(x, z); mesh.position.set(x, y + 0.01, z); mesh.rotation.y = v() * 6; (state.room ? indoors : out).add(mesh); lying.push({ kind, mesh });
   });
 }
@@ -194,7 +194,7 @@ function arrive(isFromInside = false) {
 }
 /** Looks straight at the front door, as somebody does who has just walked up to it. */
 function faceDoor(id) { const b = land.buildings().find((x) => x.id === id); if (b) Object.assign(me, { yaw: Math.atan2(b.dir[1], -b.dir[0]), pitch: 0 }); }
-function clear() { for (let r = 0; r < 12 && !land.isFree(me.x, me.z, state.hexes); r += 0.4) for (let k = 0; k < 12; k++) { const x = state.at[0] + Math.cos(k * 0.524) * r, z = state.at[1] + Math.sin(k * 0.524) * r; if (land.isFree(x, z, state.hexes)) { me.x = x; me.z = z; return; } } }
+function clear() { for (let r = 0; r < 12 && !land.isFree(me.x, me.z); r += 0.4) for (let k = 0; k < 12; k++) { const x = state.at[0] + Math.cos(k * 0.524) * r, z = state.at[1] + Math.sin(k * 0.524) * r; if (land.isFree(x, z)) { me.x = x; me.z = z; return; } } }
 
 // --- Words ---
 
@@ -617,15 +617,10 @@ function lookCloser() {
 
 // --- Moving ---
 
-const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.55 && Math.abs(j) < state.yard.d / 2 - 0.55; } return land.isFree(x, z, state.hexes) && ![...folk.out.people.values()].some((o) => Math.hypot(o.body.position.x - x, o.body.position.z - z) < 0.5); };
-/** The land has to stop somewhere, but it should say so rather than be a wall nobody can see. */
-let edgeAt = -Infinity;
-function sayEdge() {
-  if (performance.now() - edgeAt < 6000) return;
-  edgeAt = performance.now();
-  const road = region.exits.find((e) => Math.hypot(e.at[0] - me.x, e.at[1] - me.z) < 30);
-  say(road ? region.edge.road.replace("{to}", road.to) : region.edge.end);
-}
+const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.55 && Math.abs(j) < state.yard.d / 2 - 0.55; } return land.isFree(x, z) && ![...folk.out.people.values()].some((o) => Math.hypot(o.body.position.x - x, o.body.position.z - z) < 0.5); };
+/** Water stops people, and so does land that has not come yet. Either should say so rather than be a wall nobody can see. */
+let toldWhy = -Infinity;
+function sayWhy(name) { if (performance.now() - toldWhy < 6000) return; toldWhy = performance.now(); say(t(name)); }
 function move(dt) {
   const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");
   me.yaw += (has("ArrowLeft") - has("ArrowRight")) * dt * 1.9;
@@ -634,7 +629,7 @@ function move(dt) {
   const may = (x, z) => (!leash || Math.hypot(x - leash[0], z - leash[1]) < LEASH) && (isFree(x, z) || !isFree(me.x, me.z));
   if (may(me.x + dx, me.z)) me.x += dx;
   if (may(me.x, me.z + dz)) me.z += dz;
-  if (!state.room && !state.yard && !isOnLand(state.hexes, me.x + dx * 4, me.z + dz * 4)) sayEdge();
+  if (!state.room && !state.yard) { const [x, z] = [me.x + dx * 4, me.z + dz * 4]; if (!isOnLand(land.hexes.values(), x, z)) sayWhy("no.land-yet"); else if (land.isUnder(x, z)) sayWhy("no.deep-water"); }
   me.step += Math.hypot(dx, dz); trail();
 }
 

@@ -6,7 +6,11 @@ import { random } from "./random.js";
 import { stoneMaterial } from "./stones.js";
 import { thing } from "./things.js";
 
+const ACROSS = 500, FORGET = 1300, MOST = 600_000, WET = 0.15, PATIENCE = 10_000;
 const SPAN = 600, PIXELS = 1400, TILE = 0.28, BED = -0.7;
+
+/** The bare ground by the sea and round a lake. */
+const SAND = "#b9aa86";
 
 /** Where paths, cobbles and water lie, painted in red, green and blue on one square per hex. */
 function maskOf(hex) {
@@ -26,12 +30,12 @@ function maskOf(hex) {
 
 function groundMaterial(hex, tiles, look) {
   const { grass, mud, cobble } = tiles, m = new THREE.MeshStandardMaterial({ map: grass.map, normalMap: grass.normalMap, roughness: 0.95 });
-  const near = [0, 1, 2, 3, 4, 5].map((i) => { const a = (i * Math.PI) / 3, d = [Math.cos(a), Math.sin(a)], n = hex.neighbours.find((o) => (o.centre[0] - hex.centre[0]) * d[0] + (o.centre[1] - hex.centre[1]) * d[1] > 400); return new THREE.Color(look.ground[n?.kind ?? hex.kind]); });
+  const shade = (kind) => new THREE.Color(look.ground[kind] ?? SAND), near = [0, 1, 2, 3, 4, 5].map((i) => { const a = (i * Math.PI) / 3, d = [Math.cos(a), Math.sin(a)], n = hex.neighbours.find((o) => (o.centre[0] - hex.centre[0]) * d[0] + (o.centre[1] - hex.centre[1]) * d[1] > 400); return shade(n?.kind ?? hex.kind); }), low = hex.isShore ? 0 : hex.pool?.level ?? -1000;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { mask: { value: maskOf(hex) }, mudMap: { value: mud.map }, cobbleMap: { value: cobble.map }, own: { value: new THREE.Color(look.ground[hex.kind]) }, near: { value: near }, centre: { value: new THREE.Vector2(...hex.centre) } });
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position.xz;");
+    Object.assign(s.uniforms, { mask: { value: (m.userData.mask = maskOf(hex)) }, sand: { value: new THREE.Color(SAND) }, low: { value: low }, mudMap: { value: mud.map }, cobbleMap: { value: cobble.map }, own: { value: shade(hex.kind) }, near: { value: near }, centre: { value: new THREE.Vector2(...hex.centre) } });
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround; varying float vHigh;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position.xz; vHigh = position.y;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vGround; uniform sampler2D mask, mudMap, cobbleMap; uniform vec3 own; uniform vec3 near[6]; uniform vec2 centre;")
+      .replace("#include <common>", "#include <common>\nvarying vec2 vGround; varying float vHigh; uniform vec3 sand; uniform float low; uniform sampler2D mask, mudMap, cobbleMap; uniform vec3 own; uniform vec3 near[6]; uniform vec2 centre;")
       .replace("#include <map_fragment>", `
         vec4 grassAt = texture2D(map, vMapUv), mudAt = texture2D(mudMap, vMapUv), stoneAt = texture2D(cobbleMap, vMapUv * 2.3);
         float broad = texture2D(map, vMapUv * 0.09).a, patchy = texture2D(map, vMapUv * 0.031 + 0.4).a;
@@ -44,6 +48,7 @@ function groundMaterial(hex, tiles, look) {
         vec3 turf = grassAt.rgb * shade * (3.4 + 3.2 * broad);
         float soil = smoothstep(0.25, 0.75, laid.r + (mudAt.a - grassAt.a) * 0.5 + (patchy - 0.62) * 0.5), stone = smoothstep(0.3, 0.7, laid.g + (stoneAt.a - 0.5) * 0.4);
         vec3 c = mix(turf, mudAt.rgb * 2.6, soil); c = mix(c, stoneAt.rgb * 2.1, stone);
+        c = mix(c, mudAt.rgb * sand * 5.0, smoothstep(2.2, 0.7, vHigh - low + (patchy - 0.5) * 1.2));
         diffuseColor.rgb *= c * (0.75 + 0.5 * broad);`);
   };
   return m;
@@ -64,8 +69,8 @@ function strip(points, profile, height, uv = 0.3) {
 }
 
 const SLANT = Math.sqrt(3) / 2;
-/** Inside one of the hexes, corners and all. The server allows half a metre more, so the two never disagree. */
-export const isOnLand = (centres, x, z) => centres.some(({ centre: [cx, cz] }) => { const i = x - cx, j = z - cz; return Math.max(Math.abs(i), Math.abs(i / 2 + j * SLANT), Math.abs(i / 2 - j * SLANT)) <= 250.05; });
+/** Inside one of the hexes, corners and all. */
+export const isOnLand = (centres, x, z) => [...centres].some(({ centre: [cx, cz] }) => { const i = x - cx, j = z - cz; return Math.max(Math.abs(i), Math.abs(i / 2 + j * SLANT), Math.abs(i / 2 - j * SLANT)) <= 250.05; });
 
 /** The runs of a line that lie in one hex, each with a point beyond its ends so that neighbours meet. */
 function stretches(points, isOurs) {
@@ -94,10 +99,13 @@ export class Land {
   async load(centres, x, z) {
     const wanted = centres.filter((h) => !this.#asked.has(h.id) && Math.hypot(h.centre[0] - x, h.centre[1] - z) < 560).sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z));
     let added = false;
+    this.#forget(x, z);
     for (const { id } of wanted) {
+      // Two loads may run at once, and the other may have got to it first.
+      if (this.#asked.has(id)) continue;
       this.#asked.add(id);
       // Whatever goes wrong, this piece can be asked for again.
-      const hex = await fetch(`/land/${id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const hex = await fetch(`/land/${id}`, { signal: AbortSignal.timeout(PATIENCE) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!hex) { this.#asked.delete(id); continue; }
       this.#build(hex); added = true;
       // One piece a frame, but a tab out of sight has no frames and must not wait for them.
@@ -106,9 +114,22 @@ export class Land {
     return added;
   }
 
+  /** Land left far behind is taken down again, or a long walk would fill the machine. It comes back the same. */
+  #forget(x, z) {
+    for (const [id, hex] of this.hexes) {
+      if (Math.hypot(hex.centre[0] - x, hex.centre[1] - z) < FORGET) continue;
+      this.#drop(hex.group); hex.turf.material.userData.mask?.dispose(); hex.turf.material.dispose();
+      for (const key of hex.keys) this.#strips.delete(key);
+      for (const b of hex.buildings) { const m = this.marked.get(b.id); if (m) { this.#drop(m.group); this.marked.delete(b.id); } }
+      this.smoke = this.smoke.filter((b) => !hex.buildings.includes(b)); this.paths?.delete(id); this.hexes.delete(id); this.#asked.delete(id);
+    }
+    if (this.grid.size > MOST) { this.grid.clear(); for (const hex of this.hexes.values()) this.#note(hex); }
+  }
+  #note({ ground: { i0, j0, n, h } }) { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this.grid.set((i0 + i) * 4_000_037 + j0 + j, h[j * n + i] / 100); }
+
   #build(hex) {
-    this.hexes.set(hex.id, hex);
-    const ground = new THREE.Mesh(this.#turf(hex), groundMaterial(hex, this.tiles, this.look)); ground.receiveShadow = true; this.root.add(ground);
+    this.hexes.set(hex.id, hex); hex.group = new THREE.Group(); hex.keys = []; this.root.add(hex.group);
+    const ground = new THREE.Mesh(this.#turf(hex), groundMaterial(hex, this.tiles, this.look)); ground.receiveShadow = true; hex.turf = ground; hex.group.add(ground);
     const height = (x, z) => this.height(x, z);
 
     const batch = new Batch((name) => this.surface(name));
@@ -117,20 +138,31 @@ export class Land {
     for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
     // A bridge or a stretch of creek belongs to the hex its middle is in, whose heights are here already.
     const isOurs = (x, z) => isOnLand([hex], x, z);
-    for (const w of hex.ways) for (const b of w.bridges) if (isOurs((b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2) && this.#once(`bridge${b.from}`)) this.#bridge(batch, b, w.road);
-    this.root.add(...batch.meshes());
+    for (const w of hex.ways) for (const b of w.bridges) if (isOurs((b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2) && this.#once(hex, `bridge${b.from}`)) this.#bridge(batch, b, w.road);
+    for (const m of batch.meshes()) hex.group.add(m); this.#stillWater(hex);
     for (const c of hex.creek) for (const points of stretches(c.points, isOurs)) {
       const half = c.width / 2, bed = new THREE.Mesh(strip(points, [[-half - 1.2, -0.12, "ground"], [-half - 0.38, -0.03, "ground"], [-half + 0.05, 0.03, "water"], [-half + 0.6, BED, "water"], [half - 0.6, BED, "water"], [half - 0.05, 0.03, "water"], [half + 0.38, -0.03, "ground"], [half + 1.2, -0.12, "ground"]], height), this.bank), top = new THREE.Mesh(strip(points, [[-half - 0.15, 0, "water"], [half + 0.15, 0, "water"]], height, 0.16), this.water);
-      bed.receiveShadow = top.receiveShadow = true; this.root.add(bed, top);
+      bed.receiveShadow = top.receiveShadow = true; hex.group.add(bed, top);
     }
   }
+  /** A lake lies as flat as the sea, and the ground dips under both. */
+  #stillWater(hex) {
+    const lay = (geometry, [x, z], level) => {
+      geometry.rotateX(-Math.PI / 2); geometry.translate(x, level, z);
+      const at = geometry.attributes.position, uv = geometry.attributes.uv; for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) * 0.16, at.getZ(i) * 0.16);
+      const top = new THREE.Mesh(geometry, this.water); top.receiveShadow = true; hex.group.add(top);
+    };
+    if (hex.pool) lay(new THREE.CircleGeometry(hex.pool.reach, 48), hex.pool.at, hex.pool.level);
+    if (hex.isShore) lay(new THREE.CircleGeometry(ACROSS / Math.sqrt(3), 6, Math.PI / 6), hex.centre, 0);
+  }
+
   /** The ground of one hex as squares of two triangles, on the heights the server sends. */
   #turf(hex) {
-    const { cell, i0, j0, n, h } = hex.ground, [cx, cz] = hex.centre, slot = new Map(), at = [], uv = [], normal = [], index = [];
+    const { cell, i0, j0, n } = hex.ground, [cx, cz] = hex.centre, slot = new Map(), at = [], uv = [], normal = [], index = [];
     this.cell = cell;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this.grid.set((i0 + i) * 100_003 + j0 + j, h[j * n + i] / 100);
-    const node = (i, j) => this.grid.get(i * 100_003 + j), corner = (i, j) => {
-      const key = i * 100_003 + j;
+    this.#note(hex);
+    const node = (i, j) => this.grid.get(i * 4_000_037 + j), corner = (i, j) => {
+      const key = i * 4_000_037 + j;
       if (!slot.has(key)) {
         slot.set(key, at.length / 3); at.push(i * cell, node(i, j), j * cell); uv.push(i * cell * TILE, j * cell * TILE);
         const y = node(i, j), v = new THREE.Vector3((node(i - 1, j) ?? y) - (node(i + 1, j) ?? y), 2 * cell, (node(i, j - 1) ?? y) - (node(i, j + 1) ?? y)).normalize(); normal.push(v.x, v.y, v.z);
@@ -150,13 +182,13 @@ export class Land {
 
   /** How high the ground is, exactly as it is drawn. Zero where no land has come yet. */
   height(x, z) {
-    const { cell, grid } = this, i = Math.floor(x / cell), j = Math.floor(z / cell), u = x / cell - i, v = z / cell - j, node = (a, c) => grid.get(a * 100_003 + c) ?? 0, b = node(i + 1, j), c = node(i, j + 1);
+    const { cell, grid } = this, i = Math.floor(x / cell), j = Math.floor(z / cell), u = x / cell - i, v = z / cell - j, node = (a, c) => grid.get(a * 4_000_037 + c) ?? 0, b = node(i + 1, j), c = node(i, j + 1);
     if (u + v <= 1) { const a = node(i, j); return a + (b - a) * u + (c - a) * v; }
     const d = node(i + 1, j + 1);
     return d + (c - d) * (1 - u) + (b - d) * (1 - v);
   }
 
-  #once(key) { return this.#strips.has(key) ? false : Boolean(this.#strips.add(key)); }
+  #once(hex, key) { if (this.#strips.has(key)) return false; hex.keys.push(key); return Boolean(this.#strips.add(key)); }
 
   /** Named surfaces, plus a few that are not made of anything the textures know. */
   surface(name) {
@@ -221,10 +253,13 @@ export class Land {
   isOnBridge(x, z) { return this.solid.bridges.some(([a, b, half]) => this.toLine([x, z], a, b) < half - 0.1); }
   /** Metres from the edge of the nearest water. */
   shore(x, z) { return this.solid.creek.reduce((n, [a, b, half]) => Math.min(n, this.toLine([x, z], a, b) - half), 99); }
-  isFree(x, z, centres) {
+  /** Whether a spot lies under a lake or the sea. */
+  isUnder(x, z) { const h = this.height(x, z); return [...this.hexes.values()].some((o) => (o.pool && h < o.pool.level + WET && Math.hypot(o.pool.at[0] - x, o.pool.at[1] - z) < o.pool.reach) || (o.isShore && h < WET && isOnLand([o], x, z))); }
+  isFree(x, z) {
     if (Math.hypot(x - this.solid.x, z - this.solid.z) > 15) this.gather(x, z);
     const s = this.solid;
-    if (!isOnLand(centres, x, z)) return false;
+    // Land that has not come yet cannot be walked on. It is never long in coming.
+    if (!isOnLand(this.hexes.values(), x, z) || this.isUnder(x, z)) return false;
     if (s.boxes.some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.6 && Math.abs(j) < b.d / 2 + 0.6; })) return false;
     if (s.walls.some((y) => { const [i, j] = this.local(y, x, z); return Math.abs(i) < y.w / 2 + 0.4 && Math.abs(j) < y.d / 2 + 0.4; })) return false;
     if (s.round.some(([px, pz, r]) => Math.hypot(px - x, pz - z) < r + 0.25)) return false;
@@ -233,10 +268,10 @@ export class Land {
   /** What grows at a point: the kind of land if grass may, or null. */
   growth(x, z) {
     const hex = [...this.hexes.values()].find((h) => Math.hypot(h.centre[0] - x, h.centre[1] - z) < 289);
-    if (!hex || this.shore(x, z) < 0.7) return null;
+    if (!hex || this.shore(x, z) < 0.7 || (hex.isShore && this.height(x, z) < 1.4) || (hex.pool && this.isUnder(x, z))) return null;
     if (this.solid.boxes.some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.7 && Math.abs(j) < b.d / 2 + 0.7; })) return null;
     this.paths ??= new Map();
     const list = this.paths.get(hex.id) ?? this.paths.set(hex.id, hex.ways.flatMap((w) => w.points.slice(1).map((b, i) => [w.points[i], b, w.width / 2]))).get(hex.id);
-    return list.some(([a, b, half]) => Math.abs(a[0] - x) < 60 && Math.abs(a[1] - z) < 60 && this.toLine([x, z], a, b) < half + 0.35) ? null : hex.kind;
+    return list.some(([a, b, half]) => Math.abs(a[0] - x) < 60 && Math.abs(a[1] - z) < 60 && this.toLine([x, z], a, b) < half + 0.35) || hex.kind === "sea" ? null : hex.kind;
   }
 }

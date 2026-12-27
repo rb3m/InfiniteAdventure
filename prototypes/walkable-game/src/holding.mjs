@@ -2,6 +2,8 @@
 // there before anybody looks. The state only keeps what has been opened, moved or searched.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 
+const FAR = 60;
+
 export class Holding {
   /** `rules` is the world's own list of what opens, and what is kept in it. */
   constructor(ground, rules, seed) { Object.assign(this, { ground, rules, seed, made: new Map() }); }
@@ -10,8 +12,11 @@ export class Holding {
 
   /** Every piece of furniture in a building, in order. `rule` is null for a piece that does not open. */
   of(b) {
-    if (!this.made.has(b.id)) this.made.set(b.id, this.fill(b));
-    return this.made.get(b.id);
+    if (this.made.has(b.id)) return this.made.get(b.id);
+    const made = this.fill(b); this.made.set(b.id, made);
+    // What is in a house follows from the seed, so those out in the wild can be forgotten.
+    if (b.isWild) { this.far = [...(this.far ?? []), b.id]; if (this.far.length > FAR) this.made.delete(this.far.shift()); }
+    return made;
   }
   /** The pieces of one room, in the order the room lists its furniture. */
   inRoom(id) { return this.of(this.ground.building(id)).pieces.filter((p) => p.room === id); }
@@ -30,14 +35,16 @@ export class Holding {
     const lot = random(this.seed, "arms", b.id), chests = pieces.filter((p) => p.rule?.hasLid);
     if (rules.arms && chests.length && lot() < rules.arms.chance) lot.pick(chests).things.push(lot.pick(rules.arms.things));
     // One lock for each name in the whole land, so that a key opens one thing and nothing else.
-    const isTaken = (kind) => this.ground.buildings.some((o) => o.kind === b.kind && o.id < b.id && this.ground.rooms(o).some((r) => r.furniture.some((f) => f.kind === kind))), locked = [];
+    // Out in the wild a house has no name of its own to tell its keys by, unless it stands in a town.
+    const rivals = !b.isWild ? this.ground.buildings : b.town ? this.ground.hex(b.id.split(":")[1]).built.buildings : null;
+    const isTaken = (kind) => !rivals || rivals.some((o) => o.kind === b.kind && o.id < b.id && this.ground.rooms(o).some((r) => r.furniture.some((f) => f.kind === kind))), locked = [];
     for (const p of pieces) if (p.rule && rng() < p.rule.locks && !locked.some((q) => q.kind === p.kind) && !isTaken(p.kind)) locked.push(p);
     // A key never lies in anything that is locked, so none can be shut in with its own lock.
     const open = pieces.filter((p) => !locked.includes(p));
     for (const p of locked) {
       if (!open.length) break;
       const by = rng.pick(open);
-      p.key = `the key of the ${p.kind} at the ${b.kind}`;
+      p.key = `the key of the ${p.kind} at the ${this.ground.nameOf(b)}`;
       if (by.rule) by.things.push(p.key); else hidden.push({ room: by.room, kind: p.key, how: `in or under the ${by.kind}`, hard: rng.whole(1, 2) });
     }
     return { pieces, hidden };

@@ -9,7 +9,7 @@ export const fill = (line, words = {}) => line.replace(/\{(\w+)\}/g, (gap, name)
 
 /** Each line the game asks for, and the gaps it can fill there. */
 const MOVE = "x b f who sign neighbour to", NEEDS = {
-  title: "", called: "", home: "", money: "", gather: "", style: "", "edge.road": "to", "edge.end": "", "waking.found": "place", "waking.poorer": "what",
+  title: "", called: "", home: "", money: "", gather: "", style: "", "waking.found": "place", "waking.poorer": "what",
   "choice.heading": "", "choice.want": "wish", "choice.unknown": "", "choice.for": "", "choice.against": "", "choice.open": "", "choice.lacking": "", "choice.already": "", "choice.rule": "", "choice.didFor": "you f", "choice.didAgainst": "you f", "choice.note": "F wish",
   "choice.page.heading": "", "choice.page.for": "", "choice.page.against": "", "choice.page.open": "", "choice.page.unknown": "",
   "visits.survey": "f wish why", "visits.warning": "f", "visits.demand": "f target", "visits.help": "f target", "visits.press": "f", "visits.reckoning": "f",

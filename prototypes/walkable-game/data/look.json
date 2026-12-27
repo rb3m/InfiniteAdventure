@@ -1,5 +1,5 @@
 {
- "ground": { "town": "#a89a78", "farmland": "#b9b56a", "forest": "#7f9358", "heath": "#a58d78" },
+ "ground": { "sea": "#b9aa86", "town": "#a89a78", "farmland": "#b9b56a", "forest": "#7f9358", "heath": "#a58d78" },
  "leaves": { "town": "#7d9150", "farmland": "#8f9c4c", "forest": "#5f7f45", "heath": "#8b8a55" },
  "buildings": {
   "watermill": { "wall": "ashlar", "wallTint": "#b9bfa4", "roof": "slate", "roofTint": "#8f9a86", "frame": true, "extra": "wheel", "floor": "timber" },

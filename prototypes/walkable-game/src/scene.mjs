@@ -40,7 +40,7 @@ function isStaffed(g, b) {
   const hour = hourOf(g.S.min);
   return hour >= 7 && hour < 20 && g.data.people.some((p) => { const w = whereIs(g, p.name); return w && g.S.people[p.name].work === b.id && (w.room ? g.ground.building(w.room).id === b.id : w.at && !w.isWalking && far(w.at, g.ground.door(b)) < 1); });
 }
-export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.building(l.id).kind}`;
+export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.nameOf(g.ground.building(l.id))}`;
 
 /** Whether the player stands close enough to a way out to lay a hand on it. Indoors everything is. */
 export const isInReach = (g, t) => !(g.S.node.at && t.building && t.link?.cls !== "gate" && far(g.ground.door(g.ground.building(t.building)), g.S.node.at) > REACH);
@@ -100,17 +100,23 @@ function pieceLine(g, s, p) {
   return `${id}: ${p.kind} (${isShut ? "locked" : "shut"})`;
 }
 
+/** Said of anywhere past the first region, whose people and business stay behind. */
+function outlying(g, at) {
+  const { ground, recipe } = g, out = ground.wild.outBy(at), town = ground.hexes.find((h) => h.kind === "town").centre;
+  return out <= 0 ? "" : ` This is beyond ${recipe.region.name} and off the player's own map, some ${Math.max(1, Math.round(far(at, town) / 1000))} km to the ${bearing(town, at)} of ${recipe.kinds.town.name}. The player knows nobody here, and nobody is about but those listed`;
+}
+
 function roomScene(g, s) {
   const { S, ground } = g, r = ground.room(S.node.room), b = ground.building(r.id), mid = worldOf(b, [r.rect.x + r.rect.w / 2, r.rect.y + r.rect.d / 2]);
   s.at = mid; s.building = b; s.room = r;
-  s.about = `Indoors: the ${r.kind} of the ${b.kind} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}`;
+  s.about = `Indoors: the ${r.kind} of the ${b.kind} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}${outlying(g, b.at)}`;
   s.title = g.say("place.room", { room: g.named(r.kind), building: g.named(b.kind) });
   const pieces = g.holding.inRoom(r.id), put = (key, text, hard, gives, how) => secret(s, key, text, hard, gives, spotIn(g, r.id, how));
   for (const p of pieces) s.things.push(`${pieceLine(g, s, p)}`);
   for (const l of ground.links(b).filter((x) => x.ends.includes(r.id))) {
     const other = l.ends.find((e) => e !== r.id), room = ground.rooms(b).find((x) => x.id === other);
     if (l.cls === "concealed door") {
-      const tunnel = ground.tunnels.find((t) => t.of === b.id);
+      const tunnel = ground.around(mid).tunnels.find((t) => t.of === b.id);
       if (!S.found.includes(l.id)) put(l.id, `a concealed door, behind which runs a ${g.recipe.tunnel.kind}`, 3, null, null);
       else wayLine(g, s, { id: l.id, cls: "tunnel", kind: `the ${g.recipe.tunnel.kind}`, end: { at: ground.settle(tunnel.points.at(-1)) } }, "down a dark passage", "the open air, some way from the building");
       continue;
@@ -135,19 +141,19 @@ function yardScene(g, s) {
 }
 
 function outScene(g, s) {
-  const { S, ground, recipe } = g, at = S.node.at, hex = ground.hexAt(at), kind = recipe.kinds[hex.kind], sight = s.isDark ? DARK_SIGHT : SIGHT;
-  const place = ground.places.find((p) => far(p.at, at) < Math.max(p.w, p.d) / 2 + 3);
+  const { S, ground, recipe } = g, at = S.node.at, hex = ground.hexAt(at), kind = ground.kindOf(hex), close = ground.around(at), sight = s.isDark ? DARK_SIGHT : SIGHT;
+  const place = close.places.find((p) => far(p.at, at) < Math.max(p.w, p.d) / 2 + 3);
   // What a hill hides is not in sight, so nothing is said of it.
   const isSeen = (p, high) => ground.heights.sees(at, p, high);
   s.at = at; s.hex = hex; s.place = place;
-  s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}`;
+  s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}${outlying(g, at)}`;
   s.title = place ? g.say("place.place", { place: g.named(place.kind) }) : g.say("place.open", { ground: kind.name });
   const near = hex.built.scatter.filter((x) => far(x.at, at) < 30), n = (k) => near.filter((x) => x.kind === k).length;
   const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${s.put("f", { cls: "fixture", kind: c === 1 ? one : many })}: ${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
   s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");
   for (const h of place?.holds ?? []) s.things.push(`${s.put("f", { cls: "fixture", kind: h.kind, where: far(h.at, at) > 2 ? `to the ${bearing(at, h.at)}` : null })}: ${h.kind}, ${metres(far(h.at, at))} away`);
   for (const r of ground.waysOn(at)) wayLine(g, s, { cls: "way", kind: r.kind, id: `path:${r.dir}`, end: { at: r.end } }, `to the ${r.dir}`, "");
-  const doors = ground.buildings.map((b) => ({ b, gap: far(ground.door(b), at) })).filter((x) => x.gap < sight && isSeen(ground.door(x.b), 2.5)).sort((a, b) => a.gap - b.gap).slice(0, 6);
+  const doors = close.buildings.map((b) => ({ b, gap: far(ground.door(b), at) })).filter((x) => x.gap < sight && isSeen(ground.door(x.b), 2.5)).sort((a, b) => a.gap - b.gap).slice(0, 6);
   s.building = doors[0]?.gap < 6 ? doors[0].b : null;
   for (const { b, gap } of doors) {
     const l = ground.links(b).find((x) => x.id === `${b.id}/front`), room = ground.hall(b);
@@ -156,21 +162,22 @@ function outScene(g, s) {
   }
   s.near = doors.map((d) => d.b);
   // A yard gate only matters to somebody standing at it.
-  for (const y of ground.yards) {
+  for (const y of close.yards) {
     const gate = ground.gate(y), gap = far(gate.at, at);
     if (gap < GATE) wayLine(g, s, gate, `to the ${bearing(at, gate.at)}`, "a bare walled yard, nobody in it", { of: "yard", place: ground.building(y.id).kind, gap: paces(gap) });
   }
   const w = ground.nearestWater(at);
   if (w.away < sight && isSeen(w.at, 0.5)) {
-    const id = s.put("f", { cls: "water", kind: recipe.region.creek.name, where: `to the ${bearing(at, w.at)}` });
-    s.water = `${id}: ${recipe.region.creek.name}, running water ${w.width.toFixed(0)} m wide, waist-deep and cold, ${metres(w.away)} away, ${s.where[id]}. It can be waded with a soaking.`;
+    const { creek = "a nameless creek", lake = "a still lake", sea = "the sea" } = ground.words.water ?? {}, isOurs = ground.wild.outBy(w.at) <= 0, name = w.kind === "sea" ? sea : w.kind === "lake" ? lake : isOurs ? recipe.region.creek.name : creek;
+    const id = s.put("f", { cls: "water", kind: name, where: `to the ${bearing(at, w.at)}` });
+    s.water = w.kind ? `${id}: ${name}, ${metres(w.away)} away, ${s.where[id]}: too deep and wide to wade. The player can stand in its shallows, and nothing listed here would carry them over it` : `${id}: ${name}, running water ${w.width.toFixed(0)} m wide, waist-deep and cold, ${metres(w.away)} away, ${s.where[id]}. It can be waded with a soaking.`;
   }
-  for (const b of ground.ways.flatMap((x) => x.bridges.map((q) => ({ ...q, kind: recipe.region[x.cls === "road" ? "bridge" : "footbridge"].kind })))) {
+  for (const b of close.ways.flatMap((x) => x.bridges.map((q) => ({ ...q, kind: recipe.region[x.cls === "road" ? "bridge" : "footbridge"].kind })))) {
     const m = [(b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2];
     if (far(m, at) < sight && isSeen(m, 1)) s.things.push(`${s.put("f", { cls: "bridge", kind: b.kind, where: far(m, at) > 3 ? `to the ${bearing(at, m)}` : null, ends: [b.from, b.to] })}: ${b.kind} over the water, ${metres(far(m, at))} away`);
   }
   for (const h of hex.built.hidden) if (far(h.at, at) < 20 && !S.found.includes(`${hex.id}:${h.kind}:${Math.round(h.at[0])}`)) secret(s, `${hex.id}:${h.kind}:${Math.round(h.at[0])}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`);
-  for (const t of ground.tunnels) {
+  for (const t of close.tunnels) {
     if (far(t.points.at(-1), at) >= 20) continue;
     const link = ground.links(ground.building(t.id)).find((l) => l.cls === "concealed door");
     if (!S.found.includes(link.id)) secret(s, link.id, "the concealed mouth of a tunnel", 3, null);

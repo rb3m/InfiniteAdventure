@@ -1,7 +1,10 @@
 // The fixed world, from test E's builder, and questions about it. Nothing here changes during play.
 import { distance, segments, segmentsCross, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
 import { Heights } from "./heights.mjs";
+import { inside } from "../../walkable-tests/world/src/inside.js";
 import { World } from "../../walkable-tests/world/src/world.js";
+
+import { beside, hexOf, isHexName, reachOf, Wild } from "./wild.mjs";
 
 const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
 export const bearing = ([x0, y0], [x1, y1]) => COMPASS[(Math.round(Math.atan2(y1 - y0, x1 - x0) / (Math.PI / 4)) + 8) % 8];
@@ -12,14 +15,14 @@ export const worldOf = (b, [x, y]) => { const [ux, uy] = b.dir, i = x - b.w / 2,
 export const PACE = 75;
 /** How near a door is near enough to have been there, or to go through it on a word. */
 export const REACH = 6;
-const WINDING = 1.25;
+const WINDING = 1.25, SIXTEEN = Array.from({ length: 16 }, (_, k) => [Math.cos((k * Math.PI) / 8), Math.sin((k * Math.PI) / 8)]);
 
-/** Which side of a hex's six edges a point lies: the most it reaches towards any of them, in metres from the centre. */
-const SLANT = Math.sqrt(3) / 2, EDGE = 250;
-export const reachIn = ([cx, cy], [x, y]) => { const i = x - cx, j = y - cy; return Math.max(Math.abs(i), Math.abs(i / 2 + j * SLANT), Math.abs(i / 2 - j * SLANT)); };
+/** Beyond this the numbers themselves grow coarse. It is a walk of some weeks. */
+const WORLD = 2_000_000, NEARBY = 60, SHORE = 0.12, OUTLYING = 400;
 
 export class Ground {
-  constructor(recipe, seed) {
+  /** `words` is what the world calls the land beyond its first region. */
+  constructor(recipe, seed, words = {}) {
     this.recipe = recipe;
     this.world = new World(recipe, seed);
     this.hexes = this.world.sketch.hexes.map((h) => ({ ...h, built: this.world.hex(h.id) }));
@@ -30,49 +33,102 @@ export class Ground {
     this.tunnels = all("tunnels");
     this.ways = [...this.world.sketch.paths, ...all("tracks")];
     this.creek = this.world.sketch.creek.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width })));
+    this.streams = this.world.sketch.creek;
+    this.words = words;
+    this.wild = new Wild(recipe, this.world.sketch, words);
     this.heights = new Heights(this);
     this.byId = new Map(this.buildings.map((b) => [b.id, b]));
+    this.insides = new Map(); this.surroundings = new Map();
   }
 
-  building(id) { return this.byId.get(id.split("/")[0]); }
-  links(b) { return this.world.inside(b.id).links; }
-  rooms(b) { return this.world.inside(b.id).rooms; }
+  // `buildings`, `ways` and the rest are the first region's, where the story begins and its people live. The land has no end,
+  // so whatever is asked about a spot is asked of the hex it is in and those beside it, which are made when they are needed.
+
+  /** One hex, by its name, wherever it is. */
+  hex(id) { return this.hexes.find((h) => h.id === id) ?? (isHexName(id) ? this.wild.hex(id) : null); }
+  /** What everybody agrees on about a hex, without building anything in it. */
+  plan(id) { return this.hexes.find((h) => h.id === id) ?? this.wild.plan(id); }
+  /** The hex a spot is in and the six beside it. */
+  hexesAround(p) { const id = hexOf(p).join(); return [id, ...beside(id)].map((x) => this.hex(x)); }
+  /** Everything near a spot. Well inside the first region that is simply all there is in it. */
+  around(p) {
+    const id = hexOf(p).join(), known = this.surroundings.get(id);
+    if (known) return known;
+    const ids = [id, ...beside(id)], out = ids.filter((x) => !this.wild.isHome(x)), isMixed = out.length < ids.length, hexes = out.map((x) => this.wild.hex(x));
+    const all = (what) => [...(isMixed ? this[what] : []), ...hexes.flatMap((h) => h.built[what])], streams = [...(isMixed ? this.streams : []), ...hexes.flatMap((h) => h.creek)];
+    const made = !out.length ? { ...this, plans: [] } : { buildings: all("buildings"), places: all("places"), yards: all("yards"), tunnels: all("tunnels"), ways: [...(isMixed ? this.ways : []), ...hexes.flatMap((h) => [...h.paths, ...h.built.tracks])], streams, creek: streams.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width }))), plans: hexes };
+    this.surroundings.set(id, made);
+    if (this.surroundings.size > NEARBY) this.surroundings.delete(this.surroundings.keys().next().value);
+    return made;
+  }
+  /** What a hex is called, and how it looks to somebody passing through. */
+  kindOf(hex) {
+    const own = this.recipe.kinds[hex.kind], isHome = this.wild.isHome(hex.id), said = this.words.ground?.[hex.kind];
+    if (isHome) return own;
+    return { ...own, look: said?.look ?? own?.look ?? "Open water.", name: hex.kind === "town" ? this.wild.townName(hex.id) : said?.name ?? "the wild country" };
+  }
+  /** Whether a spot is so far outside the first region that none of its people would come there. */
+  isFarOut(p) { return this.wild.outBy(p) > OUTLYING; }
+
+  building(id) { const own = id.split("/")[0], home = this.byId.get(own); if (home) return home; const at = own.split(":")[1] ?? ""; return isHexName(at) && !this.wild.isHome(at) ? this.wild.hex(at).built.buildings.find((b) => b.id === own) : undefined; }
+  /** Rooms and doors. Out in the wild they are worked out from the house itself, and the last few are kept. */
+  insideOf(b) {
+    if (!b.isWild) return this.world.inside(b.id);
+    if (!this.insides.has(b.id)) { this.insides.set(b.id, inside(this.recipe, b.seed, b)); if (this.insides.size > NEARBY) this.insides.delete(this.insides.keys().next().value); }
+    return this.insides.get(b.id);
+  }
+  links(b) { return this.insideOf(b).links; }
+  rooms(b) { return this.insideOf(b).rooms; }
+  /** What a house goes by where there may be another like it in the next town. */
+  nameOf(b) { return b.town ? `${b.kind} in ${b.town}` : b.kind; }
   room(id) { return this.rooms(this.building(id)).find((r) => r.id === id); }
-  yard(id) { return this.yards.find((y) => y.id === id); }
+  yard(id) { return this.yards.find((y) => y.id === id) ?? this.hex(id.split(":")[1]).built.yards.find((y) => y.id === id); }
   /** The way into a yard from the open. */
-  gate(y) { return this.world.hex(y.id.split(":")[1]).links.find((l) => l.id === `${y.id.split("/")[0]}/gate`); }
+  gate(y) { return this.hex(y.id.split(":")[1]).built.links.find((l) => l.id === `${y.id.split("/")[0]}/gate`); }
   ofKind(kind) { return this.buildings.filter((b) => b.kind === kind); }
   /** The room behind the front door. */
   hall(b) { const front = this.links(b).find((l) => l.id === `${b.id}/front`); return this.rooms(b).find((r) => front.ends.includes(r.id)); }
   /** Just outside the front door. */
   door(b) { return worldOf(b, [b.front.x, -2.5]); }
-  hexAt(p) { return this.hexes.reduce((a, b) => (far(a.centre, p) < far(b.centre, p) ? a : b)); }
-  /** Inside a hex, right into its corners. A circle would leave a hole wherever three hexes meet. */
-  isInRegion(p) { return reachIn(this.hexAt(p).centre, p) < EDGE + 0.6; }
+  hexAt(p) { return this.hex(hexOf(p).join()); }
+  /** There is land or water everywhere. This only keeps out what is no place at all. */
+  isInRegion(p) { return p.every((v) => Math.abs(v) < WORLD); }
 
   /** Everywhere indoors that something is, or could be, hidden. */
   hidingPlaces() { return this.buildings.flatMap((b) => this.rooms(b).flatMap((r) => r.hidden.map((h) => ({ room: r.id, building: b.id, ...h })))); }
 
   /** The nearest stretch of creek: how far off its edge is, and where. */
   nearestWater(p) {
+    const { creek, plans } = this.around(p);
     let best = null;
-    for (const c of this.creek) {
+    for (const c of creek) {
       const t = toSegment(p, c.a, c.b);
       if (!best || t.away - c.width / 2 < best.away) best = { away: t.away - c.width / 2, width: c.width, at: [c.a[0] + (c.b[0] - c.a[0]) * t.t, c.a[1] + (c.b[1] - c.a[1]) * t.t] };
     }
-    return best;
+    for (const { pool } of plans) if (pool) { const away = Math.max(0, far(p, pool.at) - this.wild.rim(pool, p)); if (away < (best?.away ?? Infinity)) best = { away, width: pool.r * 2, at: pool.at, kind: "lake" }; }
+    if (plans.length && this.wild.land(p) < 12) for (const r of [2, 15, 30, 45]) for (const b of SIXTEEN) { const q = [p[0] + b[0] * r, p[1] + b[1] * r]; if (r < (best?.away ?? Infinity) && this.wild.outBy(q) > 0 && this.heights.at(q) < 0) best = { away: r, width: Infinity, at: q, kind: "sea" }; }
+    return best ?? { away: Infinity, width: 0, at: p };
+  }
+  /** Whether a spot lies under a lake or the sea. */
+  isUnder(p) {
+    if (this.wild.outBy(p) <= 0) return false;
+    const pool = this.around(p).plans.map((h) => h.pool).find((l) => l && far(p, l.at) < reachOf(l));
+    return this.heights.at(p) < (pool ? pool.level : 0) + SHORE;
   }
 
-  /** On the deck of a bridge, which is the one place to stand over water. */
-  isOnBridge(p) { this.decks ??= this.ways.flatMap((w) => w.bridges.map((b) => ({ ...b, half: Math.max(b.width, 1.4) / 2 }))); return this.decks.some((b) => toSegment(p, b.from, b.to).away < b.half); }
+  /** Whether a lake or the sea lies across a straight line. Whoever goes round has to find the way for themselves. */
+  isCutOff(a, b) { const n = Math.ceil(far(a, b) / 2); for (let i = 1; i < n; i++) if (this.isUnder([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n])) return true; return false; }
 
-  isClear(p) { return (this.nearestWater(p).away > 1 || this.isOnBridge(p)) && !this.buildings.some((x) => toBox(x, p) < 0.5); }
+  /** On the deck of a bridge, which is the one place to stand over water. */
+  isOnBridge(p) { const near = this.around(p), decks = (near.decks ??= near.ways.flatMap((w) => w.bridges.map((b) => ({ ...b, half: Math.max(b.width, 1.4) / 2 })))); return decks.some((b) => toSegment(p, b.from, b.to).away < b.half); }
+
+  isClear(p) { const { creek, buildings } = this.around(p); return (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p); }
 
   /** Where somebody who heads for a point ends up: the nearest spot that is not in a wall or the creek. */
   settle(p) {
     if (this.isClear(p) && this.isInRegion(p)) return p;
-    const inside = this.buildings.find((x) => toBox(x, p) < 0.5);
-    if (inside && this.isClear(this.door(inside))) return this.door(inside);
+    const within = this.around(p).buildings.find((x) => toBox(x, p) < 0.5);
+    if (within && this.isClear(this.door(within))) return this.door(within);
     for (let r = 1; r < 80; r += 1.5) for (let k = 0; k < 16; k++) {
       const q = [p[0] + r * Math.cos((k * Math.PI) / 8), p[1] + r * Math.sin((k * Math.PI) / 8)];
       if (this.isClear(q) && this.isInRegion(q)) return q;
@@ -82,14 +138,14 @@ export class Ground {
 
   /** Minutes on foot. Water in the way means going round by a bridge. */
   minutes(from, to) {
-    const isAcross = this.creek.some((c) => segmentsCross(from, to, c.a, c.b));
+    const isAcross = [...this.creek, ...(this.wild.outBy(from) > 0 ? this.around(from).creek : [])].some((c) => segmentsCross(from, to, c.a, c.b));
     return Math.max(1, Math.round((far(from, to) * WINDING + (isAcross ? 150 : 0)) / PACE));
   }
 
   /** Roads and paths underfoot, in the directions they really run. */
   waysOn(at) {
     const runs = new Map(), { road, path } = this.recipe.region;
-    for (const w of this.ways) {
+    for (const w of this.around(at).ways) {
       const steps = walkAlong(w.points, 4).map((x) => x.at), i = steps.reduce((best, p, k) => (far(p, at) < far(steps[best], at) ? k : best), 0);
       if (far(steps[i], at) > 22) continue;
       for (const j of [i + 25, i - 25]) {

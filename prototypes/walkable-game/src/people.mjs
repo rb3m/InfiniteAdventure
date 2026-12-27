@@ -99,7 +99,8 @@ export function knowsOf(g, name, e) {
   if (g.factionOf(name) && g.factionOf(name) === e.faction) return true;
   if (!e.loud) return Boolean(e.faction) && g.S.min - e.min >= 120 && hasSpyIn(g, name, e.faction);
   const age = g.S.min - e.min;
-  return isTownsfolk(g, name) === g.ground.building(e.building).ground ? age >= 30 : age >= 480;
+  const place = g.ground.building(e.building);
+  return !place.isWild && isTownsfolk(g, name) === place.ground ? age >= 30 : age >= 480;
 }
 
 /** News this person could pass on, newest first. A member does not give away their own side's quiet work. */
