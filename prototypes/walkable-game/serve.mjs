@@ -211,10 +211,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
     if (name === "/look.json") return ["application/json", JSON.stringify(parts.look)];
     if (name === "/things.json") return ["application/json", JSON.stringify(parts.things)];
-    if (name === "/words") return ["application/json", JSON.stringify({ ...region(game, false), story: id })];
-    if (name === "/region") return ["application/json", JSON.stringify({ ...region(game), story: id })];
-    if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, story: id, isBusy })];
-    if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, story: id, isBusy })];
+    if (name === "/words") return ["application/json", JSON.stringify({ ...region(game, false), tale: id })];
+    if (name === "/region") return ["application/json", JSON.stringify({ ...region(game), tale: id })];
+    if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, tale: id, isBusy })];
+    if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, tale: id, isBusy })];
     const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name);
     if (hex) { const l = land(game, `${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return ["application/json", JSON.stringify(l)]; }
     if (Object.hasOwn(FILES, name)) return [name.endsWith(".js") ? "text/javascript" : name.endsWith(".json") ? "application/json" : "text/html", await readFile(join(HERE, FILES[name]))];

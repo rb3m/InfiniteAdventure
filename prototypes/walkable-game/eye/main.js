@@ -28,9 +28,9 @@ const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background =
 const [look, region, known] = await Promise.all([get("/look.json"), get("/words"), get("/things.json")]);
 /** What the player says is in the language of the story, whatever the page is in; and things are called what the story calls them. */
 /** Every request says which story this page shows, so that it never acts in another that was opened since. */
-const own = (path) => `${path}?story=${region.story}`;
+const own = (path) => `${path}?story=${region.tale}`;
 const speech = await load(region.language, "story"), { full, shown } = namer(region.names, speech);
-const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.story}`;
+const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.tale}`;
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
 let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy = false, isStriding = null, target = null, focus = null, toldAt = [0, 0], leash = null, shownStory = -1, carded = "";

@@ -1249,7 +1249,7 @@
       offerLanguages();
       /** What the player says in the story's own language, and what things are called there. Both come with the region. */
       let speech = null, shown = (kind) => kind;
-      async function takeRegion(data) { regionData = data; if (storyId !== null && data.story !== storyId) return void location.reload(); storyId = data.story; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech)); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
+      async function takeRegion(data) { regionData = data; if (storyId !== null && data.tale !== storyId) return void location.reload(); storyId = data.tale; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech)); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
 
       const HEX_RADIUS = 288.7;
       const TERRAIN_FILL = {
@@ -3315,7 +3315,7 @@
           if (!regRes.ok || regJson?.error) throw new Error(told(regJson));
           if (!stateRes.ok || stateJson?.error) throw new Error(told(stateJson));
           // Another story was opened between the two, or since this page was: begin again with that one.
-          if (stateJson.story !== regJson.story) return void location.reload();
+          if (stateJson.tale !== regJson.tale) return void location.reload();
           await takeRegion(regJson);
           applyState(stateJson, { scrollStory: !reducedMotion() });
           if (stateJson.isBusy) {
