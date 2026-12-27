@@ -138,7 +138,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     isBusy = true;
     try { const next = await read(which); await stories.choose(which); await stories.note(id, about()).catch(() => {}); open(next); telemetry.region = region(game); telemetry.update(shown.map, "/new"); await save(game); } finally { isBusy = false; }
   }
-  const master = new Creation({ ask, log: (line) => mkdir(folder, { recursive: true }).then(() => appendFile(join(folder, "made.jsonl"), `${JSON.stringify(line)}\n`)).catch((error) => console.error(error)) });
+  const master = new Creation({ ask, log: (line) => mkdir(folder, { recursive: true }).then(() => appendFile(join(folder, "worlds.jsonl"), `${JSON.stringify(line)}\n`)).catch((error) => console.error(error)) });
   /** What is done with stories and not within one. */
   const shelfWork = {
     "/stories/open": async ({ id: which }) => { if (!(await stories.has(which))) throw new Fault(404, "no.story"); await turnTo(which); return { id }; },
