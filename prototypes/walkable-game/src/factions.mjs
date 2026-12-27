@@ -74,7 +74,7 @@ export function record(g, e) {
 function hands(g, f) {
   if (!f) return [];
   const here = presentAt(g, g.S.node);
-  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
+  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && !g.spared?.has(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
 }
 
 function hurtSomebody(g, name, by) {
@@ -136,7 +136,8 @@ function brawl(g, f, x, enemy, rng) {
 export function move(g, slot) {
   const at = g.spot();
   for (const c of castsOf(g).all) {
-    if (!c.isHome && c.isNear(at)) g.S.casts.find((x) => x.id === c.id).seen = g.S.min;
+    // One that is asleep is woken when the player gets there, and all it missed is made up then: see wakeTowns.
+    if (!c.isHome && c.isNear(at) && isAwake(g, c)) g.S.casts.find((x) => x.id === c.id).seen = g.S.min;
     if (c.factions.length && (c.isHome || isAwake(g, c))) moveIn(g, slot, c);
   }
 }
@@ -149,11 +150,11 @@ export function wakeTowns(g) {
   const { S } = g, now = S.min, at = g.spot();
   for (const c of castsOf(g).all) {
     if (c.isHome || !c.factions.length || !c.isNear(at)) continue;
-    const kept = S.casts.find((x) => x.id === c.id), from = Math.max((kept.seen ?? now) + (kept.isNew ? 0 : LATELY), now - MOST_MISSED), wasPlaying = S.isPlaying;
-    // Nobody hears or sees any of it, since it is over.
-    S.isPlaying = false;
-    try { for (let next = (Math.floor(from / SLOT) + 1) * SLOT; next <= now; next += SLOT) { S.min = next; moveIn(g, next / SLOT, c); } } finally { S.min = now; S.isPlaying = wasPlaying; }
-    for (const p of c.people) { const one = S.people[p.name]; if (one.hurt && one.hurt < 4 && one.healsAt <= now) one.hurt = 0; }
+    const kept = S.casts.find((x) => x.id === c.id), from = Math.max((kept.seen ?? now) + (kept.isNew ? 0 : LATELY), now - MOST_MISSED), wasPlaying = S.isPlaying, heal = () => { for (const p of c.people) { const one = S.people[p.name]; if (one.hurt && one.hurt < 4 && one.healsAt <= S.min) one.hurt = 0; } };
+    // Nobody hears or sees any of it, since it is over; and whoever stands before the player now had no part in it.
+    S.isPlaying = false; g.spared = new Set(presentAt(g, S.node));
+    try { for (let next = (Math.floor(from / SLOT) + 1) * SLOT; next <= now; next += SLOT) { S.min = next; heal(); moveIn(g, next / SLOT, c); } } finally { S.min = now; S.isPlaying = wasPlaying; g.spared = null; }
+    heal();
     kept.seen = now; delete kept.isNew;
   }
 }
@@ -161,7 +162,7 @@ function moveIn(g, slot, { id, isHome, factions }) {
   const { S } = g, rng = isHome ? random(S.seed, "move", slot) : random(S.seed, "move", slot, id), f = factions[slot % factions.length], state = S.factions[f.name], hour = hourOf(S.min);
   const isNight = hour >= 22 || hour < 6, free = hands(g, f), enemy = factions.find((o) => o.name === f.enemy);
   if (!free.length || (isNight && f.goal !== "find")) return;
-  const x = rng.pick(free), isGoalOpen = !state.done && (f.goal === "find" ? state.progress < SEARCHED : S.people[f.target]?.hurt !== 4);
+  const x = rng.pick(free), isGoalOpen = !state.done && (f.goal === "find" ? state.progress < SEARCHED : S.people[f.target]?.hurt !== 4 && !g.spared?.has(f.target));
   const weights = [["goal", isGoalOpen ? 6 : 0], ["brawl", !isNight && hands(g, enemy).length ? 1.2 : 0], ["rest", 1]];
   let at = rng() * weights.reduce((n, [, w]) => n + w, 0);
   const choice = weights.find(([, w]) => (at -= w) < 0)?.[0] ?? "rest";

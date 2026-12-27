@@ -81,7 +81,11 @@ function someone(folk, { role, wears, hat }, kind, i, rng) {
 }
 
 /** Two towns a very long way apart may have somebody of one name. Whoever is met second goes by their town as well. */
-const named = (g, id, people) => people.map((p) => (g.S.people[p.name] ? { ...p, name: g.say("name.of-town", { name: p.name, town: g.ground.wild.townName(id) }) } : p));
+function named(g, id, people) {
+  const town = g.ground.wild.townName(id), of = (name) => g.say("name.of-town", { name, town });
+  // Towns run out of names as well, very far away, and then somebody goes by a third.
+  return people.map((p) => (!g.S.people[p.name] ? p : { ...p, name: [of(p.name), ...[1, 2, 3, 4, 5].map((n) => of(g.say(`self.spare-${n}`, { name: p.name })))].find((n) => !g.S.people[n]) ?? `${of(p.name)} ${id}` }));
+}
 
 /** Gives a town its people, and everything the game keeps about each of them. There is one lost thing in a world, so nobody here seeks another. */
 export function settle(g, id, { people: folk, factions: all = [], ...more }) {
@@ -120,7 +124,7 @@ export function writeIn(g) {
     const told = g.towns[c.id];
     if (c.isWritten || !told) return c;
     // Somebody may go by their town's name as well, if another has theirs; and whoever has the player's own name is not here.
-    const nameOf = (n) => c.people.find((p) => p.name === n)?.name ?? c.people.find((p) => p.name === g.say("name.of-town", { name: n, town: g.ground.wild.townName(c.id) }))?.name;
+    const nameOf = (n) => (c.people.find((p) => p.name === n) ?? c.people.find((p) => p.name.startsWith(`${n} `)))?.name;
     const people = c.people.map((p) => { const t = Object.entries(told.people).find(([n]) => nameOf(n) === p.name)?.[1]; return t ? { ...p, manner: t.habit ?? p.manner, wants: t.wish ?? p.wants } : p; });
     const factions = told.factions.filter((f) => !S.factions[f.name]).map((f) => ({ ...f, members: f.members.map(nameOf).filter(Boolean), target: f.goal === "oust" ? nameOf(f.target) : f.target })).filter((f) => f.members.length > 1 && f.target);
     for (const f of factions) { if (!factions.some((x) => x.name === f.enemy)) { delete f.enemy; delete f.grudge; } S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null }; }

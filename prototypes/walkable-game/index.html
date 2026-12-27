@@ -1931,10 +1931,10 @@
 
             const wishText = f.wish
               ? t("flat.want", { wish: f.wish })
-              : regionData.choice?.unknown ?? t("faction.want-unknown");
+              : (f.isAsked ? regionData.choice : null)?.unknown ?? t("faction.want-unknown");
             card.append(make("p", "faction-wish", wishText));
 
-            const drawnText = regionData.choice?.[f.drawn ?? "open"];
+            const drawnText = (f.isAsked ? regionData.choice : null)?.[f.drawn ?? "open"];
             if (drawnText) card.append(make("p", "faction-drawn", drawnText));
             facSec.append(card);
           }

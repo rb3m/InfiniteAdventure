@@ -206,10 +206,10 @@ as a passenger, or by oneself on whatever floats (test W).
 
 The land already sets a town about every 4.5 km. **What is missing is people**, who until now were written once for the whole game.
 
-- **People, factions and troubles belong to a town.** When the player comes within two hexes of a new one, agy writes it, once, while they are still walking: six to eight people,
-  up to three factions and one thing going wrong. If agy fails, code fills the place with plain folk and says nothing. *(The plain folk are built: names, trades, homes and habits, and no quarrels. Until step 5 every town has them.)*
-- **Not every town is troubled.** Some are only somewhere to sleep.
-- **Only the town one is in, and those lately left, act by the day.** The others are brought up to date when somebody comes back. *(Not built: until step 5 no other town has factions.)*
+- **People, factions and troubles belong to a town.** When the player comes within two hexes of a new one, agy writes it, once, while they are still walking: what sort of place it is,
+  a habit and a wish for each of its ten people, up to three factions and one thing going wrong. If agy fails, the place keeps its plain folk and nothing is said. *(Built 2026-12-27. Code gives names, trades and homes, which never change, so it may come at any moment, even while the player stands there.)*
+- **Not every town is troubled.** Some are only somewhere to sleep: three in ten, by the seed, and they cost no call.
+- **Only the town one is in, and those lately left, act by the day.** The others are brought up to date when somebody comes back. *(Built 2026-12-27: a day after the player has left, a town sleeps; the last seven days are made up on return.)*
 - **Every town has prices of its own,** some things dear and some cheap, so that carrying goods between them pays. *(Built 2026-12-27.)*
 - **News travels at walking pace,** so a deed may outrun the player or be left behind.
 - **Everybody has a range.** Most people go no more than an hour's walk from home or work; carters, shepherds and robbers further; a great grudge stretches it. They walk every step, look where
@@ -263,7 +263,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **2. People belong to places** *(built 2026-12-27)* | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
 | **3. Kits** *(built 2026-12-27)* | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
 | **4. Creation** *(built 2026-12-27, in English and Spanish; settings other than open land come with step 7)* | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
-| **5. Towns that fill themselves** | | U | One a town |
+| **5. Towns that fill themselves** *(built 2026-12-27)* | People with habits and wishes, sides, and something the matter, written once as the player comes near | U | One a town, and none for three in ten |
 | **6. Danger on the way** | | V | None |
 | **7. Passages and closed places** | The station | Z | One a zone |
 | **8. The sea, by one's own means** | | W | None |
@@ -765,7 +765,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |
 | **S · The languages** | Does a story hold together in Spanish? | Step 1: a made-up language shows no English left in what code tells. Step 2: a new world plays 30 turns in Spanish; code finds no secret let out in either language; the Commander reads ten turns and says they sound right | **Step 1's code part passed on 2026-12-26.** Step 2 about five turns, then the Commander's ten |
 | **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Passed by the Commander** on 2026-12-27, after walking to a house past the old edge: "I like it, I think it works." |
-| **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | Not run. A few calls for each town, not measured |
+| **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | **Two towns written and three turns played in each on 2026-12-27**, one call and some 26,000 tokens a town. The twenty turns are the Commander's |
 | **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
 | **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
 | **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | **Code's half passed** (2026-12-27, no model calls): 1,000 games, nobody stopped, chased or stuck. The Commander's turns are still to come |

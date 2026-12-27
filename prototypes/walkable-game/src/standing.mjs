@@ -75,7 +75,7 @@ export function factionsView(g) {
     const state = S.factions[f.name], hasQuarrel = isQuarrelKnown(f.name), hasWish = known.wishes.includes(f.name), mine = known.members.filter((n) => f.members.includes(n));
     return {
       name: f.name, place: f.where ?? null, isHere: rank(f) <= chain.length, isWide: rank(f) > 0 && rank(f) <= chain.length, ...feeling(state, wits),
-      wish: hasWish ? wishOf(g, f) : null, drawn: S.survey[f.name] ?? null, cost: say.cost && hasWish && hasQuarrel && f.enemy && g.choiceOf(f.name) ? g.say.fill(say.cost, { enemy: f.enemy }) : null,
+      wish: hasWish ? wishOf(g, f) : null, isAsked: Boolean(g.choice && g.choiceOf(f.name)), drawn: S.survey[f.name] ?? null, cost: say.cost && hasWish && hasQuarrel && f.enemy && g.choiceOf(f.name) ? g.say.fill(say.cost, { enemy: f.enemy }) : null,
       quarrel: hasQuarrel && f.enemy ? { with: f.enemy, why: f.grudge } : null, rivals: data.factions.filter((o) => o.enemy === f.name && known.factions.includes(o.name) && isQuarrelKnown(o.name)).map((o) => o.name),
       members: mine.map((n) => ({ name: called(n), role: known.people.includes(n) ? g.roleOf(n) : null, serves: known.hearts.includes(n) ? S.masks[n].heart : null })),
       business: [...S.letters.filter((l) => l.from === f.name && l.delivered === undefined && S.carried.includes(l.item)).map((l) => message("business.carry", { thing: g.named(l.item) })), ...S.deals.filter((d) => d.done === undefined && mine.includes(d.with)).map((d) => message("business.deal", { who: called(d.with), what: d.what }))],

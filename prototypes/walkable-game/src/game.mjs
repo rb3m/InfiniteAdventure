@@ -447,7 +447,7 @@ export class Game {
 
   undo() {
     if (!this.past.length) throw new Refusal("no.undo");
-    this.S = this.past.at(-1);
+    this.S = structuredClone(this.past.at(-1));
     this.past = this.past.slice(0, -1);
     writeIn(this);
   }
@@ -622,7 +622,7 @@ export class Game {
     if (!isArrival) for (const n of names) { const f = this.factionOf(n); if (f) S.factions[f].missed = 0; }
     for (const name of names) if (!S.known.people.includes(name) && new RegExp(`(?<!\\p{L})${firstName(name)}(?!\\p{L})`, "u").test(answer.telling)) S.known.people.push(name);
     hearQuarrels(this, answer.telling);
-    for (const f of this.data.factions) if (answer.telling.includes(this.say.form("bare", f.name))) this.learnFaction(f.name, [], false);
+    for (const f of this.data.factions) if ((this.castOf(f.name).isHome || this.castOf(f.name).isNear(this.spot())) && answer.telling.includes(this.say.form("bare", f.name))) this.learnFaction(f.name, [], false);
     S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), ...(answer.skill ? { skill: answer.skill } : {}), place: s.title, people: names });
     S.turn++;
     if (S.wounds >= 3) this.carriedHome();

@@ -311,9 +311,9 @@ const scale = (step) => { const s = el("span", "scale", "", ...Array.from({ leng
 /** "a, b and c". */
 const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(", ")}${t("list.and")}${names.at(-1)}` : names[0] ?? "");
 function factionLine(f) {
-  const row = (name, ...words) => el("p", "bare", "", el("b", "", `${name} `), ...words), last = (s) => s.replace(/\.$/, "");
+  const asked = f.isAsked ? region.choice : null, row = (name, ...words) => el("p", "bare", "", el("b", "", `${name} `), ...words), last = (s) => s.replace(/\.$/, "");
   return folding(`faction:${f.name}`, f.isHere, [capital(f.name), el("small", "", t.label("feeling", f.feeling)), ...(f.step === null ? [] : [scale(f.step)])], [
-    row(t("faction.want"), f.wish ? [f.wish, region.choice?.[f.drawn ?? "open"]].filter(Boolean).join(" ") : region.choice?.unknown ?? t("faction.want-unknown"), ...(f.cost && !f.drawn ? [el("i", "", f.cost)] : [])),
+    row(t("faction.want"), f.wish ? [f.wish, asked?.[f.drawn ?? "open"]].filter(Boolean).join(" ") : asked?.unknown ?? t("faction.want-unknown"), ...(f.cost && !f.drawn ? [el("i", "", f.cost)] : [])),
     row(t("faction.odds"), f.quarrel ? t("faction.odds-with", { with: last(f.quarrel.with), why: last(f.quarrel.why) }) : t("faction.odds-none")),
     ...(f.rivals.length ? [row(t("faction.disliked"), `${listed(f.rivals)}.`)] : []),
     ...(f.members.length ? [row(t("faction.people"), `${f.members.map((m) => { const who = [m.name, m.role && shown(m.role)].filter(Boolean).join(", "); return m.serves ? t("faction.serves", { who, side: m.serves }) : who; }).join("; ")}.`)] : []),

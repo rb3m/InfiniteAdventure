@@ -379,3 +379,12 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Found by looking:** what is left at a door (a chain, a heap of stone) was drawn by its words, so in Spanish it was not drawn at all. It goes by the English ones now.
 - **Codex** found fifteen faults, the worst being refusals read as consent ("no quiero sacar cinco" would have moved money), then eight more in the mending. All that are real are mended, with tests, but it has not seen the last round. Left as in English: a side nobody here belongs to can be named by the game master before the player has heard of it.
 - **Two small changes to English** came of it: a place with a direction in its name no longer counts as a direction, and a hidden thing that begins with "an" is now caught when it is told too soon.
+
+## Towns that fill themselves (2026-12-27, about 15 agy calls)
+- **As the player comes within two hexes of a town,** agy is asked once, in the background, what goes on there. Nobody waits for it: until it has answered, or if it never does, the town has its plain folk. What comes is kept in `towns.json` beside the save, so that taking a turn back or beginning again never asks twice.
+- **Names, homes and trades are code's and never change.** agy adds what sort of place it is, one thing that is the matter, a habit and a wish for each person, and up to three sides. What sides want is checked against the houses that are there.
+- **A town has been at it for one to four days** when the player first gets there, sleeps from a day after they have left, and makes up at most seven days when they come back.
+- **Nobody there takes the player for the first town's surveyor.** Its sides come to the player only once they have had to do with each other.
+- **Two real towns:** *High Kettle* (steampunk, English), quarrelling over a valve that fell off an airship, and *Páramo de los Buitres* (frontier, Spanish), over the only shade in the street. One call each, 24 to 32 s, 6,000 to 26,000 tokens, nothing asked twice.
+- **Found on the way:** in worlds made from kits, towns further out had five people instead of ten, since the first town had used up the first names. All have ten now, and always somebody at the inn.
+- **The first town is unchanged:** twelve games of 60 moves and the live save came out the same in the old code and the new.

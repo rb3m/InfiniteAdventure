@@ -61,13 +61,16 @@ class Fault extends Error { constructor(status, name) { const m = message(name);
 
 export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter: given, world = WORLD, parts: ready, hasTowns = true } = {}) {
   const stories = new Stories(folder), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+  /** What has been written of towns, by story: one copy for as long as the program runs, so that an answer that comes late is not lost to a story opened again. */
+  const books = new Map(); let isClosed = false;
   // The story that is open: its world, its faces and its save. Another may be opened in its place at any time.
   let parts, painter, home, path, id, game, isBusy = false, shown, written;
   /** Reads a story from the shelf, all of it, before anything of the one that is open is let go. */
   async function read(which) {
     const at = stories.folderOf(which), own = which === FIRST ? ready ?? await content(world, seed) : await stories.world(which), file = join(at, "game.json"), saved = await readFile(file, "utf8").then(JSON.parse, (error) => { if (error.code === "ENOENT") return null; throw error; });
     // What was written of towns beyond is kept by the story's number and theirs, since the same world may be begun again with other land.
-    const written = await readFile(join(at, "towns.json"), "utf8").then(JSON.parse).catch(() => ({})), number = saved?.S?.seed ?? own.made?.seed ?? seed;
+    if (!books.has(which)) books.set(which, await readFile(join(at, "towns.json"), "utf8").then(JSON.parse).catch(() => ({})));
+    const written = books.get(which), number = saved?.S?.seed ?? own.made?.seed ?? seed;
     const next = new Game(own, number, saved, (written[number] ??= {}));
     return { parts: own, painter: given ?? new Painter(join(at, "portraits"), { style: own.story.style }), home: at, path: file, id: which, isNew: !saved, game: next, written, shown: { map: view(next), eye: look(next) } };
   }
@@ -92,7 +95,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   const paintThose = (names) => { for (const n of names) { const one = game.S.people[n]; painter.want(game.person(n), game.seed); if (one.hurt) painter.want(game.person(n), game.seed, true); } };
 
   /** Towns nobody could be asked about since the program began: once is enough until it is begun again. */
-  const unanswered = new Set();
+  const unanswered = new Map();
   let isWriting = false;
   /**
    * If the player has come near a town nobody has written, the game master is asked about it while they go on. It is kept the
@@ -100,12 +103,13 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
    */
   async function writeNear() {
     if (isWriting || !hasTowns) return;
-    const g = game, mine = { home, written, id }, hex = townWanted(g), key = `${id}/${g.S.seed}/${hex}`;
-    if (!hex || unanswered.has(key)) return;
+    const g = game, mine = { home, written, id }, key = `${id}/${g.S.seed}`, given = unanswered.get(key) ?? new Set(), hex = townWanted(g, given), giveUp = () => unanswered.set(key, given.add(hex));
+    if (!hex) return;
     isWriting = true;
     try {
       const told = await writeTown(g, hex, ask, (line) => mkdir(mine.home, { recursive: true }).then(() => appendFile(join(mine.home, "towns.jsonl"), `${JSON.stringify(line)}\n`)).catch((error) => console.error(error)));
-      if (!told) { unanswered.add(key); return; }
+      if (isClosed) return;
+      if (!told) { giveUp(); return; }
       g.towns[hex] = told;
       await mkdir(mine.home, { recursive: true }); await writeWhole(join(mine.home, "towns.json"), JSON.stringify(mine.written));
       for (let n = 0; isBusy; n++) { if (n > MOST_WAITS) return; await new Promise((done) => setTimeout(done, 100)); }
@@ -113,7 +117,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       isBusy = true;
       const before = g.S;
       try { g.S = structuredClone(before); writeIn(g); wakeTowns(g); const next = { map: view(g), eye: look(g) }; await save(g); shown = next; } catch (error) { g.S = before; throw error; } finally { isBusy = false; }
-    } catch (error) { unanswered.add(key); console.error(error); } finally { isWriting = false; }
+    } catch (error) { giveUp(); console.error(error); } finally { isWriting = false; }
     // There may be another close by.
     writeNear();
   }
@@ -269,6 +273,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       return send(status, "application/json", JSON.stringify(error.say ? { error: error.message, say: error.say } : { error: String(message("no.broke")), say: ["no.broke"] }));
     }
   });
+  server.on("close", () => { isClosed = true; });
   return Object.assign(server, { telemetry });
 }
 
