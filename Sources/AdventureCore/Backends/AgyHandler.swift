@@ -13,6 +13,21 @@ public struct AgyHandler: NarratorBackend {
     public let key = "agy"
     public let label = AgyHandler.staticLabel
 
+    /// The game master only has to write, so every tool that has a permission is
+    /// denied. A denied tool fails at once rather than asking, so a turn cannot
+    /// wedge on a confirmation nobody is there to give — which is what
+    /// `--dangerously-skip-permissions` used to be here for. That flag approved
+    /// everything, including commands asking to leave the sandbox; do not bring it
+    /// back. `--mode auto` alone is not enough: it lets agy read any file and edit
+    /// its working directory. Web search has no permission of its own.
+    ///
+    /// `--settings` lasts for the one call, and deny rules outrank any allow rule
+    /// in the user's own agy settings.
+    static let toolRefusals = """
+        {"allowNonWorkspaceAccess": false, "permissions": {"deny": ["command(*)", \
+        "write_file(*)", "read_file(*)", "read_url(*)", "execute_url(*)", "download_url(*)", "mcp(*)"]}}
+        """
+
     private let context: BackendContext
 
     public init(context: BackendContext) {
@@ -57,9 +72,9 @@ public struct AgyHandler: NarratorBackend {
             "--print",
             request.prompt,
             "--output-format", "stream-json",
-            // agy has no graduated permission mode, only --sandbox. Without this
-            // it wedges the first time it tries to run `ls`.
-            "--dangerously-skip-permissions",
+            "--mode", "auto",
+            "--sandbox",
+            "--settings", Self.toolRefusals,
             // Derived from our own ceiling rather than left at the CLI's 5m
             // default, so the two deadlines cannot silently drift apart when agy
             // is upgraded. It sits just *inside* the ceiling on purpose: an agy

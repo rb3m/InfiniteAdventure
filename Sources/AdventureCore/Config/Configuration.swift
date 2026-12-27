@@ -20,8 +20,8 @@ public struct Configuration: Codable, Sendable, Equatable {
     public struct Server: Codable, Sendable, Equatable {
         /// SwiftBlade holds 6767. The two services share code, never state.
         public var port: Int = 6868
-        /// The LAN only. This is a game, but it drives a CLI agent with
-        /// skip-permissions; it must never be port-forwarded to the internet.
+        /// The LAN only. This is a game, but it drives a CLI agent
+        /// on the owner's account; it must never be port-forwarded to the internet.
         public var bindAddress: String = "0.0.0.0"
         public var passwordHash: String = ""
         public var passwordSalt: String = ""

@@ -7,8 +7,8 @@ import AdventureCore
 ///
 /// Basic auth over plain HTTP sends the password base64-encoded, not encrypted.
 /// On a single-user LAN that is the accepted trade — which is exactly why **6868
-/// must never be port-forwarded**: the service drives a CLI agent with
-/// skip-permissions against the filesystem.
+/// must never be port-forwarded**: the service drives a CLI agent
+/// on the owner's account.
 public struct AuthenticationMiddleware: RouterMiddleware {
     public typealias Context = AdventureRequestContext
 

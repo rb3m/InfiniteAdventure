@@ -18,8 +18,7 @@ public enum AdventureServer {
                 No password is set. Run `infinite set-password` first.
 
                 The service is refusing to start rather than listening without \
-                authentication: it drives a CLI agent with skip-permissions \
-                against your filesystem.
+                authentication: it drives a CLI agent on your account.
                 """
             case .noNarrator:
                 """

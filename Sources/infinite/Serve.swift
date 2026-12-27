@@ -70,7 +70,7 @@ enum Serve {
     /// Sets the one password.
     ///
     /// Read without echo, and asked for twice. The service will not start without
-    /// one — it drives a CLI agent with skip-permissions against the filesystem,
+    /// one — it drives a CLI agent on the owner's account,
     /// so listening on the LAN unauthenticated is not a trade worth offering, even
     /// for a game.
     static func setPassword(dataRoot: DataRoot) throws {
