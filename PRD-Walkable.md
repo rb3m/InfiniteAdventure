@@ -130,6 +130,11 @@ wrote that scene. A faction made its move while you were in the forest, and you 
 | **Far enough is somewhere else** | Walk on, and there is another town, with other people and other troubles, that never heard of the first |
 | **Feel before fact** | Nobody minds a wheelbarrow in the wrong century. The game master never corrects the player's history, and neither does the code |
 
+**There may be something big, and it is still not the player's job.** "The demon king's army is building up at the border" may be typed at creation, like any wish (the Commander, 2026-12-27).
+It colours the world: soldiers on the road, dear bread, people leaving, what everybody talks about. It moves by itself, by the day, as factions do, and it has a place, so it is worse near
+the border and hardly heard of far away. The player may fight it, join it, sell it boots, or go and live in a country with fewer demon kings. All four are the game, and nobody says which
+is the right one. Somebody else may deal with it, or nobody does, and then the world is different for it.
+
 ### What the player is asked
 
 Every question has a suggestion, "surprise me", and room to type anything. Nothing costs a model call until the first draft.
