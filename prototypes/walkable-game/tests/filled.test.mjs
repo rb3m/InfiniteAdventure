@@ -52,6 +52,10 @@ test("a bad answer is told why, asked again once, and only what is wrong is left
   assert.equal(await writeTown(g, id, async () => { throw new Error("no"); }), null);
 });
 
+test("no town goes half empty because the first one has used up the names", () => {
+  for (const kit of ["medieval", "victorian"]) { const made = combined([kit], 5), d = draftOf({}), g = start(5, finished(made, d, bareWorld(made, d, 5), null, null, 5)); for (const id of townsOf(g)) { const folk = plainFolk(g, id); assert.equal(folk.length, 10, `${kit}, ${id}`); assert.ok(folk.some((p) => p.work === g.story.gather)); assert.equal(new Set(folk.map((p) => p.name.split(" ")[0])).size, 10); } }
+});
+
 test("a town is written into without anybody changing who they are, and is in the middle of something", async () => {
   const g = start(), id = loud(g), { told } = await written(g, id), before = plainFolk(g, id); g.towns[id] = told; g.arrive({ at: hub(g, id) }, 1);
   const cast = castsOf(g).all.find((c) => c.id === id); assert.equal(cast.factions.length, 2);

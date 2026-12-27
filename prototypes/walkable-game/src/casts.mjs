@@ -52,10 +52,14 @@ const FIRST = 1000, numbered = ([i, j], n) => { const z = (v) => (v < 0 ? -2 * v
 
 /** Plain folk for a town nobody has written: a name, a trade by the houses that are there, and a habit or two. No quarrels. */
 export function plainFolk(g, id) {
-  const { folk } = g, { ground } = g, { seed } = g.S, rng = random(seed, "folk", id), { buildings } = ground.hex(id).built, lanes = [...new Set(buildings.map((b) => b.kind))].filter((k) => folk.trades[k]);
-  const names = unique(random(seed, "names").shuffle(["women", "men"].flatMap((sex) => folk[sex].flatMap((a) => folk.surnames.map((b) => ({ sex: sex === "women" ? "woman" : "man", name: `${a} ${b}` }))))), ground.wild.cellOf(id), MOST), firsts = new Set(g.first.people.map((p) => p.name.split(" ")[0])), mine = [g.S.self, ...g.S.self.was].map((x) => x.name.toLowerCase());
+  const { folk } = g, { ground } = g, { seed } = g.S, rng = random(seed, "folk", id), { buildings } = ground.hex(id).built, kinds = [...new Set(buildings.map((b) => b.kind))].filter((k) => folk.trades[k]), { gather } = g.story;
+  // There is always somebody where people gather, even in a town with more trades than people.
+  const lanes = kinds.indexOf(gather) < MOST ? kinds : [...kinds.slice(0, MOST - 1), gather];
+  const all = random(seed, "names").shuffle(["women", "men"].flatMap((sex) => folk[sex].flatMap((a) => folk.surnames.map((b) => ({ sex: sex === "women" ? "woman" : "man", name: `${a} ${b}` }))))), names = unique(all, ground.wild.cellOf(id), MOST), firsts = new Set(g.first.people.map((p) => p.name.split(" ")[0])), mine = [g.S.self, ...g.S.self.was].map((x) => x.name.toLowerCase());
   // Only against the first town and the player: were it against whoever is about, the order of a journey would change who lives here.
   const free = names.filter((n) => !mine.includes(n.name.toLowerCase()) && !firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0]));
+  // Where the first town has used up most first names, more are looked for, so that no trade here goes without.
+  if (free.length < Math.min(MOST, lanes.length)) for (const n of random(seed, "more names", id).shuffle(all)) { if (free.length >= Math.min(MOST, lanes.length)) break; if (!mine.includes(n.name.toLowerCase()) && !firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0])) free.push(n); }
   const pick = (list, i) => list[(i + rng.whole(0, list.length - 1)) % list.length], colours = Object.keys(folk.colours);
   return lanes.slice(0, Math.min(MOST, free.length)).map((kind, i) => {
     const { role, wears, hat } = folk.trades[kind], colour = pick(colours, i);

@@ -51,7 +51,7 @@ export const strongWords = (text) => text.toLowerCase().split(/[^a-z]+/).filter(
 export const THREAT = /money|purse|coin|pence|fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|settle|answer for|hiding|thrash/;
 export const COMPASS = /\b(north|south|east|west)(ern|ward|wards|erly)?\b/i;
 /** The directions as code puts them in, made to fit whatever stood before them. */
-export const fitWhere = (telling) => telling.replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
+export const fitWhere = (telling) => telling.replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/\b(towards?|to) to the /g, "$1 the ").replace(/ +([,.;])/g, "$1");
 /** Whether a sentence that names a side has somebody own to serving it. */
 export const ownsUp = (x) => /\b(i|i'm|i am|my|we|our)\b/.test(x) && /\b(serve|work(ing)? for|answer to|belong to|stand with|loyal to|one of|paid by|true)\b/.test(x) && !/\b(not|never|no|nor|hardly|as if)\b|n't/.test(x);
 /** Hidden ways, which are never spoken of before they are found. English stories have never been held to this. */
