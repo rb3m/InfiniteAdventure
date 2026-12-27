@@ -2,7 +2,7 @@
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
-import { advance, callOff, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
+import { advance, callOff, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
@@ -14,6 +14,7 @@ import { namer } from "../lang/words.js";
 import { DEFAULT, Message, message, storyWords } from "./words.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
+import { become, hasTies, newSelf } from "./self.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
 import { bank, buy, canPayOff, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
@@ -41,7 +42,8 @@ export class Game {
     this.ground = new Ground(this.recipe, this.seed, this.wild);
     this.ground.routes = new Routes(this.ground);
     this.holding = new Holding(this.ground, content.holding, this.seed);
-    this.thingName = this.data.factions.find((f) => f.goal === "find").target;
+    // None of these has to be there: a world may ask nothing of the player, have lost nothing, and have no factions at all.
+    this.thingName = this.data.factions.find((f) => f.goal === "find")?.target ?? null;
     this.past = saved?.past ?? [];
     this.log = [];
     /** What code has to tell of a fight, until it is written down. */
@@ -62,7 +64,7 @@ export class Game {
   renew(S) {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
-    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= [];
+    S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= []; S.self ??= newSelf(this.life, this.story); S.isDone ??= false; S.ties ??= true;
     countUp(this, S); newSkills(S);
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data }, text); }
@@ -77,8 +79,10 @@ export class Game {
     for (const l of S.letters) { const j = S.journal.find((x) => x.text === `You brought ${l.to} the letter from ${l.from}`); if (j) delivered(S, l, j.day * DAY + j.hour * 60, j.day * DAY + j.hour * 60 + 59); }
   }
 
+  /** What this world asks the player to decide, or null if it asks nothing. */
+  get choice() { return this.story.choice ?? null; }
   /** What others call the player when they talk of them. */
-  get called() { return this.story.called; }
+  get called() { return this.S.self.called; }
 
   toSave() { return { S: this.S, past: this.past }; }
 
@@ -86,7 +90,7 @@ export class Game {
     const { data, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
-      carried: [...life.player.carries, this.story.money], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [],
+      carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(data, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life),
       seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
@@ -178,7 +182,7 @@ export class Game {
   learnFaction(name, members = [], hasWish = true) {
     const { known } = this.S;
     if (!known.factions.includes(name)) known.factions.push(name);
-    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); this.note("faction", fill(this.story.choice.note, { F: `${name[0].toUpperCase()}${name.slice(1)}`, wish: this.faction(name).survey })); }
+    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); const F = `${name[0].toUpperCase()}${name.slice(1)}`, wish = wishOf(this, this.faction(name)); this.note("faction", this.choice ? fill(this.choice.note, { F, wish }) : this.say("journal.wish", { faction: F, wish })); }
     for (const m of members) if (this.factionOf(m) === name && !known.members.includes(m)) known.members.push(m);
   }
 
@@ -216,7 +220,7 @@ export class Game {
     }
     S.quiet = news.length ? 0 : S.quiet + 1;
     // A visitor the player walked away from gives up.
-    if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(this, S.node).includes(S.coming.who)) S.coming = null;
+    if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(this, S.node).includes(S.coming.who)) passBy(this);
   }
 
   /**
@@ -241,8 +245,9 @@ export class Game {
   welcome() {
     const { S } = this, c = S.coming;
     if (c.ask.kind === "robbery") { this.note("seen", this.say("journal.robber", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; squareUp(this, c.who, true); return; }
-    S.factions[c.faction].asked++;
+    S.factions[c.faction].asked++; S.factions[c.faction].missed = 0;
     (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
+    const times = (S.factions[c.faction].times ??= {}); times[c.ask.kind] = (times[c.ask.kind] ?? 0) + 1;
     this.learnFaction(c.faction, [c.who], c.ask.kind === "survey");
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
     this.note("told", this.say("journal.came", { who: c.who, faction: c.faction, text: c.ask.text }));
@@ -261,7 +266,7 @@ export class Game {
   async attempt(work, isStep = false) {
     const before = this.S;
     this.S = structuredClone(before);
-    Object.assign(this.S, { trip: null, notice: null }); this.asides = []; this.receipts = []; this.isBlowDone = false;
+    Object.assign(this.S, { trip: null, claim: null, notice: null }); this.asides = []; this.receipts = []; this.isBlowDone = false;
     try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }
 
@@ -290,6 +295,17 @@ export class Game {
     const add = (S) => ({ ...S, hasOwn: true, skills: [...structuredClone(skills), ...S.skills.filter((x) => !skills.some((s) => s.name === x.name))] });
     this.past = this.past.map(add);
     this.S = add(this.S);
+  }
+
+  /** The player says who they are from now on. It is not up to anybody else, so it needs no game master. */
+  become(self) {
+    return this.attempt(() => {
+      const { S } = this, s = scene(this), wrong = become(this, self);
+      if (wrong) throw new Refusal(wrong);
+      const telling = this.receipts.splice(0).join(" ");
+      S.story.push({ n: S.turn++, min: S.min, action: null, telling, can: null, gist: "", place: s.title, people: [], byCode: true });
+      S.notice = telling;
+    });
   }
 
   /** A lesson at the terms it has now. Asking for one needs no game master. */
@@ -565,6 +581,8 @@ export class Game {
     if ((answer.changes ?? []).some((c) => c.do === "tell")) S.quiet = 0;
     if (sound) S.sounds.push(sound);
     S.met = [...new Set([...S.met, ...names])];
+    // Whoever talks with one of them again may be asked again.
+    if (!isArrival) for (const n of names) { const f = this.factionOf(n); if (f) S.factions[f].missed = 0; }
     for (const name of names) if (!S.known.people.includes(name) && new RegExp(`\\b${firstName(name)}\\b`).test(answer.telling)) S.known.people.push(name);
     hearQuarrels(this, answer.telling);
     for (const f of this.data.factions) if (answer.telling.includes(f.name.replace(/^the /, ""))) this.learnFaction(f.name, [], false);

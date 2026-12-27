@@ -34,7 +34,7 @@ export function memories(g, name, words = "") {
     ...letters.map((l) => ({ min: l.delivered, text: `FACT: ${fill(say.fact, { f: l.from })}${S.min - l.delivered >= HOUR ? fill(say.read, { says: l.says }) : say.unread}` })),
     ...[...dealings.filter((d) => !d.trades), ...dealings.filter((d) => d.trades).slice(-TRADES)].map((d) => ({ min: d.min, text: `FACT: ${d.text}` })),
   ];
-  const turns = S.story.filter((t) => t.gist && t.people.includes(name)), first = firstName(name).toLowerCase(), names = new Set([...stems(name), ...stems(g.life.player.name)]);
+  const turns = S.story.filter((t) => t.gist && t.people.includes(name)), first = firstName(name).toLowerCase(), names = new Set([...stems(name), ...[g.S.self, ...g.S.self.was].flatMap((x) => stems(x.name))]);
   const sought = [...stems(words)].filter((w) => !names.has(w));
   const score = (t) => { const gist = stems(`${t.gist} ${t.action ?? ""}`), place = stems(t.place), n = sought.reduce((sum, w) => sum + (place.has(w) ? 2 : gist.has(w) ? 1 : 0), 0); return n && n + (t.gist.toLowerCase().includes(first) ? 1.5 : 0); };
   const strong = turns.filter((t) => isStrong(t, name)), lately = turns.slice(-LATELY).filter((t) => S.min - t.min < STALE), rest = turns.filter((t) => !strong.includes(t) && !lately.includes(t));

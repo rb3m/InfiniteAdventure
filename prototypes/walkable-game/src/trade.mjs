@@ -154,7 +154,7 @@ const askOf = (g, name, kind) => Math.max(1, Math.round(part(worth(g, kind), Mat
 const payOf = (g, name, kind) => Math.floor(part(worth(g, kind), Math.min(MOST, PAYS + FOND.pay * feelOf(g, name))));
 
 /** Not for sale, whatever is offered: what there is only one of, what is somebody else's, and what the story cannot go on without. */
-export const isKept = (g, kind) => kind === g.thingName || g.S.letters.some((l) => l.item === kind) || g.story.choice.needs.some((n) => kind.includes(n));
+export const isKept = (g, kind) => kind === g.thingName || g.S.letters.some((l) => l.item === kind) || (!g.S.isDone && Boolean(g.choice?.needs.some((n) => kind.includes(n))));
 /** What was given to the player for nothing is not sold on, or kindness would be a mint. One bought beside it still can be. */
 const isGift = (g, kind) => { const n = (list) => list.filter((k) => k === kind).length, given = n(g.S.given); return given > 0 && n(g.S.carried) <= given; };
 /** Taken out of this trader's own furniture, and never put back. They would know it again however it had been sharpened. */

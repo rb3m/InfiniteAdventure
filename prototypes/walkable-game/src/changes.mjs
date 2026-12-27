@@ -9,6 +9,7 @@ import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { isInReach, keyFor, shut } from "./scene.mjs";
+import { claim } from "./self.mjs";
 import { improvise, make, order, skillUsed } from "./making.mjs";
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
@@ -32,7 +33,7 @@ function offerTrip(g, s, building) {
 export function sway(g, name, by, why, who = null) {
   shift(g, name, by, why, { who });
   g.S.factions[name].stirred = g.S.min;
-  if (Math.abs(by) >= 2) shift(g, g.faction(name).enemy, -Math.sign(by), why, { who, via: name });
+  if (Math.abs(by) >= 2 && g.S.factions[g.faction(name).enemy]) shift(g, g.faction(name).enemy, -Math.sign(by), why, { who, via: name });
 }
 
 /** Something between the player and one person, which that person will not forget. */
@@ -144,6 +145,8 @@ const RULES = {
     if (!reason && skill) practise(g, skill.name);
     return reason ?? undefined;
   },
+  /** Who the player is, is theirs to say, so they are asked whether they meant it. */
+  become: ({ g, c }) => { const wrong = claim(g, c); return wrong ? String(wrong) : undefined; },
   knack: ({ g, t, c }) => (t.cls !== "person" ? "knack needs a person's id" : addKnack(g, t.name, c) ?? undefined),
   take: ({ g, s, t, S, once }) => {
     // Two things of one name have an id each, so one id is one thing.
@@ -155,13 +158,13 @@ const RULES = {
       const box = boxOf(S, t.piece);
       drop(box.things, t.kind); gain(g, t.kind);
       if (t.isTheirs) { steal(g, s, t.piece, t.kind); (box.gone ??= []).push(t.kind); } else drop(box.mine, t.kind);
-      if (t.kind === g.thingName) S.thing.holder = "you";
+      if (S.thing && t.kind === g.thingName) S.thing.holder = "you";
       return undefined;
     }
     const from = t.cls === "loose" ? S.loose[S.key] : t.cls === "offered" ? S.offers[t.by] : null;
     if (!from?.includes(t.kind)) return "only a loose or offered thing listed here can be taken";
     drop(from, t.kind); gain(g, t.kind);
-    if (t.kind === g.thingName) S.thing.holder = "you";
+    if (S.thing && t.kind === g.thingName) S.thing.holder = "you";
   },
   drop: ({ g, s, t, c, S }) => {
     if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
@@ -175,7 +178,7 @@ const RULES = {
       // Putting back what came out of there makes it no more the player's than it was.
       if (box.gone?.includes(t.kind)) drop(box.gone, t.kind); else box.mine.push(t.kind);
     } else (S.loose[S.key] ??= []).push(t.kind);
-    if (t.kind === g.thingName) S.thing.holder = null;
+    if (S.thing && t.kind === g.thingName) S.thing.holder = null;
   },
   give: ({ g, s, t, c, S }) => {
     const to = s.ids[c.to];
@@ -188,7 +191,7 @@ const RULES = {
   receive: ({ g, t, c, S, once }) => {
     const what = String(c.what ?? "").trim().slice(0, 60);
     if (t.cls !== "person" || !what) return "receive needs a person's id and what they hand over";
-    if (what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;
+    if (g.thingName && what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;
     // There is one of each key, and it lies where it lies.
     if (/\bkey of the .+ at the /i.test(what)) return "that key cannot be had that way";
     // Money is counted, and goods are paid for.
@@ -236,7 +239,11 @@ const RULES = {
     else if (t.cls === "heart") { addTo(S.known.hearts, t.name); g.note("told", g.say("journal.double", { who: t.name, faction: g.factionOf(t.name), heart: S.masks[t.name].heart })); }
     else if (t.cls === "lore") { S.lore.told = true; addTo(S.known.places, S.lore.building); g.note("told", g.say("journal.lore", { thing: g.named(g.thingName), place: g.named(g.ground.building(S.lore.building).kind) })); }
     else if (t.cls === "adept") { addTo(S.known.adepts, t.skill); g.note("told", t.by === t.name ? g.say("journal.adept", { who: t.name, skill: t.skill }) : g.saidBy(t.by, g.say("journal.knows", { who: t.name, skill: t.skill }))); }
-    else if (t.cls === "faction") g.learnFaction(t.name, s.people.map((id) => s.ids[id].name));
+    else if (t.cls === "faction") {
+      // Only one of them can own to what they want. From anybody else it is no more than a name.
+      const here = s.people.map((id) => s.ids[id].name).filter((n) => g.factionOf(n) === t.name && S.people[n].hurt < 3);
+      g.learnFaction(t.name, here, here.length > 0);
+    }
     else if (t.cls === "known") addTo(S.known.places, t.building);
     else return "tell needs the id of news, a faction or a place";
   },
@@ -297,10 +304,12 @@ const RULES = {
   draw: ({ g, s, t, c, S }) => {
     if (t.cls !== "faction" || !S.known.wishes.includes(t.name)) return "draw needs a faction whose wish the player knows";
     if (!["for", "against"].includes(c.how)) return "draw is for or against";
-    const say = g.story.choice;
+    const say = g.choice;
+    if (!say) return "there is nothing to draw or decide here";
     if (!say.needs.every((w) => S.carried.some((x) => x.includes(w)))) return say.lacking;
-    if (S.survey[t.name] === c.how) return say.already;
-    S.survey[t.name] = c.how;
+    // Drawing it again as it was is how to take the matter up again.
+    if (S.survey[t.name] === c.how) { if (!S.isDone) return say.already; S.isDone = false; return undefined; }
+    S.survey[t.name] = c.how; S.isDone = false;
     sway(g, t.name, c.how === "for" ? 2 : -2, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: "You", f: t.name }));
     deed(g, s, fill(c.how === "for" ? say.didFor : say.didAgainst, { you: g.called, f: t.name }), true);
   },
@@ -375,7 +384,7 @@ function handOver(g, s, kind, name) {
   const seeker = g.data.factions.find((f) => f.goal === "find");
   if (kind === g.thingName) {
     S.thing.holder = name;
-    if (g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3, fill(g.story.deeds.handed, { you: "You", thing: g.thingName, who: name }), name); }
+    if (seeker && g.factionOf(name) === seeker.name) { S.factions[seeker.name].done = true; S.factions[seeker.name].suspects = false; sway(g, seeker.name, 3, fill(g.story.deeds.handed, { you: "You", thing: g.thingName, who: name }), name); }
     deed(g, s, fill(g.story.deeds.handed, { you: g.called, thing: g.thingName, who: name }), true, name);
   } else if (letter && letter.to === name) {
     sway(g, letter.from, 1, fill(g.story.errand.brought, { to: name, f: letter.from }));
@@ -396,7 +405,7 @@ export function applyAll(g, s, changes, { isSpoken = false, words = "" } = {}) {
   const done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make or craft a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
-    const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
+    const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
     const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, words, opened, list });
     if (once.has("blow")) g.isBlowDone = true;
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };

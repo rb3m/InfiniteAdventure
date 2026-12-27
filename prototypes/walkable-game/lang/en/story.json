@@ -1,4 +1,11 @@
 {
+ "aim.hold": "to hold {place:the}",
+ "aim.grow": "to have {place:the} and what it earns",
+ "aim.find": "to get hold of {thing:the}",
+ "aim.oust": "to be rid of {who}",
+ "journal.wish": "{faction} want this: {wish}",
+ "self.now": "From now on you are {name}. {who}",
+ "self.named": "From now on you go by {name}",
  "make.poor": "It is not your best work, but it is done: {thing}.",
  "make.sound": "The work turns out well enough: {thing}.",
  "make.fine": "The work turns out better than you hoped: {thing}.",

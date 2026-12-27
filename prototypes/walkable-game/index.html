@@ -1562,7 +1562,8 @@
           setBusy(false);
           arrivalPending = false;
           applyState(next, { scrollStory: true });
-          if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words));
+          if (next.self?.claim && window.confirm(t("self.ask", next.self.claim))) applyState(await apiPost("/become", next.self.claim));
+          else if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words));
           else if (next.trip) showError(told(next.trip.words));
           retryPendingPortraits();
           if (!document.querySelector("dialog[open]")) {
@@ -1809,7 +1810,7 @@
           const opening = make("div", "story-opening");
           if (regionData.name) opening.append(make("h2", "opening-region", regionData.name));
           if (regionData.sentence) opening.append(make("p", "opening-sentence", regionData.sentence));
-          const whoLine = regionData.player ? `${regionData.player} \u2014 ${regionData.who}` : regionData.who;
+          const whoLine = gameState.self.name ? `${gameState.self.name} \u2014 ${gameState.self.who}` : gameState.self.who;
           if (whoLine) opening.append(make("p", "opening-who", whoLine));
           opening.append(make("p", "opening-how", t("flat.how")));
           el.storyStream.append(opening);
@@ -1917,7 +1918,7 @@
 
         // 2. Factions known & survey
         const facSec = make("section", "ledger-section");
-        facSec.append(make("h2", "", regionData.choice.heading));
+        facSec.append(make("h2", "", regionData.choice?.heading ?? t("tab.factions")));
         if (gameState.factions?.length) {
           for (const f of gameState.factions) {
             const card = make("div", "faction-card");
@@ -1928,11 +1929,11 @@
 
             const wishText = f.wish
               ? t("flat.want", { wish: f.wish })
-              : regionData.choice.unknown;
+              : regionData.choice?.unknown ?? t("faction.want-unknown");
             card.append(make("p", "faction-wish", wishText));
 
-            const drawnText = regionData.choice[f.drawn ?? "open"];
-            card.append(make("p", "faction-drawn", drawnText));
+            const drawnText = regionData.choice?.[f.drawn ?? "open"];
+            if (drawnText) card.append(make("p", "faction-drawn", drawnText));
             facSec.append(card);
           }
         } else {

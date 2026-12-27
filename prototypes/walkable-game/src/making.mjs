@@ -140,7 +140,7 @@ export function improvise(g, { what, from, stat }, skill, dice) {
   if (!STATS.includes(stat)) return `craft needs a stat, one of ${STATS.join(", ")}`;
   if (!from.length || from.length > MOST_PARTS || from.some((k) => count(from, k) > count(S.carried, k))) return `craft needs the ids of the one to ${MOST_PARTS} carried things that are used up`;
   if (from.some((k) => isSpared(g, k))) return "the player cannot do without one of those";
-  if (g.things.things?.[nameIn(g.things, name)] || coinsIn(g, name) || isKept(g, kind) || name.includes(plainName(g.thingName)) || /\b(key|letter|coins?|money|purse)\b/.test(name) || opensLocks(g.skills, name)) return `${name} cannot be made that way`;
+  if (g.things.things?.[nameIn(g.things, name)] || coinsIn(g, name) || isKept(g, kind) || (g.thingName && name.includes(plainName(g.thingName))) || /\b(key|letter|coins?|money|purse)\b/.test(name) || opensLocks(g.skills, name)) return `${name} cannot be made that way`;
   if (gradeOf(g.things, name) > Math.max(...from.map((k) => gradeOf(g.things, k)))) return "it would be a better weapon than what it is made of";
   const quality = turnsOut(g, dice, { stat, hard: "normal", skill });
   useUp(g, from);

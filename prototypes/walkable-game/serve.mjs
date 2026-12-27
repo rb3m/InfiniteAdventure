@@ -87,6 +87,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/learn": async ({ who, skill, price }) => { await game.learn(seller(who), named(skill), sum(price)); },
     "/make": async ({ id, who, price }) => { await (who === undefined ? game.make(named(id)) : game.make(named(id), seller(who), sum(price))); },
     "/pick": async ({ piece, way }) => { await game.pick(piece ? { piece: named(piece) } : { way: named(way) }); },
+    "/become": async ({ name, who, called }) => { await game.become({ name, who, called }); },
     "/skills": ({ skills }) => { game.chooseSkills(skills); },
     "/stats": ({ stats }) => { game.choose(stats); },
     "/search": async ({ piece }) => { await game.search(named(piece)); },

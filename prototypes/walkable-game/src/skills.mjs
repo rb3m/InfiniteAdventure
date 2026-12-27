@@ -34,7 +34,7 @@ function madeUpFault(g, s) {
 }
 
 /** Who has a secret skill. It follows from the seed, so nobody has to write it down, and only the game master is told. */
-const adeptOf = (g, skill) => { const fit = g.data.people.filter((p) => !skill.by || new RegExp(`\\b(?:${skill.by})\\b`, "i").test(p.role)); return random(g.S.seed, "adept", skill.name).pick(fit.length ? fit : g.data.people).name; };
+const adeptOf = (g, skill) => { const fit = g.data.people.filter((p) => !skill.by || new RegExp(`\\b(?:${skill.by})\\b`, "i").test(p.role)); return random(g.S.seed, "adept", skill.name).pick(fit.length ? fit : g.data.people)?.name ?? null; };
 /** A few others have an idea who it is. */
 const gossips = (g, skill) => { const who = adeptOf(g, skill); return random(g.S.seed, "gossip", skill.name).shuffle(g.data.people.map((p) => p.name).filter((n) => n !== who)).slice(0, WHO_KNOW); };
 
@@ -151,7 +151,7 @@ export function teachingLines(g, s, id, name) {
   const lines = lessonsFrom(g, name).filter((x) => !x.skill.isHushed).map((x) => lessonLine(g, s, id, x, name)), keeps = lessonsFrom(g, name).filter((x) => x.skill.isHushed).map((x) => `${lessonLine(g, s, id, x, name)}. Never before others`);
   for (const x of secrets(g)) {
     const who = adeptOf(g, x);
-    if (has(g, x.name) || g.S.known.adepts.includes(x.name) || g.S.people[who].hurt >= 4) continue;
+    if (has(g, x.name) || g.S.known.adepts.includes(x.name) || !who || g.S.people[who].hurt >= 4) continue;
     const feel = g.S.people[name].feel ?? 0, tell = () => s.put("r", { cls: "adept", name: who, skill: x.name, by: name });
     // It is not brought up unasked, and never owned to in company.
     if (!new RegExp(`\\b(?:${x.words ?? x.name})`, "i").test(s.words ?? "") || !ASKS.test(s.words)) continue;

@@ -85,7 +85,7 @@ test("a story with something missing or wrong says what, and does not start", ()
   assert.match(broken((s) => { s.choice.needs = ["sextant"]; }), /sextant, which the player does not start with/);
   assert.match(storyFaults(content.story, { ...content, holding: { ...content.holding, arms: { chance: 1, things: [content.data.factions.find((f) => f.goal === "find").target] } } }).join(), /only one of it/);
   for (const change of [(s) => { s.moves.hold[0] = null; }, (s) => { s.moves.hold[0].text = 5; }, (s) => { s.sounds[0] = null; }, (s) => { s.moves = null; }, (s) => { s.moves.oust[1].text = { toString: null }; }, (s) => { s.errand = 3; }]) assert.notEqual(broken(change), "", "nonsense is refused in words, not by a crash");
-  const odd = { ...content, data: { ...content.data, factions: content.data.factions.map((f) => (f.goal === "find" ? { ...f, goal: "other" } : f)) } }; assert.match(storyFaults(odd.story, odd).join(), /four factions, one for each goal/);
+  const odd = { ...content, data: { ...content.data, factions: content.data.factions.map((f) => (f.goal === "find" ? { ...f, goal: "other" } : f)) } }; assert.match(storyFaults(odd.story, odd).join(), /must want to hold, grow, oust or find/);
   for (const nothing of [null, undefined, 5, []]) assert.ok(storyFaults(nothing, content).length);
   // A story may call everywhere out of the way, and must still play.
   const far = { ...content, story: { ...content.story, outOfTheWay: Object.keys(content.recipe.kinds) } }; assert.deepEqual(storyFaults(far.story, far), []); const g = new Game(far, 5); g.rest(6000); assert.deepEqual(faults(g), []);

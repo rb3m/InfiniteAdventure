@@ -12,6 +12,7 @@ import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trad
 import { makingView, ordersView } from "./making.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
+import { selfView } from "./self.mjs";
 import { message } from "./words.mjs";
 
 const AROUND = 260;
@@ -25,7 +26,7 @@ export function region(g, hasTrail = true) {
   // Of a very long walk, only the nearer part is drawn.
   const walked = hasTrail ? [...g.S.wandered].sort((a, b) => far(middle(a), here) - far(middle(b), here)).slice(0, TRAIL) : [], trail = walked.map((id) => ground.plan(id)), outer = [...new Set(walked.flatMap((id) => [id, ...beside(id)]))].filter((id) => !ground.wild.isHome(id)).map((id) => ({ id, centre: middle(id), kind: ground.wild.kind(id) }));
   return {
-    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
+    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
     hexes: [...ground.hexes, ...outer].map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: ground.kindOf(h).name })),
     creek: { name: recipe.region.creek.name, lines: [...sketch.creek, ...trail.flatMap((h) => h.creek)].map((c) => ({ width: c.width, points: line(c.points) })) },
     lakes: trail.filter((h) => h.pool).map((h) => ({ at: h.pool.at, r: h.pool.r })), roads: [...sketch.paths, ...trail.flatMap((h) => h.paths)].map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
@@ -103,7 +104,7 @@ export function view(g) {
     title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
-    stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
+    self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),

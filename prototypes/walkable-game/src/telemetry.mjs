@@ -78,7 +78,7 @@ export class Telemetry {
       format: FORMAT, game: "infinite-adventure", session_id: this.session, written_at: new Date().toISOString(),
       connected: this.isHere, screen: this.isHere ? this.screen : "away", quiet: !this.isHere || SCREENS[this.screen],
       story: { region: this.region.name, about: this.region.sentence, seed: v.seed, turn: v.turn },
-      player: { name: this.region.player, who: this.region.who, wounds: v.wounds, carried: v.carried, money: v.purse?.words ?? null },
+      player: { name: v.self.name, who: v.self.who, wounds: v.wounds, carried: v.carried, money: v.purse?.words ?? null },
       clock: v.clock, weather: v.weather,
       place: { title: v.title, look: v.look, indoors: v.indoors, building: inside?.kind ?? null, floor: inside?.floor ?? null, at_m: v.at },
       looking_at: this.looking,

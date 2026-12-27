@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDouble } from "./masks.mjs";
 import { STATS } from "./fight.mjs";
+import { selfLines } from "./self.mjs";
 import { isCounted } from "./trade.mjs";
 import { message } from "./words.mjs";
 
@@ -65,12 +66,13 @@ const MAKING = (s) => `${Object.values(s.ids).some((t) => t.cls === "work") ? `m
 `;
 
 export function prompt(g, s, facts, action, complaints) {
-  const { S, life, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode).slice(-2).map((t) => t.telling).join(" // ");
+  const { S, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode).slice(-2).map((t) => t.telling).join(" // ");
   return `You are the game master of an adventure the player walks through and SEES on screen: the place, its buildings, its doors, its furniture. Do not use any tools.
 YOUR JOB is what they cannot see for themselves: whether what they try can be done, what comes of it, what people say and do, and what is happening. Do not describe the scenery back to them.
 There is no plot. Never hint at one, never say what anybody will do next, and never steer the player. People act from their own reasons, listed below.
 THE REGION: ${recipe.region.sentence} The town is ${recipe.kinds.town.name}.
-THE PLAYER ("you"): ${life.player.name}. ${life.player.who}
+THE PLAYER ("you"): ${selfLines(g)}
+Who they are is theirs to say, and so is what they do about anything here. Never tell them they are mistaken about it, what they were sent for or what they ought to be doing. If they turn their back on people, errands and quarrels, let them go: whoever is left standing may say what they like, and nobody holds them
 SO FAR, as the player lived it (people know none of it unless their own lines say so): ${recent || "It has just begun."}
 THE LAST TWO TELLINGS (do not repeat their phrases, their weather or anybody's habits): ${last || "(none)"}
 
@@ -109,7 +111,7 @@ reveal (a secret found by searching) | wait, with "until": "hour", "evening" or 
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 ${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
-draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
+${g.choice ? `draw (a faction's id), with "how": "for" or "against", ${g.choice.rule}\n` : ""}become, with "who": one sentence on who the player is from now on, "called": what others would call them, such as "the hunter", and "name" if they take another: when the player says that they are, or have become, somebody else than described above. They are asked afterwards whether they meant it, so tell only what they say now and how it is taken
 strike (a person's id), with "with": the id of what they strike with, or "hands": whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
 calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
 hurt, with "id": "you", only for a mishap that is nobody's blow, and only if the dice say so`;

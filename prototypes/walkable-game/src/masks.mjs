@@ -18,7 +18,7 @@ export function newMasks(data, seed) {
   }
   const rest = names.filter((n) => n !== agent), liars = Math.max(1, Math.round(rest.length * LIARS));
   rest.forEach((n, i) => {
-    if (i < liars) masks[n] = { nature: "false", heart: sideOf(n) ? null : rng.pick(data.factions).name };
+    if (i < liars) masks[n] = { nature: "false", heart: sideOf(n) || !data.factions.length ? null : rng.pick(data.factions).name };
     else if (i < liars + rest.length * GUARDED) masks[n].nature = "guarded";
   });
   for (const p of data.people) { if (p.nature) masks[p.name].nature = p.nature; if (p.heart) masks[p.name].heart = p.heart; }

@@ -7,7 +7,7 @@ import { meetings, memories } from "./memory.mjs";
 import { tradeLines } from "./trade.mjs";
 import { armful, blowLines, foeLines, STATS, statWords, throwDice } from "./fight.mjs";
 import { fill } from "./story.mjs";
-import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
+import { answerDue, wishOf, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
 import { makingLines } from "./making.mjs";
@@ -127,7 +127,7 @@ function roomScene(g, s) {
   }
   for (const h of r.hidden) if (!S.found.includes(`${r.id}:${h.kind}`)) put(`${r.id}:${h.kind}`, `${h.kind}, ${h.how}`, h.hard, `a ${h.kind}`, h.how);
   for (const h of g.holding.hiddenIn(r.id)) if (!S.found.includes(`${r.id}:${h.kind}`)) put(`${r.id}:${h.kind}`, `${h.kind}, ${h.how}`, h.hard, h.kind, h.how);
-  if (S.thing.room === r.id && !S.thing.found && !S.thing.holder) put("thing", `${g.thingName}, ${S.thing.how}`, S.thing.hard, g.thingName, S.thing.how);
+  if (S.thing?.room === r.id && !S.thing.found && !S.thing.holder) put("thing", `${g.thingName}, ${S.thing.how}`, S.thing.hard, g.thingName, S.thing.how);
 }
 
 function yardScene(g, s) {
@@ -213,8 +213,8 @@ function knowledge(g, s) {
   for (const [name, id] of Object.entries(factionIds)) {
     if (!S.known.factions.includes(name)) continue;
     const f = g.faction(name), drawn = S.survey[name];
-    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}; ${g.story.choice.unknown}`); continue; }
-    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${fill(g.story.choice.want, { wish: f.survey })} ${g.story.choice[drawn ?? "open"]}`);
+    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}${g.choice ? `; ${g.choice.unknown}` : ""}`); continue; }
+    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${g.choice ? `${fill(g.choice.want, { wish: wishOf(g, f) })} ${S.isDone && !drawn ? "The player has given up deciding it" : g.choice[drawn ?? "open"]}` : `what they want: ${wishOf(g, f)}`}`);
   }
 }
 
@@ -245,16 +245,16 @@ function personLines(g, s, id, faction) {
     const told = s.put("r", { cls: "news", event: e.n, by: p.name });
     lines.push(`has news the player has not heard (true; tell ${told} if it is passed on): ${e.text}`);
   }
-  if (S.lore.who === p.name && !S.lore.told) lines.push(`remembers, if asked about it or about old times (tell ${s.put("r", { cls: "lore" })}): ${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`);
+  if (S.lore?.who === p.name && !S.lore.told) lines.push(`remembers, if asked about it or about old times (tell ${s.put("r", { cls: "lore" })}): ${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`);
   if (f) {
     const isOut = S.known.factions.includes(f.name) && S.known.members.includes(p.name), gid = faction(f.name), b = targetOf(g, f), state = S.factions[f.name];
-    if (isOut) lines.push(`is one of ${f.name}, ${gid}, as the player knows; their quarrel with ${f.enemy}: ${f.grudge}`);
+    if (isOut) lines.push(`is one of ${f.name}, ${gid}, as the player knows; their quarrel with ${f.enemy ?? "nobody in particular"}: ${f.grudge ?? "none"}`);
     else if (!isDouble(g, p.name)) s.keeps.push(`${id} is one of ${f.name}, ${gid}, who want ${f.goal === "oust" ? `${f.target} gone` : f.goal === "find" ? f.target : `control of the ${b.kind}`} because: ${f.why} ${s.rolls.charm.normal ? `${id} will admit it if the player earns it or presses well (then tell ${gid})` : `${id} will not admit it this turn, whatever is said`}`);
     const quiet = S.events.filter((e) => (e.faction === f.name || hasSpyIn(g, p.name, e.faction)) && !e.loud && !e.secret && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
     for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n, by: p.name })})${e.faction === f.name ? "" : ", without saying how they come to know it"}: ${e.text}`);
     if (S.coming?.hushed && S.coming.who === p.name) s.keeps.push(`${id} wants a word with the player alone, and will not say about what while others can hear`);
     for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
-    if (state.done && f.goal === "find" && S.thing.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
+    if (state.done && f.goal === "find" && S.thing?.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
   const taught = teachingLines(g, s, id, p.name); lines.push(...taught.lines); s.keeps.push(...taught.keeps);
   s.keeps.push(...maskLines(g, id, p.name, s.rolls, () => s.put("r", { cls: "heart", name: p.name })));
@@ -324,7 +324,7 @@ export function briefing(g, s, weather, sound) {
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
-    list(g.story.choice.heading, s.factions, "none yet"),
+    list(g.choice?.heading ?? "FACTIONS THE PLAYER KNOWS OF", s.factions, "none yet"),
     list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}${closely(g, s.ids[id].kind)}`), ...s.stored.map((id) => `${id}: ${s.ids[id].kind}, in ${s.ids[id].in}${closely(g, s.ids[id].kind)}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),
     list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(g, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more", ...full(g)], ""),
     list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),

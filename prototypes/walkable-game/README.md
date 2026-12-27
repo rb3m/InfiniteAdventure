@@ -30,6 +30,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/standing.mjs` | Where the player stands with each faction, how much of it their Wits let them see, and which factions matter here |
 | `src/trade.mjs`, `data/alderweir.trade.json` | Counted money, stock, prices, haggling and swaps; and the world's own coins, prices and traders |
 | `src/skills.mjs`, `data/alderweir.skills.json` | What the player is good at, who teaches what, and locks; and the world's own skills. The code knows no skill by name |
+| `src/self.mjs` | Who the player is, which is theirs to say at any time; and `tests/bare.mjs` has worlds with less and less in them |
 | `src/making.mjs`, `data/alderweir.making.json` | Making, mending and having things made; and the world's own list of what can be made, of what and where |
 | `lang/`, `src/words.mjs` | Every sentence the player reads, in a folder for each language; see **Languages** |
 | `src/memory.mjs` | What each person remembers of the player: strong impressions for good, small talk for a while |

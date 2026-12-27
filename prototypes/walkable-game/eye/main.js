@@ -309,7 +309,7 @@ const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(", ")}$
 function factionLine(f) {
   const row = (name, ...words) => el("p", "bare", "", el("b", "", `${name} `), ...words), last = (s) => s.replace(/\.$/, "");
   return folding(`faction:${f.name}`, f.isHere, [capital(f.name), el("small", "", t.label("feeling", f.feeling)), ...(f.step === null ? [] : [scale(f.step)])], [
-    row(t("faction.want"), f.wish ? `${f.wish} ${region.choice[f.drawn ?? "open"]}` : region.choice.unknown, ...(f.cost && !f.drawn ? [el("i", "", f.cost)] : [])),
+    row(t("faction.want"), f.wish ? [f.wish, region.choice?.[f.drawn ?? "open"]].filter(Boolean).join(" ") : region.choice?.unknown ?? t("faction.want-unknown"), ...(f.cost && !f.drawn ? [el("i", "", f.cost)] : [])),
     row(t("faction.odds"), f.quarrel ? t("faction.odds-with", { with: last(f.quarrel.with), why: last(f.quarrel.why) }) : t("faction.odds-none")),
     ...(f.rivals.length ? [row(t("faction.disliked"), `${listed(f.rivals)}.`)] : []),
     ...(f.members.length ? [row(t("faction.people"), `${f.members.map((m) => { const who = [m.name, m.role && shown(m.role)].filter(Boolean).join(", "); return m.serves ? t("faction.serves", { who, side: m.serves }) : who; }).join("; ")}.`)] : []),
@@ -339,7 +339,7 @@ const write = {
     ];
   },
   story: ({ story }) => [...older.filter((x) => x.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((x) => [el("p", "note", "", el("small", "", t("day.place", { ...x.clock, place: x.place })), ...(x.action ? [el("i", "", x.action)] : []), x.telling, ...(x.skill ? [el("i", "", t("talk.skill", { skill: x.skill }))] : []))]),
-  belongings: ({ carried, wounds, stats, bulk, purse, bank, skills }) => [...(purse ? [el("h2", "", t("bag.purse")), el("p", "note", bank?.n ? t("bag.money-safe", { sum: purse.words, kept: bank.words, place: shown(bank.what) }) : t("bag.money", { sum: purse.words }))] : []), el("h2", "", carried.length > 1 ? t("bag.carry-n", { n: carried.length }) : t("bag.carry")), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", t("bag.are")), el("p", "note", capital(t.label("wounds", wounds))),
+  belongings: ({ carried, wounds, stats, bulk, purse, bank, skills }) => [...(purse ? [el("h2", "", t("bag.purse")), el("p", "note", bank?.n ? t("bag.money-safe", { sum: purse.words, kept: bank.words, place: shown(bank.what) }) : t("bag.money", { sum: purse.words }))] : []), el("h2", "", carried.length > 1 ? t("bag.carry-n", { n: carried.length }) : t("bag.carry")), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", t("bag.are")), el("p", "note", "", el("b", "", state.self.name), state.self.who), button(t("self.change"), openSelf), el("p", "note", capital(t.label("wounds", wounds))),
     el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", t.label("stat", s.name)), el("span", "", String(s.value)), el("i", "", t.label("stat-what", s.what))])), ...(stats.isChosen ? [] : [button(t("bag.share"), openSheet)]), ...(skills ? skillLines(skills) : [])],
 };
 function renderSide() {
@@ -371,12 +371,26 @@ const sheet = $("#sheet"); let shares = null;
 function openSheet() { document.exitPointerLock?.(); keys.clear(); shares ??= Object.fromEntries(state.stats.list.map((s) => [s.key, s.suggested])); renderSheet(); if (!sheet.open) sheet.showModal(); }
 function renderSheet() {
   const { list, points } = state.stats, left = points - Object.values(shares).reduce((a, b) => a + b, 0);
-  text(sheet.querySelector("p"), `${region.player}. ${region.who} ${t("sheet.how", { points })}`);
+  text(sheet.querySelector("p"), `${state.self.name}. ${state.self.who} ${t("sheet.how", { points })}`);
   const step = (s, by, words) => { const b = el("button", "", words); b.type = "button"; b.dataset.step = `${s.key}${by}`; b.setAttribute("aria-label", t(by > 0 ? "sheet.more" : "sheet.less", { stat: t.label("stat", s.name) })); b.disabled = by > 0 ? !left || shares[s.key] >= 10 : shares[s.key] <= 1; b.onclick = () => { shares[s.key] += by; renderSheet(); sheet.querySelector(`[data-step="${b.dataset.step}"]`)?.focus(); }; return b; };
   sheet.querySelector("div").replaceChildren(...list.map((s) => el("div", "row", "", el("span", "", "", el("b", "", t.label("stat", s.name)), el("small", "", t.label("stat-what", s.what))), step(s, -1, "−"), el("b", "", String(shares[s.key])), step(s, 1, "+"))));
   text(sheet.querySelector("footer span"), left ? t("sheet.left", { n: left }) : t("sheet.done")); $("[data-do=settle]").disabled = left !== 0 || isBusy;
 }
 async function settleSheet() { await act("/stats", { stats: shares }); if (state.stats.isChosen) { sheet.close(); if (state.skills && !state.skills.isChosen) openSkills(); else hold(); } }
+
+/** Who the player is, which is theirs to say at any time. */
+const selfSheet = $("#self");
+function openSelf() {
+  document.exitPointerLock?.(); keys.clear();
+  const { name, who, called } = state.self, field = (id, value, most) => { const box = Object.assign(el("input"), { value, maxLength: most, name: id }), label = el("label", "", t(`self.${id}`)); label.append(box); return label; };
+  selfSheet.querySelector("div").replaceChildren(field("name", name, 40), field("who", who, 160), field("called", called, 40));
+  text(selfSheet.querySelector("footer span"), ""); if (!selfSheet.open) selfSheet.showModal();
+}
+async function settleSelf() {
+  const said = Object.fromEntries([...selfSheet.querySelectorAll("input")].map((i) => [i.name, i.value.trim()])), before = state.turn;
+  await act("/become", said);
+  if (state.turn !== before) { selfSheet.close(); hold(); } else text(selfSheet.querySelector("footer span"), $("#say").textContent);
+}
 
 /** What they were good at before the story began, in their own words. The story's own suggestions are there to be kept or written over. */
 const skillSheet = $("#skills");
@@ -401,14 +415,17 @@ async function settleSkills() {
 /** A place the player spoke of going to. They are only taken there if they say so, and have been there before. */
 let answered = -1;
 function renderTrip() {
-  const { trip, turn } = state, box = $("#trip");
-  box.hidden = !trip || answered === turn;
-  text(box.querySelector("p"), told(trip?.words)); for (const b of box.querySelectorAll("button")) b.hidden = !trip?.canGo;
+  const { trip, turn, self: { claim } } = state, box = $("#trip"), isClaim = Boolean(claim);
+  box.hidden = !(trip || claim) || answered === turn;
+  text(box.querySelector("p"), isClaim ? t("self.ask", claim) : told(trip?.words));
+  for (const b of box.querySelectorAll("button")) { b.hidden = !isClaim && !trip?.canGo; text(b, t(isClaim ? (b.dataset.do === "go" ? "self.yes" : "self.no") : b.dataset.do === "go" ? "trip.yes" : "trip.no")); }
 }
-const isAsked = () => !$("#trip").hidden && state.trip.canGo && !isBusy;
+const isAsked = () => !$("#trip").hidden && Boolean(state.self.claim || state.trip?.canGo) && !isBusy;
 function answerTrip(isYes) {
   if (!isAsked()) return;
-  const { building } = state.trip; answered = state.turn; renderTrip();
+  const { trip, self: { claim } } = state; answered = state.turn; renderTrip();
+  if (claim) { if (isYes) act("/become", claim); return; }
+  const { building } = trip;
   if (isYes) act("/walk", { building }, { isTrip: true });
 }
 
@@ -644,12 +661,12 @@ async function openMap() {
   await isStriding; while (crumbs.length) if (!(await sendTrail())) break;
   document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = t("page.map-title"); map.append(f); map.showModal(); }
 map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
-const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet, "settle-skills": settleSkills };
+const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet, "settle-skills": settleSkills, "settle-self": settleSelf, "close-self": () => selfSheet.close() };
 document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.page) { b.blur(); shownPage = b.dataset.page; written = ""; return renderSide(); } if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
 $("form").addEventListener("submit", (e) => { e.preventDefault(); const words = $("textarea").value; hold(); speak(words); });
 $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
 addEventListener("keydown", (e) => {
-  if (map.open || sheet.open || skillSheet.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (map.open || sheet.open || skillSheet.open || selfSheet.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   // These work wherever the keyboard is, one of the chest's own buttons included.
   if (chest || seller || isMaking) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
@@ -691,7 +708,7 @@ function drift(time) { for (const s of smoke) { const b = stacks[Math.floor(s.us
 
 // --- For the telemetry file ---
 
-const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open || sheet.open || skillSheet.open ? "map" : isTelling ? "waiting" : isTyping() ? "typing" : "world");
+const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open || sheet.open || skillSheet.open || selfSheet.open ? "map" : isTelling ? "waiting" : isTyping() ? "typing" : "world");
 const PAGE = Math.random().toString(36).slice(2); let saidAt = 0, saidScreen = "";
 /** Says what is on screen: at once when it changes, and otherwise every few seconds. */
 function sayHere() {
@@ -710,7 +727,7 @@ function resize() { const { clientWidth: w, clientHeight: h } = renderer.domElem
 addEventListener("resize", resize); resize();
 function frame(now) {
   const real = now - last, dt = Math.min(0.05, real / 1000), time = now / 1000; last = now; frames.push(real); if (frames.length > 300) frames.shift();
-  if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open) move(dt);
+  if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open && !selfSheet.open) move(dt);
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;
@@ -733,7 +750,7 @@ function frame(now) {
 state = await get("/eye-state"); posted = state.at; me.x = state.at[0]; me.z = state.at[1];
 await land.load(state.hexes, me.x, me.z); land.gather(me.x, me.z);
 const first = state; state = undefined; apply(first); arrive(); if (!first.room) me.yaw = Math.atan2(me.x - region.town.at[0], me.z - region.town.at[1]);
-text($("#name"), region.name); document.title = region.title; text($("#who"), `${region.player}. ${region.who}`); pickStacks();
+text($("#name"), region.name); document.title = region.title; text($("#who"), `${state.self.name}. ${state.self.who}`); pickStacks();
 if (first.isBusy) { isBusy = true; showBusy(); say(t("no.busy")); reconcile().finally(() => { isBusy = false; showBusy(); }); }
 renderer.setAnimationLoop(frame);
 sayHere(); setInterval(sayHere, 500); document.addEventListener("visibilitychange", sayHere);

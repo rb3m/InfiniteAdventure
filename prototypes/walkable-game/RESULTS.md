@@ -325,3 +325,13 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Speed:** entering a new hex costs the server 0.2 to 0.3 s in pieces, and the page one frame of about 0.2 s; other frames took 6 to 9 ms.
 - **Codex** found seven faults, then five more small ones in the mending: a lake crossed by a click on the map, a key that opened boxes in two towns of one name, saves that grew with every step, and smaller ones. All are mended, but for a page that stops 3 cm sooner at the water than the server would, which is meant. It has not seen the last round.
 - **Not there yet:** towns out there have nobody in them, nothing on the road is dangerous, and the sea stops whoever has no boat, since there are none.
+
+## Letting go of the player (2026-12-27, no model calls)
+- **Nothing is forced.** A world may ask no decision, have lost nothing, have one faction or none, or nobody in it at all. A player may start with no ties, and then nobody comes looking for them.
+- **Who you are is yours to say:** on the Belongings page, or in words. In words the game asks whether it was meant, since "I'm a judge" may be a lie told to an innkeeper.
+- **Saying you are somebody else gives up the decision.** Nobody asks about it again, and drawing the line takes it up again.
+- **Nobody asks for ever.** Two visits about one thing, two letters left lying, or being walked away from twice, and a faction leaves it.
+- **Checked:** 1,000 games in seven kinds of bare world, in which the player walks off: nobody stopped or followed them. 21 went less than 1.2 km, turned about by water.
+- **Codex** found nine faults, among them two worlds that could not start and a lie taken for the truth, then eight in the mending. All are mended but three, left as they are: a robber may still stop a stranger, since danger is not a quarrel;
+  and the game master is still trusted to say when somebody owns up to their faction, and not to put a secret into who the player says they are. It has not seen the last round.
+- **Looked at in the browser:** said in words, confirmed with Y, and changed by hand. agy has not been tried with it.

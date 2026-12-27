@@ -32,7 +32,7 @@ export function faults(g) {
   for (const f of g.data.factions) { const s = S.factions[f.name]; say(s.progress >= 0 && s.progress <= STEPS + 1 && Math.abs(s.feel) <= 3, `${f.name} have an impossible record`); }
   // The lost thing is in exactly one place.
   const lying = [...Object.values(S.loose).flat(), ...Object.values(S.boxes).flatMap((b) => b.things)].filter((t) => t === g.thingName).length, carried = S.carried.filter((t) => t === g.thingName).length;
-  say(lying + carried + (S.thing.holder && S.thing.holder !== "you" ? 1 : 0) + (!S.thing.found && !S.thing.holder ? 1 : 0) === 1, "the lost thing is in no place, or in several");
+  if (S.thing) say(lying + carried + (S.thing.holder && S.thing.holder !== "you" ? 1 : 0) + (!S.thing.found && !S.thing.holder ? 1 : 0) === 1, "the lost thing is in no place, or in several");
   if (S.foe) say(S.people[S.foe.who]?.hurt < 3 && presentAt(g, S.node).includes(S.foe.who), "somebody who is not here is fighting the player");
   say(armful(g).has <= armful(g).limit, "the player carries more than they can");
   say(!S.stats || !sheetFault(S.stats), "the player's stats are impossible");
@@ -55,7 +55,7 @@ export function pageLeaks(g, sent = JSON.stringify(view(g))) {
   for (const p of data.people) if (!S.known.people.includes(p.name) && told.includes(p.name) && !journal.includes(p.name) && !own.includes(p.name) && !S.carried.join().includes(p.name) && !Object.values(S.offers).flat().join().includes(p.name)) out.push(`the page was sent the name of ${p.name}`);
   for (const f of data.factions) if (!S.known.factions.includes(f.name) && told.includes(f.name) && !journal.includes(f.name)) out.push(`the page was sent ${f.name}`);
   for (const m of S.marks) if (!m.noticed && map.buildings.some((b) => b.id === m.building && b.marks.includes(m.text)) && !S.marks.some((x) => x.noticed && x.building === m.building && x.text === m.text)) out.push("the page was sent a mark nobody has noticed");
-  if (!S.thing.found && !S.lore.told && told.includes(S.thing.how)) out.push("the page was sent where the lost thing is");
+  if (S.thing && !S.thing.found && !S.lore.told && told.includes(S.thing.how)) out.push("the page was sent where the lost thing is");
   if (inside) for (const r of inside.rooms) if (!S.seen.rooms.some((id) => { const x = g.ground.room(id); return x.kind === r.kind && x.rect.x === r.rect.x && x.rect.y === r.rect.y; })) out.push("the page was sent a room nobody has entered");
   if (/"(isFound|rolls|secret|hidden|facts|tries|ask|gist|masks|heart|hearts|nature|lies|meant|sold|witness|secret)"/.test(sent)) out.push("the page was sent the workings");
   return out;
@@ -99,6 +99,7 @@ export async function wander(seed, steps, watch, salt = "", world = content) {
       if (name && rng() < 0.3) { const { wares, buys } = shopView(g, name), isSale = rng() < 0.5, one = rng.pick([...(isSale ? buys : wares), { kind: "nothing" }]); await g.deal(g.data.people.findIndex((p) => p.name === name), one.kind, isSale); }
       const banker = bankHere(g); if (banker && rng() < 0.4) await g.save(g.data.people.findIndex((p) => p.name === banker), rng.whole(-30, 30) || 1);
       const [dealer] = look(g).shops.filter((x) => x.lessons.length); if (dealer && rng() < 0.2) { const l = rng.pick(dealer.lessons); await g.learn(Number(dealer.who.slice(1)), l.skill, l.price); }
+      if (rng() < 0.03) await g.become({ who: rng.pick(["A hunter.", "A pedlar of ribbons."]), called: rng.pick(["the hunter", "the pedlar", "7"]) });
       const seen = look(g); if (rng() < 0.15 && seen.making?.list.length) { const ready = seen.making.list.filter((w) => !w.why && !w.lacking.length); await g.make(rng.pick(ready.length ? ready : seen.making.list).id); }
       const [maker] = seen.shops.filter((x) => x.orders.length); if (maker && rng() < 0.2) { const w = rng.pick(maker.orders); await g.make(w.id, Number(maker.who.slice(1)), w.price); }
       if (roll > 0.97) { const kind = rng.pick([...g.S.carried, "nothing"]); if (g.S.foe && rng() < 0.5) await g.pay(); else if (rng() < 0.6) await g.hold(rng() < 0.3 ? null : kind); else await g.lay(kind); }

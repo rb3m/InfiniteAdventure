@@ -15,18 +15,26 @@ const NEAR = 45, CARRIES = 400;
 const WINDOW = 90;
 
 export function newFactions(data, ground, seed, story) {
+  const seeker = data.factions.find((f) => f.goal === "find"), fresh = (order = null) => Object.fromEntries(data.factions.map((f) => [f.name, { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: f === seeker ? order : null }]));
+  if (!seeker) return { factions: fresh(), thing: null, lore: null };
   const rng = random(seed, "factions"), spots = ground.hidingPlaces().filter((h) => h.hard < 3);
   const spot = rng.pick(spots.length ? spots : ground.hidingPlaces());
   // A story that calls nearly everywhere out of the way still needs enough places to search.
   const rest = ground.buildings.filter((b) => b.id !== spot.building), near = rest.filter((b) => !story.outOfTheWay.includes(b.ground)), others = rng.shuffle(near.length < SEARCHED - 1 ? rest : near).slice(0, SEARCHED - 1).map((b) => b.id);
   others.splice(rng.whole(3, SEARCHED - 1), 0, spot.building);
-  const seeker = data.factions.find((f) => f.goal === "find");
-  const elders = data.people.filter((p) => !seeker.members.includes(p.name));
+  const elders = data.people.filter((p) => !seeker.members.includes(p.name)), who = elders.length ? rng.pick(elders).name : null;
   return {
-    factions: Object.fromEntries(data.factions.map((f) => [f.name, { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: f.goal === "find" ? others : null }])),
+    factions: fresh(others),
     thing: { room: spot.room, how: spot.how, hard: spot.hard, holder: null, found: false },
-    lore: { who: rng.pick(elders).name, building: spot.building, told: false },
+    lore: { who, building: spot.building, told: false },
   };
+}
+
+/** What a faction wants, in a sentence the player may hear: of what they have been asked to decide, if anything, or else its own aim. */
+export function wishOf(g, f) {
+  if (g.choice && f.survey) return f.survey;
+  const b = f.goal === "hold" || f.goal === "grow" ? targetOf(g, f) : null;
+  return g.say(`aim.${f.goal}`, { place: b ? g.named(b.kind) : "", thing: f.goal === "find" ? g.named(f.target) : "", who: f.target });
 }
 
 /** The building a faction is concerned with, if its goal has one. */
@@ -64,6 +72,7 @@ export function record(g, e) {
 
 /** Members free to act: well, still about, and not standing in front of the player. */
 function hands(g, f) {
+  if (!f) return [];
   const here = presentAt(g, g.S.node);
   return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && g.S.coming?.who !== n);
 }
@@ -87,7 +96,7 @@ function takeStep(g, f, x, rng) {
     return;
   }
   const refuge = ground.buildings.find((h) => g.story.refuges.includes(h.kind) && h.id !== b.id && !occupant(g, h)) ?? ground.building(S.people[x].home);
-  const neighbour = rng.pick(data.people.filter((p) => !f.members.includes(p.name))).name;
+  const neighbour = rng.pick(data.people.filter((p) => !f.members.includes(p.name)))?.name ?? x;
   const step = stepOf(g, f.goal, state.progress, { x, b: the(b), f: f.name, who, sign: f.sign, neighbour, to: the(refuge) });
   state.progress++;
   record(g, { ...base, kind: "step", ...step, text: step.text });
@@ -125,6 +134,7 @@ function brawl(g, f, x, enemy, rng) {
 
 /** One faction's turn to act. Called by the clock every two hours, in rotation. */
 export function move(g, slot) {
+  if (!g.data.factions.length) return;
   const { S, data } = g, rng = random(S.seed, "move", slot), f = data.factions[slot % data.factions.length], state = S.factions[f.name], hour = hourOf(S.min);
   const isNight = hour >= 22 || hour < 6, free = hands(g, f), enemy = data.factions.find((o) => o.name === f.enemy);
   if (!free.length || (isNight && f.goal !== "find")) return;
@@ -166,13 +176,15 @@ export function serve(g, slot) {
 
 /** What is in a letter, or whatever this story's errands are. It exists before anybody thinks of opening it. */
 function letterSays(g, f, to) {
-  const theirs = g.data.factions.find((o) => o.members.includes(to)), { says } = g.story.errand, kind = f.goal === "oust" && to === f.target ? "oust" : theirs?.name === f.enemy ? "enemy" : theirs ? "ally" : "other";
-  return fill(says[kind], { f: f.name, to, enemy: f.enemy, grudge: f.grudge, wish: f.survey, you: g.called });
+  const theirs = g.data.factions.find((o) => o.members.includes(to)), { says } = g.story.errand, kind = f.goal === "oust" && to === f.target ? "oust" : theirs && theirs.name === f.enemy ? "enemy" : theirs && f.enemy ? "ally" : "other";
+  return fill(says[kind], { f: f.name, to, enemy: f.enemy, grudge: f.grudge, wish: wishOf(g, f), you: g.called });
 }
 
 const HOUR = 60;
 /** How long before a faction comes about the same kind of thing again. */
 const AGAIN = { survey: DAY, warning: DAY, demand: 12 * HOUR, help: DAY, letter: 6 * HOUR, thanks: 6 * HOUR, press: DAY, reckoning: 2 * DAY };
+/** Nobody goes on asking for ever. Somebody who lets it pass this often is left alone about it. */
+const AT_MOST = 2;
 /** What is said for the player's ears only. */
 export const QUIET = new Set(["letter", "thanks", "demand", "warning"]);
 /** News of an insult or a kindness has to reach the others first. */
@@ -196,16 +208,21 @@ function isReckoning(g, f, hasHeard, isTime) {
 
 /** What a faction would ask of the player now, or nothing: too soon, not theirs to know yet, or still waiting. */
 function askOf(g, f, rng) {
-  const { S } = g, state = S.factions[f.name], isHolding = S.carried.includes(g.thingName), theirs = S.letters.filter((l) => l.from === f.name);
+  const { S } = g, state = S.factions[f.name], isHolding = Boolean(g.thingName) && S.carried.includes(g.thingName), theirs = S.letters.filter((l) => l.from === f.name);
   const isTime = (kind) => S.min - (state.came?.[kind] ?? -Infinity) >= AGAIN[kind], hasHeard = S.min - (state.stirred ?? -Infinity) >= WORD_TRAVELS;
-  const say = g.story.visits, words = { f: f.name, target: f.target, wish: f.survey.replace(/\.$/, ""), why: f.why.replace(/\.$/, "") };
-  if (state.asked === 0) return { kind: "survey", text: fill(say.survey, words) };
+  const isOnce = (kind) => (state.times?.[kind] ?? 0) < AT_MOST;
+  const say = g.story.visits, words = { f: f.name, target: f.target, wish: wishOf(g, f).replace(/\.$/, ""), why: f.why.replace(/\.$/, "") };
+  // Somebody who came here with no ties, or has shed them, is nobody's business until they make themselves so.
+  const isUndecided = g.choice && !S.isDone, isInvolved = (S.ties && !S.isDone) || state.asked > 0 || f.members.some((n) => S.known.members.includes(n)) || state.feel !== 0 || state.suspects || isHolding;
+  // Nor of anybody they keep walking away from, unless it is in anger.
+  if (!isInvolved || (state.missed >= AT_MOST && state.feel > -2)) return null;
+  if (state.asked === 0 && isUndecided && S.ties) return { kind: "survey", text: fill(say.survey, words) };
   if (state.feel <= -2 && isReckoning(g, f, hasHeard, isTime)) return { kind: "reckoning", text: fill(say.reckoning, words) };
   if (state.feel <= -2) return hasHeard && isTime("warning") ? { kind: "warning", text: fill(say.warning, words) } : null;
-  if (f.goal === "find" && (state.suspects || isHolding) && !state.done && isTime("demand")) return { kind: "demand", text: fill(say.demand, words) };
+  if (f.goal === "find" && (state.suspects || isHolding) && !state.done && isOnce("demand") && isTime("demand")) return { kind: "demand", text: fill(say.demand, words) };
   const arrived = theirs.find((l) => l.delivered !== undefined && !l.thanked && S.min >= answerDue(g, l));
   if (arrived && isTime("thanks")) return { kind: "thanks", to: arrived.to, text: fill(g.story.errand.thanks, { to: arrived.to, first: firstName(arrived.to) }) };
-  return errandOf(g, f, rng, theirs, isTime) ?? (isTime("press") && isTime("survey") && !S.survey[f.name] ? { kind: "press", text: fill(say.press, words) } : null);
+  return errandOf(g, f, rng, theirs, isTime) ?? (isUndecided && S.ties && isOnce("press") && isTime("press") && isTime("survey") && !S.survey[f.name] ? { kind: "press", text: fill(say.press, words) } : null);
 }
 
 /** Something new to ask, unless they are still waiting for the last thing. */
@@ -214,7 +231,9 @@ function errandOf(g, f, rng, theirs, isTime) {
   // A letter held out and not taken is waited for a day.
   const isOffered = (l) => S.min - (l.min ?? 0) < DAY && Object.values(S.offers).some((list) => list.includes(l.item));
   if (theirs.some((l) => l.delivered === undefined && (S.carried.includes(l.item) || isOffered(l)))) return null;
-  if (f.goal === "find" && !state.done) return isTime("help") ? { kind: "help", text: fill(g.story.visits.help, { f: f.name, target: f.target }) } : null;
+  if (f.goal === "find" && !state.done) return isTime("help") && (state.times?.help ?? 0) < AT_MOST ? { kind: "help", text: fill(g.story.visits.help, { f: f.name, target: f.target }) } : null;
+  // Letters never taken, or taken and laid aside, are an answer too.
+  if (theirs.filter((l) => l.delivered === undefined && !S.carried.includes(l.item)).length >= AT_MOST) return null;
   const fresh = g.data.people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
   if (!fresh.length || !isTime("letter")) return null;
   const to = rng.pick(fresh).name;
@@ -251,7 +270,7 @@ export function sendSomebody(g) {
   const { S, data } = g, hour = hourOf(S.min);
   if (S.foe) return;
   // A visitor the player walked away from gives up.
-  if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) S.coming = null;
+  if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) passBy(g);
   const c = S.coming;
   if (c?.hushed) return followUp(g, c);
   const robber = c ? null : robberFor(g);
@@ -266,10 +285,13 @@ export function sendSomebody(g) {
   S.coming = { stage: 0, who, faction: f.name, ask, isQuiet: QUIET.has(ask.kind), from: from ? spotOf(g, from) : null };
 }
 
+/** The player has walked away from somebody who came to find them. That is an answer, and it is remembered. */
+export function passBy(g) { const { S } = g, state = S.factions[S.coming.faction]; if (state) state.missed = (state.missed ?? 0) + 1; S.coming = null; }
+
 /** Somebody who only asked for a word apart comes after the player once they are alone, or gives up for now. */
 function followUp(g, c) {
   const { S } = g, isHere = presentAt(g, S.node).includes(c.who), isAlone = !company(g, c.faction, c.who).length;
-  if (S.min > c.until) { S.coming = null; return; }
+  if (S.min > c.until) { passBy(g); return; }
   if (!isAlone) return;
   const from = whereIs(g, c.who);
   if (isHere) c.hushed = false;

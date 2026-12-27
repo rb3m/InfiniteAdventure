@@ -1,5 +1,6 @@
 // Where the player stands with each faction, as far as they can tell. What somebody has told them they know; how much
 // more they pick up for themselves depends on their Wits. Which factions matter here depends on where the player is.
+import { wishOf } from "./factions.mjs";
 import { statOf } from "./fight.mjs";
 import { strangerWords } from "./scene.mjs";
 import { fill } from "./story.mjs";
@@ -24,7 +25,7 @@ export function shift(g, name, by, why, { who = null, via = null } = {}) {
 export function hearQuarrels(g, text) {
   const { known } = g.S, said = text.toLowerCase(), isNamed = (name) => said.includes(name.replace(/^the /, "").toLowerCase());
   for (const f of g.data.factions) {
-    if (known.quarrels.includes(f.name)) continue;
+    if (known.quarrels.includes(f.name) || !f.enemy || !f.grudge) continue;
     const names = [f.name, f.enemy], sides = names.filter(isNamed).length, own = names.join(" ").toLowerCase();
     const words = new Set((f.grudge.toLowerCase().match(/\p{L}{5,}/gu) ?? []).filter((w) => !own.includes(w) && said.includes(w))).size;
     if (sides && words >= (sides === 2 ? 1 : 3)) known.quarrels.push(f.name);
@@ -68,15 +69,15 @@ function noticed(g, state, wits, isQuarrelKnown) {
 
 /** Every faction the player has heard of: those that matter here first, the most local at the top, then the rest by place. */
 export function factionsView(g) {
-  const { S, data } = g, { known } = S, wits = statOf(g, "wits"), chain = chainOf(data.places, data.here), say = g.story.choice.page, called = (n) => (known.people.includes(n) ? n : strangerWords(g, g.person(n)));
+  const { S, data } = g, { known } = S, wits = statOf(g, "wits"), chain = chainOf(data.places, data.here), say = g.choice?.page ?? {}, called = (n) => (known.people.includes(n) ? n : strangerWords(g, g.person(n)));
   const isQuarrelKnown = (name) => known.quarrels.includes(name) || (wits >= QUARRELS && known.wishes.includes(name));
   const rank = (f) => (f.where === undefined ? chain.length : chain.includes(f.where) ? chain.indexOf(f.where) : chain.length + 1);
   return data.factions.filter((f) => known.factions.includes(f.name)).sort((a, b) => rank(a) - rank(b) || (a.where ?? "").localeCompare(b.where ?? "", "en")).map((f) => {
     const state = S.factions[f.name], hasQuarrel = isQuarrelKnown(f.name), hasWish = known.wishes.includes(f.name), mine = known.members.filter((n) => f.members.includes(n));
     return {
       name: f.name, place: f.where ?? null, isHere: rank(f) <= chain.length, isWide: rank(f) > 0 && rank(f) <= chain.length, ...feeling(state, wits),
-      wish: hasWish ? f.survey : null, drawn: S.survey[f.name] ?? null, cost: hasWish && hasQuarrel && say.cost ? fill(say.cost, { enemy: f.enemy }) : null,
-      quarrel: hasQuarrel ? { with: f.enemy, why: f.grudge } : null, rivals: data.factions.filter((o) => o.enemy === f.name && known.factions.includes(o.name) && isQuarrelKnown(o.name)).map((o) => o.name),
+      wish: hasWish ? wishOf(g, f) : null, drawn: S.survey[f.name] ?? null, cost: hasWish && hasQuarrel && f.enemy && say.cost ? fill(say.cost, { enemy: f.enemy }) : null,
+      quarrel: hasQuarrel && f.enemy ? { with: f.enemy, why: f.grudge } : null, rivals: data.factions.filter((o) => o.enemy === f.name && known.factions.includes(o.name) && isQuarrelKnown(o.name)).map((o) => o.name),
       members: mine.map((n) => ({ name: called(n), role: known.people.includes(n) ? g.person(n).role : null, serves: known.hearts.includes(n) ? S.masks[n].heart : null })),
       business: [...S.letters.filter((l) => l.from === f.name && l.delivered === undefined && S.carried.includes(l.item)).map((l) => message("business.carry", { thing: g.named(l.item) })), ...S.deals.filter((d) => d.done === undefined && mine.includes(d.with)).map((d) => message("business.deal", { who: called(d.with), what: d.what }))],
       past: noticed(g, state, wits, isQuarrelKnown),

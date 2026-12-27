@@ -1,4 +1,11 @@
 {
+ "aim.hold": "quedarse con {place:the}",
+ "aim.grow": "tener {place:the} y lo que deja",
+ "aim.find": "hacerse con {thing:the}",
+ "aim.oust": "deshacerse de {who}",
+ "journal.wish": "{faction} quieren esto: {wish}",
+ "self.now": "De ahora en adelante eres {name}. {who}",
+ "self.named": "De ahora en adelante te llamas {name}",
  "make.poor": "No es tu mejor trabajo, pero ya está: {thing}.",
  "make.sound": "El trabajo sale bastante bien: {thing}.",
  "make.fine": "El trabajo sale mejor de lo que esperabas: {thing}.",

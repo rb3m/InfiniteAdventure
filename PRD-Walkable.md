@@ -148,6 +148,15 @@ Every question has a suggestion, "surprise me", and room to type anything. Nothi
 **You may be anybody.** The suggestions fit the world, and typing something else is always allowed. If it goes beyond the dials, such as a wizard where there is no
 magic, the game asks once: *is it real, for you alone, or is it only what you say you are?* Either is played honestly.
 
+**What is real and what is believed are two questions** (the Commander, 2026-12-27: it is one thing to be a wizard where magic exists, and another where people think it does). So a world says both:
+
+| | People believe in it | People do not |
+| --- | --- | --- |
+| **It is real** | A wizard has a trade, rivals and prices | A wizard has a secret, and nobody to ask |
+| **It is not** | A wizard has customers, a reputation to keep up, and perhaps a pyre waiting. Charm and Guile do the magic | A wizard is a character, for better or worse |
+
+Code holds to what is real, and the people in the world to what they believe. The same goes for ghosts, gods, curses and machines that think.
+
 ### Mixing: kits
 
 **A kit is a tested box of parts**: buildings and rooms, furniture, clothes, goods with prices, trades with their skills, things to make, names, and the stuff everything is
@@ -225,7 +234,7 @@ always be seen coming, avoided, talked to, paid or run from. What it is comes fr
 
 Found in the code while drafting this:
 
-1. A story **must** have one decision that every faction pulls on, and one lost thing that a faction seeks. The game does not start without either.
+1. ~~A story **must** have one decision that every faction pulls on, and one lost thing that a faction seeks.~~ Mended in step 1.
 2. The first people and factions are the only ones there will ever be, and every rule about them looks at one single list.
 3. The first region always has exactly one town, and the ground comes in four kinds with fixed names: town, farmland, forest and heath. A creek always runs through.
 4. The sentences for what happens are kept with Alderweir's story, though most would serve any world.
@@ -237,7 +246,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 
 | Step | What | Test | agy |
 | --- | --- | --- | --- |
-| **1. Let go of the player** | No decision, lost thing or faction is needed any more; the player may say who they are | X | None |
+| **1. Let go of the player** *(built 2026-12-27)* | No decision, lost thing or faction is needed any more; the player may say who they are | X | None |
 | **2. People belong to places** | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
 | **3. Kits** | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
 | **4. Creation** | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here** | Q, S | Three or four a world |
@@ -746,7 +755,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | Not run. A few calls for each town, not measured |
 | **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
 | **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
-| **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | Not run. Two or three turns |
+| **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | **Code's half passed** (2026-12-27, no model calls): 1,000 games, nobody stopped, chased or stuck. The Commander's turns are still to come |
 | **Y · The kits** | Do mixed worlds hold together? | 200 worlds mixed at random from two kits: nothing without a price, a shape or a place, and test E's promises kept; the Commander looks at five and can tell them apart | Not run. No model calls |
 | **Z · The passage** | Is a closed place a world, and is leaving it easy? | 1,000 stations with every room reached and no way out but the dock; a passage there and back finds both ends as they were; the Commander takes a shuttle | Not run. One call a zone |
 
