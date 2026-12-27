@@ -16,7 +16,7 @@ import { capital, namer } from "/lang/words.js";
 
 const EYE = 1.62, WALK = 2.9, RUN = 6.4, LOOK = 0.0021, STRIDE = 7, PATH = 90, LEASH = 5, { PI } = Math;
 const $ = (q) => document.querySelector(q), text = (el, words) => { el.textContent = words ?? ""; };
-const get = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error((await r.json()).error); return r.json(); };
+const get = async (path) => { const r = await fetch(path); if (!r.ok) { const no = await r.json(); if (no.say?.[0] === "no.other-story") location.reload(); throw new Error(no.error); } return r.json(); };
 dress(); offerLanguages();
 
 const renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true, powerPreference: "high-performance" });

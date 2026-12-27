@@ -84,8 +84,10 @@ test("what a world says of itself names nobody, and names lead to one face each"
   const seed = 71, bare = bareOf(["frontier"], seed), g = good(bare); for (const x of ["The Creek Board wants the bank.", `Everybody asks ${bare.people[0].name} for money.`]) { const told = worldFrom({ ...g, premise: x }, bare); assert.match(told.faults.join(), /may not speak of/); assert.equal(told.premise, undefined); }
   // Whoever has the player's name is renamed in every quarrel too.
   const told = worldFrom(good(bare), bare), whole = finished(combined(["frontier"], seed), draftOf({ you: { name: bare.people[4].name } }), bare, told, null, seed); assert.deepEqual(worldFaults(whole), []); assert.match(whole.data.factions[1].target, / the Elder$/);
+  const elder = structuredClone(told); elder.people[0].name = "Ana Paz"; elder.people[1].name = "Ana Paz the Elder"; elder.factions = []; const names = finished(combined(["frontier"], seed), draftOf({ you: { name: "ana paz" } }), bare, elder, null, seed).data.people.map((p) => p.name.toLowerCase()); assert.equal(new Set(names).size, names.length); assert.ok(!names.includes("ana paz"));
+  const odd = good(bare); odd.factions[0].members = [{ toString: null }, 2]; assert.equal(worldFrom(odd, bare).factions.length, 1);
   for (const bad of [{ toString: null }, [], null, true]) { assert.ok(draftOf({ hardness: bad }).hardness === "standard"); const a = good(bare); a.factions[0].target = bad; a.factions[1].goal = bad; assert.ok(worldFrom(a, bare).faults.length); }
-  assert.equal(new Set(["Ána Paz", "Éna Paz", "Ana Paz", "Na Paz"].map(slug)).size, 4); assert.equal(slug("Nora Peat"), "nora-peat");
+  assert.equal(new Set(["Ána Paz", "Éna Paz", "Ana Paz", "Na Paz", "Ana-Paz"].map(slug)).size, 5); assert.equal(slug("Nora Peat"), "nora-peat");
 });
 
 test("what is shown beforehand gives away nobody's business", async () => {

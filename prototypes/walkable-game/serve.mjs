@@ -162,7 +162,8 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       if (wrong.length) { console.error(wrong); throw new Fault(500, "no.world-broke"); }
       let made = null;
       try { await turnTo(async () => (made = await stories.add(whole))); } catch (error) { if (made && id !== made) await stories.drop(made).catch(() => {}); throw error; }
-      await keepMaking(null); return { id: made };
+      // The story is open by now, so nothing may fail it any more.
+      making = null; await keepMaking(null).catch((error) => console.error(error)); return { id: made };
     }),
   };
 
@@ -212,8 +213,8 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (name === "/things.json") return ["application/json", JSON.stringify(parts.things)];
     if (name === "/words") return ["application/json", JSON.stringify({ ...region(game, false), story: id })];
     if (name === "/region") return ["application/json", JSON.stringify({ ...region(game), story: id })];
-    if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, isBusy })];
-    if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, isBusy })];
+    if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, story: id, isBusy })];
+    if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, story: id, isBusy })];
     const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name);
     if (hex) { const l = land(game, `${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return ["application/json", JSON.stringify(l)]; }
     if (Object.hasOwn(FILES, name)) return [name.endsWith(".js") ? "text/javascript" : name.endsWith(".json") ? "application/json" : "text/html", await readFile(join(HERE, FILES[name]))];

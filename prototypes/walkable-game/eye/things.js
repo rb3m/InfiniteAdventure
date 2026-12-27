@@ -63,7 +63,7 @@ const KINDS = [
     fire(L, 0, 0.62, 0.05, 7);
   }],
   [/brazier/, (b, w, d, rng, L) => { b.tube("iron", Math.min(w, d) * 0.45, 0.14, 0.4, { y: 0.65, tint: IRON }); stool(b, 0, 0, 0.5); fire(L, 0, 0.95, 0, 4); }],
-  [/clay censer/, (b, w, d, rng, L) => { b.add(new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.06, 0.2], [0.09, 0.3], [0.21, 0.46], [0.2, 0.52]].map(([p, q]) => new THREE.Vector2(p, q)), 18), "plaster", { tint: tint("#b5714a", 1.2) }); fire(L, 0, 0.55, 0, 2.2); }],
+  [/clay censer/, (b, w, d, rng, L, kind) => { b.add(new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.06, 0.2], [0.09, 0.3], [0.21, 0.46], [0.2, 0.52]].map(([p, q]) => new THREE.Vector2(p, q)), 18), "plaster", { tint: tint("#b5714a", 1.2) }); if (!/cracked/.test(kind)) fire(L, 0, 0.55, 0, 2.2); }],
   [/candle|lantern|censer/, (b, w, d, rng, L, kind) => { const isLit = !/cracked|tarnished/.test(kind); b.tube("iron", 0.02, 0.14, 0.95, { y: 0.48, tint: IRON }).tube("iron", 0.13, 0.08, 0.05, { y: 0.97, tint: IRON }).tube("cloth", 0.03, 0.03, 0.16, { y: 1.07, tint: LINEN }); if (isLit) fire(L, 0, 1.2, 0, 2.2); }],
   [/^hanging|coat-rail|tally-sticks|gear-templates|auger rack|weapon rack|plate-rack|pot-crane|bell-rope|hoist/, (b, w, d, rng, L, kind) => {
     const long = Math.max(w, d), ry = w >= d ? 0 : PI / 2, colour = /copper|bronze/.test(kind) ? ["copper", tint("#fff", 1.6)] : /ham|hide/.test(kind) ? ["cloth", tint("#8c4a2b", 1.5)] : /mugwort|onion/.test(kind) ? ["grass", tint("#c9d48a", 1.8)] : /tallow|wick/.test(kind) ? ["cloth", LINEN] : /tankard/.test(kind) ? ["iron", IRON] : ["timber", PALE];
