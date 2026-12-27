@@ -373,7 +373,7 @@ function regard({ g, t, once }, by) {
 /** Some things matter to whoever is given them. */
 function handOver(g, s, kind, name) {
   const { S } = g, letter = letterOf(S, kind);
-  if (S.foe?.who === name && !S.foe.isMine && kind === g.story.money) { settle(g); return; }
+  if (S.foe?.who === name && !S.foe.isMine && !g.person(name).beast && kind === g.story.money) { settle(g); return; }
   const seeker = g.data.factions.find((f) => f.goal === "find");
   if (kind === g.thingName) {
     S.thing.holder = name;

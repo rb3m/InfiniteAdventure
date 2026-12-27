@@ -625,7 +625,8 @@ export class Game {
   sawInside(opened) { return opened.map(({ kind, things }) => this.say(things.length ? "told.contents" : "told.empty", { piece: this.named(kind), things: things.map(this.named).join(", ") })); }
 
   close(s, sound, isArrival, action, answer, news) {
-    const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => ["wait", "teach", "make", "craft"].includes(c.do));
+    // Whoever was met on the way may be gone by now, and forgotten.
+    const names = s.people.map((id) => s.ids[id].name).filter((n) => this.S.people[n]), isAway = (answer.changes ?? []).some((c) => ["wait", "teach", "make", "craft"].includes(c.do));
     const { S } = this;
     this.settleNews(s, news);
     if ((answer.changes ?? []).some((c) => c.do === "tell")) S.quiet = 0;

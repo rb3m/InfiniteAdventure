@@ -79,6 +79,8 @@ test("what a second reader found stays mended", async () => {
   const b = out("medieval", 8), wolf = met(b, (x) => x.beast); b.S.met.push(wolf.name); b.arrive({ at: b.ground.settle([b.S.node.at[0] - 400, b.S.node.at[1]]) }, 1); b.S.min += 200; assert.ok(met(b, (x) => x.name === wolf.name)); assert.deepEqual(faults(b), []);
   // Waiting about does not leave anybody hanging in the air.
   const w = out("frontier", 6), q = met(w, (x, now) => !x.beast && !now.isHostile); w.asides = []; await toward(w, q.name, 8); assert.ok(w.S.coming); await w.wait("evening"); assert.ok(!w.S.coming && !w.S.road.now); assert.deepEqual(faults(w), []);
+  // The same in words, with whoever spoke gone by the time it is written down.
+  const v = out("frontier", 6), r = met(v, (x, now) => !x.beast && !now.isHostile); v.asides = []; await toward(v, r.name, 8); await v.turn("I wait here.", say('"Suit yourself," says the stranger.', [{ do: "wait", until: "evening" }])); assert.ok(!v.S.road.now); assert.deepEqual(faults(v), []); assert.ok(view(v));
   const m = out("medieval", 8, "es"), beast = met(m, (x, now) => x.beast && now.isHostile); m.asides = []; await toward(m, beast.name, 2); const news = scene(m).news.find((n) => n.kind === "visitor"); assert.ok(!news.isTold("el cielo esta despejado"));
 });
 

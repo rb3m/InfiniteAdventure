@@ -57,7 +57,7 @@ export function stopOnTheWay(g, from, to, minutes) {
   for (let slot = Math.floor(S.min / SLOT) + 1; slot * SLOT <= S.min + minutes; slot++) {
     const t = (slot * SLOT - S.min) / minutes, at = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
     // The straight line is not the way they really go, so where it runs through water or a wall there is nobody to be met.
-    if (g.ground.isInRegion(at) && g.ground.isClear(at) && falls(g, slot, at) && placeFor(g, at, to)) return { at, minutes: slot * SLOT - S.min };
+    if (g.ground.isInRegion(at) && g.ground.isClear(at) && falls(g, slot, at) && placeFor(g, at, [at[0] + to[0] - from[0], at[1] + to[1] - from[1]])) return { at, minutes: slot * SLOT - S.min };
   }
   return null;
 }

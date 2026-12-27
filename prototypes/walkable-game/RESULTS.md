@@ -398,3 +398,4 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Each kit has its own:** four sorts of people and two beasts, in English and Spanish, from a relic pedlar to a stray security drone. Beasts are drawn from a few measures.
 - **Three meetings were played with agy:** a holdup in Spanish that ended in paying, a boar felled with a stoneware cup, and a card player who only wanted his luck back.
 - **Worlds with no dial have none,** Weirford among them.
+- **Codex** found twelve faults, among them a crash on a long trip over water and one when a robber was sought while a traveller stood about, then five smaller ones in the mending. All that matter are mended, with tests, but it has not seen the last round. Left: a greeting that happens to mention a coin may be taken for the start of a holdup.
