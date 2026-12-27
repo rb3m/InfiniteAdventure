@@ -1,0 +1,48 @@
+{
+ "loose": {
+  "indoors": [
+   "a folded newspaper",
+   "a tin of tea",
+   "a paper packet of pins",
+   "a deck of worn cards",
+   "a box of phosphorus matches",
+   "an enamelled tin cup",
+   "a bag of coffee beans",
+   "a ball of twine",
+   "a waxed thread spool",
+   "a brass thimble",
+   "a block of lye soap",
+   "a pewter spoon"
+  ],
+  "outdoors": [
+   "a lump of steam coal",
+   "a brass rivet",
+   "an iron washer",
+   "a bent iron nail",
+   "a rusted iron horseshoe",
+   "a green glass bottle shard",
+   "a pale river pebble",
+   "a fallen crow feather",
+   "a damp lump of charcoal",
+   "a withered apple"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "Fog the colour of unbleached linen, with a yellow blur where the sun ought to be.",
+   "feel": "The damp sits cold on the face and tastes faintly of coal."
+  },
+  {
+   "sky": "Low grey cloud and smoke folding into it from the chimneys.",
+   "feel": "Fine rain collects in the seams of a coat."
+  },
+  {
+   "sky": "White cloud with bright seams of blue above the chimney pots.",
+   "feel": "A cool breeze dries the top of the pavement first."
+  },
+  {
+   "sky": "Cloud the colour of a wet slate roof, turning darker in the west.",
+   "feel": "A raw wind smells of rain and warm soot."
+  }
+ ]
+}

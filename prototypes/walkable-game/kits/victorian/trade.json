@@ -1,0 +1,262 @@
+{
+ "coin": {
+  "one": "shilling",
+  "many": "shillings",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "shillings?": 1,
+   "crowns?": 5,
+   "pounds?": 20
+  },
+  "things": {
+   "silver shilling": 1
+  }
+ },
+ "bank": {
+  "role": "cashier",
+  "what": "vault"
+ },
+ "prices": {
+  "folding umbrella": 18,
+  "pair of wire spectacles": 24,
+  "brass telescope": 62,
+  "folded newspaper": 1,
+  "tin of tea": 5,
+  "bottle of sleeping draught": 9,
+  "brass oil can": 13,
+  "clockwork bird": 55,
+  "cylinder music box": 48,
+  "magnifying glass": 18,
+  "bowler hat": 18,
+  "top hat": 30,
+  "sword-stick": 82,
+  "service pistol": 94,
+  "ash truncheon": 16,
+  "penny whistle": 3,
+  "carpet bag": 24,
+  "open-ended spanner": 12,
+  "leather clasp purse": 8,
+  "silver shilling": 1,
+  "roll of spring lockpicks": 20,
+  "brass pressure gauge": 28,
+  "brass rivet": 1,
+  "lump of steam coal": 1,
+  "brass sheet": 7,
+  "steel spring": 7,
+  "iron washer": 1,
+  "meat pie": 5,
+  "paper packet of pins": 3,
+  "bottle of machine oil": 4,
+  "printer's ink tin": 5,
+  "waxed thread spool": 3,
+  "glass lens": 8,
+  "brass winding crank": 3,
+  "bag of coffee beans": 6,
+  "enamelled tin cup": 3,
+  "box of phosphorus matches": 2,
+  "deck of worn cards": 4,
+  "block of lye soap": 2,
+  "ball of twine": 3,
+  "brass pocket watch": 60,
+  "chipped stoneware jug": 5,
+  "tin coffee pot": 9,
+  "pewter spoon": 5,
+  "wooden scoop": 3,
+  "loaf of brown bread": 2,
+  "bag of barley flour": 3,
+  "side of bacon": 10,
+  "wedge of hard cheese": 5,
+  "withered apple": 1,
+  "bar of wrought iron": 9,
+  "pine plank": 3,
+  "billet of seasoned ash": 3,
+  "forging hammer": 26,
+  "heavy fire iron": 14,
+  "grey whetstone": 8,
+  "horn-handled pocketknife": 20,
+  "leather awl": 5,
+  "piece of tanned hide": 6,
+  "folded linen shirt": 18,
+  "folded wool blanket": 22,
+  "small leather pouch": 8,
+  "box of cartridges": 8,
+  "long-barrelled revolver": 96,
+  "woodcutter's hatchet": 30,
+  "miner's pickaxe": 18,
+  "rusted iron horseshoe": 3,
+  "bent iron nail": 1,
+  "glass phial of linseed oil": 4,
+  "brass thimble": 5,
+  "tin canteen": 8,
+  "felt hat": 20,
+  "ream of rag paper": 8
+ },
+ "traders": {
+  "publican": {
+   "sells": {
+    "a deck of worn cards": 2,
+    "a meat pie": 3,
+    "an enamelled tin cup": 2
+   },
+   "buys": "cards|coffee|pie|pocket watch|whistle",
+   "till": 44
+  },
+  "provisioner": {
+   "sells": {
+    "a tin of tea": 5,
+    "a bag of coffee beans": 4,
+    "a box of phosphorus matches": 5,
+    "a block of lye soap": 4,
+    "a ball of twine": 3,
+    "a tin canteen": 2,
+    "a side of bacon": 2
+   },
+   "buys": "tea|coffee|matches|soap|tin|spoon|oil|twine",
+   "till": 74
+  },
+  "brass founder": {
+   "sells": {
+    "a brass sheet": 6,
+    "a bar of wrought iron": 4,
+    "a brass rivet": 7,
+    "an iron washer": 5,
+    "an open-ended spanner": 3,
+    "a forging hammer": 2,
+    "a grey whetstone": 3,
+    "a heavy fire iron": 1
+   },
+   "buys": "brass|iron|spanner|hammer|whetstone|spring|pistol",
+   "till": 75
+  },
+  "borough constable": {
+   "sells": {
+    "an ash truncheon": 2,
+    "a box of cartridges": 3
+   },
+   "buys": "truncheon|pistol|cartridges|whistle",
+   "till": 52
+  },
+  "pie baker": {
+   "sells": {
+    "a loaf of brown bread": 8,
+    "a meat pie": 6,
+    "a bag of barley flour": 4,
+    "a tin coffee pot": 1
+   },
+   "buys": "flour|bacon|coffee|cheese|cup",
+   "till": 38
+  },
+  "dispensing chemist": {
+   "sells": {
+    "a bottle of sleeping draught": 3,
+    "a pair of wire spectacles": 2,
+    "a glass lens": 3,
+    "a bottle of machine oil": 3
+   },
+   "buys": "soap|oil|draught|spectacles|lens",
+   "till": 50
+  },
+  "jobbing printer": {
+   "sells": {
+    "a folded newspaper": 6,
+    "a printer's ink tin": 3,
+    "a ream of rag paper": 4
+   },
+   "buys": "paper|ink|graphite|twine",
+   "till": 32
+  },
+  "horologist": {
+   "sells": {
+    "a brass pocket watch": 2,
+    "a clockwork bird": 1,
+    "a cylinder music box": 1,
+    "a brass telescope": 1,
+    "a magnifying glass": 2,
+    "a steel spring": 5,
+    "a brass winding crank": 4,
+    "a brass pressure gauge": 2,
+    "a penny whistle": 2
+   },
+   "buys": "watch|clockwork|music box|spring|brass|lens|oil|rivet|washer|spanner|telescope",
+   "till": 100
+  },
+  "mantle maker": {
+   "sells": {
+    "a bowler hat": 2,
+    "a top hat": 1,
+    "a folding umbrella": 2,
+    "a carpet bag": 2,
+    "a paper packet of pins": 5,
+    "a waxed thread spool": 5,
+    "a piece of tanned hide": 4,
+    "a leather awl": 2,
+    "a folded linen shirt": 2,
+    "a felt hat": 2
+   },
+   "buys": "hat|umbrella|carpet bag|purse|pins|thread|linen|hide|awl",
+   "till": 65
+  },
+  "cab proprietor": {
+   "sells": {
+    "a folded wool blanket": 2,
+    "a rusted iron horseshoe": 3
+   },
+   "buys": "wool blanket|rope|horseshoe|apple|spanner",
+   "till": 42
+  },
+  "farm steward": {
+   "sells": {
+    "a bag of barley flour": 4,
+    "a withered apple": 4
+   },
+   "buys": "flour|wood|iron|coal|twine",
+   "till": 35
+  },
+  "creamery hand": {
+   "sells": {
+    "a wedge of hard cheese": 6,
+    "a chipped stoneware jug": 2
+   },
+   "buys": "jug|cup|soap",
+   "till": 32
+  },
+  "halt keeper": {
+   "sells": {
+    "a folded newspaper": 4,
+    "a tin of tea": 2,
+    "a brass oil can": 2
+   },
+   "buys": "newspaper|tea|carpet bag|lamp|oil",
+   "till": 44
+  },
+  "sawyer": {
+   "sells": {
+    "a pine plank": 6,
+    "a billet of seasoned ash": 4,
+    "a horn-handled pocketknife": 2,
+    "a woodcutter's hatchet": 2
+   },
+   "buys": "plank|ash|hatchet|knife|oil|whetstone",
+   "till": 43
+  },
+  "gamekeeper": {
+   "sells": {
+    "a sword-stick": 1,
+    "a service pistol": 1,
+    "a long-barrelled revolver": 1,
+    "a box of cartridges": 3
+   },
+   "buys": "cartridge|pistol|sword-stick|knife|twine|revolver",
+   "till": 85
+  },
+  "collier": {
+   "sells": {
+    "a lump of steam coal": 6,
+    "a miner's pickaxe": 2
+   },
+   "buys": "coal|pickaxe|spanner|oil",
+   "till": 38
+  }
+ }
+}

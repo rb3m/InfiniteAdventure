@@ -1,0 +1,250 @@
+{
+ "street": "mud",
+ "ground": {
+  "sea": "#a7a08c",
+  "town": "#a78b70",
+  "farmland": "#a49b67",
+  "forest": "#877b56",
+  "heath": "#9d886d"
+ },
+ "leaves": {
+  "town": "#77814f",
+  "farmland": "#829256",
+  "forest": "#577550",
+  "heath": "#787d54"
+ },
+ "plants": {},
+ "buildings": {
+  "alehouse": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "frame": true,
+   "extra": "sign",
+   "chimneys": 1
+  },
+  "castle keep": {
+   "wall": "ashlar",
+   "wallTint": "#c5baa5",
+   "roof": "slate",
+   "roofTint": "#9a9daa",
+   "floor": "ashlar",
+   "trim": "stone",
+   "shape": "keep",
+   "extra": [
+    "banner",
+    "steps"
+   ]
+  },
+  "stone minster": {
+   "wall": "ashlar",
+   "wallTint": "#c5baa5",
+   "roof": "slate",
+   "roofTint": "#9a9daa",
+   "floor": "ashlar",
+   "trim": "stone",
+   "windows": "tall",
+   "extra": [
+    "bell",
+    "cross",
+    "buttress"
+   ]
+  },
+  "merchants' guildhall": {
+   "wall": "ashlar",
+   "wallTint": "#c5baa5",
+   "roof": "slate",
+   "roofTint": "#9a9daa",
+   "floor": "timber",
+   "trim": "stone",
+   "extra": [
+    "banner",
+    "porch"
+   ]
+  },
+  "armourer's smithy": {
+   "wall": "cobble",
+   "wallTint": "#b7ab97",
+   "roof": "slate",
+   "roofTint": "#9398a2",
+   "floor": "mud",
+   "chimneys": 1,
+   "extra": "anvil"
+  },
+  "communal bakehouse": {
+   "wall": "plaster",
+   "wallTint": "#bea484",
+   "roof": "thatch",
+   "roofTint": "#c3ac78",
+   "floor": "mud",
+   "chimneys": 1
+  },
+  "cordwainer's booth": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "frame": true,
+   "extra": [
+    "awning",
+    "hides"
+   ]
+  },
+  "woad dyer's house": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "frame": true,
+   "chimneys": 1
+  },
+  "changer's stonehouse": {
+   "wall": "ashlar",
+   "wallTint": "#c5baa5",
+   "roof": "slate",
+   "roofTint": "#9a9daa",
+   "floor": "ashlar",
+   "trim": "stone",
+   "windows": "none"
+  },
+  "barber's shop": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "frame": true,
+   "extra": "sign"
+  },
+  "wheelwright's shed": {
+   "wall": "timber",
+   "wallTint": "#b59773",
+   "roof": "thatch",
+   "roofTint": "#c5ad78",
+   "floor": "mud",
+   "extra": [
+    "wheel",
+    "logs"
+   ]
+  },
+  "cottar's hut": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud"
+  },
+  "villein's longhouse": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "extra": "hay"
+  },
+  "demesne barn": {
+   "wall": "timber",
+   "wallTint": "#ac9170",
+   "roof": "thatch",
+   "roofTint": "#c8b387",
+   "floor": "mud",
+   "extra": "hay",
+   "windows": "none"
+  },
+  "abbey grange": {
+   "wall": "ashlar",
+   "wallTint": "#c5baa5",
+   "roof": "slate",
+   "roofTint": "#9a9daa",
+   "floor": "ashlar",
+   "trim": "stone",
+   "extra": [
+    "garden",
+    "porch"
+   ]
+  },
+  "goose-house": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "windows": "none"
+  },
+  "pannage lodge": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "extra": "palisade"
+  },
+  "verderer's lodge": {
+   "wall": "ashlar",
+   "wallTint": "#c5baa5",
+   "roof": "slate",
+   "roofTint": "#9a9daa",
+   "floor": "timber",
+   "trim": "stone",
+   "extra": "porch"
+  },
+  "anchorhold": {
+   "wall": "cobble",
+   "wallTint": "#b0ae98",
+   "roof": "grass",
+   "roofTint": "#9cac79",
+   "floor": "cobble",
+   "extra": "cross",
+   "windows": "none"
+  },
+  "coalman's earthhouse": {
+   "wall": "plaster",
+   "wallTint": "#a4917a",
+   "roof": "grass",
+   "roofTint": "#9caf79",
+   "floor": "mud",
+   "extra": "logs"
+  },
+  "fell shieling": {
+   "wall": "plaster",
+   "wallTint": "#b59b7b",
+   "roof": "grass",
+   "roofTint": "#a1b67e",
+   "floor": "mud",
+   "extra": "peat"
+  },
+  "lead mine house": {
+   "wall": "timber",
+   "wallTint": "#aa987e",
+   "roof": "grass",
+   "roofTint": "#9cae79",
+   "floor": "mud",
+   "extra": "headframe"
+  },
+  "broken beacon tower": {
+   "wall": "cobble",
+   "wallTint": "#b6ad9e",
+   "roof": "grass",
+   "roofTint": "#9bae77",
+   "floor": "cobble",
+   "shape": "tower",
+   "windows": "none"
+  }
+ },
+ "cloth": {
+  "madder": "#a6594f",
+  "woad": "#54789b",
+  "russet": "#986c51",
+  "ochre": "#b48b53",
+  "walnut": "#655044",
+  "moss-green": "#72794f",
+  "undyed": "#baaf96",
+  "brick-red": "#9d5144",
+  "white": "#e2dbcd",
+  "blue": "#577c9b"
+ }
+}

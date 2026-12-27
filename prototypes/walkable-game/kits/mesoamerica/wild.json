@@ -1,0 +1,63 @@
+{
+ "ground": {
+  "town": {
+   "look": "Plaster streets and grass eaves, with a tianguis under cotton awnings."
+  },
+  "farmland": {
+   "name": "the milpas"
+  },
+  "forest": {
+   "name": "the ceiba forest"
+  },
+  "heath": {
+   "name": "the maguey heights"
+  },
+  "sea": {
+   "name": "the sea",
+   "look": "Green water over pale sand, with a line of white surf beyond."
+  }
+ },
+ "water": {
+  "creek": "a reedy stream",
+  "lake": "a shallow lake",
+  "sea": "the sea"
+ },
+ "towns": {
+  "starts": [
+   "Cacao",
+   "Ceiba",
+   "Chilli",
+   "Copal",
+   "Cormorant",
+   "Cotton",
+   "Dove",
+   "Flint",
+   "Frog",
+   "Jade",
+   "Maize",
+   "Maguey",
+   "Mortar",
+   "Nopal",
+   "Quetzal",
+   "Reed",
+   "Shell",
+   "Squash",
+   "Turtle",
+   "Vulture"
+  ],
+  "ends": [
+   " Bar",
+   " Basin",
+   " Causeway",
+   " Hill",
+   " Inlet",
+   " Marsh",
+   " Narrows",
+   " Point",
+   " Reach",
+   " Saddle",
+   " Shore",
+   " Terrace"
+  ]
+ }
+}

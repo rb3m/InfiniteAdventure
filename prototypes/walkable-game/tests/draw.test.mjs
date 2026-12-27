@@ -9,7 +9,7 @@ registerHooks({ resolve: (name, context, next) => (name === "three" ? { url: THR
 const { Batch } = await import(LIB("build.js")), { house, FORM_NAMES, EXTRA_NAMES } = await import("../eye/houses.js"), { thing, isDrawn } = await import("../eye/things.js"), { kit, kitNames } = await import("../src/kits.mjs"), { random } = await import("../../walkable-tests/world/src/geometry.js");
 
 console.warn = () => {}; // three.js says so whenever a shape has no index already
-const SURFACES = new Set("mud peat cobble brick ashlar plaster timber thatch slate iron cloth grass copper soot rock pane daylight water-dark glow plastic lamp metal tile out".split(" "));
+const SURFACES = new Set("mud peat cobble brick ashlar plaster timber thatch slate iron cloth grass copper soot rock pane daylight water-dark glow plastic lamp metal tile stucco out".split(" "));
 /** Builds something and says what is wrong with it: a surface nobody has, or a point that is nowhere. */
 function built(draw) {
   const used = new Map(), batch = new Batch((name) => name), add = batch.add.bind(batch);

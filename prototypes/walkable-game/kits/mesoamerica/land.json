@@ -1,0 +1,969 @@
+{
+ "region": {
+  "creek": {
+   "look": "Green water slides over pale silt and deepens between the reeds.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "plastered causeway",
+   "look": "White lime plaster, patched at the edges, with a shallow runnel on either side."
+  },
+  "path": {
+   "kind": "foot trail",
+   "look": "Bare clay underfoot, with a scatter of husks and snapped stems."
+  },
+  "bridge": {
+   "kind": "stucco footbridge",
+   "look": "Close-set stone piers under a white plaster deck, with water curling through the gaps."
+  },
+  "footbridge": {
+   "kind": "lashed timber footbridge",
+   "look": "Two close-set lengths of wood with tight maguey lashings."
+  }
+ },
+ "kinds": {
+  "town": {
+   "trees": 0.18,
+   "thickets": 0.12,
+   "rocks": 0.12,
+   "look": "White streets between grass roofs and adobe walls. Red bands of paint run along the foot of the stucco.",
+   "buildings": [
+    {
+     "kind": "pulque house",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Cool stucco under long grass eaves, with a sour-sweet smell at the door.",
+     "rooms": [
+      "sour jar hall",
+      "foam room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0.25,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "pochteca lodge",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "A red band runs along the plaster. Under the awning, reed bundles leave just enough room to pass.",
+     "rooms": [
+      "bundle gallery",
+      "bean counting room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "copper hearth",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Soot darkens the adobe above the air gap. The clay floor shines where bare feet cross it.",
+     "rooms": [
+      "casting bay",
+      "mould room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "copal platform",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "White steps climb to a square room. Copal smoke hangs under the lintel.",
+     "rooms": [
+      "copal chamber"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0.45,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "tortilla hearth",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Grass eaves over warm adobe. The smell of toasted maize rolls out into the street.",
+     "rooms": [
+      "maize kneading room",
+      "comal room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "cedar shaper's yard",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Adzed chips sift through the doorway. The roof grass smells sweeter than the cedar.",
+     "rooms": [
+      "canoe peg room",
+      "cedar blank room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "patio house",
+     "how_many": "many",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Grass thatch, adobe and a stripe of white stucco. The eaves shade a narrow strip of plaster.",
+     "rooms": [
+      "load room",
+      "patio sleeping room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "calpulli house",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "A broad white doorway faces the street. The stone threshold is smooth at the middle.",
+     "rooms": [
+      "ward mat room",
+      "tribute room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "telpochcalli",
+     "how_many": "one",
+     "size": [
+      13,
+      10
+     ],
+     "look": "White plaster under long grass eaves. The hard ground by the door is scored with sandal marks.",
+     "rooms": [
+      "youth drill room",
+      "reed instruction room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "temazcal",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "The entrance is low and the stucco warm. Steam beads on the plaster near the floor.",
+     "rooms": [
+      "steam vault",
+      "cooling room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "amate court",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Wet bark and lime give the courtyard a sharp smell. Thin cream sheets dry under the eaves.",
+     "rooms": [
+      "bark beating room",
+      "sheet drying room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "feather mosaic house",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "The grass roof casts a deep shade. Tiny scraps of green and blue feather catch the light at the sill.",
+     "rooms": [
+      "feather sorting room",
+      "mosaic room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "slip pot court",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Pink clay dust lies under the grass eaves. Rows of red jars stand in a strip of sun.",
+     "rooms": [
+      "clay coiling room",
+      "jar firing room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "tianguis",
+     "size": [
+      22,
+      18
+     ],
+     "look": "Cotton awnings shade white plaster. Chilli, copal and toasted maize mingle in the heat.",
+     "holds": [
+      "cedar stall counter",
+      "plaited market baskets",
+      "tall clay water jar"
+     ]
+    },
+    {
+     "kind": "ball court",
+     "size": [
+      24,
+      13
+     ],
+     "look": "The court floor is smooth white plaster. Two sloping stone benches face one another along its length.",
+     "holds": [
+      "sloping limestone bench",
+      "low plaster steps",
+      "carved court marker"
+     ]
+    },
+    {
+     "kind": "painted stair plaza",
+     "size": [
+      17,
+      15
+     ],
+     "look": "Red paint edges the white steps. The full sun makes the paving hard to look at.",
+     "holds": [
+      "broad plaster steps",
+      "painted stela",
+      "low plaster bench"
+     ]
+    },
+    {
+     "kind": "canoe landing",
+     "size": [
+      13,
+      10
+     ],
+     "look": "Reeds knock at the lower steps. The upper plaster is dry and chalky.",
+     "holds": [
+      "low landing steps",
+      "cedar mooring post",
+      "wide reed basket"
+     ],
+     "near_water": true
+    }
+   ]
+  },
+  "farmland": {
+   "trees": 0.22,
+   "thickets": 0.28,
+   "rocks": 0.18,
+   "look": "Maize, beans and squash grow together in milpas. Maguey rows hold the dry soil at the edges.",
+   "buildings": [
+    {
+     "kind": "milpa house",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Maize husks brush the adobe. Squash vines creep up to the shade of the grass roof.",
+     "rooms": [
+      "seed sorting room",
+      "milpa rest room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "cuezcomate",
+     "how_many": "one",
+     "size": [
+      7,
+      7
+     ],
+     "look": "The clay grain chamber swells above its foot. Grass thatch keeps the mouth in shade.",
+     "rooms": [
+      "dry kernel room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "turkey roost house",
+     "how_many": "one",
+     "size": [
+      7,
+      6
+     ],
+     "look": "The grass roof sits low over clay walls. Feathers cling to the dry litter by the doorway.",
+     "rooms": [
+      "turkey roost room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "dog keeper's yard",
+     "how_many": "one",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Paw marks overlap in the hard clay by the door. Grass thatch makes a broad patch of shade.",
+     "rooms": [
+      "dog feeding room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "chinampa edge",
+     "size": [
+      17,
+      13
+     ],
+     "look": "Willow roots hold the bank of a raised bed. Dark canal mud shines between the roots.",
+     "holds": [
+      "low willow post",
+      "reed harvest basket"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "three-crop milpa",
+     "size": [
+      18,
+      15
+     ],
+     "look": "Beans twist up the maize. Squash leaves spread so low that the soil stays damp at noon.",
+     "holds": [
+      "low boundary marker",
+      "reed harvest basket"
+     ]
+    },
+    {
+     "kind": "maguey rows",
+     "size": [
+      16,
+      13
+     ],
+     "look": "Blue-green leaves point out across the path. Spent flower stalks rattle against each other.",
+     "holds": [
+      "dry maguey stalk rack",
+      "low basalt marker"
+     ]
+    },
+    {
+     "kind": "seed threshing court",
+     "size": [
+      13,
+      11
+     ],
+     "look": "Maize kernels click over warm plaster. Pale chaff collects against the low rim.",
+     "holds": [
+      "low drying trays",
+      "cedar seed bench"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "trees": 0.94,
+   "thickets": 0.72,
+   "rocks": 0.32,
+   "look": "Warm air under high ceibas. Copal hardens on the bark and damp leaves stick to bare heels.",
+   "buildings": [
+    {
+     "kind": "honey shelter",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Sweet wax and wet grass under the eaves. A few small dark bees work their way around a shutter.",
+     "rooms": [
+      "wax straining room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "dyewood shelter",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Red chips spot the mud outside. The wet bark gives the air a bitter smell.",
+     "rooms": [
+      "dyewood splitting room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "ceiba temple",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Ceiba roots straddle the steps. Moss has filled the shallow cuts in a standing stone.",
+     "rooms": [
+      "root court chamber"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0.65,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "copal drying shelter",
+     "how_many": "one",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Pale resin dries on reed trays. Beneath the grass eaves the air smells sharp and sweet.",
+     "rooms": [
+      "resin sorting room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "ceiba shade",
+     "size": [
+      16,
+      14
+     ],
+     "look": "High ceiba roots make dry pockets in the leaf litter. Cool air pools under the crown.",
+     "holds": [
+      "broad root stump",
+      "mossy stela"
+     ]
+    },
+    {
+     "kind": "copal stand",
+     "size": [
+      13,
+      11
+     ],
+     "look": "Pale resin beads on the bark. The air is warm and sharp enough to taste.",
+     "holds": [
+      "reed gathering basket",
+      "fallen trunk"
+     ]
+    },
+    {
+     "kind": "honey clearing",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Sun catches a gap in the leaves. Small dark bees move between the hollow logs.",
+     "holds": [
+      "notched hive log",
+      "low cedar bench"
+     ]
+    },
+    {
+     "kind": "fern seep",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Water slips out of a limestone seam. Fern tips brush the damp grit.",
+     "holds": [
+      "shallow catching basin pot",
+      "slippery stone slab"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "trees": 0.08,
+   "thickets": 0.36,
+   "rocks": 0.68,
+   "look": "Maguey and nopal grow out of red grit. Black pieces of obsidian shine on the dry slopes.",
+   "buildings": [
+    {
+     "kind": "obsidian mine",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "A low adobe shelter stands beside the cut. Black flakes speckle the pale spoil.",
+     "rooms": [
+      "glassstone sorting room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0.7,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "tequesquite salt works",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "A white crust spreads from the brine pots. The ground crackles when trodden.",
+     "rooms": [
+      "brine boiling room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "ridge watch post",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "A square of adobe above the trail, with a strip of white plaster visible from the next ridge.",
+     "rooms": [
+      "ridge signal room"
+     ],
+     "yard_chance": 0.65,
+     "cellar_chance": 0,
+     "upper": [
+      "high signal room"
+     ],
+     "upper_chance": 0.6
+    }
+   ],
+   "open": [
+    {
+     "kind": "nopal saddle",
+     "size": [
+      15,
+      13
+     ],
+     "look": "Nopal pads crowd the red grit between two ridges. Their shadows are sharp enough to count the spines.",
+     "holds": [
+      "low trail marker",
+      "split cedar post"
+     ]
+    },
+    {
+     "kind": "black spoil slope",
+     "size": [
+      16,
+      13
+     ],
+     "look": "Flakes of black obsidian lie in the red grit, bright at the edge and dull on the broad faces.",
+     "holds": [
+      "reed spoil basket",
+      "basalt sorting slab"
+     ]
+    },
+    {
+     "kind": "salt pans",
+     "size": [
+      18,
+      14
+     ],
+     "look": "Thin white crusts curl along shallow pans. The brine holds the colour of the sky.",
+     "holds": [
+      "wide clay brine crock",
+      "low clay pan"
+     ]
+    },
+    {
+     "kind": "dry ridge cairn",
+     "size": [
+      12,
+      11
+     ],
+     "look": "Loose basalt ticks underfoot. From the crown of the ridge the trail is white in both directions.",
+     "holds": [
+      "stacked basalt cairn",
+      "standing trail marker"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "sour jar hall": [
+   "wide pulque crock",
+   "low cedar bench",
+   "reed serving trays",
+   "clay water jar"
+  ],
+  "foam room": [
+   "lidded mixing crock",
+   "low serving table",
+   "plaited reed basket"
+  ],
+  "bundle gallery": [
+   "reed cargo basket",
+   "low cedar counter",
+   "split-cane shelving"
+  ],
+  "bean counting room": [
+   "cedar bead chest",
+   "low counting table",
+   "woven tally trays"
+  ],
+  "casting bay": [
+   "clay casting hearth",
+   "basalt hammering slab",
+   "low cedar stool"
+  ],
+  "mould room": [
+   "clay mould shelving",
+   "charcoal basket",
+   "low mould table"
+  ],
+  "copal chamber": [
+   "low plaster altar",
+   "clay censer",
+   "painted cedar stool",
+   "standing stela"
+  ],
+  "maize kneading room": [
+   "basalt metate",
+   "clay water jar",
+   "low masa table"
+  ],
+  "comal room": [
+   "clay comal",
+   "low clay steaming hearth",
+   "reed tortilla basket",
+   "cedar bench"
+  ],
+  "canoe peg room": [
+   "low cedar workbench",
+   "wooden peg trays",
+   "split-log bench"
+  ],
+  "cedar blank room": [
+   "cedar plank rack",
+   "chip basket",
+   "three-legged stool"
+  ],
+  "load room": [
+   "reed cargo basket",
+   "low cedar bench",
+   "cord rack"
+  ],
+  "patio sleeping room": [
+   "woven sleeping mat",
+   "clay water jar",
+   "reed clothes basket"
+  ],
+  "ward mat room": [
+   "broad reed mat",
+   "plastered bench",
+   "clay water jar"
+  ],
+  "tribute room": [
+   "cedar tally chest",
+   "low cedar codex desk",
+   "paired reed hampers"
+  ],
+  "youth drill room": [
+   "cedar pole rack",
+   "low plaster bench",
+   "clay water jar"
+  ],
+  "reed instruction room": [
+   "broad reed mat",
+   "standing stela",
+   "painted cedar stool"
+  ],
+  "steam vault": [
+   "low clay hearth",
+   "plastered bench",
+   "clay water jar"
+  ],
+  "cooling room": [
+   "woven resting mat",
+   "clay washbasin",
+   "reed herb basket"
+  ],
+  "bark beating room": [
+   "basalt beating slab",
+   "low bark table",
+   "clay soaking tub"
+  ],
+  "sheet drying room": [
+   "cedar drying rack",
+   "reed draining trays",
+   "clay water jar"
+  ],
+  "feather sorting room": [
+   "low feather table",
+   "reed sorting trays",
+   "lidded cedar chest"
+  ],
+  "mosaic room": [
+   "cedar mosaic workbench",
+   "plaited reed basket",
+   "clay paste pot"
+  ],
+  "clay coiling room": [
+   "low coiling table",
+   "clay slip washbasin",
+   "reed shaping trays"
+  ],
+  "jar firing room": [
+   "low clay firing hearth",
+   "cedar pot rack",
+   "clay water jar"
+  ],
+  "seed sorting room": [
+   "low seed table",
+   "reed seed basket",
+   "clay water jar"
+  ],
+  "milpa rest room": [
+   "plaited sleeping mat",
+   "low cedar stool",
+   "wide seed crock"
+  ],
+  "dry kernel room": [
+   "lidded cedar grain bin",
+   "reed maize basket",
+   "low cedar stool"
+  ],
+  "turkey roost room": [
+   "cedar roost rack",
+   "low clay feed trough",
+   "reed nesting basket"
+  ],
+  "dog feeding room": [
+   "low clay feed trough",
+   "clay water jar",
+   "split-cedar stool"
+  ],
+  "wax straining room": [
+   "clay honey crock",
+   "reed straining basket",
+   "low cedar bench"
+  ],
+  "dyewood splitting room": [
+   "cedar chopping block",
+   "dyewood rack",
+   "plaited chip basket"
+  ],
+  "root court chamber": [
+   "mossy stela",
+   "low limestone altar",
+   "cracked clay censer"
+  ],
+  "resin sorting room": [
+   "reed drying trays",
+   "clay resin crock",
+   "low cedar stool"
+  ],
+  "glassstone sorting room": [
+   "basalt sorting slab",
+   "reed spoil basket",
+   "low cedar bench"
+  ],
+  "brine boiling room": [
+   "low clay brine hearth",
+   "wide salt crock",
+   "reed drying trays"
+  ],
+  "ridge signal room": [
+   "clay signal hearth",
+   "cedar pole rack",
+   "clay water jar"
+  ],
+  "high signal room": [
+   "low cedar bench",
+   "clay water jar",
+   "reed signal basket"
+  ]
+ },
+ "stairs": [
+  "broad plaster steps",
+  "notched cedar ladder",
+  "narrow masonry steps"
+ ],
+ "cellar_stairs": [
+  "cut basalt steps",
+  "notched cedar ladder"
+ ],
+ "doors": {
+  "front": [
+   "cedar door with copper bolt-pin",
+   "plank door with knotted seal"
+  ],
+  "inside": [
+   "woven reed curtain",
+   "cedar panel door"
+  ],
+  "back": [
+   "cedar door with wooden bar",
+   "plaited reed curtain"
+  ],
+  "gate": [
+   "split-cane gate",
+   "lashed cedar gate"
+  ],
+  "no_lock": [
+   "woven reed curtain",
+   "plaited reed curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "low bedrock passage",
+  "look": "Pale dust coats the floor. Basalt ribs push through the plaster, cool and dry to the touch.",
+  "mouth": [
+   "reed-masked stone opening",
+   "low stucco opening",
+   "cedar-covered passage mouth"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "jade earspool",
+   "where": "room"
+  },
+  {
+   "kind": "painted amate sheet",
+   "where": "room"
+  },
+  {
+   "kind": "cotton mantle",
+   "where": "room"
+  },
+  {
+   "kind": "copper bolt-pin",
+   "where": "cellar"
+  },
+  {
+   "kind": "cloth purse of cacao",
+   "where": "cellar"
+  },
+  {
+   "kind": "copal nodules",
+   "where": "cellar"
+  },
+  {
+   "kind": "obsidian nodule",
+   "where": "outdoors"
+  },
+  {
+   "kind": "fallen hawk feather",
+   "where": "outdoors"
+  },
+  {
+   "kind": "pale river pebble",
+   "where": "outdoors"
+  },
+  {
+   "kind": "gourd dipper",
+   "where": "outdoors"
+  }
+ ],
+ "cellar_rooms": [
+  {
+   "kind": "cool jar vault",
+   "furniture": [
+    "wide clay water jar",
+    "low basalt bench",
+    "lidded cedar chest"
+   ]
+  },
+  {
+   "kind": "plaster cache chamber",
+   "furniture": [
+    "cedar tally chest",
+    "reed storage basket",
+    "low clay pot"
+   ]
+  },
+  {
+   "kind": "bedrock recess",
+   "furniture": [
+    "low basalt bench",
+    "reed storage basket",
+    "clay water jar"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "home": "district",
+ "money": "a cloth purse of cacao",
+ "gather": "pulque house",
+ "refuges": [
+  "ceiba temple",
+  "ridge watch post",
+  "copal drying shelter"
+ ],
+ "outOfTheWay": [
+  "heath"
+ ],
+ "robbers": "obsidian miner|dyewood cutter|ridge watcher|tlameme carrier",
+ "stats": {
+  "might": {
+   "name": "Strength",
+   "what": "lifting, striking, enduring"
+  },
+  "wits": {
+   "name": "Sense",
+   "what": "noticing, remembering, working things out"
+  },
+  "charm": {
+   "name": "Presence",
+   "what": "persuading, bargaining, calming"
+  },
+  "guile": {
+   "name": "Guile",
+   "what": "quiet steps, nimble fingers, quick escapes"
+  }
+ },
+ "folk": {
+  "strong": "tlameme carrier|coppersmith|dyewood cutter|obsidian miner|youth instructor",
+  "frail": "platform keeper|granary keeper",
+  "roving": "pochteca trader|tlameme carrier|honey gatherer|ridge watcher|dyewood cutter",
+  "arms": {
+   "coppersmith": "a copper axe",
+   "youth instructor": "a short macuahuitl",
+   "ridge watcher": "a woven sling",
+   "dyewood cutter": "a copper axe",
+   "obsidian miner": "an obsidian knife",
+   "tlameme carrier": "an obsidian knife",
+   "dog keeper": "an atlatl dart foreshaft",
+   "pulque pourer": "a basalt mano"
+  },
+  "sent": "an obsidian knife"
+ },
+ "style": "A hand-painted portrait on cream amate, with fine dark contours and flat washes of red earth, lime white and indigo. Grass roofs and plaster walls catch the side light.",
+ "sounds": [
+  {
+   "near": "pulque house",
+   "within": 55,
+   "when": "evening",
+   "text": "clay cups set down hard, and a low burst of talk"
+  },
+  {
+   "near": "copper hearth",
+   "within": 60,
+   "when": "work",
+   "text": "three small hammer taps, then a pause"
+  },
+  {
+   "near": "tortilla hearth",
+   "within": 40,
+   "when": "work",
+   "text": "the slap of masa between two palms"
+  },
+  {
+   "near": "water",
+   "within": 24,
+   "text": "reeds rubbing and water licking the stone"
+  },
+  {
+   "ground": "farmland",
+   "when": "light",
+   "text": "turkeys muttering behind a reed fence"
+  },
+  {
+   "ground": "forest",
+   "text": "ceiba leaves stirring high up"
+  },
+  {
+   "ground": "heath",
+   "when": "dark",
+   "text": "a dry maguey stalk ticking in the wind"
+  }
+ ]
+}

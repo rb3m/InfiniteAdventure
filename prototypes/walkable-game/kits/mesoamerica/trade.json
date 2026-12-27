@@ -1,0 +1,202 @@
+{
+ "coin": {
+  "one": "bean",
+  "many": "beans",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "(?:cacao )?beans?": 1,
+   "(?:cotton )?mantles?": 22
+  },
+  "things": {
+   "cacao bean": 1,
+   "cotton mantle": 22
+  }
+ },
+ "prices": {
+  "cloth purse of cacao": 60,
+  "cacao bean": 1,
+  "cotton mantle": 22,
+  "tortilla": 2,
+  "packet of maize kernels": 3,
+  "bean tamal": 5,
+  "jar of pulque": 5,
+  "cup of cacao": 7,
+  "obsidian knife": 20,
+  "short macuahuitl": 90,
+  "atlatl dart foreshaft": 14,
+  "copper axe": 54,
+  "woven sling": 9,
+  "copper bolt-pin": 8,
+  "pair of bone seal picks": 18,
+  "obsidian nodule": 4,
+  "copal nodules": 4,
+  "clay censer": 12,
+  "jade earspool": 50,
+  "painted amate sheet": 9,
+  "reed basket": 9,
+  "length of maguey cord": 3,
+  "bundle of agave fibres": 2,
+  "cedar blank": 3,
+  "gourd dipper": 4,
+  "turkey feather": 1,
+  "feather fan": 16,
+  "cotton thread spindle": 4,
+  "cake of salt": 3,
+  "pot of stingless bee honey": 7,
+  "clay lump": 2,
+  "red slip bowl": 6,
+  "basalt mano": 12,
+  "reed carrying strap": 7,
+  "wooden scoop": 3,
+  "turned wooden bowl": 5,
+  "fallen hawk feather": 1,
+  "pale river pebble": 1,
+  "damp lump of charcoal": 1,
+  "amate bark strips": 4,
+  "packet of dried beans": 3
+ },
+ "traders": {
+  "pulque pourer": {
+   "sells": {
+    "a jar of pulque": 6,
+    "a cup of cacao": 4,
+    "a gourd dipper": 2
+   },
+   "buys": "gourd|honey|tamal|tortilla|cup",
+   "till": 42
+  },
+  "pochteca trader": {
+   "sells": {
+    "a jade earspool": 1,
+    "a reed carrying strap": 3,
+    "a cup of cacao": 2
+   },
+   "buys": "jade|salt|copal|feather|amate|strap",
+   "till": 80
+  },
+  "coppersmith": {
+   "sells": {
+    "a copper axe": 2,
+    "a copper bolt-pin": 3
+   },
+   "buys": "copper|cedar|charcoal",
+   "till": 60
+  },
+  "tortilla maker": {
+   "sells": {
+    "a tortilla": 8,
+    "a bean tamal": 6,
+    "a basalt mano": 1
+   },
+   "buys": "maize|salt|honey|mano|bowl",
+   "till": 35
+  },
+  "cedar shaper": {
+   "sells": {
+    "a cedar blank": 4,
+    "a wooden scoop": 2,
+    "a turned wooden bowl": 2,
+    "a gourd dipper": 2
+   },
+   "buys": "cedar|axe|knife|cord|gourd",
+   "till": 42
+  },
+  "youth instructor": {
+   "sells": {
+    "a short macuahuitl": 1,
+    "a woven sling": 2,
+    "an atlatl dart foreshaft": 3
+   },
+   "buys": "cord|cedar|obsidian|sling|macuahuitl|foreshaft",
+   "till": 62
+  },
+  "tlameme carrier": {
+   "sells": {
+    "a reed basket": 2,
+    "a reed carrying strap": 2,
+    "a length of maguey cord": 3
+   },
+   "buys": "cord|reed|gourd|tamal",
+   "till": 28
+  },
+  "amate-maker": {
+   "sells": {
+    "a painted amate sheet": 4,
+    "some amate bark strips": 4
+   },
+   "buys": "amate|copal|bowl",
+   "till": 42
+  },
+  "featherworker": {
+   "sells": {
+    "a feather fan": 3,
+    "a cotton thread spindle": 4
+   },
+   "buys": "feather|cotton|copal|amate",
+   "till": 45
+  },
+  "potter": {
+   "sells": {
+    "a red slip bowl": 4,
+    "a clay censer": 2,
+    "a clay lump": 3
+   },
+   "buys": "clay|charcoal|salt|copal",
+   "till": 34
+  },
+  "milpa grower": {
+   "sells": {
+    "a packet of maize kernels": 6,
+    "a bundle of agave fibres": 3,
+    "a packet of dried beans": 5
+   },
+   "buys": "maize|beans|basket|cord|salt",
+   "till": 34
+  },
+  "turkey keeper": {
+   "sells": {
+    "a turkey feather": 5
+   },
+   "buys": "maize|basket|reed",
+   "till": 24
+  },
+  "honey gatherer": {
+   "sells": {
+    "a pot of stingless bee honey": 4
+   },
+   "buys": "basket|censer|bowl|copal",
+   "till": 28
+  },
+  "dyewood cutter": {
+   "sells": {
+    "a cedar blank": 4,
+    "a damp lump of charcoal": 2
+   },
+   "buys": "axe|knife|cedar|cord",
+   "till": 26
+  },
+  "copal gatherer": {
+   "sells": {
+    "some copal nodules": 5
+   },
+   "buys": "basket|censer|bowl|cord",
+   "till": 25
+  },
+  "obsidian miner": {
+   "sells": {
+    "an obsidian nodule": 5,
+    "an obsidian knife": 2
+   },
+   "buys": "obsidian|cedar|knife|tamal",
+   "till": 35
+  },
+  "salt worker": {
+   "sells": {
+    "a cake of salt": 7
+   },
+   "buys": "jar|bowl|tamal|cord",
+   "till": 29
+  }
+ }
+}

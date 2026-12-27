@@ -1,0 +1,65 @@
+{
+ "ground": {
+  "town": {
+   "look": "Ribbed metal, old neon and hard slivers of shade between the containers."
+  },
+  "farmland": {
+   "name": "the dome fields"
+  },
+  "forest": {
+   "name": "the air pines"
+  },
+  "heath": {
+   "name": "the red flats"
+  },
+  "sea": {
+   "name": "the settling sea",
+   "look": "A shallow grey sea under a pale sky. Salt crunches a long way up the shore."
+  }
+ },
+ "water": {
+  "creek": "a cold run-off channel",
+  "lake": "a still settling lake",
+  "sea": "the settling sea"
+ },
+ "towns": {
+  "starts": [
+   "Argon",
+   "Ashglass",
+   "Brinewire",
+   "Cobalt",
+   "Daybreak",
+   "Drive",
+   "Emberglass",
+   "Farside",
+   "Ferrite",
+   "Halflight",
+   "Ironlace",
+   "Kilovolt",
+   "Lumen",
+   "Mercury",
+   "Nickel",
+   "Oxide",
+   "Palladium",
+   "Quartz",
+   "Redshift",
+   "Saffron",
+   "Tern",
+   "Violet"
+  ],
+  "ends": [
+   " Array",
+   " Basin",
+   " Bench",
+   " Cut",
+   " Deck",
+   " Fields",
+   " Flats",
+   " Gate",
+   " Reach",
+   " Rim",
+   " Station",
+   " Verge"
+  ]
+ }
+}

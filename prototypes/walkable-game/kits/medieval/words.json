@@ -1,0 +1,94 @@
+{
+ "stats": {
+  "might": {
+   "name": "Might",
+   "what": "force, endurance and hard knocks"
+  },
+  "wits": {
+   "name": "Wits",
+   "what": "noticing, judging and working things out"
+  },
+  "charm": {
+   "name": "Bearing",
+   "what": "persuading, bargaining and earning trust"
+  },
+  "guile": {
+   "name": "Guile",
+   "what": "stealth, quick fingers and a quick tongue"
+  }
+ },
+ "folk": {
+  "strong": "castellan|armourer|wheelwright|lead hewer|verderer",
+  "frail": "anchorite|moneychanger",
+  "arms": {
+   "castellan": "an old short sword",
+   "armourer": "a forging hammer",
+   "verderer": "a rondel dagger",
+   "swineherd": "a hawthorn cudgel",
+   "lead hewer": "a miner's pickaxe",
+   "beacon ward": "a hawthorn cudgel"
+  },
+  "sent": "a rondel dagger",
+  "roving": "verderer|swineherd|barn bailiff|fell shepherd|gooseherd|beacon ward"
+ },
+ "home": "castellany",
+ "money": "a leather purse of deniers",
+ "gather": "alehouse",
+ "refuges": [
+  "anchorhold",
+  "broken beacon tower",
+  "fell shieling"
+ ],
+ "outOfTheWay": [
+  "forest",
+  "heath"
+ ],
+ "style": "An ink and tempera illumination on warm parchment. Clear dark outlines, matte ochre and woad blue, deep rust red, and small touches of dull gold.",
+ "sounds": [
+  {
+   "near": "armourer's smithy",
+   "within": 85,
+   "when": "work",
+   "text": "an iron hammer ringing on the anvil"
+  },
+  {
+   "near": "alehouse",
+   "within": 65,
+   "when": "evening",
+   "text": "the clack of dice and a bench scraping back"
+  },
+  {
+   "near": "stone minster",
+   "within": 110,
+   "when": "light",
+   "text": "a bell struck twice, with a gap between"
+  },
+  {
+   "near": "goose-house",
+   "within": 55,
+   "when": "light",
+   "text": "geese hissing and beating their wings"
+  },
+  {
+   "near": "water",
+   "within": 24,
+   "when": "light",
+   "text": "water running over the small stones"
+  },
+  {
+   "ground": "forest",
+   "text": "a jay calling among the oaks",
+   "when": "light"
+  },
+  {
+   "ground": "heath",
+   "text": "wind combing the short grass"
+  },
+  {
+   "ground": "farmland",
+   "text": "a wooden yoke knocking against a beam",
+   "when": "work"
+  }
+ ],
+ "robbers": "cottar|lead hewer|fell shepherd|coalman"
+}

@@ -1,0 +1,91 @@
+{
+ "stats": {
+  "might": {
+   "name": "Grit",
+   "what": "force, endurance"
+  },
+  "wits": {
+   "name": "Wits",
+   "what": "noticing, knowing, working out"
+  },
+  "charm": {
+   "name": "Charm",
+   "what": "persuading, being liked"
+  },
+  "guile": {
+   "name": "Nerve",
+   "what": "sneaking, tricking, quick hands, dodging"
+  }
+ },
+ "folk": {
+  "strong": "fabricator|rig tuner|freight hand|bore driller|claims marshal",
+  "frail": "credit teller|pod attendant",
+  "arms": {
+   "claims marshal": "a slug pistol",
+   "rig tuner": "a folding multitool",
+   "freight hand": "a stun baton",
+   "salvage sorter": "a folding multitool",
+   "needle keeper": "a stun baton"
+  },
+  "sent": "a stun baton",
+  "roving": "claims marshal|drone shepherd|salvage sorter|air warden|freight hand|bore driller"
+ },
+ "home": "district",
+ "money": "a clip purse of creds",
+ "gather": "needle bar",
+ "refuges": [
+  "downed survey lander",
+  "needle watch hut",
+  "sun bank array"
+ ],
+ "outOfTheWay": [
+  "heath"
+ ],
+ "style": "A worn ink illustration on warm paper, with washed-out enamel, dusty blue shadows, red grit and stray pink neon. Hard side light and work clothes that crease at the elbows.",
+ "sounds": [
+  {
+   "near": "needle bar",
+   "within": 70,
+   "when": "evening",
+   "text": "a brushed snare and a lazy saxophone through a thin wall"
+  },
+  {
+   "near": "seam foundry",
+   "within": 80,
+   "when": "work",
+   "text": "a fan winding up, then a short rattle of metal"
+  },
+  {
+   "near": "steam counter",
+   "within": 45,
+   "when": "work",
+   "text": "a lid clacking and broth hitting a hot burner"
+  },
+  {
+   "near": "wheel and thrust garage",
+   "within": 70,
+   "when": "work",
+   "text": "a bike engine cutting out with a hollow pop"
+  },
+  {
+   "near": "water",
+   "within": 25,
+   "text": "cold water ticking over a metal lip"
+  },
+  {
+   "ground": "forest",
+   "text": "needles hissing high in the air pines"
+  },
+  {
+   "ground": "heath",
+   "when": "dark",
+   "text": "grit ticking against a hard surface"
+  },
+  {
+   "ground": "farmland",
+   "when": "light",
+   "text": "a light whine from a little rotor"
+  }
+ ],
+ "robbers": "freight hand|salvage sorter|bore driller|cell tender"
+}

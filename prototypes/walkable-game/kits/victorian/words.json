@@ -1,0 +1,97 @@
+{
+ "stats": {
+  "might": {
+   "name": "Strength",
+   "what": "force and endurance"
+  },
+  "wits": {
+   "name": "Wits",
+   "what": "noticing, knowing and working things out"
+  },
+  "charm": {
+   "name": "Address",
+   "what": "persuading, making a good impression"
+  },
+  "guile": {
+   "name": "Guile",
+   "what": "quiet steps, quick hands and quick excuses"
+  }
+ },
+ "folk": {
+  "strong": "brass founder|borough constable|mill hand|sawyer|collier|cab proprietor",
+  "roving": "borough constable|gamekeeper|cab proprietor|halt keeper|farm steward|signalman",
+  "arms": {
+   "borough constable": "an ash truncheon",
+   "brass founder": "a forging hammer",
+   "gamekeeper": "a long-barrelled revolver",
+   "collier": "a miner's pickaxe",
+   "sawyer": "a woodcutter's hatchet",
+   "publican": "a heavy fire iron"
+  },
+  "sent": "a service pistol"
+ },
+ "home": "borough",
+ "money": "a leather clasp purse",
+ "gather": "tied public house",
+ "refuges": [
+  "ornamental folly",
+  "estate ice house",
+  "moor observatory"
+ ],
+ "outOfTheWay": [
+  "heath"
+ ],
+ "style": "A Victorian wood engraving on cream paper, with black cross-hatching, rusty brick red, a wash of fog grey and small pools of gaslight.",
+ "sounds": [
+  {
+   "near": "brass foundry",
+   "within": 85,
+   "when": "work",
+   "text": "a hammer ringing and the short hiss of steam"
+  },
+  {
+   "near": "tied public house",
+   "within": 65,
+   "when": "evening",
+   "text": "a piano stumbling over the same bar"
+  },
+  {
+   "near": "branch railway halt",
+   "within": 100,
+   "when": "work",
+   "text": "a locomotive whistle, then wheels striking the rail joints"
+  },
+  {
+   "near": "beck pumping station",
+   "within": 70,
+   "when": "work",
+   "text": "the slow knock of the beam and the hiss of a valve"
+  },
+  {
+   "near": "water",
+   "within": 24,
+   "text": "water sucking at a brick ledge"
+  },
+  {
+   "near": "jobbing printer's shop",
+   "within": 35,
+   "when": "work",
+   "text": "the even clack of the printing machine"
+  },
+  {
+   "ground": "forest",
+   "text": "beech leaves rubbing in the wind"
+  },
+  {
+   "ground": "heath",
+   "when": "dark",
+   "text": "a gust dragging through the heather"
+  },
+  {
+   "ground": "farmland",
+   "when": "light",
+   "text": "a rook calling over the fields"
+  }
+ ],
+ "robbers": "collier|mill hand|sawyer|gamekeeper"
+}

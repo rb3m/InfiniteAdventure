@@ -1,0 +1,406 @@
+{
+ "women": [
+  "Agnes",
+  "Alice",
+  "Beatrice",
+  "Cecilia",
+  "Edith",
+  "Florence",
+  "Harriet",
+  "Matilda",
+  "Elspeth",
+  "Ishbel",
+  "Jessie",
+  "Mair",
+  "Eirlys",
+  "Nerys",
+  "Brigid",
+  "Nuala",
+  "Honora",
+  "Sarala",
+  "Hemangini",
+  "Kamala",
+  "Esther",
+  "Leah",
+  "Miriam",
+  "Ada",
+  "Giulia",
+  "Rosa",
+  "Lucia",
+  "Mei-lin",
+  "Lan",
+  "Ah-Ying"
+ ],
+ "men": [
+  "Alfred",
+  "Arthur",
+  "Bernard",
+  "Edwin",
+  "Frederick",
+  "George",
+  "Percy",
+  "Walter",
+  "Angus",
+  "Alasdair",
+  "Dougal",
+  "Dafydd",
+  "Idris",
+  "Iorwerth",
+  "Ciarán",
+  "Declan",
+  "Seamus",
+  "Bipin",
+  "Debendra",
+  "Narayan",
+  "Isaac",
+  "Jacob",
+  "Reuben",
+  "Enrico",
+  "Luigi",
+  "Paolo",
+  "Yat-sen",
+  "Chak-lam",
+  "Chi-ming"
+ ],
+ "surnames": [
+  "Arkwright",
+  "Atkinson",
+  "Baines",
+  "Bradshaw",
+  "Chadwick",
+  "Entwistle",
+  "Hargreaves",
+  "Lister",
+  "Metcalfe",
+  "Sutcliffe",
+  "Wainwright",
+  "Wardle",
+  "Cameron",
+  "Fraser",
+  "MacLeod",
+  "Menzies",
+  "MacRae",
+  "Bowen",
+  "Griffiths",
+  "Lloyd",
+  "Pritchard",
+  "Vaughan",
+  "Byrne",
+  "Donnelly",
+  "Kavanagh",
+  "O’Shea",
+  "Banerjee",
+  "Bose",
+  "Chatterjee",
+  "Dutta",
+  "Mukherjee",
+  "Sen",
+  "Goldstein",
+  "Jacobs",
+  "Levy",
+  "Rosenberg",
+  "Sassoon",
+  "Bellini",
+  "Ferraro",
+  "Moretti",
+  "Ricci",
+  "Wong",
+  "Chan",
+  "Leung",
+  "Lau",
+  "Ho"
+ ],
+ "trades": {
+  "tied public house": {
+   "role": "publican",
+   "calling": "host",
+   "wears": [
+    "{colour} velvet waistcoat",
+    "white shirt with sleeve bands"
+   ],
+   "hat": null
+  },
+  "provision shop": {
+   "role": "provisioner",
+   "calling": "store",
+   "wears": [
+    "{colour} cotton apron",
+    "cream shirt"
+   ],
+   "hat": null
+  },
+  "brass foundry": {
+   "role": "brass founder",
+   "calling": "smith",
+   "wears": [
+    "{colour} leather apron",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "borough police office": {
+   "role": "borough constable",
+   "calling": "law",
+   "wears": [
+    "{colour} serge coat with bright buttons",
+    "black police helmet"
+   ],
+   "hat": "helmet"
+  },
+  "exchange counting-house": {
+   "role": "cashier",
+   "calling": "money",
+   "wears": [
+    "{colour} wool suit",
+    "black top hat"
+   ],
+   "hat": "top"
+  },
+  "brick parish church": {
+   "role": "curate",
+   "calling": "faith",
+   "wears": [
+    "{colour} wool coat",
+    "white clerical collar"
+   ],
+   "hat": null
+  },
+  "pie and coffee shop": {
+   "role": "pie baker",
+   "calling": "baker",
+   "wears": [
+    "{colour} cotton apron",
+    "white baker’s cap"
+   ],
+   "hat": "cap"
+  },
+  "dispensing chemist": {
+   "role": "dispensing chemist",
+   "calling": "healer",
+   "wears": [
+    "{colour} linen apron",
+    "white shirt with tight cuffs"
+   ],
+   "hat": null
+  },
+  "jobbing printer's shop": {
+   "role": "jobbing printer",
+   "calling": "printer",
+   "wears": [
+    "{colour} canvas apron",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "horologist's shop": {
+   "role": "horologist",
+   "calling": "mechanic",
+   "wears": [
+    "{colour} worsted waistcoat",
+    "white shirt with ringed cuffs"
+   ],
+   "hat": null
+  },
+  "mantle maker's shop": {
+   "role": "mantle maker",
+   "calling": "tailor",
+   "wears": [
+    "{colour} cotton smock",
+    "cream collar with a small pin"
+   ],
+   "hat": null
+  },
+  "hansom cab yard": {
+   "role": "cab proprietor",
+   "calling": "horses",
+   "wears": [
+    "{colour} wool overcoat",
+    "black bowler hat"
+   ],
+   "hat": "bowler"
+  },
+  "bye-law terrace house": {
+   "role": "mill hand",
+   "calling": "hand",
+   "wears": [
+    "{colour} patched moleskin jacket",
+    "brown flat cap"
+   ],
+   "hat": "cap"
+  }
+ },
+ "outlying": {
+  "demonstration farm": {
+   "role": "farm steward",
+   "calling": "farmer",
+   "wears": [
+    "{colour} corduroy coat",
+    "brown flat cap"
+   ],
+   "hat": "cap"
+  },
+  "creamery": {
+   "role": "creamery hand",
+   "calling": "dairy",
+   "wears": [
+    "{colour} cotton apron",
+    "white head scarf"
+   ],
+   "hat": "scarf"
+  },
+  "branch railway halt": {
+   "role": "halt keeper",
+   "calling": "office",
+   "wears": [
+    "{colour} serge jacket",
+    "black peaked cap"
+   ],
+   "hat": "cap"
+  },
+  "beck pumping station": {
+   "role": "engine tender",
+   "calling": "engineer",
+   "wears": [
+    "{colour} canvas overalls",
+    "black cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "gamekeeper's lodge": {
+   "role": "gamekeeper",
+   "calling": "wood",
+   "wears": [
+    "{colour} corduroy jacket",
+    "brown cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "estate steam sawmill": {
+   "role": "sawyer",
+   "calling": "wright",
+   "wears": [
+    "{colour} canvas jacket",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "colliery winding house": {
+   "role": "collier",
+   "calling": "miner",
+   "wears": [
+    "{colour} canvas coat",
+    "black leather cap"
+   ],
+   "hat": "cap"
+  },
+  "draw limekiln": {
+   "role": "lime burner",
+   "calling": "burner",
+   "wears": [
+    "{colour} coarse linen apron",
+    "grey folded cap"
+   ],
+   "hat": "cap"
+  },
+  "moor observatory": {
+   "role": "observer",
+   "calling": "scholar",
+   "wears": [
+    "{colour} wool jacket",
+    "white collar and narrow tie"
+   ],
+   "hat": null
+  },
+  "moorland signal box": {
+   "role": "signalman",
+   "calling": "signalman",
+   "wears": [
+    "{colour} serge tunic",
+    "black peaked cap"
+   ],
+   "hat": "cap"
+  }
+ },
+ "colours": {
+  "bottle-green": "#465f50",
+  "slate-blue": "#56708a",
+  "maroon": "#783a47",
+  "mustard": "#a28048",
+  "plum": "#6a506a",
+  "black": "#302d30",
+  "grey": "#828384",
+  "brown": "#735846",
+  "white": "#e8e3d8",
+  "cream": "#ddcfaf"
+ },
+ "manners": [
+  "straightens each cuff in turn",
+  "stands close to the warm end of the room",
+  "counts on the joints of one hand",
+  "wipes a clean pane with a clean cloth",
+  "makes room by moving everything twice",
+  "taps a boot against the skirting",
+  "leans in so as to speak more softly",
+  "rolls a shoulder before sitting",
+  "cups both hands round a cup",
+  "waits for the ticking to stop before speaking"
+ ],
+ "wants": [
+  "A room that keeps its heat.",
+  "A front tooth that fits.",
+  "One Sunday without smoke.",
+  "A train that stops long enough to get off.",
+  "A bath deep enough for both knees.",
+  "Steady work for the winter.",
+  "A dry place to keep books.",
+  "To hear the sea through an open window.",
+  "A letter and the time to read it.",
+  "To have the spare room painted blue."
+ ],
+ "gaits": [
+  "a firm heel on the setts",
+  "a scrape and two quick steps",
+  "a measured tread with a swish of wool",
+  "light soles on wet stone",
+  "a shuffle, then a tap of a stick",
+  "a fast patter that slows beside the door"
+ ],
+ "houses": {
+  "starts": [
+   "Aster",
+   "Barberry",
+   "Beechnut",
+   "Blackthorn",
+   "Camellia",
+   "Celandine",
+   "Fernbank",
+   "Foxglove",
+   "Guelder",
+   "Hawthorn",
+   "Laburnum",
+   "Larkspur",
+   "Laurustinus",
+   "Mallow",
+   "Mulberry",
+   "Pearmain",
+   "Primrose",
+   "Sorrel",
+   "Valerian",
+   "Wintergreen"
+  ],
+  "ends": [
+   " Cottages",
+   " Court",
+   " Lodge",
+   " House",
+   " Terrace",
+   " Villas",
+   " Place",
+   " Buildings",
+   " Mews",
+   " Row",
+   " Parade",
+   "Walk"
+  ]
+ }
+}

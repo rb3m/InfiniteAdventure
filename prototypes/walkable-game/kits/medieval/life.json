@@ -1,0 +1,54 @@
+{
+ "loose": {
+  "indoors": [
+   "a turned wooden bowl",
+   "a wooden shuttle",
+   "a horn spoon",
+   "a pair of bone dice",
+   "a dipped rushlight",
+   "a alder tally stick",
+   "a stoneware cup",
+   "a withered apple",
+   "a leather awl",
+   "a barley bannock",
+   "a scrap of vellum parchment",
+   "a ball of twine"
+  ],
+  "outdoors": [
+   "a bent iron nail",
+   "a flint arrowhead",
+   "a fallen crow feather",
+   "a mossy flint nodule",
+   "a damp lump of charcoal",
+   "a pale river pebble",
+   "a lump of lead ore",
+   "a tuft of snagged sheep wool",
+   "a bundle of peeled rushes",
+   "a bag of rye meal",
+   "a carved alder twig",
+   "a shed antler tine"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "Low grey cloud gathers over the break in the hills.",
+   "feel": "A cold, steady wind pushes through the seams of your clothes."
+  },
+  {
+   "sky": "White scraps of cloud move through a washed blue sky.",
+   "feel": "The sun is warm on your face. The ground is still wet."
+  },
+  {
+   "sky": "A sheet of pale cloud hides the sun.",
+   "feel": "There is mist in the hollows and damp on every gate."
+  },
+  {
+   "sky": "Dark cloud banks up behind the keep.",
+   "feel": "The air smells of wet clay before the first drops fall."
+  },
+  {
+   "sky": "Thin cloud streaks high above the hills.",
+   "feel": "Dry air comes off the slopes, with the faint smell of cut grain."
+  }
+ ]
+}

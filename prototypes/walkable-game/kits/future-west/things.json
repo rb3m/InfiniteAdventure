@@ -1,0 +1,540 @@
+{
+ "things": {
+  "clip purse of creds": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#44776d",
+    "stain": "#514c44",
+    "wear": 0.25,
+    "parts": [
+     {"op": "plate", "outline": [[-4.7, 3.5], [4.7, 3.5], [5.0, 3.2], [5.0, -3.2], [4.7, -3.5], [-4.7, -3.5], [-5.0, -3.2], [-5.0, 3.2]], "thick": 1.6, "colour": "#44776d", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-4.5, 1.5], [4.5, 1.5], [4.8, 1.2], [4.8, -1.2], [4.5, -1.5], [-4.5, -1.5], [-4.8, -1.2], [-4.8, 1.2]], "thick": 0.31, "colour": "#68a99b", "at": [0, 1.49, 1.8]},
+     {"op": "plate", "outline": [[-0.8999999999999999, 1.05], [0.8999999999999999, 1.05], [1.2, 0.75], [1.2, -0.75], [0.8999999999999999, -1.05], [-0.8999999999999999, -1.05], [-1.2, -0.75], [-1.2, 0.75]], "thick": 0.28, "colour": "#b3bec0", "at": [0, 1.69, 1.35], "stuff": "steel"},
+     {"op": "plate", "outline": [[-1.9900000000000002, 0.35], [1.9900000000000002, 0.35], [2.2, 0.13999999999999999], [2.2, -0.13999999999999999], [1.9900000000000002, -0.35], [-1.9900000000000002, -0.35], [-2.2, -0.13999999999999999], [-2.2, 0.13999999999999999]], "thick": 0.49, "colour": "#e4ce8a", "at": [0, 1.24, -2.8]}
+    ]
+   },
+   "look": "The thumb-sized clasp snaps against a flat, flexible purse. Little hard wafers make square ridges under the plastic."
+  },
+  "cred wafer": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#b1c398",
+    "stain": "#72775e",
+    "wear": 0.18,
+    "parts": [
+     {"op": "plate", "outline": [[-1.9, 1.7], [1.1, 1.7], [1.9, 1], [1.9, -1.7], [-1.9, -1.7]], "thick": 0.16, "colour": "#b1c398", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-1.285, 0.275], [1.285, 0.275], [1.45, 0.11000000000000001], [1.45, -0.11000000000000001], [1.285, -0.275], [-1.285, -0.275], [-1.45, -0.11000000000000001], [-1.45, 0.11000000000000001]], "thick": 0.09, "colour": "#b59047", "at": [0, 0.11, -0.85], "stuff": "brass"},
+     {"op": "plate", "round": 0.5, "thick": 0.09, "colour": "#538d83", "at": [-0.5, 0.11, 0.5]},
+     {"op": "plate", "round": 0.2, "thick": 0.09, "colour": "#ecdfad", "at": [0.74, 0.11, 0.5]}
+    ]
+   },
+   "look": "A flat square of pale green plastic with one corner cut away. A gold strip catches against the pad of the thumb."
+  },
+  "ration bar": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#c18953",
+    "stain": "#866949",
+    "wear": 0.28,
+    "parts": [
+     {"op": "plate", "outline": [[-4.45, 1.5], [4.45, 1.5], [4.75, 1.2], [4.75, -1.2], [4.45, -1.5], [-4.45, -1.5], [-4.75, -1.2], [-4.75, 1.2]], "thick": 1.8, "colour": "#aa7b52", "at": [0, 0, 0], "stuff": "plant"},
+     {"op": "plate", "outline": [[-3.1, 1.6], [3.1, 1.6], [3.4, 1.3], [3.4, -1.3], [3.1, -1.6], [-3.1, -1.6], [-3.4, -1.3], [-3.4, 1.3]], "thick": 0.27, "colour": "#d3a260", "at": [-1.1, 1.66, 0]},
+     {"op": "plate", "outline": [[-0.3, 1.625], [0.3, 1.625], [0.6, 1.325], [0.6, -1.325], [0.3, -1.625], [-0.3, -1.625], [-0.6, -1.325], [-0.6, 1.325]], "thick": 0.3, "colour": "#c6d5af", "at": [-1.3, 1.78, 0]},
+     {"op": "plate", "outline": [[-0.18, 1.575], [0.18, 1.575], [0.45, 1.305], [0.45, -1.305], [0.18, -1.575], [-0.18, -1.575], [-0.45, -1.305], [-0.45, 1.305]], "thick": 0.26, "colour": "#9d6c43", "at": [-4.4, 0.05, 0]}
+    ]
+   },
+   "look": "A dense brown bar shows through a split in its waxed wrapper. It smells faintly of toasted grain and breaks with a dry snap."
+  },
+  "packet of instant noodles": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#e9b060",
+    "stain": "#a48c66",
+    "wear": 0.2,
+    "parts": [
+     {"op": "plate", "outline": [[-3.7, 4.65], [3.7, 4.65], [4.0, 4.3500000000000005], [4.0, -4.3500000000000005], [3.7, -4.65], [-3.7, -4.65], [-4.0, -4.3500000000000005], [-4.0, 4.3500000000000005]], "thick": 2.4, "colour": "#e9b060", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-3.8500000000000005, 0.575], [3.8500000000000005, 0.575], [4.15, 0.27499999999999997], [4.15, -0.27499999999999997], [3.8500000000000005, -0.575], [-3.8500000000000005, -0.575], [-4.15, -0.27499999999999997], [-4.15, 0.27499999999999997]], "thick": 0.25, "colour": "#d47a47", "at": [0, 1.2, 4.5]},
+     {"op": "plate", "outline": [[-3.8500000000000005, 0.575], [3.8500000000000005, 0.575], [4.15, 0.27499999999999997], [4.15, -0.27499999999999997], [3.8500000000000005, -0.575], [-3.8500000000000005, -0.575], [-4.15, -0.27499999999999997], [-4.15, 0.27499999999999997]], "thick": 0.25, "colour": "#d47a47", "at": [0, 1.05, -4.5]},
+     {"op": "plate", "outline": [[-2.6, 2.5], [2.6, 2.5], [2.9, 2.2], [2.9, -2.2], [2.6, -2.5], [-2.6, -2.5], [-2.9, -2.2], [-2.9, 2.2]], "thick": 0.15, "colour": "#6e9e83", "at": [0, 2.3, 0]},
+     {"op": "plate", "round": 1.6, "thick": 0.13, "colour": "#efe3b5", "at": [0, 2.4, 0]}
+    ]
+   },
+   "look": "The printed wrapper is tight over a nest of hard curls. Its ridged ends crinkle sharply when the packet bends."
+  },
+  "pepper sachet": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#c47454",
+    "stain": "#806556",
+    "wear": 0.23,
+    "parts": [
+     {"op": "lump", "size": [4.4, 0.65, 3.6], "colour": "#c47454", "at": [0, 0.37, 0], "rough": 0.1},
+     {"op": "plate", "outline": [[-1.911, 0.315], [1.911, 0.315], [2.1, 0.126], [2.1, -0.126], [1.911, -0.315], [-1.911, -0.315], [-2.1, -0.126], [-2.1, 0.126]], "thick": 0.17, "colour": "#eac9ab", "at": [0, 0.21, 1.28]},
+     {"op": "plate", "outline": [[-1.911, 0.315], [1.911, 0.315], [2.1, 0.126], [2.1, -0.126], [1.911, -0.315], [-1.911, -0.315], [-2.1, -0.126], [-2.1, 0.126]], "thick": 0.17, "colour": "#eac9ab", "at": [0, 0.21, -1.28]},
+     {"op": "plate", "outline": [[-0.55, 0.6], [0.55, 0.6], [0.85, 0.3], [0.85, -0.3], [0.55, -0.6], [-0.55, -0.6], [-0.85, -0.3], [-0.85, 0.3]], "thick": 0.14, "colour": "#ed9a65", "at": [0, 0.59, 0]}
+    ]
+   },
+   "look": "A squat red packet with a line of stiff teeth at each end. Coarse pepper works into one corner with a dry little hiss."
+  },
+  "bowl of pepper broth": {
+   "recipe": {
+    "stuff": "glaze",
+    "colour": "#729589",
+    "stain": "#836a51",
+    "wear": 0.21,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [3, 0], [4, 0.5], [6.5, 3.8], [6.4, 4.1], [6.05, 4.1], [5.9, 3.7], [3, 0.55], [0, 0.55]], "colour": "#729589", "at": [0, 0, 0]},
+     {"op": "turned", "profile": [[0, 0], [5.92, 0], [5.92, 0.36], [0, 0.36]], "colour": "#ad6e3c", "at": [0, 3.09, 0], "stuff": "wax"},
+     {"op": "rod", "path": [[-2.9, 3.45, -1.5], [-1, 3.65, -1], [0.5, 3.4, -1.1], [2, 3.6, 0], [1, 3.45, 1.4]], "thick": 0.22, "colour": "#ead19a", "stuff": "plant"},
+     {"op": "rod", "path": [[-2, 3.4, 0.3], [-0.8, 3.6, 1.5], [0.8, 3.45, 1.7], [2.8, 3.6, 1.2]], "thick": 0.2, "colour": "#f5dca8", "stuff": "plant"},
+     {"op": "lump", "size": [0.65, 0.22, 0.4], "colour": "#9e503b", "at": [-1.85, 3.42, -0.15], "stuff": "plant"}
+    ]
+   },
+   "look": "Steam hangs over a shallow green bowl. The broth smells sharply of pepper, and pale noodles rise through a thin film of oil."
+  },
+  "coffee bulb": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#634b3a",
+    "stain": "#604c3c",
+    "wear": 0.25,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [3.1, 0], [3.75, 1], [3.9, 4.5], [2.7, 7], [1.2, 7.8], [1.1, 8], [0, 8]], "colour": "#795843", "at": [0, 0, 0], "squash": 0.83},
+     {"op": "turned", "profile": [[0, 0], [1.25, 0], [1.5, 0.4], [1.5, 1.5], [1.1, 1.75], [0, 1.75]], "colour": "#c6baa0", "at": [0, 7.72, 0], "sides": 12},
+     {"op": "turned", "profile": [[3.91, 3.14], [4.03, 3.21], [4.03, 4.6], [3.9, 4.75]], "colour": "#d7a469", "at": [0, 0, 0], "squash": 0.83}
+    ]
+   },
+   "look": "A palm-sized brown squeeze bulb with a ribbed nozzle. Coffee sloshes inside and the plastic smells faintly of roast beans."
+  },
+  "algae cake": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#606d40",
+    "stain": "#555133",
+    "wear": 0.25,
+    "parts": [
+     {"op": "plate", "outline": [[-2.95, 2.7], [2.95, 2.7], [3.25, 2.4000000000000004], [3.25, -2.4000000000000004], [2.95, -2.7], [-2.95, -2.7], [-3.25, -2.4000000000000004], [-3.25, 2.4000000000000004]], "thick": 1.7, "colour": "#606d40", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-2.8600000000000003, 2.62], [2.8600000000000003, 2.62], [3.16, 2.3200000000000003], [3.16, -2.3200000000000003], [2.8600000000000003, -2.62], [-2.8600000000000003, -2.62], [-3.16, -2.3200000000000003], [-3.16, 2.3200000000000003]], "thick": 0.28, "colour": "#84925a", "at": [0, 1.5, 0]},
+     {"op": "lump", "size": [1.24, 0.3, 0.75], "colour": "#a5aa6a", "at": [-1.6, 1.74, 0.9], "rough": 0.4},
+     {"op": "lump", "size": [0.86, 0.26, 0.7], "colour": "#414d36", "at": [1.8, 1.74, -1.05], "rough": 0.6}
+    ]
+   },
+   "look": "A dark green cake with blunt corners and a faint smell of salt. The crust flakes at the edges and the middle gives under a thumb."
+  },
+  "dried greens": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#627449",
+    "stain": "#69694b",
+    "wear": 0.3,
+    "parts": [
+     {"op": "plate", "outline": [[-5, 0], [-3, 1.25], [0.4, 1.55], [4, 0.7], [5, -0.1], [2.3, -1.1], [-1.4, -1.45]], "thick": 0.37, "colour": "#798d52", "at": [0, 0, 0], "bow": 0.55},
+     {"op": "plate", "outline": [[-5, 0], [-2.5, 1.6], [1, 1.3], [4, 0.5], [4.9, -0.3], [1.8, -1.5], [-2, -1]], "thick": 0.3, "colour": "#57724a", "at": [0, 0.2, 0.35], "turn": [0, 8, 0], "bow": 0.45},
+     {"op": "rod", "path": [[-4, 0.5, 0.5], [-1.3, 0.78, 0.2], [1, 0.77, -0.25], [4, 0.5, -0.2]], "thick": 0.17, "colour": "#a4ab6c"},
+     {"op": "rod", "path": [[0.9, 0.59, -1.4], [0.9, 0.91, -0.6], [0.9, 0.96, 0.7], [0.9, 0.67, 1.35], [0.9, 0.32, 0.64], [0.9, 0.29, -0.68]], "thick": 0.11, "colour": "#c9ad7e", "closed": true, "stuff": "cloth"}
+    ]
+   },
+   "look": "Flat green leaves are folded into a tight bundle. The edges are brittle and the thick stems smell of cut grass when rubbed."
+  },
+  "coolant ampoule": {
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#6ac1c7",
+    "stain": "#9cbbb5",
+    "wear": 0.17,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [0.95, 0], [1.25, 0.4], [1.25, 6.4], [0.75, 7.5], [0.7, 8], [0, 8]], "colour": "#91c9cf", "at": [-4, 1.25, 0], "turn": [0, 0, -90]},
+     {"op": "turned", "profile": [[0, 0], [1.05, 0.1], [1.1, 4.8], [0.9, 5.1], [0, 5.1]], "colour": "#3c9cae", "at": [-3.55, 1.25, 0], "turn": [0, 0, -90], "stuff": "wax"},
+     {"op": "turned", "profile": [[0, 0], [0.8, 0], [0.8, 0.85], [0, 0.85]], "colour": "#aab8b8", "at": [3.6, 1.25, 0], "turn": [0, 0, -90], "stuff": "steel"},
+     {"op": "turned", "profile": [[1.14, 0], [1.3, 0], [1.3, 0.82], [1.14, 0.82]], "colour": "#eedbb8", "at": [-2.4, 1.25, 0], "turn": [0, 0, -90], "stuff": "paper"}
+    ]
+   },
+   "look": "Blue liquid sits in a clear ampoule with a blunt metal seal. A bubble moves slowly from end to end when the glass tilts."
+  },
+  "ceramic fuse": {
+   "recipe": {
+    "stuff": "glaze",
+    "colour": "#eee6c9",
+    "stain": "#8c8274",
+    "wear": 0.22,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [0.54, 0], [0.54, 3], [0, 3]], "colour": "#eee6c9", "at": [-1.5, 0.58, 0], "turn": [0, 0, -90]},
+     {"op": "turned", "profile": [[0, 0], [0.6, 0], [0.6, 0.59], [0, 0.59]], "colour": "#9faaa7", "at": [-1.88, 0.58, 0], "turn": [0, 0, -90], "stuff": "steel"},
+     {"op": "turned", "profile": [[0, 0], [0.6, 0], [0.6, 0.59], [0, 0.59]], "colour": "#aeadaa", "at": [1.29, 0.58, 0], "turn": [0, 0, -90], "stuff": "steel"},
+     {"op": "turned", "profile": [[0.5, 0], [0.56, 0], [0.56, 0.23], [0.5, 0.23]], "colour": "#bd6654", "at": [0.36, 0.58, 0], "turn": [0, 0, -90]}
+    ]
+   },
+   "look": "A short white tube with a metal cap at either end. The glazed centre is smooth except for a red band with a raised edge."
+  },
+  "sealed data chip": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#4c645e",
+    "stain": "#566257",
+    "wear": 0.2,
+    "parts": [
+     {"op": "plate", "outline": [[-1.7499999999999998, 1.75], [1.7499999999999998, 1.75], [2.05, 1.45], [2.05, -1.45], [1.7499999999999998, -1.75], [-1.7499999999999998, -1.75], [-2.05, -1.45], [-2.05, 1.45]], "thick": 0.34, "colour": "#516c5e", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-1.05, 1.4], [1.05, 1.4], [1.35, 1.0999999999999999], [1.35, -1.0999999999999999], [1.05, -1.4], [-1.05, -1.4], [-1.35, -1.0999999999999999], [-1.35, 1.0999999999999999]], "thick": 0.25, "colour": "#283b3f", "at": [0.2, 0.28, 0.15]},
+     {"op": "plate", "outline": [[-1.25, 1.55], [1.25, 1.55], [1.55, 1.25], [1.55, -1.25], [1.25, -1.55], [-1.25, -1.55], [-1.55, -1.25], [-1.55, 1.25]], "thick": 0.18, "colour": "#9fd0ca", "at": [0.2, 0.48, 0.15], "stuff": "glass"},
+     {"op": "plate", "outline": [[-0.07800000000000001, 0.23], [0.07800000000000001, 0.23], [0.195, 0.11300000000000002], [0.195, -0.11300000000000002], [0.07800000000000001, -0.23], [-0.07800000000000001, -0.23], [-0.195, -0.11300000000000002], [-0.195, 0.11300000000000002]], "thick": 0.1, "colour": "#d2ac55", "at": [-1.27, 0.28, -1.27], "stuff": "brass", "row": {"n": 5, "step": [0.59, 0, 0]}}
+    ]
+   },
+   "look": "The grey-green chip is square and nearly flat, with a row of gold contacts. Its clear lid has a fine seam that catches the nail."
+  },
+  "stim patch": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#e7d6bc",
+    "stain": "#a89c8c",
+    "wear": 0.17,
+    "parts": [
+     {"op": "plate", "outline": [[-2.4000000000000004, 2.4], [2.4000000000000004, 2.4], [2.7, 2.1], [2.7, -2.1], [2.4000000000000004, -2.4], [-2.4000000000000004, -2.4], [-2.7, -2.1], [-2.7, 2.1]], "thick": 0.16, "colour": "#dae0d8", "at": [0, 0, 0], "stuff": "plastic"},
+     {"op": "plate", "outline": [[-2.2, 2.25], [2.2, 2.25], [2.5, 1.95], [2.5, -1.95], [2.2, -2.25], [-2.2, -2.25], [-2.5, -1.95], [-2.5, 1.95]], "thick": 0.18, "colour": "#e7d6bc", "at": [0, 0.12, 0]},
+     {"op": "plate", "outline": [[-0.8499999999999999, 1.2], [0.8499999999999999, 1.2], [1.15, 0.8999999999999999], [1.15, -0.8999999999999999], [0.8499999999999999, -1.2], [-0.8499999999999999, -1.2], [-1.15, -0.8999999999999999], [-1.15, 0.8999999999999999]], "thick": 0.32, "colour": "#b5d5bf", "at": [0, 0.25, 0], "stuff": "wax"},
+     {"op": "plate", "outline": [[-0.19, 0.6], [0.19, 0.6], [0.475, 0.315], [0.475, -0.315], [0.19, -0.6], [-0.19, -0.6], [-0.475, -0.315], [-0.475, 0.315]], "thick": 0.16, "colour": "#89b5ab", "at": [2.55, 0.03, 0], "stuff": "paper"}
+    ]
+   },
+   "look": "Soft white mesh surrounds a raised square of pale gel. The folded backing is slick and smells faintly of mint."
+  },
+  "saxophone reed": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#cba468",
+    "stain": "#806447",
+    "wear": 0.23,
+    "parts": [
+     {"op": "plate", "outline": [[-3.4, 0.84], [2.2, 0.72], [3.25, 0.5], [3.65, 0], [3.25, -0.5], [2.2, -0.72], [-3.4, -0.84]], "thick": 0.2, "colour": "#e0bc7d", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-3.4, 0.83], [-0.7, 0.75], [0.45, 0], [-0.7, -0.75], [-3.4, -0.83]], "thick": 0.17, "colour": "#b48a50", "at": [0, 0.16, 0]},
+     {"op": "rod", "path": [[-3.1, 0.33, -0.44], [-1.1, 0.32, -0.44], [0.5, 0.18, -0.41], [2.65, 0.15, -0.31]], "thick": 0.045, "colour": "#f1d096"},
+     {"op": "rod", "path": [[-3.1, 0.33, 0.37], [-1.1, 0.32, 0.39], [0.5, 0.18, 0.41], [2.65, 0.15, 0.31]], "thick": 0.04, "colour": "#ad824d"}
+    ]
+   },
+   "look": "A thin strip of cane with a curved end, pale enough there to let light through. Its straight heel is dry and stiff."
+  },
+  "pair of sunglasses": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#493c47",
+    "stain": "#66555a",
+    "wear": 0.19,
+    "parts": [
+     {"op": "plate", "outline": [[-7, 2], [-1.5, 2], [-0.7, 0.85], [-1.6, -1.65], [-3.9, -2.2], [-6.4, -1.45]], "thick": 0.38, "colour": "#644b68", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[7, 2], [1.5, 2], [0.7, 0.85], [1.6, -1.65], [3.9, -2.2], [6.4, -1.45]], "thick": 0.38, "colour": "#644b68", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-6.48, 1.62], [-1.74, 1.62], [-1.15, 0.86], [-1.88, -1.32], [-3.88, -1.81], [-5.97, -1.14]], "thick": 0.19, "colour": "#3a4353", "at": [0, 0.31, 0], "stuff": "glass"},
+     {"op": "plate", "outline": [[6.48, 1.62], [1.74, 1.62], [1.15, 0.86], [1.88, -1.32], [3.88, -1.81], [5.97, -1.14]], "thick": 0.19, "colour": "#3a4353", "at": [0, 0.31, 0], "stuff": "glass"},
+     {"op": "rod", "path": [[-1.64, 0.26, -0.85], [0, 0.48, -1.45], [1.64, 0.26, -0.85]], "thick": 0.27, "colour": "#91677d"},
+     {"op": "rod", "path": [[-6.6, 0.2, -1.55], [-6.5, 0.84, -1.55], [-4.2, 0.81, -1.13], [1.2, 0.62, 0.8]], "thick": 0.18, "colour": "#705067"},
+     {"op": "rod", "path": [[6.6, 0.2, -1.55], [6.5, 0.83, -1.55], [4.7, 0.88, -1.2], [-1.4, 0.7, 0.93]], "thick": 0.18, "colour": "#705067"}
+    ]
+   },
+   "look": "Two smoked lenses sit in a thick violet frame. The folding arms click shut and the curved tips feel smooth against a finger."
+  },
+  "pair of magnet boots": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#576368",
+    "stain": "#827466",
+    "wear": 0.36,
+    "parts": [
+     {"op": "plate", "outline": [[-13, 4], [6, 4], [12, 3.5], [14, 1.8], [14, -1.8], [12, -3.5], [6, -4], [-13, -4]], "thick": 1.3, "colour": "#38383e", "at": [0, 0, -4.0], "row": {"n": 2, "step": [0, 0, 8]}},
+     {"op": "plate", "outline": [[-13, 4], [6, 4], [12, 3.5], [14, 1.8], [14, -1.8], [12, -3.5], [6, -4], [-13, -4]], "thick": 0.56, "colour": "#a1aaa7", "at": [0, 0, -4.0], "stuff": "steel", "row": {"n": 2, "step": [0, 0, 8]}},
+     {"op": "lump", "size": [27, 7.5, 8], "colour": "#58646a", "at": [0, 3.75, -4.0], "row": {"n": 2, "step": [0, 0, 8]}},
+     {"op": "turned", "profile": [[3.75, 0], [3.7, 6], [3.85, 7], [3.1, 7], [2.95, 5], [2.95, 0.3]], "colour": "#69797d", "at": [-7.2, 3.15, -4.0], "squash": 0.98, "row": {"n": 2, "step": [0, 0, 8]}},
+     {"op": "rod", "path": [[-8, 9.3, -4], [-4.8, 10.25, -2], [-4.4, 9.9, 1], [-8, 9.3, 4]], "thick": 0.62, "colour": "#ca955e", "stuff": "cloth"}
+    ]
+   },
+   "look": "Thick black soles carry dull steel plates. The toes are broad and stiff, and the pair weighs rather more than it looks."
+  },
+  "folding multitool": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#919f9e",
+    "stain": "#59554b",
+    "wear": 0.3,
+    "parts": [
+     {"op": "plate", "outline": [[-4.7, 0.52], [4.7, 0.52], [5.0, 0.22000000000000003], [5.0, -0.22000000000000003], [4.7, -0.52], [-4.7, -0.52], [-5.0, -0.22000000000000003], [-5.0, 0.22000000000000003]], "thick": 0.91, "colour": "#677d80", "at": [0, 0, -0.53]},
+     {"op": "plate", "outline": [[-4.7, 0.52], [4.7, 0.52], [5.0, 0.22000000000000003], [5.0, -0.22000000000000003], [4.7, -0.52], [-4.7, -0.52], [-5.0, -0.22000000000000003], [-5.0, 0.22000000000000003]], "thick": 0.93, "colour": "#7f9997", "at": [0, 0, 0.53]},
+     {"op": "plate", "outline": [[-4.0, 0.8], [4.0, 0.8], [4.3, 0.5], [4.3, -0.5], [4.0, -0.8], [-4.0, -0.8], [-4.3, -0.5], [-4.3, 0.5]], "thick": 0.38, "colour": "#a3adad", "at": [-0.39, 0.73, 0]},
+     {"op": "turned", "profile": [[0, 0], [0.82, 0], [0.82, 0.38], [0, 0.38]], "colour": "#c3c6be", "at": [-3.65, 0.73, 0]},
+     {"op": "turned", "profile": [[0, 0], [0.7, 0], [0.7, 0.3], [0, 0.3]], "colour": "#a79a70", "at": [3.85, 0.78, 0], "stuff": "brass"}
+    ]
+   },
+   "look": "Two steel handles close around a row of blunt tool ends. The broad hinge turns stiffly and the finger grooves are polished smooth."
+  },
+  "slug pistol": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#69757b",
+    "stain": "#5f4e48",
+    "wear": 0.33,
+    "parts": [
+     {"op": "plate", "outline": [[-6, 1.35], [9, 1.25], [10, 0.9], [10, -0.9], [9, -1.25], [-6, -1.35]], "thick": 2.7, "colour": "#68777b", "at": [0, 8, 0]},
+     {"op": "rod", "path": [[-3.8, 8.7, 0], [-5, 5.7, 0], [-7.3, 1.4, 0]], "thick": [1.72, 1.82, 1.5], "colour": "#343840", "stuff": "plastic"},
+     {"op": "rod", "path": [[-3.7, 8.4, 0], [-2.5, 5.7, 0], [1.1, 5.7, 0], [2, 8.4, 0]], "thick": 0.37, "colour": "#69777a"},
+     {"op": "turned", "profile": [[0.38, 0], [1, 0], [1, 0.62], [0.38, 0.62]], "colour": "#bac3be", "at": [9.83, 9.23, 0], "turn": [0, 0, -90]},
+     {"op": "plate", "outline": [[-0.308, 0.32], [0.308, 0.32], [0.5, 0.128], [0.5, -0.128], [0.308, -0.32], [-0.308, -0.32], [-0.5, -0.128], [-0.5, 0.128]], "thick": 0.57, "colour": "#303b45", "at": [6.9, 10.45, 0]},
+     {"op": "plate", "outline": [[-0.649, 0.335], [0.649, 0.335], [0.85, 0.134], [0.85, -0.134], [0.649, -0.335], [-0.649, -0.335], [-0.85, -0.134], [-0.85, 0.134]], "thick": 0.45, "colour": "#485359", "at": [-4.4, 10.5, 0]}
+    ]
+   },
+   "look": "A broad steel slide sits over a stubby barrel and a ribbed black grip. The muzzle has a bright ring where the finish wears thin."
+  },
+  "stun baton": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#3f5055",
+    "stain": "#626368",
+    "wear": 0.29,
+    "parts": [
+     {"op": "rod", "path": [[-11, 1.25, 0], [12, 1.25, 0]], "thick": 1.15, "colour": "#4d5e65"},
+     {"op": "turned", "profile": [[0.98, 0], [1.26, 0], [1.29, 8], [0.98, 8]], "colour": "#353b43", "at": [-11.1, 1.25, 0], "turn": [0, 0, -90], "sides": 12},
+     {"op": "turned", "profile": [[1.08, 0], [1.21, 0], [1.21, 1.02], [1.08, 1.02]], "colour": "#e9a758", "at": [-2.9, 1.25, 0], "turn": [0, 0, -90]},
+     {"op": "rod", "path": [[10.6, 1.9, -0.5], [12.2, 1.78, -0.5]], "thick": 0.28, "colour": "#b3c2c3", "stuff": "steel"},
+     {"op": "rod", "path": [[10.6, 1.9, 0.5], [12.2, 1.78, 0.5]], "thick": 0.28, "colour": "#b3c2c3", "stuff": "steel"}
+    ]
+   },
+   "look": "The barrel is blunt and cool, with a narrow amber band and two silver contacts. Raised rubber ribs make the handle easy to feel in the dark."
+  },
+  "vinyl jazz single": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#31363e",
+    "stain": "#6c6768",
+    "wear": 0.22,
+    "parts": [
+     {"op": "turned", "profile": [[1.9, 0], [8.83, 0], [8.83, 0.19], [1.9, 0.19], [1.9, 0]], "colour": "#31363e", "at": [0, 0, 0], "sides": 40},
+     {"op": "turned", "profile": [[1.9, 0.17], [4.25, 0.17], [4.25, 0.23], [1.9, 0.23]], "colour": "#b291b3", "at": [0, 0, 0], "sides": 36, "stuff": "paper"},
+     {"op": "turned", "profile": [[4.4, 0.175], [5.23, 0.175], [5.23, 0.204], [4.4, 0.204]], "colour": "#4a4d58", "at": [0, 0, 0], "sides": 38},
+     {"op": "turned", "profile": [[7.66, 0.17], [8.33, 0.17], [8.33, 0.201], [7.66, 0.201]], "colour": "#50515a", "at": [0, 0, 0], "sides": 40}
+    ]
+   },
+   "look": "Fine round grooves catch the light when the black disc tilts. The lilac paper label is furry round the wide spindle hole."
+  },
+  "bounty printout": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#e5d8b5",
+    "stain": "#927a5f",
+    "wear": 0.28,
+    "parts": [
+     {"op": "plate", "outline": [[-5.2, 8.5], [5.2, 8.5], [5.5, 8.2], [5.5, -8.2], [5.2, -8.5], [-5.2, -8.5], [-5.5, -8.2], [-5.5, 8.2]], "thick": 0.17, "colour": "#e5d8b5", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-3.35, 0.675], [3.35, 0.675], [3.65, 0.37500000000000006], [3.65, -0.37500000000000006], [3.35, -0.675], [-3.35, -0.675], [-3.65, -0.37500000000000006], [-3.65, 0.37500000000000006]], "thick": 0.08, "colour": "#71665c", "at": [0, 0.09, -6.05]},
+     {"op": "plate", "outline": [[-1.95, 2.7], [1.95, 2.7], [2.25, 2.4000000000000004], [2.25, -2.4000000000000004], [1.95, -2.7], [-1.95, -2.7], [-2.25, -2.4000000000000004], [-2.25, 2.4000000000000004]], "thick": 0.08, "colour": "#a29a88", "at": [-1.45, 0.09, -1.96]},
+     {"op": "plate", "round": 1.36, "thick": 0.08, "colour": "#655c57", "at": [-1.45, 0.13, -2.62]},
+     {"op": "plate", "outline": [[-3.77, 0.3], [3.77, 0.3], [3.95, 0.12], [3.95, -0.12], [3.77, -0.3], [-3.77, -0.3], [-3.95, -0.12], [-3.95, 0.12]], "thick": 0.08, "colour": "#81735f", "at": [0, 0.1, 3.66], "row": {"n": 3, "step": [0, 0, 1.24]}}
+    ]
+   },
+   "look": "The narrow cream paper is crisp enough to scrape against a nail. Blocks of grey ink and a black portrait blur where the surface has rubbed."
+  },
+  "blue ice sample": {
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#bed8db",
+    "stain": "#aeb3b6",
+    "wear": 0.15,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [2.1, 0], [2.55, 0.35], [2.55, 4.65], [2.13, 5.25], [2.1, 5.65], [0, 5.65]], "colour": "#b8d5dc", "at": [0, 0, 0]},
+     {"op": "lump", "size": [4.2, 3.9, 4.2], "colour": "#7baac2", "at": [0, 2.19, 0], "cuts": 8, "rough": 0.2, "stuff": "wax"},
+     {"op": "turned", "profile": [[0, 0], [2.29, 0], [2.29, 0.85], [0, 0.85]], "colour": "#879ca0", "at": [0, 5.48, 0], "sides": 14, "stuff": "steel"},
+     {"op": "turned", "profile": [[2.48, 0], [2.59, 0], [2.59, 0.62], [2.48, 0.62]], "colour": "#dce9e1", "at": [0, 0.68, 0], "stuff": "paper"}
+    ]
+   },
+   "look": "Cloudy chips of blue ice sit behind a thick, cold wall. Frost makes the little screw lid feel gritty."
+  },
+  "pine seed capsule": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#bec38c",
+    "stain": "#8c805a",
+    "wear": 0.21,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [0.85, 0], [1.07, 0.7], [1.07, 4.7], [0.82, 5.2], [0, 5.2]], "colour": "#bec38c", "at": [0, 0, 0]},
+     {"op": "turned", "profile": [[1.025, 1.42], [1.09, 1.42], [1.09, 3.85], [1.025, 3.85]], "colour": "#accec0", "at": [0, 0, 0], "stuff": "glass"},
+     {"op": "lump", "size": [1.14, 2.8, 0.9], "colour": "#8a6747", "at": [0.32, 2.53, 0.2], "stuff": "wood"},
+     {"op": "turned", "profile": [[0, 0], [1.15, 0], [1.15, 1], [0, 1]], "colour": "#667e63", "at": [0, 4.62, 0], "sides": 12}
+    ]
+   },
+   "look": "A green-grey capsule holds a single pointed seed in a clear window. The rough cap turns a quarter of a turn before it stops."
+  },
+  "length of copper braid": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#bf8d67",
+    "stain": "#716343",
+    "wear": 0.29,
+    "parts": [
+     {"op": "rod", "path": [[-8, 0.45, 0], [-5, 0.43, -0.9], [0, 0.44, 0.65], [5, 0.44, 1.3], [8, 0.44, 0.4]], "thick": 0.65, "colour": "#a96b49", "flat": 0.57},
+     {"op": "rod", "path": [[-8, 0.55, 0.25], [-5, 0.58, -0.63], [0, 0.61, 1], [5, 0.57, 1.61], [8, 0.56, 0.68]], "thick": 0.33, "colour": "#d39e73", "flat": 0.64},
+     {"op": "rod", "path": [[-8, 0.56, -0.3], [-5, 0.58, -1.24], [0, 0.59, 0.35], [5, 0.58, 0.96], [8, 0.56, 0.1]], "thick": 0.33, "colour": "#cd9169", "flat": 0.64},
+     {"op": "strands", "at": [7.15, 0.47, 0.42], "count": 12, "length": 2.4, "spread": 0.85, "thick": 0.045, "curl": 0.3, "bundle": true, "colour": "#e2af8b"}
+    ]
+   },
+   "look": "The flat copper braid bends easily and leaves a metallic smell on the fingers. Fine pink wires bristle at each cut end."
+  },
+  "red survey tag": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#c67a58",
+    "stain": "#826651",
+    "wear": 0.31,
+    "parts": [
+     {"op": "plate", "outline": [[-4, 2.2], [2.7, 2.2], [4, 1.1], [4, -1.1], [2.7, -2.2], [-4, -2.2]], "thick": 0.28, "colour": "#c67a58", "at": [0, 0, 0], "holes": [[2.72, 0, 0.43]]},
+     {"op": "plate", "outline": [[-1.506, 0.24], [1.506, 0.24], [1.65, 0.096], [1.65, -0.096], [1.506, -0.24], [-1.506, -0.24], [-1.65, -0.096], [-1.65, 0.096]], "thick": 0.12, "colour": "#efe1c3", "at": [-0.75, 0.23, -0.81]},
+     {"op": "plate", "outline": [[-0.506, 0.24], [0.506, 0.24], [0.65, 0.096], [0.65, -0.096], [0.506, -0.24], [-0.506, -0.24], [-0.65, -0.096], [-0.65, 0.096]], "thick": 0.1, "colour": "#e9a77d", "at": [-2.1, 0.24, 0.62]}
+    ]
+   },
+   "look": "One corner of the red tag has a hole worn almost oval. A thin white stripe stands a little proud of the dusty plastic."
+  },
+  "polymer strip": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#83b0ad",
+    "stain": "#738777",
+    "wear": 0.26,
+    "parts": [
+     {"op": "plate", "outline": [[-8.5, 1.6], [8.1, 1.6], [8.8, 1], [8.55, -1.45], [-7.9, -1.6], [-8.6, -1]], "thick": 0.46, "colour": "#83b0ad", "at": [0, 0, 0], "bow": 0.27},
+     {"op": "rod", "path": [[-8, 0.5, -1.12], [-3, 0.76, -1.12], [3, 0.76, -1.12], [8.1, 0.48, -1.12]], "thick": 0.2, "colour": "#a9c7bd"},
+     {"op": "plate", "outline": [[-1.15, 0.65], [1.15, 0.65], [1.45, 0.35000000000000003], [1.45, -0.35000000000000003], [1.15, -0.65], [-1.15, -0.65], [-1.45, -0.35000000000000003], [-1.45, 0.35000000000000003]], "thick": 0.12, "colour": "#c6b9a1", "at": [-4.5, 0.55, 0.36], "stuff": "paper"}
+    ]
+   },
+   "look": "A strip of cloudy blue plastic bends without a crease. A rib runs along one edge and the cut ends feel rough."
+  },
+  "rubber gasket": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#444d52",
+    "stain": "#696452",
+    "wear": 0.32,
+    "parts": [
+     {"op": "turned", "profile": [[3.2, 0], [4.42, 0], [4.42, 0.43], [3.2, 0.43], [3.2, 0]], "colour": "#444d52", "at": [0, 0, 0], "squash": 0.8},
+     {"op": "turned", "profile": [[4.02, 0.35], [4.45, 0.35], [4.43, 0.61], [4.1, 0.64], [4.02, 0.35]], "colour": "#5c655e", "at": [0, 0, 0], "squash": 0.8},
+     {"op": "turned", "profile": [[3.12, 0.3], [3.5, 0.3], [3.54, 0.62], [3.11, 0.62], [3.12, 0.3]], "colour": "#2d373d", "at": [0, 0, 0], "squash": 0.8}
+    ]
+   },
+   "look": "The black ring is flat and broad, with two raised lips. It bends slowly and smells of warm rubber."
+  },
+  "cell shunt": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#b59460",
+    "stain": "#6a604a",
+    "wear": 0.28,
+    "parts": [
+     {"op": "plate", "outline": [[-4.1000000000000005, 1.05], [4.1000000000000005, 1.05], [4.4, 0.75], [4.4, -0.75], [4.1000000000000005, -1.05], [-4.1000000000000005, -1.05], [-4.4, -0.75], [-4.4, 0.75]], "thick": 0.65, "colour": "#b59460", "at": [0, 1.27, 0]},
+     {"op": "plate", "outline": [[-1.025, 1.05], [1.025, 1.05], [1.325, 0.75], [1.325, -0.75], [1.025, -1.05], [-1.025, -1.05], [-1.325, -0.75], [-1.325, 0.75]], "thick": 1.36, "colour": "#dfd5bb", "at": [-3, 0, 0], "stuff": "glaze"},
+     {"op": "plate", "outline": [[-1.025, 1.05], [1.025, 1.05], [1.325, 0.75], [1.325, -0.75], [1.025, -1.05], [-1.025, -1.05], [-1.325, -0.75], [-1.325, 0.75]], "thick": 1.36, "colour": "#d7cdb6", "at": [3, 0, 0], "stuff": "glaze"},
+     {"op": "plate", "outline": [[-1.25, 0.565], [1.25, 0.565], [1.55, 0.26499999999999996], [1.55, -0.26499999999999996], [1.25, -0.565], [-1.25, -0.565], [-1.55, -0.26499999999999996], [-1.55, 0.26499999999999996]], "thick": 0.45, "colour": "#969e9c", "at": [0, 1.8, 0], "stuff": "steel"},
+     {"op": "turned", "profile": [[0, 0], [0.56, 0], [0.56, 0.28], [0, 0.28]], "colour": "#b7bdba", "at": [-3.1, 1.81, 0], "stuff": "steel"},
+     {"op": "turned", "profile": [[0, 0], [0.56, 0], [0.56, 0.28], [0, 0.28]], "colour": "#b7bdba", "at": [3.1, 1.81, 0], "stuff": "steel"}
+    ]
+   },
+   "look": "The bridge of dull yellow metal is heavy for its length. Two ceramic feet keep the centre clear, and the top has a grey ridge."
+  },
+  "filter puck": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#7a9893",
+    "stain": "#71675b",
+    "wear": 0.26,
+    "parts": [
+     {"op": "turned", "profile": [[3.65, 0], [4.25, 0], [4.55, 0.45], [4.55, 1.4], [4.29, 1.65], [3.65, 1.65], [3.65, 0]], "colour": "#7a9893", "at": [0, 0, 0]},
+     {"op": "turned", "profile": [[0, 0], [3.87, 0], [3.87, 1.2], [0, 1.2]], "colour": "#a7ad88", "at": [0, 0.18, 0], "stuff": "plant"},
+     {"op": "turned", "profile": [[0, 0], [3.8, 0], [3.8, 0.22], [0, 0.22]], "colour": "#323d41", "at": [0, 0.02, 0]},
+     {"op": "turned", "profile": [[3.68, 1.18], [4.25, 1.18], [4.28, 1.49], [3.68, 1.49]], "colour": "#4a6660", "at": [0, 0, 0]}
+    ]
+   },
+   "look": "A squat green disc has a soft, porous centre under a dark rim. The underside is ridged and smells of damp chalk."
+  },
+  "roll of bypass picks": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#667164",
+    "stain": "#71604b",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [2, 0], [2.55, 0.25], [2.55, 7.55], [2.09, 7.9], [0, 7.9]], "colour": "#667164", "at": [-4, 2.45, 0], "turn": [0, 0, -90], "squash": 0.82},
+     {"op": "turned", "profile": [[2.47, 0], [2.63, 0], [2.63, 0.85], [2.47, 0.85]], "colour": "#b59069", "at": [-1, 2.45, 0], "turn": [0, 0, -90], "squash": 0.82, "stuff": "leather"},
+     {"op": "rod", "path": [[2.9, 2.8, -0.8], [5.75, 2.8, -0.8], [6.5, 2.93, -0.5]], "thick": 0.18, "colour": "#bfc7be", "stuff": "steel"},
+     {"op": "rod", "path": [[2.9, 2.21, 0.02], [6.2, 2.21, 0.02], [6.86, 2.4, -0.02]], "thick": 0.17, "colour": "#a2afaa", "stuff": "steel"},
+     {"op": "rod", "path": [[2.9, 2.5, 0.82], [5.32, 2.5, 0.82], [5.72, 2.34, 1.04]], "thick": 0.19, "colour": "#bdc4c0", "stuff": "steel"}
+    ]
+   },
+   "look": "A short roll of stiff canvas holds three narrow steel picks. Their tips sit close together, bright against the dark cloth."
+  },
+  "charge cell": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#587590",
+    "stain": "#726d60",
+    "wear": 0.26,
+    "parts": [
+     {"op": "plate", "outline": [[-2.9000000000000004, 1.8], [2.9000000000000004, 1.8], [3.2, 1.5], [3.2, -1.5], [2.9000000000000004, -1.8], [-2.9000000000000004, -1.8], [-3.2, -1.5], [-3.2, 1.5]], "thick": 2.85, "colour": "#587590", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-0.575, 1.75], [0.575, 1.75], [0.875, 1.45], [0.875, -1.45], [0.575, -1.75], [-0.575, -1.75], [-0.875, -1.45], [-0.875, 1.45]], "thick": 0.25, "colour": "#aebfc0", "at": [2.28, 2.72, 0], "stuff": "steel"},
+     {"op": "turned", "profile": [[0, 0], [0.4, 0], [0.4, 0.44], [0, 0.44]], "colour": "#b3bcb5", "at": [2.36, 2.92, -0.76], "stuff": "steel"},
+     {"op": "turned", "profile": [[0, 0], [0.45, 0], [0.45, 0.45], [0, 0.45]], "colour": "#d2b071", "at": [2.36, 2.92, 0.76], "stuff": "brass"},
+     {"op": "plate", "outline": [[-1.746, 0.465], [1.746, 0.465], [2.025, 0.186], [2.025, -0.186], [1.746, -0.465], [-1.746, -0.465], [-2.025, -0.186], [-2.025, 0.186]], "thick": 0.14, "colour": "#d69b64", "at": [-0.55, 2.75, 0]}
+    ]
+   },
+   "look": "The blue case is short, square and solid. Two terminals sit in a shallow recess with a small orange strip between them."
+  },
+  "pocket work lamp": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#738267",
+    "stain": "#78715f",
+    "wear": 0.32,
+    "parts": [
+     {"op": "plate", "outline": [[-4.45, 2.4], [4.45, 2.4], [4.75, 2.1], [4.75, -2.1], [4.45, -2.4], [-4.45, -2.4], [-4.75, -2.1], [-4.75, 2.1]], "thick": 2.4, "colour": "#738267", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-2.9000000000000004, 1.65], [2.9000000000000004, 1.65], [3.2, 1.3499999999999999], [3.2, -1.3499999999999999], [2.9000000000000004, -1.65], [-2.9000000000000004, -1.65], [-3.2, -1.3499999999999999], [-3.2, 1.3499999999999999]], "thick": 0.48, "colour": "#aab9ad", "at": [0, 2.3, -0.19], "stuff": "steel"},
+     {"op": "plate", "outline": [[-2.475, 1.325], [2.475, 1.325], [2.775, 1.025], [2.775, -1.025], [2.475, -1.325], [-2.475, -1.325], [-2.775, -1.025], [-2.775, 1.025]], "thick": 0.39, "colour": "#dde5c9", "at": [0, 2.63, -0.19], "stuff": "glass"},
+     {"op": "plate", "outline": [[-0.4, 0.375], [0.4, 0.375], [0.625, 0.15000000000000002], [0.625, -0.15000000000000002], [0.4, -0.375], [-0.4, -0.375], [-0.625, -0.15000000000000002], [-0.625, 0.15000000000000002]], "thick": 0.33, "colour": "#334844", "at": [3.77, 2.32, 0.9]},
+     {"op": "rod", "path": [[-4.35, 0.65, -1.05], [-5.6, 0.65, -0.94], [-5.75, 0.65, 0.58], [-4.39, 0.65, 1.02]], "thick": 0.28, "colour": "#aaa7a0", "stuff": "steel"}
+    ]
+   },
+   "look": "A broad little lens sits under a ridged green cap. The thumb switch is tight, and the case is squared off so it sits still."
+  },
+  "folded foil blanket": {
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#bfc7c8",
+    "stain": "#989183",
+    "wear": 0.26,
+    "parts": [
+     {"op": "plate", "outline": [[-9.2, 6.5], [9.2, 6.5], [9.5, 6.2], [9.5, -6.2], [9.2, -6.5], [-9.2, -6.5], [-9.5, -6.2], [-9.5, 6.2]], "thick": 1.6, "colour": "#aebcc2", "at": [0, 0, 0]},
+     {"op": "plate", "outline": [[-9.1, 6.465], [9.1, 6.465], [9.4, 6.165], [9.4, -6.165], [9.1, -6.465], [-9.1, -6.465], [-9.4, -6.165], [-9.4, 6.165]], "thick": 0.4, "colour": "#dbe1df", "at": [0, 1.5, 0]},
+     {"op": "plate", "outline": [[-9.274999999999999, 0.525], [9.274999999999999, 0.525], [9.575, 0.22500000000000003], [9.575, -0.22500000000000003], [9.274999999999999, -0.525], [-9.274999999999999, -0.525], [-9.575, -0.22500000000000003], [-9.575, 0.22500000000000003]], "thick": 0.48, "colour": "#d38d68", "at": [0, 1.55, 5.96]},
+     {"op": "plate", "outline": [[-8.6, 0.525], [8.6, 0.525], [8.9, 0.22500000000000003], [8.9, -0.22500000000000003], [8.6, -0.525], [-8.6, -0.525], [-8.9, -0.22500000000000003], [-8.9, 0.22500000000000003]], "thick": 0.2, "colour": "#a2b3ba", "at": [0, 1.84, -2.15], "row": {"n": 3, "step": [0, 0, 2.04]}}
+    ]
+   },
+   "look": "The foil folds down to a small hard rectangle with a blunt orange rim. The top crackles at the lightest touch."
+  },
+  "strip of field seal tape": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#8d9d85",
+    "stain": "#85806d",
+    "wear": 0.24,
+    "parts": [
+     {"op": "plate", "outline": [[-4.0, 2.1], [4.0, 2.1], [4.3, 1.8], [4.3, -1.8], [4.0, -2.1], [-4.0, -2.1], [-4.3, -1.8], [-4.3, 1.8]], "thick": 0.37, "colour": "#bcb098", "at": [0, 0, 0], "stuff": "paper"},
+     {"op": "plate", "outline": [[-4.25, 1.925], [4.25, 1.925], [4.55, 1.625], [4.55, -1.625], [4.25, -1.925], [-4.25, -1.925], [-4.55, -1.625], [-4.55, 1.625]], "thick": 0.28, "colour": "#8d9d85", "at": [0, 0.29, 0]},
+     {"op": "plate", "outline": [[-3.6, 1.86], [3.6, 1.86], [3.9, 1.56], [3.9, -1.56], [3.6, -1.86], [-3.6, -1.86], [-3.9, -1.56], [-3.9, 1.56]], "thick": 0.24, "colour": "#9cac92", "at": [0.3, 0.48, 0]},
+     {"op": "plate", "outline": [[3.5, 1.82], [5.1, 1.78], [5.6, 1], [5.7, -1.55], [4.05, -1.75], [3.55, -1.67]], "thick": 0.18, "colour": "#d1bc93", "at": [0, 0.49, 0], "bow": 0.15}
+    ]
+   },
+   "look": "A wide strip of green tape curls around a little card. The loose end feels tacky and its edges have a fine woven grain."
+  }
+ },
+ "arms": {
+  "real": "slug pistol|stun baton",
+  "handy": "folding multitool"
+ },
+ "bulky": "magnet boots",
+ "sorts": {
+  "Letters and papers": "bounty printout",
+  "Money and valuables": "cred wafer",
+  "Weapons": "stun baton",
+  "Materials": "coolant ampoule|ceramic fuse|sealed data chip|blue ice sample|pine seed capsule|copper braid|polymer strip|rubber gasket|cell shunt|filter puck|charge cell|field seal tape",
+  "Food and herbs": "ration bar|instant noodles|pepper sachet|pepper broth|dried greens",
+  "Clothes and wool": "sunglasses",
+  "Tools": "stim patch|folding multitool|bypass picks|red survey tag"
+ }
+}

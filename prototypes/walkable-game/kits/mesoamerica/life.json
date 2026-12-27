@@ -1,0 +1,44 @@
+{
+ "loose": {
+  "indoors": [
+   "a gourd dipper",
+   "a red slip bowl",
+   "a reed basket",
+   "a length of maguey cord",
+   "a cotton thread spindle",
+   "a wooden scoop",
+   "a painted amate sheet",
+   "a cacao bean",
+   "a tortilla",
+   "a basalt mano",
+   "a turned wooden bowl"
+  ],
+  "outdoors": [
+   "an obsidian nodule",
+   "a fallen hawk feather",
+   "a pale river pebble",
+   "a bundle of agave fibres",
+   "a turkey feather",
+   "a cedar blank",
+   "a clay lump"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "A white glare above the roofs and a blue rim on the hills.",
+   "feel": "The plaster gives the heat back through the soles."
+  },
+  {
+   "sky": "Dark clouds gather behind the ceibas.",
+   "feel": "The air smells of wet clay before the first drop falls."
+  },
+  {
+   "sky": "A wash of grey cloud, thin enough to show the sun.",
+   "feel": "A dry wind lifts the edge of every awning."
+  },
+  {
+   "sky": "Clear above the town, with a bank of cloud low over the milpa.",
+   "feel": "Cool damp air carries the smell of grass thatch."
+  }
+ ]
+}

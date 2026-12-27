@@ -1,0 +1,393 @@
+{
+ "women": [
+  "Adeliz",
+  "Amice",
+  "Aveline",
+  "Hawise",
+  "Isabeau",
+  "Mabel",
+  "Maheut",
+  "Rohese",
+  "Ysabel",
+  "Agnes",
+  "Aldith",
+  "Elfreda",
+  "Godgifu",
+  "Gunilda",
+  "Wulfhild",
+  "Angharad",
+  "Elen",
+  "Gwenllian",
+  "Marged",
+  "Alais",
+  "Azalaïs",
+  "Ermessenda",
+  "Esclarmonda",
+  "Garsenda",
+  "Ása",
+  "Guðrún",
+  "Ingeborg",
+  "Ragnhild"
+ ],
+ "men": [
+  "Anselm",
+  "Amaury",
+  "Eustace",
+  "Fulk",
+  "Gervase",
+  "Osbert",
+  "Renaud",
+  "Thibaut",
+  "Ælfric",
+  "Ailward",
+  "Edric",
+  "Leofwine",
+  "Oswin",
+  "Wulfric",
+  "Cadwgan",
+  "Gruffudd",
+  "Hywel",
+  "Iorwerth",
+  "Rhys",
+  "Bernart",
+  "Guilhem",
+  "Pèire",
+  "Raimon",
+  "Arnaut",
+  "Eiríkr",
+  "Gunnar",
+  "Hákon",
+  "Ketill"
+ ],
+ "surnames": [
+  "the Bent",
+  "the Red",
+  "Longshank",
+  "Shortheel",
+  "Barefoot",
+  "Broadthumb",
+  "Whitehand",
+  "Crookback",
+  "Ironbrow",
+  "Godefellow",
+  "Hearthward",
+  "Hayward",
+  "at the Yew",
+  "at the Drawwell",
+  "under the Eaves",
+  "of the Mill Dam",
+  "of the Lea",
+  "of the Ford",
+  "le Brun",
+  "le Roux",
+  "le Pelerin",
+  "du Pré",
+  "de la Haye",
+  "de la Barre",
+  "del Pont",
+  "de la Ròca",
+  "del Bosc",
+  "del Prat",
+  "Faber",
+  "Pistor",
+  "Textor",
+  "the Bellringer",
+  "the Fowler",
+  "the Palmer",
+  "the Welsh",
+  "the Norse",
+  "the Quiet",
+  "Buntnose",
+  "Silverbeard",
+  "the Long"
+ ],
+ "trades": {
+  "alehouse": {
+   "role": "ale seller",
+   "calling": "host",
+   "wears": [
+    "{colour} wool kirtle with tucked sleeves",
+    "linen scarf"
+   ],
+   "hat": "scarf"
+  },
+  "castle keep": {
+   "role": "castellan",
+   "calling": "law",
+   "wears": [
+    "{colour} surcoat over mail",
+    "iron helmet"
+   ],
+   "hat": "helmet"
+  },
+  "stone minster": {
+   "role": "minster clerk",
+   "calling": "faith",
+   "wears": [
+    "{colour} wool habit",
+    "linen hood"
+   ],
+   "hat": "hood"
+  },
+  "merchants' guildhall": {
+   "role": "guild factor",
+   "calling": "store",
+   "wears": [
+    "{colour} belted tunic",
+    "round wool cap"
+   ],
+   "hat": "cap"
+  },
+  "armourer's smithy": {
+   "role": "armourer",
+   "calling": "smith",
+   "wears": [
+    "scorched {colour} leather apron over a tunic",
+    "close linen cap"
+   ],
+   "hat": "cap"
+  },
+  "communal bakehouse": {
+   "role": "oven baker",
+   "calling": "baker",
+   "wears": [
+    "{colour} wool tunic under a white apron",
+    "linen cap"
+   ],
+   "hat": "cap"
+  },
+  "cordwainer's booth": {
+   "role": "cordwainer",
+   "calling": "leather",
+   "wears": [
+    "{colour} tunic under a leather apron",
+    "pointed wool hood"
+   ],
+   "hat": "hood"
+  },
+  "woad dyer's house": {
+   "role": "woad dyer",
+   "calling": "cloth",
+   "wears": [
+    "{colour} wool tunic with rolled sleeves",
+    "blue linen scarf"
+   ],
+   "hat": "scarf"
+  },
+  "changer's stonehouse": {
+   "role": "moneychanger",
+   "calling": "money",
+   "wears": [
+    "{colour} wool gown with fur cuffs",
+    "round felt cap"
+   ],
+   "hat": "cap"
+  },
+  "barber's shop": {
+   "role": "barber-surgeon",
+   "calling": "healer",
+   "wears": [
+    "{colour} tunic with a white linen apron",
+    "soft linen cap"
+   ],
+   "hat": "cap"
+  },
+  "wheelwright's shed": {
+   "role": "wheelwright",
+   "calling": "wright",
+   "wears": [
+    "{colour} wool tunic split for kneeling",
+    "leather cap"
+   ],
+   "hat": "cap"
+  },
+  "cottar's hut": {
+   "role": "cottar",
+   "calling": "hand",
+   "wears": [
+    "patched {colour} tunic and wool hose",
+    "close wool hood"
+   ],
+   "hat": "hood"
+  }
+ },
+ "outlying": {
+  "villein's longhouse": {
+   "role": "villein",
+   "calling": "farmer",
+   "wears": [
+    "{colour} homespun tunic belted with cord",
+    "wool hood"
+   ],
+   "hat": "hood"
+  },
+  "demesne barn": {
+   "role": "barn bailiff",
+   "calling": "office",
+   "wears": [
+    "{colour} wool tunic with a short cloak",
+    "felt cap"
+   ],
+   "hat": "cap"
+  },
+  "abbey grange": {
+   "role": "grange keeper",
+   "calling": "dairy",
+   "wears": [
+    "{colour} homespun tunic and linen apron",
+    "linen cap"
+   ],
+   "hat": "cap"
+  },
+  "goose-house": {
+   "role": "gooseherd",
+   "calling": "birds",
+   "wears": [
+    "{colour} wool tunic over cross-gartered hose",
+    "felt cap"
+   ],
+   "hat": "cap"
+  },
+  "pannage lodge": {
+   "role": "swineherd",
+   "calling": "herder",
+   "wears": [
+    "{colour} coarse wool tunic with leather leggings",
+    "wool hood"
+   ],
+   "hat": "hood"
+  },
+  "verderer's lodge": {
+   "role": "verderer",
+   "calling": "wood",
+   "wears": [
+    "{colour} wool cloak clasped at one shoulder",
+    "round felt cap"
+   ],
+   "hat": "cap"
+  },
+  "anchorhold": {
+   "role": "anchorite",
+   "calling": "hermit",
+   "wears": [
+    "{colour} wool habit with a cord belt",
+    "loose wool hood"
+   ],
+   "hat": "hood"
+  },
+  "coalman's earthhouse": {
+   "role": "coalman",
+   "calling": "burner",
+   "wears": [
+    "soot-marked {colour} wool tunic",
+    "low wool cap"
+   ],
+   "hat": "cap"
+  },
+  "fell shieling": {
+   "role": "fell shepherd",
+   "calling": "shepherd",
+   "wears": [
+    "{colour} wool cloak over a short tunic",
+    "deep wool hood"
+   ],
+   "hat": "hood"
+  },
+  "lead mine house": {
+   "role": "lead hewer",
+   "calling": "miner",
+   "wears": [
+    "{colour} tunic with a leather shoulder patch",
+    "leather cap"
+   ],
+   "hat": "cap"
+  },
+  "broken beacon tower": {
+   "role": "beacon ward",
+   "calling": "watch",
+   "wears": [
+    "{colour} wool cloak pinned at the throat",
+    "iron helmet"
+   ],
+   "hat": "helmet"
+  }
+ },
+ "colours": {
+  "madder": "#a6594f",
+  "woad": "#54789b",
+  "russet": "#986c51",
+  "ochre": "#b48b53",
+  "walnut": "#655044",
+  "moss-green": "#72794f",
+  "undyed": "#baaf96",
+  "brick-red": "#9d5144"
+ },
+ "manners": [
+  "wipes both hands on the front of the tunic",
+  "pinches a seam while listening",
+  "counts on the joints of the fingers",
+  "tilts a coin to the light",
+  "nudges the rushes flat with one foot",
+  "pulls the hood low before going out",
+  "rubs a thumb along the table edge",
+  "rests both elbows on the bench",
+  "tucks the sleeve back before reaching",
+  "turns to look whenever the bell sounds"
+ ],
+ "wants": [
+  "A dry roof before winter.",
+  "Enough rye to see out Lent.",
+  "A new pair of soles.",
+  "One day out of the hay without rain.",
+  "A place at the front of the market.",
+  "To hear a bell cast without a crack.",
+  "To keep the pigs out of the beans.",
+  "A good length of undyed wool.",
+  "A lamp that lasts through supper.",
+  "To get the old oven drawing again."
+ ],
+ "gaits": [
+  "soft leather soles in the mud",
+  "a scrape of hobnails and a short step",
+  "a steady tread with a sigh of wool",
+  "two quick steps and then a pause",
+  "a slow step with a stick on stone",
+  "a swish of hose and a heel dragging"
+ ],
+ "houses": {
+  "starts": [
+   "Alderbrae",
+   "Beech",
+   "Birch",
+   "Broom",
+   "Crabapple",
+   "Ewe",
+   "Flax",
+   "Goat",
+   "Haw",
+   "Hedge",
+   "Holly",
+   "Maple",
+   "Martlet",
+   "Plover",
+   "Sallow",
+   "Sorrel",
+   "Teasel",
+   "Yew"
+  ],
+  "ends": [
+   " Bank",
+   " Bottom",
+   " Close",
+   " Covert",
+   " Dingle",
+   " Fell",
+   " Gate",
+   " Green",
+   " Haugh",
+   " Knapp",
+   " Rigg",
+   " Shaw"
+  ]
+ }
+}

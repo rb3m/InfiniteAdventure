@@ -1,0 +1,108 @@
+{
+ "fee": 10,
+ "taught": {
+  "ale seller": {
+   "name": "keeping an alehouse",
+   "stat": "charm",
+   "what": "drawing ale, judging a measure and settling a noisy table",
+   "fee": 8
+  },
+  "castellan": {
+   "name": "holding a court",
+   "stat": "charm",
+   "what": "questioning witnesses, hearing a dispute and keeping order at the bench",
+   "fee": 16
+  },
+  "minster clerk": {
+   "name": "parchment writing",
+   "stat": "wits",
+   "what": "shaping a quill, ruling a page and reading cramped writing"
+  },
+  "guild factor": {
+   "name": "reckoning goods",
+   "stat": "wits",
+   "what": "weights, measures, tallies and bargaining over a whole bale"
+  },
+  "armourer": {
+   "name": "armoury work",
+   "stat": "might",
+   "what": "fitting iron, dressing an edge and judging links and rivets",
+   "fee": 16
+  },
+  "oven baker": {
+   "name": "hearth baking",
+   "stat": "wits",
+   "what": "mixing meal, tending the oven and knowing bread by the sound of its crust",
+   "fee": 6
+  },
+  "cordwainer": {
+   "name": "stitching leather",
+   "stat": "guile",
+   "what": "cutting hide, following a last and pulling a tight seam"
+  },
+  "woad dyer": {
+   "name": "working wool",
+   "stat": "wits",
+   "what": "spinning, judging a dye bath and finishing stout cloth"
+  },
+  "moneychanger": {
+   "name": "assaying coin",
+   "stat": "wits",
+   "what": "weighing coin and spotting clipped edges and thin silver",
+   "fee": 14
+  },
+  "barber-surgeon": {
+   "name": "tending wounds",
+   "stat": "wits",
+   "what": "washing a cut, dressing a scrape and seeing when a wound has turned foul"
+  },
+  "wheelwright": {
+   "name": "shaping ash",
+   "stat": "might",
+   "what": "working with the grain, cutting pegs and dressing spokes",
+   "fee": 8
+  },
+  "cottar": {
+   "name": "dipping rushes",
+   "stat": "guile",
+   "what": "peeling rushes and dipping them evenly in fat",
+   "fee": 6
+  },
+  "villein": {
+   "name": "working strips",
+   "stat": "might",
+   "what": "keeping a furrow straight, judging soil and reaping close to the ground",
+   "fee": 8
+  },
+  "swineherd": {
+   "name": "pannage",
+   "stat": "wits",
+   "what": "finding good mast and keeping pigs together under oaks",
+   "fee": 8
+  },
+  "verderer": {
+   "name": "reading forest sign",
+   "stat": "wits",
+   "what": "reading tracks, browse and broken twigs at the edge of a ride",
+   "fee": 12
+  },
+  "lead hewer": {
+   "name": "sorting ore",
+   "stat": "wits",
+   "what": "recognising lead ore and sorting it from the pale waste rock",
+   "fee": 8
+  }
+ },
+ "secret": [
+  {
+   "name": "lifting wards",
+   "stat": "guile",
+   "what": "opening a lock without its key and judging the play in a stubborn lock",
+   "fee": 18,
+   "opensLocks": true,
+   "tools": "ward picks",
+   "gives": "a roll of ward picks",
+   "words": "lock|ward|burgl|thie[fv]"
+  }
+ ]
+}

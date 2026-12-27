@@ -1,0 +1,222 @@
+{
+ "coin": {
+  "one": "denier",
+  "many": "deniers",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "deniers?": 1,
+   "sous?": 12,
+   "livres?": 240
+  },
+  "things": {
+   "hammered silver denier": 1
+  }
+ },
+ "bank": {
+  "role": "moneychanger",
+  "what": "three-lock strongbox"
+ },
+ "prices": {
+  "hammered silver denier": 1,
+  "leather purse of deniers": 8,
+  "scallop pilgrim badge": 6,
+  "pair of bone dice": 4,
+  "wax tablet diptych": 9,
+  "roll of ward picks": 18,
+  "iron warded padlock": 23,
+  "scrap of vellum parchment": 3,
+  "alder tally stick": 2,
+  "lump of lead ore": 4,
+  "rondel dagger": 44,
+  "antler-handled knife": 20,
+  "oak buckler": 38,
+  "riveted mail coif": 88,
+  "liripipe hood": 17,
+  "pair of wool hose": 14,
+  "pair of leather turnshoes": 21,
+  "strap belt with brass buckle": 12,
+  "dipped rushlight": 1,
+  "iron rushlight clip": 8,
+  "bundle of peeled rushes": 1,
+  "cup of rendered tallow": 2,
+  "rye and barley loaf": 2,
+  "bowl of pea pottage": 3,
+  "jug of small ale": 3,
+  "barley bannock": 2,
+  "salt pork rasher": 3,
+  "iron-gall ink phial": 5,
+  "ash trencher": 4,
+  "lead spindle whorl": 4,
+  "drop spindle": 7,
+  "horn spoon": 4,
+  "iron bodkin arrow": 5,
+  "strip of fulled wool": 7,
+  "bag of rye meal": 2,
+  "old short sword": 90,
+  "forging hammer": 26,
+  "grey whetstone": 8,
+  "heavy fire iron": 14,
+  "hawthorn cudgel": 7,
+  "miner's pickaxe": 18,
+  "ash shepherd's crook": 11,
+  "folded wool blanket": 22,
+  "beeswax candle": 6,
+  "goose quill": 2,
+  "leather awl": 5,
+  "piece of tanned hide": 6,
+  "ball of twine": 3,
+  "billet of seasoned ash": 3,
+  "bar of wrought iron": 9,
+  "bag of barley flour": 3,
+  "turned wooden bowl": 4,
+  "chipped stoneware jug": 5,
+  "stoneware cup": 3,
+  "block of lye soap": 2,
+  "wooden scoop": 3,
+  "wooden shuttle": 4,
+  "withered apple": 1,
+  "wedge of hard cheese": 5,
+  "damp lump of charcoal": 1,
+  "bent iron nail": 1,
+  "flint arrowhead": 3,
+  "fallen crow feather": 1,
+  "mossy flint nodule": 1,
+  "pale river pebble": 1,
+  "tuft of snagged sheep wool": 1,
+  "carved alder twig": 1,
+  "shed antler tine": 3,
+  "carved bone needle-case": 5,
+  "cake of yellow beeswax": 6
+ },
+ "traders": {
+  "ale seller": {
+   "sells": {
+    "a jug of small ale": 5,
+    "a bowl of pea pottage": 5,
+    "a pair of bone dice": 2,
+    "a salt pork rasher": 4
+   },
+   "buys": "ale|pottage|dice|pork|cheese|loaf|bannock|bowl",
+   "till": 42
+  },
+  "guild factor": {
+   "sells": {
+    "a folded wool blanket": 2,
+    "a ball of twine": 3,
+    "a strip of fulled wool": 4,
+    "a strap belt with brass buckle": 2,
+    "a lead spindle whorl": 2,
+    "a stoneware cup": 3,
+    "a block of lye soap": 2
+   },
+   "buys": "hide|wool|twine|belt|soap|cup|blanket|whorl|badge",
+   "till": 72
+  },
+  "armourer": {
+   "sells": {
+    "an old short sword": 1,
+    "a rondel dagger": 1,
+    "an antler-handled knife": 2,
+    "a riveted mail coif": 1,
+    "an oak buckler": 1,
+    "an iron bodkin arrow": 4,
+    "a forging hammer": 1,
+    "a grey whetstone": 2,
+    "a bar of wrought iron": 4,
+    "an iron warded padlock": 2
+   },
+   "buys": "iron|knife|dagger|sword|mail|coif|whetstone|buckler|hammer|padlock",
+   "till": 96
+  },
+  "minster clerk": {
+   "sells": {
+    "a scallop pilgrim badge": 3,
+    "a beeswax candle": 2,
+    "a goose quill": 2,
+    "a scrap of vellum parchment": 3,
+    "an iron-gall ink phial": 2,
+    "a wax tablet diptych": 1,
+    "a cake of yellow beeswax": 2
+   },
+   "buys": "badge|beeswax|candle|quill|ink|parchment|tablet",
+   "till": 40
+  },
+  "oven baker": {
+   "sells": {
+    "a rye and barley loaf": 6,
+    "a barley bannock": 5,
+    "a bag of barley flour": 4
+   },
+   "buys": "flour|loaf|rye|bannock|twine",
+   "till": 35
+  },
+  "cordwainer": {
+   "sells": {
+    "a pair of leather turnshoes": 2,
+    "a leather awl": 2,
+    "a piece of tanned hide": 4,
+    "a strap belt with brass buckle": 2
+   },
+   "buys": "hide|leather|belt|awl|knife|twine",
+   "till": 47
+  },
+  "woad dyer": {
+   "sells": {
+    "a liripipe hood": 2,
+    "a pair of wool hose": 2,
+    "a strip of fulled wool": 3,
+    "a drop spindle": 1
+   },
+   "buys": "wool|hood|hose|spindle|shuttle",
+   "till": 44
+  },
+  "wheelwright": {
+   "sells": {
+    "a billet of seasoned ash": 4,
+    "an ash trencher": 2,
+    "a turned wooden bowl": 2,
+    "a alder tally stick": 3,
+    "an oak buckler": 1
+   },
+   "buys": "ash|wooden|trencher|bowl|tally|buckler|twine",
+   "till": 38
+  },
+  "cottar": {
+   "sells": {
+    "a dipped rushlight": 4,
+    "an iron rushlight clip": 1,
+    "a bundle of peeled rushes": 3,
+    "a cup of rendered tallow": 2
+   },
+   "buys": "rushes|rushlight|tallow|soap|flour|cheese",
+   "till": 18
+  },
+  "villein": {
+   "sells": {
+    "a bag of barley flour": 3,
+    "a bag of rye meal": 4,
+    "a withered apple": 3
+   },
+   "buys": "rye|apple|scoop|flour|pork|knife",
+   "till": 22
+  },
+  "grange keeper": {
+   "sells": {
+    "a wedge of hard cheese": 4,
+    "a chipped stoneware jug": 2,
+    "a horn spoon": 2
+   },
+   "buys": "cheese|jug|spoon|bowl|flour",
+   "till": 27
+  },
+  "lead hewer": {
+   "sells": {
+    "a lump of lead ore": 3,
+    "a miner's pickaxe": 1
+   },
+   "buys": "ore|pickaxe|whetstone|rushlight|tallow",
+   "till": 24
+  }
+ }
+}

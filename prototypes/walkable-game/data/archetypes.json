@@ -1,0 +1,10 @@
+[
+ { "id": "old-country", "name": { "en": "Old country", "es": "Campo antiguo" }, "about": { "en": "Mills, inns and wet lanes, a few hundred years ago", "es": "Molinos, posadas y caminos mojados, hace unos siglos" }, "kit": "old-country" },
+ { "id": "frontier", "name": { "en": "Wild West", "es": "Viejo Oeste" }, "about": { "en": "One dusty street, a saloon, ranches and mines", "es": "Una calle polvorienta, una cantina, ranchos y minas" }, "kit": "frontier" },
+ { "id": "medieval", "name": { "en": "Medieval", "es": "Medieval" }, "about": { "en": "Grass roofs and mud under a stone keep", "es": "Techos de pasto y lodo al pie de una torre de piedra" }, "kit": "medieval" },
+ { "id": "mesoamerica", "name": { "en": "Mesoamerica", "es": "Mesoamérica" }, "about": { "en": "Stucco, adobe and causeways, before any ship came", "es": "Estuco, adobe y calzadas, antes de que llegara ningún barco" }, "kit": "mesoamerica" },
+ { "id": "future-west", "name": { "en": "Future West", "es": "Oeste futuro" }, "about": { "en": "Metal, plastic, neon and debts on somebody else's rock", "es": "Metal, plástico, neón y deudas en una roca ajena" }, "kit": "future-west" },
+ { "id": "victorian", "name": { "en": "Victorian", "es": "Victoriano" }, "about": { "en": "Brick, cobbles, fog and gaslight", "es": "Ladrillo, adoquines, niebla y luz de gas" }, "kit": "victorian" },
+ { "id": "steampunk", "name": { "en": "Steampunk", "es": "Steampunk" }, "about": { "en": "Gaslit brick streets, full of machines that should not exist yet", "es": "Calles de ladrillo a la luz del gas, llenas de máquinas que aún no deberían existir" }, "kit": "victorian", "mix": { "goods": "future-west" }, "from": "future-west" },
+ { "id": "other-history", "name": { "en": "Another history", "es": "Otra historia" }, "about": { "en": "Two old worlds met as neighbours, and stayed", "es": "Dos mundos antiguos se conocieron como vecinos, y se quedaron" }, "kit": "mesoamerica", "mix": { "goods": "medieval" }, "from": "medieval" }
+]

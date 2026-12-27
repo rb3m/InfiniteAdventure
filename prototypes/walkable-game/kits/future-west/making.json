@@ -1,0 +1,177 @@
+{
+ "places": {
+  "a galley stove": "galley stove",
+  "a workbench": "work table|workbench",
+  "a fabricator": "fabricator console"
+ },
+ "recipes": [
+  {
+   "gives": "a bowl of pepper broth",
+   "from": [
+    "a packet of instant noodles",
+    "a pepper sachet"
+   ],
+   "at": "a galley stove",
+   "skill": "galley cooking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 12
+  },
+  {
+   "gives": "a coffee bulb",
+   "from": [
+    "a bag of coffee beans"
+   ],
+   "n": 3,
+   "at": "a galley stove",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 12
+  },
+  {
+   "gives": "a ration bar",
+   "from": [
+    "an algae cake",
+    "some dried greens"
+   ],
+   "n": 3,
+   "at": "a galley stove",
+   "skill": "galley cooking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 35
+  },
+  {
+   "gives": "a rubber gasket",
+   "from": [
+    "a polymer strip"
+   ],
+   "at": "a workbench",
+   "tools": [
+    "a folding multitool"
+   ],
+   "skill": "working sheet plastic",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 18
+  },
+  {
+   "gives": "a cell shunt",
+   "from": [
+    "a length of copper braid",
+    "a ceramic fuse"
+   ],
+   "at": "a fabricator",
+   "tools": [
+    "a folding multitool"
+   ],
+   "skill": "bench fabrication",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 25
+  },
+  {
+   "gives": "a filter puck",
+   "from": [
+    "a polymer strip",
+    "some dried greens"
+   ],
+   "at": "a workbench",
+   "tools": [
+    "a folding multitool"
+   ],
+   "skill": "working sheet plastic",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 25
+  },
+  {
+   "gives": "a coolant ampoule",
+   "from": [
+    "a blue ice sample",
+    "a polymer strip"
+   ],
+   "at": "a fabricator",
+   "skill": "bench fabrication",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 28
+  },
+  {
+   "gives": "a pocket work lamp",
+   "from": [
+    "a charge cell",
+    "a length of copper braid",
+    "a polymer strip"
+   ],
+   "at": "a fabricator",
+   "tools": [
+    "a folding multitool"
+   ],
+   "skill": "bench fabrication",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 55
+  },
+  {
+   "gives": "a red survey tag",
+   "from": [
+    "a polymer strip"
+   ],
+   "n": 2,
+   "at": "a workbench",
+   "tools": [
+    "a folding multitool"
+   ],
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 15
+  },
+  {
+   "gives": "a strip of field seal tape",
+   "from": [
+    "a polymer strip",
+    "a rubber gasket"
+   ],
+   "n": 3,
+   "at": "a workbench",
+   "tools": [
+    "a folding multitool"
+   ],
+   "skill": "working sheet plastic",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 25
+  },
+  {
+   "gives": "a pine seed capsule",
+   "from": [
+    "a dry pine cone",
+    "a polymer strip"
+   ],
+   "n": 2,
+   "at": "a workbench",
+   "tools": [
+    "a folding multitool"
+   ],
+   "skill": "growing under plastic",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 22
+  },
+  {
+   "improves": [
+    "a pocket work lamp",
+    "a folding multitool"
+   ],
+   "at": "a workbench",
+   "tools": [
+    "a strip of field seal tape"
+   ],
+   "skill": "bench fabrication",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 35
+  }
+ ]
+}

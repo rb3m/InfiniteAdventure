@@ -1,0 +1,211 @@
+{
+ "places": {
+  "a clock bench": "clock workbench",
+  "a fitting bench": "iron fitting workbench",
+  "a pie oven": "firebrick bread oven",
+  "a sewing machine": "treadle sewing machine",
+  "a composing desk": "sloped composing desk",
+  "a saw bench": "pitch-dark workbench"
+ },
+ "recipes": [
+  {
+   "gives": "a loaf of brown bread",
+   "from": [
+    "a bag of barley flour"
+   ],
+   "at": "a pie oven",
+   "skill": "pastry baking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 85,
+   "n": 2
+  },
+  {
+   "gives": "a meat pie",
+   "from": [
+    "a bag of barley flour",
+    "a side of bacon"
+   ],
+   "at": "a pie oven",
+   "skill": "pastry baking",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 100,
+   "n": 3
+  },
+  {
+   "gives": "a folded newspaper",
+   "from": [
+    "a printer's ink tin",
+    "a ream of rag paper"
+   ],
+   "at": "a composing desk",
+   "skill": "hand typesetting",
+   "isTrade": true,
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 45,
+   "n": 5
+  },
+  {
+   "gives": "a small leather pouch",
+   "from": [
+    "a piece of tanned hide",
+    "a brass rivet"
+   ],
+   "tools": [
+    "a leather awl",
+    "a waxed thread spool"
+   ],
+   "at": "a sewing machine",
+   "skill": "mantle sewing",
+   "isTrade": true,
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 80
+  },
+  {
+   "gives": "a brass rivet",
+   "from": [
+    "a brass sheet"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a fitting bench",
+   "skill": "bench metalwork",
+   "isTrade": true,
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 50,
+   "n": 5
+  },
+  {
+   "gives": "an iron washer",
+   "from": [
+    "a bar of wrought iron"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a fitting bench",
+   "skill": "bench metalwork",
+   "isTrade": true,
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 55,
+   "n": 5
+  },
+  {
+   "gives": "a brass winding crank",
+   "from": [
+    "a brass sheet"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a fitting bench",
+   "skill": "bench metalwork",
+   "isTrade": true,
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 75,
+   "n": 2
+  },
+  {
+   "gives": "an ash truncheon",
+   "from": [
+    "a billet of seasoned ash",
+    "a ball of twine"
+   ],
+   "tools": [
+    "a horn-handled pocketknife"
+   ],
+   "at": "a saw bench",
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 55
+  },
+  {
+   "gives": "a magnifying glass",
+   "from": [
+    "a glass lens",
+    "a brass sheet"
+   ],
+   "tools": [
+    "an open-ended spanner"
+   ],
+   "at": "a clock bench",
+   "skill": "clock fitting",
+   "isTrade": true,
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 65
+  },
+  {
+   "gives": "a brass oil can",
+   "from": [
+    "a brass sheet",
+    "a bottle of machine oil"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a fitting bench",
+   "skill": "bench metalwork",
+   "isTrade": true,
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 85
+  },
+  {
+   "gives": "a brass pressure gauge",
+   "from": [
+    "a brass sheet",
+    "a glass lens",
+    "a steel spring"
+   ],
+   "tools": [
+    "an open-ended spanner"
+   ],
+   "at": "a clock bench",
+   "skill": "clock fitting",
+   "isTrade": true,
+   "stat": "wits",
+   "hard": "hard",
+   "minutes": 130
+  },
+  {
+   "gives": "a clockwork bird",
+   "from": [
+    "a brass sheet",
+    "a steel spring",
+    "a brass winding crank",
+    "a brass rivet"
+   ],
+   "tools": [
+    "an open-ended spanner"
+   ],
+   "at": "a clock bench",
+   "skill": "clock fitting",
+   "isTrade": true,
+   "stat": "wits",
+   "hard": "hard",
+   "minutes": 170
+  },
+  {
+   "improves": [
+    "an open-ended spanner",
+    "a horn-handled pocketknife",
+    "a woodcutter's hatchet"
+   ],
+   "tools": [
+    "a grey whetstone"
+   ],
+   "skill": "bench metalwork",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 50
+  }
+ ]
+}

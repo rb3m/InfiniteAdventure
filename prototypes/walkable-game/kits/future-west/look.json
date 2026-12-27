@@ -1,0 +1,384 @@
+{
+ "street": "mud",
+ "ground": {
+  "sea": "#a28b77",
+  "town": "#b58971",
+  "farmland": "#ac9f76",
+  "forest": "#8c886b",
+  "heath": "#c17b60"
+ },
+ "leaves": {
+  "town": "#85906e",
+  "farmland": "#96a580",
+  "forest": "#51765f",
+  "heath": "#7e9669"
+ },
+ "plants": {
+  "farmland": "cactus",
+  "forest": "pine",
+  "heath": "cactus",
+  "town": "cactus"
+ },
+ "buildings": {
+  "needle bar": {
+   "wall": "metal",
+   "wallTint": "#86a7bf",
+   "roof": "metal",
+   "roofTint": "#a3a9b5",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "neon",
+    "awning",
+    "dish"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "glow": "#ff76be"
+  },
+  "splice mart": {
+   "wall": "metal",
+   "wallTint": "#dfbc72",
+   "roof": "metal",
+   "roofTint": "#bac0b8",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "awning",
+    "sign"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "seam foundry": {
+   "wall": "metal",
+   "wallTint": "#bb8f82",
+   "roof": "metal",
+   "roofTint": "#a7a4a1",
+   "floor": "metal",
+   "shape": "vault",
+   "extra": [
+    "pipes",
+    "lamp"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "steam counter": {
+   "wall": "metal",
+   "wallTint": "#b2c2a0",
+   "roof": "plastic",
+   "roofTint": "#b0cdd2",
+   "floor": "tile",
+   "shape": "flat",
+   "extra": [
+    "neon",
+    "awning",
+    "pipes"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "glow": "#8cffaa"
+  },
+  "white seal clinic": {
+   "wall": "plastic",
+   "wallTint": "#e3e4d8",
+   "roof": "plastic",
+   "roofTint": "#bdd6dc",
+   "floor": "tile",
+   "shape": "dome",
+   "extra": [
+    "sign",
+    "pipes"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "warrant box": {
+   "wall": "metal",
+   "wallTint": "#bd9f86",
+   "roof": "metal",
+   "roofTint": "#b9b8aa",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "lamp",
+    "dish"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "clearing exchange": {
+   "wall": "metal",
+   "wallTint": "#c3c7b1",
+   "roof": "metal",
+   "roofTint": "#a9b5ad",
+   "floor": "tile",
+   "shape": "terrace",
+   "extra": [
+    "steps",
+    "lamp"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "chapel of the held breath": {
+   "wall": "metal",
+   "wallTint": "#d6c0a4",
+   "roof": "copper",
+   "roofTint": "#c0bc9c",
+   "floor": "tile",
+   "shape": "vault",
+   "extra": [
+    "bell",
+    "steps"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "windows": "tall"
+  },
+  "wheel and thrust garage": {
+   "wall": "metal",
+   "wallTint": "#bb9c77",
+   "roof": "metal",
+   "roofTint": "#acaba1",
+   "floor": "metal",
+   "shape": "vault",
+   "extra": [
+    "pipes",
+    "awning",
+    "wheel"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "hourly pods": {
+   "wall": "plastic",
+   "wallTint": "#b4a7c4",
+   "roof": "metal",
+   "roofTint": "#aaa9ba",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "neon",
+    "awning"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "glow": "#a29fff"
+  },
+  "panelwright stall": {
+   "wall": "metal",
+   "wallTint": "#96b8ae",
+   "roof": "metal",
+   "roofTint": "#b8b8ac",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "awning",
+    "lamp"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "stack home": {
+   "wall": "metal",
+   "wallTint": "#bd938f",
+   "roof": "metal",
+   "roofTint": "#c2b4a7",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "pipes",
+    "awning"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "rib greenhouse": {
+   "wall": "plastic",
+   "wallTint": "#bbd5c1",
+   "roof": "plastic",
+   "roofTint": "#d3e2c5",
+   "floor": "metal",
+   "shape": "dome",
+   "extra": [
+    "pipes",
+    "garden"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "green broth tanks": {
+   "wall": "metal",
+   "wallTint": "#a4c7ab",
+   "roof": "plastic",
+   "roofTint": "#bacfc6",
+   "floor": "metal",
+   "shape": "tank",
+   "extra": [
+    "pipes",
+    "lamp"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "windows": "none"
+  },
+  "dew works": {
+   "wall": "metal",
+   "wallTint": "#afc1cf",
+   "roof": "metal",
+   "roofTint": "#c1cbce",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "pipes",
+    "lamp"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "drone shepherd hut": {
+   "wall": "metal",
+   "wallTint": "#bdb788",
+   "roof": "metal",
+   "roofTint": "#abb3a1",
+   "floor": "metal",
+   "shape": "vault",
+   "extra": [
+    "dish",
+    "awning"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "spore and seed station": {
+   "wall": "metal",
+   "wallTint": "#a0b7a3",
+   "roof": "plastic",
+   "roofTint": "#b5c3aa",
+   "floor": "metal",
+   "shape": "vault",
+   "extra": [
+    "pipes",
+    "dish"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "salvage lean-to": {
+   "wall": "metal",
+   "wallTint": "#c4a385",
+   "roof": "metal",
+   "roofTint": "#b4aaa1",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "awning",
+    "pipes"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "downed survey lander": {
+   "wall": "metal",
+   "wallTint": "#bcc7c9",
+   "roof": "metal",
+   "roofTint": "#aebcbc",
+   "floor": "metal",
+   "shape": "dome",
+   "extra": [
+    "dish",
+    "pipes"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "windows": "none"
+  },
+  "needle watch hut": {
+   "wall": "metal",
+   "wallTint": "#99ad98",
+   "roof": "metal",
+   "roofTint": "#acb69d",
+   "floor": "metal",
+   "shape": "vault",
+   "extra": [
+    "dish",
+    "awning"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "blue ice bore": {
+   "wall": "metal",
+   "wallTint": "#b4c3ca",
+   "roof": "metal",
+   "roofTint": "#adb7bc",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "headframe",
+    "pipes"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "shortwave relay": {
+   "wall": "metal",
+   "wallTint": "#c7c5b8",
+   "roof": "metal",
+   "roofTint": "#c2c6c3",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "dish",
+    "lamp"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "windows": "none"
+  },
+  "sun bank array": {
+   "wall": "metal",
+   "wallTint": "#afbecb",
+   "roof": "metal",
+   "roofTint": "#8ca8c5",
+   "floor": "metal",
+   "shape": "flat",
+   "extra": [
+    "pipes",
+    "sign"
+   ],
+   "trim": "iron",
+   "door": "metal"
+  },
+  "last charge stop": {
+   "wall": "metal",
+   "wallTint": "#cda48e",
+   "roof": "metal",
+   "roofTint": "#acb3b9",
+   "floor": "metal",
+   "shape": "vault",
+   "extra": [
+    "neon",
+    "awning",
+    "pipes"
+   ],
+   "trim": "iron",
+   "door": "metal",
+   "glow": "#ff795f"
+  }
+ },
+ "cloth": {
+  "teal": "#417571",
+  "plum": "#754e68",
+  "sand": "#b9a182",
+  "rust": "#a15d47",
+  "olive": "#747a56",
+  "navy": "#424f69",
+  "amber": "#c48f46",
+  "grey": "#808791",
+  "black": "#303038",
+  "white": "#e9e5db"
+ }
+}

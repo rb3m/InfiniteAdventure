@@ -1,0 +1,274 @@
+{
+ "street": "plaster",
+ "ground": {
+  "sea": "#86aeb0",
+  "town": "#e1cdb0",
+  "farmland": "#8a7757",
+  "forest": "#7d7251",
+  "heath": "#c39673"
+ },
+ "leaves": {
+  "town": "#809250",
+  "farmland": "#91a24e",
+  "forest": "#426b42",
+  "heath": "#819166"
+ },
+ "plants": {
+  "heath": "agave"
+ },
+ "buildings": {
+  "pulque house": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": [
+    "awning",
+    "jars"
+   ],
+   "shape": "hip"
+  },
+  "pochteca lodge": {
+   "wall": "stucco",
+   "wallTint": "#eee0bf",
+   "roof": "stucco",
+   "roofTint": "#e2d0ac",
+   "floor": "stucco",
+   "windows": "none",
+   "shape": "flat",
+   "extra": "awning"
+  },
+  "copper hearth": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "jars",
+   "shape": "hip"
+  },
+  "copal platform": {
+   "wall": "stucco",
+   "wallTint": "#eee0bf",
+   "roof": "stucco",
+   "roofTint": "#e2d0ac",
+   "floor": "stucco",
+   "windows": "none",
+   "shape": "stepped"
+  },
+  "tortilla hearth": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "awning",
+   "shape": "hip"
+  },
+  "cedar shaper's yard": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "logs",
+   "shape": "hip"
+  },
+  "patio house": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "garden",
+   "shape": "hip"
+  },
+  "calpulli house": {
+   "wall": "stucco",
+   "wallTint": "#eee0bf",
+   "roof": "stucco",
+   "roofTint": "#e2d0ac",
+   "floor": "stucco",
+   "windows": "none",
+   "shape": "flat",
+   "extra": [
+    "banner",
+    "steps"
+   ]
+  },
+  "telpochcalli": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "palisade",
+   "shape": "hip"
+  },
+  "temazcal": {
+   "wall": "stucco",
+   "wallTint": "#eee0bf",
+   "roof": "stucco",
+   "roofTint": "#e2d0ac",
+   "floor": "stucco",
+   "windows": "none",
+   "shape": "dome",
+   "extra": "jars"
+  },
+  "amate court": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "porch",
+   "shape": "hip"
+  },
+  "feather mosaic house": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "banner",
+   "shape": "hip"
+  },
+  "slip pot court": {
+   "wall": "plaster",
+   "wallTint": "#d39e7d",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "jars",
+   "shape": "hip"
+  },
+  "milpa house": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "garden",
+   "shape": "hip"
+  },
+  "cuezcomate": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "shape": "round",
+   "extra": "jars"
+  },
+  "turkey roost house": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "palisade",
+   "shape": "hip"
+  },
+  "dog keeper's yard": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "palisade",
+   "shape": "hip"
+  },
+  "honey shelter": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "jars",
+   "shape": "hip"
+  },
+  "dyewood shelter": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "logs",
+   "shape": "hip"
+  },
+  "ceiba temple": {
+   "wall": "ashlar",
+   "wallTint": "#c5ad91",
+   "roof": "stucco",
+   "roofTint": "#dfcaab",
+   "floor": "ashlar",
+   "windows": "none",
+   "shape": "stepped"
+  },
+  "copal drying shelter": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "shape": "hip"
+  },
+  "obsidian mine": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "palisade",
+   "shape": "hip"
+  },
+  "tequesquite salt works": {
+   "wall": "plaster",
+   "wallTint": "#cfaa83",
+   "roof": "thatch",
+   "roofTint": "#c8b078",
+   "floor": "mud",
+   "windows": "none",
+   "extra": "jars",
+   "shape": "hip"
+  },
+  "ridge watch post": {
+   "wall": "stucco",
+   "wallTint": "#eee0bf",
+   "roof": "stucco",
+   "roofTint": "#e2d0ac",
+   "floor": "stucco",
+   "windows": "none",
+   "shape": "flat",
+   "extra": "banner"
+  }
+ },
+ "cloth": {
+  "cochineal": "#ae4c54",
+  "indigo": "#4b647d",
+  "ochre": "#b88b49",
+  "cream": "#e4d5b4",
+  "brown": "#866044",
+  "green": "#69876b",
+  "red": "#a65343",
+  "white": "#eee4cf"
+ }
+}

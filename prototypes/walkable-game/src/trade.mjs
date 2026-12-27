@@ -317,9 +317,11 @@ export function tradeFaults(trade, { data, things, thingName, story, folk } = {}
   for (const k of ["start", "peace"]) if (!isWhole(coin[k])) out.push(`coin.${k} must be a whole number`);
   if (!isList(coin.units) || !Object.keys(coin.units).length || !Object.values(coin.units).every(isWhole)) out.push("coin.units must give each coin's words and what it is worth"); else for (const w of Object.keys(coin.units)) try { new RegExp(w); } catch { out.push(`"${w}" cannot be read as words for a coin`); }
   for (const [k, n] of [...Object.entries(prices), ...Object.entries(coin.things ?? {})]) if (!isWhole(n)) out.push(`${k} needs a price that is a whole number`);
-  if (keeps !== undefined && (!isText(keeps?.role) || !isText(keeps.what))) out.push("bank needs the role of whoever keeps the money, and what they keep it in"); else if (keeps && data && !data.people.some((p) => p.role === keeps.role)) out.push(`there is no ${keeps.role} to keep the money`);
+  // Work is known if somebody does it here, or would in another town or out on the land.
+  const isDone = (role) => [...(data?.people ?? []), ...Object.values(folk?.trades ?? {}), ...Object.values(folk?.outlying ?? {})].some((p) => p?.role === role);
+  if (keeps !== undefined && (!isText(keeps?.role) || !isText(keeps.what))) out.push("bank needs the role of whoever keeps the money, and what they keep it in"); else if (keeps && data && !isDone(keeps.role)) out.push(`there is no ${keeps.role} to keep the money`);
   for (const [role, t] of Object.entries(traders)) {
-    if (data && !data.people.some((p) => p.role === role) && !Object.values(folk?.trades ?? {}).some((t) => t?.role === role)) out.push(`there is no ${role} to trade`);
+    if (data && !isDone(role)) out.push(`there is no ${role} to trade`);
     if (!isList(t?.sells) || !isText(t.buys) || !isWhole(t.till)) { out.push(`the ${role} needs what they sell, what they buy and a till`); continue; }
     try { new RegExp(t.buys); } catch { out.push(`what the ${role} buys cannot be read as words to look for`); }
     for (const [kind, n] of Object.entries(t.sells)) {

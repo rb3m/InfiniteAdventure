@@ -1,0 +1,4189 @@
+{
+ "things": {
+  "cloth purse of cacao": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#e6d6a8",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "cloth",
+      "colour": "#e6d6a8",
+      "size": [
+       11,
+       10,
+       7
+      ],
+      "at": [
+       0,
+       5,
+       0
+      ],
+      "rough": 0.24
+     },
+     {
+      "op": "lump",
+      "stuff": "cloth",
+      "colour": "#c5ab79",
+      "size": [
+       5,
+       3.5,
+       4.5
+      ],
+      "at": [
+       0,
+       10,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#af5740",
+      "path": [
+       [
+        -2,
+        9,
+        0
+       ],
+       [
+        0,
+        9,
+        2
+       ],
+       [
+        2,
+        9,
+        0
+       ],
+       [
+        0,
+        9,
+        -2
+       ]
+      ],
+      "thick": 0.37,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#af5740",
+      "path": [
+       [
+        0,
+        9,
+        2
+       ],
+       [
+        2,
+        8.7,
+        3
+       ],
+       [
+        3.1,
+        7.1,
+        3.1
+       ]
+      ],
+      "thick": 0.21
+     }
+    ]
+   },
+   "look": "A squat cotton purse bulges under a tight cord, with the corners tucked in. The dry beans rattle in short bursts when it is shaken."
+  },
+  "cacao bean": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#654333",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#654333",
+      "size": [
+       2.9,
+       0.95,
+       1.48
+      ],
+      "at": [
+       0,
+       0.5,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#493025",
+      "path": [
+       [
+        -1.24,
+        0.63,
+        0
+       ],
+       [
+        0,
+        0.96,
+        0
+       ],
+       [
+        1.24,
+        0.63,
+        0
+       ]
+      ],
+      "thick": 0.075
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#93694b",
+      "size": [
+       0.66,
+       0.42,
+       0.61
+      ],
+      "at": [
+       -1,
+       0.48,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The rough shell is brown with a faint dusty bloom. A seam runs from end to end and the narrow tip is a little paler."
+  },
+  "cotton mantle": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#e6d6a8",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "cloth",
+      "colour": "#e6d6a8",
+      "outline": [
+       [
+        -17,
+        -12
+       ],
+       [
+        17,
+        -12
+       ],
+       [
+        17,
+        12
+       ],
+       [
+        -17,
+        12
+       ]
+      ],
+      "thick": 2.2,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "cloth",
+      "colour": "#d6c08b",
+      "outline": [
+       [
+        -16.7,
+        -11.7
+       ],
+       [
+        16.7,
+        -11.7
+       ],
+       [
+        16.7,
+        11.7
+       ],
+       [
+        -16.7,
+        11.7
+       ]
+      ],
+      "thick": 0.72,
+      "at": [
+       0,
+       2.04,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "cloth",
+      "colour": "#af5740",
+      "outline": [
+       [
+        -16.9,
+        -1.05
+       ],
+       [
+        16.9,
+        -1.05
+       ],
+       [
+        16.9,
+        1.05
+       ],
+       [
+        -16.9,
+        1.05
+       ]
+      ],
+      "thick": 0.24,
+      "at": [
+       0,
+       2.69,
+       8
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "cloth",
+      "colour": "#af5740",
+      "outline": [
+       [
+        -16.9,
+        -0.48
+       ],
+       [
+        16.9,
+        -0.48
+       ],
+       [
+        16.9,
+        0.48
+       ],
+       [
+        -16.9,
+        0.48
+       ]
+      ],
+      "thick": 0.22,
+      "at": [
+       0,
+       2.69,
+       5.7
+      ]
+     },
+     {
+      "op": "strands",
+      "stuff": "cloth",
+      "colour": "#ceb683",
+      "at": [
+       0,
+       0.7,
+       11.8
+      ],
+      "bundle": true,
+      "count": 34,
+      "length": 32,
+      "spread": 1.28,
+      "thick": 0.07,
+      "curl": 0.43
+     }
+    ]
+   },
+   "look": "The tight cream weave feels soft at the folds and rougher at the edge. Red bands run across the folded cloth, above a short cream fringe."
+  },
+  "tortilla": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#dfbd78",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#dfbd78",
+      "outline": [
+       [
+        6,
+        0
+       ],
+       [
+        4.7,
+        4.5
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        -4.2,
+        4.8
+       ],
+       [
+        -6,
+        0
+       ],
+       [
+        -4.6,
+        -4.4
+       ],
+       [
+        0,
+        -5.9
+       ],
+       [
+        4.8,
+        -4.4
+       ]
+      ],
+      "thick": 0.32,
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "smooth": true
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#915b38",
+      "round": 0.92,
+      "thick": 0.05,
+      "at": [
+       1.8,
+       0.28,
+       1.8
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#a87545",
+      "round": 0.58,
+      "thick": 0.06,
+      "at": [
+       -2.1,
+       0.28,
+       -1.1
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#9f6e40",
+      "round": 0.46,
+      "thick": 0.06,
+      "at": [
+       -1,
+       0.28,
+       3.8
+      ]
+     }
+    ]
+   },
+   "look": "The edge is thin and a little uneven. Dark freckles mark the pale maize, and there is still a smell of warm flour."
+  },
+  "packet of maize kernels": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#a38e51",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#a38e51",
+      "outline": [
+       [
+        -5,
+        -3
+       ],
+       [
+        4,
+        -3.4
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        4,
+        3.4
+       ],
+       [
+        -5,
+        3
+       ]
+      ],
+      "thick": 0.45,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#d7ac52",
+      "size": [
+       8,
+       3.55,
+       5.2
+      ],
+      "at": [
+       0,
+       1.54,
+       0
+      ],
+      "rough": 0.85
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#f2c570",
+      "size": [
+       1.3,
+       1.3,
+       1.13
+      ],
+      "at": [
+       -2.65,
+       2.6,
+       0.95
+      ],
+      "row": {
+       "n": 5,
+       "step": [
+        1.27,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c2a971",
+      "path": [
+       [
+        -5,
+        0.48,
+        -2.9
+       ],
+       [
+        -5,
+        1.8,
+        0
+       ],
+       [
+        -5,
+        0.48,
+        2.9
+       ]
+      ],
+      "thick": 0.35
+     }
+    ]
+   },
+   "look": "A folded husk cups a small heap of hard yellow kernels. The husk crackles as it bends, and the kernels are pale at their tips."
+  },
+  "packet of dried beans": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#93804c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#93804c",
+      "outline": [
+       [
+        -5,
+        -3
+       ],
+       [
+        4,
+        -3.4
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        4,
+        3.4
+       ],
+       [
+        -5,
+        3
+       ]
+      ],
+      "thick": 0.48,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#4f3232",
+      "size": [
+       8,
+       3.1,
+       5.3
+      ],
+      "at": [
+       0,
+       1.44,
+       0
+      ],
+      "rough": 0.73
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#aa6860",
+      "size": [
+       1.7,
+       1,
+       1.25
+      ],
+      "at": [
+       -2.4,
+       2.63,
+       1.06
+      ],
+      "row": {
+       "n": 4,
+       "step": [
+        1.65,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#d9c49a",
+      "path": [
+       [
+        -3,
+        2.75,
+        1.52
+       ],
+       [
+        2.5,
+        2.76,
+        1.52
+       ]
+      ],
+      "thick": 0.1
+     }
+    ]
+   },
+   "look": "A folded leaf holds hard mottled beans, each with a pale eye at the curve. They click against one another as the leaf flexes."
+  },
+  "bean tamal": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#9c8e50",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#9c8e50",
+      "size": [
+       14,
+       4.8,
+       5.5
+      ],
+      "at": [
+       0,
+       2.4,
+       0
+      ],
+      "rough": 0.38
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#bcab68",
+      "outline": [
+       [
+        -5,
+        -2.1
+       ],
+       [
+        6,
+        -2.1
+       ],
+       [
+        7,
+        0
+       ],
+       [
+        6,
+        2.1
+       ],
+       [
+        -5,
+        2.1
+       ]
+      ],
+      "thick": 0.54,
+      "at": [
+       0,
+       3.53,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#e1bb83",
+      "size": [
+       4,
+       2.4,
+       4.2
+      ],
+      "at": [
+       5.8,
+       2.7,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#593a35",
+      "size": [
+       1.2,
+       1,
+       1
+      ],
+      "at": [
+       7.24,
+       3.16,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        -2,
+        3,
+        2.4
+       ],
+       [
+        -2,
+        4.27,
+        0
+       ],
+       [
+        -2,
+        3,
+        -2.4
+       ],
+       [
+        -2,
+        0.45,
+        0
+       ]
+      ],
+      "thick": 0.31,
+      "closed": true
+     }
+    ]
+   },
+   "look": "The husk is soft and steamy, with ribs that show through the damp. A fold at one end parts just enough to show pale masa and dark beans."
+  },
+  "jar of pulque": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#af5740",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#af5740",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        5.76,
+        0
+       ],
+       [
+        9,
+        4.8
+       ],
+       [
+        8.459999999999999,
+        9.6
+       ],
+       [
+        5.67,
+        12.48
+       ],
+       [
+        5.58,
+        16
+       ],
+       [
+        4.7700000000000005,
+        16
+       ],
+       [
+        4.68,
+        12.48
+       ],
+       [
+        7.290000000000001,
+        9.44
+       ],
+       [
+        7.83,
+        4.8
+       ],
+       [
+        4.5,
+        1.12
+       ],
+       [
+        0,
+        1.12
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#d98c61",
+      "profile": [
+       [
+        5.62,
+        15.68
+       ],
+       [
+        5.7,
+        15.799999999999999
+       ],
+       [
+        5.7,
+        16.099999999999998
+       ],
+       [
+        5.62,
+        16.22
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#74835a",
+      "round": 6,
+      "thick": 0.4,
+      "at": [
+       0,
+       15.96,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        5.58,
+        15.78,
+        0
+       ],
+       [
+        0,
+        15.78,
+        5.58
+       ],
+       [
+        -5.58,
+        15.78,
+        0
+       ],
+       [
+        0,
+        15.78,
+        -5.58
+       ]
+      ],
+      "thick": 0.28,
+      "closed": true
+     }
+    ]
+   },
+   "look": "The red clay is cool and a little damp below the neck. A folded leaf seals the rim, with a hint of sour maguey at the knot."
+  },
+  "cup of cacao": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#a26c48",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#a26c48",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.6479999999999997,
+        0
+       ],
+       [
+        4.608,
+        1.6560000000000001
+       ],
+       [
+        6.4,
+        7.2
+       ],
+       [
+        5.632000000000001,
+        7.2
+       ],
+       [
+        3.968,
+        2.16
+       ],
+       [
+        2.8160000000000003,
+        1.1520000000000001
+       ],
+       [
+        0,
+        1.1520000000000001
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#af5740",
+      "profile": [
+       [
+        6.22,
+        6.8
+       ],
+       [
+        6.3,
+        6.92
+       ],
+       [
+        6.3,
+        7.08
+       ],
+       [
+        6.22,
+        7.2
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#53322b",
+      "round": 5.4,
+      "thick": 0.36,
+      "at": [
+       0,
+       6.1,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "plant",
+      "colour": "#a57854",
+      "size": [
+       0.9,
+       0.46,
+       0.9
+      ],
+      "at": [
+       4.85,
+       6.44,
+       0
+      ],
+      "ring": {
+       "n": 12,
+       "radius": 4.85
+      }
+     }
+    ]
+   },
+   "look": "The low cup has a red band and a dark brown ring just inside it. Small bubbles catch along the edge of the cacao, which smells earthy and bitter."
+  },
+  "obsidian knife": {
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#322b31",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#322b31",
+      "outline": [
+       [
+        -1,
+        -2.4
+       ],
+       [
+        7,
+        -3.2
+       ],
+       [
+        14,
+        -1.9
+       ],
+       [
+        17,
+        0
+       ],
+       [
+        14,
+        1.9
+       ],
+       [
+        7,
+        3.2
+       ],
+       [
+        -1,
+        2.4
+       ]
+      ],
+      "thick": 0.66,
+      "at": [
+       0,
+       0.38,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#56515b",
+      "outline": [
+       [
+        0,
+        -1.8
+       ],
+       [
+        9,
+        -2.15
+       ],
+       [
+        15,
+        0
+       ],
+       [
+        9,
+        1.65
+       ],
+       [
+        0,
+        1.8
+       ]
+      ],
+      "thick": 0.24,
+      "at": [
+       0,
+       0.98,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "path": [
+       [
+        -10,
+        0.9,
+        0
+       ],
+       [
+        -5,
+        0.87,
+        0
+       ],
+       [
+        1,
+        0.87,
+        0
+       ]
+      ],
+      "thick": [
+       1.32,
+       1.21,
+       0.9
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        -2,
+        0.95,
+        1.27
+       ],
+       [
+        -2,
+        2.02,
+        0
+       ],
+       [
+        -2,
+        0.95,
+        -1.27
+       ],
+       [
+        -2,
+        0.01,
+        0
+       ]
+      ],
+      "thick": 0.24,
+      "closed": true
+     }
+    ]
+   },
+   "look": "The black blade shines along the broad flakes and goes pale at the thin edge. A binding of dry fibre grips the dark wooden handle."
+  },
+  "short macuahuitl": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#90623c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "outline": [
+       [
+        -20,
+        -1.3
+       ],
+       [
+        -8,
+        -1.4
+       ],
+       [
+        -5,
+        -3.1
+       ],
+       [
+        18,
+        -3.3
+       ],
+       [
+        20,
+        -2.4
+       ],
+       [
+        20,
+        2.4
+       ],
+       [
+        18,
+        3.3
+       ],
+       [
+        -5,
+        3.1
+       ],
+       [
+        -8,
+        1.4
+       ],
+       [
+        -20,
+        1.3
+       ]
+      ],
+      "thick": 1.65,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#322b31",
+      "outline": [
+       [
+        -5,
+        -2.7
+       ],
+       [
+        -3,
+        -4.55
+       ],
+       [
+        -0.7,
+        -4.55
+       ],
+       [
+        0,
+        -2.7
+       ]
+      ],
+      "thick": 1.04,
+      "at": [
+       0,
+       0.35,
+       0
+      ],
+      "row": {
+       "n": 5,
+       "step": [
+        4.4,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#3e3842",
+      "outline": [
+       [
+        -5,
+        2.7
+       ],
+       [
+        -3,
+        4.55
+       ],
+       [
+        -0.7,
+        4.55
+       ],
+       [
+        0,
+        2.7
+       ]
+      ],
+      "thick": 1.04,
+      "at": [
+       0,
+       0.35,
+       0
+      ],
+      "row": {
+       "n": 5,
+       "step": [
+        4.4,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#b89159",
+      "outline": [
+       [
+        -3.2,
+        -1.32
+       ],
+       [
+        3.2,
+        -1.32
+       ],
+       [
+        3.2,
+        1.32
+       ],
+       [
+        -3.2,
+        1.32
+       ]
+      ],
+      "thick": 0.29,
+      "at": [
+       -15.2,
+       1.5,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "A broad wooden paddle has black obsidian teeth along both edges. Its grip is narrow and dark, and the teeth catch the light in small hard flashes."
+  },
+  "atlatl dart foreshaft": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#90623c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "path": [
+       [
+        -19,
+        0.55,
+        0
+       ],
+       [
+        -10,
+        0.62,
+        0
+       ],
+       [
+        4,
+        0.7,
+        0
+       ],
+       [
+        13,
+        0.67,
+        0
+       ]
+      ],
+      "thick": [
+       0.48,
+       0.64,
+       0.57,
+       0.45
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#322b31",
+      "outline": [
+       [
+        11,
+        -1
+       ],
+       [
+        14,
+        -1.35
+       ],
+       [
+        19,
+        0
+       ],
+       [
+        14,
+        1.35
+       ],
+       [
+        11,
+        1
+       ]
+      ],
+      "thick": 0.48,
+      "at": [
+       0,
+       0.45,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        10,
+        0.7,
+        0.58
+       ],
+       [
+        10,
+        1.3,
+        0
+       ],
+       [
+        10,
+        0.7,
+        -0.58
+       ],
+       [
+        10,
+        0.1,
+        0
+       ]
+      ],
+      "thick": 0.19,
+      "closed": true
+     }
+    ]
+   },
+   "look": "A slim wooden forepiece tapers to a socket end, with a black point at the other. The dry lashing stands in ridges under a fingertip."
+  },
+  "copper axe": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#90623c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "path": [
+       [
+        -16,
+        1,
+        -3
+       ],
+       [
+        -8,
+        1,
+        -1
+       ],
+       [
+        4,
+        1,
+        0
+       ],
+       [
+        11,
+        1,
+        1
+       ]
+      ],
+      "thick": [
+       1.14,
+       1.28,
+       1.38
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "gold",
+      "colour": "#bd7450",
+      "outline": [
+       [
+        3,
+        -0.2
+       ],
+       [
+        5,
+        1.5
+       ],
+       [
+        4,
+        7.4
+       ],
+       [
+        7.5,
+        8.6
+       ],
+       [
+        12,
+        8.1
+       ],
+       [
+        10.5,
+        2
+       ],
+       [
+        13,
+        0
+       ]
+      ],
+      "thick": 1.15,
+      "at": [
+       0,
+       0.4,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#aa8656",
+      "path": [
+       [
+        7,
+        1,
+        1.45
+       ],
+       [
+        7,
+        2.25,
+        0.04
+       ],
+       [
+        7,
+        1,
+        -1.35
+       ],
+       [
+        7,
+        0.06,
+        0.04
+       ]
+      ],
+      "thick": 0.32,
+      "closed": true
+     }
+    ]
+   },
+   "look": "The blunt back of the copper head is dark, with a warm shine on the broad edge. The haft bends slightly below the head and fills the palm."
+  },
+  "woven sling": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#9b743b",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#9b743b",
+      "outline": [
+       [
+        -5,
+        0
+       ],
+       [
+        -3,
+        -2
+       ],
+       [
+        2.5,
+        -2
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        -2.5,
+        2
+       ]
+      ],
+      "thick": 0.75,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        -4.5,
+        0.42,
+        0
+       ],
+       [
+        -9,
+        0.42,
+        0
+       ],
+       [
+        -13,
+        0.42,
+        -3
+       ],
+       [
+        -17,
+        0.42,
+        -4
+       ]
+      ],
+      "thick": 0.26
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#ab8a55",
+      "path": [
+       [
+        -17,
+        0.42,
+        -4
+       ],
+       [
+        -19.8,
+        0.42,
+        -4.2
+       ],
+       [
+        -19.8,
+        0.42,
+        -2
+       ],
+       [
+        -17,
+        0.42,
+        -4
+       ]
+      ],
+      "thick": 0.24
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#b28e52",
+      "path": [
+       [
+        4.5,
+        0.42,
+        0
+       ],
+       [
+        8,
+        0.42,
+        1
+       ],
+       [
+        12,
+        0.42,
+        3
+       ],
+       [
+        18,
+        0.42,
+        3
+       ]
+      ],
+      "thick": 0.26
+     }
+    ]
+   },
+   "look": "Two maguey cords run from a shallow woven cradle. One ends in a small loop, and the other feels rough where the fibres spread at the tip."
+  },
+  "copper bolt-pin": {
+   "recipe": {
+    "stuff": "gold",
+    "colour": "#bd7450",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "gold",
+      "colour": "#bd7450",
+      "path": [
+       [
+        -4,
+        0.67,
+        0
+       ],
+       [
+        3,
+        0.67,
+        0
+       ],
+       [
+        5,
+        0.59,
+        0
+       ]
+      ],
+      "thick": [
+       0.72,
+       0.55,
+       0.38
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "gold",
+      "colour": "#956b4a",
+      "path": [
+       [
+        -4,
+        0.67,
+        0
+       ],
+       [
+        -5.5,
+        0.67,
+        1.1
+       ],
+       [
+        -7,
+        0.67,
+        0
+       ],
+       [
+        -5.5,
+        0.67,
+        -1.1
+       ]
+      ],
+      "thick": 0.47,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        -6,
+        0.59,
+        0.12
+       ],
+       [
+        -8,
+        0.63,
+        1.6
+       ],
+       [
+        -9,
+        0.61,
+        0
+       ],
+       [
+        -7,
+        0.59,
+        -0.4
+       ]
+      ],
+      "thick": 0.18,
+      "closed": true
+     }
+    ]
+   },
+   "look": "The pin is warm brown where fingers turn it and green in the crease below the head. A loop of coarse fibre slips through the eye."
+  },
+  "pair of bone seal picks": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#ab8751",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#ab8751",
+      "outline": [
+       [
+        -4,
+        -1.14
+       ],
+       [
+        4,
+        -1.14
+       ],
+       [
+        4,
+        1.14
+       ],
+       [
+        -4,
+        1.14
+       ]
+      ],
+      "thick": 0.76,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "bone",
+      "colour": "#e6d6a8",
+      "path": [
+       [
+        -6,
+        0.74,
+        -0.58
+       ],
+       [
+        -2,
+        0.76,
+        -0.58
+       ],
+       [
+        2,
+        0.76,
+        -0.58
+       ],
+       [
+        6,
+        0.65,
+        -0.48
+       ],
+       [
+        7,
+        0.8,
+        0.1
+       ]
+      ],
+      "thick": [
+       0.28,
+       0.31,
+       0.24,
+       0.08
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "bone",
+      "colour": "#c8b79c",
+      "outline": [
+       [
+        -6,
+        0.3
+       ],
+       [
+        3,
+        0.3
+       ],
+       [
+        6,
+        0.45
+       ],
+       [
+        7,
+        0.76
+       ],
+       [
+        4,
+        1.01
+       ],
+       [
+        -6,
+        0.88
+       ]
+      ],
+      "thick": 0.24,
+      "at": [
+       0,
+       0.71,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "cloth",
+      "colour": "#af5740",
+      "outline": [
+       [
+        -0.72,
+        -1.22
+       ],
+       [
+        0.72,
+        -1.22
+       ],
+       [
+        0.72,
+        1.22
+       ],
+       [
+        -0.72,
+        1.22
+       ]
+      ],
+      "thick": 0.25,
+      "at": [
+       -0.25,
+       1.01,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "Two pale bone slivers lie against a narrow fibre wrap. One tip bends like a thorn, and the other is flat enough to slide under a knot."
+  },
+  "obsidian nodule": {
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#51484b",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "stone",
+      "colour": "#51484b",
+      "size": [
+       8,
+       5.7,
+       7
+      ],
+      "at": [
+       0,
+       3,
+       0
+      ],
+      "cuts": 9,
+      "rough": 0.32
+     },
+     {
+      "op": "lump",
+      "stuff": "stone",
+      "colour": "#322b31",
+      "size": [
+       6,
+       3.9,
+       4
+      ],
+      "at": [
+       1.8,
+       3.7,
+       0.65
+      ],
+      "cuts": 7
+     },
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#6a6063",
+      "outline": [
+       [
+        0,
+        -1.5
+       ],
+       [
+        3.65,
+        -1.38
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        1.2,
+        2
+       ]
+      ],
+      "thick": 0.75,
+      "at": [
+       0,
+       4.05,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -18
+      ]
+     }
+    ]
+   },
+   "look": "A dusty grey skin covers most of the lump. Where the skin breaks, smooth black faces reflect the light in crooked patches."
+  },
+  "copal nodules": {
+   "recipe": {
+    "stuff": "wax",
+    "colour": "#d6af68",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "wax",
+      "colour": "#d6af68",
+      "size": [
+       5,
+       3.2,
+       3.6
+      ],
+      "at": [
+       0,
+       1.6,
+       0
+      ],
+      "cuts": 6,
+      "rough": 0.24
+     },
+     {
+      "op": "lump",
+      "stuff": "wax",
+      "colour": "#c39048",
+      "size": [
+       3.5,
+       2.4,
+       3.2
+      ],
+      "at": [
+       2.5,
+       1.25,
+       0.3
+      ],
+      "cuts": 5,
+      "rough": 0.36
+     },
+     {
+      "op": "lump",
+      "stuff": "wax",
+      "colour": "#efd08a",
+      "size": [
+       2.9,
+       2.4,
+       3.4
+      ],
+      "at": [
+       -1.8,
+       2.35,
+       0.25
+      ],
+      "cuts": 4,
+      "rough": 0.32
+     }
+    ]
+   },
+   "look": "Pale lumps of resin cling together in a loose cluster. The edges let a little light through, and the surface smells sharp and sweet."
+  },
+  "clay censer": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#975641",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#975641",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        0.5
+       ],
+       [
+        2.8,
+        1.6
+       ],
+       [
+        2.4,
+        4
+       ],
+       [
+        3,
+        4.8
+       ],
+       [
+        0,
+        4.8
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#af5740",
+      "profile": [
+       [
+        0,
+        4.65
+       ],
+       [
+        3.2,
+        4.65
+       ],
+       [
+        4.75,
+        5.25
+       ],
+       [
+        6.25,
+        8
+       ],
+       [
+        5.65,
+        8
+       ],
+       [
+        4.5,
+        5.9
+       ],
+       [
+        2.8,
+        5.45
+       ],
+       [
+        0,
+        5.45
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "coal",
+      "colour": "#66544d",
+      "round": 3.05,
+      "thick": 0.31,
+      "at": [
+       0,
+       5.43,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "clay",
+      "colour": "#ce815c",
+      "size": [
+       1.42,
+       1.15,
+       1.2
+      ],
+      "at": [
+       6,
+       7.69,
+       0
+      ],
+      "ring": {
+       "n": 5,
+       "radius": 6
+      }
+     }
+    ]
+   },
+   "look": "The shallow clay bowl sits on a flared foot. Fine ash coats the bottom, and a thumb finds small raised knobs at the rim."
+  },
+  "jade earspool": {
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#539584",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "stone",
+      "colour": "#539584",
+      "profile": [
+       [
+        1.15,
+        0
+       ],
+       [
+        2.65,
+        0
+       ],
+       [
+        2.7,
+        0.36
+       ],
+       [
+        2.25,
+        0.7
+       ],
+       [
+        1.96,
+        1.5
+       ],
+       [
+        2.27,
+        2.4
+       ],
+       [
+        2.7,
+        2.7
+       ],
+       [
+        2.64,
+        3
+       ],
+       [
+        1.15,
+        3
+       ],
+       [
+        1.15,
+        0
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "stone",
+      "colour": "#81ae8b",
+      "profile": [
+       [
+        1.12,
+        2.96
+       ],
+       [
+        1.83,
+        3.02
+       ],
+       [
+        2.51,
+        2.97
+       ],
+       [
+        2.63,
+        2.8
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "stone",
+      "colour": "#37735f",
+      "profile": [
+       [
+        2.02,
+        1.22
+       ],
+       [
+        2.1,
+        1.3399999999999999
+       ],
+       [
+        2.1,
+        1.6600000000000001
+       ],
+       [
+        2.02,
+        1.78
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "A polished green rim rolls back into a narrow waist. The hole is dark and smooth, and the edge is pale where the stone thins."
+  },
+  "painted amate sheet": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#e6d6a8",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#e6d6a8",
+      "outline": [
+       [
+        -12,
+        -7
+       ],
+       [
+        10,
+        -7.4
+       ],
+       [
+        12,
+        -5.8
+       ],
+       [
+        11.6,
+        7
+       ],
+       [
+        -11,
+        7.4
+       ],
+       [
+        -12.3,
+        4
+       ]
+      ],
+      "thick": 0.29,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#493d33",
+      "outline": [
+       [
+        -9,
+        -5
+       ],
+       [
+        -5,
+        -5
+       ],
+       [
+        -5,
+        -3.8
+       ],
+       [
+        -2,
+        -3.8
+       ],
+       [
+        -2,
+        -2.7
+       ],
+       [
+        -6.1,
+        -2.7
+       ],
+       [
+        -6.1,
+        -4
+       ],
+       [
+        -9,
+        -4
+       ]
+      ],
+      "thick": 0.06,
+      "at": [
+       0,
+       0.24,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#af5740",
+      "outline": [
+       [
+        -4.5,
+        -0.48
+       ],
+       [
+        4.5,
+        -0.48
+       ],
+       [
+        4.5,
+        0.48
+       ],
+       [
+        -4.5,
+        0.48
+       ]
+      ],
+      "thick": 0.07,
+      "at": [
+       -1.8,
+       0.24,
+       4.4
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#765345",
+      "outline": [
+       [
+        -3.45,
+        -0.31
+       ],
+       [
+        3.45,
+        -0.31
+       ],
+       [
+        3.45,
+        0.31
+       ],
+       [
+        -3.45,
+        0.31
+       ]
+      ],
+      "thick": 0.07,
+      "at": [
+       3.1,
+       0.24,
+       2.25
+      ]
+     }
+    ]
+   },
+   "look": "The sheet is cream and fibrous, with rough ends that catch on the skin. A dark stepped line runs across one end beside a broad red bar."
+  },
+  "reed basket": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#ab8b50",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#ab8b50",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        8,
+        0
+       ],
+       [
+        8.45,
+        1
+       ],
+       [
+        11,
+        11
+       ],
+       [
+        10.35,
+        11
+       ],
+       [
+        7.75,
+        0.75
+       ],
+       [
+        0,
+        0.75
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#c4a264",
+      "profile": [
+       [
+        10.91,
+        10.55
+       ],
+       [
+        10.99,
+        10.67
+       ],
+       [
+        10.99,
+        11.430000000000001
+       ],
+       [
+        10.91,
+        11.55
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#85683f",
+      "profile": [
+       [
+        9.5,
+        4.8
+       ],
+       [
+        9.57,
+        5.05
+       ],
+       [
+        9.8,
+        5.7
+       ],
+       [
+        9.71,
+        5.95
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#a17b45",
+      "profile": [
+       [
+        10.32,
+        8.03
+       ],
+       [
+        10.46,
+        8.21
+       ],
+       [
+        10.6,
+        8.8
+       ],
+       [
+        10.52,
+        9
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The wide rim feels smooth where the reed is folded back over itself. The close sides flex a little when pressed and smell of dry grass."
+  },
+  "length of maguey cord": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#c3a46a",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        3,
+        0.46,
+        0
+       ],
+       [
+        0,
+        0.47,
+        3.3
+       ],
+       [
+        -3.8,
+        0.48,
+        0
+       ],
+       [
+        0,
+        0.48,
+        -4.15
+       ],
+       [
+        4.7,
+        0.49,
+        0
+       ],
+       [
+        0,
+        0.5,
+        5.15
+       ],
+       [
+        -5.7,
+        0.5,
+        0
+       ],
+       [
+        0,
+        0.5,
+        -6.15
+       ],
+       [
+        6.7,
+        0.5,
+        0
+       ]
+      ],
+      "thick": 0.46
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#ad8d59",
+      "path": [
+       [
+        6.5,
+        0.52,
+        0
+       ],
+       [
+        7.8,
+        0.53,
+        1.7
+       ],
+       [
+        8.4,
+        0.55,
+        3.1
+       ]
+      ],
+      "thick": 0.42
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#dac395",
+      "path": [
+       [
+        7.9,
+        0.57,
+        2.9
+       ],
+       [
+        9,
+        0.52,
+        4.1
+       ],
+       [
+        9.5,
+        0.42,
+        4.55
+       ]
+      ],
+      "thick": 0.11
+     }
+    ]
+   },
+   "look": "The cord lies in a flat coil, pale along the high twist and brown in the grooves. Loose fibres prick at the cut end."
+  },
+  "bundle of agave fibres": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#c3a46a",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        -13,
+        0.85,
+        0
+       ],
+       [
+        -5,
+        1.05,
+        0
+       ],
+       [
+        4,
+        1.01,
+        0.2
+       ],
+       [
+        13,
+        0.7,
+        0.4
+       ]
+      ],
+      "thick": [
+       0.61,
+       1.12,
+       1.01,
+       0.53
+      ],
+      "flat": 0.72
+     },
+     {
+      "op": "strands",
+      "stuff": "plant",
+      "colour": "#dfc893",
+      "at": [
+       0,
+       1,
+       0.2
+      ],
+      "bundle": true,
+      "count": 45,
+      "length": 27,
+      "spread": 1.7,
+      "thick": 0.075,
+      "curl": 0.43
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#82663c",
+      "path": [
+       [
+        0,
+        1.05,
+        1.15
+       ],
+       [
+        0,
+        2.05,
+        0
+       ],
+       [
+        0,
+        1.05,
+        -1.12
+       ],
+       [
+        0,
+        0.21,
+        0
+       ]
+      ],
+      "thick": 0.29,
+      "closed": true
+     }
+    ]
+   },
+   "look": "Long pale fibres lie in a narrow bundle, wiry when they bend. A darker tie pinches the middle, and the loose ends brush the palm."
+  },
+  "cedar blank": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#90623c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "outline": [
+       [
+        -14,
+        -2.3
+       ],
+       [
+        12.5,
+        -2.5
+       ],
+       [
+        14,
+        -1
+       ],
+       [
+        13,
+        2.25
+       ],
+       [
+        -13,
+        2.4
+       ],
+       [
+        -14,
+        1.5
+       ]
+      ],
+      "thick": 2.45,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#b17c4f",
+      "outline": [
+       [
+        -13.5,
+        -1.7
+       ],
+       [
+        12.9,
+        -1.52
+       ],
+       [
+        13.3,
+        0.7
+       ],
+       [
+        -12.8,
+        1.15
+       ]
+      ],
+      "thick": 0.2,
+      "at": [
+       0,
+       2.39,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#764830",
+      "outline": [
+       [
+        -13.7,
+        1.6
+       ],
+       [
+        11.4,
+        1.69
+       ],
+       [
+        12.8,
+        2.05
+       ],
+       [
+        -12.8,
+        2.28
+       ]
+      ],
+      "thick": 0.19,
+      "at": [
+       0,
+       2.36,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The ends show a reddish heart and paler outer wood. One face is flat and clean, while the other has shallow cuts that catch a fingernail."
+  },
+  "gourd dipper": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#cc9f57",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#cc9f57",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.8,
+        0
+       ],
+       [
+        6,
+        1.1
+       ],
+       [
+        7,
+        3.8
+       ],
+       [
+        6.45,
+        3.8
+       ],
+       [
+        5.5,
+        1.65
+       ],
+       [
+        3.3,
+        0.6
+       ],
+       [
+        0,
+        0.6
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#b88c49",
+      "path": [
+       [
+        6,
+        2.25,
+        0
+       ],
+       [
+        9,
+        2.75,
+        0
+       ],
+       [
+        14,
+        3.1,
+        0
+       ],
+       [
+        18,
+        3.08,
+        0
+       ]
+      ],
+      "thick": [
+       1,
+       0.76,
+       0.65,
+       0.82
+      ],
+      "flat": 0.6
+     },
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#e0bd76",
+      "profile": [
+       [
+        6.87,
+        3.45
+       ],
+       [
+        6.95,
+        3.5700000000000003
+       ],
+       [
+        6.95,
+        3.68
+       ],
+       [
+        6.87,
+        3.8000000000000003
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The bowl is light for its size and smooth inside. Its narrow handle swells at the tip, and the dry skin has a matt yellow sheen."
+  },
+  "turkey feather": {
+   "recipe": {
+    "stuff": "feather",
+    "colour": "#705244",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "feather",
+      "colour": "#705244",
+      "outline": [
+       [
+        -12.0,
+        0
+       ],
+       [
+        -5.04,
+        -1.4310000000000003
+       ],
+       [
+        3.5999999999999996,
+        -2.7
+       ],
+       [
+        9.84,
+        -1.4310000000000003
+       ],
+       [
+        12.0,
+        0
+       ],
+       [
+        8.64,
+        1.7550000000000001
+       ],
+       [
+        0,
+        2.43
+       ],
+       [
+        -5.76,
+        1.62
+       ]
+      ],
+      "thick": 0.25,
+      "at": [
+       0,
+       0.4,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "feather",
+      "colour": "#c6a882",
+      "path": [
+       [
+        -14.16,
+        0.46,
+        0
+       ],
+       [
+        -3.5999999999999996,
+        0.58,
+        0
+       ],
+       [
+        10.56,
+        0.52,
+        0
+       ]
+      ],
+      "thick": [
+       0.18,
+       0.16,
+       0.04
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "feather",
+      "colour": "#382d2b",
+      "outline": [
+       [
+        6.8,
+        -2.3
+       ],
+       [
+        9.8,
+        -1.47
+       ],
+       [
+        12,
+        0
+       ],
+       [
+        8.64,
+        1.62
+       ],
+       [
+        6.7,
+        1.99
+       ]
+      ],
+      "thick": 0.11,
+      "at": [
+       0,
+       0.62,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The brown vane widens towards a dark bar at the tip. Its fine barbs part at a touch and the pale shaft springs back from a slight bend."
+  },
+  "feather fan": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#90623c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "path": [
+       [
+        -15,
+        0.7,
+        0
+       ],
+       [
+        -9,
+        0.7,
+        0
+       ],
+       [
+        -3,
+        0.7,
+        0
+       ]
+      ],
+      "thick": [
+       0.91,
+       1,
+       0.74
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "feather",
+      "colour": "#497b69",
+      "outline": [
+       [
+        -5,
+        -1
+       ],
+       [
+        0,
+        -4.9
+       ],
+       [
+        7,
+        -10
+       ],
+       [
+        10,
+        -9
+       ],
+       [
+        6,
+        -3
+       ],
+       [
+        -2,
+        1
+       ]
+      ],
+      "thick": 0.42,
+      "at": [
+       0,
+       0.61,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "feather",
+      "colour": "#387568",
+      "outline": [
+       [
+        -4,
+        -1.15
+       ],
+       [
+        9,
+        -3.4
+       ],
+       [
+        14,
+        -1.2
+       ],
+       [
+        15,
+        0.8
+       ],
+       [
+        11,
+        2.7
+       ],
+       [
+        -4,
+        1.15
+       ]
+      ],
+      "thick": 0.45,
+      "at": [
+       0,
+       0.75,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "feather",
+      "colour": "#496b8c",
+      "outline": [
+       [
+        -4,
+        0
+       ],
+       [
+        6,
+        3
+       ],
+       [
+        10,
+        9
+       ],
+       [
+        8,
+        10
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        -5,
+        1
+       ]
+      ],
+      "thick": 0.42,
+      "at": [
+       0,
+       0.65,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#af5740",
+      "path": [
+       [
+        -5,
+        0.77,
+        0.82
+       ],
+       [
+        -5,
+        1.69,
+        0
+       ],
+       [
+        -5,
+        0.77,
+        -0.82
+       ],
+       [
+        -5,
+        0.08,
+        0
+       ]
+      ],
+      "thick": 0.28,
+      "closed": true
+     }
+    ]
+   },
+   "look": "Green and blue feathers spread over a narrow cedar grip. Dark lashings cross the roots of the feathers, and the tips flex with a dry whisper."
+  },
+  "cotton thread spindle": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#90623c",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#90623c",
+      "path": [
+       [
+        -10,
+        1.85,
+        0
+       ],
+       [
+        0,
+        1.85,
+        0
+       ],
+       [
+        9,
+        1.85,
+        0
+       ]
+      ],
+      "thick": [
+       0.19,
+       0.34,
+       0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#af5740",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.68,
+        0
+       ],
+       [
+        1.85,
+        0.35
+       ],
+       [
+        1.62,
+        0.7
+       ],
+       [
+        0,
+        0.7
+       ]
+      ],
+      "at": [
+       -3.5,
+       1.85,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "cloth",
+      "colour": "#e6d6a8",
+      "size": [
+       7.7,
+       3.4,
+       3.64
+      ],
+      "at": [
+       1.7,
+       1.85,
+       0
+      ],
+      "rough": 0.17
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#c3a87d",
+      "path": [
+       [
+        4,
+        3.33,
+        0
+       ],
+       [
+        5.6,
+        3.22,
+        0.25
+       ],
+       [
+        6.3,
+        2.6,
+        1.05
+       ],
+       [
+        8.6,
+        1.92,
+        0.11
+       ]
+      ],
+      "thick": 0.15
+     }
+    ]
+   },
+   "look": "Cream thread winds in a soft belly above the little clay whorl. The bare point is slim and polished from turning in the fingers."
+  },
+  "cake of salt": {
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#ded6bd",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#ded6bd",
+      "outline": [
+       [
+        -4,
+        -3.3
+       ],
+       [
+        3,
+        -3.2
+       ],
+       [
+        4.5,
+        -1.3
+       ],
+       [
+        4,
+        2.9
+       ],
+       [
+        -3.1,
+        3.1
+       ],
+       [
+        -4.5,
+        0.9
+       ]
+      ],
+      "thick": 2.15,
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "bevel": 0.32
+     },
+     {
+      "op": "lump",
+      "stuff": "stone",
+      "colour": "#fbefcf",
+      "size": [
+       2.5,
+       1.15,
+       1.5
+      ],
+      "at": [
+       -2.3,
+       1.98,
+       -1.6
+      ],
+      "cuts": 4
+     },
+     {
+      "op": "lump",
+      "stuff": "stone",
+      "colour": "#f5ead8",
+      "size": [
+       2.6,
+       1.25,
+       2.2
+      ],
+      "at": [
+       1.8,
+       2.05,
+       0.7
+      ],
+      "cuts": 5
+     }
+    ]
+   },
+   "look": "The white cake is coarse at the edges and flat underneath. Small bright grains flake away when a thumb rubs one corner."
+  },
+  "pot of stingless bee honey": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#af5740",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#af5740",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.136,
+        0
+       ],
+       [
+        4.9,
+        2.4
+       ],
+       [
+        4.606,
+        4.8
+       ],
+       [
+        3.087,
+        6.24
+       ],
+       [
+        3.0380000000000003,
+        8
+       ],
+       [
+        2.5970000000000004,
+        8
+       ],
+       [
+        2.5480000000000005,
+        6.24
+       ],
+       [
+        3.9690000000000007,
+        4.72
+       ],
+       [
+        4.263,
+        2.4
+       ],
+       [
+        2.45,
+        0.56
+       ],
+       [
+        0,
+        0.56
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#cd8060",
+      "profile": [
+       [
+        3.04,
+        7.62
+       ],
+       [
+        3.12,
+        7.74
+       ],
+       [
+        3.12,
+        7.9799999999999995
+       ],
+       [
+        3.04,
+        8.1
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "wax",
+      "colour": "#ead19b",
+      "round": 3.25,
+      "thick": 0.72,
+      "at": [
+       0,
+       7.91,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "wax",
+      "colour": "#c99855",
+      "size": [
+       1.25,
+       0.75,
+       1.42
+      ],
+      "at": [
+       2.79,
+       8.13,
+       0.98
+      ]
+     }
+    ]
+   },
+   "look": "A small red pot has a cream-coloured wax lid. A sweet, faintly sour smell comes through at the edge where wax meets clay."
+  },
+  "clay lump": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#8e7766",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "clay",
+      "colour": "#8e7766",
+      "size": [
+       9.2,
+       5.7,
+       7.2
+      ],
+      "at": [
+       0,
+       2.8,
+       0
+      ],
+      "cuts": 5,
+      "rough": 0.58
+     },
+     {
+      "op": "lump",
+      "stuff": "clay",
+      "colour": "#b18a77",
+      "size": [
+       5.2,
+       2.4,
+       3.8
+      ],
+      "at": [
+       2.1,
+       2.65,
+       1.8
+      ],
+      "rough": 0.37
+     },
+     {
+      "op": "lump",
+      "stuff": "clay",
+      "colour": "#786459",
+      "size": [
+       3.5,
+       2.8,
+       4.5
+      ],
+      "at": [
+       -2.51,
+       1.96,
+       0
+      ],
+      "rough": 0.6
+     }
+    ]
+   },
+   "look": "The clay is grey-brown and cool, with a pink seam through one side. Damp grains take the print of a thumb without sticking to it."
+  },
+  "red slip bowl": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#af5740",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#af5740",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        5.13,
+        0
+       ],
+       [
+        6.4799999999999995,
+        1.3800000000000001
+       ],
+       [
+        9,
+        6
+       ],
+       [
+        7.92,
+        6
+       ],
+       [
+        5.58,
+        1.7999999999999998
+       ],
+       [
+        3.96,
+        0.96
+       ],
+       [
+        0,
+        0.96
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#bb644c",
+      "profile": [
+       [
+        8.92,
+        5.63
+       ],
+       [
+        9.0,
+        5.75
+       ],
+       [
+        9.0,
+        5.88
+       ],
+       [
+        8.92,
+        6.0
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "clay",
+      "colour": "#9b664a",
+      "profile": [
+       [
+        4.65,
+        0.02
+       ],
+       [
+        5.17,
+        0.04
+       ],
+       [
+        5.29,
+        0.5
+       ],
+       [
+        5.2,
+        0.61
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The bowl is orange-red inside and a deeper red below the rim. The slip feels smooth, but the unpainted foot still catches on the skin."
+  },
+  "amate bark strips": {
+   "recipe": {
+    "stuff": "bark",
+    "colour": "#a3784e",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "bark",
+      "colour": "#a3784e",
+      "outline": [
+       [
+        -12,
+        -1.5
+       ],
+       [
+        11,
+        -2
+       ],
+       [
+        12,
+        -0.3
+       ],
+       [
+        11,
+        1.45
+       ],
+       [
+        -10,
+        1.8
+       ],
+       [
+        -12,
+        0.7
+       ]
+      ],
+      "thick": 0.75,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "bark",
+      "colour": "#c89d6a",
+      "outline": [
+       [
+        -10,
+        -1.3
+       ],
+       [
+        10,
+        -1.6
+       ],
+       [
+        12,
+        0.5
+       ],
+       [
+        9,
+        1.3
+       ],
+       [
+        -10,
+        1.5
+       ]
+      ],
+      "thick": 0.63,
+      "at": [
+       0.4,
+       0.6,
+       -0.44
+      ],
+      "turn": [
+       0,
+       8,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "bark",
+      "colour": "#ddbd8c",
+      "outline": [
+       [
+        -10,
+        -0.82
+       ],
+       [
+        10,
+        -1.4
+       ],
+       [
+        12,
+        0.5
+       ],
+       [
+        9,
+        1.15
+       ],
+       [
+        -10,
+        1.25
+       ]
+      ],
+      "thick": 0.67,
+      "at": [
+       -0.3,
+       1.09,
+       0.25
+      ],
+      "turn": [
+       0,
+       -5,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#937549",
+      "path": [
+       [
+        0,
+        1,
+        2.24
+       ],
+       [
+        0,
+        2,
+        0
+       ],
+       [
+        0,
+        1,
+        -2.24
+       ],
+       [
+        0,
+        0.18,
+        0
+       ]
+      ],
+      "thick": 0.29,
+      "closed": true
+     }
+    ]
+   },
+   "look": "Long curls of inner bark lie one over the other. The pale ends split into fine strands and the darker outside feels rough and papery."
+  },
+  "basalt mano": {
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#5d5652",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "stone",
+      "colour": "#5d5652",
+      "path": [
+       [
+        -11,
+        3,
+        0
+       ],
+       [
+        -7,
+        3,
+        0
+       ],
+       [
+        0,
+        3,
+        0
+       ],
+       [
+        7,
+        3,
+        0
+       ],
+       [
+        11,
+        3,
+        0
+       ]
+      ],
+      "thick": [
+       2.4,
+       2.9,
+       3.1,
+       2.9,
+       2.4
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "stone",
+      "colour": "#746863",
+      "size": [
+       4,
+       4.8,
+       4.8
+      ],
+      "at": [
+       -10.2,
+       3,
+       0
+      ],
+      "rough": 0.26
+     },
+     {
+      "op": "lump",
+      "stuff": "stone",
+      "colour": "#675c54",
+      "size": [
+       4,
+       4.8,
+       4.8
+      ],
+      "at": [
+       10.2,
+       3,
+       0
+      ],
+      "rough": 0.29
+     },
+     {
+      "op": "plate",
+      "stuff": "stone",
+      "colour": "#aa9779",
+      "outline": [
+       [
+        -9,
+        -1.1
+       ],
+       [
+        8,
+        -1.4
+       ],
+       [
+        9,
+        1.19
+       ],
+       [
+        -7,
+        1.3
+       ]
+      ],
+      "thick": 0.16,
+      "at": [
+       0,
+       5.63,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "The long basalt roller sits heavily across both hands. Its belly is smooth and dusted with maize, though the rounded ends still feel gritty."
+  },
+  "reed carrying strap": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#ab8b50",
+    "stain": "#493729",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#ab8b50",
+      "outline": [
+       [
+        -9,
+        -1.9
+       ],
+       [
+        -4,
+        -3
+       ],
+       [
+        4,
+        -3
+       ],
+       [
+        9,
+        -1.9
+       ],
+       [
+        9,
+        1.9
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        -4,
+        3
+       ],
+       [
+        -9,
+        1.9
+       ]
+      ],
+      "thick": 0.68,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#816642",
+      "outline": [
+       [
+        -5.7,
+        -0.42
+       ],
+       [
+        5.7,
+        -0.42
+       ],
+       [
+        5.7,
+        0.42
+       ],
+       [
+        -5.7,
+        0.42
+       ]
+      ],
+      "thick": 0.17,
+      "at": [
+       0,
+       0.6,
+       0.9
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#c3a46a",
+      "path": [
+       [
+        -8.8,
+        0.43,
+        0
+       ],
+       [
+        -12,
+        0.4,
+        -1.4
+       ],
+       [
+        -15,
+        0.43,
+        -2
+       ],
+       [
+        -17,
+        0.38,
+        0
+       ]
+      ],
+      "thick": 0.37
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#a4834c",
+      "path": [
+       [
+        8.8,
+        0.44,
+        0
+       ],
+       [
+        12,
+        0.41,
+        1.3
+       ],
+       [
+        15.6,
+        0.43,
+        2.4
+       ],
+       [
+        17,
+        0.4,
+        1.13
+       ]
+      ],
+      "thick": 0.36
+     }
+    ]
+   },
+   "look": "A broad woven band spreads flat across the middle. The narrower cords feel hard and knobbly where they pass through the ends."
+  }
+ },
+ "arms": {
+  "real": "macuahuitl|woven sling|atlatl dart foreshaft",
+  "handy": "basalt mano"
+ },
+ "bulky": "short macuahuitl|reed basket|jar of pulque",
+ "sorts": {
+  "Keys": "copper bolt-pin",
+  "Letters and papers": "painted amate sheet",
+  "Money and valuables": "jade earspool|cacao bean",
+  "Weapons": "macuahuitl|woven sling|atlatl dart foreshaft|obsidian knife",
+  "Materials": "cedar blank|obsidian nodule|bundle of agave fibres|turkey feather|clay lump|amate bark strips|length of maguey cord",
+  "Light and fire": "copal nodules|clay censer",
+  "Food and herbs": "jar of pulque|cup of cacao|tortilla|bean tamal|packet of maize kernels|packet of dried beans|cake of salt",
+  "Clothes and wool": "cotton mantle|reed carrying strap|feather fan",
+  "Tools": "basalt mano|cotton thread spindle|bone seal picks",
+  "Cups and dishes": "gourd dipper|reed basket|red slip bowl"
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "holds": [
+  {
+   "words": "three-lock strongbox|treasury coffer|plea chest|guild chest",
+   "store": "money",
+   "hasLid": true,
+   "locks": 0.8
+  },
+  {
+   "words": "grain-chest|flour bin|malt bin|oat feed bin|root bin",
+   "store": "bin",
+   "hasLid": true,
+   "locks": 0
+  },
+  {
+   "words": "blanket chest|vestment coffer|tool chest|stall chest|oak coffer",
+   "store": "chest",
+   "hasLid": true,
+   "locks": 0.3
+  },
+  {
+   "words": "salt chest|storage crocks",
+   "store": "cupboard",
+   "hasLid": true,
+   "locks": 0.1
+  },
+  {
+   "words": "tally desk|parchment desk",
+   "store": "desk",
+   "hasLid": true,
+   "locks": 0.25
+  },
+  {
+   "words": "bread basket|offcut basket|seed basket|acorn basket|onion basket|willow basket",
+   "store": "basket",
+   "hasLid": false,
+   "locks": 0
+  }
+ ],
+ "stores": {
+  "money": [
+   "a hammered silver denier",
+   "a leather purse of deniers",
+   "a wax tablet diptych",
+   "a scallop pilgrim badge"
+  ],
+  "bin": [
+   "a bag of barley flour",
+   "a wooden scoop",
+   "a ball of twine",
+   "a bag of rye meal"
+  ],
+  "chest": [
+   "a folded wool blanket",
+   "a pair of wool hose",
+   "a pair of leather turnshoes",
+   "a leather awl",
+   "a lead spindle whorl",
+   "a cup of rendered tallow",
+   "a bar of wrought iron",
+   "a carved bone needle-case",
+   "a cake of yellow beeswax"
+  ],
+  "cupboard": [
+   "a turned wooden bowl",
+   "a horn spoon",
+   "a chipped stoneware jug",
+   "a cup of rendered tallow",
+   "a salt pork rasher"
+  ],
+  "desk": [
+   "a scrap of vellum parchment",
+   "a goose quill",
+   "an iron-gall ink phial",
+   "a alder tally stick"
+  ],
+  "basket": [
+   "a withered apple",
+   "a drop spindle",
+   "a bundle of peeled rushes",
+   "a strip of fulled wool",
+   "a barley bannock"
+  ]
+ },
+ "how_many": [
+  0,
+  1,
+  1,
+  2,
+  2,
+  3
+ ],
+ "looking": [
+  1,
+  5,
+  15
+ ],
+ "arms": {
+  "chance": 0.25,
+  "things": [
+   "a hawthorn cudgel",
+   "an antler-handled knife",
+   "a heavy fire iron",
+   "a rondel dagger"
+  ]
+ }
+}

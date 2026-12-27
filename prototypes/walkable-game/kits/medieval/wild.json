@@ -1,0 +1,63 @@
+{
+ "ground": {
+  "town": {
+   "look": "Grass-roofed huts huddle round a muddy square below walls of dressed stone."
+  },
+  "farmland": {
+   "name": "the open strip fields"
+  },
+  "forest": {
+   "name": "the royal oak forest"
+  },
+  "heath": {
+   "name": "the bare fell"
+  },
+  "sea": {
+   "name": "the grey sea",
+   "look": "White edges travel across a grey sea. There is a tang of salt and bladderwrack in the wind."
+  }
+ },
+ "water": {
+  "creek": "a clear alder brook",
+  "lake": "a grey mere",
+  "sea": "the grey sea"
+ },
+ "towns": {
+  "starts": [
+   "Aigue",
+   "Belle",
+   "Bonne",
+   "Brune",
+   "Claire",
+   "Courte",
+   "Dure",
+   "Fière",
+   "Fine",
+   "Froide",
+   "Haute",
+   "Large",
+   "Mauve",
+   "Neuve",
+   "Noire",
+   "Roche",
+   "Ronde",
+   "Verte",
+   "Vieille",
+   "Vive"
+  ],
+  "ends": [
+   "baie",
+   "barre",
+   "borne",
+   "combe",
+   "cour",
+   "croix",
+   "font",
+   "lande",
+   "marche",
+   "porte",
+   "rive",
+   "ville"
+  ]
+ }
+}

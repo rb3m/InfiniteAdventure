@@ -1,0 +1,107 @@
+{
+ "fee": 10,
+ "taught": {
+  "needle keeper": {
+   "name": "working a bar",
+   "stat": "charm",
+   "what": "pouring, steadying a loud table, and keeping a round straight",
+   "fee": 8
+  },
+  "parts dealer": {
+   "name": "grading spares",
+   "stat": "wits",
+   "what": "sorting sound parts from duds and keeping stock to hand",
+   "fee": 10
+  },
+  "fabricator": {
+   "name": "bench fabrication",
+   "stat": "wits",
+   "what": "gauging cuts, setting a jig and checking the fit of a part",
+   "fee": 16
+  },
+  "noodle cook": {
+   "name": "galley cooking",
+   "stat": "wits",
+   "what": "broth, cooking in batches and getting a hot bowl out quickly",
+   "fee": 6
+  },
+  "patch nurse": {
+   "name": "field dressing",
+   "stat": "wits",
+   "what": "clean dressings, keeping a patient warm, and spotting when to call the clinic",
+   "fee": 12
+  },
+  "claims marshal": {
+   "name": "reading dust trails",
+   "stat": "wits",
+   "what": "telling a boot mark from a tyre print and judging when a trail is fresh",
+   "fee": 14
+  },
+  "credit teller": {
+   "name": "clearing debts",
+   "stat": "wits",
+   "what": "reading a balance, checking fees and spotting a doubtful entry",
+   "fee": 12
+  },
+  "breath keeper": {
+   "name": "settling a room",
+   "stat": "charm",
+   "what": "speaking in stillness, listening, and drawing a quiet answer",
+   "fee": 6
+  },
+  "rig tuner": {
+   "name": "keeping rigs running",
+   "stat": "might",
+   "what": "handling a stubborn fitting, lifting safely and hearing a bad bearing",
+   "fee": 12
+  },
+  "pod attendant": {
+   "name": "keeping a guest list",
+   "stat": "charm",
+   "what": "making room, remembering faces, and asking for the rent",
+   "fee": 8
+  },
+  "panelwright": {
+   "name": "working sheet plastic",
+   "stat": "wits",
+   "what": "cutting sheet cleanly and fitting a seal that sits flat",
+   "fee": 10
+  },
+  "freight hand": {
+   "name": "shifting freight",
+   "stat": "might",
+   "what": "balancing a load and steering a trolley over rough decking",
+   "fee": 8
+  },
+  "dome grower": {
+   "name": "growing under plastic",
+   "stat": "wits",
+   "what": "reading tired leaves and getting a steady drip to every bed",
+   "fee": 8
+  },
+  "drone shepherd": {
+   "name": "guiding small drones",
+   "stat": "guile",
+   "what": "bringing a little rotor craft down through a crosswind",
+   "fee": 10
+  },
+  "salvage sorter": {
+   "name": "sorting salvage",
+   "stat": "guile",
+   "what": "finding useful pieces in a heap and lifting them free without a clatter",
+   "fee": 8
+  }
+ },
+ "secret": [
+  {
+   "name": "quiet bypass",
+   "stat": "guile",
+   "what": "opening locks quietly and feeling which latch will give",
+   "fee": 18,
+   "opensLocks": true,
+   "tools": "bypass picks?",
+   "gives": "a roll of bypass picks",
+   "words": "lock|bypass|burgl|thie[fv]|safe"
+  }
+ ]
+}

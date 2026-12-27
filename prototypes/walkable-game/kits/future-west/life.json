@@ -1,0 +1,48 @@
+{
+ "loose": {
+  "indoors": [
+   "an enamelled tin cup",
+   "a deck of worn cards",
+   "a ration bar",
+   "a packet of instant noodles",
+   "a pepper sachet",
+   "a ceramic fuse",
+   "a saxophone reed",
+   "a strip of field seal tape",
+   "a folded foil blanket",
+   "a tin canteen",
+   "a vinyl jazz single",
+   "a bounty printout"
+  ],
+  "outdoors": [
+   "a dry pine cone",
+   "a flat red stone",
+   "a green glass bottle shard",
+   "a pine seed capsule",
+   "a red survey tag",
+   "a length of copper braid",
+   "a rubber gasket",
+   "a blue ice sample",
+   "a polymer strip",
+   "a ceramic fuse"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "A hard pale blue, with thin cloud towards the relay.",
+   "feel": "Warm dust nips at the eyes. The shade feels a good ten degrees cooler."
+  },
+  {
+   "sky": "A rust-coloured haze sits low over the flats.",
+   "feel": "Grit whispers along the plates and sticks to the lips."
+  },
+  {
+   "sky": "A dirty-white bank of cloud with bright streaks at the edges.",
+   "feel": "The air smells wet for a minute. The dust is still dry."
+  },
+  {
+   "sky": "Cold clear blue, with one small cloud above the pines.",
+   "feel": "Metal is cold in the shade and warm enough to sting in the sun."
+  }
+ ]
+}

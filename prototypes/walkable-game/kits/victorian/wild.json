@@ -1,0 +1,63 @@
+{
+ "ground": {
+  "town": {
+   "look": "Brick terraces and paved courts, with a gas lamp at every other turning."
+  },
+  "farmland": {
+   "name": "the hedged fields"
+  },
+  "forest": {
+   "name": "the estate wood"
+  },
+  "heath": {
+   "name": "the high moor"
+  },
+  "sea": {
+   "name": "the coastal water",
+   "look": "Brown-grey water, a band of white surf and the smell of wet rope."
+  }
+ },
+ "water": {
+  "creek": "a brown beck",
+  "lake": "a still reservoir",
+  "sea": "the coastal water"
+ },
+ "towns": {
+  "starts": [
+   "Ains",
+   "Bram",
+   "Brindle",
+   "Carling",
+   "Darn",
+   "Elling",
+   "Farn",
+   "Gars",
+   "Hathers",
+   "Kers",
+   "Lox",
+   "Melver",
+   "Nettle",
+   "Orling",
+   "Pever",
+   "Ribble",
+   "Somer",
+   "Stave",
+   "Toller",
+   "Wads"
+  ],
+  "ends": [
+   "bank",
+   "borough",
+   "bridge",
+   "bury",
+   "cliff",
+   "dale",
+   "ford",
+   "gate",
+   "haven",
+   "marsh",
+   "ton",
+   "well"
+  ]
+ }
+}

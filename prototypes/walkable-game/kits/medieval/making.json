@@ -1,0 +1,204 @@
+{
+ "places": {
+  "a hearth": "clay hearth|stone hearth|open clay hearth|brick hearth|smoke-blackened hearth",
+  "an oven": "brick bread oven",
+  "a forge": "stone forge",
+  "a stitching bench": "stitching bench",
+  "a workbench": "spoke workbench|ring workbench",
+  "a writing desk": "parchment desk|tally desk",
+  "a folding table": "low folding table"
+ },
+ "recipes": [
+  {
+   "gives": "a rye and barley loaf",
+   "from": [
+    "a bag of barley flour",
+    "a bag of rye meal"
+   ],
+   "tools": [
+    "a wooden scoop"
+   ],
+   "at": "an oven",
+   "skill": "hearth baking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 110,
+   "n": 3
+  },
+  {
+   "gives": "a barley bannock",
+   "from": [
+    "a bag of barley flour"
+   ],
+   "at": "a hearth",
+   "skill": "hearth baking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 30,
+   "n": 2
+  },
+  {
+   "gives": "a dipped rushlight",
+   "from": [
+    "a bundle of peeled rushes",
+    "a cup of rendered tallow"
+   ],
+   "at": "a hearth",
+   "skill": "dipping rushes",
+   "stat": "guile",
+   "hard": "easy",
+   "minutes": 45,
+   "n": 5
+  },
+  {
+   "gives": "an ash trencher",
+   "from": [
+    "a billet of seasoned ash"
+   ],
+   "tools": [
+    [
+     "an antler-handled knife",
+     "a rondel dagger"
+    ]
+   ],
+   "at": "a workbench",
+   "skill": "shaping ash",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 75
+  },
+  {
+   "gives": "a turned wooden bowl",
+   "from": [
+    "a billet of seasoned ash"
+   ],
+   "tools": [
+    "an antler-handled knife"
+   ],
+   "at": "a workbench",
+   "skill": "shaping ash",
+   "stat": "might",
+   "hard": "hard",
+   "minutes": 125
+  },
+  {
+   "gives": "a alder tally stick",
+   "from": [
+    "a carved alder twig"
+   ],
+   "tools": [
+    "an antler-handled knife"
+   ],
+   "stat": "guile",
+   "hard": "easy",
+   "minutes": 35,
+   "n": 2
+  },
+  {
+   "gives": "a pair of leather turnshoes",
+   "from": [
+    "a piece of tanned hide",
+    "a ball of twine"
+   ],
+   "tools": [
+    "a leather awl",
+    "an antler-handled knife"
+   ],
+   "at": "a stitching bench",
+   "skill": "stitching leather",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 200
+  },
+  {
+   "gives": "a liripipe hood",
+   "from": [
+    "a strip of fulled wool",
+    "a ball of twine"
+   ],
+   "tools": [
+    "a carved bone needle-case"
+   ],
+   "at": "a folding table",
+   "skill": "working wool",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 120
+  },
+  {
+   "gives": "a drop spindle",
+   "from": [
+    "a billet of seasoned ash",
+    "a lead spindle whorl"
+   ],
+   "tools": [
+    "an antler-handled knife"
+   ],
+   "skill": "shaping ash",
+   "stat": "guile",
+   "hard": "normal",
+   "minutes": 50
+  },
+  {
+   "gives": "an antler-handled knife",
+   "from": [
+    "a bar of wrought iron",
+    "a shed antler tine"
+   ],
+   "tools": [
+    "a forging hammer",
+    "a grey whetstone"
+   ],
+   "at": "a forge",
+   "skill": "armoury work",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 150
+  },
+  {
+   "gives": "an iron rushlight clip",
+   "from": [
+    "a bar of wrought iron"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "armoury work",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 80,
+   "n": 2
+  },
+  {
+   "gives": "a wax tablet diptych",
+   "from": [
+    "a billet of seasoned ash",
+    "a cake of yellow beeswax",
+    "a ball of twine"
+   ],
+   "tools": [
+    "an antler-handled knife"
+   ],
+   "at": "a writing desk",
+   "skill": "parchment writing",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 110
+  },
+  {
+   "improves": [
+    "an antler-handled knife",
+    "a rondel dagger",
+    "an old short sword"
+   ],
+   "tools": [
+    "a grey whetstone"
+   ],
+   "skill": "armoury work",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 45
+  }
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "coin": {
+  "one": "cred",
+  "many": "creds",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "cred wafers?|wafers?": 8,
+   "creds?": 1
+  },
+  "things": {
+   "cred wafer": 8
+  }
+ },
+ "bank": {
+  "role": "credit teller",
+  "what": "counting vault"
+ },
+ "prices": {
+  "clip purse of creds": 60,
+  "cred wafer": 8,
+  "ration bar": 2,
+  "packet of instant noodles": 3,
+  "pepper sachet": 1,
+  "bowl of pepper broth": 5,
+  "coffee bulb": 4,
+  "algae cake": 2,
+  "dried greens": 2,
+  "coolant ampoule": 8,
+  "ceramic fuse": 3,
+  "sealed data chip": 13,
+  "stim patch": 6,
+  "saxophone reed": 4,
+  "pair of sunglasses": 12,
+  "pair of magnet boots": 38,
+  "folding multitool": 20,
+  "slug pistol": 92,
+  "stun baton": 57,
+  "vinyl jazz single": 9,
+  "bounty printout": 1,
+  "blue ice sample": 3,
+  "pine seed capsule": 2,
+  "length of copper braid": 4,
+  "red survey tag": 2,
+  "polymer strip": 3,
+  "rubber gasket": 5,
+  "cell shunt": 9,
+  "filter puck": 8,
+  "roll of bypass picks": 18,
+  "charge cell": 12,
+  "pocket work lamp": 17,
+  "folded foil blanket": 22,
+  "strip of field seal tape": 4,
+  "enamelled tin cup": 3,
+  "deck of worn cards": 4,
+  "bag of coffee beans": 6,
+  "felt hat": 20,
+  "tin canteen": 8,
+  "mouth organ": 9,
+  "loaf of brown bread": 2,
+  "horn-handled pocketknife": 18,
+  "block of lye soap": 2,
+  "bottle of rye whiskey": 8,
+  "flat red stone": 1,
+  "dry pine cone": 1,
+  "green glass bottle shard": 1
+ },
+ "traders": {
+  "needle keeper": {
+   "sells": {
+    "a bottle of rye whiskey": 4,
+    "a coffee bulb": 4,
+    "a deck of worn cards": 2,
+    "a vinyl jazz single": 1,
+    "a mouth organ": 1
+   },
+   "buys": "whiskey|coffee|cards|reed|vinyl|mouth organ",
+   "till": 58
+  },
+  "parts dealer": {
+   "sells": {
+    "a ceramic fuse": 6,
+    "a sealed data chip": 2,
+    "a polymer strip": 6,
+    "a length of copper braid": 5,
+    "a saxophone reed": 3,
+    "a pair of sunglasses": 2,
+    "a horn-handled pocketknife": 2,
+    "a felt hat": 2,
+    "a tin canteen": 2
+   },
+   "buys": "fuse|data chip|polymer|gasket|braid|cell|canteen|multitool|lamp|saxophone reed|hat|pocketknife",
+   "till": 74
+  },
+  "fabricator": {
+   "sells": {
+    "a folding multitool": 2,
+    "a cell shunt": 2,
+    "a pocket work lamp": 2,
+    "a stun baton": 1,
+    "a ceramic fuse": 5
+   },
+   "buys": "polymer|braid|shunt|cell|fuse|lamp|multitool|gasket",
+   "till": 82
+  },
+  "noodle cook": {
+   "sells": {
+    "a bowl of pepper broth": 5,
+    "a packet of instant noodles": 6,
+    "a pepper sachet": 6,
+    "a bag of coffee beans": 4,
+    "a loaf of brown bread": 4
+   },
+   "buys": "noodles|pepper|greens|algae|coffee|canteen|bread",
+   "till": 44
+  },
+  "patch nurse": {
+   "sells": {
+    "a stim patch": 4,
+    "a folded foil blanket": 2,
+    "a block of lye soap": 4,
+    "a strip of field seal tape": 4
+   },
+   "buys": "stim patch|foil blanket|filter puck|soap|seal tape",
+   "till": 38
+  },
+  "claims marshal": {
+   "sells": {
+    "a bounty printout": 6,
+    "a slug pistol": 1
+   },
+   "buys": "slug pistol|stun baton|printout|data chip|survey tag",
+   "till": 80
+  },
+  "rig tuner": {
+   "sells": {
+    "a pair of magnet boots": 1,
+    "a coolant ampoule": 4,
+    "a charge cell": 3,
+    "a rubber gasket": 4
+   },
+   "buys": "coolant|braid|charge cell|shunt|boots|fuse|gasket|lamp",
+   "till": 66
+  },
+  "pod attendant": {
+   "sells": {
+    "a folded foil blanket": 2,
+    "a ration bar": 4,
+    "an enamelled tin cup": 3
+   },
+   "buys": "blanket|soap|canteen|ration bar|cup",
+   "till": 38
+  },
+  "panelwright": {
+   "sells": {
+    "a polymer strip": 6,
+    "a strip of field seal tape": 4,
+    "a rubber gasket": 3,
+    "a filter puck": 3
+   },
+   "buys": "polymer|gasket|seal tape|braid|filter puck",
+   "till": 48
+  },
+  "dome grower": {
+   "sells": {
+    "some dried greens": 6,
+    "a pine seed capsule": 4,
+    "a pepper sachet": 4
+   },
+   "buys": "seed capsule|greens|ice sample|filter puck|pepper",
+   "till": 34
+  },
+  "culture tender": {
+   "sells": {
+    "an algae cake": 6,
+    "a ration bar": 3
+   },
+   "buys": "algae|greens|ice sample|filter puck",
+   "till": 32
+  },
+  "cell tender": {
+   "sells": {
+    "a coolant ampoule": 4,
+    "a charge cell": 3,
+    "a coffee bulb": 3,
+    "a packet of instant noodles": 4
+   },
+   "buys": "ice sample|coolant|charge cell|noodles|coffee|fuse",
+   "till": 54
+  },
+  "bore driller": {
+   "sells": {
+    "a blue ice sample": 4,
+    "a red survey tag": 2
+   },
+   "buys": "ice sample|coolant|seal tape|fuse|canteen",
+   "till": 36
+  }
+ }
+}

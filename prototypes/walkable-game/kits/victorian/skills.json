@@ -1,0 +1,125 @@
+{
+ "fee": 10,
+ "taught": {
+  "publican": {
+   "name": "keeping a bar",
+   "stat": "charm",
+   "what": "drawing a pint, settling a quarrel and remembering a round",
+   "fee": 8
+  },
+  "provisioner": {
+   "name": "provision weighing",
+   "stat": "wits",
+   "what": "judging dry goods, reading a scale and making up a parcel",
+   "fee": 8
+  },
+  "brass founder": {
+   "name": "bench metalwork",
+   "stat": "might",
+   "what": "shaping brass, filing a clean edge and fitting metal parts",
+   "fee": 16
+  },
+  "borough constable": {
+   "name": "street patrol",
+   "stat": "wits",
+   "what": "reading a crowded street and remembering a face in poor light",
+   "fee": 14
+  },
+  "cashier": {
+   "name": "double-entry books",
+   "stat": "wits",
+   "what": "balancing a cash book and following a sum through two accounts",
+   "fee": 14
+  },
+  "curate": {
+   "name": "parish visiting",
+   "stat": "charm",
+   "what": "listening closely and speaking plainly in a crowded room",
+   "fee": 6
+  },
+  "pie baker": {
+   "name": "pastry baking",
+   "stat": "wits",
+   "what": "working a stiff crust, judging the oven and keeping the filling in",
+   "fee": 7
+  },
+  "dispensing chemist": {
+   "name": "dispensing",
+   "stat": "wits",
+   "what": "reading labels, weighing powders and telling similar bottles apart",
+   "fee": 12
+  },
+  "jobbing printer": {
+   "name": "hand typesetting",
+   "stat": "wits",
+   "what": "setting loose type and folding a printed sheet square",
+   "fee": 12
+  },
+  "horologist": {
+   "name": "clock fitting",
+   "stat": "wits",
+   "what": "fitting fine wheels, setting a spring and finding a rough bearing",
+   "fee": 17
+  },
+  "mantle maker": {
+   "name": "mantle sewing",
+   "stat": "wits",
+   "what": "cutting a curved seam and stitching leather to woven cloth",
+   "fee": 10
+  },
+  "cab proprietor": {
+   "name": "cab driving",
+   "stat": "charm",
+   "what": "talking a horse past a noisy cart and judging a turn on wet setts",
+   "fee": 12
+  },
+  "mill hand": {
+   "name": "mill tending",
+   "stat": "might",
+   "what": "keeping a steady pace and judging the pull on a drive belt",
+   "fee": 8
+  },
+  "farm steward": {
+   "name": "field drainage",
+   "stat": "wits",
+   "what": "finding the fall of a field and reading water on clay",
+   "fee": 9
+  },
+  "creamery hand": {
+   "name": "butter making",
+   "stat": "wits",
+   "what": "skimming cream and judging a churn by the change in its sound",
+   "fee": 7
+  },
+  "sawyer": {
+   "name": "saw filing",
+   "stat": "might",
+   "what": "setting saw teeth and feeling when a plank will bind",
+   "fee": 10
+  },
+  "engine tender": {
+   "name": "engine tending",
+   "stat": "wits",
+   "what": "reading a gauge and judging a bearing by its heat and sound",
+   "fee": 15
+  },
+  "gamekeeper": {
+   "name": "moving through cover",
+   "stat": "guile",
+   "what": "crossing dry leaves quietly and finding a gap in a hedge",
+   "fee": 8
+  }
+ },
+ "secret": [
+  {
+   "name": "spring lock work",
+   "stat": "guile",
+   "what": "opening a lock quietly without its key, and feeling how well its parts fit",
+   "fee": 18,
+   "opensLocks": true,
+   "tools": "lockpicks?",
+   "gives": "a roll of spring lockpicks",
+   "words": "lock|burgl|thie[fv]|safe"
+  }
+ ]
+}

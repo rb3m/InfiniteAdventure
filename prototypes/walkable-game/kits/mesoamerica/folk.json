@@ -1,0 +1,404 @@
+{
+ "trades": {
+  "pulque house": {
+   "role": "pulque pourer",
+   "calling": "host",
+   "wears": [
+    "{colour} cotton mantle",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "pochteca lodge": {
+   "role": "pochteca trader",
+   "calling": "store",
+   "wears": [
+    "{colour} cotton mantle",
+    "cotton head scarf"
+   ],
+   "hat": "scarf"
+  },
+  "copper hearth": {
+   "role": "coppersmith",
+   "calling": "smith",
+   "wears": [
+    "{colour} cotton apron",
+    "maguey sandals"
+   ],
+   "hat": null
+  },
+  "copal platform": {
+   "role": "platform keeper",
+   "calling": "faith",
+   "wears": [
+    "{colour} cotton mantle",
+    "feather headband"
+   ],
+   "hat": "feathers"
+  },
+  "tortilla hearth": {
+   "role": "tortilla maker",
+   "calling": "baker",
+   "wears": [
+    "{colour} cotton skirt",
+    "cotton head scarf"
+   ],
+   "hat": "scarf"
+  },
+  "cedar shaper's yard": {
+   "role": "cedar shaper",
+   "calling": "wright",
+   "wears": [
+    "{colour} cotton loincloth",
+    "maguey sandals"
+   ],
+   "hat": null
+  },
+  "patio house": {
+   "role": "tlameme carrier",
+   "calling": "hand",
+   "wears": [
+    "{colour} cotton loincloth",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "calpulli house": {
+   "role": "calpulli scribe",
+   "calling": "office",
+   "wears": [
+    "{colour} cotton mantle",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "telpochcalli": {
+   "role": "youth instructor",
+   "calling": "law",
+   "wears": [
+    "{colour} cotton mantle",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "temazcal": {
+   "role": "midwife-healer",
+   "calling": "healer",
+   "wears": [
+    "{colour} cotton huipil",
+    "cotton head scarf"
+   ],
+   "hat": "scarf"
+  },
+  "amate court": {
+   "role": "amate-maker",
+   "calling": "printer",
+   "wears": [
+    "{colour} cotton apron",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "feather mosaic house": {
+   "role": "featherworker",
+   "calling": "tailor",
+   "wears": [
+    "{colour} cotton huipil",
+    "feather headband"
+   ],
+   "hat": "feathers"
+  },
+  "slip pot court": {
+   "role": "potter",
+   "calling": "potter",
+   "wears": [
+    "{colour} cotton apron",
+    "reed sandals"
+   ],
+   "hat": null
+  }
+ },
+ "outlying": {
+  "milpa house": {
+   "role": "milpa grower",
+   "calling": "farmer",
+   "wears": [
+    "{colour} cotton mantle",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "cuezcomate": {
+   "role": "granary keeper",
+   "calling": "miller",
+   "wears": [
+    "{colour} cotton waist wrap",
+    "maguey sandals"
+   ],
+   "hat": null
+  },
+  "turkey roost house": {
+   "role": "turkey keeper",
+   "calling": "birds",
+   "wears": [
+    "{colour} cotton skirt",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "dog keeper's yard": {
+   "role": "dog keeper",
+   "calling": "herder",
+   "wears": [
+    "{colour} cotton loincloth",
+    "maguey sandals"
+   ],
+   "hat": null
+  },
+  "honey shelter": {
+   "role": "honey gatherer",
+   "calling": "hermit",
+   "wears": [
+    "{colour} cotton mantle",
+    "maguey sandals"
+   ],
+   "hat": null
+  },
+  "dyewood shelter": {
+   "role": "dyewood cutter",
+   "calling": "wood",
+   "wears": [
+    "{colour} cotton waist wrap",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "copal drying shelter": {
+   "role": "copal gatherer",
+   "calling": "burner",
+   "wears": [
+    "{colour} cotton apron",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "obsidian mine": {
+   "role": "obsidian miner",
+   "calling": "miner",
+   "wears": [
+    "{colour} cotton loincloth",
+    "maguey sandals"
+   ],
+   "hat": null
+  },
+  "tequesquite salt works": {
+   "role": "salt worker",
+   "calling": "digger",
+   "wears": [
+    "{colour} cotton waist wrap",
+    "reed sandals"
+   ],
+   "hat": null
+  },
+  "ridge watch post": {
+   "role": "ridge watcher",
+   "calling": "scout",
+   "wears": [
+    "{colour} cotton mantle",
+    "feather headband"
+   ],
+   "hat": "feathers"
+  }
+ },
+ "colours": {
+  "cochineal": "#ae4c54",
+  "indigo": "#4b647d",
+  "ochre": "#b88b49",
+  "cream": "#e4d5b4",
+  "brown": "#866044",
+  "green": "#69876b",
+  "red": "#a65343",
+  "white": "#eee4cf"
+ },
+ "women": [
+  "Citlali",
+  "Xochitl",
+  "Izel",
+  "Papalotl",
+  "Quetzal",
+  "Yaretzi",
+  "Centli",
+  "Nenetl",
+  "Tlalli",
+  "Ameyalli",
+  "Zeltzin",
+  "Itzel",
+  "Nicte",
+  "Ixchel",
+  "Sasil",
+  "Zazil",
+  "Ix Kan",
+  "Ix Chuen",
+  "Tsitsiki",
+  "Eréndira",
+  "Nana Itsí",
+  "Yunuén",
+  "Nayeli",
+  "Ita",
+  "Ñuma",
+  "Yoko Ita",
+  "Turquoise Bird",
+  "Jade Fan"
+ ],
+ "men": [
+  "Itztli",
+  "Cuauhtli",
+  "Mazatl",
+  "Ollin",
+  "Tochtli",
+  "Quiauitl",
+  "Ocelotl",
+  "Cipac",
+  "Coyotl",
+  "Tecolotl",
+  "Acatl",
+  "Xicotl",
+  "Tepiltzin",
+  "Balam",
+  "Ek Chan",
+  "Kan",
+  "Kimi",
+  "Chuen",
+  "Kawak",
+  "Imix",
+  "Can Ek",
+  "Uandari",
+  "Tzintzun",
+  "Huaxi",
+  "Nacuaa",
+  "Nandi",
+  "Rain Sun",
+  "Stone Hand",
+  "Bela",
+  "Guiexhoba"
+ ],
+ "surnames": [
+  "One Reed",
+  "One Flint",
+  "One Rain",
+  "Two Rabbit",
+  "Two Grass",
+  "Two House",
+  "Three Monkey",
+  "Three Water",
+  "Three Deer",
+  "Four Jaguar",
+  "Four Wind",
+  "Four Flower",
+  "Five Lizard",
+  "Five Flint",
+  "Five Crocodile",
+  "Six Reed",
+  "Six Monkey",
+  "Six Eagle",
+  "Seven Deer",
+  "Seven Flower",
+  "Seven Water",
+  "Eight Rain",
+  "Eight Rabbit",
+  "Eight Jaguar",
+  "Nine Reed",
+  "Nine Wind",
+  "Nine House",
+  "Ten Vulture",
+  "Ten Rabbit",
+  "Ten Water",
+  "Eleven Grass",
+  "Eleven Rain",
+  "Eleven Eagle",
+  "Twelve Serpent",
+  "Twelve Cane",
+  "Twelve Lizard",
+  "Thirteen Reed",
+  "Thirteen Flower",
+  "Thirteen Flint",
+  "Redbank",
+  "Reedbank",
+  "Whitewall",
+  "Saltbank"
+ ],
+ "manners": [
+  "smooths the edge of a mantle",
+  "pushes a stool into the shade",
+  "puts a hand over the mouth of a jar",
+  "counts on the fingers without looking down",
+  "sits with both feet tucked under",
+  "steps out of the doorway to talk",
+  "brushes dust from the threshold",
+  "turns a reed stem between the fingers",
+  "lifts the water jar with both hands",
+  "snaps a maize husk along the fold",
+  "waits for a gust to pass",
+  "shakes plaster dust from a sandal"
+ ],
+ "wants": [
+  "A roof that holds in the rains.",
+  "A bigger comal.",
+  "Enough cord to mend a carrying frame.",
+  "To see the ball court full.",
+  "A good stand of beans.",
+  "Sweet water in the dry weeks.",
+  "A whole afternoon to finish a mantle.",
+  "A cloak fine enough for a feast.",
+  "A shaded place to set down a load.",
+  "A firing without a cracked jar.",
+  "A straight cedar blank.",
+  "A quiet bench in the heat."
+ ],
+ "gaits": [
+  "bare heels on plaster",
+  "quick sandals under the eaves",
+  "a measured step and the rasp of a load strap",
+  "a short shuffle on dry grit",
+  "light steps and the brush of a mantle",
+  "a stride, then a pause to shift a basket"
+ ],
+ "houses": {
+  "starts": [
+   "Agave",
+   "Blue",
+   "Broad",
+   "Clay",
+   "Cool",
+   "Crescent",
+   "Ember",
+   "Fern",
+   "Golden",
+   "Heron",
+   "Jaguar",
+   "Lime",
+   "Obsidian",
+   "Ochre",
+   "Oriole",
+   "Plaited",
+   "Red",
+   "Shaded",
+   "Sunlit",
+   "White"
+  ],
+  "ends": [
+   " Arch",
+   " Bank",
+   " Court",
+   " Eaves",
+   " Landing",
+   " Mat",
+   " Niche",
+   " Patio",
+   " Perch",
+   " Ramp",
+   " Shelf",
+   " Steps"
+  ]
+ }
+}

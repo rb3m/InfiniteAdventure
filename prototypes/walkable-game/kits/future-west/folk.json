@@ -1,0 +1,396 @@
+{
+ "women": [
+  "Amina",
+  "Anika",
+  "Beatriz",
+  "Ceyda",
+  "Chioma",
+  "Dalia",
+  "Ece",
+  "Hana",
+  "Imani",
+  "Inés",
+  "Iolanda",
+  "Jaya",
+  "Kavya",
+  "Laleh",
+  "Linh",
+  "Maia",
+  "Malika",
+  "Mei",
+  "Mirela",
+  "Nadia",
+  "Natsumi",
+  "Noor",
+  "Priya",
+  "Rania",
+  "Rina",
+  "Sofia",
+  "Thandi",
+  "Yara",
+  "Zofia"
+ ],
+ "men": [
+  "Adem",
+  "Adil",
+  "Akio",
+  "Andrés",
+  "Arun",
+  "Bence",
+  "César",
+  "Daisuke",
+  "Dawit",
+  "Farid",
+  "Goran",
+  "Idris",
+  "Ilya",
+  "Iskander",
+  "Joon",
+  "Kenji",
+  "Kwame",
+  "Levan",
+  "Manu",
+  "Minh",
+  "Nabil",
+  "Naveen",
+  "Niko",
+  "Omar",
+  "Rafi",
+  "Sefu",
+  "Thiago",
+  "Toma",
+  "Zaid"
+ ],
+ "surnames": [
+  "Adeyemi",
+  "Akande",
+  "Alami",
+  "Arslan",
+  "Baig",
+  "Barros",
+  "Bedi",
+  "Chen",
+  "Costa",
+  "Das",
+  "de Silva",
+  "Diallo",
+  "Eze",
+  "Haddad",
+  "Harada",
+  "Hwang",
+  "Ionescu",
+  "Ishikawa",
+  "Kaur",
+  "Kovács",
+  "Kwon",
+  "Leung",
+  "Mbeki",
+  "Mensah",
+  "Morais",
+  "Nair",
+  "Nguyen",
+  "Nikolić",
+  "Okafor",
+  "Park",
+  "Patel",
+  "Pereira",
+  "Rao",
+  "Reyes",
+  "Sato",
+  "Sayegh",
+  "Sen",
+  "Silva",
+  "Tanaka",
+  "Tran",
+  "Varga",
+  "Velásquez",
+  "Yıldız"
+ ],
+ "trades": {
+  "needle bar": {
+   "role": "needle keeper",
+   "calling": "host",
+   "wears": [
+    "{colour} satin waistcoat",
+    "black shirt with turned cuffs"
+   ],
+   "hat": null
+  },
+  "splice mart": {
+   "role": "parts dealer",
+   "calling": "store",
+   "wears": [
+    "{colour} twill apron",
+    "soft peaked cap"
+   ],
+   "hat": "cap"
+  },
+  "seam foundry": {
+   "role": "fabricator",
+   "calling": "smith",
+   "wears": [
+    "{colour} heat apron",
+    "white welding helmet"
+   ],
+   "hat": "helmet"
+  },
+  "steam counter": {
+   "role": "noodle cook",
+   "calling": "baker",
+   "wears": [
+    "{colour} rubber apron",
+    "white canvas cap"
+   ],
+   "hat": "cap"
+  },
+  "white seal clinic": {
+   "role": "patch nurse",
+   "calling": "healer",
+   "wears": [
+    "white tunic with {colour} cuffs",
+    "rubber-soled shoes"
+   ],
+   "hat": null
+  },
+  "warrant box": {
+   "role": "claims marshal",
+   "calling": "law",
+   "wears": [
+    "{colour} duster with a metal badge",
+    "wide-brimmed felt hat"
+   ],
+   "hat": "brim"
+  },
+  "clearing exchange": {
+   "role": "credit teller",
+   "calling": "money",
+   "wears": [
+    "{colour} suit with pressed sleeves",
+    "black bowler hat"
+   ],
+   "hat": "bowler"
+  },
+  "chapel of the held breath": {
+   "role": "breath keeper",
+   "calling": "faith",
+   "wears": [
+    "{colour} coat with a plain round clasp",
+    "loose linen hood"
+   ],
+   "hat": "hood"
+  },
+  "wheel and thrust garage": {
+   "role": "rig tuner",
+   "calling": "horses",
+   "wears": [
+    "{colour} overalls with rolled sleeves",
+    "grey riding helmet"
+   ],
+   "hat": "helmet"
+  },
+  "hourly pods": {
+   "role": "pod attendant",
+   "calling": "office",
+   "wears": [
+    "{colour} jacket with a square collar",
+    "folded scarf over the hair"
+   ],
+   "hat": "scarf"
+  },
+  "panelwright stall": {
+   "role": "panelwright",
+   "calling": "wright",
+   "wears": [
+    "{colour} work jacket with a tape loop",
+    "flat cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "stack home": {
+   "role": "freight hand",
+   "calling": "hand",
+   "wears": [
+    "{colour} canvas vest",
+    "battered brimmed hat"
+   ],
+   "hat": "brim"
+  }
+ },
+ "outlying": {
+  "rib greenhouse": {
+   "role": "dome grower",
+   "calling": "farmer",
+   "wears": [
+    "{colour} trousers with wet cuffs",
+    "broad canvas hat"
+   ],
+   "hat": "brim"
+  },
+  "green broth tanks": {
+   "role": "culture tender",
+   "calling": "dairy",
+   "wears": [
+    "{colour} plastic apron",
+    "rubber-soled boots"
+   ],
+   "hat": null
+  },
+  "dew works": {
+   "role": "water condenser tender",
+   "calling": "mechanic",
+   "wears": [
+    "{colour} boiler suit",
+    "peaked cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "drone shepherd hut": {
+   "role": "drone shepherd",
+   "calling": "herder",
+   "wears": [
+    "{colour} canvas jacket",
+    "dust scarf wrapped over the hair"
+   ],
+   "hat": "scarf"
+  },
+  "spore and seed station": {
+   "role": "seed keeper",
+   "calling": "scholar",
+   "wears": [
+    "{colour} smock with deep pockets",
+    "thin white cap"
+   ],
+   "hat": "cap"
+  },
+  "salvage lean-to": {
+   "role": "salvage sorter",
+   "calling": "digger",
+   "wears": [
+    "{colour} canvas overalls",
+    "short-brimmed work hat"
+   ],
+   "hat": "brim"
+  },
+  "needle watch hut": {
+   "role": "air warden",
+   "calling": "wood",
+   "wears": [
+    "{colour} quilted coat",
+    "close wool hood"
+   ],
+   "hat": "hood"
+  },
+  "blue ice bore": {
+   "role": "bore driller",
+   "calling": "miner",
+   "wears": [
+    "{colour} drill jacket with padded shoulders",
+    "grey hard helmet"
+   ],
+   "hat": "helmet"
+  },
+  "shortwave relay": {
+   "role": "relay keeper",
+   "calling": "hermit",
+   "wears": [
+    "{colour} padded vest",
+    "knitted cap"
+   ],
+   "hat": "cap"
+  },
+  "last charge stop": {
+   "role": "cell tender",
+   "calling": "burner",
+   "wears": [
+    "{colour} sleeve guards over work clothes",
+    "canvas cap"
+   ],
+   "hat": "cap"
+  }
+ },
+ "colours": {
+  "teal": "#417571",
+  "plum": "#754e68",
+  "sand": "#b9a182",
+  "rust": "#a15d47",
+  "olive": "#747a56",
+  "navy": "#424f69",
+  "amber": "#c48f46",
+  "grey": "#808791"
+ },
+ "manners": [
+  "taps the shelf in time with the music",
+  "knocks dust out of a cuff before sitting",
+  "tilts their head towards every passing engine",
+  "wipes the same lens twice",
+  "counts on the fingers of one hand",
+  "waits for the fan to stop before speaking",
+  "smooths the corner of every scrap of paper",
+  "draws a circle on the counter with a fingertip",
+  "says the amount twice, softer the second time",
+  "rolls a loose fastener between finger and thumb",
+  "sets their cup on a folded rag",
+  "leans just outside the glare"
+ ],
+ "wants": [
+  "A whole week of clear water.",
+  "A roof that keeps the dust out.",
+  "Enough creds to clear the bike debt.",
+  "A pair of boots that lasts.",
+  "To hear a band in the same room.",
+  "A bright bench under a clean lamp.",
+  "A day without a meter running.",
+  "Fresh greens in winter.",
+  "A ride out before the heat.",
+  "A second shade sail.",
+  "An hour of quiet in the middle of town.",
+  "A clean needle for the record player."
+ ],
+ "gaits": [
+  "a quick slap of soles on steel",
+  "a measured tread and the squeak of a sleeve",
+  "a heel click and a long pause",
+  "boots scuffing over grit",
+  "a light step with a buckle rattling",
+  "long even steps with a soft hiss of cloth"
+ ],
+ "houses": {
+  "starts": [
+   "Antenna",
+   "Bellglass",
+   "Blueplate",
+   "Condenser",
+   "Copperleaf",
+   "Dewline",
+   "Driftglass",
+   "Filter",
+   "Finchwing",
+   "Flux",
+   "Gasket",
+   "Glassrib",
+   "Kilnlight",
+   "Lens",
+   "Limewire",
+   "Nightglass",
+   "Relay",
+   "Rivet",
+   "Seam",
+   "Silkpanel",
+   "Valve"
+  ],
+  "ends": [
+   " Annex",
+   " Bay",
+   " Box",
+   " Deck",
+   " Hab",
+   " Hatch",
+   " Loft",
+   " Module",
+   " Nook",
+   " Pod",
+   " Shell",
+   " Stack"
+  ]
+ }
+}

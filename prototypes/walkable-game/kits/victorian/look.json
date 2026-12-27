@@ -1,0 +1,341 @@
+{
+ "street": "cobble",
+ "ground": {
+  "sea": "#788a8d",
+  "town": "#94867a",
+  "farmland": "#8d9368",
+  "forest": "#777c60",
+  "heath": "#88747c"
+ },
+ "leaves": {
+  "town": "#69785c",
+  "farmland": "#738556",
+  "forest": "#4d6d48",
+  "heath": "#747451"
+ },
+ "plants": {},
+ "buildings": {
+  "tied public house": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "chimneys": 2,
+   "trim": "white",
+   "extra": [
+    "sign",
+    "lamp",
+    "bay"
+   ]
+  },
+  "provision shop": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "shape": "terrace",
+   "extra": [
+    "awning",
+    "lamp",
+    "sign"
+   ]
+  },
+  "brass foundry": {
+   "wall": "brick",
+   "wallTint": "#a08075",
+   "roof": "iron",
+   "roofTint": "#a3a09a",
+   "floor": "cobble",
+   "chimneys": 2,
+   "door": "metal",
+   "windows": "tall",
+   "extra": [
+    "anvil",
+    "pipes"
+   ]
+  },
+  "borough police office": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "trim": "stone",
+   "door": "metal",
+   "extra": [
+    "lamp",
+    "steps"
+   ]
+  },
+  "exchange counting-house": {
+   "wall": "ashlar",
+   "wallTint": "#bbb2a2",
+   "roof": "slate",
+   "roofTint": "#949aa4",
+   "floor": "ashlar",
+   "shape": "flat",
+   "trim": "stone",
+   "extra": [
+    "steps",
+    "lamp"
+   ]
+  },
+  "brick parish church": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "windows": "tall",
+   "trim": "stone",
+   "extra": [
+    "bell",
+    "cross",
+    "buttress"
+   ]
+  },
+  "pie and coffee shop": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "chimneys": 1,
+   "extra": [
+    "awning",
+    "lamp"
+   ]
+  },
+  "dispensing chemist": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "shape": "terrace",
+   "trim": "white",
+   "extra": [
+    "lamp",
+    "sign"
+   ]
+  },
+  "jobbing printer's shop": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "windows": "tall",
+   "extra": [
+    "sign",
+    "lamp"
+   ]
+  },
+  "horologist's shop": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "shape": "terrace",
+   "trim": "white",
+   "extra": [
+    "bay",
+    "lamp",
+    "sign"
+   ]
+  },
+  "mantle maker's shop": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "shape": "terrace",
+   "extra": [
+    "bay",
+    "lamp"
+   ]
+  },
+  "hansom cab yard": {
+   "wall": "brick",
+   "wallTint": "#a08075",
+   "roof": "iron",
+   "roofTint": "#a3a09a",
+   "floor": "cobble",
+   "chimneys": 1,
+   "extra": [
+    "lamp",
+    "sign"
+   ]
+  },
+  "bye-law terrace house": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "shape": "terrace",
+   "chimneys": 2,
+   "trim": "white",
+   "extra": [
+    "bay",
+    "lamp"
+   ]
+  },
+  "demonstration farm": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "shape": "hip",
+   "chimneys": 1,
+   "extra": [
+    "hay",
+    "garden"
+   ]
+  },
+  "creamery": {
+   "wall": "brick",
+   "wallTint": "#be9480",
+   "roof": "slate",
+   "roofTint": "#979da7",
+   "floor": "tile",
+   "trim": "white",
+   "extra": "jars"
+  },
+  "branch railway halt": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "extra": [
+    "awning",
+    "sign",
+    "lamp"
+   ]
+  },
+  "beck pumping station": {
+   "wall": "brick",
+   "wallTint": "#a08075",
+   "roof": "iron",
+   "roofTint": "#a3a09a",
+   "floor": "cobble",
+   "chimneys": 2,
+   "door": "metal",
+   "windows": "tall",
+   "extra": [
+    "pipes",
+    "lamp"
+   ]
+  },
+  "gamekeeper's lodge": {
+   "wall": "timber",
+   "wallTint": "#bda68c",
+   "roof": "slate",
+   "roofTint": "#9d9ca2",
+   "floor": "timber",
+   "chimneys": 1,
+   "extra": [
+    "porch",
+    "logs"
+   ]
+  },
+  "ornamental folly": {
+   "wall": "ashlar",
+   "wallTint": "#bbb2a2",
+   "roof": "slate",
+   "roofTint": "#949aa4",
+   "floor": "ashlar",
+   "shape": "tower",
+   "trim": "stone",
+   "extra": "steps"
+  },
+  "estate ice house": {
+   "wall": "brick",
+   "wallTint": "#ac8e83",
+   "roof": "grass",
+   "roofTint": "#afae89",
+   "floor": "ashlar",
+   "shape": "dome",
+   "extra": "steps"
+  },
+  "estate steam sawmill": {
+   "wall": "timber",
+   "wallTint": "#bda68c",
+   "roof": "slate",
+   "roofTint": "#9d9ca2",
+   "floor": "timber",
+   "chimneys": 1,
+   "extra": [
+    "logs",
+    "pipes"
+   ]
+  },
+  "colliery winding house": {
+   "wall": "brick",
+   "wallTint": "#a08075",
+   "roof": "iron",
+   "roofTint": "#a3a09a",
+   "floor": "cobble",
+   "chimneys": 2,
+   "door": "metal",
+   "extra": [
+    "headframe",
+    "pipes",
+    "lamp"
+   ]
+  },
+  "draw limekiln": {
+   "wall": "ashlar",
+   "wallTint": "#bbb2a2",
+   "roof": "slate",
+   "roofTint": "#949aa4",
+   "floor": "ashlar",
+   "shape": "keep",
+   "extra": "buttress"
+  },
+  "moor observatory": {
+   "wall": "ashlar",
+   "wallTint": "#c3b6a5",
+   "roof": "copper",
+   "roofTint": "#acc2b7",
+   "floor": "timber",
+   "shape": "dome",
+   "trim": "stone",
+   "extra": [
+    "steps",
+    "lamp"
+   ]
+  },
+  "moorland signal box": {
+   "wall": "brick",
+   "wallTint": "#aa8073",
+   "roof": "slate",
+   "roofTint": "#92949d",
+   "floor": "timber",
+   "windows": "tall",
+   "trim": "white",
+   "extra": [
+    "lamp",
+    "steps"
+   ]
+  }
+ },
+ "cloth": {
+  "bottle-green": "#465f50",
+  "slate-blue": "#56708a",
+  "maroon": "#783a47",
+  "mustard": "#a28048",
+  "plum": "#6a506a",
+  "black": "#302d30",
+  "grey": "#828384",
+  "brown": "#735846",
+  "white": "#e8e3d8",
+  "cream": "#ddcfaf"
+ }
+}

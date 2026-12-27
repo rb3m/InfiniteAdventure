@@ -1,0 +1,173 @@
+{
+ "places": {
+  "a comal": "^clay comal$",
+  "a carving bench": "^low cedar workbench$",
+  "a firing hearth": "^low clay firing hearth$",
+  "a mosaic bench": "^cedar mosaic workbench$",
+  "a bark table": "^low bark table$",
+  "a steaming hearth": "^low clay steaming hearth$"
+ },
+ "recipes": [
+  {
+   "gives": "a tortilla",
+   "from": [
+    "a packet of maize kernels"
+   ],
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 35,
+   "at": "a comal",
+   "tools": [
+    "a basalt mano"
+   ],
+   "skill": "maize cooking",
+   "n": 3
+  },
+  {
+   "gives": "a bean tamal",
+   "from": [
+    "a packet of maize kernels",
+    "a packet of dried beans",
+    "a cake of salt"
+   ],
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 70,
+   "at": "a steaming hearth",
+   "tools": [
+    "a basalt mano"
+   ],
+   "skill": "maize cooking",
+   "n": 2
+  },
+  {
+   "gives": "a length of maguey cord",
+   "from": [
+    "a bundle of agave fibres"
+   ],
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 40,
+   "n": 2
+  },
+  {
+   "gives": "a woven sling",
+   "from": [
+    "a length of maguey cord",
+    "a bundle of agave fibres"
+   ],
+   "stat": "guile",
+   "hard": "normal",
+   "minutes": 55,
+   "skill": "sling practice"
+  },
+  {
+   "gives": "a reed carrying strap",
+   "from": [
+    "a length of maguey cord",
+    "a reed basket"
+   ],
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 55,
+   "skill": "packing loads"
+  },
+  {
+   "gives": "a wooden scoop",
+   "from": [
+    "a cedar blank"
+   ],
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 50,
+   "at": "a carving bench",
+   "tools": [
+    "an obsidian knife"
+   ],
+   "skill": "cedar carving"
+  },
+  {
+   "gives": "a turned wooden bowl",
+   "from": [
+    "a cedar blank"
+   ],
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 90,
+   "at": "a carving bench",
+   "tools": [
+    "an obsidian knife"
+   ],
+   "skill": "cedar carving"
+  },
+  {
+   "gives": "a red slip bowl",
+   "from": [
+    "a clay lump"
+   ],
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 120,
+   "at": "a firing hearth",
+   "skill": "clay coiling",
+   "isTrade": true
+  },
+  {
+   "gives": "a clay censer",
+   "from": [
+    "a clay lump",
+    "a clay lump",
+    "a damp lump of charcoal"
+   ],
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 160,
+   "at": "a firing hearth",
+   "skill": "clay coiling",
+   "isTrade": true
+  },
+  {
+   "gives": "a painted amate sheet",
+   "from": [
+    "some amate bark strips",
+    "a damp lump of charcoal"
+   ],
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 110,
+   "at": "a bark table",
+   "skill": "bark painting",
+   "isTrade": true
+  },
+  {
+   "gives": "a feather fan",
+   "from": [
+    "a turkey feather",
+    "a turkey feather",
+    "a fallen hawk feather",
+    "a cotton thread spindle",
+    "a cedar blank"
+   ],
+   "stat": "guile",
+   "hard": "normal",
+   "minutes": 120,
+   "at": "a mosaic bench",
+   "skill": "setting feathers",
+   "isTrade": true
+  },
+  {
+   "improves": [
+    "a wooden scoop",
+    "a turned wooden bowl"
+   ],
+   "at": "a carving bench",
+   "tools": [
+    "an obsidian knife"
+   ],
+   "skill": "cedar carving",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 45
+  }
+ ]
+}

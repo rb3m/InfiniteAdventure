@@ -1,0 +1,108 @@
+{
+ "fee": 10,
+ "own": [],
+ "taught": {
+  "pulque pourer": {
+   "name": "pouring pulque",
+   "stat": "charm",
+   "what": "judging a jar by its smell and pouring without raising too much foam"
+  },
+  "pochteca trader": {
+   "name": "market bargaining",
+   "stat": "charm",
+   "what": "judging a bundle, making an offer and remembering the paths between markets"
+  },
+  "coppersmith": {
+   "name": "copper work",
+   "stat": "might",
+   "what": "judging a casting, hammering an edge and dressing a copper burr"
+  },
+  "platform keeper": {
+   "name": "tending copal",
+   "stat": "wits",
+   "what": "judging resin, keeping embers low and reading the wind on a platform"
+  },
+  "tortilla maker": {
+   "name": "maize cooking",
+   "stat": "wits",
+   "what": "judging the masa, reading the heat of a comal and folding a tamal"
+  },
+  "cedar shaper": {
+   "name": "cedar carving",
+   "stat": "might",
+   "what": "reading the grain, shaving a blank and judging how far it will bend"
+  },
+  "tlameme carrier": {
+   "name": "packing loads",
+   "stat": "might",
+   "what": "balancing a burden, slipping a strap and finding a place to rest it"
+  },
+  "youth instructor": {
+   "name": "sling practice",
+   "stat": "might",
+   "what": "judging a cast and keeping a clear place to practise"
+  },
+  "midwife-healer": {
+   "name": "tending the bath",
+   "stat": "wits",
+   "what": "judging steam, keeping water ready and noticing when a bather tires"
+  },
+  "amate-maker": {
+   "name": "bark painting",
+   "stat": "wits",
+   "what": "judging a bark sheet by feel and laying pigment without lifting the fibres"
+  },
+  "featherworker": {
+   "name": "setting feathers",
+   "stat": "guile",
+   "what": "sorting feather barbs and setting the edges of a mosaic"
+  },
+  "potter": {
+   "name": "clay coiling",
+   "stat": "wits",
+   "what": "joining coils, smoothing clay slip and judging the heat of a firing"
+  },
+  "milpa grower": {
+   "name": "tending milpas",
+   "stat": "wits",
+   "what": "spacing maize and beans, keeping squash clear of the maize stems and judging dry soil"
+  },
+  "turkey keeper": {
+   "name": "tending turkeys",
+   "stat": "charm",
+   "what": "settling a roost and spotting a bird that stays away from the feed"
+  },
+  "honey gatherer": {
+   "name": "finding bee nests",
+   "stat": "wits",
+   "what": "identifying small bees, reading their flight and judging a hollow branch"
+  },
+  "obsidian miner": {
+   "name": "reading obsidian",
+   "stat": "wits",
+   "what": "recognising a good nodule and noticing fractures under the dull skin"
+  },
+  "salt worker": {
+   "name": "judging brine",
+   "stat": "wits",
+   "what": "reading the crust and judging when a pan will leave clean salt"
+  },
+  "calpulli scribe": {
+   "name": "keeping tallies",
+   "stat": "wits",
+   "what": "checking shares, reading marks and settling a disputed count"
+  }
+ },
+ "secret": [
+  {
+   "name": "slipping seals",
+   "stat": "guile",
+   "what": "opening a seal or a bolt-pin quietly with a pair of bone picks",
+   "fee": 18,
+   "opensLocks": true,
+   "tools": "bone seal picks?",
+   "gives": "a pair of bone seal picks",
+   "words": "seal|bolt|lock|burgl|thie[fv]"
+  }
+ ]
+}

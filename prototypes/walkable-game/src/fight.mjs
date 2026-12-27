@@ -16,6 +16,8 @@ const WORDS = { might: ["Might", "force, endurance"], wits: ["Wits", "noticing, 
 
 /** One throw of a twenty-sided die. A 20 always does it and a 1 never does. */
 export const passes = (roll, bonus, need) => roll === 20 || (roll !== 1 && roll + bonus >= need);
+/** How forgiving the dice of this world are, as was chosen when it was made. */
+const easeOf = (g) => g.story?.ease ?? 0;
 export const chance = (bonus, need) => Math.max(1, Math.min(19, 21 - need + bonus)) / 20;
 
 /**
@@ -49,7 +51,7 @@ export function sheetFault(stats) {
 /** This turn's throws, and what they settle for each stat. The same turn always throws the same. */
 export function throwDice(g) {
   const rng = random(g.S.seed, "dice", g.S.turn), dice = Object.fromEntries([...STATS, "blow", "dodge"].map((k) => [k, rng.whole(1, 20)]));
-  const rolls = Object.fromEntries(STATS.map((k) => [k, Object.fromEntries(Object.entries(NEED).map(([tier, need]) => [tier, passes(dice[k], bodily(g, k), need)]))]));
+  const rolls = Object.fromEntries(STATS.map((k) => [k, Object.fromEntries(Object.entries(NEED).map(([tier, need]) => [tier, passes(dice[k], bodily(g, k), need - easeOf(g))]))]));
   return { dice, rolls, refusal: rng.whole(0, 4) };
 }
 
@@ -76,7 +78,7 @@ export function armsOf(g, name) {
   if ((S.foe?.who === name && !S.foe.isMine) || isComingFor(S, name)) return own ?? folk.sent ?? null;
   return S.node.room && g.ground.building(S.node.room).id === one.work ? own : null;
 }
-const needOf = (g, name) => { const arms = armsOf(g, name); return METTLE_NEEDS[mettleOf(g, name)] + (arms ? EDGE * gradeOf(g.things, arms) : 0); };
+const needOf = (g, name) => { const arms = armsOf(g, name); return -easeOf(g) + METTLE_NEEDS[mettleOf(g, name)] + (arms ? EDGE * gradeOf(g.things, arms) : 0); };
 const bonusWith = (g, kind) => bodily(g, "might") + (kind && gradeOf(g.things, kind) ? EDGE * gradeOf(g.things, kind) + qualityOf(kind) : 0);
 
 /** How a fight with somebody looks from where the player stands, with what they hold ready. */

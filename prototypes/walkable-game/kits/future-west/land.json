@@ -1,0 +1,1020 @@
+{
+ "region": {
+  "creek": {
+   "look": "Cold run-off slides over red gravel. A skin of white salts rims the pools.",
+   "width": [
+    4,
+    6
+   ]
+  },
+  "road": {
+   "kind": "haul road",
+   "look": "Wide tyre tracks and seams of pale grit between hammered road plates."
+  },
+  "path": {
+   "kind": "service track",
+   "look": "A single rut and a line of short stakes, with red dust halfway up them."
+  },
+  "bridge": {
+   "kind": "girder crossing",
+   "look": "Ribbed metal decking, low rails, and a shiver when anything heavy goes over."
+  },
+  "footbridge": {
+   "kind": "grating catwalk",
+   "look": "A narrow strip of mesh with cold water flashing through the squares."
+  }
+ },
+ "kinds": {
+  "town": {
+   "look": "Painted cargo steel, striped shade, and red dust banked against the neon fronts.",
+   "trees": 0.08,
+   "thickets": 0.11,
+   "rocks": 0.18,
+   "buildings": [
+    {
+     "kind": "needle bar",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "Pink neon hums against blue sheet metal. A jazz record turns behind the bar, and the glasses jump when the bass comes in.",
+     "rooms": [
+      "record lounge",
+      "bottle galley"
+     ],
+     "upper": [
+      "speaker loft"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.65,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "splice mart",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "A yellow cargo box with a cut-out front and little fuses lined up behind the glass.",
+     "rooms": [
+      "component arcade",
+      "returns cage"
+     ],
+     "cellar_chance": 0.2,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "seam foundry",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Warm air blows out from under the shutters. Bright curls of metal lie under the door.",
+     "rooms": [
+      "fabricator bay",
+      "gauge booth"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.8,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "steam counter",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Green plastic over the door, a fogged pane and the smell of pepper in hot broth.",
+     "rooms": [
+      "broth hatch",
+      "stock galley"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "white seal clinic",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "A chalk-white dome with a blue door. The air inside smells of hot plastic and soap.",
+     "rooms": [
+      "triage shell",
+      "patch dispensary"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "warrant box",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Amber bounty notices scroll in the front window. The door wears a second skin of steel.",
+     "rooms": [
+      "claim window",
+      "holding cubicle"
+     ],
+     "cellar_chance": 0.15,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "clearing exchange",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Pale panels, a queue rail and a list of overdue debts in little orange lights.",
+     "rooms": [
+      "credit floor",
+      "counting vault"
+     ],
+     "cellar_chance": 0.65,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "chapel of the held breath",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "A ribbed hut with a plain circle over the door. Each bench faces a single dish of clean water.",
+     "rooms": [
+      "breath aisle",
+      "quiet alcove"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "wheel and thrust garage",
+     "how_many": "few",
+     "size": [
+      15,
+      10
+     ],
+     "look": "Bike tyres hang in the shade. Hauler grease makes a dark fan across the threshold.",
+     "rooms": [
+      "lift apron",
+      "tyre cage"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.9,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "hourly pods",
+     "how_many": "few",
+     "size": [
+      13,
+      9
+     ],
+     "look": "A coin-sized clock over the door and a row of little windows lit the colour of boiled sweets.",
+     "rooms": [
+      "hour lobby",
+      "pod gallery"
+     ],
+     "upper": [
+      "night tier"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "panelwright stall",
+     "how_many": "few",
+     "size": [
+      10,
+      7
+     ],
+     "look": "Squares of plastic lean against the walls. A curl of swarf catches on every sill.",
+     "rooms": [
+      "gasket floor",
+      "pattern nook"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.7,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "stack home",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "A cargo container with a front step, a bright strip of paint and a pipe that drips into a jar.",
+     "rooms": [
+      "container snug",
+      "domestic slot"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.53,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "plate square",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Boots ring on loose road plates. A hot wind pushes dust into the seams.",
+     "holds": [
+      "street lamp",
+      "perforated bench",
+      "tall vending machine"
+     ]
+    },
+    {
+     "kind": "meter court",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Sun-faded numbers divide the ground into charging bays. The cables are stiff with dust.",
+     "holds": [
+      "charging console",
+      "steel pipework",
+      "low bench"
+     ]
+    },
+    {
+     "kind": "shade lane",
+     "size": [
+      16,
+      12
+     ],
+     "look": "A torn awning keeps one side of the lane cool. The pavement smells of spilled broth.",
+     "holds": [
+      "public water jar",
+      "striped bench",
+      "orange neon sign"
+     ]
+    },
+    {
+     "kind": "air tally yard",
+     "size": [
+      14,
+      12
+     ],
+     "look": "A rack of filter gauges faces a blank fence. Its fan hums through the soles of the feet.",
+     "holds": [
+      "filter generator",
+      "air monitor",
+      "steel stool"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "look": "Plastic greenhouse ribs gleam above the dust. Water ticks through narrow pipes between the beds.",
+   "trees": 0.05,
+   "thickets": 0.19,
+   "rocks": 0.12,
+   "buildings": [
+    {
+     "kind": "rib greenhouse",
+     "how_many": "few",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Cloudy plastic ribs over rows of wet green leaves. Condensation falls in fat drops.",
+     "rooms": [
+      "drip aisle"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.8,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "green broth tanks",
+     "how_many": "few",
+     "size": [
+      10,
+      10
+     ],
+     "look": "Round tanks of green liquid with a pink light at the base. Warm bubbles rise against the glass.",
+     "rooms": [
+      "culture deck"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "dew works",
+     "how_many": "one",
+     "size": [
+      10,
+      7
+     ],
+     "look": "Tall fins shine with beads of water. The outlet drips even in the middle of the day.",
+     "rooms": [
+      "condensate floor"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.55,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "drone shepherd hut",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "A short tin vault with a view of the beds. Tiny rotors whine somewhere past the fence.",
+     "rooms": [
+      "rotor bothy"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.75,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "ration beds",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Greens push out of square beds, each with its own line of wet spots.",
+     "holds": [
+      "planting trays",
+      "irrigation pipework"
+     ]
+    },
+    {
+     "kind": "rotor pad",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Four white circles on bare ground. The gravel has blown out to the edges.",
+     "holds": [
+      "routing terminal",
+      "landing marker stone"
+     ]
+    },
+    {
+     "kind": "sluice lip",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Run-off slips over a low sill into the channel. A rim of green clings to the wet edge.",
+     "holds": [
+      "steel sluice trough",
+      "rusted hand pump"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "mesh drying ground",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Faintly green sheets of dried feed curl on the mesh. The wind smells of salt.",
+     "holds": [
+      "long drying racks",
+      "weighing scales"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "look": "Engineered pines stand in straight rows to feed the air. The shade smells of sap and warm cable.",
+   "trees": 0.82,
+   "thickets": 0.24,
+   "rocks": 0.33,
+   "buildings": [
+    {
+     "kind": "spore and seed station",
+     "how_many": "few",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Green panels disappear among the trees. A white air pipe runs between the trunks.",
+     "rooms": [
+      "seed airlock"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "salvage lean-to",
+     "how_many": "few",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Bent panels and spent valves sit under a shallow awning. The ground is black with needles and oil.",
+     "rooms": [
+      "strip bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.83,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "downed survey lander",
+     "how_many": "one",
+     "size": [
+      14,
+      9
+     ],
+     "look": "A silver belly rests between the pines, low on one side. Needles collect around the split hatch.",
+     "rooms": [
+      "flight shell",
+      "payload blister"
+     ],
+     "cellar_chance": 0.45,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "needle watch hut",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Sap streaks a low green hut. A gutter rattles without any rain.",
+     "rooms": [
+      "canopy watch bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "calibration ride",
+     "size": [
+      16,
+      14
+     ],
+     "look": "A gap between the pines runs straight as a wire. Damp needles hide the roots.",
+     "holds": [
+      "air monitor",
+      "short bench"
+     ]
+    },
+    {
+     "kind": "panel fall",
+     "size": [
+      15,
+      14
+     ],
+     "look": "Pine roots buckle a patch of silvery panels. Resin beads along the edges.",
+     "holds": [
+      "bent satellite dish",
+      "fallen pine trunk"
+     ]
+    },
+    {
+     "kind": "seed break",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Pale seedlings line the edge of a clearing. The trunks beyond are dark with rain.",
+     "holds": [
+      "seedling trays",
+      "gauged water jar"
+     ]
+    },
+    {
+     "kind": "sap shelter",
+     "size": [
+      12,
+      12
+     ],
+     "look": "The trees close over a dry hollow. Drops of resin shine gold under the branches.",
+     "holds": [
+      "slung hammock",
+      "split-log bench"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "look": "Red powder, scattered cactus, and black ridges thin enough to cut the sky.",
+   "trees": 0.13,
+   "thickets": 0.16,
+   "rocks": 0.63,
+   "buildings": [
+    {
+     "kind": "blue ice bore",
+     "how_many": "few",
+     "size": [
+      12,
+      9
+     ],
+     "look": "White pipes sweat into the dust. The floor hums in time with the drill.",
+     "rooms": [
+      "bore collar deck"
+     ],
+     "cellar_chance": 0.45,
+     "yard_chance": 0.7,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "shortwave relay",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "A white dish turns above a box of pale metal. Its shadow sweeps the ground.",
+     "rooms": [
+      "carrier booth"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.4,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "sun bank array",
+     "how_many": "few",
+     "size": [
+      13,
+      8
+     ],
+     "look": "Tilted blue panels face the open sky. Fine grit rasps on the side of the inverter hut.",
+     "rooms": [
+      "inverter hut"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.85,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "last charge stop",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "A red neon ring shines through the dust. The air smells of coolant and cheap coffee.",
+     "rooms": [
+      "charge canteen",
+      "cell shed"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.8,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "red glass flat",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Glassy chips wink in the red dust. There is no shade before noon.",
+     "holds": [
+      "black marker stone",
+      "cracked survey post"
+     ]
+    },
+    {
+     "kind": "cactus line",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Low cactus follows the hard lip of a gully. Red sand moves in thin ribbons.",
+     "holds": [
+      "leaning survey post",
+      "wind-cut boulder"
+     ]
+    },
+    {
+     "kind": "dish shadow",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Fine dust heaps up in the lee of a low dish. Its underside is the only cool thing here.",
+     "holds": [
+      "tilted satellite dish",
+      "bolted bench"
+     ]
+    },
+    {
+     "kind": "haul turnout",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Tyre tracks loop between black stones. A paint stripe shows through the dust.",
+     "holds": [
+      "leaning street lamp",
+      "empty coolant barrel"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "record lounge": [
+   "long bar counter",
+   "amber jukebox",
+   "round card table",
+   "padded chairs",
+   "pink neon sign"
+  ],
+  "bottle galley": [
+   "galley stove",
+   "steel sink",
+   "bottle shelving",
+   "lidded bottle chest"
+  ],
+  "speaker loft": [
+   "patched sleeping pod",
+   "dented locker",
+   "reading chair"
+  ],
+  "component arcade": [
+   "parts counter",
+   "component shelving",
+   "price terminal",
+   "glass vending machine"
+  ],
+  "returns cage": [
+   "barred cage partition",
+   "returns work table",
+   "parts locker",
+   "bolted parts chest"
+  ],
+  "fabricator bay": [
+   "fabricator console",
+   "steel work table",
+   "hydraulic generator",
+   "tool locker"
+  ],
+  "gauge booth": [
+   "inspection desk",
+   "calibration monitor",
+   "parts shelving"
+  ],
+  "broth hatch": [
+   "noodle counter",
+   "chromed stools",
+   "green neon sign"
+  ],
+  "stock galley": [
+   "galley stove",
+   "wide sink",
+   "packet shelving",
+   "lidded dry bin"
+  ],
+  "triage shell": [
+   "examination cot",
+   "vitals monitor",
+   "medicine locker",
+   "washbasin"
+  ],
+  "patch dispensary": [
+   "dispensing counter",
+   "supply shelving",
+   "padded chair",
+   "sealed supply chest"
+  ],
+  "claim window": [
+   "bounty terminal",
+   "wire-front counter",
+   "bolted bench",
+   "case desk"
+  ],
+  "holding cubicle": [
+   "barred gate",
+   "narrow cot",
+   "steel washbasin",
+   "duty locker"
+  ],
+  "credit floor": [
+   "exchange counter",
+   "balance terminal",
+   "queue bench",
+   "standing clock"
+  ],
+  "counting vault": [
+   "credit strongbox",
+   "audit desk",
+   "safety locker",
+   "angled monitor"
+  ],
+  "breath aisle": [
+   "plain ash pews",
+   "white offering slab",
+   "brass gas lamp",
+   "woven banner"
+  ],
+  "quiet alcove": [
+   "low kneeler",
+   "shallow water jar",
+   "thin bookcase"
+  ],
+  "lift apron": [
+   "hauler engine",
+   "grease-streaked work table",
+   "hydraulic pipework",
+   "steel tool chest"
+  ],
+  "tyre cage": [
+   "rubber racks",
+   "charging console",
+   "oil-stained bench",
+   "grey locker"
+  ],
+  "hour lobby": [
+   "check-in terminal",
+   "soft bench",
+   "drinks vending machine",
+   "standing clock"
+  ],
+  "pod gallery": [
+   "stacked sleeping pods",
+   "door-number lockers",
+   "short bench"
+  ],
+  "night tier": [
+   "single sleeping pod",
+   "square locker",
+   "folding chair"
+  ],
+  "gasket floor": [
+   "snip work table",
+   "strip shelving",
+   "clamping table",
+   "red locker"
+  ],
+  "pattern nook": [
+   "pattern desk",
+   "low stool",
+   "flat pattern chest"
+  ],
+  "container snug": [
+   "fold-down table",
+   "patched bench",
+   "small screen",
+   "dented locker"
+  ],
+  "domestic slot": [
+   "single sleeping pod",
+   "galley stove",
+   "shallow sink"
+  ],
+  "drip aisle": [
+   "seedling trays",
+   "long nutrient trough",
+   "feed pipework",
+   "test console"
+  ],
+  "culture deck": [
+   "circulation pipework",
+   "sampling sink",
+   "batch monitor",
+   "sealed culture chest"
+  ],
+  "condensate floor": [
+   "condenser turbine",
+   "drain pipework",
+   "clean water jar",
+   "gauge terminal"
+  ],
+  "rotor bothy": [
+   "routing console",
+   "galley stove",
+   "charging work table",
+   "spare rotor locker"
+  ],
+  "seed airlock": [
+   "seed locker",
+   "sorting trays",
+   "humidity monitor",
+   "steel sink"
+  ],
+  "strip bay": [
+   "salvage work table",
+   "valve shelving",
+   "chain hoist",
+   "dented salvage chest"
+  ],
+  "flight shell": [
+   "dead pilot console",
+   "loose harness chair",
+   "cockpit locker"
+  ],
+  "payload blister": [
+   "buckled pipework",
+   "bent cargo shelving",
+   "sealed payload chest"
+  ],
+  "canopy watch bay": [
+   "air monitor",
+   "galley stove",
+   "folded hammock",
+   "field locker"
+  ],
+  "bore collar deck": [
+   "drill engine",
+   "frosted pipework",
+   "depth terminal",
+   "bolted tool chest"
+  ],
+  "carrier booth": [
+   "signal console",
+   "spare wire shelving",
+   "backup generator",
+   "canvas chair"
+  ],
+  "inverter hut": [
+   "charge monitor",
+   "battery shelving",
+   "sealed locker",
+   "copper pipework"
+  ],
+  "charge canteen": [
+   "service counter",
+   "red neon sign",
+   "galley stove",
+   "narrow bench"
+  ],
+  "cell shed": [
+   "charging terminal",
+   "coolant pipework",
+   "locked cell chest",
+   "backup generator"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "filter underbay",
+   "furniture": [
+    "filter turbine",
+    "rusted pipework",
+    "bolted tool chest"
+   ]
+  },
+  {
+   "kind": "brownout shelter",
+   "furniture": [
+    "emergency generator",
+    "folding cot",
+    "supply locker"
+   ]
+  },
+  {
+   "kind": "cold conduit room",
+   "furniture": [
+    "condensate pipework",
+    "drip basin sink",
+    "dented cable shelving"
+   ]
+  },
+  {
+   "kind": "sealed cargo pit",
+   "furniture": [
+    "pressure strongbox",
+    "buckled cargo racks",
+    "portable gas lamp"
+   ]
+  }
+ ],
+ "stairs": [
+  "ribbed steel stair",
+  "bolt-on ladder",
+  "narrow mesh stair"
+ ],
+ "cellar_stairs": [
+  "greasy steel rungs",
+  "steep grating steps"
+ ],
+ "doors": {
+  "front": [
+   "roller steel door",
+   "glazed cargo door",
+   "rubber-sealed panel door"
+  ],
+  "inside": [
+   "sliding plastic panel",
+   "louvred metal door",
+   "clear strip curtain"
+  ],
+  "back": [
+   "bolted steel service door",
+   "narrow cargo hatch",
+   "mesh yard door"
+  ],
+  "gate": [
+   "braided wire gate",
+   "hinged plate gate",
+   "sliding mesh gate"
+  ],
+  "no_lock": [
+   "clear strip curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "drainage duct",
+  "look": "Ribbed steel, a cold draught and a rattle behind every step.",
+  "mouth": [
+   "slotted drain grille",
+   "silted access hatch",
+   "bent pipe mouth"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "cred wafer",
+   "where": "room"
+  },
+  {
+   "kind": "sealed data chip",
+   "where": "room"
+  },
+  {
+   "kind": "bounty printout",
+   "where": "room"
+  },
+  {
+   "kind": "cell shunt",
+   "where": "cellar"
+  },
+  {
+   "kind": "vinyl jazz single",
+   "where": "cellar"
+  },
+  {
+   "kind": "ceramic fuse",
+   "where": "cellar"
+  },
+  {
+   "kind": "blue ice sample",
+   "where": "outdoors"
+  },
+  {
+   "kind": "pine seed capsule",
+   "where": "outdoors"
+  },
+  {
+   "kind": "length of copper braid",
+   "where": "outdoors"
+  },
+  {
+   "kind": "red survey tag",
+   "where": "outdoors"
+  }
+ ]
+}

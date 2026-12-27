@@ -1,0 +1,98 @@
+{
+ "holds": [
+  {
+   "words": "credit strongbox|pressure strongbox",
+   "store": "money",
+   "hasLid": true,
+   "locks": 0.85
+  },
+  {
+   "words": "lidded dry bin",
+   "store": "bin",
+   "hasLid": true,
+   "locks": 0
+  },
+  {
+   "words": "locker[s]?$|salvage chest|cell chest|parts chest|payload chest|tool chest",
+   "store": "chest",
+   "hasLid": true,
+   "locks": 0.42
+  },
+  {
+   "words": "lidded bottle chest|sealed supply chest|sealed culture chest",
+   "store": "cupboard",
+   "hasLid": true,
+   "locks": 0.15
+  },
+  {
+   "words": "case desk|audit desk|inspection desk|pattern desk",
+   "store": "desk",
+   "hasLid": true,
+   "locks": 0.25
+  }
+ ],
+ "stores": {
+  "money": [
+   "a cred wafer",
+   "a sealed data chip",
+   "a bounty printout",
+   "a red survey tag"
+  ],
+  "bin": [
+   "a ration bar",
+   "a packet of instant noodles",
+   "a pepper sachet",
+   "some dried greens"
+  ],
+  "chest": [
+   "a ceramic fuse",
+   "a polymer strip",
+   "a roll of bypass picks",
+   "a folding multitool",
+   "a folded foil blanket",
+   "a charge cell",
+   "a pair of sunglasses"
+  ],
+  "cupboard": [
+   "an enamelled tin cup",
+   "a bag of coffee beans",
+   "an algae cake",
+   "a tin canteen",
+   "a stim patch"
+  ],
+  "desk": [
+   "a bounty printout",
+   "a sealed data chip",
+   "a cred wafer",
+   "a deck of worn cards"
+  ],
+  "basket": [
+   "a ration bar",
+   "a pepper sachet",
+   "a strip of field seal tape",
+   "a pine seed capsule"
+  ]
+ },
+ "how_many": [
+  0,
+  1,
+  1,
+  2,
+  2,
+  3
+ ],
+ "looking": [
+  1,
+  5,
+  15
+ ],
+ "arms": {
+  "chance": 0.29,
+  "things": [
+   "a slug pistol",
+   "a stun baton",
+   "a folding multitool",
+   "a horn-handled pocketknife"
+  ]
+ }
+}

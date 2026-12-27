@@ -1,19 +1,14 @@
-// Five worlds mixed out of the kits, to walk about in: node tests/mixed.mjs     Then http://127.0.0.1:6881/walk, and so on to 6885.
+// One world of every archetype, to walk about in: node tests/mixed.mjs     Then http://127.0.0.1:6881/walk, and so on up.
 // Nothing here calls a model: whatever is said is answered with one stand-in line. Nothing is kept: each starts afresh in town.
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeServer, worldFaults } from "../serve.mjs";
 import { Game } from "../src/game.mjs";
+import { ARCHETYPES, combined } from "../src/creation.mjs";
 import { worldOf } from "../src/kits.mjs";
 
-const FIRST_PORT = 6881, STREET = 24, WORLDS = [
-  [{ kit: "frontier" }, 11],
-  [{ kit: "old-country" }, 12],
-  [{ kit: "frontier", mix: { houses: "old-country" } }, 13],
-  [{ kit: "old-country", mix: { houses: "frontier", names: "frontier" } }, 14],
-  [{ kit: "old-country", mix: { clothes: "frontier", goods: "frontier" }, also: ["saloon", "jailhouse", "bank"] }, 15],
-];
+const FIRST_PORT = 6881, STREET = 24, WORLDS = ARCHETYPES.map((a, i) => [combined([a.id], 11 + i), 11 + i]);
 const answer = { needs: [], can: "yes", why: "", telling: "Nobody answers: this is a world to look at, with no game master in it.", gist: "Nothing came of it.", changes: [] };
 
 for (const [i, [made, seed]] of WORLDS.entries()) {

@@ -1,0 +1,531 @@
+{
+ "things": {
+  "hammered silver denier": {
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#c1c0b7",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "round": 0.89, "thick": 0.12},
+     {"op": "plate", "outline": [[-0.59, -0.095], [0.59, -0.095], [0.59, 0.095], [-0.59, 0.095]], "thick": 0.045, "at": [0, 0.1, 0], "colour": "#e0ded2"},
+     {"op": "plate", "outline": [[-0.095, -0.59], [0.095, -0.59], [0.095, 0.59], [-0.095, 0.59]], "thick": 0.045, "at": [0, 0.1, 0], "colour": "#e0ded2"},
+     {"op": "turned", "profile": [[0.77, 0.08], [0.82, 0.09], [0.82, 0.14], [0.77, 0.14], [0.77, 0.08]], "colour": "#aaa79e"}
+    ]
+   },
+   "look": "A thin silver disc with a wavy rim and a small cross on its face. The shallow arms catch the light where the hollows stay grey."
+  },
+  "leather purse of deniers": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#8c5132",
+    "wear": 0.27,
+    "parts": [
+     {"op": "lump", "size": [11, 9, 7], "at": [0, 4.4, 0], "rough": 0.25},
+     {"op": "lump", "size": [6, 4, 4], "at": [0, 9, 0], "colour": "#a16442"},
+     {"op": "rod", "path": [[2.2, 8.5, 0], [0, 8.4, 2.1], [-2.2, 8.5, 0], [0, 8.4, -2.1]], "thick": 0.35, "closed": true, "stuff": "cloth", "colour": "#c5a475"},
+     {"op": "rod", "path": [[1.3, 8.5, 1.3], [4.8, 9.3, 2], [5, 8.7, 3], [2, 8.3, 1.8]], "thick": 0.24, "stuff": "cloth", "colour": "#c5a475"}
+    ]
+   },
+   "look": "Brown leather puckers into tight folds at the drawstring. A short loop of cord sticks out, and the bottom hangs heavy with silver."
+  },
+  "scallop pilgrim badge": {
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#a4aaa7",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-0.9, -2.2], [0.9, -2.2], [2.7, -0.1], [2.6, 1], [1.8, 1.8], [0.9, 2.15], [0, 2.3], [-0.9, 2.15], [-1.8, 1.8], [-2.6, 1], [-2.7, -0.1]], "thick": 0.32},
+     {"op": "rod", "path": [[0, 0.27, -1.9], [-1.65, 0.33, 1.65]], "thick": 0.11, "colour": "#c9cec8"},
+     {"op": "rod", "path": [[0, 0.27, -1.9], [0, 0.38, 2.22]], "thick": 0.13, "colour": "#c9cec8"},
+     {"op": "rod", "path": [[0, 0.27, -1.9], [1.65, 0.33, 1.65]], "thick": 0.11, "colour": "#c9cec8"},
+     {"op": "rod", "path": [[-1.15, 0.09, 0], [-1.05, 0, 0], [1.25, 0.06, 0]], "thick": 0.08, "stuff": "iron", "colour": "#6e716b"}
+    ]
+   },
+   "look": "A fan of soft grey metal with ridges running from a narrow foot to a scalloped edge. The bent pin lies flat across the back."
+  },
+  "pair of bone dice": {
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#ddd1ad",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-0.775, -0.775], [0.775, -0.775], [0.775, 0.775], [-0.775, 0.775]], "thick": 1.55, "bevel": 0.12, "at": [-0.77, 0, 0]},
+     {"op": "plate", "outline": [[-0.775, -0.775], [0.775, -0.775], [0.775, 0.775], [-0.775, 0.775]], "thick": 1.55, "bevel": 0.12, "at": [0.77, 0, 0], "colour": "#cab995"},
+     {"op": "plate", "round": 0.133, "thick": 0.019, "at": [-0.77, 1.54, 0], "colour": "#3e302a"},
+     {"op": "plate", "round": 0.103, "thick": 0.019, "at": [0.39, 1.54, -0.38], "row": {"n": 3, "step": [0.38, 0, 0.38]}, "colour": "#3e302a"}
+    ]
+   },
+   "look": "Two pale cubes with softened corners and black dots burnt into the faces. A little darker grain shows along one edge."
+  },
+  "wax tablet diptych": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#9e6d42",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-4.5, -6.5], [4.5, -6.5], [4.5, 6.5], [-4.5, 6.5]], "thick": 0.65, "at": [-4.6, 0, 0]},
+     {"op": "plate", "outline": [[-4.5, -6.5], [4.5, -6.5], [4.5, 6.5], [-4.5, 6.5]], "thick": 0.65, "at": [4.6, 0, 0]},
+     {"op": "plate", "outline": [[-3.95, -5.9], [3.95, -5.9], [3.95, 5.9], [-3.95, 5.9]], "thick": 0.15, "at": [-4.6, 0.61, 0], "stuff": "wax", "colour": "#564334"},
+     {"op": "plate", "outline": [[-3.95, -5.9], [3.95, -5.9], [3.95, 5.9], [-3.95, 5.9]], "thick": 0.15, "at": [4.6, 0.61, 0], "stuff": "wax", "colour": "#604833"},
+     {"op": "rod", "path": [[-0.6, 0.53, -4.4], [0, 0.78, -4.4], [0.6, 0.53, -4.4]], "thick": 0.18, "row": {"n": 2, "step": [0, 0, 8.8]}, "stuff": "cloth", "colour": "#b4996f"}
+    ]
+   },
+   "look": "Two shallow wooden boards lie open on their cord hinges. Dark wax fills the frames, with a sharp ridge where it meets the bare wood."
+  },
+  "roll of ward picks": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#906747",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-6.5, -3.5], [6.5, -3.5], [6.5, 3.5], [-6.5, 3.5]], "thick": 0.35, "bevel": 0.13},
+     {"op": "turned", "profile": [[0, 0], [1.3, 0], [1.3, 7], [0, 7]], "at": [-5.2, 1.15, -3.5], "turn": [90, 0, 0], "colour": "#78503a"},
+     {"op": "rod", "path": [[-3, 0.48, -2], [3, 0.48, -2], [3.2, 0.48, -1.5]], "thick": 0.16, "stuff": "iron", "colour": "#858883"},
+     {"op": "rod", "path": [[-2.7, 0.46, -0.2], [3, 0.46, -0.2], [3.35, 0.46, -1]], "thick": 0.15, "stuff": "iron", "colour": "#9b9b8e"},
+     {"op": "rod", "path": [[-2.8, 0.47, 1.7], [3.4, 0.47, 1.7], [3.65, 0.47, 2.35]], "thick": 0.16, "stuff": "iron", "colour": "#696d68"}
+    ]
+   },
+   "look": "Three narrow iron picks sit in a roll of soft brown hide. One end hooks back sharply, and the shanks have pale rubbed edges."
+  },
+  "iron warded padlock": {
+   "recipe": {
+    "stuff": "iron",
+    "colour": "#767a76",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-2.7, -2.1], [2.7, -2.1], [3, 1.4], [2.2, 2.45], [-2.2, 2.45], [-3, 1.4]], "thick": 1.65},
+     {"op": "rod", "path": [[-1.95, 0.83, -1.8], [-1.95, 0.83, -3.6], [0, 0.83, -4.8], [1.95, 0.83, -3.6], [1.95, 0.83, -1.8]], "thick": 0.53, "colour": "#90938d"},
+     {"op": "plate", "round": 0.4, "thick": 0.03, "at": [0, 1.64, 0.2], "colour": "#262926"},
+     {"op": "plate", "outline": [[-0.155, -0.315], [0.155, -0.315], [0.155, 0.315], [-0.155, 0.315]], "thick": 0.03, "at": [0, 1.64, 0.52], "colour": "#262926"},
+     {"op": "plate", "round": 0.17, "thick": 0.12, "at": [-2.2, 1.61, 1.45], "row": {"n": 2, "step": [4.4, 0, 0]}, "colour": "#a7a499"}
+    ]
+   },
+   "look": "A broad iron case lies under a curved shackle. The keyhole is dark and the heads of the little rivets stand proud."
+  },
+  "scrap of vellum parchment": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#d9c49c",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-9, -5.3], [-5, -6], [3, -5.5], [9.5, -5], [9, 4.1], [3, 5.8], [-3, 5.6], [-9.1, 4.8]], "thick": 0.23, "bow": -0.8, "at": [0, 0.8, 0]},
+     {"op": "rod", "path": [[9, 0.65, -4.8], [9.45, 0.93, -2], [9.17, 0.85, 1], [9, 0.67, 4.1]], "thick": 0.17, "colour": "#c4ab80"},
+     {"op": "plate", "outline": [[-8.8, -5.1], [-5, -5.8], [-4, -4.4], [-7, -3.8]], "thick": 0.04, "at": [0, 0.4, 0], "colour": "#eee0b9"}
+    ]
+   },
+   "look": "A pale uneven rectangle with a fine grain on one face. The thick edge curls away from the rest and feels faintly greasy."
+  },
+  "alder tally stick": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#b98e5e",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-10, -0.8], [-7, -1.05], [9, -0.9], [10, -0.55], [9.6, 0.9], [5.2, 0.95], [4.8, 0.43], [4.5, 0.96], [1.3, 0.9], [0.95, 0.4], [0.6, 0.93], [-2.3, 0.94], [-2.7, 0.42], [-3, 0.97], [-9, 0.82]], "thick": 0.83},
+     {"op": "rod", "path": [[-9, 0.48, -0.75], [-6, 0.46, -0.94], [1, 0.46, -0.9], [8.9, 0.46, -0.79]], "thick": 0.22, "stuff": "bark", "colour": "#795337"},
+     {"op": "rod", "path": [[-8, 0.82, 0.15], [-3, 0.82, 0.04], [3, 0.82, 0.15], [9, 0.82, 0.11]], "thick": 0.065, "colour": "#d5b184"}
+    ]
+   },
+   "look": "A thumb-wide split stick, pale on its flat side and reddish along the bark. Three clean cuts interrupt one edge."
+  },
+  "lump of lead ore": {
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#767c7a",
+    "wear": 0.27,
+    "parts": [
+     {"op": "lump", "size": [6, 4, 5], "at": [0, 1.8, 0], "cuts": 9, "rough": 0.3},
+     {"op": "lump", "size": [4, 2.5, 4], "at": [1.4, 1.15, 0.75], "cuts": 7, "colour": "#a99c84"},
+     {"op": "lump", "size": [2.2, 2.3, 2.1], "at": [-1.3, 2.4, -0.4], "cuts": 6, "stuff": "pewter", "colour": "#abaeaf"},
+     {"op": "lump", "size": [1.7, 1.4, 1.9], "at": [0.3, 2.95, -0.05], "cuts": 6, "stuff": "pewter", "colour": "#969c9f"}
+    ]
+   },
+   "look": "A grey lump that weighs more than it looks. Squared bright facets show through a crust of cream stone and dust."
+  },
+  "rondel dagger": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#b9bfba",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-6, -1.45], [14, -0.86], [20, 0], [14, 0.86], [-6, 1.45]], "thick": 0.54, "at": [0, 1.55, 0]},
+     {"op": "rod", "path": [[-5.8, 2.04, 0], [13, 1.95, 0], [19.7, 1.85, 0]], "thick": [0.19, 0.11, 0.025], "colour": "#d4d8ce"},
+     {"op": "turned", "profile": [[0, 0], [2.16, 0], [2.16, 0.65], [0, 0.65]], "turn": [0, 0, 90], "at": [-5.8, 2.17, 0], "stuff": "iron", "colour": "#828b87"},
+     {"op": "rod", "path": [[-6.3, 2.17, 0], [-10, 2.17, 0], [-14, 2.17, 0]], "thick": [1.12, 1, 1.19], "stuff": "leather", "colour": "#56392d"},
+     {"op": "turned", "profile": [[0, 0], [1.74, 0], [1.74, 0.65], [0, 0.65]], "turn": [0, 0, 90], "at": [-13.9, 2.17, 0], "stuff": "iron", "colour": "#878b80"}
+    ]
+   },
+   "look": "Two round iron discs trap a dark grip between them. The slender blade runs to a stiff point, with a bright ridge down the middle."
+  },
+  "antler-handled knife": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#aeb6b1",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-2, -1.55], [7, -1.45], [13, -0.85], [10.7, 0.4], [6, 1.65], [-2, 1.55]], "thick": 0.52, "at": [0, 1.25, 0]},
+     {"op": "plate", "outline": [[-2, 1.54], [6, 1.63], [10.7, 0.4], [13, -0.85], [8.8, 0.23], [5, 1.12], [-2, 1.15]], "thick": 0.06, "at": [0, 1.75, 0], "colour": "#d4d8cf"},
+     {"op": "rod", "path": [[-2, 1.45, 0], [-7, 1.45, 0], [-11, 1.45, 0.2]], "thick": [1.25, 1.45, 1.35], "stuff": "bone", "colour": "#d0b68d"},
+     {"op": "plate", "round": 0.25, "thick": 0.16, "at": [-4, 2.75, 0], "row": {"n": 2, "step": [-4, 0.05, 0.14]}, "stuff": "iron", "colour": "#636964"}
+    ]
+   },
+   "look": "A broad steel blade narrows to a point. The pale antler grip is ridged on one side, with two dark iron pins set into it."
+  },
+  "oak buckler": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#ab7950",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "round": 17, "thick": 1.65, "at": [0, 1.2, 0]},
+     {"op": "turned", "profile": [[15.9, 1.09], [17.25, 1.09], [17.45, 1.5], [17.45, 2.7], [16.9, 2.95], [15.9, 2.93]], "stuff": "iron", "colour": "#6d7671", "sides": 32},
+     {"op": "turned", "profile": [[5.2, 2.78], [5, 3.8], [4.3, 5.3], [2.5, 6.65], [0, 7.05]], "stuff": "iron", "colour": "#98a19b"},
+     {"op": "rod", "path": [[-6, 1.3, 0], [-3, 0.66, 0], [3, 0.66, 0], [6, 1.3, 0]], "thick": 0.66, "stuff": "leather", "colour": "#6d4930"},
+     {"op": "plate", "round": 0.43, "thick": 0.14, "ring": {"n": 8, "radius": 6.2}, "at": [0, 2.79, 0], "stuff": "iron", "colour": "#737c75"}
+    ]
+   },
+   "look": "A round oak shield with an iron rim and a raised boss in the middle. The dark handle can just be seen beneath the edge."
+  },
+  "riveted mail coif": {
+   "recipe": {
+    "stuff": "iron",
+    "colour": "#898e88",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[13.5, 0], [14, 0.4], [11, 3], [9.1, 6], [8.5, 3], [11.4, 0], [13.5, 0]], "squash": 0.85},
+     {"op": "turned", "profile": [[8, 2.6], [8.7, 9], [8, 15], [5.7, 19], [0, 20]], "squash": 0.83, "at": [0, 0, -1.6], "colour": "#9c9f97"},
+     {"op": "lump", "size": [10.6, 12.5, 2], "at": [0, 10, 5.4], "colour": "#353930"},
+     {"op": "rod", "path": [[-4.7, 5, 5], [-5.5, 10, 5.8], [-3.9, 14.5, 5.1], [0, 16, 4.6], [3.9, 14.5, 5.1], [5.5, 10, 5.8], [4.7, 5, 5]], "thick": 0.42, "stuff": "leather", "colour": "#6f5745"},
+     {"op": "turned", "profile": [[13.6, 0.05], [14.2, 0.13], [14.25, 0.52], [13.8, 0.59], [13.6, 0.05]], "squash": 0.85, "stuff": "leather", "colour": "#6f5745"}
+    ]
+   },
+   "look": "A hood of dull iron rings slumps around an open face. The shoulder flap spreads flat, with a narrow leather binding at its edge."
+  },
+  "liripipe hood": {
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#687f8e",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-11, -9], [-4, -12], [5, -12], [11, -8], [10, 8], [5, 11], [-4, 11], [-10, 8]], "thick": 1.55},
+     {"op": "lump", "size": [17, 17, 17], "at": [0, 8.3, 0], "colour": "#728d9c"},
+     {"op": "lump", "size": [10, 11.75, 2], "at": [0, 8.7, 7.3], "colour": "#303a3d"},
+     {"op": "rod", "path": [[-4.4, 4.5, 7], [-5.2, 9, 7.8], [-3.2, 14.2, 6], [0, 14.9, 5.6], [3.2, 14.2, 6], [5.2, 9, 7.8], [4.4, 4.5, 7]], "thick": 0.48, "colour": "#9b9d8c"},
+     {"op": "rod", "path": [[0, 11, -7], [1, 5, -10], [2, 1.4, -17], [5, 0.7, -22]], "thick": [2.75, 2, 1.3, 0.28], "colour": "#607482"}
+    ]
+   },
+   "look": "Thick blue wool folds round a dark face opening. The pointed tail trails flat behind the hood, and the shoulder edge is turned under."
+  },
+  "pair of wool hose": {
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#87714d",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-6, -13], [-1.5, -13], [-2, -1], [-1.3, 8], [-4, 12], [-9, 12], [-9.5, 10], [-6.9, 6]], "thick": 1.45, "bevel": 0.5},
+     {"op": "plate", "outline": [[-1.6, -13], [3, -13], [2.8, 4], [4, 8], [2, 12], [-2.5, 12], [-4, 10], [-2, 7]], "thick": 1.5, "bevel": 0.5, "at": [0, 0.75, 0], "colour": "#9a8259"},
+     {"op": "rod", "path": [[-5.6, 1.1, -12], [-7.2, 1.15, -15], [-8.1, 0.65, -15.9]], "thick": 0.33, "stuff": "cloth", "colour": "#b29b77"},
+     {"op": "rod", "path": [[1.5, 1.7, -12], [3.2, 1.13, -14], [5, 0.65, -14.4]], "thick": 0.33, "stuff": "cloth", "colour": "#b29b77"}
+    ]
+   },
+   "look": "Two long wool stockings are folded over at the knee. The feet taper to narrow toes, and small ties hang from the tops."
+  },
+  "pair of leather turnshoes": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#754b34",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-7, -11], [-4, -10], [-3, -5], [-3.4, 7], [-5.6, 11], [-8, 9], [-9, 2], [-9, -7]], "thick": 0.72, "colour": "#513525"},
+     {"op": "plate", "outline": [[0.5, -11], [3.5, -10], [4.5, -5], [4.1, 7], [1.9, 11], [-0.5, 9], [-1.5, 2], [-1.5, -7]], "thick": 0.72, "at": [-1.55, 0.13, 1.8], "colour": "#513525"},
+     {"op": "lump", "size": [6.5, 5, 20], "at": [-6, 2.5, 0], "colour": "#906046"},
+     {"op": "lump", "size": [6.5, 5, 20], "at": [-0.05, 2.65, 1.8], "colour": "#86583d"},
+     {"op": "plate", "round": 2.15, "thick": 0.13, "at": [-6, 4.65, 3], "row": {"n": 2, "step": [5.95, 0.11, 1.8]}, "colour": "#392921"},
+     {"op": "rod", "path": [[-7.6, 4.22, 0.7], [-6.1, 4.91, 0.45], [-4.55, 4.26, 0.68]], "thick": 0.18, "row": {"n": 2, "step": [5.95, 0.15, 1.8]}, "colour": "#a27b55"}
+    ]
+   },
+   "look": "Two low leather shoes have soft pointed toes and cuffs slit for the laces. The soles are thin, with a raised seam all round."
+  },
+  "strap belt with brass buckle": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#795139",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[5.8, 0], [6.4, 0], [6.4, 2.7], [5.8, 2.7], [5.8, 0]]},
+     {"op": "rod", "path": [[5.5, 1.35, 2], [7, 1.35, 0], [12, 1.35, 0]], "thick": 0.41, "colour": "#996744"},
+     {"op": "rod", "path": [[10.3, 1.4, -1.6], [14.4, 1.4, -1.6], [14.4, 1.4, 1.6], [10.3, 1.4, 1.6], [10.3, 1.4, -1.6]], "thick": 0.28, "sharp": true, "stuff": "brass", "colour": "#be9b59"},
+     {"op": "rod", "path": [[10.55, 1.47, 0], [14.3, 1.71, 0]], "thick": 0.18, "stuff": "brass", "colour": "#a98953"}
+    ]
+   },
+   "look": "A narrow leather strap sits coiled around a square brass buckle. The cut edge is pale, and the buckle tongue is dark where it rubs."
+  },
+  "dipped rushlight": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#8f8652",
+    "wear": 0.27,
+    "parts": [
+     {"op": "rod", "path": [[-12, 0.32, 0], [0, 0.46, 0], [12, 0.4, 0.14]], "thick": [0.3, 0.32, 0.28]},
+     {"op": "rod", "path": [[-9.3, 0.4, 0], [-1, 0.44, 0], [8, 0.46, 0.15], [11.5, 0.41, 0.14]], "thick": [0.38, 0.51, 0.49, 0.25], "stuff": "wax", "colour": "#ddd1a3"},
+     {"op": "rod", "path": [[-12, 0.42, 0], [-10, 0.56, 0], [-8.6, 0.57, 0]], "thick": 0.17, "colour": "#eee3c0"}
+    ]
+   },
+   "look": "A long split rush with an uneven coat of pale fat. At one end the greenish rind and the dry white pith show through."
+  },
+  "iron rushlight clip": {
+   "recipe": {
+    "stuff": "iron",
+    "colour": "#626a65",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "round": 3.5, "thick": 1.25, "stuff": "wood", "colour": "#795232"},
+     {"op": "rod", "path": [[0, 1.05, 0], [0, 9, 0], [1.25, 13, 0]], "thick": [0.48, 0.42, 0.29]},
+     {"op": "rod", "path": [[1.25, 13, 0.19], [0, 9, 0.15], [-2.7, 7, 0.08], [-4.25, 5.8, 0.08]], "thick": [0.19, 0.26, 0.3, 0.36], "colour": "#8b9087"},
+     {"op": "lump", "size": [2, 2.4, 1.9], "at": [-4.24, 5.7, 0.08], "cuts": 4, "colour": "#535b55"},
+     {"op": "plate", "round": 0.56, "thick": 0.36, "turn": [90, 0, 0], "at": [0, 9, -0.17], "colour": "#a3a298"}
+    ]
+   },
+   "look": "Two narrow iron jaws meet above a low wooden foot. The little counterweight is rough and nearly black at the end of its arm."
+  },
+  "bundle of peeled rushes": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#bab686",
+    "wear": 0.27,
+    "parts": [
+     {"op": "rod", "path": [[-12, 0.7, 0], [-4, 1.09, 0.12], [6, 1.02, 0], [12, 0.8, -0.1]], "thick": [0.69, 0.84, 0.83, 0.66]},
+     {"op": "rod", "path": [[-11, 0.35, -0.82], [0, 0.5, -0.52], [12, 0.41, -0.9]], "thick": [0.31, 0.4, 0.33], "colour": "#949359"},
+     {"op": "rod", "path": [[-11.8, 1.22, 0.47], [0, 1.65, 0.4], [11.7, 1.31, 0.51]], "thick": [0.27, 0.35, 0.29], "colour": "#d8cca7"},
+     {"op": "rod", "path": [[0, 1.04, 1.03], [0, 2.06, 0], [0, 1.04, -1.06], [0, 0.12, 0]], "thick": 0.15, "closed": true, "stuff": "cloth", "colour": "#8d7150"}
+    ]
+   },
+   "look": "Pale rush stems are tied close in the middle. The ends are green at the rind and white where the pith has been exposed."
+  },
+  "cup of rendered tallow": {
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#a6654f",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [3.3, 0], [3.6, 0.6], [4.58, 5], [4.2, 5], [3.35, 0.72], [0, 0.72]], "sides": 26},
+     {"op": "turned", "profile": [[0, 0.7], [3.22, 0.7], [3.92, 4.3], [3.84, 4.5], [2.9, 4.45], [0, 4.1]], "stuff": "wax", "colour": "#e2d7b3"},
+     {"op": "turned", "profile": [[4.44, 4.67], [4.63, 4.8], [4.61, 5.06], [4.21, 5.06], [4.2, 4.9]], "colour": "#c38a6e", "sides": 26}
+    ]
+   },
+   "look": "A low red clay cup holds a dull white lump of fat. Its surface has sunk in the middle and pulls cleanly away at the rim."
+  },
+  "rye and barley loaf": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#98603a",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [7.5, 0], [9, 0.7], [9.6, 2.5], [8.6, 5.2], [5.8, 7], [0, 7.4]], "sides": 28},
+     {"op": "plate", "round": 6.8, "thick": 0.25, "at": [0, 0, 0], "colour": "#68432f"},
+     {"op": "rod", "path": [[-5, 6.58, -1.7], [-2, 7.1, -1.9], [1.1, 7.14, -1.45], [5, 6.4, -1.1]], "thick": [0.16, 0.32, 0.3, 0.13], "colour": "#d0aa6d"},
+     {"op": "rod", "path": [[-4.6, 6.55, 1.6], [-1.8, 7.07, 1.8], [2, 6.96, 1.71], [5.15, 6.32, 2.2]], "thick": [0.14, 0.26, 0.29, 0.1], "colour": "#c6a879"}
+    ]
+   },
+   "look": "A squat round loaf with a hard brown crust. Two pale splits break the floury top, and the underside has a dark flat ring."
+  },
+  "bowl of pea pottage": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#976d42",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [5.1, 0], [5.6, 0.5], [7.7, 2.4], [8.6, 4.8], [8.1, 4.8], [7.3, 2.6], [5.15, 1], [0, 1]], "sides": 26},
+     {"op": "turned", "profile": [[0, 1], [4.7, 1], [7.8, 4.2], [7.5, 4.39], [0, 4.39]], "stuff": "plant", "colour": "#7e8a4d"},
+     {"op": "lump", "size": [1.5, 0.7, 1.1], "at": [1.2, 4.38, 0.3], "stuff": "plant", "colour": "#a1a566"},
+     {"op": "lump", "size": [1.2, 0.72, 1.1], "at": [-1.6, 4.38, 1.8], "stuff": "plant", "colour": "#9aa359"},
+     {"op": "lump", "size": [1, 0.65, 1.4], "at": [2.3, 4.32, -2.4], "stuff": "plant", "colour": "#afb776"}
+    ]
+   },
+   "look": "A shallow wooden bowl brimful of thick green peas. The surface is dull at the edge, with bright green skins showing in the middle."
+  },
+  "jug of small ale": {
+   "recipe": {
+    "stuff": "glaze",
+    "colour": "#a47448",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [4.6, 0], [5.6, 1.1], [6.6, 4.8], [6.1, 8.2], [3.7, 10.4], [3.5, 13], [4.1, 14], [3.7, 14], [3.1, 13], [3.3, 10.4], [5.5, 8], [0, 7.7]], "sides": 28},
+     {"op": "rod", "path": [[3.9, 12, 0], [6.7, 12.4, 0], [8.1, 10.3, 0], [7.5, 7.6, 0], [5.7, 6.4, 0]], "thick": 0.78, "colour": "#bb8d56"},
+     {"op": "plate", "round": 3.25, "thick": 0.19, "at": [0, 11.25, 0], "stuff": "wax", "colour": "#9d683b"},
+     {"op": "plate", "outline": [[-3.8, -1.55], [-5.55, 0], [-3.65, 1.55], [-3.08, 1.14], [-4.65, 0], [-3.05, -1.07]], "thick": 0.42, "at": [0, 13.52, 0], "colour": "#c18d55"}
+    ]
+   },
+   "look": "A squat glazed jug with a pinched lip and a stout handle. Cloudy brown ale reaches almost to its narrow neck."
+  },
+  "barley bannock": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#ad8652",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-7, -2], [-5, -5], [0, -6], [5, -5], [7, -1], [6, 3], [2, 5], [-3, 5], [-6, 3]], "thick": 1.25, "bevel": 0.45},
+     {"op": "plate", "outline": [[-6.7, -2], [-4.8, -4.8], [0, -5.7], [4.8, -4.8], [6.7, -1], [5.7, 2.8], [2, 4.8], [-3, 4.8], [-5.8, 2.8]], "thick": 0.4, "at": [0, 0.85, 0], "colour": "#ccb078", "bevel": 0.14},
+     {"op": "plate", "round": 0.53, "thick": 0.04, "at": [-2, 1.23, -1.4], "colour": "#765338"},
+     {"op": "plate", "round": 0.36, "thick": 0.05, "at": [1, 1.23, 0.75], "row": {"n": 2, "step": [1.6, 0, -2.7]}, "colour": "#865e3b"}
+    ]
+   },
+   "look": "A thin, hand-shaped round of barley bread with dark spots where it met the iron. The edge is crumbly and pale."
+  },
+  "salt pork rasher": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#aa6455",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-8, -2], [-5, -2.7], [2, -2.8], [8, -1.8], [8, 1.75], [4, 2.4], [-2, 1.95], [-8, 1]], "thick": 1.42},
+     {"op": "plate", "outline": [[-8, -1.7], [-5, -2.75], [2, -2.7], [8, -1.76], [7.95, -0.75], [1, -1.21], [-4, -1.48], [-8, -0.64]], "thick": 1.5, "colour": "#dbc09a"},
+     {"op": "rod", "path": [[-8, 0.87, -1.54], [-3, 0.91, -2.75], [3, 0.92, -2.57], [8, 0.93, -1.76]], "thick": 0.27, "colour": "#8a533d"},
+     {"op": "plate", "round": 0.12, "thick": 0.07, "at": [-3, 1.4, 0.75], "row": {"n": 4, "step": [1.9, 0, -0.28]}, "stuff": "stone", "colour": "#eee5d5"}
+    ]
+   },
+   "look": "A thick slice of pork with a hard edge of rind and a crooked white band of fat. Grains of salt catch on its cut face."
+  },
+  "iron-gall ink phial": {
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#819a7c",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [1.55, 0], [2.15, 0.55], [2.2, 4.2], [1.35, 5.3], [0.91, 5.7], [0.95, 7.4], [1.11, 7.7], [0.71, 7.7], [0.65, 5.55], [1.83, 4.1], [1.77, 0.36], [0, 0.36]], "sides": 24},
+     {"op": "turned", "profile": [[0, 0.34], [1.79, 0.34], [1.93, 2.85], [1.89, 3.15], [0, 3.15]], "stuff": "wax", "colour": "#37352e"},
+     {"op": "turned", "profile": [[0, 6.95], [0.67, 6.95], [0.88, 7.77], [0.96, 8.23], [0, 8.23]], "stuff": "wood", "colour": "#b38f61"}
+    ]
+   },
+   "look": "Greenish glass swells at the base of the phial. A black pool shows through the bubbles in the glass, below a snug wooden stopper."
+  },
+  "ash trencher": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#b68754",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0, 0], [11.75, 0], [12.9, 0.4], [13.4, 1.9], [12.65, 2.05], [11, 1.02], [0, 0.8]], "squash": 0.74, "sides": 30},
+     {"op": "turned", "profile": [[13.01, 0.72], [13.26, 0.91], [13.24, 1.16], [13.08, 1.22]], "squash": 0.74, "colour": "#8b663f", "sides": 30},
+     {"op": "plate", "outline": [[-9, -0.32], [-3, -0.29], [3, -0.38], [8, -0.12], [3, -0.18], [-3, -0.14]], "thick": 0.035, "at": [0, 0.85, 0], "colour": "#937049"}
+    ]
+   },
+   "look": "A broad oval board with a shallow hollow and a thick, worn rim. Straight grain shows through the grease in the dish."
+  },
+  "lead spindle whorl": {
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#909691",
+    "wear": 0.27,
+    "parts": [
+     {"op": "turned", "profile": [[0.55, 0], [1.82, 0], [2.13, 0.45], [2.02, 0.78], [1.55, 1.83], [0.55, 1.83], [0.55, 0]], "sides": 26},
+     {"op": "turned", "profile": [[2.04, 0.39], [2.16, 0.43], [2.16, 0.52], [2.08, 0.55]], "colour": "#c1c1b6", "sides": 26},
+     {"op": "turned", "profile": [[1.89, 0.97], [1.98, 1], [1.94, 1.11], [1.86, 1.1]], "colour": "#b1b4aa", "sides": 26},
+     {"op": "turned", "profile": [[1.75, 1.32], [1.84, 1.37], [1.79, 1.47], [1.69, 1.46]], "colour": "#c1c1b6", "sides": 26}
+    ]
+   },
+   "look": "A squat grey weight with a hole down the middle. Three faint bands catch a little light on its sloping side."
+  },
+  "drop spindle": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#b99466",
+    "wear": 0.27,
+    "parts": [
+     {"op": "rod", "path": [[-12, 2, 0], [-9, 2, 0], [0, 2, 0], [9, 2, 0], [12, 2, 0]], "thick": [0.07, 0.46, 0.47, 0.39, 0.17]},
+     {"op": "turned", "profile": [[0.36, 0], [1.68, 0], [2.15, 0.58], [1.99, 1.25], [1.3, 1.8], [0.36, 1.8]], "turn": [0, 0, -90], "at": [-9.4, 2, 0], "stuff": "pewter", "colour": "#8d918c"},
+     {"op": "turned", "profile": [[0.4, 0], [1, 0.2], [1.15, 1.5], [1.3, 3.5], [1.13, 5.1], [0.4, 5.5]], "turn": [0, 0, -90], "at": [-5.9, 2, 0], "stuff": "wool", "colour": "#d5c4a1"},
+     {"op": "rod", "path": [[10.9, 2, 0], [12, 2, 0], [12.4, 2.36, 0], [12, 2.59, 0]], "thick": 0.14, "stuff": "iron", "colour": "#767c74"}
+    ]
+   },
+   "look": "A pointed wooden spindle with a grey lead weight near the foot. A half-wound twist of wool softens the middle of the shaft."
+  },
+  "horn spoon": {
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#b49256",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-8.5, 0], [-7.1, -2.45], [-4.4, -2.8], [-2.4, -2], [-1.2, 0], [-2.4, 2], [-4.4, 2.8], [-7.1, 2.45]], "thick": 0.27, "dish": 0.49, "at": [0, 0.47, 0]},
+     {"op": "plate", "outline": [[-2.4, -1], [1, -0.62], [8, -0.76], [9, -0.45], [9, 0.45], [8, 0.69], [1, 0.61], [-2.4, 1]], "thick": 0.34, "at": [0, 0.5, 0], "colour": "#795e3e"},
+     {"op": "rod", "path": [[-7.95, 0.57, 0], [-6, 0.13, -0.58], [-4, 0.13, -0.66], [-2.9, 0.32, -0.5]], "thick": 0.08, "colour": "#dab979"}
+    ]
+   },
+   "look": "A shallow spoon of amber horn, thin enough to glow at the rim. The handle is darker and slightly twisted where the two meet."
+  },
+  "iron bodkin arrow": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#b39668",
+    "wear": 0.27,
+    "parts": [
+     {"op": "rod", "path": [[-19, 0.78, 0], [0, 0.78, 0], [17.1, 0.78, 0]], "thick": 0.42},
+     {"op": "rod", "path": [[15.7, 0.78, 0], [17.25, 0.78, 0], [21, 0.78, 0]], "thick": [0.52, 0.62, 0.025], "stuff": "iron", "colour": "#777f7d", "sides": 5},
+     {"op": "plate", "outline": [[-18.7, 0], [-16.5, -1.7], [-10.8, -1.5], [-9.3, 0]], "thick": 0.13, "turn": [90, 0, 0], "at": [0, 0.66, 0], "stuff": "feather", "colour": "#6f6a5f"},
+     {"op": "plate", "outline": [[-18.6, 0], [-17.3, -1.5], [-11.1, -1.35], [-9.8, 0]], "thick": 0.12, "at": [0, 0.77, 0], "stuff": "feather", "colour": "#a19b8b"},
+     {"op": "turned", "profile": [[0.42, 0], [0.51, 0], [0.51, 0.68], [0.42, 0.68]], "at": [-18.8, 0.78, 0], "turn": [0, 0, -90], "stuff": "cloth", "colour": "#cbb68c"}
+    ]
+   },
+   "look": "A straight ash shaft ends in a dark square-pointed head. The grey feathers at the nock are narrow and bound with fine thread."
+  },
+  "strip of fulled wool": {
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#8f6b6b",
+    "wear": 0.27,
+    "parts": [
+     {"op": "plate", "outline": [[-8.5, -4.5], [8.5, -4.5], [8.5, 4.5], [-8.5, 4.5]], "thick": 1.05, "bevel": 0.33},
+     {"op": "plate", "outline": [[-7.0, -4.6], [7.0, -4.6], [7.0, 4.6], [-7.0, 4.6]], "thick": 1.1, "bevel": 0.36, "at": [-1.4, 1.02, 0], "colour": "#a17c7a"},
+     {"op": "plate", "outline": [[-5.4, -4.35], [5.4, -4.35], [5.4, 4.35], [-5.4, 4.35]], "thick": 1.02, "bevel": 0.37, "at": [-2.9, 2.08, 0.1], "colour": "#987270"},
+     {"op": "strands", "count": 28, "length": 2.2, "spread": 1.2, "thick": 0.08, "curl": 0.22, "bundle": true, "turn": [0, 90, 0], "row": {"n": 7, "step": [1.22, 0, 0]}, "at": [-5.8, 2.54, -4.2], "colour": "#b98f85"}
+    ]
+   },
+   "look": "A strip of thick red-brown wool lies in three soft folds. The face is smooth, with an untidy fringe at the cut end."
+  },
+  "bag of rye meal": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#ac9573",
+    "wear": 0.27,
+    "parts": [
+     {"op": "lump", "size": [13, 14, 10], "at": [0, 6.55, 0], "rough": 0.2},
+     {"op": "lump", "size": [5.65, 4, 4.1], "at": [0, 13.9, 0], "colour": "#bda783"},
+     {"op": "rod", "path": [[2.44, 12.78, 0], [0, 12.62, 2.05], [-2.44, 12.76, 0], [0, 12.75, -2.05]], "thick": 0.25, "closed": true, "colour": "#7b5a3e"},
+     {"op": "rod", "path": [[1.56, 12.65, 1.18], [3.23, 12.08, 1.61], [3.9, 10.95, 1.48]], "thick": 0.2, "colour": "#8d6c49"},
+     {"op": "lump", "size": [5.5, 0.95, 5.4], "at": [3.3, 0.45, 3.6], "stuff": "plant", "colour": "#b4a589", "rough": 0.5}
+    ]
+   },
+   "look": "A small linen sack sags at the bottom. Grey-brown meal dusts the folds below the tie and clings to the knot."
+  },
+  "shed antler tine": {
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#bca784",
+    "wear": 0.27,
+    "parts": [
+     {"op": "rod", "path": [[-9, 2.2, 0], [-5, 1.87, 0], [0, 1.75, 0.45], [5, 2.39, 1.45], [8.5, 4, 2.3]], "thick": [2.2, 1.85, 1.33, 0.87, 0.08], "colour": "#c3ac87"},
+     {"op": "lump", "size": [4, 4.35, 4.5], "at": [-8.6, 2.1, 0], "cuts": 5, "rough": 0.5, "colour": "#98805f"},
+     {"op": "rod", "path": [[-8, 2.9, -1.75], [-4.7, 2.36, -1.66], [0, 2.19, -0.74], [3.75, 2.57, 0.16]], "thick": [0.38, 0.28, 0.22, 0.05], "colour": "#a28a62"},
+     {"op": "rod", "path": [[4.9, 2.42, 1.43], [6.55, 2.94, 1.88], [8.5, 4, 2.3]], "thick": [0.87, 0.52, 0.08], "colour": "#e0d2b4"}
+    ]
+   },
+   "look": "A single curved antler point, ridged and brown near the foot. The tip is smooth and bleached, and the base is rough and porous."
+  }
+ },
+ "arms": {
+  "real": "rondel dagger",
+  "handy": "oak buckler"
+ },
+ "bulky": "oak buckler|riveted mail coif",
+ "sorts": {
+  "Money and valuables": "denier",
+  "Letters and papers": "vellum parchment",
+  "Weapons": "buckler|bodkin arrow",
+  "Clothes and wool": "mail coif|wool hose|turnshoe",
+  "Tools": "ward picks|warded padlock|spindle|ink phial",
+  "Light and fire": "rushlight|peeled rushes|rendered tallow",
+  "Cups and dishes": "trencher",
+  "Food and herbs": "bannock|pottage|salt pork rasher",
+  "Materials": "rye meal|lump of lead ore|shed antler tine"
+ }
+}

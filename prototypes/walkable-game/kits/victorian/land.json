@@ -1,0 +1,1095 @@
+{
+ "region": {
+  "creek": {
+   "look": "Brown water slides past brick outfalls and the pale roots of wet alders.",
+   "width": [
+    5,
+    8
+   ]
+  },
+  "road": {
+   "kind": "turnpike road",
+   "look": "Broken grey stone, wheel ruts and a white milestone above the ditch."
+  },
+  "path": {
+   "kind": "cinder footpath",
+   "look": "Black cinders crunch between wet hedges."
+  },
+  "bridge": {
+   "kind": "iron girder bridge",
+   "look": "Riveted girders on brick piers, a hollow note under each wheel."
+  },
+  "footbridge": {
+   "kind": "cast-iron footbridge",
+   "look": "Narrow iron rails over damp boards, with green paint flaking at the bolts."
+  }
+ },
+ "kinds": {
+  "town": {
+   "look": "Soot-dark brick terraces, wet cobbles and gas lamps with halos in the fog.",
+   "trees": 0.08,
+   "thickets": 0.12,
+   "rocks": 0.16,
+   "buildings": [
+    {
+     "kind": "tied public house",
+     "how_many": "few",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Etched glass, a brass foot rail, and a gas flame that trembles when the door opens.",
+     "rooms": [
+      "beer saloon",
+      "jug passage"
+     ],
+     "upper": [
+      "let chamber"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.75,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "provision shop",
+     "how_many": "few",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Butter muslin at the window, tea dust on the counter and a white stripe of sugar on the tiles.",
+     "rooms": [
+      "provision counter room",
+      "sugar room"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.35,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "brass foundry",
+     "how_many": "one",
+     "size": [
+      15,
+      10
+     ],
+     "look": "Soot on the brick arches, green sand underfoot and yellow brass spilling light across the floor.",
+     "rooms": [
+      "casting floor",
+      "pattern bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.15,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "borough police office",
+     "how_many": "one",
+     "size": [
+      11,
+      9
+     ],
+     "look": "Glazed brick at elbow height, a blue pane in the lamp, and iron studs in the inner door.",
+     "rooms": [
+      "charge office",
+      "detention bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.25,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "exchange counting-house",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Pale stone round the windows, a brass grille, and ink drying on ruled paper.",
+     "rooms": [
+      "cash office",
+      "deed vault"
+     ],
+     "upper": [
+      "partner's chamber"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.1
+    },
+    {
+     "kind": "brick parish church",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "A pointed doorway, blue and amber glass, and the faint dry smell of hymn books.",
+     "rooms": [
+      "brick chancel",
+      "choir robing room"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.12,
+     "yard_chance": 0.45
+    },
+    {
+     "kind": "pie and coffee shop",
+     "how_many": "few",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Coffee steam clouds the window above rows of shortcrust pies with crimped edges.",
+     "rooms": [
+      "coffee saloon",
+      "pie bakery"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "dispensing chemist",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Deep blue glass at the window and a sharp clean smell of spirits and soap.",
+     "rooms": [
+      "dispensary",
+      "mixing closet"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "jobbing printer's shop",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Black ink in the joints of the floorboards, warm paper, and a treadle that never quite stops.",
+     "rooms": [
+      "composing bay",
+      "paper drying room"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.25,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "horologist's shop",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "Half a dozen dials show half a dozen times. The ticking is louder beside the window.",
+     "rooms": [
+      "clock fitting room"
+     ],
+     "upper": [
+      "spring loft"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.12,
+     "yard_chance": 0.3
+    },
+    {
+     "kind": "mantle maker's shop",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Pale tailor’s chalk on the boards, tissue at the window and the warm hiss of a smoothing iron.",
+     "rooms": [
+      "mantle fitting room"
+     ],
+     "upper": [
+      "mantle loft"
+     ],
+     "upper_chance": 0.65,
+     "cellar_chance": 0.15,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "hansom cab yard",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Iron-shod wheels clatter on setts. Damp harness hangs in rows above swept straw.",
+     "rooms": [
+      "cab shelter",
+      "cabmen’s stable"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.95
+    },
+    {
+     "kind": "bye-law terrace house",
+     "how_many": "many",
+     "size": [
+      7,
+      8
+     ],
+     "look": "Soot in the mortar, a scrubbed doorstep, a shallow bay window and smoke from two chimney pots.",
+     "rooms": [
+      "bay sitting room",
+      "range scullery"
+     ],
+     "upper": [
+      "box bedroom"
+     ],
+     "upper_chance": 1,
+     "cellar_chance": 0.38,
+     "yard_chance": 0.64
+    }
+   ],
+   "open": [
+    {
+     "kind": "gaslit market square",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Wet setts, a high street lamp and chalk marks where the stalls go.",
+     "holds": [
+      "cast-iron street lamp",
+      "stone water trough",
+      "empty handcart"
+     ]
+    },
+    {
+     "kind": "municipal garden",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Black railings, cropped grass and gravel darkened by the fog.",
+     "holds": [
+      "cast-iron bench",
+      "carved stone statue",
+      "tall gas lamp"
+     ]
+    },
+    {
+     "kind": "coal wharf",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Coal dust runs into the water between black pilings.",
+     "holds": [
+      "iron coal truck",
+      "oak mooring post",
+      "brick retaining wall"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "railway forecourt",
+     "size": [
+      18,
+      14
+     ],
+     "look": "Hoof marks in the grit, iron wheels and a wash of warm smoke.",
+     "holds": [
+      "striped street lamp",
+      "varnished waiting bench",
+      "empty luggage cart"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "look": "Hedged wet fields, red drains and the black straight line of a railway embankment.",
+   "trees": 0.19,
+   "thickets": 0.22,
+   "rocks": 0.18,
+   "buildings": [
+    {
+     "kind": "demonstration farm",
+     "how_many": "few",
+     "size": [
+      13,
+      10
+     ],
+     "look": "Red brick barns around a scraped yard, barrels under the eaves and straight lines of field drains.",
+     "rooms": [
+      "implement bay",
+      "farm steward’s office"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.85
+    },
+    {
+     "kind": "creamery",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "White tiles cool enough to bead with water, a slow wooden churn, and the sweet smell of cream.",
+     "rooms": [
+      "cream setting room",
+      "butter weighing room"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "branch railway halt",
+     "how_many": "one",
+     "size": [
+      12,
+      7
+     ],
+     "look": "An enamel sign, a strip of platform, and smuts settled thick on the window ledge.",
+     "rooms": [
+      "halt booking office",
+      "lampman’s room"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.08,
+     "yard_chance": 0.45
+    },
+    {
+     "kind": "beck pumping station",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "The wall shivers with each stroke of a beam engine. Wet brick and hot oil smell much the same from the door.",
+     "rooms": [
+      "beam gallery",
+      "stoking floor"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.12,
+     "yard_chance": 0.5,
+     "near_water": true
+    }
+   ],
+   "open": [
+    {
+     "kind": "tile-drained field",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Straight wet furrows with red clay pipe ends showing in the ditch.",
+     "holds": [
+      "gritstone boundary marker",
+      "ash-handled spade"
+     ]
+    },
+    {
+     "kind": "creamery paddock",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Wet clover, a low wall and a muddy ring where the cattle gather.",
+     "holds": [
+      "stone drinking trough",
+      "lichened field wall"
+     ]
+    },
+    {
+     "kind": "occupation crossing",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Cinder meets gravel on either side of two bright rails.",
+     "holds": [
+      "white crossing post",
+      "iron street lamp",
+      "oak waiting bench"
+     ]
+    },
+    {
+     "kind": "beck intake",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Brown water whirls under a grated lip of blue brick.",
+     "holds": [
+      "iron intake pipework",
+      "low masonry wall"
+     ],
+     "near_water": true
+    }
+   ]
+  },
+  "forest": {
+   "look": "An estate wood of beech and oak, with fern underfoot and pale gravel rides.",
+   "trees": 0.82,
+   "thickets": 0.36,
+   "rocks": 0.26,
+   "buildings": [
+    {
+     "kind": "gamekeeper's lodge",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Wet boot marks on red tiles, dry bracken under the eaves, and a dog trough by the step.",
+     "rooms": [
+      "keeper’s snug",
+      "net mending room"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.18,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "ornamental folly",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "A square stone tower above the beech ride, its battlements furry with yellow lichen.",
+     "rooms": [
+      "folly base"
+     ],
+     "upper": [
+      "belvedere"
+     ],
+     "upper_chance": 1,
+     "cellar_chance": 0.14,
+     "yard_chance": 0.1
+    },
+    {
+     "kind": "estate ice house",
+     "how_many": "one",
+     "size": [
+      8,
+      7
+     ],
+     "look": "Three brick steps sink below a grassy bank. A breath of cold air comes round the thick door.",
+     "rooms": [
+      "ice well vestibule"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.45,
+     "yard_chance": 0.12
+    },
+    {
+     "kind": "estate steam sawmill",
+     "how_many": "one",
+     "size": [
+      14,
+      9
+     ],
+     "look": "Hot sawdust hangs in the air and soft curls of pine collect against the door.",
+     "rooms": [
+      "saw carriage room",
+      "blade filing bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.85
+    }
+   ],
+   "open": [
+    {
+     "kind": "beech ride",
+     "size": [
+      18,
+      14
+     ],
+     "look": "Rain-dark trunks in straight lines and a brighter strip of gravel down the middle.",
+     "holds": [
+      "weathered stone bench",
+      "fallen beech trunk"
+     ]
+    },
+    {
+     "kind": "rhododendron walk",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Shiny dark leaves crowd a gravel path at shoulder height.",
+     "holds": [
+      "carved stone statue",
+      "low stone bench"
+     ]
+    },
+    {
+     "kind": "timber stacking ground",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Pale cut ends in a long stack and sawdust pasted flat by rain.",
+     "holds": [
+      "stacked beech logs",
+      "broad timber cart"
+     ]
+    },
+    {
+     "kind": "fern dell",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Water drips from roots over a bank of fine brown earth.",
+     "holds": [
+      "mossy boulder",
+      "split beech stump"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "look": "Heather, exposed gritstone and a colliery chimney above the wet moor.",
+   "trees": 0.08,
+   "thickets": 0.34,
+   "rocks": 0.58,
+   "buildings": [
+    {
+     "kind": "colliery winding house",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "A black rope runs up from the brickwork to the headframe. Coal dust lies in the folds of the iron door.",
+     "rooms": [
+      "drum chamber",
+      "screening bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.18,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "draw limekiln",
+     "how_many": "few",
+     "size": [
+      8,
+      7
+     ],
+     "look": "A square stone stack with a dark low arch. White lime dust covers the hard ground in front.",
+     "rooms": [
+      "lime draw arch"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.06,
+     "yard_chance": 0.45
+    },
+    {
+     "kind": "moor observatory",
+     "how_many": "one",
+     "size": [
+      10,
+      9
+     ],
+     "look": "A dull copper dome with a narrow slit in it. The wind hums through the rail at its foot.",
+     "rooms": [
+      "transit chamber",
+      "instrument closet"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.12,
+     "yard_chance": 0.3
+    },
+    {
+     "kind": "moorland signal box",
+     "how_many": "one",
+     "size": [
+      8,
+      6
+     ],
+     "look": "White-painted frames hold tall panes above brick. Iron rods disappear through slots in the base.",
+     "rooms": [
+      "interlocking floor",
+      "rod cellar access"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.08,
+     "yard_chance": 0.25
+    }
+   ],
+   "open": [
+    {
+     "kind": "colliery spoil bank",
+     "size": [
+      18,
+      14
+     ],
+     "look": "Black shale ticks down the slope into a strip of rusty water.",
+     "holds": [
+      "tipped coal truck",
+      "split shale boulder"
+     ]
+    },
+    {
+     "kind": "survey ridge",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Bare gritstone and mist, with a clear strip of sky over the next ridge.",
+     "holds": [
+      "standing survey stone",
+      "iron survey post"
+     ]
+    },
+    {
+     "kind": "lime loading ground",
+     "size": [
+      14,
+      12
+     ],
+     "look": "White grit squeaks underfoot and lies deep in the wheel ruts.",
+     "holds": [
+      "lime barrel",
+      "low stone loading slab"
+     ]
+    },
+    {
+     "kind": "heather cutting",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Heather hangs over a deep cutting. Rain beads on the dark stone.",
+     "holds": [
+      "railway retaining wall",
+      "iron signal post"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "beer saloon": [
+   "mahogany bar counter",
+   "green leather settle",
+   "brass gasolier",
+   "upright piano",
+   "round spill-marked table"
+  ],
+  "jug passage": [
+   "glazed jug shelving",
+   "copper washbasin",
+   "oak cash strongbox"
+  ],
+  "let chamber": [
+   "brass bedstead",
+   "painted clothes chest",
+   "cane chair"
+  ],
+  "provision counter room": [
+   "tea-packet shelving",
+   "marble counter",
+   "brass scales",
+   "painted grocery chest"
+  ],
+  "sugar room": [
+   "stacked flour sacks",
+   "oak flour bin",
+   "slatted shelving"
+  ],
+  "casting floor": [
+   "brick hearth forge",
+   "scarred iron anvil",
+   "leather bellows",
+   "iron moulding table"
+  ],
+  "pattern bay": [
+   "iron fitting workbench",
+   "pattern shelving",
+   "iron tool chest",
+   "riveted steam boiler"
+  ],
+  "charge office": [
+   "charge desk",
+   "straight-backed chair",
+   "brass gas lamp",
+   "oak warrant chest"
+  ],
+  "detention bay": [
+   "barred partition",
+   "bolted bench",
+   "enamel slop pot"
+  ],
+  "cash office": [
+   "brass-grilled counter",
+   "sloped accounts desk",
+   "leather-seated bench"
+  ],
+  "deed vault": [
+   "riveted deed strongbox",
+   "deed packet shelving",
+   "brass balance"
+  ],
+  "partner's chamber": [
+   "green leather chair",
+   "polished accounts desk",
+   "walnut standing clock"
+  ],
+  "brick chancel": [
+   "carved altar",
+   "varnished pews",
+   "brass gasolier",
+   "small pipe organ"
+  ],
+  "choir robing room": [
+   "hymn bookcase",
+   "oak linen chest",
+   "padded kneeler"
+  ],
+  "coffee saloon": [
+   "round marble table",
+   "bentwood chairs",
+   "pewter-topped counter",
+   "copper coffee kettle"
+  ],
+  "pie bakery": [
+   "firebrick bread oven",
+   "floured pastry table",
+   "lidded flour bin",
+   "black range stove"
+  ],
+  "dispensary": [
+   "bottle shelving",
+   "polished counter",
+   "small brass scales",
+   "locked medicine chest"
+  ],
+  "mixing closet": [
+   "scrubbed mixing table",
+   "white glazed sink",
+   "stoneware pans"
+  ],
+  "composing bay": [
+   "inked printing machine",
+   "sloped composing desk",
+   "type-case shelving",
+   "paper stack chest"
+  ],
+  "paper drying room": [
+   "paper drying racks",
+   "scrubbed paper table",
+   "folding bench"
+  ],
+  "clock fitting room": [
+   "bright clock workbench",
+   "walnut standing clock",
+   "tiny-drawer chest",
+   "brass gas lamp"
+  ],
+  "spring loft": [
+   "pinion shelving",
+   "narrow parts table",
+   "round stool"
+  ],
+  "mantle fitting room": [
+   "treadle sewing machine",
+   "broad cutting table",
+   "straight-backed chair",
+   "glazed cloth shelving"
+  ],
+  "mantle loft": [
+   "hatbox shelving",
+   "padded sewing bench",
+   "lacquered clothes chest"
+  ],
+  "cab shelter": [
+   "narrow hansom cart",
+   "iron-bound harness chest",
+   "saddle racks",
+   "slatted feed bin"
+  ],
+  "cabmen’s stable": [
+   "stone feed manger",
+   "low tethering post",
+   "oat sacks"
+  ],
+  "bay sitting room": [
+   "horsehair settle",
+   "iron parlour stove",
+   "marble-topped table",
+   "walnut standing clock"
+  ],
+  "range scullery": [
+   "cast-iron range stove",
+   "glazed sink",
+   "pine dresser"
+  ],
+  "box bedroom": [
+   "iron bedstead",
+   "painted blanket box",
+   "blue enamel washbasin"
+  ],
+  "implement bay": [
+   "broad seed drill cart",
+   "oak seed bin",
+   "ash-handled spade",
+   "scarred workbench"
+  ],
+  "farm steward’s office": [
+   "sloped accounts desk",
+   "windsor chair",
+   "green deed chest"
+  ],
+  "cream setting room": [
+   "stone cooling slab",
+   "elm butter churn",
+   "wide earthen milk pans",
+   "glazed sink"
+  ],
+  "butter weighing room": [
+   "brass scales",
+   "scrubbed packing table",
+   "glazed shelving"
+  ],
+  "halt booking office": [
+   "ticket counter",
+   "brass gas lamp",
+   "long varnished bench",
+   "leather mail chest"
+  ],
+  "lampman’s room": [
+   "oil-stained workbench",
+   "railway lamp shelving",
+   "coal bunker"
+  ],
+  "beam gallery": [
+   "cast-iron beam engine",
+   "polished pipework",
+   "brass gas lamp",
+   "steel workbench"
+  ],
+  "stoking floor": [
+   "riveted steam boiler",
+   "coal bunker",
+   "long iron shovel"
+  ],
+  "keeper’s snug": [
+   "small iron stove",
+   "oak boot chest",
+   "high-backed settle"
+  ],
+  "net mending room": [
+   "netting",
+   "scarred repair table",
+   "woven basket"
+  ],
+  "folly base": [
+   "carved stone statue",
+   "weathered bench",
+   "iron lantern"
+  ],
+  "belvedere": [
+   "curved stone bench",
+   "chipped stone marker",
+   "iron lantern"
+  ],
+  "ice well vestibule": [
+   "iron-strapped tool chest",
+   "ice cart",
+   "draining stone trough",
+   "tin lantern"
+  ],
+  "saw carriage room": [
+   "small steam engine",
+   "stacked pine logs",
+   "timber saw-horse",
+   "pitch-dark workbench"
+  ],
+  "blade filing bay": [
+   "iron tool chest",
+   "long filing bench",
+   "iron bench vice"
+  ],
+  "drum chamber": [
+   "colliery winding wheel",
+   "riveted steam engine",
+   "iron chain",
+   "coal bunker"
+  ],
+  "screening bay": [
+   "iron coal truck",
+   "sorting table",
+   "brass scales"
+  ],
+  "lime draw arch": [
+   "brick draw oven",
+   "iron shovel",
+   "iron-bound lime barrel"
+  ],
+  "transit chamber": [
+   "brass instrument workbench",
+   "walnut standing clock",
+   "star chart desk",
+   "iron instrument chest"
+  ],
+  "instrument closet": [
+   "glazed bookcase",
+   "padded bench",
+   "brass gas lamp"
+  ],
+  "interlocking floor": [
+   "black signal pipework",
+   "long oak bench",
+   "walnut standing clock",
+   "brass gas lamp"
+  ],
+  "rod cellar access": [
+   "riveted tool chest",
+   "iron lever rack",
+   "long oiled chain"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "beer drop vault",
+   "furniture": [
+    "hooped beer cask",
+    "iron lantern",
+    "oak cash strongbox"
+   ]
+  },
+  {
+   "kind": "cinder vault",
+   "furniture": [
+    "coal bunker",
+    "long iron shovel",
+    "brick wall"
+   ]
+  },
+  {
+   "kind": "brick bottle cellar",
+   "furniture": [
+    "bottle shelving",
+    "small wooden table",
+    "tin lantern"
+   ]
+  },
+  {
+   "kind": "paved coal hole",
+   "furniture": [
+    "oak coal chest",
+    "sooty shovel",
+    "iron pipework"
+   ]
+  }
+ ],
+ "stairs": [
+  "narrow pitch-pine stair",
+  "painted dog-leg stair",
+  "open iron stair"
+ ],
+ "cellar_stairs": [
+  "worn brick steps",
+  "iron cellar ladder"
+ ],
+ "doors": {
+  "front": [
+   "panelled door with a brass knob",
+   "etched glass shop door",
+   "black iron-studded door"
+  ],
+  "inside": [
+   "cream panelled door",
+   "frosted glass door",
+   "striped baize curtain"
+  ],
+  "back": [
+   "bolted yard door",
+   "boarded scullery door"
+  ],
+  "gate": [
+   "spear-topped iron gate",
+   "white field gate"
+  ],
+  "no_lock": [
+   "striped baize curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "brick service culvert",
+  "look": "A low brick arch, rust under the pipe brackets and shallow water ticking into a drain.",
+  "mouth": [
+   "half-bricked culvert mouth",
+   "iron maintenance hatch",
+   "ivy-covered drain arch"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "silver shilling",
+   "where": "room"
+  },
+  {
+   "kind": "brass pocket watch",
+   "where": "room"
+  },
+  {
+   "kind": "roll of spring lockpicks",
+   "where": "room"
+  },
+  {
+   "kind": "bottle of sleeping draught",
+   "where": "cellar"
+  },
+  {
+   "kind": "brass pressure gauge",
+   "where": "cellar"
+  },
+  {
+   "kind": "box of cartridges",
+   "where": "cellar"
+  },
+  {
+   "kind": "silver shilling",
+   "where": "outdoors"
+  },
+  {
+   "kind": "brass rivet",
+   "where": "outdoors"
+  },
+  {
+   "kind": "lump of steam coal",
+   "where": "outdoors"
+  }
+ ]
+}

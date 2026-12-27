@@ -182,7 +182,7 @@ export const lessonView = (g, name) => lessonsFrom(g, name).filter((x) => !x.why
 // --- A world's own list ---
 
 /** What is wrong with a world's skills, in words its writer can act on. A world may do without. */
-export function skillFaults(skills, { data } = {}, hasShape = () => true) {
+export function skillFaults(skills, { data, folk } = {}, hasShape = () => true) {
   if (skills === undefined) return [];
   const isList = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x), out = [];
   if (!isList(skills) || !Array.isArray(skills.own) || !isList(skills.taught) || !Array.isArray(skills.secret)) return ["the skills file needs own, taught and secret"];
@@ -198,7 +198,7 @@ export function skillFaults(skills, { data } = {}, hasShape = () => true) {
   if (skills.own.length > OWN) out.push(`own may have at most ${OWN} skills`);
   if (skills.fee !== undefined && !(Number.isInteger(skills.fee) && skills.fee > 0)) out.push("fee must be a whole number");
   skills.own.forEach((s, i) => check(s, `own[${i}]`)); skills.secret.forEach((s, i) => check(s, `secret[${i}]`));
-  for (const [role, s] of Object.entries(skills.taught)) { check(s, `what the ${role} teaches`); if (data && !data.people.some((p) => p.role === role)) out.push(`there is no ${role} to teach ${s?.name}`); }
+  for (const [role, s] of Object.entries(skills.taught)) { check(s, `what the ${role} teaches`); if (data && ![...data.people, ...Object.values(folk?.trades ?? {}), ...Object.values(folk?.outlying ?? {})].some((p) => p?.role === role)) out.push(`there is no ${role} to teach ${s?.name}`); }
   for (const s of skills.own.filter(isList)) if ([...Object.values(skills.taught), ...skills.secret].filter(isList).some((x) => plain(String(x.name)) === plain(String(s.name)) || (x.opensLocks && s.opensLocks))) out.push(`${s.name} cannot be the player's own and also be learned from somebody`);
   // Two trades may teach one skill, as long as it is the same one.
   const all = [...new Map([...Object.values(skills.taught), ...skills.secret].filter((s) => typeof s?.name === "string").map((s) => [`${plain(s.name)}|${s.stat}|${s.what}`, plain(s.name)])).values()];

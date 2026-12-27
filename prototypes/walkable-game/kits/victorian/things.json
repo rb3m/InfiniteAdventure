@@ -1,0 +1,5218 @@
+{
+ "things": {
+  "folding umbrella": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#2d3033",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#2d3033",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.45,
+        0
+       ],
+       [
+        1.3,
+        5
+       ],
+       [
+        2.4,
+        16
+       ],
+       [
+        2.65,
+        22
+       ],
+       [
+        1.4,
+        25
+       ],
+       [
+        0,
+        25.5
+       ]
+      ],
+      "at": [
+       -15,
+       2.6,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 10
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        -19,
+        2.6,
+        0
+       ],
+       [
+        13,
+        2.6,
+        0
+       ]
+      ],
+      "thick": 0.34
+     },
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#774f35",
+      "path": [
+       [
+        10,
+        2.6,
+        0
+       ],
+       [
+        15,
+        2.6,
+        0
+       ],
+       [
+        18,
+        2.6,
+        1.4
+       ],
+       [
+        17.5,
+        2.6,
+        4
+       ],
+       [
+        15,
+        2.6,
+        4.5
+       ]
+      ],
+      "thick": 0.72
+     },
+     {
+      "op": "turned",
+      "stuff": "leather",
+      "colour": "#29272a",
+      "profile": [
+       [
+        2.5,
+        0
+       ],
+       [
+        2.5,
+        1.7
+       ],
+       [
+        2.35,
+        1.7
+       ],
+       [
+        2.35,
+        0
+       ],
+       [
+        2.5,
+        0
+       ]
+      ],
+      "at": [
+       4,
+       2.6,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 12
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "profile": [
+       [
+        0.55,
+        0
+       ],
+       [
+        0.56,
+        0.9
+       ],
+       [
+        0.32,
+        1.1
+       ]
+      ],
+      "at": [
+       10.1,
+       2.6,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     }
+    ]
+   },
+   "look": "Ribs make sharp ridges in the folded black cloth, which has a dull sheen between them. The hooked handle is dark wood with a brass collar."
+  },
+  "pair of wire spectacles": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "glass",
+      "colour": "#bcdedb",
+      "round": 2,
+      "thick": 0.2,
+      "at": [
+       -2.45,
+       0.48,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "glass",
+      "colour": "#bcdedb",
+      "round": 2,
+      "thick": 0.2,
+      "at": [
+       2.45,
+       0.48,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        -0.45,
+        0.57,
+        0.0
+       ],
+       [
+        -1.036,
+        0.57,
+        1.414
+       ],
+       [
+        -2.45,
+        0.57,
+        2.0
+       ],
+       [
+        -3.864,
+        0.57,
+        1.414
+       ],
+       [
+        -4.45,
+        0.57,
+        0.0
+       ],
+       [
+        -3.864,
+        0.57,
+        -1.414
+       ],
+       [
+        -2.45,
+        0.57,
+        -2.0
+       ],
+       [
+        -1.036,
+        0.57,
+        -1.414
+       ]
+      ],
+      "thick": 0.13,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        4.45,
+        0.57,
+        0.0
+       ],
+       [
+        3.864,
+        0.57,
+        1.414
+       ],
+       [
+        2.45,
+        0.57,
+        2.0
+       ],
+       [
+        1.036,
+        0.57,
+        1.414
+       ],
+       [
+        0.45,
+        0.57,
+        0.0
+       ],
+       [
+        1.036,
+        0.57,
+        -1.414
+       ],
+       [
+        2.45,
+        0.57,
+        -2.0
+       ],
+       [
+        3.864,
+        0.57,
+        -1.414
+       ]
+      ],
+      "thick": 0.13,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "path": [
+       [
+        -0.55,
+        0.57,
+        -0.25
+       ],
+       [
+        0,
+        0.62,
+        -0.64
+       ],
+       [
+        0.55,
+        0.57,
+        -0.25
+       ]
+      ],
+      "thick": 0.14
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        -4.45,
+        0.57,
+        0
+       ],
+       [
+        -4.55,
+        0.75,
+        4
+       ],
+       [
+        -4.61,
+        0.62,
+        9
+       ],
+       [
+        -3.9,
+        0.18,
+        11.5
+       ]
+      ],
+      "thick": 0.13
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        4.45,
+        0.57,
+        0
+       ],
+       [
+        4.55,
+        0.75,
+        4
+       ],
+       [
+        4.61,
+        0.62,
+        9
+       ],
+       [
+        3.9,
+        0.18,
+        11.5
+       ]
+      ],
+      "thick": 0.13
+     }
+    ]
+   },
+   "look": "Two round lenses sit in fine yellow rims with a low bridge between them. The long wire arms curl in towards one another at the tips."
+  },
+  "brass telescope": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "profile": [
+       [
+        3.05,
+        0
+       ],
+       [
+        3.05,
+        12
+       ],
+       [
+        2.75,
+        12
+       ],
+       [
+        2.75,
+        0
+       ],
+       [
+        3.05,
+        0
+       ]
+      ],
+      "at": [
+       -14,
+       3.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "leather",
+      "colour": "#774f35",
+      "profile": [
+       [
+        2.69,
+        0
+       ],
+       [
+        2.69,
+        10
+       ],
+       [
+        2.48,
+        10
+       ],
+       [
+        2.48,
+        0
+       ],
+       [
+        2.69,
+        0
+       ]
+      ],
+      "at": [
+       -4,
+       3.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        2.42,
+        0
+       ],
+       [
+        2.42,
+        8
+       ],
+       [
+        2.23,
+        8
+       ],
+       [
+        2.23,
+        0
+       ],
+       [
+        2.42,
+        0
+       ]
+      ],
+      "at": [
+       4,
+       3.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#29272a",
+      "profile": [
+       [
+        1.97,
+        0
+       ],
+       [
+        1.97,
+        2.25
+       ],
+       [
+        1.5,
+        2.25
+       ],
+       [
+        1.5,
+        0
+       ],
+       [
+        1.97,
+        0
+       ]
+      ],
+      "at": [
+       11.8,
+       3.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "glass",
+      "colour": "#bcdedb",
+      "round": 2.8,
+      "thick": 0.3,
+      "at": [
+       -13.8,
+       3.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        3.17,
+        0
+       ],
+       [
+        3.17,
+        1.25
+       ],
+       [
+        2.79,
+        1.25
+       ],
+       [
+        2.79,
+        0
+       ],
+       [
+        3.17,
+        0
+       ]
+      ],
+      "at": [
+       -14.2,
+       3.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     }
+    ]
+   },
+   "look": "Three nested brass tubes step down to a small black eyecup. The broad front lens has a cold green edge, and the leather grip feels slightly raised at its seam."
+  },
+  "folded newspaper": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#c8ba9f",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#c8ba9f",
+      "outline": [
+       [
+        -14.5,
+        -9.5
+       ],
+       [
+        14.5,
+        -9.5
+       ],
+       [
+        14.5,
+        9.5
+       ],
+       [
+        -14.5,
+        9.5
+       ]
+      ],
+      "thick": 0.13,
+      "at": [
+       0,
+       0.06,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#e5d7b1",
+      "outline": [
+       [
+        -14.4,
+        -9.5
+       ],
+       [
+        14.4,
+        -9.5
+       ],
+       [
+        14.4,
+        9.5
+       ],
+       [
+        -14.4,
+        9.5
+       ]
+      ],
+      "thick": 0.15,
+      "at": [
+       0.1,
+       0.16,
+       0.1
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "paper",
+      "colour": "#aa9a7c",
+      "path": [
+       [
+        -14.4,
+        0.17,
+        9.35
+       ],
+       [
+        0,
+        0.16,
+        9.4
+       ],
+       [
+        14.3,
+        0.17,
+        9.35
+       ]
+      ],
+      "thick": 0.135
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#2d3033",
+      "outline": [
+       [
+        -12.0,
+        -0.7
+       ],
+       [
+        12.0,
+        -0.7
+       ],
+       [
+        12.0,
+        0.7
+       ],
+       [
+        -12.0,
+        0.7
+       ]
+      ],
+      "thick": 0.024,
+      "at": [
+       0,
+       0.3,
+       -6.9
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#6a6557",
+      "outline": [
+       [
+        -1.6,
+        -5.4
+       ],
+       [
+        1.6,
+        -5.4
+       ],
+       [
+        1.6,
+        5.4
+       ],
+       [
+        -1.6,
+        5.4
+       ]
+      ],
+      "thick": 0.025,
+      "at": [
+       -10.82,
+       0.3,
+       0.42
+      ],
+      "row": {
+       "n": 7,
+       "step": [
+        3.6,
+        0,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "look": "A grey folio folded twice, with a stout black band across its head and narrow columns below. The creases are pale and the cut edges are soft."
+  },
+  "tin of tea": {
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#a6a89c",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "pewter",
+      "colour": "#9b9d92",
+      "outline": [
+       [
+        -4.0,
+        -4.0
+       ],
+       [
+        4.0,
+        -4.0
+       ],
+       [
+        4.0,
+        4.0
+       ],
+       [
+        -4.0,
+        4.0
+       ]
+      ],
+      "thick": 9,
+      "at": [
+       0,
+       0.1,
+       0
+      ],
+      "bevel": 0.23
+     },
+     {
+      "op": "plate",
+      "stuff": "pewter",
+      "colour": "#babcb0",
+      "outline": [
+       [
+        -4.2,
+        -4.2
+       ],
+       [
+        4.2,
+        -4.2
+       ],
+       [
+        4.2,
+        4.2
+       ],
+       [
+        -4.2,
+        4.2
+       ]
+      ],
+      "thick": 0.8,
+      "at": [
+       0,
+       8.6,
+       0
+      ],
+      "bevel": 0.2
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#86453f",
+      "outline": [
+       [
+        -4.025,
+        -4.025
+       ],
+       [
+        4.025,
+        -4.025
+       ],
+       [
+        4.025,
+        4.025
+       ],
+       [
+        -4.025,
+        4.025
+       ]
+      ],
+      "thick": 5,
+      "at": [
+       0,
+       2.1,
+       0
+      ],
+      "bevel": 0.06
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#e5d7b1",
+      "outline": [
+       [
+        -2.5,
+        -1.35
+       ],
+       [
+        2.5,
+        -1.35
+       ],
+       [
+        2.5,
+        1.35
+       ],
+       [
+        -2.5,
+        1.35
+       ]
+      ],
+      "thick": 0.025,
+      "at": [
+       0,
+       4.6,
+       4.039
+      ],
+      "turn": [
+       90,
+       0,
+       0
+      ],
+      "bevel": 0
+     }
+    ]
+   },
+   "look": "A square tin with a snug raised lid and a red paper label round its middle. Through the seam comes the dry, grassy smell of black tea."
+  },
+  "bottle of sleeping draught": {
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#8c5936",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#a06638",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.3,
+        0
+       ],
+       [
+        2.55,
+        0.6
+       ],
+       [
+        2.55,
+        7
+       ],
+       [
+        2.2,
+        7.8
+       ],
+       [
+        1.04,
+        8.4
+       ],
+       [
+        1.04,
+        9.8
+       ],
+       [
+        1.25,
+        9.8
+       ],
+       [
+        1.25,
+        10.4
+       ],
+       [
+        0.82,
+        10.4
+       ],
+       [
+        0.82,
+        9.7
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "sides": 12
+     },
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#bca177",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.81,
+        0
+       ],
+       [
+        0.93,
+        1.6
+       ],
+       [
+        0,
+        1.6
+       ]
+      ],
+      "at": [
+       0,
+       9.11,
+       0
+      ],
+      "sides": 12
+     },
+     {
+      "op": "turned",
+      "stuff": "paper",
+      "colour": "#e5d7b1",
+      "profile": [
+       [
+        2.57,
+        0
+       ],
+       [
+        2.57,
+        3.2
+       ]
+      ],
+      "at": [
+       0,
+       2.5,
+       0
+      ],
+      "sides": 12
+     },
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#4a3026",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.39,
+        0
+       ],
+       [
+        2.39,
+        5.5
+       ],
+       [
+        0,
+        5.5
+       ]
+      ],
+      "at": [
+       0,
+       0.48,
+       0
+      ],
+      "sides": 12
+     }
+    ]
+   },
+   "look": "A small ribbed amber bottle with a tight cork and a pale paper band. The dark liquid moves slowly behind the glass when the bottle is tipped."
+  },
+  "brass oil can": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        5.3,
+        0
+       ],
+       [
+        5.5,
+        0.5
+       ],
+       [
+        5.3,
+        1.4
+       ],
+       [
+        3.5,
+        4.4
+       ],
+       [
+        1.35,
+        5.2
+       ],
+       [
+        0,
+        5.2
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        1.44,
+        0
+       ],
+       [
+        1.44,
+        1.2
+       ],
+       [
+        0.8,
+        1.5
+       ],
+       [
+        0,
+        1.5
+       ]
+      ],
+      "at": [
+       0,
+       4.95,
+       0
+      ],
+      "sides": 12
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        0,
+        6,
+        0
+       ],
+       [
+        0.6,
+        8.5,
+        0
+       ],
+       [
+        3,
+        10.8,
+        0
+       ],
+       [
+        7.6,
+        12.1,
+        0
+       ],
+       [
+        9.5,
+        13,
+        0
+       ]
+      ],
+      "thick": [
+       0.68,
+       0.5,
+       0.2
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "profile": [
+       [
+        0.32,
+        0
+       ],
+       [
+        0.26,
+        0.42
+       ],
+       [
+        0.12,
+        0.42
+       ],
+       [
+        0.12,
+        0
+       ],
+       [
+        0.32,
+        0
+       ]
+      ],
+      "at": [
+       9.32,
+       12.94,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 10
+     }
+    ]
+   },
+   "look": "A squat brass can with a thumb-sized base and an upward-curved spout. A dark ring of oil shines at the screw collar and the tip is bright."
+  },
+  "clockwork bird": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#774f35",
+      "round": 5.5,
+      "thick": 0.9,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        0.6,
+        0
+       ],
+       [
+        0.6,
+        5.8
+       ],
+       [
+        0.43,
+        5.9
+       ]
+      ],
+      "at": [
+       0,
+       0.8,
+       0
+      ],
+      "sides": 10
+     },
+     {
+      "op": "lump",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "size": [
+       8.4,
+       5.5,
+       4
+      ],
+      "at": [
+       0,
+       7.15,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "size": [
+       3.7,
+       3.6,
+       3.5
+      ],
+      "at": [
+       3,
+       9.2,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "iron",
+      "colour": "#2d3033",
+      "path": [
+       [
+        4.05,
+        9.4,
+        0
+       ],
+       [
+        6.1,
+        10.2,
+        0
+       ]
+      ],
+      "thick": [
+       0.64,
+       0.04
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "pewter",
+      "colour": "#4f7286",
+      "outline": [
+       [
+        -6,
+        -0.25
+       ],
+       [
+        -3,
+        -1.2
+       ],
+       [
+        1.5,
+        -0.94
+       ],
+       [
+        1.7,
+        1
+       ],
+       [
+        -3,
+        1.25
+       ],
+       [
+        -6,
+        0.25
+       ]
+      ],
+      "thick": 0.35,
+      "at": [
+       -0.6,
+       7.25,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "path": [
+       [
+        0,
+        7.06,
+        1.5
+       ],
+       [
+        0,
+        7.06,
+        3
+       ],
+       [
+        0.79,
+        7.5,
+        3.5
+       ],
+       [
+        0,
+        8.18,
+        3.5
+       ],
+       [
+        -0.8,
+        7.5,
+        3.5
+       ],
+       [
+        0,
+        7.06,
+        3
+       ]
+      ],
+      "thick": 0.18
+     }
+    ]
+   },
+   "look": "A brass bird with blue tin wings and a narrow fan of tail feathers. Its dark beak points up and a bright winding bow sticks out below one wing."
+  },
+  "cylinder music box": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#774f35",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#774f35",
+      "outline": [
+       [
+        -10.0,
+        -5.5
+       ],
+       [
+        10.0,
+        -5.5
+       ],
+       [
+        10.0,
+        5.5
+       ],
+       [
+        -10.0,
+        5.5
+       ]
+      ],
+      "thick": 3,
+      "at": [
+       0,
+       0.04,
+       0
+      ],
+      "bevel": 0.22
+     },
+     {
+      "op": "plate",
+      "stuff": "wood",
+      "colour": "#976743",
+      "outline": [
+       [
+        -10.0,
+        -5.0
+       ],
+       [
+        10.0,
+        -5.0
+       ],
+       [
+        10.0,
+        5.0
+       ],
+       [
+        -10.0,
+        5.0
+       ]
+      ],
+      "thick": 0.65,
+      "at": [
+       0,
+       2.98,
+       -5.45
+      ],
+      "turn": [
+       -75,
+       0,
+       0
+      ],
+      "bevel": 0.2
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        -8,
+        3.1,
+        -5.1
+       ],
+       [
+        -5,
+        3.1,
+        -5.1
+       ]
+      ],
+      "thick": 0.24,
+      "row": {
+       "n": 2,
+       "step": [
+        13,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.35,
+        0
+       ],
+       [
+        1.35,
+        13
+       ],
+       [
+        0,
+        13
+       ]
+      ],
+      "at": [
+       -6.5,
+       4,
+       -1.8
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        -7.5,
+        4,
+        -1.8
+       ],
+       [
+        7.5,
+        4,
+        -1.8
+       ]
+      ],
+      "thick": 0.33
+     },
+     {
+      "op": "plate",
+      "stuff": "iron",
+      "colour": "#2d3033",
+      "outline": [
+       [
+        -6.5,
+        -1.55
+       ],
+       [
+        6.5,
+        -1.55
+       ],
+       [
+        6.5,
+        1.55
+       ],
+       [
+        -6.5,
+        1.55
+       ]
+      ],
+      "thick": 0.28,
+      "at": [
+       0,
+       2.98,
+       1.43
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        -6,
+        3.28,
+        2.8
+       ],
+       [
+        -6,
+        3.77,
+        -0.64
+       ]
+      ],
+      "thick": 0.096,
+      "row": {
+       "n": 15,
+       "step": [
+        0.84,
+        0,
+        0
+       ]
+      },
+      "sides": 5
+     }
+    ]
+   },
+   "look": "A small walnut box with its lid standing open on two brass hinges. A pinned brass cylinder rests in a dark bed beside a row of thin steel teeth."
+  },
+  "magnifying glass": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "glass",
+      "colour": "#bcdedb",
+      "round": 3.85,
+      "thick": 0.64,
+      "at": [
+       0,
+       0.45,
+       0
+      ],
+      "bevel": 0.21
+     },
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "round": 4.26,
+      "thick": 1,
+      "at": [
+       0,
+       0.23,
+       0
+      ],
+      "holes": [
+       [
+        0,
+        0,
+        3.75
+       ]
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#29272a",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.97,
+        0
+       ],
+       [
+        1.12,
+        0.9
+       ],
+       [
+        1.05,
+        4.4
+       ],
+       [
+        0.73,
+        7.6
+       ],
+       [
+        0.69,
+        8.4
+       ],
+       [
+        0,
+        8.4
+       ]
+      ],
+      "at": [
+       -12,
+       1.07,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        0.76,
+        0
+       ],
+       [
+        0.76,
+        1.25
+       ],
+       [
+        0.69,
+        1.25
+       ]
+      ],
+      "at": [
+       -4.85,
+       1.07,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 14
+     }
+    ]
+   },
+   "look": "A broad round lens in a thin brass rim, with a black handle worn smooth at the swell. The edge of the glass catches a watery green line."
+  },
+  "bowler hat": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#29272a",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#29272a",
+      "profile": [
+       [
+        9,
+        0.8
+       ],
+       [
+        12.3,
+        0
+       ],
+       [
+        14.6,
+        0.52
+       ],
+       [
+        15.2,
+        1.45
+       ],
+       [
+        15.08,
+        1.8
+       ],
+       [
+        14.63,
+        1.06
+       ],
+       [
+        12.2,
+        0.55
+       ],
+       [
+        9,
+        1.34
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "squash": 0.83,
+      "sides": 30
+     },
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#333034",
+      "profile": [
+       [
+        9.85,
+        0
+       ],
+       [
+        10.04,
+        3.4
+       ],
+       [
+        9.4,
+        8.2
+       ],
+       [
+        7.9,
+        10.3
+       ],
+       [
+        5.4,
+        11.85
+       ],
+       [
+        0,
+        12.35
+       ]
+      ],
+      "at": [
+       0,
+       0.7,
+       0
+      ],
+      "squash": 0.86,
+      "sides": 30
+     },
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#4a3f42",
+      "profile": [
+       [
+        10.15,
+        0
+       ],
+       [
+        10.15,
+        2.3
+       ],
+       [
+        9.92,
+        2.3
+       ],
+       [
+        9.87,
+        0
+       ],
+       [
+        10.15,
+        0
+       ]
+      ],
+      "at": [
+       0,
+       1.2,
+       0
+      ],
+      "squash": 0.86,
+      "sides": 30
+     },
+     {
+      "op": "plate",
+      "stuff": "cloth",
+      "colour": "#534751",
+      "outline": [
+       [
+        -0.26,
+        -2.3
+       ],
+       [
+        0.26,
+        -2.3
+       ],
+       [
+        0.26,
+        2.3
+       ],
+       [
+        -0.26,
+        2.3
+       ]
+      ],
+      "thick": 1.6,
+      "at": [
+       10.05,
+       1.58,
+       0
+      ],
+      "bevel": 0.15
+     }
+    ]
+   },
+   "look": "The black felt keeps a hard, round crown above a narrow curled brim. A flat ribbon lies low on the crown, with a small doubled bow at the side."
+  },
+  "top hat": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#29272a",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#29272a",
+      "profile": [
+       [
+        9.2,
+        0.38
+       ],
+       [
+        14.5,
+        0
+       ],
+       [
+        16.3,
+        0.4
+       ],
+       [
+        16.5,
+        0.73
+       ],
+       [
+        14.7,
+        0.54
+       ],
+       [
+        9.2,
+        0.84
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "squash": 0.82,
+      "sides": 30
+     },
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#383438",
+      "profile": [
+       [
+        10.4,
+        0
+       ],
+       [
+        9.85,
+        2.2
+       ],
+       [
+        9.45,
+        11.8
+       ],
+       [
+        10.0,
+        15.2
+       ],
+       [
+        10.15,
+        16
+       ],
+       [
+        0,
+        16
+       ]
+      ],
+      "at": [
+       0,
+       0.46,
+       0
+      ],
+      "squash": 0.85,
+      "sides": 30
+     },
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#4d4347",
+      "profile": [
+       [
+        10.55,
+        0
+       ],
+       [
+        10.14,
+        2.8
+       ],
+       [
+        9.87,
+        2.8
+       ],
+       [
+        10.28,
+        0
+       ],
+       [
+        10.55,
+        0
+       ]
+      ],
+      "at": [
+       0,
+       0.75,
+       0
+      ],
+      "squash": 0.85,
+      "sides": 30
+     },
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#62565a",
+      "profile": [
+       [
+        9.98,
+        0
+       ],
+       [
+        10.18,
+        0.14
+       ],
+       [
+        10.18,
+        0.36
+       ],
+       [
+        9.9,
+        0.36
+       ]
+      ],
+      "at": [
+       0,
+       15.78,
+       0
+      ],
+      "squash": 0.85,
+      "sides": 30
+     }
+    ]
+   },
+   "look": "A tall straight crown in black silk plush rises from a flat oval brim. The pile takes a silvery sheen round the high rim and there is a dull band at the foot."
+  },
+  "sword-stick": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#774f35",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#3c2a25",
+      "path": [
+       [
+        -19.8,
+        1,
+        0
+       ],
+       [
+        -8,
+        1.07,
+        0
+       ],
+       [
+        1,
+        1.12,
+        0
+       ],
+       [
+        12.4,
+        1.22,
+        0
+       ]
+      ],
+      "thick": [
+       0.6,
+       0.96,
+       1.06
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#774f35",
+      "path": [
+       [
+        12,
+        1.22,
+        0
+       ],
+       [
+        16.7,
+        1.25,
+        0
+       ],
+       [
+        19,
+        1.25,
+        1.55
+       ],
+       [
+        18.8,
+        1.25,
+        3.7
+       ],
+       [
+        16.9,
+        1.25,
+        4.4
+       ]
+      ],
+      "thick": [
+       1.05,
+       1.16,
+       0.84
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "profile": [
+       [
+        1.1,
+        0
+       ],
+       [
+        1.12,
+        1.1
+       ],
+       [
+        1.03,
+        1.1
+       ],
+       [
+        1.03,
+        0
+       ],
+       [
+        1.1,
+        0
+       ]
+      ],
+      "at": [
+       11.2,
+       1.2,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "profile": [
+       [
+        0.61,
+        0
+       ],
+       [
+        0.68,
+        0.3
+       ],
+       [
+        0.66,
+        1.28
+       ],
+       [
+        0.57,
+        1.28
+       ]
+      ],
+      "at": [
+       -20.2,
+       1,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     }
+    ]
+   },
+   "look": "A short dark cane with a smooth crooked grip and a worn metal ferrule. A bright narrow joint shows between the collar and the wood."
+  },
+  "service pistol": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#2d3033",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "steel",
+      "colour": "#2d3033",
+      "outline": [
+       [
+        -6,
+        3
+       ],
+       [
+        -6,
+        10
+       ],
+       [
+        -2,
+        11
+       ],
+       [
+        4.4,
+        10.5
+       ],
+       [
+        4.4,
+        5.5
+       ],
+       [
+        -3,
+        4
+       ]
+      ],
+      "thick": 2.6,
+      "at": [
+       0,
+       0,
+       -1.3
+      ],
+      "turn": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#555963",
+      "path": [
+       [
+        3.1,
+        8.9,
+        0
+       ],
+       [
+        17,
+        8.9,
+        0
+       ]
+      ],
+      "thick": [
+       1.35,
+       1.13
+      ],
+      "sides": 8
+     },
+     {
+      "op": "turned",
+      "stuff": "steel",
+      "colour": "#565b60",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.5,
+        0
+       ],
+       [
+        2.5,
+        3.8
+       ],
+       [
+        0,
+        3.8
+       ]
+      ],
+      "at": [
+       -1,
+       8,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 12
+     },
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#774f35",
+      "path": [
+       [
+        -5.15,
+        6.8,
+        0
+       ],
+       [
+        -7.7,
+        3.6,
+        0
+       ],
+       [
+        -8.4,
+        1.34,
+        0
+       ]
+      ],
+      "thick": [
+       1.63,
+       1.72,
+       1.56
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#676b70",
+      "path": [
+       [
+        -3.9,
+        4.9,
+        0
+       ],
+       [
+        -1.7,
+        2.65,
+        0
+       ],
+       [
+        1.9,
+        3.1,
+        0
+       ],
+       [
+        3.2,
+        5.8,
+        0
+       ]
+      ],
+      "thick": 0.29
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#565b60",
+      "path": [
+       [
+        -5.1,
+        9.8,
+        0
+       ],
+       [
+        -6.7,
+        11.6,
+        0
+       ]
+      ],
+      "thick": 0.52
+     }
+    ]
+   },
+   "look": "A dark service revolver with a stout barrel and dull grey flats at the corners. The brown grip has a square heel and a rough chequered face."
+  },
+  "ash truncheon": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#774f35",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#774f35",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.95,
+        0
+       ],
+       [
+        2.14,
+        0.7
+       ],
+       [
+        2.08,
+        19
+       ],
+       [
+        1.75,
+        22.1
+       ],
+       [
+        1.27,
+        23.5
+       ],
+       [
+        1.21,
+        30.1
+       ],
+       [
+        1.65,
+        31
+       ],
+       [
+        1.66,
+        31.9
+       ],
+       [
+        0,
+        32
+       ]
+      ],
+      "at": [
+       -16,
+       2.12,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#aca16c",
+      "profile": [
+       [
+        2.134,
+        0
+       ],
+       [
+        2.13,
+        0.5
+       ],
+       [
+        2.08,
+        0.5
+       ]
+      ],
+      "at": [
+       5.1,
+       2.12,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#2d3033",
+      "path": [
+       [
+        14.7,
+        1.9,
+        0.7
+       ],
+       [
+        17.5,
+        0.55,
+        3
+       ],
+       [
+        21,
+        0.51,
+        2.9
+       ],
+       [
+        21.1,
+        0.55,
+        0.8
+       ],
+       [
+        17.8,
+        0.56,
+        0.45
+       ],
+       [
+        14.7,
+        1.9,
+        0.7
+       ]
+      ],
+      "thick": 0.29,
+      "flat": 0.55
+     }
+    ]
+   },
+   "look": "The ash is nearly black except where the grip has worn smooth. A turned lip ends the handle, and a narrow leather loop lies flat beside it."
+  },
+  "penny whistle": {
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#b5b5a5",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "pewter",
+      "colour": "#b5b5a5",
+      "profile": [
+       [
+        0.76,
+        0
+       ],
+       [
+        1.03,
+        22
+       ],
+       [
+        0.85,
+        22
+       ],
+       [
+        0.58,
+        0
+       ],
+       [
+        0.76,
+        0
+       ]
+      ],
+      "at": [
+       -11,
+       1.07,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 20
+     },
+     {
+      "op": "rod",
+      "stuff": "wood",
+      "colour": "#713f31",
+      "path": [
+       [
+        10.3,
+        1.07,
+        0
+       ],
+       [
+        12.3,
+        1.07,
+        0
+       ],
+       [
+        14.2,
+        1.07,
+        0
+       ]
+      ],
+      "thick": [
+       1.04,
+       1.18,
+       0.66
+      ],
+      "flat": 0.82,
+      "sides": 8
+     },
+     {
+      "op": "plate",
+      "stuff": "iron",
+      "colour": "#2d3033",
+      "round": 0.23,
+      "thick": 0.05,
+      "at": [
+       -7,
+       1.88,
+       0
+      ],
+      "bevel": 0,
+      "row": {
+       "n": 6,
+       "step": [
+        2.55,
+        0.03,
+        0
+       ]
+      }
+     },
+     {
+      "op": "plate",
+      "stuff": "iron",
+      "colour": "#2d3033",
+      "outline": [
+       [
+        -0.725,
+        -0.475
+       ],
+       [
+        0.725,
+        -0.475
+       ],
+       [
+        0.725,
+        0.475
+       ],
+       [
+        -0.725,
+        0.475
+       ]
+      ],
+      "thick": 0.06,
+      "at": [
+       9.56,
+       2.1,
+       0
+      ],
+      "bevel": 0
+     }
+    ]
+   },
+   "look": "A slim metal whistle with a row of dark finger holes and a broad wooden mouthpiece. The tube is slightly narrower towards the plain open end."
+  },
+  "carpet bag": {
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#86453f",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "cloth",
+      "colour": "#86453f",
+      "size": [
+       36,
+       23,
+       16
+      ],
+      "at": [
+       0,
+       11.3,
+       0
+      ],
+      "rough": 0.16
+     },
+     {
+      "op": "plate",
+      "stuff": "leather",
+      "colour": "#774f35",
+      "outline": [
+       [
+        -15.0,
+        -5.5
+       ],
+       [
+        15.0,
+        -5.5
+       ],
+       [
+        15.0,
+        5.5
+       ],
+       [
+        -15.0,
+        5.5
+       ]
+      ],
+      "thick": 0.85,
+      "at": [
+       0,
+       20.85,
+       0
+      ],
+      "bevel": 0.24
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#774f35",
+      "path": [
+       [
+        -9,
+        21.15,
+        -3
+       ],
+       [
+        -5,
+        27,
+        -3
+       ],
+       [
+        5,
+        27,
+        -3
+       ],
+       [
+        9,
+        21.15,
+        -3
+       ]
+      ],
+      "thick": 0.7
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#956349",
+      "path": [
+       [
+        -9,
+        21.15,
+        3
+       ],
+       [
+        -5,
+        27,
+        3
+       ],
+       [
+        5,
+        27,
+        3
+       ],
+       [
+        9,
+        21.15,
+        3
+       ]
+      ],
+      "thick": 0.7
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#435b4a",
+      "path": [
+       [
+        -16,
+        8,
+        5.8
+       ],
+       [
+        -10,
+        10,
+        7.6
+       ],
+       [
+        0,
+        10.8,
+        7.96
+       ],
+       [
+        10,
+        10,
+        7.6
+       ],
+       [
+        16,
+        8,
+        5.8
+       ]
+      ],
+      "thick": 0.63,
+      "flat": 1.8
+     },
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "outline": [
+       [
+        -1.5,
+        -1.05
+       ],
+       [
+        1.5,
+        -1.05
+       ],
+       [
+        1.5,
+        1.05
+       ],
+       [
+        -1.5,
+        1.05
+       ]
+      ],
+      "thick": 0.85,
+      "at": [
+       0,
+       20.79,
+       5.17
+      ],
+      "bevel": 0.15
+     }
+    ]
+   },
+   "look": "A broad bag in heavy red and green carpet cloth, held square at the mouth by a dark frame. The two leather handles sit low and the brass clasp is rubbed bright."
+  },
+  "open-ended spanner": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#565b60",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "iron",
+      "colour": "#565b60",
+      "outline": [
+       [
+        -11.6,
+        -3
+       ],
+       [
+        -9,
+        -3.5
+       ],
+       [
+        -6,
+        -2.5
+       ],
+       [
+        -4.8,
+        -1
+       ],
+       [
+        5.9,
+        -0.9
+       ],
+       [
+        7,
+        -1.9
+       ],
+       [
+        9.7,
+        -2.65
+       ],
+       [
+        11.9,
+        -2
+       ],
+       [
+        11.2,
+        -0.85
+       ],
+       [
+        9.1,
+        -1
+       ],
+       [
+        8.36,
+        -0.05
+       ],
+       [
+        9.1,
+        1
+       ],
+       [
+        11.2,
+        0.85
+       ],
+       [
+        11.9,
+        2
+       ],
+       [
+        9.7,
+        2.65
+       ],
+       [
+        7,
+        1.9
+       ],
+       [
+        5.9,
+        0.9
+       ],
+       [
+        -4.8,
+        1
+       ],
+       [
+        -6,
+        2.5
+       ],
+       [
+        -9,
+        3.5
+       ],
+       [
+        -11.6,
+        3
+       ],
+       [
+        -11.2,
+        1.26
+       ],
+       [
+        -8.75,
+        1.4
+       ],
+       [
+        -7.8,
+        0
+       ],
+       [
+        -8.75,
+        -1.4
+       ],
+       [
+        -11.2,
+        -1.26
+       ]
+      ],
+      "thick": 0.79,
+      "at": [
+       0,
+       0.04,
+       0
+      ],
+      "bevel": 0.16
+     },
+     {
+      "op": "plate",
+      "stuff": "steel",
+      "colour": "#777e80",
+      "outline": [
+       [
+        -5.45,
+        -0.65
+       ],
+       [
+        5.45,
+        -0.65
+       ],
+       [
+        5.45,
+        0.65
+       ],
+       [
+        -5.45,
+        0.65
+       ]
+      ],
+      "thick": 0.19,
+      "at": [
+       0.33,
+       0.68,
+       0
+      ],
+      "bevel": 0.07
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        -11.14,
+        0.59,
+        -1.24
+       ],
+       [
+        -8.74,
+        0.59,
+        -1.37
+       ],
+       [
+        -7.8,
+        0.59,
+        0
+       ],
+       [
+        -8.74,
+        0.59,
+        1.37
+       ],
+       [
+        -11.14,
+        0.59,
+        1.24
+       ]
+      ],
+      "thick": 0.065,
+      "sharp": true
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        11.1,
+        0.59,
+        -0.85
+       ],
+       [
+        9.11,
+        0.59,
+        -1
+       ],
+       [
+        8.37,
+        0.59,
+        -0.03
+       ],
+       [
+        9.11,
+        0.59,
+        1
+       ],
+       [
+        11.1,
+        0.59,
+        0.85
+       ]
+      ],
+      "thick": 0.065,
+      "sharp": true
+     }
+    ]
+   },
+   "look": "A flat iron spanner with two unequal mouths and worn bright lips at the jaws. The narrow middle is dark and smooth against the palm."
+  },
+  "leather clasp purse": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#774f35",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "leather",
+      "colour": "#774f35",
+      "size": [
+       12.6,
+       9,
+       4.6
+      ],
+      "at": [
+       0,
+       4.55,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        -5.82,
+        6,
+        0
+       ],
+       [
+        -4,
+        8.65,
+        0
+       ],
+       [
+        0,
+        9.0,
+        0
+       ],
+       [
+        4,
+        8.65,
+        0
+       ],
+       [
+        5.82,
+        6,
+        0
+       ]
+      ],
+      "thick": 0.38
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "path": [
+       [
+        0,
+        8.65,
+        -0.31
+       ],
+       [
+        0,
+        9.8,
+        -0.54
+       ]
+      ],
+      "thick": 0.36
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "path": [
+       [
+        0,
+        8.65,
+        0.31
+       ],
+       [
+        0,
+        10.02,
+        0.46
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#4e342a",
+      "path": [
+       [
+        -5,
+        2.2,
+        1.32
+       ],
+       [
+        0,
+        0.48,
+        0
+       ],
+       [
+        5,
+        2.2,
+        1.32
+       ]
+      ],
+      "thick": 0.22
+     }
+    ]
+   },
+   "look": "A soft brown leather purse pinched into a curved brass frame. Two little knobs snap against each other and a dark seam follows the bottom fold."
+  },
+  "silver shilling": {
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#bec0b9",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "silver",
+      "colour": "#91938d",
+      "round": 1.18,
+      "thick": 0.18,
+      "at": [
+       0,
+       0.01,
+       0
+      ],
+      "bevel": 0.035
+     },
+     {
+      "op": "plate",
+      "stuff": "silver",
+      "colour": "#c5c7c0",
+      "round": 1.13,
+      "thick": 0.045,
+      "at": [
+       0,
+       0.16,
+       0
+      ],
+      "bevel": 0.012
+     },
+     {
+      "op": "plate",
+      "stuff": "silver",
+      "colour": "#a7aba8",
+      "outline": [
+       [
+        -0.36,
+        0.41
+       ],
+       [
+        -0.06,
+        0.54
+       ],
+       [
+        0.22,
+        0.48
+       ],
+       [
+        0.32,
+        0.2
+       ],
+       [
+        0.44,
+        0.04
+       ],
+       [
+        0.29,
+        -0.02
+       ],
+       [
+        0.28,
+        -0.18
+       ],
+       [
+        0.06,
+        -0.29
+       ],
+       [
+        0.15,
+        -0.49
+       ],
+       [
+        -0.31,
+        -0.51
+       ],
+       [
+        -0.24,
+        -0.19
+       ],
+       [
+        -0.39,
+        0.01
+       ]
+      ],
+      "thick": 0.051,
+      "at": [
+       0,
+       0.2,
+       0
+      ],
+      "bevel": 0.012
+     },
+     {
+      "op": "rod",
+      "stuff": "silver",
+      "colour": "#d5d5cb",
+      "path": [
+       [
+        1.05,
+        0.21,
+        0.0
+       ],
+       [
+        0.946,
+        0.21,
+        0.456
+       ],
+       [
+        0.655,
+        0.21,
+        0.821
+       ],
+       [
+        0.234,
+        0.21,
+        1.024
+       ],
+       [
+        -0.234,
+        0.21,
+        1.024
+       ],
+       [
+        -0.655,
+        0.21,
+        0.821
+       ],
+       [
+        -0.946,
+        0.21,
+        0.456
+       ],
+       [
+        -1.05,
+        0.21,
+        0.0
+       ],
+       [
+        -0.946,
+        0.21,
+        -0.456
+       ],
+       [
+        -0.655,
+        0.21,
+        -0.821
+       ],
+       [
+        -0.234,
+        0.21,
+        -1.024
+       ],
+       [
+        0.234,
+        0.21,
+        -1.024
+       ],
+       [
+        0.655,
+        0.21,
+        -0.821
+       ],
+       [
+        0.946,
+        0.21,
+        -0.456
+       ]
+      ],
+      "thick": 0.034,
+      "closed": true,
+      "sides": 5
+     }
+    ]
+   },
+   "look": "A small silver coin with a reeded edge and a profile worn almost flat. The low raised border is bright where the grey surface has rubbed away."
+  },
+  "roll of spring lockpicks": {
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#774f35",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "leather",
+      "colour": "#774f35",
+      "outline": [
+       [
+        -5.5,
+        -3.75
+       ],
+       [
+        5.5,
+        -3.75
+       ],
+       [
+        5.5,
+        3.75
+       ],
+       [
+        -5.5,
+        3.75
+       ]
+      ],
+      "thick": 0.32,
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "bevel": 0.12
+     },
+     {
+      "op": "rod",
+      "stuff": "leather",
+      "colour": "#81593d",
+      "path": [
+       [
+        -5.4,
+        0.42,
+        -3.1
+       ],
+       [
+        0,
+        0.46,
+        -3.1
+       ],
+       [
+        5.4,
+        0.42,
+        -3.1
+       ]
+      ],
+      "thick": 0.72,
+      "flat": 0.65
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        -3.7,
+        0.47,
+        -2
+       ],
+       [
+        -3.4,
+        0.47,
+        2.45
+       ],
+       [
+        -2.7,
+        0.47,
+        3.15
+       ]
+      ],
+      "thick": 0.13
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#8a969a",
+      "path": [
+       [
+        0,
+        0.47,
+        -2
+       ],
+       [
+        0,
+        0.47,
+        2.1
+       ],
+       [
+        -0.68,
+        0.47,
+        2.85
+       ]
+      ],
+      "thick": 0.13
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        3.6,
+        0.47,
+        -2
+       ],
+       [
+        3.55,
+        0.47,
+        2.45
+       ],
+       [
+        4.25,
+        0.47,
+        2.66
+       ]
+      ],
+      "thick": 0.13
+     },
+     {
+      "op": "plate",
+      "stuff": "leather",
+      "colour": "#644531",
+      "outline": [
+       [
+        -5.2,
+        -1.0
+       ],
+       [
+        5.2,
+        -1.0
+       ],
+       [
+        5.2,
+        1.0
+       ],
+       [
+        -5.2,
+        1.0
+       ]
+      ],
+      "thick": 0.27,
+      "at": [
+       0,
+       0.46,
+       -1.55
+      ],
+      "bevel": 0.1
+     }
+    ]
+   },
+   "look": "Three slim steel picks lie under a stitched flap in a roll of brown hide. Their dark stems catch the light at the shoulders, where the steel turns bright."
+  },
+  "brass pressure gauge": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "round": 5.1,
+      "thick": 2.3,
+      "at": [
+       0,
+       0.05,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "glaze",
+      "colour": "#e6dfca",
+      "round": 4.48,
+      "thick": 0.18,
+      "at": [
+       0,
+       2.28,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "round": 5.22,
+      "thick": 0.53,
+      "at": [
+       0,
+       2.39,
+       0
+      ],
+      "holes": [
+       [
+        0,
+        0,
+        4.5
+       ]
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "iron",
+      "colour": "#2d3033",
+      "path": [
+       [
+        0,
+        2.48,
+        0
+       ],
+       [
+        2.9,
+        2.48,
+        -2.45
+       ]
+      ],
+      "thick": 0.115,
+      "flat": 0.4
+     },
+     {
+      "op": "rod",
+      "stuff": "iron",
+      "colour": "#2d3033",
+      "path": [
+       [
+        0,
+        2.49,
+        -3.98
+       ],
+       [
+        0,
+        2.49,
+        -4.37
+       ]
+      ],
+      "thick": 0.065,
+      "sides": 5,
+      "ring": {
+       "n": 12,
+       "turn": 25
+      }
+     },
+     {
+      "op": "plate",
+      "stuff": "glass",
+      "colour": "#bcdedb",
+      "round": 4.55,
+      "thick": 0.22,
+      "at": [
+       0,
+       2.6,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "profile": [
+       [
+        0.82,
+        0
+       ],
+       [
+        0.82,
+        1.9
+       ],
+       [
+        1.35,
+        1.96
+       ],
+       [
+        1.35,
+        3.3
+       ],
+       [
+        0.92,
+        3.45
+       ]
+      ],
+      "at": [
+       -7.37,
+       1.36,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 8
+     }
+    ]
+   },
+   "look": "A round white dial sits behind cloudy glass in a deep brass ring. A fine black hand crosses the short dial marks and a threaded stem sticks out below."
+  },
+  "brass rivet": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.64,
+        0
+       ],
+       [
+        0.91,
+        0.16
+       ],
+       [
+        0.99,
+        0.38
+       ],
+       [
+        0.97,
+        0.48
+       ],
+       [
+        0.57,
+        0.61
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "profile": [
+       [
+        0.55,
+        0
+       ],
+       [
+        0.55,
+        2.32
+       ],
+       [
+        0.5,
+        2.48
+       ],
+       [
+        0,
+        2.48
+       ]
+      ],
+      "at": [
+       0,
+       0.48,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#86723f",
+      "round": 0.5,
+      "thick": 0.04,
+      "at": [
+       0,
+       2.93,
+       0
+      ],
+      "bevel": 0.012
+     }
+    ]
+   },
+   "look": "A short brass pin with a rounded yellow head and a dull cut end. The shoulder is wide enough to catch a nail drawn down the shank."
+  },
+  "lump of steam coal": {
+   "recipe": {
+    "stuff": "coal",
+    "colour": "#29272a",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "lump",
+      "stuff": "coal",
+      "colour": "#29272a",
+      "size": [
+       8.4,
+       5.6,
+       6.8
+      ],
+      "at": [
+       0,
+       2.8,
+       0
+      ],
+      "cuts": 6,
+      "rough": 0.35
+     },
+     {
+      "op": "lump",
+      "stuff": "coal",
+      "colour": "#42444c",
+      "size": [
+       5.4,
+       2.6,
+       5.8
+      ],
+      "at": [
+       1.5,
+       4.3,
+       -0.3
+      ],
+      "cuts": 8,
+      "rough": 0.26
+     },
+     {
+      "op": "lump",
+      "stuff": "coal",
+      "colour": "#363033",
+      "size": [
+       4.6,
+       2.4,
+       4.3
+      ],
+      "at": [
+       -1.9,
+       1.68,
+       1.21
+      ],
+      "cuts": 7,
+      "rough": 0.29
+     }
+    ]
+   },
+   "look": "A knobbly piece of black coal with close cracks that shine blue in the light. Dry soot comes off the blunt ridges with the lightest touch."
+  },
+  "brass sheet": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "outline": [
+       [
+        -10,
+        -6
+       ],
+       [
+        10,
+        -6
+       ],
+       [
+        10,
+        4
+       ],
+       [
+        7.8,
+        6
+       ],
+       [
+        -10,
+        6
+       ]
+      ],
+      "thick": 0.18,
+      "at": [
+       0,
+       0.07,
+       0
+      ],
+      "bevel": 0.025
+     },
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#9e804c",
+      "outline": [
+       [
+        -5,
+        -2.5
+       ],
+       [
+        1,
+        -2.4
+       ],
+       [
+        4,
+        -0.3
+       ],
+       [
+        2,
+        1.9
+       ],
+       [
+        -3,
+        1.75
+       ]
+      ],
+      "thick": 0.022,
+      "at": [
+       -1,
+       0.23,
+       2
+      ],
+      "bevel": 0
+     },
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "outline": [
+       [
+        5.5,
+        5
+       ],
+       [
+        7.7,
+        4.35
+       ],
+       [
+        9.1,
+        4.45
+       ],
+       [
+        7.7,
+        5.93
+       ]
+      ],
+      "thick": 0.14,
+      "at": [
+       0,
+       0.12,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       2
+      ],
+      "bevel": 0.02
+     }
+    ]
+   },
+   "look": "A thin sheet of yellow brass with a dark patch on one face and fresh pale edges. One clipped corner curls up just enough to catch a finger."
+  },
+  "steel spring": {
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#a2aab1",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#657485",
+      "path": [
+       [
+        0.0,
+        2.15,
+        0.0
+       ],
+       [
+        0.56,
+        1.872,
+        0.672
+       ],
+       [
+        1.12,
+        1.2,
+        0.95
+       ],
+       [
+        1.68,
+        0.528,
+        0.672
+       ],
+       [
+        2.24,
+        0.25,
+        0.0
+       ],
+       [
+        2.8,
+        0.528,
+        -0.672
+       ],
+       [
+        3.36,
+        1.2,
+        -0.95
+       ],
+       [
+        3.92,
+        1.872,
+        -0.672
+       ],
+       [
+        4.48,
+        2.15,
+        -0.0
+       ],
+       [
+        5.04,
+        1.872,
+        0.672
+       ],
+       [
+        5.6,
+        1.2,
+        0.95
+       ],
+       [
+        6.16,
+        0.528,
+        0.672
+       ],
+       [
+        6.72,
+        0.25,
+        0.0
+       ],
+       [
+        7.28,
+        0.528,
+        -0.672
+       ],
+       [
+        7.84,
+        1.2,
+        -0.95
+       ],
+       [
+        8.4,
+        1.872,
+        -0.672
+       ],
+       [
+        8.96,
+        2.15,
+        -0.0
+       ],
+       [
+        9.52,
+        1.872,
+        0.672
+       ],
+       [
+        10.08,
+        1.2,
+        0.95
+       ],
+       [
+        10.64,
+        0.528,
+        0.672
+       ],
+       [
+        11.2,
+        0.25,
+        0.0
+       ]
+      ],
+      "thick": 0.2,
+      "sides": 8
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        0,
+        2.15,
+        0
+       ],
+       [
+        -0.68,
+        2.18,
+        0.15
+       ],
+       [
+        -1.11,
+        1.48,
+        0.32
+       ],
+       [
+        -0.67,
+        0.83,
+        0.25
+       ],
+       [
+        -0.32,
+        1.17,
+        0.14
+       ]
+      ],
+      "thick": 0.2
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        11.2,
+        0.25,
+        0
+       ],
+       [
+        11.95,
+        0.27,
+        0.17
+       ],
+       [
+        12.47,
+        0.91,
+        0.33
+       ],
+       [
+        12.19,
+        1.44,
+        0.26
+       ],
+       [
+        11.8,
+        1.39,
+        0.16
+       ]
+      ],
+      "thick": 0.2
+     }
+    ]
+   },
+   "look": "A short tight coil of blue steel with a small hook at either end. The wire is darkest between the turns and bright where the hooks have been rubbed."
+  },
+  "iron washer": {
+   "recipe": {
+    "stuff": "iron",
+    "colour": "#565b60",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "iron",
+      "colour": "#565b60",
+      "round": 1.78,
+      "thick": 0.31,
+      "at": [
+       0,
+       0.018,
+       0
+      ],
+      "holes": [
+       [
+        0,
+        0,
+        0.79
+       ]
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "steel",
+      "colour": "#777b7d",
+      "round": 1.73,
+      "thick": 0.085,
+      "at": [
+       0,
+       0.28,
+       0
+      ],
+      "holes": [
+       [
+        0,
+        0,
+        0.79
+       ]
+      ],
+      "bevel": 0.023
+     },
+     {
+      "op": "rod",
+      "stuff": "iron",
+      "colour": "#37383b",
+      "path": [
+       [
+        0.82,
+        0.36,
+        0.0
+       ],
+       [
+        0.628,
+        0.36,
+        0.527
+       ],
+       [
+        0.142,
+        0.36,
+        0.808
+       ],
+       [
+        -0.41,
+        0.36,
+        0.71
+       ],
+       [
+        -0.771,
+        0.36,
+        0.28
+       ],
+       [
+        -0.771,
+        0.36,
+        -0.28
+       ],
+       [
+        -0.41,
+        0.36,
+        -0.71
+       ],
+       [
+        0.142,
+        0.36,
+        -0.808
+       ],
+       [
+        0.628,
+        0.36,
+        -0.527
+       ]
+      ],
+      "thick": 0.055,
+      "closed": true,
+      "sides": 5
+     }
+    ]
+   },
+   "look": "A flat grey ring with a punched hole and a rough burr round one side. Its outer edge is bright in patches and the broad faces are dark."
+  },
+  "meat pie": {
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#bd854a",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#c59c66",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        4.75,
+        0
+       ],
+       [
+        4.97,
+        0.36
+       ],
+       [
+        5.26,
+        3.08
+       ],
+       [
+        0,
+        3.08
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "sides": 22
+     },
+     {
+      "op": "turned",
+      "stuff": "plant",
+      "colour": "#ca8b49",
+      "profile": [
+       [
+        5.36,
+        0
+       ],
+       [
+        5.12,
+        0.36
+       ],
+       [
+        3.8,
+        0.74
+       ],
+       [
+        1.55,
+        0.96
+       ],
+       [
+        0.46,
+        0.86
+       ],
+       [
+        0.42,
+        0.2
+       ]
+      ],
+      "at": [
+       0,
+       2.95,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "plant",
+      "colour": "#985e35",
+      "path": [
+       [
+        5.13,
+        3.15,
+        0.0
+       ],
+       [
+        4.542,
+        3.15,
+        2.384
+       ],
+       [
+        2.914,
+        3.15,
+        4.222
+       ],
+       [
+        0.618,
+        3.15,
+        5.093
+       ],
+       [
+        -1.819,
+        3.15,
+        4.797
+       ],
+       [
+        -3.84,
+        3.15,
+        3.402
+       ],
+       [
+        -4.981,
+        3.15,
+        1.228
+       ],
+       [
+        -4.981,
+        3.15,
+        -1.228
+       ],
+       [
+        -3.84,
+        3.15,
+        -3.402
+       ],
+       [
+        -1.819,
+        3.15,
+        -4.797
+       ],
+       [
+        0.618,
+        3.15,
+        -5.093
+       ],
+       [
+        2.914,
+        3.15,
+        -4.222
+       ],
+       [
+        4.542,
+        3.15,
+        -2.384
+       ]
+      ],
+      "thick": 0.34,
+      "closed": true
+     },
+     {
+      "op": "plate",
+      "stuff": "plant",
+      "colour": "#7c5236",
+      "round": 0.39,
+      "thick": 0.04,
+      "at": [
+       0,
+       3.36,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "A small round pie with a dark crimp round its raised lid. The crust is glossy on top and a little flour still whitens the base."
+  },
+  "paper packet of pins": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#c8ba9f",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#c8ba9f",
+      "outline": [
+       [
+        -4.0,
+        -2.75
+       ],
+       [
+        4.0,
+        -2.75
+       ],
+       [
+        4.0,
+        2.75
+       ],
+       [
+        -4.0,
+        2.75
+       ]
+      ],
+      "thick": 0.38,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#e5d7b1",
+      "outline": [
+       [
+        -4,
+        -2.73
+       ],
+       [
+        4,
+        -2.73
+       ],
+       [
+        3.5,
+        0.63
+       ],
+       [
+        -3.5,
+        0.63
+       ]
+      ],
+      "thick": 0.19,
+      "at": [
+       0,
+       0.51,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#a2aab1",
+      "path": [
+       [
+        -2.85,
+        0.44,
+        -1.95
+       ],
+       [
+        -2.85,
+        0.44,
+        2.2
+       ]
+      ],
+      "thick": [
+       0.075,
+       0.018
+      ],
+      "row": {
+       "n": 9,
+       "step": [
+        0.7,
+        0,
+        0
+       ]
+      },
+      "sides": 5
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#7a8185",
+      "path": [
+       [
+        -2.85,
+        0.44,
+        -2.07
+       ],
+       [
+        -2.85,
+        0.44,
+        -1.82
+       ]
+      ],
+      "thick": 0.13,
+      "row": {
+       "n": 9,
+       "step": [
+        0.7,
+        0,
+        0
+       ]
+      },
+      "sides": 5
+     }
+    ]
+   },
+   "look": "Brown paper is folded over a flat row of steel pins. The points and little rounded heads shine where they show beyond the turned-back flap."
+  },
+  "bottle of machine oil": {
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#607350",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#586c47",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.5,
+        0
+       ],
+       [
+        3.25,
+        0.6
+       ],
+       [
+        3.25,
+        7.1
+       ],
+       [
+        1.25,
+        8.6
+       ],
+       [
+        1.23,
+        10
+       ],
+       [
+        1.51,
+        10
+       ],
+       [
+        1.51,
+        10.52
+       ],
+       [
+        0.94,
+        10.52
+       ],
+       [
+        0.94,
+        9.8
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "sides": 4,
+      "turn": [
+       0,
+       45,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#99784f",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.9,
+        0
+       ],
+       [
+        1.03,
+        1.85
+       ],
+       [
+        0,
+        1.85
+       ]
+      ],
+      "at": [
+       0,
+       9.56,
+       0
+      ],
+      "sides": 12
+     },
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#623e25",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.0,
+        0
+       ],
+       [
+        3.0,
+        5.86
+       ],
+       [
+        0,
+        5.86
+       ]
+      ],
+      "at": [
+       0,
+       0.48,
+       0
+      ],
+      "sides": 4,
+      "turn": [
+       0,
+       45,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#c8af79",
+      "outline": [
+       [
+        -1.7,
+        -1.375
+       ],
+       [
+        1.7,
+        -1.375
+       ],
+       [
+        1.7,
+        1.375
+       ],
+       [
+        -1.7,
+        1.375
+       ]
+      ],
+      "thick": 0.036,
+      "at": [
+       0,
+       3.18,
+       3.261
+      ],
+      "turn": [
+       90,
+       0,
+       0
+      ],
+      "bevel": 0
+     }
+    ]
+   },
+   "look": "A square green bottle with flat shoulders and a cork dark at the bottom. The oil looks almost black until a thin amber edge catches the light."
+  },
+  "printer's ink tin": {
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#a2a095",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "pewter",
+      "colour": "#9b978c",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.71,
+        0
+       ],
+       [
+        3.96,
+        0.21
+       ],
+       [
+        3.91,
+        3.4
+       ],
+       [
+        0,
+        3.4
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "pewter",
+      "colour": "#b5b4a9",
+      "profile": [
+       [
+        3.95,
+        0
+       ],
+       [
+        4.15,
+        0.16
+       ],
+       [
+        4.15,
+        0.61
+       ],
+       [
+        3.83,
+        0.74
+       ],
+       [
+        0,
+        0.74
+       ]
+      ],
+      "at": [
+       0,
+       3.15,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "paper",
+      "colour": "#a98c59",
+      "profile": [
+       [
+        3.94,
+        0
+       ],
+       [
+        3.94,
+        2.28
+       ]
+      ],
+      "at": [
+       0,
+       0.51,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "coal",
+      "colour": "#2d3033",
+      "outline": [
+       [
+        -2,
+        -0.9
+       ],
+       [
+        0.3,
+        -0.88
+       ],
+       [
+        1,
+        0.13
+       ],
+       [
+        0.34,
+        0.8
+       ],
+       [
+        -0.23,
+        0.62
+       ],
+       [
+        -1.4,
+        0.7
+       ]
+      ],
+      "thick": 0.05,
+      "at": [
+       0.8,
+       3.86,
+       0.35
+      ]
+     }
+    ]
+   },
+   "look": "A low round tin with a grey rolled lip and a black smear over one side. The paper band is rough where its ends meet and the lid fits tight."
+  },
+  "waxed thread spool": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#976743",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "wood",
+      "colour": "#976743",
+      "profile": [
+       [
+        1,
+        0
+       ],
+       [
+        2.72,
+        0
+       ],
+       [
+        2.72,
+        0.42
+       ],
+       [
+        1.3,
+        0.51
+       ],
+       [
+        1.3,
+        4.6
+       ],
+       [
+        2.73,
+        4.69
+       ],
+       [
+        2.73,
+        5.1
+       ],
+       [
+        1,
+        5.1
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "stuff": "cloth",
+      "colour": "#654033",
+      "profile": [
+       [
+        1.32,
+        0
+       ],
+       [
+        2.36,
+        0.05
+       ],
+       [
+        2.49,
+        0.55
+       ],
+       [
+        2.45,
+        3.57
+       ],
+       [
+        2.23,
+        4.13
+       ],
+       [
+        1.32,
+        4.14
+       ]
+      ],
+      "at": [
+       0,
+       0.48,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "cloth",
+      "colour": "#624334",
+      "path": [
+       [
+        2.4,
+        1,
+        0
+       ],
+       [
+        2.58,
+        0.52,
+        1
+       ],
+       [
+        3.25,
+        0.23,
+        1.8
+       ],
+       [
+        4,
+        0.23,
+        1.48
+       ]
+      ],
+      "thick": 0.12
+     }
+    ]
+   },
+   "look": "Dark thread is wound tight between two pale wooden rims. A short waxy end lies against the spool and saw marks show round the hole."
+  },
+  "glass lens": {
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#bcdedb",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#bcdedb",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.35,
+        0.08
+       ],
+       [
+        2.57,
+        0.21
+       ],
+       [
+        3.25,
+        0.36
+       ],
+       [
+        3.25,
+        0.59
+       ],
+       [
+        2.57,
+        0.77
+       ],
+       [
+        1.35,
+        0.92
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "at": [
+       0,
+       0.02,
+       0
+      ],
+      "sides": 32
+     },
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#93b3ac",
+      "profile": [
+       [
+        3.26,
+        0
+       ],
+       [
+        3.26,
+        0.2
+       ]
+      ],
+      "at": [
+       0,
+       0.39,
+       0
+      ],
+      "sides": 32
+     },
+     {
+      "op": "turned",
+      "stuff": "glass",
+      "colour": "#b7c9c5",
+      "profile": [
+       [
+        2.88,
+        0
+       ],
+       [
+        3.26,
+        0.085
+       ]
+      ],
+      "at": [
+       0,
+       0.31,
+       0
+      ],
+      "sides": 32
+     }
+    ]
+   },
+   "look": "A round loose lens with a thick middle and a ground pale edge. It bends a line through its centre and catches a soft green glint on both faces."
+  },
+  "brass winding crank": {
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c49a52",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "round": 1.73,
+      "thick": 0.66,
+      "at": [
+       -2.16,
+       0.04,
+       0
+      ],
+      "holes": [
+       [
+        0,
+        0,
+        0.84
+       ]
+      ],
+      "bevel": 0.11
+     },
+     {
+      "op": "rod",
+      "stuff": "brass",
+      "colour": "#c49a52",
+      "path": [
+       [
+        -0.97,
+        0.39,
+        0
+       ],
+       [
+        3.78,
+        0.39,
+        0
+       ]
+      ],
+      "thick": 0.43
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -0.66,
+        -0.66
+       ],
+       [
+        0.66,
+        -0.66
+       ],
+       [
+        0.66,
+        0.66
+       ],
+       [
+        -0.66,
+        0.66
+       ]
+      ],
+      "holes": [
+       [
+        0,
+        0,
+        0.36
+       ]
+      ],
+      "at": [
+       3.68,
+       0.39,
+       0
+      ],
+      "thick": 1.1,
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "bevel": 0.035
+     },
+     {
+      "op": "turned",
+      "stuff": "brass",
+      "colour": "#ddbb73",
+      "profile": [
+       [
+        0.64,
+        0
+       ],
+       [
+        0.64,
+        0.4
+       ],
+       [
+        0.46,
+        0.44
+       ]
+      ],
+      "at": [
+       -0.51,
+       0.39,
+       0
+      ],
+      "turn": [
+       0,
+       0,
+       -90
+      ],
+      "sides": 12
+     }
+    ]
+   },
+   "look": "A small brass crank with an oval finger bow and a short square socket. The shaft is dull yellow and the socket rim has a bright edge."
+  },
+  "ream of rag paper": {
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#e5d7b1",
+    "wear": 0.24,
+    "parts": [
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#e5d7b1",
+      "outline": [
+       [
+        -14.75,
+        -10.5
+       ],
+       [
+        14.75,
+        -10.5
+       ],
+       [
+        14.75,
+        10.5
+       ],
+       [
+        -14.75,
+        10.5
+       ]
+      ],
+      "thick": 2.15,
+      "at": [
+       0,
+       0.2,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#ad8c68",
+      "outline": [
+       [
+        -14.9,
+        -10.65
+       ],
+       [
+        14.9,
+        -10.65
+       ],
+       [
+        14.9,
+        10.65
+       ],
+       [
+        -14.9,
+        10.65
+       ]
+      ],
+      "thick": 0.24,
+      "at": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#ede3c8",
+      "outline": [
+       [
+        -14.8,
+        -10.45
+       ],
+       [
+        14.8,
+        -10.45
+       ],
+       [
+        14.8,
+        10.45
+       ],
+       [
+        -14.8,
+        10.45
+       ]
+      ],
+      "thick": 0.15,
+      "at": [
+       0.05,
+       2.3,
+       0.09
+      ]
+     },
+     {
+      "op": "plate",
+      "stuff": "paper",
+      "colour": "#ae8e69",
+      "outline": [
+       [
+        -0.61,
+        -10.69
+       ],
+       [
+        0.61,
+        -10.69
+       ],
+       [
+        0.61,
+        10.69
+       ],
+       [
+        -0.61,
+        10.69
+       ]
+      ],
+      "thick": 0.14,
+      "at": [
+       6.8,
+       2.4,
+       0
+      ]
+     }
+    ]
+   },
+   "look": "A square-edged stack of cream rag paper with coarse brown wrapping folded underneath. The raised corner is softly fibrous and the stack has a dry, chalky feel."
+  }
+ },
+ "arms": {
+  "real": "sword-stick|service pistol",
+  "handy": "ash truncheon|open-ended spanner"
+ },
+ "bulky": "folding umbrella|carpet bag|brass telescope",
+ "sorts": {
+  "Letters and papers": "folded newspaper|ream of rag paper",
+  "Money and valuables": "clockwork bird|cylinder music box|silver shilling",
+  "Materials": "brass sheet|brass rivet|iron washer|steel spring|lump of steam coal",
+  "Weapons": "ash truncheon|sword-stick|service pistol",
+  "Food and herbs": "tin of tea",
+  "Clothes and wool": "folding umbrella|carpet bag",
+  "Tools": "wire spectacles|brass telescope|magnifying glass|open-ended spanner|glass lens|brass pressure gauge|spring lockpicks|waxed thread spool|paper packet of pins|printer's ink tin|brass winding crank"
+ }
+}

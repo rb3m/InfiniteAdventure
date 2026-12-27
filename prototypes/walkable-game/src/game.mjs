@@ -28,6 +28,14 @@ const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, 
 /** A plain no. It has the name of a sentence, or a message made already, so that the page can say it in the player's language. */
 export class Refusal extends Error { constructor(name, values) { const m = name instanceof Message ? name : message(name, values); super(String(m)); this.say = m.say; } }
 
+/** Where a story begins: on the road, unless the world says in town, or as far from anybody as this land has. */
+function whereTo({ ground }, begins, inn) {
+  if (begins === "town" && inn) return ground.door(inn);
+  if (begins !== "nowhere") return ground.world.sketch.start.at;
+  const gap = (h) => Math.min(...ground.buildings.map((b) => far(b.at, h.centre)));
+  return ground.hexes.filter((h) => h.kind !== "town").reduce((a, b) => (gap(b) > gap(a) ? b : a)).centre;
+}
+
 export class Game {
   /** `content` is { recipe, life, data }. `saved` is what `toSave` gave, or nothing for a new game. */
   constructor({ data, ...content }, seed, saved = null) {
@@ -99,7 +107,7 @@ export class Game {
   toSave() { return { S: this.S, past: this.past }; }
 
   begin() {
-    const { first, ground, seed, life, story } = this, start = ground.world.sketch.start, inn = ground.ofKind(story.gather)[0];
+    const { first, ground, seed, life, story } = this, inn = ground.ofKind(story.gather)[0], start = { at: whereTo(this, life.player.begins, inn) };
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
       carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(first, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life), rules: 2, casts: [], sent: null, lastSeen: null,

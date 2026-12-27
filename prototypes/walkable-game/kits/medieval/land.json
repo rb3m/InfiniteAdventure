@@ -1,0 +1,992 @@
+{
+ "region": {
+  "creek": {
+   "look": "Clear water slides over brown gravel between banks tangled with alder roots.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "cart road",
+   "look": "Twin ruts of sticky clay, with stones pressed deep where the ground runs wet."
+  },
+  "path": {
+   "kind": "packhorse path",
+   "look": "A narrow tread worn into the bank, with grass laid flat along the sides."
+  },
+  "bridge": {
+   "kind": "oak trestle bridge",
+   "look": "Wide oak boards over trestles, with a timber rail at either side."
+  },
+  "footbridge": {
+   "kind": "split-log footbridge",
+   "look": "A single split trunk laid flat face up."
+  }
+ },
+ "kinds": {
+  "town": {
+   "look": "Grass over low roofs, pale stone above them, and pigs nosing the brown ruts between.",
+   "trees": 0.08,
+   "thickets": 0.14,
+   "rocks": 0.18,
+   "buildings": [
+    {
+     "kind": "alehouse",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Grass hangs over the eaves in long wet tufts. Ale and woodsmoke come through the open door.",
+     "rooms": [
+      "ale board",
+      "mash bay"
+     ],
+     "cellar_chance": 0.7,
+     "yard_chance": 0.5,
+     "upper": [
+      "travellers' pallet room"
+     ],
+     "upper_chance": 0.65
+    },
+    {
+     "kind": "castle keep",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "High square walls of pale stone, with narrow slits and a battlement above the grass roofs.",
+     "rooms": [
+      "muster chamber",
+      "court of pleas"
+     ],
+     "cellar_chance": 0.85,
+     "yard_chance": 0.5,
+     "upper": [
+      "solar of the keep"
+     ],
+     "upper_chance": 1
+    },
+    {
+     "kind": "stone minster",
+     "how_many": "one",
+     "size": [
+      15,
+      10
+     ],
+     "look": "A low slate roof, a round-headed door and a cold nave that smells of wax.",
+     "rooms": [
+      "minster choir",
+      "sacristy bay"
+     ],
+     "cellar_chance": 0.55,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "merchants' guildhall",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Close-jointed stone below, a painted beam above the door and slate laid in even blue rows.",
+     "rooms": [
+      "cloth assay hall",
+      "reckoning bay"
+     ],
+     "cellar_chance": 0.55,
+     "yard_chance": 0.5,
+     "upper": [
+      "guild solar"
+     ],
+     "upper_chance": 0.75
+    },
+    {
+     "kind": "armourer's smithy",
+     "how_many": "one",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Hammering comes out of a low stone front. Scale lies in black fans across the dirt.",
+     "rooms": [
+      "armour floor",
+      "mail bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.85,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "communal bakehouse",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "A broad, warm wall of clay and a roof of straw. Flour settles on the sill like frost.",
+     "rooms": [
+      "kneading bay",
+      "loaf hatch"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "cordwainer's booth",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "New hide hangs in the doorway. Offcuts curl at the foot of the bench.",
+     "rooms": [
+      "last bench room"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "woad dyer's house",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "The daub is spattered blue below the window. Wet cloth hangs heavy over the yard.",
+     "rooms": [
+      "woad vat bay",
+      "cloth finishing bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.9,
+     "near_water": true,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "changer's stonehouse",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "An ashlar front, a narrow shutter and a stone counter hard enough to ring a coin on.",
+     "rooms": [
+      "coin assay room"
+     ],
+     "cellar_chance": 0.6,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "barber's shop",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "A copper basin hangs by the door. Linen and soap smell clean through the damp.",
+     "rooms": [
+      "barber's chair room"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "wheelwright's shed",
+     "how_many": "one",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Pegs and wedges litter a trampled floor beneath a deep thatched eave.",
+     "rooms": [
+      "spoke bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.9,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "cottar's hut",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Hazel wattle shows through the earthen daub. Grass roots hang from the low eaves.",
+     "rooms": [
+      "cottar's fire bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.7,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "market cross square",
+     "size": [
+      18,
+      16
+     ],
+     "look": "A market cross above the feet of the stalls. Cart ruts hold water, and trampled straw sticks to the stones.",
+     "holds": [
+      "carved market cross",
+      "plank market counter",
+      "iron-bound stall chest"
+     ]
+    },
+    {
+     "kind": "common well yard",
+     "size": [
+      13,
+      12
+     ],
+     "look": "The well lip is worn hollow where the rope runs. Spilled water darkens the dirt all round it.",
+     "holds": [
+      "mossed wellhead",
+      "oaken rope",
+      "low stone trough"
+     ]
+    },
+    {
+     "kind": "pig pound",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Woven hazel rails and a sour churn of clay. Pigs grunt wherever the mud is deepest.",
+     "holds": [
+      "hazel fence posts",
+      "split-oak trough",
+      "plank barrow"
+     ]
+    },
+    {
+     "kind": "minster garth",
+     "size": [
+      15,
+      13
+     ],
+     "look": "Short grass, daisies and weathered grave stones close against the shadow of the minster.",
+     "holds": [
+      "carved grave marker stone",
+      "worn stone bench"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "look": "Long strips of rye and beans run up the slope, parted by narrow banks of unploughed turf.",
+   "trees": 0.09,
+   "thickets": 0.18,
+   "rocks": 0.15,
+   "buildings": [
+    {
+     "kind": "villein's longhouse",
+     "how_many": "many",
+     "size": [
+      14,
+      8
+     ],
+     "look": "One turf roof over the family and the beasts. A groove carries yard water away from the door.",
+     "rooms": [
+      "longhouse fire end",
+      "longhouse byre end"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.85,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "demesne barn",
+     "how_many": "few",
+     "size": [
+      15,
+      10
+     ],
+     "look": "Dark oak doors open onto a hard floor. Chaff lies deep against the wall.",
+     "rooms": [
+      "demesne threshing bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.8,
+     "upper": [
+      "sheaf loft"
+     ],
+     "upper_chance": 0.8
+    },
+    {
+     "kind": "abbey grange",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Pale stone, close-laid slate and a cool room for curds away from the sun.",
+     "rooms": [
+      "curd press room",
+      "grange board room"
+     ],
+     "cellar_chance": 0.4,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "goose-house",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Wattle walls under a turf cap. Down catches in the wicker at the low doorway.",
+     "rooms": [
+      "gaggle bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.85,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "rye furlong",
+     "size": [
+      18,
+      14
+     ],
+     "look": "Rye stalks lean out of the plough ridges. A narrow grassy balk separates one strip from the next.",
+     "holds": [
+      "long turf balk",
+      "ash plough beam"
+     ]
+    },
+    {
+     "kind": "bean selion",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Broad beans in straight lines, with black soil banked round their stems.",
+     "holds": [
+      "hazel bean poles",
+      "wicker seed basket"
+     ]
+    },
+    {
+     "kind": "glebe headland",
+     "size": [
+      16,
+      14
+     ],
+     "look": "A wide strip of turf where the oxen turn. Hoofprints break the lip of the furrow.",
+     "holds": [
+      "notched boundary stone",
+      "oak plough beam"
+     ]
+    },
+    {
+     "kind": "stubble common",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Cut stalks crackle underfoot. Goose tracks criss-cross the soft ground at the edge.",
+     "holds": [
+      "oat sheaves straw",
+      "split-willow basket"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "look": "Broad oaks with room beneath their boughs, patches of holly and the smell of split acorns.",
+   "trees": 0.85,
+   "thickets": 0.46,
+   "rocks": 0.25,
+   "buildings": [
+    {
+     "kind": "pannage lodge",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Hurdles lean against wattle and daub. The ground is root-torn and smells of acorns.",
+     "rooms": [
+      "pannage fire bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.9,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "verderer's lodge",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "The slate is clear of moss above a squared stone doorway. Fresh-cut rods lean by the wall.",
+     "rooms": [
+      "forest pleas room"
+     ],
+     "cellar_chance": 0.35,
+     "yard_chance": 0.5,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "anchorhold",
+     "how_many": "one",
+     "size": [
+      7,
+      6
+     ],
+     "look": "A single barred slit in the cobble wall. The turf eaves almost touch the holly.",
+     "rooms": [
+      "anchorhold oratory"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.2,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "coalman's earthhouse",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Smoke clings to the turf. Black thumb marks show round the wooden latch.",
+     "rooms": [
+      "clamp tending bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.9,
+     "upper": [],
+     "upper_chance": 0
+    }
+   ],
+   "open": [
+    {
+     "kind": "acorn mast ground",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Acorn cups crack underfoot. Hooves have turned the earth round each oak.",
+     "holds": [
+      "acorn basket",
+      "split-oak feeding trough"
+     ]
+    },
+    {
+     "kind": "venison ride",
+     "size": [
+      16,
+      12
+     ],
+     "look": "Grass and hoofmarks in a straight lane through the oaks. Bent branches brush the sides.",
+     "holds": [
+      "weathered way marker stone",
+      "fallen oak trunk"
+     ]
+    },
+    {
+     "kind": "hazel coppice ring",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Straight pale shoots rise from old stools. Dry chips lie among the leaves.",
+     "holds": [
+      "cut hazel poles",
+      "wide coppice stump"
+     ]
+    },
+    {
+     "kind": "royal forest bound",
+     "size": [
+      14,
+      12
+     ],
+     "look": "A dressed stone marks the line between tall oaks and a tangle of holly.",
+     "holds": [
+      "standing forest marker stone",
+      "split oak bench"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "look": "Bare fells rise over beds of heather. Flat stones show through the close turf and the wind has a clear run.",
+   "trees": 0.09,
+   "thickets": 0.3,
+   "rocks": 0.68,
+   "buildings": [
+    {
+     "kind": "fell shieling",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "A knee-high bank of earth backs the wall. Tough grass binds the roof together.",
+     "rooms": [
+      "shieling fire bay"
+     ],
+     "cellar_chance": 0,
+     "yard_chance": 0.8,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "lead mine house",
+     "how_many": "few",
+     "size": [
+      10,
+      7
+     ],
+     "look": "Pale spoil heaps flank a low roof. Fine grey grit sits in the cracks of the door.",
+     "rooms": [
+      "lead dressing bay"
+     ],
+     "cellar_chance": 0.65,
+     "yard_chance": 0.85,
+     "upper": [],
+     "upper_chance": 0
+    },
+    {
+     "kind": "broken beacon tower",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "The stair shows through a gap in the stonework. Grass grows on the broken top.",
+     "rooms": [
+      "beacon foot room"
+     ],
+     "cellar_chance": 0.45,
+     "yard_chance": 0.5,
+     "upper": [
+      "beacon watch floor"
+     ],
+     "upper_chance": 0.6
+    }
+   ],
+   "open": [
+    {
+     "kind": "gallows hill",
+     "size": [
+      16,
+      14
+     ],
+     "look": "The hilltop is bare and hard. The crossbeam stands against the wind.",
+     "holds": [
+      "blackened gallows post",
+      "weathered stone steps"
+     ]
+    },
+    {
+     "kind": "ring of old stones",
+     "size": [
+      17,
+      16
+     ],
+     "look": "Upright stones lean at intervals in the turf. Pale lichen spreads on their windward faces.",
+     "holds": [
+      "leaning standing stone",
+      "upright standing stone",
+      "fallen boulder"
+     ]
+    },
+    {
+     "kind": "lead spoil bank",
+     "size": [
+      15,
+      13
+     ],
+     "look": "Pale ribs of broken rock show between ragged tufts of grass.",
+     "holds": [
+      "grey spoil stones",
+      "splintered ore barrow"
+     ]
+    },
+    {
+     "kind": "fell spring",
+     "size": [
+      13,
+      12
+     ],
+     "look": "A trickle of water runs from under a flat stone and spreads into the turf.",
+     "holds": [
+      "flat spring slab",
+      "stone drinking trough"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "ale board": [
+   "scarred elm table",
+   "long oak settle",
+   "tapped ale casks",
+   "hanging ash cups"
+  ],
+  "mash bay": [
+   "malt bin",
+   "copper brewing kettle",
+   "hooped mash tub"
+  ],
+  "travellers' pallet room": [
+   "rush pallets",
+   "oak blanket chest",
+   "three-legged stool"
+  ],
+  "muster chamber": [
+   "weapon rack",
+   "iron brazier",
+   "oaken guard bench",
+   "armour stand"
+  ],
+  "court of pleas": [
+   "oak judgment table",
+   "high-backed chair",
+   "iron-bound plea chest",
+   "dyed tapestry"
+  ],
+  "solar of the keep": [
+   "curtained rope bed",
+   "carved oak coffer",
+   "horn lantern"
+  ],
+  "minster choir": [
+   "limestone altar",
+   "carved rood cross",
+   "oak choir bench",
+   "iron candle stand"
+  ],
+  "sacristy bay": [
+   "vestment coffer",
+   "copper ewer",
+   "parchment desk"
+  ],
+  "cloth assay hall": [
+   "long assay counter",
+   "brass beam scales",
+   "oak bale shelving",
+   "iron-clasped guild chest"
+  ],
+  "reckoning bay": [
+   "tally desk",
+   "rush-seated stool",
+   "bound register"
+  ],
+  "guild solar": [
+   "carved settle",
+   "waxed elm table",
+   "iron lantern"
+  ],
+  "armour floor": [
+   "stone forge",
+   "stake anvil",
+   "double leather bellows",
+   "oak quenching tub"
+  ],
+  "mail bay": [
+   "ring workbench",
+   "armour stand",
+   "iron bar racks"
+  ],
+  "kneading bay": [
+   "brick bread oven",
+   "elm kneading trough",
+   "long oven peel",
+   "lidded flour bin"
+  ],
+  "loaf hatch": [
+   "wide bread counter",
+   "split-willow bread basket",
+   "three-legged stool"
+  ],
+  "last bench room": [
+   "stitching bench",
+   "shoe-last racks",
+   "leather offcut basket",
+   "low stool"
+  ],
+  "woad vat bay": [
+   "oak dye tub",
+   "brick hearth",
+   "hanging lengths of cloth",
+   "long stirring poles"
+  ],
+  "cloth finishing bay": [
+   "low folding table",
+   "drying racks",
+   "wool bales"
+  ],
+  "coin assay room": [
+   "coin counter",
+   "silver beam scales",
+   "three-lock strongbox",
+   "oak chair"
+  ],
+  "barber's chair room": [
+   "high oak chair",
+   "copper washbasin",
+   "razor workbench",
+   "folded linen cloth"
+  ],
+  "spoke bay": [
+   "spoke workbench",
+   "ash saw-horse",
+   "tool chest",
+   "stacked elm balks"
+  ],
+  "cottar's fire bay": [
+   "clay hearth",
+   "low elm stool",
+   "rush mat",
+   "willow basket"
+  ],
+  "longhouse fire end": [
+   "open clay hearth",
+   "split-oak settle",
+   "rush pallets",
+   "iron pot-crane"
+  ],
+  "longhouse byre end": [
+   "stone feed manger",
+   "oat straw",
+   "wooden tether post"
+  ],
+  "demesne threshing bay": [
+   "ash flails",
+   "wicker winnowing fan",
+   "oak grain-chest",
+   "bound rye straw sheaves"
+  ],
+  "sheaf loft": [
+   "rye straw",
+   "rope hoist",
+   "oak ladder"
+  ],
+  "curd press room": [
+   "cheese press",
+   "clay whey pans",
+   "stone cooling slabs",
+   "oak butter churn"
+  ],
+  "grange board room": [
+   "scrubbed elm table",
+   "dowelled bench",
+   "salt crock"
+  ],
+  "gaggle bay": [
+   "willow nesting baskets",
+   "shallow stone trough",
+   "oat feed bin"
+  ],
+  "pannage fire bay": [
+   "stone hearth",
+   "split-elm bench",
+   "acorn basket",
+   "notched tally-sticks"
+  ],
+  "forest pleas room": [
+   "oak tally desk",
+   "lidded oak coffer",
+   "long oak bench",
+   "wall weapon rack"
+  ],
+  "anchorhold oratory": [
+   "rough stone kneeler",
+   "plain wooden cross",
+   "rush mat",
+   "clay chamber pot"
+  ],
+  "clamp tending bay": [
+   "charcoal basket",
+   "ashwood rake",
+   "clay hearth",
+   "low oak stool"
+  ],
+  "shieling fire bay": [
+   "smoke-blackened hearth",
+   "straw pallets",
+   "wicker peat creel",
+   "ashwood stool"
+  ],
+  "lead dressing bay": [
+   "low sorting trays",
+   "oak ore bin",
+   "iron pickaxe rack",
+   "clay candle stand"
+  ],
+  "beacon foot room": [
+   "cold iron brazier",
+   "cracked weapon rack",
+   "weathered oak bench"
+  ],
+  "beacon watch floor": [
+   "iron fire brazier",
+   "rough oak stool",
+   "weathered stone slab"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "ale undercroft",
+   "furniture": [
+    "hooped ale puncheons",
+    "clay candle stand",
+    "split-oak bench"
+   ]
+  },
+  {
+   "kind": "salt larder",
+   "furniture": [
+    "stone salting trough",
+    "hanging salted hams",
+    "oak salt chest"
+   ]
+  },
+  {
+   "kind": "low ashlar vault",
+   "furniture": [
+    "iron treasury coffer",
+    "cracked horn lantern",
+    "flat storage slabs"
+   ]
+  },
+  {
+   "kind": "root pit chamber",
+   "furniture": [
+    "braided onion basket",
+    "earthen storage crocks",
+    "wooden root bin"
+   ]
+  }
+ ],
+ "stairs": [
+  "oak newel stair",
+  "hewn ash ladder",
+  "worn spiral of stone"
+ ],
+ "cellar_stairs": [
+  "narrow cut-earth stair",
+  "oak hatch ladder",
+  "damp ashlar steps"
+ ],
+ "doors": {
+  "front": [
+   "low wattle door",
+   "iron-nailed oak door",
+   "split elm door",
+   "oak door under a round arch"
+  ],
+  "inside": [
+   "rough batten door",
+   "woollen door hanging",
+   "pegged elm door",
+   "arched oak screen door"
+  ],
+  "back": [
+   "braced yard door",
+   "narrow hazel door",
+   "smoke-dark oak door"
+  ],
+  "gate": [
+   "woven hazel hurdle gate",
+   "pegged oak wicket",
+   "heavy plank gate"
+  ],
+  "no_lock": [
+   "woollen door hanging"
+  ]
+ },
+ "tunnel": {
+  "kind": "stone sally passage",
+  "look": "A low vault of damp stone, with lime grit underfoot and cold air coming through.",
+  "mouth": [
+   "turf-covered oak hatch",
+   "low stone sally port",
+   "sunken iron grate"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "hammered silver denier",
+   "where": "room"
+  },
+  {
+   "kind": "scallop pilgrim badge",
+   "where": "room"
+  },
+  {
+   "kind": "pair of bone dice",
+   "where": "room"
+  },
+  {
+   "kind": "wax tablet diptych",
+   "where": "room"
+  },
+  {
+   "kind": "roll of ward picks",
+   "where": "cellar"
+  },
+  {
+   "kind": "iron warded padlock",
+   "where": "cellar"
+  },
+  {
+   "kind": "leather purse of deniers",
+   "where": "cellar"
+  },
+  {
+   "kind": "scrap of vellum parchment",
+   "where": "cellar"
+  },
+  {
+   "kind": "flint arrowhead",
+   "where": "outdoors"
+  },
+  {
+   "kind": "alder tally stick",
+   "where": "outdoors"
+  },
+  {
+   "kind": "hammered silver denier",
+   "where": "outdoors"
+  },
+  {
+   "kind": "lump of lead ore",
+   "where": "outdoors"
+  }
+ ]
+}
