@@ -10,17 +10,18 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 
 | File | Role |
 | --- | --- |
-| `data/alderweir.world.json` | The world's parts, and which file each is in. `serve.mjs --world <name>` starts another, with its own saves |
+| `data/alderweir.world.json` | Which kits the world is made of, and what it says for itself. `serve.mjs --world <name>` starts another, with its own saves |
+| `kits/<name>/`, `src/kits.mjs` | A kit is a tested box of land, houses, goods, clothes and names; the code mixes any of them into a world, and says what is wrong with one. `kits/words.json` has the sentences that serve any world |
 | `data/alderweir.story.json` | What belongs to this story and not to the game: who the player is, what everybody wants, what an errand is, and the words for what happens |
-| `data/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
+| `kits/<name>/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
 | `src/holding.mjs` | What each piece holds and where its key is, all from the seed |
 | `src/story.mjs` | Fills the gaps in those words, and says what is missing or wrong in a new story |
 | `data/alderweir.json` | Factions and villagers, written once by agy (`setup.py`) and checked by code |
 | `src/ground.mjs` | Questions about the fixed world, which is test E's builder |
-| `src/wild.mjs`, `data/alderweir.wild.json` | The land beyond the first region, which never ends, a hex at a time; and what this world calls things out there |
+| `src/wild.mjs`, `kits/<name>/wild.json` | The land beyond the first region, which never ends, a hex at a time; and what this world calls things out there |
 | `src/people.mjs` | Where everybody is by the clock, and what each would know |
 | `src/heights.mjs` | How high the ground is, with level places for houses and bridges, and what a hill hides |
-| `src/casts.mjs`, `data/alderweir.folk.json` | Which people and factions belong to which town, and the plain folk of towns nobody has written |
+| `src/casts.mjs`, `kits/<name>/folk.json` | Which people and factions belong to which town, and the plain folk of towns nobody has written |
 | `src/routes.mjs` | The way somebody walks from one door to another |
 | `src/factions.mjs` | Moves, dice, news, and who comes to find you |
 | `src/scene.mjs` | The briefing: everything true where you stand |
@@ -29,10 +30,10 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/game.mjs` | The game: state, turns, walking, undo |
 | `src/fight.mjs` | Stats, dice, blows, who is dangerous, and how much can be carried |
 | `src/standing.mjs` | Where the player stands with each faction, how much of it their Wits let them see, and which factions matter here |
-| `src/trade.mjs`, `data/alderweir.trade.json` | Counted money, stock, prices, haggling and swaps; and the world's own coins, prices and traders |
-| `src/skills.mjs`, `data/alderweir.skills.json` | What the player is good at, who teaches what, and locks; and the world's own skills. The code knows no skill by name |
+| `src/trade.mjs`, `kits/<name>/trade.json` | Counted money, stock, prices, haggling and swaps; and the world's own coins, prices and traders |
+| `src/skills.mjs`, `kits/<name>/skills.json` | What the player is good at, who teaches what, and locks; and the world's own skills. The code knows no skill by name |
 | `src/self.mjs` | Who the player is, which is theirs to say at any time; and `tests/bare.mjs` has worlds with less and less in them |
-| `src/making.mjs`, `data/alderweir.making.json` | Making, mending and having things made; and the world's own list of what can be made, of what and where |
+| `src/making.mjs`, `kits/<name>/making.json` | Making, mending and having things made; and the world's own list of what can be made, of what and where |
 | `lang/`, `src/words.mjs` | Every sentence the player reads, in a folder for each language; see **Languages** |
 | `src/memory.mjs` | What each person remembers of the player: strong impressions for good, small talk for a while |
 | `src/view.mjs` | What the page is sent, and nothing the player has not learned |
@@ -40,9 +41,11 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/telemetry.mjs` | Writes `saves/telemetry.json` for companion programs, and serves it to other computers if asked; see `TELEMETRY.md` |
 | `serve.mjs`, `index.html` | A server for this machine only, and the map page |
 | `walk.html`, `eye/` | The 3D page: `main` (walking, hands, words), `land`, `houses`, `nature`, `weather`, `rooms`, `things`, `people` |
-| `data/look.json` | What each kind of building is made of, and the colours of land, leaves and cloth |
+| `kits/<name>/look.json` | What each kind of building is made of, what grows, what the streets are, and the colours of land, leaves and cloth |
+| `data/things.json` | The shapes and descriptions of small things, shared by every kit |
 
 Tests: `node --test tests/*.test.mjs`, `node tests/boxes.mjs 1 100` for chests and keys, `node tests/fights.mjs` for how often fights are won, then `node tests/sweep.mjs 1 300` (no model calls).
+`node tests/mixed.mjs` opens five mixed worlds to walk about in (test Y), also without a model.
 `node tests/sitting.mjs <seed> <turns> <out.json>` has models play, and **spends agy's allowance: ask first**.
 
 The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.

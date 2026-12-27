@@ -1,0 +1,211 @@
+{
+ "places": {
+  "a fire": "hearth|brazier|tallow kettle|forge",
+  "a forge": "forge",
+  "an oven": "bread oven",
+  "a loom": "loom",
+  "a spinning wheel": "spinning wheel"
+ },
+ "recipes": [
+  {
+   "gives": "a loaf of brown bread",
+   "n": 2,
+   "from": [
+    "a bag of barley flour"
+   ],
+   "at": "an oven",
+   "skill": "milling and baking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 90
+  },
+  {
+   "gives": "a beeswax candle",
+   "from": [
+    "a half-burned beeswax stub",
+    "a half-burned beeswax stub"
+   ],
+   "tools": [
+    "a ball of twine"
+   ],
+   "at": "a fire",
+   "skill": "candle-making",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 40
+  },
+  {
+   "gives": "a beeswax candle",
+   "n": 3,
+   "from": [
+    "a cake of yellow beeswax"
+   ],
+   "tools": [
+    "a ball of twine"
+   ],
+   "at": "a fire",
+   "skill": "candle-making",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 90
+  },
+  {
+   "gives": "a wooden spinning top",
+   "from": [
+    "a carved alder twig"
+   ],
+   "tools": [
+    "a horn-handled pocketknife"
+   ],
+   "skill": "felling and carving",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 30
+  },
+  {
+   "gives": "a turned wooden bowl",
+   "from": [
+    "a billet of seasoned ash"
+   ],
+   "tools": [
+    "a horn-handled pocketknife"
+   ],
+   "skill": "felling and carving",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 90
+  },
+  {
+   "gives": "a wooden scoop",
+   "from": [
+    "a billet of seasoned ash"
+   ],
+   "tools": [
+    "a horn-handled pocketknife"
+   ],
+   "skill": "felling and carving",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 60
+  },
+  {
+   "gives": "a ball of grey yarn",
+   "from": [
+    "a tuft of snagged sheep wool",
+    "a tuft of snagged sheep wool"
+   ],
+   "at": "a spinning wheel",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 40
+  },
+  {
+   "gives": "a folded wool blanket",
+   "from": [
+    "a ball of grey yarn",
+    "a ball of grey yarn",
+    "a ball of grey yarn",
+    "a ball of grey yarn"
+   ],
+   "at": "a loom",
+   "stat": "wits",
+   "hard": "hard",
+   "minutes": 300
+  },
+  {
+   "gives": "a small leather pouch",
+   "from": [
+    "a piece of tanned hide"
+   ],
+   "tools": [
+    "a leather awl",
+    "a ball of twine"
+   ],
+   "skill": "leather-working",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 90
+  },
+  {
+   "gives": "a bar of wrought iron",
+   "from": [
+    [
+     "a rusted iron horseshoe",
+     "a rusted iron hinge"
+    ],
+    [
+     "a rusted iron horseshoe",
+     "a rusted iron hinge"
+    ],
+    [
+     "a rusted iron horseshoe",
+     "a rusted iron hinge"
+    ]
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "easy",
+   "minutes": 60
+  },
+  {
+   "gives": "a heavy fire iron",
+   "from": [
+    "a bar of wrought iron"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 90
+  },
+  {
+   "gives": "a horn-handled pocketknife",
+   "from": [
+    "a bar of wrought iron",
+    "a horn comb"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 150
+  },
+  {
+   "gives": "a woodcutter's hatchet",
+   "from": [
+    "a bar of wrought iron",
+    "a bar of wrought iron",
+    "a billet of seasoned ash"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 180
+  },
+  {
+   "improves": [
+    "a horn-handled pocketknife",
+    "a woodcutter's hatchet",
+    "an old short sword"
+   ],
+   "tools": [
+    "a grey whetstone"
+   ],
+   "skill": "smithing",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 60
+  }
+ ]
+}

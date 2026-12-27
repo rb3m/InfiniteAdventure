@@ -65,6 +65,11 @@ export class Nature {
       const near = tree(rng, 42), far = tree(rng, 9);
       pool(`wood${k}`, near.wood, bark, 260); pool(`leaf${k}`, near.leaves, leaves, 260); pool(`farwood${k}`, far.wood, bark, 1400, false); pool(`farleaf${k}`, far.leaves, leaves, 1400, false);
     }
+    // Some lands have trees of their own: tall ones in tiers, and thick green columns with arms.
+    const own = random("pines"), spire = (cards) => { const wood = [limb([0, -0.2, 0], [0, 8.6, 0], 0.24, 0.05, 8)], centres = []; for (let i = 0; i < 7; i++) { const y = 2.3 + i * 0.95, r = 1.75 - i * 0.22; for (let k = 0; k < 4; k++) { const a = (k / 4) * PI * 2 + i * 0.7; centres.push([Math.cos(a) * r * 0.55, y, Math.sin(a) * r * 0.55, r * 0.6]); } } return { wood: merge(wood), leaves: crown(own, centres, cards, cards > 40 ? 1.25 : 2.3) }; };
+    const pine = spire(84), farPine = spire(22); pool("pinewood", pine.wood, bark, 260); pool("pineleaf", pine.leaves, leaves, 260); pool("farpinewood", farPine.wood, bark, 1400, false); pool("farpineleaf", farPine.leaves, leaves, 1400, false);
+    const arm = (points, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), 10, r, 9), dome = (x, y, z, r) => new THREE.SphereGeometry(r, 9, 6).translate(x, y, z);
+    pool("cactus", merge([arm([[0, -0.2, 0], [0, 1.6, 0], [0, 3.4, 0]], 0.27), dome(0, 3.4, 0, 0.27), arm([[0, 1.5, 0], [0.75, 1.55, 0], [0.85, 2, 0], [0.85, 2.7, 0]], 0.17), dome(0.85, 2.7, 0, 0.17), arm([[0, 1.1, 0], [-0.65, 1.15, 0.1], [-0.75, 1.5, 0.1], [-0.75, 2.05, 0.1]], 0.16), dome(-0.75, 2.05, 0.1, 0.16)]), new THREE.MeshStandardMaterial({ roughness: 0.9 }), 700);
     pool("bush", crown(rng, [[0, 0.5, 0, 0.8], [0.5, 0.4, 0.3, 0.6], [-0.5, 0.4, -0.2, 0.6]], 16, 1), leaves, 900);
     const stones = random("stones"), stone = stoneMaterial(stones);
     for (let k = 0; k < ROCKS; k++) pool(`rock${k}`, boulder(stones), stone, 400);
@@ -83,7 +88,9 @@ export class Nature {
       const gap = Math.hypot(px - x, pz - z);
       if (gap > (kind === 0 ? FAR : 130)) continue;
       const v = Math.abs(Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453) % 1, turn = v * 40, leaf = this.look.leaves[h.kind];
-      if (kind === 0) { const k = Math.floor(v * 3), size = 0.85 + r * 0.6 + ((v * 7) % 1) * 0.5, tall = size * (0.9 + ((v * 13) % 1) * 0.35), pre = gap < NEAR ? "" : "far"; put(`${pre}wood${k}`, px, pz, 0, turn, size, tall); put(`${pre}leaf${k}`, px, pz, 0, turn, size, tall, leaf, 1.5 + ((v * 17) % 1) * 0.9); }
+      const plant = this.look.plants?.[h.kind];
+      if (kind === 0 && plant === "cactus") { put("cactus", px, pz, 0, turn, 0.85 + r * 0.5, 0.7 + v * 0.7, leaf, 0.75 + ((v * 17) % 1) * 0.35); continue; }
+      if (kind === 0) { const k = Math.floor(v * 3), size = 0.85 + r * 0.6 + ((v * 7) % 1) * 0.5, tall = size * (0.9 + ((v * 13) % 1) * 0.35), pre = gap < NEAR ? "" : "far"; const [wood, crowned] = plant === "pine" ? ["pinewood", "pineleaf"] : [`wood${k}`, `leaf${k}`]; put(`${pre}${wood}`, px, pz, 0, turn, size, tall); put(`${pre}${crowned}`, px, pz, 0, turn, size, tall, leaf, 1.5 + ((v * 17) % 1) * 0.9); }
       if (kind === 1) put("bush", px, pz, 0, turn, r * 1.15, r * (0.9 + v * 0.7), leaf, 1.3 + v * 0.8);
       if (kind === 2) put(`rock${Math.floor(v * ROCKS)}`, px, pz, r * 0.06, turn, r, r * (0.8 + ((v * 7) % 1) * 0.5), "#ffffff", 1.25 + ((v * 11) % 1) * 0.45);
     }

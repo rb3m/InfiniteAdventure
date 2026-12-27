@@ -1,0 +1,187 @@
+{
+ "coin": {
+  "one": "bit",
+  "many": "bits",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "bits?": 1,
+   "dollars?|bucks?": 8,
+   "quarters?": 2,
+   "cents? ?(?:pieces?)?": 1
+  },
+  "things": {
+   "silver dollar": 8
+  }
+ },
+ "bank": {
+  "role": "banker",
+  "what": "vault"
+ },
+ "prices": {
+  "enamelled tin cup": 3,
+  "tin coffee pot": 9,
+  "box of phosphorus matches": 2,
+  "deck of worn cards": 4,
+  "tin of beans": 2,
+  "red cotton bandana": 3,
+  "block of lye soap": 2,
+  "bowie knife": 20,
+  "long-barrelled revolver": 96,
+  "box of cartridges": 8,
+  "iron gold pan": 10,
+  "miner's pickaxe": 18,
+  "braided rawhide lasso": 16,
+  "felt hat": 20,
+  "pair of silver spurs": 30,
+  "bag of coffee beans": 6,
+  "side of bacon": 10,
+  "raw gold nugget": 40,
+  "brass pocket watch": 60,
+  "mouth organ": 9,
+  "bottle of rye whiskey": 8,
+  "wanted notice": 1,
+  "tin canteen": 8,
+  "plug of tobacco": 3,
+  "pine plank": 3,
+  "dry pine cone": 1,
+  "bleached rib bone": 1,
+  "flat red stone": 1,
+  "fallen hawk feather": 1,
+  "empty brass cartridge": 1,
+  "carved cottonwood twig": 1,
+  "loaf of brown bread": 2,
+  "wedge of hard cheese": 5,
+  "withered apple": 1,
+  "bent iron nail": 1,
+  "rusted iron horseshoe": 3,
+  "rusted iron hinge": 2,
+  "coil of hemp rope": 14,
+  "tin tallow lantern": 24,
+  "ball of twine": 3,
+  "folded wool blanket": 22,
+  "folded linen shirt": 18,
+  "heavy fire iron": 14,
+  "forging hammer": 26,
+  "woodcutter's hatchet": 30,
+  "grey whetstone": 8,
+  "small leather pouch": 8,
+  "leather awl": 5,
+  "hawthorn cudgel": 7,
+  "pewter spoon": 5,
+  "chipped stoneware jug": 5,
+  "brass thimble": 5,
+  "goose quill": 2,
+  "small inkhorn": 7,
+  "wooden scoop": 3,
+  "flint arrowhead": 3,
+  "bar of wrought iron": 9,
+  "piece of tanned hide": 6,
+  "bag of barley flour": 3,
+  "horn-handled pocketknife": 18,
+  "billet of seasoned ash": 3,
+  "beeswax candle": 6
+ },
+ "traders": {
+  "barkeeper": {
+   "sells": {
+    "a bottle of rye whiskey": 5,
+    "a deck of worn cards": 2,
+    "a tin of beans": 3,
+    "a plug of tobacco": 3
+   },
+   "buys": "whiskey|cards|tobacco|beans|bacon|mouth organ|watch",
+   "till": 60
+  },
+  "storekeeper": {
+   "sells": {
+    "a tin of beans": 6,
+    "a bag of coffee beans": 4,
+    "a box of phosphorus matches": 5,
+    "a red cotton bandana": 3,
+    "a felt hat": 1,
+    "a tin canteen": 2,
+    "an enamelled tin cup": 3,
+    "a box of cartridges": 3,
+    "an iron gold pan": 1,
+    "a coil of hemp rope": 1,
+    "a pine plank": 3
+   },
+   "buys": "coffee|matches|bandana|hat|canteen|cup|cartridge|pan|rope|lantern|twine|soap|blanket|shirt",
+   "till": 72
+  },
+  "blacksmith": {
+   "sells": {
+    "a rusted iron horseshoe": 4,
+    "a miner's pickaxe": 1,
+    "a woodcutter's hatchet": 1,
+    "a forging hammer": 1,
+    "a grey whetstone": 2,
+    "a bowie knife": 1,
+    "a bar of wrought iron": 3
+   },
+   "buys": "iron|knife|hatchet|pickaxe|hammer|whetstone|tin|brass|revolver|spurs",
+   "till": 72
+  },
+  "hostler": {
+   "sells": {
+    "a braided rawhide lasso": 1,
+    "a folded wool blanket": 2,
+    "a coil of hemp rope": 1
+   },
+   "buys": "lasso|rope|blanket|spurs|horseshoe|apple",
+   "till": 40
+  },
+  "cook": {
+   "sells": {
+    "a loaf of brown bread": 6,
+    "a side of bacon": 2,
+    "a bag of barley flour": 3,
+    "a tin coffee pot": 1
+   },
+   "buys": "bread|bacon|flour|beans|coffee|apple|cheese|pot",
+   "till": 36
+  },
+  "saddler": {
+   "sells": {
+    "a small leather pouch": 2,
+    "a leather awl": 2,
+    "a piece of tanned hide": 3,
+    "a pair of silver spurs": 1
+   },
+   "buys": "leather|hide|awl|pouch|lasso|spurs|knife",
+   "till": 48
+  },
+  "rancher": {
+   "sells": {
+    "a side of bacon": 2,
+    "a braided rawhide lasso": 1
+   },
+   "buys": "lasso|spurs|whiskey|coffee|blanket|cartridge",
+   "till": 48
+  },
+  "trapper": {
+   "sells": {
+    "a bowie knife": 1,
+    "a piece of tanned hide": 2
+   },
+   "buys": "cartridge|coffee|whiskey|tobacco|beans|knife|matches",
+   "till": 24
+  },
+  "prospector": {
+   "sells": {
+    "a raw gold nugget": 1
+   },
+   "buys": "pan|pickaxe|beans|whiskey|coffee|matches|bacon",
+   "till": 20
+  },
+  "stage agent": {
+   "sells": {
+    "a wanted notice": 2,
+    "a goose quill": 2
+   },
+   "buys": "watch|nugget|quill|inkhorn|badge|spurs",
+   "till": 90
+  }
+ }
+}

@@ -1,0 +1,177 @@
+{
+ "places": {
+  "a stove": "cook stove|stove|hearth",
+  "a forge": "forge",
+  "an oven": "bread oven",
+  "a workbench": "workbench"
+ },
+ "recipes": [
+  {
+   "gives": "a loaf of brown bread",
+   "from": [
+    "a bag of barley flour"
+   ],
+   "n": 2,
+   "at": "an oven",
+   "skill": "camp cooking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 90
+  },
+  {
+   "gives": "a small leather pouch",
+   "from": [
+    "a piece of tanned hide"
+   ],
+   "tools": [
+    "a leather awl",
+    "a ball of twine"
+   ],
+   "skill": "leather-working",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 90
+  },
+  {
+   "gives": "a braided rawhide lasso",
+   "from": [
+    "a piece of tanned hide",
+    "a piece of tanned hide"
+   ],
+   "tools": [
+    "a bowie knife"
+   ],
+   "skill": "leather-working",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 120
+  },
+  {
+   "gives": "a wooden scoop",
+   "from": [
+    "a pine plank"
+   ],
+   "tools": [
+    [
+     "a bowie knife",
+     "a horn-handled pocketknife"
+    ]
+   ],
+   "skill": "felling and carving",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 60
+  },
+  {
+   "gives": "a hawthorn cudgel",
+   "from": [
+    "a pine plank"
+   ],
+   "tools": [
+    [
+     "a bowie knife",
+     "a horn-handled pocketknife"
+    ]
+   ],
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 40
+  },
+  {
+   "gives": "a tin canteen",
+   "from": [
+    "an enamelled tin cup",
+    "a tin of beans"
+   ],
+   "at": "a workbench",
+   "tools": [
+    "a forging hammer"
+   ],
+   "stat": "wits",
+   "hard": "hard",
+   "minutes": 120
+  },
+  {
+   "gives": "a bar of wrought iron",
+   "from": [
+    [
+     "a rusted iron horseshoe",
+     "a rusted iron hinge"
+    ],
+    [
+     "a rusted iron horseshoe",
+     "a rusted iron hinge"
+    ],
+    [
+     "a rusted iron horseshoe",
+     "a rusted iron hinge"
+    ]
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "easy",
+   "minutes": 60
+  },
+  {
+   "gives": "a heavy fire iron",
+   "from": [
+    "a bar of wrought iron"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 90
+  },
+  {
+   "gives": "a bowie knife",
+   "from": [
+    "a bar of wrought iron",
+    "a pine plank"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 150
+  },
+  {
+   "gives": "a miner's pickaxe",
+   "from": [
+    "a bar of wrought iron",
+    "a bar of wrought iron",
+    "a pine plank"
+   ],
+   "tools": [
+    "a forging hammer"
+   ],
+   "at": "a forge",
+   "skill": "smithing",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 180
+  },
+  {
+   "improves": [
+    "a bowie knife",
+    "a horn-handled pocketknife",
+    "a woodcutter's hatchet",
+    "a miner's pickaxe"
+   ],
+   "tools": [
+    "a grey whetstone"
+   ],
+   "skill": "smithing",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 60
+  }
+ ]
+}

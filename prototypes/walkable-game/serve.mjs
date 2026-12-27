@@ -13,6 +13,7 @@ import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
 import { tradeFaults } from "./src/trade.mjs";
+import { lookFaults, mixFaults, worldOf } from "./src/kits.mjs";
 import { folkFaults } from "./src/casts.mjs";
 import { wildFaults } from "./src/wild.mjs";
 import { makingFaults } from "./src/making.mjs";
@@ -26,7 +27,7 @@ import { languageFaults, LANGUAGES, message } from "./src/words.mjs";
 
 // Everything the 3D page may load, by name. Nothing else on disk is served.
 const FILES = {
-  "/walk": "walk.html", "/look.json": "data/look.json",
+  "/walk": "walk.html",
   ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "shapes", "stones", "things", "bag"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["languages.json", "words.js", "page.js", ...Object.keys(LANGUAGES).flatMap((code) => ["interface.json", "story.json", "grammar.js"].map((f) => `${code}/${f}`))].map((f) => [`/lang/${f}`, `lang/${f}`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
@@ -34,9 +35,19 @@ const FILES = {
 };
 const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 4096, SEED = 10001, WORLD = "alderweir";
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
+/** Everything that is wrong with a finished world, in words its writer can act on. */
+export function worldFaults(parts) {
+  const isObject = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x), shapeless = ["recipe", "life", "story", "holding", "trade", "skills", "making", "wild", "folk", "look", "things"].filter((k) => !isObject(parts?.[k])).map((k) => `${k} is missing, or is not what it should be`);
+  if (parts?.data !== undefined && !(isObject(parts.data) && [parts.data.people, parts.data.factions].every((l) => Array.isArray(l) && l.every((x) => isObject(x) && typeof x.name === "string")))) shapeless.push("data needs a list of people and a list of factions, each with a name; either list may be empty");
+  if (shapeless.length) return shapeless;
+  // Whatever else is out of shape is still said, and not thrown at whoever asked.
+  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
+}
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
-export async function content(name = WORLD) {
-  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...languageFaults(parts.language)];
+export async function content(name = WORLD, seed = SEED) {
+  const made = await load(`data/${name}.world.json`), mixed = mixFaults(made);
+  if (mixed.length) throw new Error(`The world "${name}" cannot be put together:\n- ${mixed.join("\n- ")}`);
+  const parts = worldOf(made, seed), wrong = worldFaults(parts);
   if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
   return parts;
 }
@@ -44,7 +55,7 @@ export async function content(name = WORLD) {
 class Fault extends Error { constructor(status, name) { const m = message(name); super(String(m)); Object.assign(this, { status, say: m.say }); } }
 
 export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter: given, world = WORLD, parts: ready } = {}) {
-  const parts = ready ?? await content(world), painter = given ?? new Painter(join(folder, "portraits"), { style: parts.story.style }), path = join(folder, "game.json"), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+  const parts = ready ?? await content(world, seed), painter = given ?? new Painter(join(folder, "portraits"), { style: parts.story.style }), path = join(folder, "game.json"), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
   const saved = await readFile(path, "utf8").then(JSON.parse, (error) => { if (error.code === "ENOENT") return null; throw error; });
   let game = new Game(parts, seed, saved), isBusy = false, shown = { map: view(game), eye: look(game) };
   const telemetry = new Telemetry(join(folder, "telemetry.json"), region(game));
@@ -139,6 +150,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function get(name) {
     if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
     if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
+    if (name === "/look.json") return ["application/json", JSON.stringify(parts.look)];
     if (name === "/things.json") return ["application/json", JSON.stringify(parts.things)];
     if (name === "/words") return ["application/json", JSON.stringify(region(game, false))];
     if (name === "/region") return ["application/json", JSON.stringify(region(game))];

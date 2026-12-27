@@ -200,7 +200,8 @@ export function skillFaults(skills, { data } = {}, hasShape = () => true) {
   skills.own.forEach((s, i) => check(s, `own[${i}]`)); skills.secret.forEach((s, i) => check(s, `secret[${i}]`));
   for (const [role, s] of Object.entries(skills.taught)) { check(s, `what the ${role} teaches`); if (data && !data.people.some((p) => p.role === role)) out.push(`there is no ${role} to teach ${s?.name}`); }
   for (const s of skills.own.filter(isList)) if ([...Object.values(skills.taught), ...skills.secret].filter(isList).some((x) => plain(String(x.name)) === plain(String(s.name)) || (x.opensLocks && s.opensLocks))) out.push(`${s.name} cannot be the player's own and also be learned from somebody`);
-  const names = [...Object.values(skills.taught), ...skills.secret].map((s) => s?.name).filter((n) => typeof n === "string").map(plain);
-  if (new Set(names).size < names.length) out.push("two skills have the same name");
+  // Two trades may teach one skill, as long as it is the same one.
+  const all = [...new Map([...Object.values(skills.taught), ...skills.secret].filter((s) => typeof s?.name === "string").map((s) => [`${plain(s.name)}|${s.stat}|${s.what}`, plain(s.name)])).values()];
+  if (new Set(all).size < all.length) out.push("two skills have the same name");
   return out;
 }

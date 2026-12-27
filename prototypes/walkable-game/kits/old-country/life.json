@@ -1,0 +1,48 @@
+{
+ "loose": {
+  "indoors": [
+   "a chipped stoneware jug",
+   "a brass thimble",
+   "a half-burned beeswax stub",
+   "a wooden shuttle",
+   "a bent iron nail",
+   "a bundle of dried thyme",
+   "a tin salt cellar",
+   "a leather awl",
+   "a cracked slate tablet",
+   "a wooden butter stamp",
+   "a glass phial of linseed oil",
+   "a pewter spoon"
+  ],
+  "outdoors": [
+   "a sodden pine cone",
+   "a pale river pebble",
+   "a rusted iron hinge",
+   "a tuft of snagged sheep wool",
+   "a carved alder twig",
+   "a cracked clay pipe",
+   "a damp lump of charcoal",
+   "a green glass bottle shard",
+   "a fallen crow feather",
+   "a mossy flint nodule"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "Low pewter clouds dragging over the alder tops.",
+   "feel": "Fine mist settles cold on cheeks and wrists."
+  },
+  {
+   "sky": "Heavy slate bellies leaking a steady grey drizzle.",
+   "feel": "Wet wool clings heavy and chill at the neck."
+  },
+  {
+   "sky": "Torn pale cloud letting through a watery silver glare.",
+   "feel": "Damp air warms briefly, then bites when wind shifts."
+  },
+  {
+   "sky": "Thick fog hanging motionless beneath a lid of cloud.",
+   "feel": "Clammy chill beads along brow and bare knuckles."
+  }
+ ]
+}

@@ -114,7 +114,7 @@ wrote that scene. A faction made its move while you were in the forest, and you 
 
 ## 4b. Making a world, and somebody to live in it
 
-*Drafted on 2026-12-27 from the Commander's words. Nothing here is built. The next new game starts from this, and the story in Weirford is not mended for it.*
+*Drafted on 2026-12-27 from the Commander's words. The table at its end says what is built. The next new game starts from this, and the story in Weirford is not mended for it.*
 
 ### The promise: nobody has to play along
 
@@ -169,7 +169,8 @@ made of. agy picks from kits, renames and mixes. It never invents prices or floo
 
 - **A world takes one kit as its ground and borrows from others.** Each part can come from a different one: the frontier's streets, clockwork goods, monks' clothes.
 - **What no kit has** is drawn as the nearest thing that one has, under its own name and description, and written on a list of what to build next.
-- **Objects are one shared library.** Alderweir's 72 shapes are the start. New ones are made ten to a call (§9), and belong to every world after.
+- **What cannot be had is not offered.** A recipe goes if nothing in the mix gives its stuff or its place, and a weapon or a lesson goes with the trade that had it.
+- **Objects are one shared library.** Alderweir's 72 shapes were the start, and the frontier added 33, drawn by hand. New ones are made ten to a call (§9), and belong to every world after.
 
 | Kit | Why, and when |
 | --- | --- |
@@ -243,7 +244,7 @@ Found in the code while drafting this:
 1. ~~A story **must** have one decision that every faction pulls on, and one lost thing that a faction seeks.~~ Mended in step 1.
 2. ~~The first people and factions are the only ones there will ever be, and every rule about them looks at one single list.~~ Mended in step 2.
 3. The first region always has exactly one town, and the ground comes in four kinds with fixed names: town, farmland, forest and heath. A creek always runs through.
-4. The sentences for what happens are kept with Alderweir's story, though most would serve any world.
+4. ~~The sentences for what happens are kept with Alderweir's story, though most would serve any world.~~ Mended in step 3.
 5. There is room for one story at a time. Others are put away in files that no page can open.
 
 ### The order
@@ -254,8 +255,8 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | --- | --- | --- | --- |
 | **1. Let go of the player** *(built 2026-12-27)* | No decision, lost thing or faction is needed any more; the player may say who they are | X | None |
 | **2. People belong to places** *(built 2026-12-27)* | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
-| **3. Kits** | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
-| **4. Creation** | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here** | Q, S | Three or four a world |
+| **3. Kits** *(built 2026-12-27)* | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
+| **4. Creation** | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
 | **5. Towns that fill themselves** | | U | One a town |
 | **6. Danger on the way** | | V | None |
 | **7. Passages and closed places** | The station | Z | One a zone |
@@ -762,7 +763,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
 | **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
 | **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | **Code's half passed** (2026-12-27, no model calls): 1,000 games, nobody stopped, chased or stuck. The Commander's turns are still to come |
-| **Y · The kits** | Do mixed worlds hold together? | 200 worlds mixed at random from two kits: nothing without a price, a shape or a place, and test E's promises kept; the Commander looks at five and can tell them apart | Not run. No model calls |
+| **Y · The kits** | Do mixed worlds hold together? | 200 worlds mixed at random from two kits: nothing without a price, a shape or a place, and test E's promises kept; the Commander looks at five and can tell them apart | **Half passed, 2026-12-27:** the 200 hold together, and the Commander has yet to look at five (`node tests/mixed.mjs`). No model calls |
 | **Z · The passage** | Is a closed place a world, and is leaving it easy? | 1,000 stations with every room reached and no way out but the dock; a passage there and back finds both ends as they were; the Commander takes a shuttle | Not run. One call a zone |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two

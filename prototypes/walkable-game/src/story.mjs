@@ -50,21 +50,22 @@ export function storyFaults(story, { recipe, life, data, holding } = {}) {
   if (!Array.isArray(story?.refuges)) out.push("refuges must be a list of building kinds"); if (!Array.isArray(story?.outOfTheWay)) out.push("outOfTheWay must be a list of kinds of ground");
   out.push(...fightFaults(story ?? {}), ...placeFaults(data));
   if (!recipe || out.length) return out;
+  const { factions = [], people = [] } = data ?? {};
   // Then against the rest of the world: whatever it names must be there.
   const kinds = new Set(Object.values(recipe.kinds).flatMap((k) => k.buildings.map((b) => b.kind))), has = (what, kind) => { if (!kinds.has(kind)) out.push(`${what} names ${kind}, and there is no such building`); };
   has("gather", story.gather); for (const r of story.refuges) has("refuges", r);
   for (const s of story.sounds) { if (s.near && s.near !== "water") has("sounds", s.near); if (s.ground && !recipe.kinds[s.ground]) out.push(`sounds names the ground ${s.ground}, and there is none`); }
   for (const g of story.outOfTheWay) if (!recipe.kinds[g]) out.push(`outOfTheWay names the ground ${g}, and there is none`);
-  const lost = data.factions.find((f) => f?.goal === "find")?.target;
-  if (lost && [...Object.values(story.folk?.arms ?? {}), story.folk?.sent, ...Object.values(holding?.stores ?? {}).flat(), ...(holding?.arms?.things ?? [])].some((a) => typeof a === "string" && a.replace(/^(the|an?) /, "") === lost.replace(/^(the|an?) /, ""))) out.push(`${lost} is also a weapon or lies in the furniture, and there is only one of it`);
+  const lost = factions.find((f) => f?.goal === "find")?.target;
+  if (typeof lost === "string" && [...Object.values(story.folk?.arms ?? {}), story.folk?.sent, ...Object.values(holding?.stores ?? {}).flat(), ...(holding?.arms?.things ?? [])].some((a) => typeof a === "string" && a.replace(/^(the|an?) /, "") === lost.replace(/^(the|an?) /, ""))) out.push(`${lost} is also a weapon or lies in the furniture, and there is only one of it`);
   for (const n of story.choice?.needs ?? []) if (!life.player.carries.some((c) => c.includes(n))) out.push(`the choice needs a ${n}, which the player does not start with`);
   // Any number of factions, none among them, but only one thing in the world is lost.
-  if (data.factions.filter((f) => f?.goal === "find").length > 1) out.push("only one faction may look for a lost thing");
-  if (data.factions.some((f) => f?.goal === "find") && !(recipe.hidden ?? []).some((h) => h.where !== "outdoors")) out.push("a lost thing needs somewhere indoors where things are hidden");
-  const names = data.factions.map((f) => f?.name), known = new Set(data.people.map((p) => p.name));
-  for (const f of data.factions) {
+  if (factions.filter((f) => f?.goal === "find").length > 1) out.push("only one faction may look for a lost thing");
+  if (factions.some((f) => f?.goal === "find") && !(recipe.hidden ?? []).some((h) => h.where !== "outdoors")) out.push("a lost thing needs somewhere indoors where things are hidden");
+  const names = factions.map((f) => f?.name), known = new Set(people.map((p) => p.name));
+  for (const f of factions) {
     if (!f || typeof f !== "object") { out.push("a faction must have a name, a goal, members and a target"); continue; }
-    for (const k of ["name", "goal", "target", "why", "sign", ...(hasChoice ? ["survey"] : []), ...(f.enemy ? ["grudge"] : [])]) if (!f[k]) out.push(`${f.name ?? "a faction"} has no ${k}`);
+    for (const k of ["name", "goal", "target", "why", "sign", ...(hasChoice ? ["survey"] : []), ...(f.enemy ? ["grudge"] : [])]) if (typeof f[k] !== "string" || !f[k]) out.push(`${f.name ?? "a faction"} has no ${k}, or not in words`);
     if (!["hold", "grow", "oust", "find"].includes(f.goal)) out.push(`${f.name} must want to hold, grow, oust or find`);
     if (!Array.isArray(f.members) || !f.members.length || !f.members.every((n) => known.has(n))) out.push(`${f.name} needs members who are among the people`);
     if (f.enemy && (f.enemy === f.name || !names.includes(f.enemy))) out.push(`${f.name} has an enemy that is not another faction`);

@@ -1,0 +1,103 @@
+{
+ "stats": {
+  "might": {
+   "name": "Grit",
+   "what": "force, endurance"
+  },
+  "wits": {
+   "name": "Savvy",
+   "what": "noticing, knowing, working out"
+  },
+  "charm": {
+   "name": "Charm",
+   "what": "persuading, being liked"
+  },
+  "guile": {
+   "name": "Nerve",
+   "what": "sneaking, tricking, quick hands, dodging"
+  }
+ },
+ "folk": {
+  "strong": "blacksmith|cowhand|lumberjack|miner|marshal",
+  "frail": "storekeeper|banker",
+  "arms": {
+   "marshal": "a long-barrelled revolver",
+   "blacksmith": "a forging hammer",
+   "cowhand": "a bowie knife",
+   "rancher": "a long-barrelled revolver",
+   "lumberjack": "a woodcutter's hatchet",
+   "miner": "a miner's pickaxe",
+   "barkeeper": "a hawthorn cudgel"
+  },
+  "sent": "a bowie knife",
+  "roving": "cowhand|rancher|trapper|prospector|stage agent|hostler|marshal"
+ },
+ "home": "county",
+ "money": "a roll of dollar bills",
+ "gather": "saloon",
+ "refuges": [
+  "burnt-out fort",
+  "old mission",
+  "line shack"
+ ],
+ "outOfTheWay": [
+  "heath"
+ ],
+ "style": "A hand-made illustration for a dime novel: confident dark ink line, dry-brushed washes of ochre, rust and faded blue on rough buff paper, strong side light, gently exaggerated features.",
+ "sounds": [
+  {
+   "near": "farrier's forge",
+   "within": 90,
+   "when": "work",
+   "text": "a hammer ringing at the forge"
+  },
+  {
+   "near": "saloon",
+   "within": 70,
+   "when": "evening",
+   "text": "a piano, not quite in tune"
+  },
+  {
+   "near": "livery stable",
+   "within": 50,
+   "text": "a horse blowing and stamping"
+  },
+  {
+   "near": "water",
+   "within": 25,
+   "text": "shallow water over gravel"
+  },
+  {
+   "near": "mine head",
+   "within": 80,
+   "when": "work",
+   "text": "a winch creaking, and a shout from below"
+  },
+  {
+   "near": "bunkhouse",
+   "within": 50,
+   "when": "evening",
+   "text": "somebody laughing in the bunkhouse"
+  },
+  {
+   "ground": "forest",
+   "text": "wind high up in the pines"
+  },
+  {
+   "ground": "heath",
+   "when": "dark",
+   "text": "a coyote, and then another"
+  },
+  {
+   "ground": "heath",
+   "when": "light",
+   "text": "a hawk, very high up"
+  },
+  {
+   "ground": "farmland",
+   "when": "light",
+   "text": "cattle lowing, a good way off"
+  }
+ ],
+ "robbers": "cowhand|teamster|miner|prospector|trapper"
+}

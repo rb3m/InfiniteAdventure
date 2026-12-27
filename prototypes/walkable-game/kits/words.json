@@ -1,0 +1,152 @@
+{
+ "waking": {
+  "found": "You were found senseless and carried to the {place}",
+  "poorer": "; {what} gone"
+ },
+ "robbery": {
+  "ask": "to rob the player: they want all the money the player has on them, now, and quietly",
+  "foughtOff": "{you} knocked down {who}, who had tried to rob them in the dark"
+ },
+ "visits": {
+  "warning": "to warn the player that {f} have had enough of their meddling, and that they should be gone from here",
+  "reckoning": "because the player was warned and has not left off: {f} have had enough, and mean the player to be beaten for it",
+  "demand": "because {f} think the player has {target}; they want it, and will ask politely once",
+  "help": "to ask, on behalf of {f}, whether the player has come across {target} on their rounds, and to promise a good turn for it"
+ },
+ "errand": {
+  "item": "a sealed letter for {to}",
+  "word": "letter",
+  "ask": "to ask the player to carry a sealed letter to {to}, for {f}, and to say nothing about it",
+  "thanks": "to thank the player for taking the letter to {to}. They have only heard that it came, and wonder whether {first} said anything; they do not expect an answer in writing",
+  "says": {
+   "oust": "Be gone by the month's end, and nobody will ask what became of the money. Stay, and everybody will. {f}.",
+   "enemy": "We know what you have been about. Leave off, and we will say no more of this: \"{grudge}\" {f}.",
+   "ally": "Your people and ours have the same trouble with {enemy}. Speak for us to {you}, and we shall speak for you. {f}.",
+   "other": "You are in nobody's pocket, so you will be believed. Tell {you} what we have told you: {wish} {f}."
+  },
+  "brought": "You brought {to} the letter from {f}",
+  "fact": "the player brought them the sealed letter from {f}",
+  "read": ". They have read it since; it says: {says} They may speak of it, dodge, or keep it to themselves, and in company they say as little as they can",
+  "unread": ", and they have not read it yet",
+  "sent": "knows their side sent {to} a sealed letter by the player",
+  "closed": "sealed; the player does not know what it says. If they open it, and only then, it reads: {says} The broken seal will show"
+ },
+ "deeds": {
+  "forced": "{you} forced a door at the {place}",
+  "struck": "{you} struck {who}",
+  "beaten": "{you} beat senseless {who}",
+  "killed": "{you} killed {who}",
+  "foughtOff": "{you} knocked down {who}, who had come from {f} to give them a beating",
+  "handed": "{you} found {thing} and handed it to {who}",
+  "stole": "{you} took {thing} from the {piece} at the {place}",
+  "broke": "{you} broke open the {piece} at the {place}",
+  "picked": "{you} was seen picking the lock of the {piece} at the {place}"
+ },
+ "moves": {
+  "hold": [
+   {
+    "text": "{x} walked round {b} twice, counting its windows and writing in a little book"
+   },
+   {
+    "text": "{x} leaned on {who} to hand over the key of {b} to {f}",
+    "alone": "{x} stood outside {b} telling everybody that it belongs to {f}",
+    "loud": true,
+    "about": "who"
+   },
+   {
+    "text": "{x} fixed {sign} to the door of {b}, as the sign of {f}",
+    "loud": true,
+    "mark": "on the door hangs {sign}"
+   },
+   {
+    "text": "{x} carried a chest and a stool into {b} in the name of {f}, and stayed",
+    "loud": true,
+    "mark": "somebody has moved in: a strange chest and stool stand just inside the door"
+   },
+   {
+    "text": "{f} took over {b}; {x} now keeps its door by day",
+    "loud": true,
+    "mark": "the door is kept, and a new hasp has been screwed on"
+   }
+  ],
+  "oust": [
+   {
+    "text": "{x} went from door to door saying that {who} cheats honest people",
+    "loud": true,
+    "about": "who"
+   },
+   {
+    "text": "{x} left {sign} and the word OUT at {b}, where {who} works",
+    "loud": true,
+    "about": "who",
+    "mark": "the word OUT has been daubed here, with {sign}"
+   },
+   {
+    "text": "{x} told everybody that whoever sells {who} so much as a crust will answer to {f}",
+    "loud": true,
+    "about": "who"
+   },
+   {
+    "text": "{x} broke the shutters at {b}, and {who} sat up all night behind a barred door",
+    "loud": true,
+    "about": "who",
+    "mark": "the shutters are smashed, and the splinters are fresh"
+   },
+   {
+    "text": "{who} gave in to {f}, packed up everything and left {b} for {to}",
+    "loud": true,
+    "about": "who",
+    "mark": "the place has been cleared out in a hurry; cart ruts lead away"
+   }
+  ],
+  "grow": [
+   {
+    "text": "{x} measured the ground beside {b} with a knotted string",
+    "mark": "four fresh pegs and a knotted string mark out a plot beside it"
+   },
+   {
+    "text": "{x} made {neighbour} pay double at {b}, for the good of {f}",
+    "loud": true,
+    "about": "neighbour"
+   },
+   {
+    "text": "{x} had a cartload of dressed stone tipped out beside {b}",
+    "loud": true,
+    "mark": "a heap of new dressed stone lies beside it"
+   },
+   {
+    "text": "{x} hung a chain across the way at {b}",
+    "loud": true,
+    "mark": "a heavy chain now hangs across the way here"
+   },
+   {
+    "text": "everybody who passes {b} now pays {f}, who are getting rich on it",
+    "loud": true,
+    "mark": "a board lists new charges, and the paint is still wet"
+   }
+  ]
+ },
+ "events": {
+  "failedAtWork": "{x} tried to press the claims of {f} at {b} and was shouted down by everybody there",
+  "failed": "{x} came to {b} on the business of {f} and was sent off",
+  "failedBy": " by {who}",
+  "failedHurt": ", with a cut head to show for it",
+  "found": "{x} found {target} in the {room} of {b} and took it away under a coat",
+  "foundMark": "the {room} has been turned over, and something small was prised out from where it lay hidden",
+  "searched": "{x} turned over the {room} of {b}, looking for something, and left with nothing",
+  "searchedMark": "everything in the {room} has been pulled about, as if somebody was hunting for something",
+  "brawl": "{x} and {y} came to blows outside {b} over the quarrel between {f} and {enemy}; {loser} came off worse",
+  "brawlSetBack": ", and {enemy} have been set back by it",
+  "brawlMark": "the ground is scuffed, and there is a little blood on the stones",
+  "meeting": "{x} met {y} outside {b} after dark, and each of them looked round first to see that nobody was watching",
+  "sold": "{x} told {side} what had been agreed in private with {you}: \"{what}\""
+ },
+ "noises": {
+  "step": "voices, and something being knocked about",
+  "search": "furniture being dragged and drawers tipped out",
+  "failed": "a sharp quarrel, then a slammed door",
+  "brawl": "shouting and blows",
+  "meeting": "low voices",
+  "sold": "low voices"
+ }
+}

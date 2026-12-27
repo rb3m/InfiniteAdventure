@@ -1,0 +1,48 @@
+{
+ "loose": {
+  "indoors": [
+   "an enamelled tin cup",
+   "a tin coffee pot",
+   "a box of phosphorus matches",
+   "a deck of worn cards",
+   "a tin of beans",
+   "a bent iron nail",
+   "a red cotton bandana",
+   "a chipped stoneware jug",
+   "a pewter spoon",
+   "a brass thimble",
+   "a block of lye soap",
+   "a leather awl"
+  ],
+  "outdoors": [
+   "a rusted iron horseshoe",
+   "a bent iron nail",
+   "a dry pine cone",
+   "a green glass bottle shard",
+   "a bleached rib bone",
+   "a flat red stone",
+   "a fallen hawk feather",
+   "a rusted iron hinge",
+   "an empty brass cartridge",
+   "a carved cottonwood twig"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "A hard blue sky with one cloud in it, going somewhere else.",
+   "feel": "Dry heat presses on the shoulders and tastes of dust."
+  },
+  {
+   "sky": "High thin cloud, like something combed.",
+   "feel": "A steady warm wind that finds its way under every hat."
+  },
+  {
+   "sky": "A yellow haze to the west, low down and growing.",
+   "feel": "Grit between the teeth, and a prickling stillness."
+  },
+  {
+   "sky": "Great white thunderheads piling up over the hills.",
+   "feel": "The air is heavy, and the horses do not like it."
+  }
+ ]
+}

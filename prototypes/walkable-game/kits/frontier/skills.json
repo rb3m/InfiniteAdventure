@@ -1,0 +1,104 @@
+{
+ "fee": 10,
+ "taught": {
+  "barkeeper": {
+   "name": "mixing drinks",
+   "stat": "charm",
+   "what": "pouring, mixing, judging a bottle, and hearing what is not said"
+  },
+  "storekeeper": {
+   "name": "storekeeping",
+   "stat": "wits",
+   "what": "stock, weights, credit, and telling a bad coin from a good one"
+  },
+  "blacksmith": {
+   "name": "smithing",
+   "stat": "might",
+   "what": "heating, shaping and mending iron, and judging how well a thing was forged",
+   "fee": 16
+  },
+  "hostler": {
+   "name": "handling horses",
+   "stat": "charm",
+   "what": "gentling, riding, doctoring and judging horses",
+   "fee": 12
+  },
+  "banker": {
+   "name": "keeping accounts",
+   "stat": "wits",
+   "what": "ledgers, loans and deeds, and spotting a sum that has been tampered with",
+   "fee": 14
+  },
+  "marshal": {
+   "name": "reading tracks",
+   "stat": "wits",
+   "what": "following a trail, and telling how old it is and who made it",
+   "fee": 14
+  },
+  "preacher": {
+   "name": "public speaking",
+   "stat": "charm",
+   "what": "holding a crowd, hymns, and sitting with the sick",
+   "fee": 6
+  },
+  "cook": {
+   "name": "camp cooking",
+   "stat": "wits",
+   "what": "bread, beans, bacon, and feeding forty on not much",
+   "fee": 6
+  },
+  "saddler": {
+   "name": "leather-working",
+   "stat": "wits",
+   "what": "tanning, cutting and stitching leather, and telling what beast a hide came from"
+  },
+  "carpenter": {
+   "name": "felling and carving",
+   "stat": "might",
+   "what": "felling and splitting trees, carving, and knowing timber by its grain",
+   "fee": 8
+  },
+  "rancher": {
+   "name": "herding cattle",
+   "stat": "might",
+   "what": "roping, branding, driving a herd, and reading weather",
+   "fee": 8
+  },
+  "trapper": {
+   "name": "trapping",
+   "stat": "guile",
+   "what": "snares, skinning, moving quietly, and where animals go to drink",
+   "fee": 8
+  },
+  "prospector": {
+   "name": "prospecting",
+   "stat": "wits",
+   "what": "reading rock and gravel, panning, and telling gold from what glitters",
+   "fee": 8
+  },
+  "miner": {
+   "name": "blasting",
+   "stat": "might",
+   "what": "drilling, propping a roof, and powder",
+   "fee": 12
+  },
+  "stage agent": {
+   "name": "sending word",
+   "stat": "wits",
+   "what": "routes, timetables, the telegraph code, and forwarding letters",
+   "fee": 8
+  }
+ },
+ "secret": [
+  {
+   "name": "lock-picking",
+   "stat": "guile",
+   "what": "opening locks quietly without their key, and telling a good lock from a poor one",
+   "fee": 18,
+   "opensLocks": true,
+   "tools": "lockpicks?",
+   "gives": "a roll of bent lockpicks",
+   "words": "lock|burgl|thie[fv]|safe"
+  }
+ ]
+}

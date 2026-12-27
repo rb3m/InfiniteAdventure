@@ -1,0 +1,93 @@
+{
+ "stats": {
+  "might": {
+   "name": "Might",
+   "what": "force, endurance"
+  },
+  "wits": {
+   "name": "Wits",
+   "what": "noticing, knowing, working out"
+  },
+  "charm": {
+   "name": "Charm",
+   "what": "persuading, being liked"
+  },
+  "guile": {
+   "name": "Guile",
+   "what": "sneaking, tricking, quick hands, dodging"
+  }
+ },
+ "folk": {
+  "strong": "blacksmith|woodcutter|charcoal burner|tanner",
+  "arms": {
+   "blacksmith": "a forging hammer",
+   "woodcutter": "a woodcutter's hatchet",
+   "miller": "a heavy fire iron"
+  },
+  "sent": "a hawthorn cudgel",
+  "roving": "shepherd|woodcutter|charcoal burner|turf cutter|tollkeeper|carter"
+ },
+ "home": "parish",
+ "money": "a purse of county silver",
+ "gather": "inn",
+ "refuges": [
+  "ruined watchtower",
+  "forest shrine",
+  "woodcutter's lodge"
+ ],
+ "outOfTheWay": [
+  "heath"
+ ],
+ "style": "A hand-made storybook illustration: loose dark-brown ink line and transparent watercolour washes on cream paper, muted mossy greens, umber and slate, visible brush blooms, gently exaggerated features.",
+ "sounds": [
+  {
+   "near": "smithy",
+   "within": 90,
+   "when": "work",
+   "text": "a hammer at work in the smithy"
+  },
+  {
+   "near": "watermill",
+   "within": 80,
+   "text": "the mill wheel turning over"
+  },
+  {
+   "near": "water",
+   "within": 25,
+   "text": "the creek running over stones"
+  },
+  {
+   "near": "dovecote",
+   "within": 60,
+   "when": "work",
+   "text": "pigeons muttering in the dovecote"
+  },
+  {
+   "near": "byre",
+   "within": 50,
+   "when": "work",
+   "text": "cattle shifting in the byre"
+  },
+  {
+   "near": "inn",
+   "within": 60,
+   "when": "evening",
+   "text": "a mutter of voices from the inn"
+  },
+  {
+   "ground": "forest",
+   "when": "dark",
+   "text": "an owl, a good way off"
+  },
+  {
+   "ground": "forest",
+   "when": "light",
+   "text": "a woodpecker, a good way off"
+  },
+  {
+   "ground": "heath",
+   "text": "wind in the heather"
+  }
+ ],
+ "robbers": "charcoal burner|woodcutter|turf cutter|tanner|tenant farmer"
+}

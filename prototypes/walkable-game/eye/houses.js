@@ -54,7 +54,28 @@ function frame(b, w, d, high) {
   }
 }
 
+/** Posts, a deck and a slanting roof along the front. */
+function porch(b, w, d, high, doorX) {
+  const z = -d / 2 - 1.05, wood = { tint: tint("#b59a78", 1.2) };
+  b.box("timber", w + 0.1, 0.12, 2.1, { y: 0.06, z, ...wood }).box("timber", w + 0.5, 0.08, 2.35, { y: 2.62, z: z - 0.05, rx: -0.14, tint: tint("#8a7762", 1.15) });
+  const n = Math.max(2, Math.round(w / 2.6)); for (let i = 0; i <= n; i++) { const x = -w / 2 + 0.12 + (i * (w - 0.24)) / n; if (Math.abs(x - doorX) > 0.75) b.box("timber", 0.12, 2.5, 0.12, { x, y: 1.25, z: z - 0.95, tint: OAK }); }
+}
+
 const EXTRAS = {
+  porch,
+  /** A board front taller than the house behind it, with a porch below. */
+  front(b, w, d, high, doorX, rise) {
+    porch(b, w, d, high, doorX);
+    const tall = Math.min(rise + 0.75, 2.3), z = -d / 2 - 0.09, wood = tint("#cdb48c", 1.2);
+    b.box("timber", w + 0.24, tall, 0.14, { y: high + tall / 2 - 0.05, z, tint: wood }).box("timber", w + 0.5, 0.16, 0.34, { y: high + tall, z, tint: OAK }).box("timber", w * 0.62, 0.8, 0.06, { y: high + tall * 0.5, z: z - 0.1, tint: tint("#8c3b2c", 1.3), scale: 1 });
+  },
+  headframe(b, w, d, high, doorX, rise) {
+    const x = w / 2 + 1.7, top = high + rise + 2.4;
+    for (const dx of [-1.1, 1.1]) for (const dz of [-1.1, 1.1]) b.box("timber", 0.2, top, 0.2, { x: x + dx * 0.72, y: top / 2, z: dz * 0.72, rz: dx * 0.09, rx: -dz * 0.09, tint: OAK });
+    for (const y of [1.6, 3.4, top - 0.3]) b.box("timber", 2, 0.16, 2, { x, y, tint: tint("#8a7660", 1.1) });
+    b.add(new THREE.TorusGeometry(0.75, 0.07, 6, 22), "iron", { x, y: top + 0.6, tint: IRON }); for (let i = 0; i < 4; i++) b.box("iron", 0.05, 1.45, 0.05, { x, y: top + 0.6, rz: (i * PI) / 4, tint: IRON });
+    b.box("iron", 0.03, top, 0.03, { x, y: top / 2, tint: IRON });
+  },
   sign(b, w, d, high, doorX) { b.box("iron", 0.05, 0.05, 1, { x: doorX + 1, y: 2.75, z: -d / 2 - 0.5 }).box("timber", 0.06, 0.55, 0.75, { x: doorX + 1, y: 2.35, z: -d / 2 - 0.6, tint: tint("#e9c98a", 1.3), scale: 1 }); },
   wheel(b, w, d) {
     const x = w / 2 + 0.75;
@@ -101,11 +122,22 @@ function tower(b, style, w, d, rng) {
   for (let i = 0; i < 16; i++) b.ball(style.wall, rng.between(0.2, 0.55), { x: rng.between(-w, w), y: 0.1, z: rng.pick([-1, 1]) * rng.between(d / 2 + 0.3, d / 2 + 2), sy: 0.7, flat: true, ...wall });
 }
 
+/** A room boarded in between four legs, and a tank on top of them. */
+function tank(b, style, w, d) {
+  const wall = { tint: tint(style.wallTint, 1.15) }, r = Math.min(w, d) * 0.46;
+  b.box(style.wall, w, 3, d, { y: 1.5, ...wall }).box("timber", w + 0.4, 0.2, d + 0.4, { y: 3.1, tint: OAK });
+  for (const x of [-1, 1]) for (const z of [-1, 1]) b.box("timber", 0.3, 5.2, 0.3, { x: x * (w / 2 - 0.1), y: 2.6, z: z * (d / 2 - 0.1), tint: OAK });
+  b.box("timber", w + 0.2, 0.24, d + 0.2, { y: 5.2, tint: OAK }).tube(style.wall, r, r * 0.96, 3, { y: 6.8, sides: 22, tint: tint(style.wallTint, 1.3) });
+  for (const y of [5.7, 6.8, 7.9]) b.tube("iron", r + 0.03, r + 0.03, 0.09, { y, sides: 22, tint: IRON });
+  b.add(new THREE.ConeGeometry(r * 1.12, 1.3, 22), style.roof, { y: 8.9, tint: tint(style.roofTint, 1.2) });
+}
+
 /** Adds one building to a batch already placed at its centre, front to -z. */
 export function house(b, h, style, rng) {
   const { w, d } = h, doorX = h.front.x - w / 2, high = h.upper ? WALL.two : WALL.one, rise = Math.min(d, w) * (style.roof === "thatch" ? 0.56 : 0.46);
   // The base goes down into the ground, which may fall away from a house that stands level.
   if (style.shape === "round") { round(b, style, w); b.tube("ashlar", w / 2, w / 2 + 0.1, 1.5, { y: -0.76, sides: 18, tint: tint("#9c9686") }); }
+  else if (style.shape === "tank") { tank(b, style, w, d); b.box("ashlar", w + 0.1, 1.5, d + 0.1, { y: -0.76, tint: tint("#9c9686") }); }
   else if (style.shape === "tower") { tower(b, style, w, d, rng); b.box("ashlar", w + 0.1, 1.5, d + 0.1, { y: -0.76, tint: tint("#9c9686") }); }
   else {
     const wall = { tint: tint(style.wallTint, 1.15 * rng.between(0.9, 1.08)) }, roof = { tint: tint(style.roofTint, 1.2 * rng.between(0.9, 1.1)) };

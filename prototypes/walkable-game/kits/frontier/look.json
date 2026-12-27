@@ -1,0 +1,251 @@
+{
+ "street": "mud",
+ "ground": {
+  "sea": "#c9b58a",
+  "town": "#c4a57a",
+  "farmland": "#c8b56c",
+  "forest": "#a39a62",
+  "heath": "#c48a5e"
+ },
+ "leaves": {
+  "town": "#8c9158",
+  "farmland": "#b0a45a",
+  "forest": "#4f6b46",
+  "heath": "#8b8f62"
+ },
+ "plants": {
+  "forest": "pine",
+  "heath": "cactus"
+ },
+ "buildings": {
+  "saloon": {
+   "wall": "timber",
+   "wallTint": "#d8a878",
+   "roof": "timber",
+   "roofTint": "#8a7460",
+   "extra": "front",
+   "floor": "timber",
+   "chimneys": 1
+  },
+  "general store": {
+   "wall": "timber",
+   "wallTint": "#c9b48c",
+   "roof": "timber",
+   "roofTint": "#80705c",
+   "extra": "front",
+   "floor": "timber",
+   "chimneys": 1
+  },
+  "farrier's forge": {
+   "wall": "timber",
+   "wallTint": "#8f7a68",
+   "roof": "timber",
+   "roofTint": "#6c5e52",
+   "extra": "anvil",
+   "floor": "mud",
+   "chimneys": 1
+  },
+  "livery stable": {
+   "wall": "timber",
+   "wallTint": "#a86a4e",
+   "roof": "timber",
+   "roofTint": "#75624f",
+   "extra": "hay",
+   "windows": "none",
+   "floor": "mud"
+  },
+  "bank": {
+   "wall": "brick",
+   "wallTint": "#c98a70",
+   "roof": "slate",
+   "roofTint": "#8a8078",
+   "extra": "front",
+   "floor": "ashlar",
+   "chimneys": 1
+  },
+  "jailhouse": {
+   "wall": "timber",
+   "wallTint": "#b9ae98",
+   "roof": "timber",
+   "roofTint": "#6f6253",
+   "extra": "porch",
+   "floor": "timber",
+   "chimneys": 1
+  },
+  "meeting house": {
+   "wall": "timber",
+   "wallTint": "#f4efe2",
+   "roof": "slate",
+   "roofTint": "#6f7478",
+   "extra": "bell",
+   "windows": "tall",
+   "floor": "timber"
+  },
+  "cookhouse": {
+   "wall": "timber",
+   "wallTint": "#bfa07a",
+   "roof": "timber",
+   "roofTint": "#8a8a88",
+   "extra": "porch",
+   "floor": "timber",
+   "chimneys": 2
+  },
+  "saddlery": {
+   "wall": "timber",
+   "wallTint": "#b58a5e",
+   "roof": "timber",
+   "roofTint": "#7a6853",
+   "extra": "front",
+   "floor": "timber"
+  },
+  "carpenter's yard": {
+   "wall": "timber",
+   "wallTint": "#d8bd90",
+   "roof": "timber",
+   "roofTint": "#8c7a60",
+   "extra": "logs",
+   "floor": "timber"
+  },
+  "boarding house": {
+   "wall": "timber",
+   "wallTint": "#c6cdbd",
+   "roof": "timber",
+   "roofTint": "#7a6f63",
+   "extra": "porch",
+   "floor": "timber",
+   "chimneys": 2
+  },
+  "clapboard house": {
+   "wall": "timber",
+   "wallTint": "#c8b496",
+   "roof": "timber",
+   "roofTint": "#80735f",
+   "floor": "timber",
+   "chimneys": 1
+  },
+  "ranch house": {
+   "wall": "timber",
+   "wallTint": "#b8926a",
+   "roof": "timber",
+   "roofTint": "#7d6a55",
+   "extra": "porch",
+   "floor": "timber",
+   "chimneys": 2
+  },
+  "hay barn": {
+   "wall": "timber",
+   "wallTint": "#a8503c",
+   "roof": "timber",
+   "roofTint": "#7c6c5c",
+   "extra": "hay",
+   "windows": "none",
+   "floor": "mud"
+  },
+  "water tower": {
+   "wall": "timber",
+   "wallTint": "#8c7862",
+   "roof": "timber",
+   "roofTint": "#6a5b4c",
+   "shape": "tank",
+   "windows": "none",
+   "floor": "timber"
+  },
+  "bunkhouse": {
+   "wall": "timber",
+   "wallTint": "#a08e78",
+   "roof": "timber",
+   "roofTint": "#6c5f50",
+   "extra": "porch",
+   "floor": "timber",
+   "chimneys": 1
+  },
+  "trapper's cabin": {
+   "wall": "timber",
+   "wallTint": "#8a6a4a",
+   "roof": "timber",
+   "roofTint": "#6d5c48",
+   "extra": "hides",
+   "floor": "mud",
+   "chimneys": 1
+  },
+  "lumber camp": {
+   "wall": "timber",
+   "wallTint": "#c09a6a",
+   "roof": "timber",
+   "roofTint": "#7b6a52",
+   "extra": "logs",
+   "floor": "timber",
+   "chimneys": 1
+  },
+  "prospector's shack": {
+   "wall": "timber",
+   "wallTint": "#a59682",
+   "roof": "timber",
+   "roofTint": "#756858",
+   "windows": "none",
+   "floor": "mud",
+   "chimneys": 1
+  },
+  "old mission": {
+   "wall": "plaster",
+   "wallTint": "#ead9b8",
+   "roof": "slate",
+   "roofTint": "#b5764e",
+   "extra": "bell",
+   "windows": "tall",
+   "floor": "ashlar"
+  },
+  "burnt-out fort": {
+   "wall": "timber",
+   "wallTint": "#4a423c",
+   "roof": "timber",
+   "roofTint": "#3a342f",
+   "shape": "tower",
+   "windows": "none",
+   "floor": "mud"
+  },
+  "line shack": {
+   "wall": "timber",
+   "wallTint": "#a08c74",
+   "roof": "timber",
+   "roofTint": "#6e6152",
+   "windows": "none",
+   "floor": "mud",
+   "chimneys": 1
+  },
+  "mine head": {
+   "wall": "timber",
+   "wallTint": "#94806a",
+   "roof": "timber",
+   "roofTint": "#665a4c",
+   "extra": "headframe",
+   "windows": "none",
+   "floor": "mud"
+  },
+  "stage station": {
+   "wall": "plaster",
+   "wallTint": "#dcb58c",
+   "roof": "timber",
+   "roofTint": "#8a765c",
+   "extra": "porch",
+   "floor": "mud",
+   "chimneys": 1
+  }
+ },
+ "cloth": {
+  "white": "#e6e0d0",
+  "cream": "#e4d8b8",
+  "striped": "#c9c2b0",
+  "grey": "#85847e",
+  "black": "#2b2928",
+  "brown": "#6e5138",
+  "tan": "#b08e62",
+  "red": "#9c3a2c",
+  "rust": "#9a4a2f",
+  "faded-blue": "#6c7f93",
+  "ochre": "#b98a3a",
+  "burgundy": "#6e2530",
+  "olive": "#6f6d42",
+  "floury": "#e6e0d0"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "ground": {
+  "town": {
+   "look": "Low roofs huddled along wet cobbles, with smoke lying flat over them and shutters closed against the damp."
+  },
+  "farmland": {
+   "name": "the far fields"
+  },
+  "forest": {
+   "name": "the wild woods"
+  },
+  "heath": {
+   "name": "the wide moor"
+  },
+  "sea": {
+   "name": "the open sea",
+   "look": "Grey water to the edge of the sky, heaving slowly, with a smell of salt and weed."
+  }
+ },
+ "water": {
+  "creek": "a nameless beck",
+  "lake": "a still, dark tarn",
+  "sea": "the grey sea"
+ },
+ "towns": {
+  "starts": [
+   "Ash",
+   "Black",
+   "Cold",
+   "Dun",
+   "Elder",
+   "Fen",
+   "Grim",
+   "Hollow",
+   "Kirk",
+   "Long",
+   "Mere",
+   "Nether",
+   "Otter",
+   "Raven",
+   "Salt",
+   "Stone",
+   "Thorn",
+   "Wether",
+   "Whin",
+   "Wolf"
+  ],
+  "ends": [
+   "by",
+   "combe",
+   "den",
+   "dyke",
+   "field",
+   "garth",
+   "ham",
+   "hurst",
+   "ley",
+   "mere",
+   "mouth",
+   "ridge",
+   "stead",
+   "thwaite",
+   "wick",
+   "worth"
+  ]
+ }
+}

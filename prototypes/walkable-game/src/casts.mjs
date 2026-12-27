@@ -63,6 +63,19 @@ export function plainFolk(g, id) {
   });
 }
 
+/** The same for a first town and the land round it, in a world that nobody has written people for. */
+export function plainFirst({ folk, life }, ground, seed) {
+  const [mine] = life.player.name.split(" "); // Nobody here goes by the name the player starts with.
+  const work = { ...folk.trades, ...folk.outlying }, rng = random(seed, "first folk"), kinds = [...new Map(ground.buildings.map((b) => [b.kind, b.ground]))].filter(([k]) => work[k]); // One for every kind of house that somebody works in.
+  const names = random(seed, "names").shuffle(["women", "men"].flatMap((sex) => folk[sex].filter((a) => a !== mine).map((a) => ({ sex: sex === "women" ? "woman" : "man", a })))).slice(0, kinds.length), surnames = random(seed, "surnames").shuffle(folk.surnames);
+  return kinds.slice(0, names.length).map(([kind, land], i) => ({ ...someone(folk, work[kind], kind, i, rng), sex: names[i].sex, name: `${names[i].a} ${surnames[i % surnames.length]}`, ground: land }));
+}
+/** Somebody by their work, with a habit, a wish and clothes out of the world's lists. */
+function someone(folk, { role, wears, hat }, kind, i, rng) {
+  const pick = (list) => list[(i + rng.whole(0, list.length - 1)) % list.length], colour = pick(Object.keys(folk.colours));
+  return { role, manner: pick(folk.manners), ground: "town", age: rng.pick(["young", "middle", "middle", "old"]), wears: wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat, home: kind, work: kind, evenings_at_inn: rng() < 0.6, wants: pick(folk.wants), gait: pick(folk.gaits) };
+}
+
 /** Two towns a very long way apart may have somebody of one name. Whoever is met second goes by their town as well. */
 const named = (g, id, people) => people.map((p) => (g.S.people[p.name] ? { ...p, name: `${p.name} of ${g.ground.wild.townName(id)}` } : p));
 

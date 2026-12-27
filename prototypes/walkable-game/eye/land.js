@@ -32,7 +32,7 @@ function groundMaterial(hex, tiles, look) {
   const { grass, mud, cobble } = tiles, m = new THREE.MeshStandardMaterial({ map: grass.map, normalMap: grass.normalMap, roughness: 0.95 });
   const shade = (kind) => new THREE.Color(look.ground[kind] ?? SAND), near = [0, 1, 2, 3, 4, 5].map((i) => { const a = (i * Math.PI) / 3, d = [Math.cos(a), Math.sin(a)], n = hex.neighbours.find((o) => (o.centre[0] - hex.centre[0]) * d[0] + (o.centre[1] - hex.centre[1]) * d[1] > 400); return shade(n?.kind ?? hex.kind); }), low = hex.isShore ? 0 : hex.pool?.level ?? -1000;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { mask: { value: (m.userData.mask = maskOf(hex)) }, sand: { value: new THREE.Color(SAND) }, low: { value: low }, mudMap: { value: mud.map }, cobbleMap: { value: cobble.map }, own: { value: shade(hex.kind) }, near: { value: near }, centre: { value: new THREE.Vector2(...hex.centre) } });
+    Object.assign(s.uniforms, { mask: { value: (m.userData.mask = maskOf(hex)) }, sand: { value: new THREE.Color(SAND) }, low: { value: low }, mudMap: { value: mud.map }, cobbleMap: { value: (tiles[look.street] ?? cobble).map }, own: { value: shade(hex.kind) }, near: { value: near }, centre: { value: new THREE.Vector2(...hex.centre) } });
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround; varying float vHigh;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position.xz; vHigh = position.y;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vGround; varying float vHigh; uniform vec3 sand; uniform float low; uniform sampler2D mask, mudMap, cobbleMap; uniform vec3 own; uniform vec3 near[6]; uniform vec2 centre;")
@@ -133,7 +133,7 @@ export class Land {
     const height = (x, z) => this.height(x, z);
 
     const batch = new Batch((name) => this.surface(name));
-    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? this.look.buildings["labourer's cottage"], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
+    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
     for (const y of hex.yards) this.#yard(batch, y);
     for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
     // A bridge or a stretch of creek belongs to the hex its middle is in, whose heights are here already.

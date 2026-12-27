@@ -9,10 +9,11 @@ import { presentAt, whereIs } from "../src/people.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { coinsIn, shopsHere, shopView } from "../src/trade.mjs";
 import { bankHere } from "../src/trade.mjs";
+import { worldNamed } from "../src/kits.mjs";
 import { look, view } from "../src/view.mjs";
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-export const content = Object.fromEntries(Object.entries(load("../data/alderweir.world.json")).map(([part, path]) => [part, load(`../${path}`)]));
+export const content = worldNamed("alderweir");
 
 /** Sends somebody as the game does, to a player who was seen just now, and has them there at once: for tests of why people come, not how. */
 export function callAtOnce(g) { const { S } = g; S.sent = null; for (const p of Object.values(S.people)) p.errand = null; S.lastSeen = { at: g.spot(), min: S.min }; g.meetAtOnce(); }

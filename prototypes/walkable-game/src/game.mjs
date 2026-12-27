@@ -15,7 +15,7 @@ import { DEFAULT, Message, message, storyWords } from "./words.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
-import { castsOf, settleTowns, townAt } from "./casts.mjs";
+import { castsOf, plainFirst, settleTowns, townAt } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
 import { bank, buy, canPayOff, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
@@ -34,19 +34,19 @@ export class Game {
     if (saved && !saved.S) throw new Error("that is not a saved game");
     const S = saved?.S ?? null;
     Object.assign(this, content);
-    /** The people and factions the world was written with: those of the first town and the land round it. */
-    this.first = data;
     this.seed = S?.seed ?? seed;
     /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
     this.say = storyWords(this.language?.code ?? DEFAULT);
     /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
     const { full, shown } = namer(this.language?.names, this.say);
     this.named = full; this.shown = shown;
-    this.ground = new Ground(this.recipe, this.seed, { ...this.wild, houses: this.folk?.houses }, S && !S.rules ? null : new Set([...data.people.flatMap((p) => [p.home, p.work]), ...data.factions.map((f) => f.target)]));
+    this.ground = new Ground(this.recipe, this.seed, { ...this.wild, houses: this.folk?.houses }, S && !S.rules ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]));
+    /** The people and factions the world was written with: those of the first town and the land round it. If nobody wrote any, plain folk. */
+    this.first = data ?? { people: this.folk ? plainFirst(this, this.ground, this.seed) : [], factions: [] };
     this.ground.routes = new Routes(this.ground);
     this.holding = new Holding(this.ground, content.holding, this.seed);
     // None of these has to be there: a world may ask nothing of the player, have lost nothing, and have no factions at all.
-    this.thingName = data.factions.find((f) => f.goal === "find")?.target ?? null;
+    this.thingName = this.first.factions.find((f) => f.goal === "find")?.target ?? null;
     this.past = saved?.past ?? [];
     this.log = [];
     /** What code has to tell of a fight, until it is written down. */

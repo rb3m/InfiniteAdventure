@@ -1,0 +1,387 @@
+{
+ "women": [
+  "Abigail",
+  "Ada",
+  "Belle",
+  "Clara",
+  "Consuelo",
+  "Cora",
+  "Della",
+  "Effie",
+  "Esperanza",
+  "Etta",
+  "Fern",
+  "Hattie",
+  "Ida",
+  "Jessamine",
+  "Josefa",
+  "Lottie",
+  "Lucinda",
+  "Mae",
+  "Minerva",
+  "Opal",
+  "Pearl",
+  "Rosalía",
+  "Ruth",
+  "Sadie",
+  "Temperance",
+  "Willa"
+ ],
+ "men": [
+  "Amos",
+  "Asa",
+  "Boone",
+  "Calvin",
+  "Cole",
+  "Dutch",
+  "Eli",
+  "Emmett",
+  "Ezra",
+  "Frank",
+  "Gideon",
+  "Hank",
+  "Ignacio",
+  "Jeb",
+  "Jesse",
+  "Jubal",
+  "Lucius",
+  "Mateo",
+  "Moses",
+  "Nate",
+  "Otis",
+  "Ramón",
+  "Silas",
+  "Thaddeus",
+  "Wes",
+  "Zeke"
+ ],
+ "surnames": [
+  "Abbott",
+  "Ballard",
+  "Barlow",
+  "Boggs",
+  "Callahan",
+  "Cantrell",
+  "Castillo",
+  "Cobb",
+  "Crockett",
+  "Dalton",
+  "Dawes",
+  "Delgado",
+  "Doyle",
+  "Fairchild",
+  "Finch",
+  "Garrett",
+  "Goodnight",
+  "Hardin",
+  "Hatch",
+  "Hollister",
+  "Ibarra",
+  "Jessup",
+  "Kincaid",
+  "Lindqvist",
+  "Lockhart",
+  "Maddox",
+  "McCready",
+  "Mercer",
+  "Navarro",
+  "Oakes",
+  "Pickett",
+  "Quarles",
+  "Rawlins",
+  "Sandoval",
+  "Starling",
+  "Tate",
+  "Tully",
+  "Underhill",
+  "Vance",
+  "Whitfield"
+ ],
+ "trades": {
+  "saloon": {
+   "role": "barkeeper",
+   "calling": "host",
+   "wears": [
+    "{colour} satin waistcoat",
+    "white cotton shirt with sleeve garters"
+   ],
+   "hat": null
+  },
+  "general store": {
+   "role": "storekeeper",
+   "calling": "store",
+   "wears": [
+    "long {colour} canvas apron",
+    "striped cotton shirt"
+   ],
+   "hat": null
+  },
+  "farrier's forge": {
+   "role": "blacksmith",
+   "calling": "smith",
+   "wears": [
+    "scorched {colour} leather apron",
+    "grey flannel undershirt"
+   ],
+   "hat": null
+  },
+  "livery stable": {
+   "role": "hostler",
+   "calling": "horses",
+   "wears": [
+    "{colour} denim overalls",
+    "sweat-stained felt hat"
+   ],
+   "hat": "brim"
+  },
+  "bank": {
+   "role": "banker",
+   "calling": "money",
+   "wears": [
+    "pressed {colour} wool suit",
+    "black bowler hat"
+   ],
+   "hat": "brim"
+  },
+  "jailhouse": {
+   "role": "marshal",
+   "calling": "law",
+   "wears": [
+    "{colour} wool vest with a tin star",
+    "wide felt hat"
+   ],
+   "hat": "brim"
+  },
+  "meeting house": {
+   "role": "preacher",
+   "calling": "faith",
+   "wears": [
+    "long {colour} wool coat",
+    "flat black hat"
+   ],
+   "hat": "brim"
+  },
+  "cookhouse": {
+   "role": "cook",
+   "calling": "baker",
+   "wears": [
+    "floury {colour} cotton apron",
+    "knitted cap"
+   ],
+   "hat": "cap"
+  },
+  "saddlery": {
+   "role": "saddler",
+   "calling": "leather",
+   "wears": [
+    "oil-dark {colour} leather apron",
+    "rolled flannel sleeves"
+   ],
+   "hat": null
+  },
+  "carpenter's yard": {
+   "role": "carpenter",
+   "calling": "wright",
+   "wears": [
+    "dusty {colour} canvas coat",
+    "round-crowned hat"
+   ],
+   "hat": "brim"
+  },
+  "boarding house": {
+   "role": "landlady",
+   "calling": "cloth",
+   "wears": [
+    "{colour} calico dress",
+    "cotton shawl scarf"
+   ],
+   "hat": "scarf"
+  },
+  "clapboard house": {
+   "role": "teamster",
+   "calling": "hand",
+   "wears": [
+    "patched {colour} flannel shirt",
+    "battered felt hat"
+   ],
+   "hat": "brim"
+  }
+ },
+ "outlying": {
+  "ranch house": {
+   "role": "rancher",
+   "calling": "farmer",
+   "wears": [
+    "{colour} wool vest over a clean shirt",
+    "broad cream felt hat"
+   ],
+   "hat": "brim"
+  },
+  "bunkhouse": {
+   "role": "cowhand",
+   "calling": "dairy",
+   "wears": [
+    "{colour} denim shirt and leather chaps",
+    "dusty felt hat"
+   ],
+   "hat": "brim"
+  },
+  "water tower": {
+   "role": "windmill hand",
+   "calling": "birds",
+   "wears": [
+    "{colour} canvas overalls",
+    "cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "trapper's cabin": {
+   "role": "trapper",
+   "calling": "wood",
+   "wears": [
+    "fringed {colour} buckskin coat",
+    "fur cap"
+   ],
+   "hat": "cap"
+  },
+  "lumber camp": {
+   "role": "lumberjack",
+   "calling": "burner",
+   "wears": [
+    "{colour} checked wool shirt",
+    "knitted cap"
+   ],
+   "hat": "cap"
+  },
+  "prospector's shack": {
+   "role": "prospector",
+   "calling": "digger",
+   "wears": [
+    "{colour} long underwear and braces",
+    "shapeless felt hat"
+   ],
+   "hat": "brim"
+  },
+  "old mission": {
+   "role": "mission brother",
+   "calling": "hermit",
+   "wears": [
+    "coarse {colour} wool robe",
+    "rope belt"
+   ],
+   "hat": null
+  },
+  "mine head": {
+   "role": "miner",
+   "calling": "miner",
+   "wears": [
+    "dust-caked {colour} canvas coat",
+    "leather cap"
+   ],
+   "hat": "cap"
+  },
+  "stage station": {
+   "role": "stage agent",
+   "calling": "office",
+   "wears": [
+    "{colour} serge jacket with brass buttons",
+    "peaked cap"
+   ],
+   "hat": "cap"
+  },
+  "line shack": {
+   "role": "line rider",
+   "calling": "herder",
+   "wears": [
+    "{colour} oilskin duster",
+    "wide felt hat"
+   ],
+   "hat": "brim"
+  }
+ },
+ "colours": {
+  "rust": "#9a4a2f",
+  "faded-blue": "#6c7f93",
+  "tan": "#b08e62",
+  "ochre": "#b98a3a",
+  "brown": "#6e5138",
+  "burgundy": "#6e2530",
+  "black": "#2b2928",
+  "grey": "#85847e",
+  "olive": "#6f6d42"
+ },
+ "manners": [
+  "pushes the hat back with one finger",
+  "spits, politely, to one side",
+  "talks to the horse first",
+  "rolls a cigarette and forgets to light it",
+  "says nothing for a good while, and then all of it",
+  "squints at the hills as if they owed money",
+  "hooks both thumbs in the belt",
+  "calls everybody friend",
+  "turns a coin over and over",
+  "sweeps where it is already swept",
+  "answers a question with a story",
+  "never sits with their back to a door"
+ ],
+ "wants": [
+  "Rain.",
+  "A letter from back east.",
+  "To strike it, just once.",
+  "A headstone for a brother, with the name spelt right.",
+  "To see the ocean before they die.",
+  "A good dog.",
+  "To be called by their first name.",
+  "A school.",
+  "To pay off the mule.",
+  "One night without wind.",
+  "A tooth pulled by somebody who knows how.",
+  "To hear a proper orchestra."
+ ],
+ "gaits": [
+  "boots on boards, in no hurry",
+  "a jingle of spurs, coming on",
+  "a quick light step and a swish of cotton",
+  "a slow tread and a wheeze",
+  "bow-legged steps in the dust",
+  "a stride, a stop, and a stride"
+ ],
+ "houses": {
+  "starts": [
+   "Adobe",
+   "Antelope",
+   "Badger",
+   "Buckskin",
+   "Buzzard",
+   "Coyote",
+   "Dogwood",
+   "Elk",
+   "Gunsight",
+   "Hackberry",
+   "Juniper",
+   "Lantern",
+   "Mesquite",
+   "Mustang",
+   "Owl",
+   "Pinto",
+   "Rattler",
+   "Sage",
+   "Tumbleweed",
+   "Wagon"
+  ],
+  "ends": [
+   " Bend",
+   " Butte",
+   " Draw",
+   " Flat",
+   " Hill",
+   " Ridge",
+   " Rock",
+   " Run",
+   " Slope",
+   " Spur",
+   " Trace",
+   " View"
+  ]
+ }
+}

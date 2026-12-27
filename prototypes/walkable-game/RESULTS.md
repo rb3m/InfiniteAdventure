@@ -346,3 +346,12 @@ What somebody says, what they mean and what they do can be three things, and onl
   seen the last round. One thing is meant: whoever saw the player at a door will look inside it.
 - **Checked:** some 5,200 moves on 60 journeys between towns, with nothing broken; the slowest move took 0.8 s with six of them running at once. Oakhaven Shire looked at in the browser.
 - **Not tried:** agy with the new people. Each one the player talks to is painted by Codex, as in Weirford.
+
+## Kits, and the frontier (2026-12-27, no model calls)
+- **Alderweir is now a kit and a story.** Its land, houses, goods, clothes and names are `kits/old-country`; what is left in `data/` is its own. It plays the same: twelve games of the same moves, played in the old code and the new, came out identical.
+- **The second kit is the frontier:** 24 kinds of building, 33 new objects drawn by hand, its own trades, prices, recipes, skills and names, dirt streets, pines and cactus.
+- **Any part may come from either kit,** and single houses from one may stand in the other's town. A world that nobody has written people for gets plain folk, one for every kind of house with a trade.
+- **Checked:** 200 worlds mixed at random, with nothing unpriced, undrawn, unstaffed or impossible to come by, and test E's promises kept in the 12 that were looked at in full.
+- **Found on the way:** a traveller with the same name as the carpenter, two kits teaching one skill, and recipes for things whose stuff grew only in the other kit.
+- **Codex** found eleven faults, then three more in the mending. All are mended but one, which is for step 4: a world made only of kits changes if its kit does, so creation must write the whole world down. It has not seen the last round, nor the dirt streets and lower house fronts that came after it.
+- **Looked at in the browser:** three of the five mixed worlds properly and the fifth only up against a wall, a barroom, a mine, a mission and a water tower. **Not tried:** agy in a mixed world, and the frontier in Spanish.

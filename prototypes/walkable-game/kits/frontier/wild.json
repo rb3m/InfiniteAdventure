@@ -1,0 +1,65 @@
+{
+ "ground": {
+  "town": {
+   "look": "One street and the backs of its houses, with washing out and dogs asleep in the shade."
+  },
+  "farmland": {
+   "name": "the open range"
+  },
+  "forest": {
+   "name": "the high pines"
+  },
+  "heath": {
+   "name": "the badlands"
+  },
+  "sea": {
+   "name": "the ocean",
+   "look": "Long grey swells coming in from nowhere, and a wind that smells of kelp."
+  }
+ },
+ "water": {
+  "creek": "a nameless branch",
+  "lake": "a still brown lake",
+  "sea": "the ocean"
+ },
+ "towns": {
+  "starts": [
+   "Bitter",
+   "Broken",
+   "Cinder",
+   "Copper",
+   "Cotton",
+   "Dry",
+   "Dusty",
+   "Eagle",
+   "Gila",
+   "Lone",
+   "Mule",
+   "Painted",
+   "Prairie",
+   "Red",
+   "Rusty",
+   "Silver",
+   "Spring",
+   "Sweet",
+   "Three",
+   "Widow"
+  ],
+  "ends": [
+   " Bluff",
+   " Bow",
+   " Creek",
+   " Crossing",
+   " Falls",
+   " Forks",
+   " Gap",
+   " Gulch",
+   " Hollow",
+   " Junction",
+   " Mesa",
+   " Pass",
+   " Springs",
+   " Wells"
+  ]
+ }
+}

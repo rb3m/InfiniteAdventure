@@ -1,13 +1,65 @@
 {
- "recipe": "../walkable-tests/telling/forest.recipe.json",
- "life": "../walkable-tests/telling/forest.life.json",
+ "kit": "old-country",
+ "recipe": {
+  "region": {
+   "name": "Alderweir",
+   "sentence": "A rain-soaked old forest of mossy boulders and alder thickets, split by a dark creek and a damp mill town.",
+   "creek": {
+    "name": "Siltbeck"
+   },
+   "beyond": [
+    "The Salt Fens",
+    "Cinderwold",
+    "Barrowdown",
+    "Oakhaven Shire"
+   ]
+  },
+  "kinds": {
+   "town": {
+    "name": "Weirford"
+   },
+   "farmland": {
+    "name": "Siltmead"
+   },
+   "forest": {
+    "name": "The Dripwood"
+   },
+   "heath": {
+    "name": "Miremoor"
+   }
+  }
+ },
+ "life": {
+  "player": {
+   "name": "Tomas Finch",
+   "who": "A county surveyor sent to redraw the parish bounds after a winter flood shifted the creek.",
+   "carries": [
+    "a tin tallow lantern",
+    "a folded linen map",
+    "a stub of graphite",
+    "a horn-handled pocketknife"
+   ]
+  }
+ },
  "data": "data/alderweir.json",
- "things": "data/things.json",
  "story": "data/alderweir.story.json",
- "holding": "data/holding.json",
- "trade": "data/alderweir.trade.json",
- "skills": "data/alderweir.skills.json",
- "making": "data/alderweir.making.json",
- "wild": "data/alderweir.wild.json",
- "folk": "data/alderweir.folk.json"
+ "skills": {
+  "own": [
+   {
+    "name": "measuring land",
+    "stat": "wits",
+    "what": "judging distances, heights, slopes and boundaries, by eye or with a line"
+   },
+   {
+    "name": "drawing plans",
+    "stat": "wits",
+    "what": "drawing maps, plans and likenesses, and seeing what is wrong with somebody else's"
+   },
+   {
+    "name": "reading old papers",
+    "stat": "wits",
+    "what": "old maps, deeds, boundary marks and bad handwriting, and what has changed since"
+   }
+  ]
+ }
 }

@@ -1,0 +1,1176 @@
+{
+ "region": {
+  "creek": {
+   "look": "Shallow brown water over red gravel, warm at the edges, between banks cut by hooves.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "stage road",
+   "look": "Two pale ruts in the dust, with a strip of dry grass between."
+  },
+  "path": {
+   "kind": "cattle trail",
+   "look": "A trodden line no wider than a cow, winding round every bush."
+  },
+  "bridge": {
+   "kind": "plank wagon bridge",
+   "look": "Heavy planks on driven piles, patched, and loud underfoot."
+  },
+  "footbridge": {
+   "kind": "log footbridge",
+   "look": "One flattened log and a rope to hold."
+  }
+ },
+ "kinds": {
+  "town": {
+   "look": "Raw pine boards, false fronts, wheel-rutted dust, and a smell of horses and hot tar.",
+   "trees": 0.06,
+   "thickets": 0.12,
+   "rocks": 0.2,
+   "buildings": [
+    {
+     "kind": "saloon",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "Swing doors, smoke-browned boards, a long mirror gone cloudy, and sawdust on the floor.",
+     "rooms": [
+      "barroom",
+      "card room",
+      "saloon kitchen"
+     ],
+     "upper": [
+      "lodging room",
+      "landing room"
+     ],
+     "upper_chance": 1.0,
+     "cellar_chance": 0.7,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "general store",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Shelves to the ceiling, a smell of coffee and harness oil, and a stove that is never quite out.",
+     "rooms": [
+      "store front",
+      "stockroom"
+     ],
+     "upper": [
+      "storekeeper's rooms"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "farrier's forge",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Heat-warped planks, a brick chimney, and iron scale trodden into packed dirt.",
+     "rooms": [
+      "shoeing floor",
+      "iron store"
+     ],
+     "upper": [
+      "farrier's loft"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "livery stable",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Gapped boards striped with light, trampled straw, and the shift and stamp of horses.",
+     "rooms": [
+      "horse stalls",
+      "tack room"
+     ],
+     "upper": [
+      "hay loft"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "bank",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Brick to the second storey, brass rails, green shades, and a floor that shows every boot.",
+     "rooms": [
+      "banking hall",
+      "vault room"
+     ],
+     "upper": [
+      "banker's office"
+     ],
+     "upper_chance": 0.8,
+     "cellar_chance": 0.4,
+     "yard_chance": 0.2
+    },
+    {
+     "kind": "jailhouse",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Squared logs under old whitewash, a barred window, and a stove with a coffee pot on it.",
+     "rooms": [
+      "marshal's office",
+      "cell room"
+     ],
+     "upper": [
+      "marshal's bunk room"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "meeting house",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "White clapboard, plain glass, hard benches, and a bell bought by subscription.",
+     "rooms": [
+      "meeting hall",
+      "book room"
+     ],
+     "upper": [
+      "belfry room"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "cookhouse",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Tin walls beaded with steam, long tables, and bread enough for forty.",
+     "rooms": [
+      "mess room",
+      "cook's kitchen"
+     ],
+     "upper": [
+      "cook's room"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "saddlery",
+     "how_many": "one",
+     "size": [
+      10,
+      7
+     ],
+     "look": "Hides on every nail, neat curls of leather underfoot, and a smell of wax and oil.",
+     "rooms": [
+      "saddle shop",
+      "cutting room"
+     ],
+     "upper": [
+      "tan loft"
+     ],
+     "upper_chance": 0.6,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "carpenter's yard",
+     "how_many": "one",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Planed boards, stacked window frames, and a row of plain coffins, all one size.",
+     "rooms": [
+      "joinery",
+      "board store"
+     ],
+     "upper": [
+      "drawing loft"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.9
+    },
+    {
+     "kind": "boarding house",
+     "how_many": "few",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Peeling paint, lace at one window only, and a list of rules nailed up inside the door.",
+     "rooms": [
+      "front parlour",
+      "boarders' table"
+     ],
+     "upper": [
+      "boarders' room",
+      "corner room"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.4
+    },
+    {
+     "kind": "clapboard house",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Unpainted boards, a tin stovepipe, flour-sack curtains, and a rain barrel gone dry.",
+     "rooms": [
+      "front room",
+      "back kitchen"
+     ],
+     "upper": [
+      "attic room"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.5
+    }
+   ],
+   "open": [
+    {
+     "kind": "dusty square",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Hoof-pocked dust, a flagpole, and wheel tracks crossing every way at once.",
+     "holds": [
+      "timber hitching post",
+      "plank horse trough",
+      "tall bare flag post"
+     ]
+    },
+    {
+     "kind": "stock pens",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Split rails, churned dirt, and a chute that leads up to nothing.",
+     "holds": [
+      "split-rail loading post",
+      "salt block stone"
+     ]
+    },
+    {
+     "kind": "wagon yard",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Grease-dark ground, spare wheels, and a tongue propped on a barrel.",
+     "holds": [
+      "canvas-topped wagon",
+      "stacked wheel stump",
+      "tar barrel"
+     ]
+    },
+    {
+     "kind": "burying ground",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Leaning boards, sun-split and hard to read, inside a wire fence.",
+     "holds": [
+      "weathered grave marker stone",
+      "lone cottonwood stump"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "look": "Pale grass bent all one way, wire fence, and cattle like scattered stones.",
+   "trees": 0.06,
+   "thickets": 0.18,
+   "rocks": 0.15,
+   "buildings": [
+    {
+     "kind": "ranch house",
+     "how_many": "few",
+     "size": [
+      13,
+      9
+     ],
+     "look": "A long low roof, a porch worn hollow at the steps, and antlers over the door.",
+     "rooms": [
+      "ranch hall",
+      "ranch kitchen",
+      "cold pantry"
+     ],
+     "upper": [
+      "rancher's bedroom",
+      "spare room"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.5,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "hay barn",
+     "how_many": "few",
+     "size": [
+      15,
+      10
+     ],
+     "look": "Red paint gone to rust, swallows, and hay to the rafters.",
+     "rooms": [
+      "wagon floor",
+      "feed room"
+     ],
+     "upper": [
+      "barn loft"
+     ],
+     "upper_chance": 0.9,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "water tower",
+     "how_many": "one",
+     "size": [
+      7,
+      7
+     ],
+     "look": "A tarred tank on legs of timber, dripping, with a pump room boarded in below.",
+     "rooms": [
+      "pump room"
+     ],
+     "upper": [
+      "tank landing"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.2
+    },
+    {
+     "kind": "bunkhouse",
+     "how_many": "many",
+     "size": [
+      11,
+      7
+     ],
+     "look": "Tar paper, tin cans, eight bunks, and a horseshoe nailed up the right way.",
+     "rooms": [
+      "bunk room",
+      "wash room"
+     ],
+     "upper": [
+      "bunk loft"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.5
+    }
+   ],
+   "open": [
+    {
+     "kind": "grazing flat",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Cropped grass, dried dung, and one bare patch where they all lie down.",
+     "holds": [
+      "bleached cattle skull",
+      "tin salt trough"
+     ]
+    },
+    {
+     "kind": "corral",
+     "size": [
+      16,
+      16
+     ],
+     "look": "A ring of rails round trodden dust, with a post in the middle.",
+     "holds": [
+      "snubbing post",
+      "leaning rail post"
+     ]
+    },
+    {
+     "kind": "stock pond",
+     "size": [
+      12,
+      10
+     ],
+     "look": "Brown water, cracked mud, and tracks of everything that drinks.",
+     "holds": [
+      "sunken fence post",
+      "dead willow trunk"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "look": "Tall straight pines, red bark, dry needles underfoot, and a wind that never quite stops.",
+   "trees": 0.85,
+   "thickets": 0.25,
+   "rocks": 0.35,
+   "buildings": [
+    {
+     "kind": "trapper's cabin",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "Whole logs, moss between them, and pelts stretched on the door.",
+     "rooms": [
+      "trap room",
+      "pelt room"
+     ],
+     "upper": [
+      "sleeping shelf"
+     ],
+     "upper_chance": 0.2,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.6
+    },
+    {
+     "kind": "lumber camp",
+     "how_many": "few",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Slab walls, pitch, sawdust drifted like snow, and boots by the stove.",
+     "rooms": [
+      "camp room",
+      "saw shed"
+     ],
+     "upper": [
+      "camp loft"
+     ],
+     "upper_chance": 0.4,
+     "cellar_chance": 0.05,
+     "yard_chance": 0.8
+    },
+    {
+     "kind": "prospector's shack",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "Boards from three other buildings, a door that sticks, and hope.",
+     "rooms": [
+      "claim room"
+     ],
+     "upper": [
+      "shack loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "old mission",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Thick mud walls, a cracked bell, and a garden gone wild inside the wall.",
+     "rooms": [
+      "mission hall",
+      "brothers' cell"
+     ],
+     "upper": [
+      "bell loft room"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "burnt-out fort",
+     "how_many": "one",
+     "size": [
+      8,
+      8
+     ],
+     "look": "Charred posts, a chimney standing on its own, and lead still in the walls.",
+     "rooms": [
+      "guard post"
+     ],
+     "upper": [
+      "lookout platform"
+     ],
+     "upper_chance": 0.7,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.3
+    }
+   ],
+   "open": [
+    {
+     "kind": "felled clearing",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Stumps, chips, and one great log nobody could move.",
+     "holds": [
+      "fallen pine trunk",
+      "sawing trestle"
+     ]
+    },
+    {
+     "kind": "camp ring",
+     "size": [
+      12,
+      12
+     ],
+     "look": "A ring of blackened stones, tin cans, and flattened grass.",
+     "holds": [
+      "blackened fire stone",
+      "split-log bench"
+     ]
+    },
+    {
+     "kind": "claim stake",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Turned gravel, a broken sluice, and a board with a name on it.",
+     "holds": [
+      "broken sluice trough",
+      "claim marker stone"
+     ]
+    },
+    {
+     "kind": "high rock",
+     "size": [
+      14,
+      14
+     ],
+     "look": "Bare warm stone above the trees, scratched with initials.",
+     "holds": [
+      "balanced boulder",
+      "scratched slate slab"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "look": "Red dust, grey scrub, flat-topped hills far off, and heat standing over all of it.",
+   "trees": 0.12,
+   "thickets": 0.35,
+   "rocks": 0.7,
+   "buildings": [
+    {
+     "kind": "line shack",
+     "how_many": "few",
+     "size": [
+      7,
+      6
+     ],
+     "look": "One room against the wind: a stove, a bunk, and a tally cut in the doorpost.",
+     "rooms": [
+      "line room"
+     ],
+     "upper": [
+      "shack loft"
+     ],
+     "upper_chance": 0.1,
+     "cellar_chance": 0.1,
+     "yard_chance": 0.5
+    },
+    {
+     "kind": "mine head",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "A timber frame over a black hole, ore carts, and dust on every beam.",
+     "rooms": [
+      "winding room",
+      "ore room"
+     ],
+     "upper": [
+      "ore loft"
+     ],
+     "upper_chance": 0.3,
+     "cellar_chance": 0.6,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "stage station",
+     "how_many": "one",
+     "size": [
+      12,
+      8
+     ],
+     "look": "Adobe under a brush roof, a corral of spare horses, and a clock that is right.",
+     "rooms": [
+      "waiting room",
+      "relay stalls"
+     ],
+     "upper": [
+      "agent's room"
+     ],
+     "upper_chance": 0.5,
+     "cellar_chance": 0.3,
+     "yard_chance": 0.8
+    }
+   ],
+   "open": [
+    {
+     "kind": "dry wash",
+     "size": [
+      16,
+      12
+     ],
+     "look": "A river of stones with no river in it.",
+     "holds": [
+      "water-worn boulder",
+      "stranded tree trunk"
+     ]
+    },
+    {
+     "kind": "bone field",
+     "size": [
+      14,
+      14
+     ],
+     "look": "White ribs, wire, and the hoop of a wheel.",
+     "holds": [
+      "bleached cattle skull",
+      "half-buried cart"
+     ]
+    },
+    {
+     "kind": "standing rock",
+     "size": [
+      16,
+      16
+     ],
+     "look": "Red stone worn to a waist, with a shadow like a clock's.",
+     "holds": [
+      "red standing stone",
+      "cairn of flat stones"
+     ]
+    },
+    {
+     "kind": "salt lick",
+     "size": [
+      12,
+      12
+     ],
+     "look": "A white crust, crossed and crossed again by tracks.",
+     "holds": [
+      "white salt block stone",
+      "old blind post"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "barroom": [
+   "long pine bar counter",
+   "brass-railed back shelving",
+   "round card table",
+   "upright piano",
+   "bentwood chairs"
+  ],
+  "card room": [
+   "green baize table",
+   "ladder-back chairs",
+   "iron-bound cash strongbox"
+  ],
+  "saloon kitchen": [
+   "black iron cook stove",
+   "scarred chopping block",
+   "tin dish racks",
+   "pine dresser"
+  ],
+  "lodging room": [
+   "iron-framed bed",
+   "pine clothes chest",
+   "tin washbasin stand"
+  ],
+  "landing room": [
+   "narrow iron cot",
+   "cane chair",
+   "painted linen press"
+  ],
+  "store front": [
+   "long plank counter",
+   "floor-to-ceiling shelving",
+   "cracker barrel",
+   "pot-bellied stove"
+  ],
+  "stockroom": [
+   "stacked flour sacks",
+   "nailed goods chest",
+   "nail keg",
+   "rolling ladder"
+  ],
+  "storekeeper's rooms": [
+   "brass bedstead",
+   "oak clothes chest",
+   "rocking chair"
+  ],
+  "shoeing floor": [
+   "brick hearth forge",
+   "scarred iron anvil",
+   "leather bellows",
+   "iron quenching tub"
+  ],
+  "iron store": [
+   "iron bar racks",
+   "coal bunker",
+   "horseshoe rail"
+  ],
+  "farrier's loft": [
+   "straw-filled cot",
+   "dented tin chest"
+  ],
+  "horse stalls": [
+   "plank feed manger",
+   "oak tethering posts",
+   "slatted feed bin"
+  ],
+  "tack room": [
+   "saddle racks",
+   "harness rail racks",
+   "oiled tool chest"
+  ],
+  "hay loft": [
+   "mounded loose hay",
+   "rope hoist pulley"
+  ],
+  "banking hall": [
+   "brass-grilled counter",
+   "sloped ledger desk",
+   "leather-seated bench"
+  ],
+  "vault room": [
+   "black iron strongbox",
+   "deed-box shelving",
+   "brass scales"
+  ],
+  "banker's office": [
+   "roll-top ledger desk",
+   "leather armchair",
+   "glazed sideboard"
+  ],
+  "marshal's office": [
+   "battered pine desk",
+   "iron-strapped gun chest",
+   "pot-bellied stove",
+   "swivel chair"
+  ],
+  "cell room": [
+   "barred cell frame",
+   "bolted plank bench",
+   "slop bucket pot"
+  ],
+  "marshal's bunk room": [
+   "iron bunk bed",
+   "boot chest"
+  ],
+  "meeting hall": [
+   "plain pine pews",
+   "reading desk",
+   "small foot-pumped organ"
+  ],
+  "book room": [
+   "hymnbook shelving",
+   "iron-bound alms chest",
+   "cane chair"
+  ],
+  "belfry room": [
+   "cast iron bell",
+   "frayed bell-rope"
+  ],
+  "mess room": [
+   "long trestle tables",
+   "split-log benches",
+   "tin plate racks"
+  ],
+  "cook's kitchen": [
+   "brick bread oven",
+   "black iron cook stove",
+   "flour-dusted table",
+   "flour bin"
+  ],
+  "cook's room": [
+   "narrow cot",
+   "tin clothes chest"
+  ],
+  "saddle shop": [
+   "cutting table",
+   "saddle trestle",
+   "leather-goods counter",
+   "tool-hung racks"
+  ],
+  "cutting room": [
+   "stretched cured hides",
+   "heavy stitching bench",
+   "offcut basket"
+  ],
+  "tan loft": [
+   "hanging cured hides",
+   "slatted drying racks"
+  ],
+  "joinery": [
+   "heavy pine workbench",
+   "iron bench vice",
+   "coffin trestle"
+  ],
+  "board store": [
+   "stacked pine logs",
+   "saw-horses",
+   "nail bin"
+  ],
+  "drawing loft": [
+   "sloped drawing desk",
+   "rolled plan basket"
+  ],
+  "front parlour": [
+   "horsehair settle",
+   "upright piano",
+   "round lace-topped table"
+  ],
+  "boarders' table": [
+   "long scrubbed table",
+   "bentwood chairs",
+   "pine dresser"
+  ],
+  "boarders' room": [
+   "two iron beds",
+   "shared clothes chest",
+   "tin washbasin stand"
+  ],
+  "corner room": [
+   "iron-framed bed",
+   "cane chair"
+  ],
+  "front room": [
+   "pot-bellied stove",
+   "scrubbed pine table",
+   "ladder-back chairs"
+  ],
+  "back kitchen": [
+   "tin cook stove",
+   "plank shelving",
+   "flour bin"
+  ],
+  "attic room": [
+   "straw-filled ticks",
+   "wooden blanket box"
+  ],
+  "ranch hall": [
+   "fieldstone hearth",
+   "cowhide settle",
+   "long pine table",
+   "antler gun racks"
+  ],
+  "ranch kitchen": [
+   "black iron cook stove",
+   "scrubbed table",
+   "pine dresser"
+  ],
+  "cold pantry": [
+   "plank shelving",
+   "hanging sides of bacon",
+   "pickle crocks"
+  ],
+  "rancher's bedroom": [
+   "carved bedstead",
+   "cedar clothes chest"
+  ],
+  "spare room": [
+   "narrow iron cot",
+   "wooden blanket box"
+  ],
+  "wagon floor": [
+   "buckboard wagon",
+   "grain-chest",
+   "hay forks"
+  ],
+  "feed room": [
+   "oat feed bin",
+   "stacked grain sacks"
+  ],
+  "barn loft": [
+   "mounded loose hay",
+   "rope hoist pulley"
+  ],
+  "pump room": [
+   "iron hand pump",
+   "tool chest",
+   "coiled canvas hose"
+  ],
+  "tank landing": [
+   "plank bench",
+   "iron ladder"
+  ],
+  "bunk room": [
+   "plank bunk beds",
+   "boot-scarred chest",
+   "pot-bellied stove"
+  ],
+  "wash room": [
+   "tin washbasin stand",
+   "copper kettle"
+  ],
+  "bunk loft": [
+   "straw-filled ticks"
+  ],
+  "trap room": [
+   "fieldstone hearth",
+   "split-log stool",
+   "trap-hung racks"
+  ],
+  "pelt room": [
+   "stretched cured hides",
+   "salt barrel",
+   "willow basket"
+  ],
+  "sleeping shelf": [
+   "straw sleeping mat"
+  ],
+  "camp room": [
+   "pot-bellied stove",
+   "split-log benches",
+   "boot chest"
+  ],
+  "saw shed": [
+   "two-handled saw racks",
+   "heavy pine workbench",
+   "stacked pine logs"
+  ],
+  "camp loft": [
+   "straw-filled ticks"
+  ],
+  "claim room": [
+   "tin cook stove",
+   "narrow cot",
+   "rusted tool chest",
+   "gravel sieve trays"
+  ],
+  "shack loft": [
+   "straw sleeping mat"
+  ],
+  "mission hall": [
+   "whitewashed altar slab",
+   "worn pine pews",
+   "iron candlestand"
+  ],
+  "brothers' cell": [
+   "narrow cot",
+   "rough stone kneeler",
+   "carved coffer"
+  ],
+  "bell loft room": [
+   "cracked bronze bell",
+   "frayed bell-rope"
+  ],
+  "guard post": [
+   "cracked stone hearth",
+   "charred plank bench",
+   "rusted powder chest"
+  ],
+  "lookout platform": [
+   "weathered bench",
+   "cracked horn lantern"
+  ],
+  "line room": [
+   "tin cook stove",
+   "plank bunk bed",
+   "tin supply chest"
+  ],
+  "winding room": [
+   "timber winding wheel",
+   "ore cart",
+   "iron chain"
+  ],
+  "ore room": [
+   "heaped ore stone",
+   "sorting table",
+   "powder keg",
+   "assay chest"
+  ],
+  "ore loft": [
+   "coiled rope",
+   "plank bench"
+  ],
+  "waiting room": [
+   "long waiting bench",
+   "pot-bellied stove",
+   "ticket counter",
+   "mail chest"
+  ],
+  "relay stalls": [
+   "plank feed manger",
+   "saddle racks"
+  ],
+  "agent's room": [
+   "iron-framed bed",
+   "ledger desk"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "whiskey cellar",
+   "furniture": [
+    "stacked whiskey kegs",
+    "oak barrel",
+    "broken crates"
+   ]
+  },
+  {
+   "kind": "root dugout",
+   "furniture": [
+    "potato bin",
+    "hanging onion strings",
+    "salting crock"
+   ]
+  },
+  {
+   "kind": "storm cellar",
+   "furniture": [
+    "plank bench",
+    "shelf of jars shelving",
+    "tin lantern"
+   ]
+  },
+  {
+   "kind": "bootlegger's hole",
+   "furniture": [
+    "copper still kettle",
+    "stacked jars shelving",
+    "iron-bound chest"
+   ]
+  }
+ ],
+ "stairs": [
+  "steep plank stair",
+  "pegged pine ladder",
+  "narrow boxed stair"
+ ],
+ "cellar_stairs": [
+  "cut-earth steps",
+  "steep plank trap-ladder"
+ ],
+ "doors": {
+  "front": [
+   "swinging half-door",
+   "planked pine door",
+   "glass-paned shop door",
+   "iron-strapped plank door"
+  ],
+  "inside": [
+   "plain pine door",
+   "sagging plank door",
+   "striped blanket curtain",
+   "narrow boarded door"
+  ],
+  "back": [
+   "bolted kitchen door",
+   "screened yard door",
+   "plank back door"
+  ],
+  "gate": [
+   "split-rail gate",
+   "wire-and-pole gate",
+   "plank wagon gate"
+  ],
+  "no_lock": [
+   "striped blanket curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "old mine drift",
+  "look": "Propped roof, red dust, a line of rotten sleepers, and a draught from somewhere.",
+  "mouth": [
+   "brush-covered timber hatch",
+   "boarded-up drift mouth",
+   "rock-choked culvert"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "raw gold nugget",
+   "where": "room"
+  },
+  {
+   "kind": "silver dollar",
+   "where": "room"
+  },
+  {
+   "kind": "brass pocket watch",
+   "where": "room"
+  },
+  {
+   "kind": "bottle of rye whiskey",
+   "where": "cellar"
+  },
+  {
+   "kind": "box of cartridges",
+   "where": "cellar"
+  },
+  {
+   "kind": "flint arrowhead",
+   "where": "outdoors"
+  },
+  {
+   "kind": "silver dollar",
+   "where": "outdoors"
+  },
+  {
+   "kind": "raw gold nugget",
+   "where": "outdoors"
+  },
+  {
+   "kind": "rusted iron horseshoe",
+   "where": "outdoors"
+  },
+  {
+   "kind": "pair of silver spurs",
+   "where": "cellar"
+  }
+ ]
+}
