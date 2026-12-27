@@ -103,7 +103,7 @@ function pieceLine(g, s, p) {
 /** Said of anywhere past the first region, whose people and business stay behind. */
 function outlying(g, at) {
   const { ground, recipe } = g, out = ground.wild.outBy(at), town = ground.hexes.find((h) => h.kind === "town").centre, here = townAt(g, at);
-  return out <= 0 ? "" : ` This is beyond ${recipe.region.name} and off the player's own map, some ${Math.max(1, Math.round(far(at, town) / 1000))} km to the ${bearing(town, at)} of ${recipe.kinds.town.name}. ${here && !here.isHome ? `This is the town of ${here.name}. Its people have lives of their own here: ${recipe.kinds.town.name} and its quarrels are at most a name to them` : "The player knows nobody here"}, and nobody is about but those listed`;
+  return out <= 0 ? "" : ` This is beyond ${recipe.region.name} and off the player's own map, some ${Math.max(1, Math.round(far(at, town) / 1000))} km to the ${bearing(town, at)} of ${recipe.kinds.town.name}. ${here && !here.isHome ? `This is the town of ${here.name}. Its people have lives of their own here: ${recipe.kinds.town.name} and its quarrels are at most a name to them${here.about ? `. What sort of place it is: ${here.about}` : ""}${here.trouble ? ` What is the matter here now, as everybody in town knows: ${here.trouble}` : ""}` : "The player knows nobody here"}, and nobody is about but those listed`;
 }
 
 function roomScene(g, s) {
@@ -214,9 +214,9 @@ function knowledge(g, s) {
   for (const id of s.people) personLines(g, s, id, faction);
   for (const [name, id] of Object.entries(factionIds)) {
     if (!S.known.factions.includes(name)) continue;
-    const f = g.faction(name), drawn = S.survey[name];
-    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}${g.choice ? `; ${g.choice.unknown}` : ""}`); continue; }
-    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${g.choice ? `${g.say.fill(g.choice.want, { wish: wishOf(g, f) })} ${S.isDone && !drawn ? "The player has given up deciding it" : g.choice[drawn ?? "open"]}` : `what they want: ${wishOf(g, f)}`}`);
+    const f = g.faction(name), drawn = S.survey[name], choice = g.choiceOf(name);
+    if (!S.known.wishes.includes(name)) { s.factions.push(`${id}: ${name} (the player has only heard of them); ${FEEL[S.factions[name].feel]}${choice ? `; ${choice.unknown}` : ""}`); continue; }
+    s.factions.push(`${id}: ${name} (known to the player); ${FEEL[S.factions[name].feel]}; ${choice ? `${g.say.fill(choice.want, { wish: wishOf(g, f) })} ${S.isDone && !drawn ? "The player has given up deciding it" : choice[drawn ?? "open"]}` : `what they want: ${wishOf(g, f)}`}`);
   }
 }
 

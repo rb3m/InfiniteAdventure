@@ -32,7 +32,7 @@ export function newFactions(data, ground, seed, story) {
 
 /** What a faction wants, in a sentence the player may hear: of what they have been asked to decide, if anything, or else its own aim. */
 export function wishOf(g, f) {
-  if (g.choice && f.survey) return f.survey;
+  if (g.choiceOf(f.name) && f.survey) return f.survey;
   const b = f.goal === "hold" || f.goal === "grow" ? targetOf(g, f) : null;
   return g.say(`aim.${f.goal}`, { place: b ? g.named(b.kind) : "", thing: f.goal === "find" ? g.named(f.target) : "", who: f.target });
 }
@@ -134,7 +134,28 @@ function brawl(g, f, x, enemy, rng) {
 
 /** One faction's turn to act. Called by the clock every two hours, in rotation. */
 export function move(g, slot) {
-  for (const c of castsOf(g).all) if (c.factions.length) moveIn(g, slot, c);
+  const at = g.spot();
+  for (const c of castsOf(g).all) {
+    if (!c.isHome && c.isNear(at)) g.S.casts.find((x) => x.id === c.id).seen = g.S.min;
+    if (c.factions.length && (c.isHome || isAwake(g, c))) moveIn(g, slot, c);
+  }
+}
+/** The first town always acts. Another does while the player is about there, and for a day after they have left. */
+const LATELY = DAY, isAwake = (g, { id }) => { const { seen = 0 } = g.S.casts.find((c) => c.id === id); return g.S.min - seen <= LATELY; };
+/** How far back a town that is come back to is brought up to date: longer ago than that, it has had its peace. */
+const MOST_MISSED = 7 * DAY;
+/** Whatever went on in the towns the player is near while nobody was looking, a slot at a time and at its own hour. Then they are awake. */
+export function wakeTowns(g) {
+  const { S } = g, now = S.min, at = g.spot();
+  for (const c of castsOf(g).all) {
+    if (c.isHome || !c.factions.length || !c.isNear(at)) continue;
+    const kept = S.casts.find((x) => x.id === c.id), from = Math.max((kept.seen ?? now) + (kept.isNew ? 0 : LATELY), now - MOST_MISSED), wasPlaying = S.isPlaying;
+    // Nobody hears or sees any of it, since it is over.
+    S.isPlaying = false;
+    try { for (let next = (Math.floor(from / SLOT) + 1) * SLOT; next <= now; next += SLOT) { S.min = next; moveIn(g, next / SLOT, c); } } finally { S.min = now; S.isPlaying = wasPlaying; }
+    for (const p of c.people) { const one = S.people[p.name]; if (one.hurt && one.hurt < 4 && one.healsAt <= now) one.hurt = 0; }
+    kept.seen = now; delete kept.isNew;
+  }
 }
 function moveIn(g, slot, { id, isHome, factions }) {
   const { S } = g, rng = isHome ? random(S.seed, "move", slot) : random(S.seed, "move", slot, id), f = factions[slot % factions.length], state = S.factions[f.name], hour = hourOf(S.min);
@@ -154,7 +175,8 @@ function moveIn(g, slot, { id, isHome, factions }) {
  */
 export function serve(g, slot) {
   const { S } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && S.coming?.who !== n && S.sent?.who !== n;
-  for (const x of Object.keys(S.masks).filter((n) => isDouble(g, n) && isFree(n))) {
+  const near = new Set(castsOf(g).all.filter((c) => c.isHome || isAwake(g, c)).flatMap((c) => c.people.map((p) => p.name)));
+  for (const x of Object.keys(S.masks).filter((n) => near.has(n) && isDouble(g, n) && isFree(n))) {
     const rng = random(S.seed, "meeting", slot, x), theirs = g.faction(S.masks[x].heart).members.filter(isFree);
     if (hour < 20 || hour > 22 || !theirs.length || rng() > 0.45) continue;
     const y = rng.pick(theirs), known = [x, ...g.faction(S.masks[x].heart).members, ...g.faction(g.factionOf(x)).members], placeOf = (n) => { const w = whereIs(g, n); return w && (w.at ?? g.ground.door(g.ground.building(w.room ?? w.yard))); };
@@ -215,7 +237,7 @@ function askOf(g, f, rng) {
   const isOnce = (kind) => (state.times?.[kind] ?? 0) < AT_MOST;
   const say = g.story.visits, words = { f: f.name, target: g.named(f.target), wish: wishOf(g, f).replace(/\.$/, ""), why: f.why.replace(/\.$/, "") };
   // Somebody who came here with no ties, or has shed them, is nobody's business until they make themselves so.
-  const isUndecided = g.choice && !S.isDone, isInvolved = (S.ties && !S.isDone) || state.asked > 0 || f.members.some((n) => S.known.members.includes(n)) || state.feel !== 0 || state.suspects || isHolding;
+  const isHome = g.castOf(f.name).isHome, isUndecided = g.choiceOf(f.name) && !S.isDone, isInvolved = (isHome && S.ties && !S.isDone) || state.asked > 0 || f.members.some((n) => S.known.members.includes(n)) || state.feel !== 0 || state.suspects || isHolding;
   // Nor of anybody they keep walking away from, unless it is in anger.
   if (!isInvolved || (state.missed >= AT_MOST && state.feel > -2)) return null;
   if (state.asked === 0 && isUndecided && S.ties) return { kind: "survey", text: g.say.fill(say.survey, words) };

@@ -296,7 +296,7 @@ const RULES = {
   draw: ({ g, s, t, c, S }) => {
     if (t.cls !== "faction" || !S.known.wishes.includes(t.name)) return "draw needs a faction whose wish the player knows";
     if (!["for", "against"].includes(c.how)) return "draw is for or against";
-    const say = g.choice;
+    const say = g.choiceOf(t.name);
     if (!say) return "there is nothing to draw or decide here";
     if (!say.needs.every((w) => S.carried.some((x) => x.includes(w)))) return say.lacking;
     // Drawing it again as it was is how to take the matter up again.

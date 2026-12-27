@@ -15,9 +15,11 @@ import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
 import { tradeFaults } from "./src/trade.mjs";
 import { ARCHETYPES, BEGINS, Creation, DIALS, HARDNESS } from "./src/creation.mjs";
+import { townWanted, writeTown } from "./src/towns.mjs";
 import { FIRST, Stories, writeWhole } from "./src/stories.mjs";
+import { wakeTowns } from "./src/factions.mjs";
 import { lookFaults, mixFaults, worldOf } from "./src/kits.mjs";
-import { folkFaults } from "./src/casts.mjs";
+import { folkFaults, writeIn } from "./src/casts.mjs";
 import { wildFaults } from "./src/wild.mjs";
 import { makingFaults } from "./src/making.mjs";
 import { skillFaults } from "./src/skills.mjs";
@@ -57,17 +59,19 @@ export async function content(name = WORLD, seed = SEED) {
 /** Something wrong with what was asked, by the name of the sentence that says so. */
 class Fault extends Error { constructor(status, name) { const m = message(name); super(String(m)); Object.assign(this, { status, say: m.say }); } }
 
-export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter: given, world = WORLD, parts: ready } = {}) {
+export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask = askMaster, painter: given, world = WORLD, parts: ready, hasTowns = true } = {}) {
   const stories = new Stories(folder), hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
   // The story that is open: its world, its faces and its save. Another may be opened in its place at any time.
-  let parts, painter, home, path, id, game, isBusy = false, shown;
+  let parts, painter, home, path, id, game, isBusy = false, shown, written;
   /** Reads a story from the shelf, all of it, before anything of the one that is open is let go. */
   async function read(which) {
     const at = stories.folderOf(which), own = which === FIRST ? ready ?? await content(world, seed) : await stories.world(which), file = join(at, "game.json"), saved = await readFile(file, "utf8").then(JSON.parse, (error) => { if (error.code === "ENOENT") return null; throw error; });
-    const next = new Game(own, own.made?.seed ?? seed, saved);
-    return { parts: own, painter: given ?? new Painter(join(at, "portraits"), { style: own.story.style }), home: at, path: file, id: which, isNew: !saved, game: next, shown: { map: view(next), eye: look(next) } };
+    // What was written of towns beyond is kept by the story's number and theirs, since the same world may be begun again with other land.
+    const written = await readFile(join(at, "towns.json"), "utf8").then(JSON.parse).catch(() => ({})), number = saved?.S?.seed ?? own.made?.seed ?? seed;
+    const next = new Game(own, number, saved, (written[number] ??= {}));
+    return { parts: own, painter: given ?? new Painter(join(at, "portraits"), { style: own.story.style }), home: at, path: file, id: which, isNew: !saved, game: next, written, shown: { map: view(next), eye: look(next) } };
   }
-  const open = (one) => { ({ parts, painter, home, path, id, game, shown } = one); };
+  const open = (one) => { ({ parts, painter, home, path, id, game, shown, written } = one); };
   open(await read(await stories.current()));
   const telemetry = new Telemetry(join(folder, "telemetry.json"), region(game));
   telemetry.update(shown.map);
@@ -86,6 +90,33 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (lines) await appendFile(join(home, "turns.jsonl"), lines).catch((error) => console.error(error));
   }
   const paintThose = (names) => { for (const n of names) { const one = game.S.people[n]; painter.want(game.person(n), game.seed); if (one.hurt) painter.want(game.person(n), game.seed, true); } };
+
+  /** Towns nobody could be asked about since the program began: once is enough until it is begun again. */
+  const unanswered = new Set();
+  let isWriting = false;
+  /**
+   * If the player has come near a town nobody has written, the game master is asked about it while they go on. It is kept the
+   * moment it comes, whatever the player has done or opened since, and put into the story as soon as that is quiet.
+   */
+  async function writeNear() {
+    if (isWriting || !hasTowns) return;
+    const g = game, mine = { home, written, id }, hex = townWanted(g), key = `${id}/${g.S.seed}/${hex}`;
+    if (!hex || unanswered.has(key)) return;
+    isWriting = true;
+    try {
+      const told = await writeTown(g, hex, ask, (line) => mkdir(mine.home, { recursive: true }).then(() => appendFile(join(mine.home, "towns.jsonl"), `${JSON.stringify(line)}\n`)).catch((error) => console.error(error)));
+      if (!told) { unanswered.add(key); return; }
+      g.towns[hex] = told;
+      await mkdir(mine.home, { recursive: true }); await writeWhole(join(mine.home, "towns.json"), JSON.stringify(mine.written));
+      for (let n = 0; isBusy; n++) { if (n > MOST_WAITS) return; await new Promise((done) => setTimeout(done, 100)); }
+      if (game !== g) return;
+      isBusy = true;
+      const before = g.S;
+      try { g.S = structuredClone(before); writeIn(g); wakeTowns(g); const next = { map: view(g), eye: look(g) }; await save(g); shown = next; } catch (error) { g.S = before; throw error; } finally { isBusy = false; }
+    } catch (error) { unanswered.add(key); console.error(error); } finally { isWriting = false; }
+    // There may be another close by.
+    writeNear();
+  }
 
   const named = (x) => { if (typeof x !== "string" || !x) throw new Fault(400, "no.name"); return x; };
 
@@ -122,7 +153,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/new": async ({ seed: wanted }) => {
       const n = wanted === undefined ? game.seed : wanted;
       if (!Number.isInteger(n) || n < 1 || n > 999_999) throw new Fault(400, "no.seed");
-      const next = new Game(parts, n);
+      const next = new Game(parts, n, null, (written[n] ??= {}));
       // The old story is kept beside the new one, never thrown away.
       await mkdir(home, { recursive: true });
       await writeFile(join(home, `game-${game.seed}-${Date.now()}.json`), JSON.stringify(game.toSave()));
@@ -194,7 +225,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       await save(game);
       shown = next;
       // Past this point the turn has happened, so nothing may fail it.
-      try { after?.(); telemetry.update(shown.map, name); } catch (error) { console.error(error); }
+      try { after?.(); telemetry.update(shown.map, name); writeNear(); } catch (error) { console.error(error); }
       return shown[body.eye ? "eye" : "map"];
     } catch (error) {
       game = before.game;

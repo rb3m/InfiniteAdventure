@@ -2,7 +2,7 @@
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
-import { advance, callOff, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
+import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
@@ -14,7 +14,7 @@ import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
-import { castsOf, plainFirst, settleTowns, townAt } from "./casts.mjs";
+import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
 import { bank, buy, canPayOff, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
@@ -37,10 +37,12 @@ function whereTo({ ground }, begins, inn) {
 
 export class Game {
   /** `content` is { recipe, life, data }. `saved` is what `toSave` gave, or nothing for a new game. */
-  constructor({ data, ...content }, seed, saved = null) {
+  constructor({ data, ...content }, seed, saved = null, towns = {}) {
     if (saved && !saved.S) throw new Error("that is not a saved game");
     const S = saved?.S ?? null;
     Object.assign(this, content);
+    /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
+    this.towns = towns;
     this.seed = S?.seed ?? seed;
     /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
     this.say = storyWords(this.language?.code ?? DEFAULT);
@@ -104,6 +106,8 @@ export class Game {
   placeName(b) { return b.town && townAt(this, this.spot())?.name === b.town ? b.kind : this.ground.nameOf(b); }
   /** What this world asks the player to decide, or null if it asks nothing. */
   get choice() { return this.story.choice ?? null; }
+  /** The same, for one faction: what the player was asked to decide is the first town's business, and nobody else's. */
+  choiceOf(faction) { return this.choice && this.castOf(faction)?.isHome ? this.choice : null; }
   /** What others call the player when they talk of them. */
   get called() { return this.S.self.called; }
 
@@ -163,7 +167,7 @@ export class Game {
     // A noise that was not told is lost once the player has moved on; a sight is not.
     S.pending = S.pending.filter((p) => p.how === "seen" || p.key === S.key);
     if (minutes) advance(this, minutes);
-    if (S.isPlaying) { settleTowns(this); noticePlayer(this); }
+    if (S.isPlaying) { settleTowns(this); wakeTowns(this); noticePlayer(this); }
     if (!(S.key in S.loose)) {
       S.loose[S.key] = this.lyingAt(node, S.key);
     }
@@ -214,7 +218,7 @@ export class Game {
   learnFaction(name, members = [], hasWish = true) {
     const { known } = this.S;
     if (!known.factions.includes(name)) known.factions.push(name);
-    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); const F = `${name[0].toUpperCase()}${name.slice(1)}`, wish = wishOf(this, this.faction(name)); this.note("faction", this.choice ? this.say.fill(this.choice.note, { F, wish }) : this.say("journal.wish", { faction: F, wish })); }
+    if (hasWish && !known.wishes.includes(name)) { known.wishes.push(name); const F = `${name[0].toUpperCase()}${name.slice(1)}`, wish = wishOf(this, this.faction(name)); this.note("faction", this.choiceOf(name) ? this.say.fill(this.choice.note, { F, wish }) : this.say("journal.wish", { faction: F, wish })); }
     for (const m of members) if (this.factionOf(m) === name && !known.members.includes(m)) known.members.push(m);
   }
 
@@ -445,6 +449,7 @@ export class Game {
     if (!this.past.length) throw new Refusal("no.undo");
     this.S = this.past.at(-1);
     this.past = this.past.slice(0, -1);
+    writeIn(this);
   }
 
   /** Walking costs no model call: through a way out, to a place the player has been before, or to a spot nearby. */

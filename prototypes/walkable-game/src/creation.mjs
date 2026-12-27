@@ -7,7 +7,7 @@ import { entryFor } from "../eye/shapes.js";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { Game } from "./game.mjs";
 import { toldIn } from "./tongues.mjs";
-import { namer } from "../lang/words.js";
+import { askTwice, bareOf, factionsFrom, isLine, isObject, MOST_FACTIONS, wordsOf } from "./sides.mjs";
 import { LANGUAGE } from "./master.mjs";
 import { DEFAULT, storyWords, TELLS } from "./words.mjs";
 import { compose, kit, kitNames, mixFaults, nameless, PARTS } from "./kits.mjs";
@@ -23,11 +23,9 @@ export const DIALS = {
   violence: ["Nobody comes to blows; quarrels stay words.", "Violence is rare, frightening, and has consequences.", "Violence is never far away, and people are quick to it."],
 };
 export const HARDNESS = { forgiving: 2, standard: 0, harsh: -2 }, BEGINS = ["town", "road", "nowhere"];
-const MIDDLE = 5, LONG = { idea: 300, wishes: 500, wish: 300, who: 160, looks: 160, want: 160 }, NAME = /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u, MOST_FACTIONS = 3, GUESTS = 3;
+const MIDDLE = 5, LONG = { idea: 300, wishes: 500, wish: 300, who: 160, looks: 160, want: 160 }, NAME = /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u, GUESTS = 3;
 
-const isObject = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x), tidy = (x, most) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, most) : ""), bareOf = (x) => x.replace(/^(the|an?|some) /i, "").toLowerCase();
-/** What a world calls things, in its own language. */
-const wordsOf = (parts) => { const say = storyWords(parts.language?.code ?? DEFAULT); return { say, ...namer(parts.language?.names, say) }; };
+const tidy = (x, most) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, most) : "");
 
 /** What the player has asked for so far, with everything they left out filled in. Whatever makes no sense is left out too. */
 export function draftOf(asked = {}) {
@@ -106,10 +104,9 @@ Reply with ONLY JSON:
 "factions":[{"name":"${isTold ? "a plural, with 'los' or 'las', such as 'los del Molino'" : "with 'the'"}","goal":"hold|grow|oust|find","target":"","members":[1,2],"why":"under 20 words","enemy":"another faction's name or null","grudge":"why they dislike them, under 15 words, or null","sign":"a small mark they leave at a door"}]}${complaints.length ? `\nYOUR LAST ANSWER WAS REFUSED: ${complaints.join("; ")}. Put that right and send all of it again.` : ""}`;
 }
 
-const isLine = (x, most = 200) => typeof x === "string" && x.trim().length > 1 && x.length <= most && !/[{}<>]/.test(x);
 /** Reads an answer into { names, premise, great, people, factions, faults }. Whatever is wrong is named, and left out. */
 export function worldFrom(answer, { parts, people }) {
-  const a = isObject(answer) ? answer : {}, { full, say, shown } = wordsOf(parts), isTold = say.code !== DEFAULT, faults = [], no = (why) => { faults.push(why); return undefined; }, called = (k, x) => (typeof x === "string" && /^[\p{L}\d][\p{L}\p{M}\d' .,-]{1,39}$/u.test(x.trim()) ? x.trim() : no(`${k} needs a name of 2 to 40 letters`));
+  const a = isObject(answer) ? answer : {}, { full, say } = wordsOf(parts), faults = [], no = (why) => { faults.push(why); return undefined; }, called = (k, x) => (typeof x === "string" && /^[\p{L}\d][\p{L}\p{M}\d' .,-]{1,39}$/u.test(x.trim()) ? x.trim() : no(`${k} needs a name of 2 to 40 letters`));
   const names = Object.fromEntries(["title", "region", "town", "farmland", "woods", "wild", "creek"].map((k) => [k, called(k, a[k])])), beyond = Array.isArray(a.beyond) && new Set(a.beyond).size === 4 && a.beyond.every((x) => called("beyond", x)) ? a.beyond.map((x) => x.trim()) : no("beyond needs four different names");
   const premise = isLine(a.premise, 420) ? a.premise.trim() : no("the premise is missing or too long");
   const great = isObject(a.great) && isLine(a.great.what) && isLine(a.great.felt) && (beyond ?? []).includes(a.great.where) ? { what: a.great.what, where: a.great.where, felt: a.great.felt } : a.great ? no("great needs what, felt, and where as one of the four regions beyond") : undefined;
@@ -118,26 +115,10 @@ export function worldFrom(answer, { parts, people }) {
     return { ...p, name: wants, manner: isLine(t.habit, 140) ? t.habit.trim().replace(/\.$/, "") : p.manner, wants: isLine(t.wish, 140) ? t.wish.trim() : p.wants };
   });
   if (told.size < people.length * 0.8) no(`people has ${told.size} of ${people.length}`);
-  const single = new Set(lone(parts)), lost = lostThings(parts), used = new Set(), busy = new Set(), titles = new Set(), factions = [];
-  // Either name of a thing will do, and whatever stood beside it in brackets is let go.
-  const oneOf = (list, aim) => { const x = bareOf(aim.replace(/ \(.*\)$/, "").trim()); return list.find((k) => [bareOf(k), full(k).toLowerCase(), shown(k).toLowerCase(), ...["bare", "the"].map((f) => say.form(f, full(k)).toLowerCase())].includes(x)) ?? null; };
-  for (const f of (Array.isArray(a.factions) ? a.factions : []).filter(isObject).slice(0, MOST_FACTIONS)) {
-    const name = isLine(f.name, 50) ? f.name.trim() : null, members = Array.isArray(f.members) && f.members.every(Number.isInteger) ? [...new Set(f.members)] : [], wrong = (why) => no(`${name ?? "a faction"} ${why}`), aim = ["string", "number"].includes(typeof f.target) ? String(f.target) : "", n = /^\d+$/.test(aim) ? Number(aim) : 0;
-    if (!name || titles.has(name)) { wrong("needs a name of its own"); continue; }
-    if (isTold && !/^(los|las) /.test(name)) { wrong("needs a name in the plural, beginning with los or las"); continue; }
-    if (members.length < 2 || members.length > 3 || members.some((m) => !folk[m - 1] || busy.has(m))) { wrong("needs two or three members who are in no other faction, by number"); continue; }
-    const target = f.goal === "hold" || f.goal === "grow" ? oneOf([...single], aim) : f.goal === "oust" ? (folk[n - 1] && !members.includes(n) ? folk[n - 1].name : null) : f.goal === "find" && !factions.some((x) => x.goal === "find") ? oneOf(lost, aim) : null;
-    if (!target || used.has(target)) { wrong(`wants something that cannot be wanted: ${typeof f.goal === "string" ? f.goal : "?"} ${aim}`); continue; }
-    if (!isLine(f.why) || !isLine(f.sign, 120)) { wrong("needs a why and a sign"); continue; }
-    used.add(target); titles.add(name); members.forEach((m) => busy.add(m));
-    factions.push({ name, goal: f.goal, target: f.goal === "find" ? `the ${bareOf(target)}` : target, members: members.map((m) => folk[m - 1].name), why: f.why.trim(), sign: f.sign.trim(), enemy: f.enemy, grudge: f.grudge });
-  }
+  const { factions } = factionsFrom(a.factions, { parts, folk, single: [...new Set(lone(parts))], lost: lostThings(parts) }, no);
   // What is shown before the story begins may not give away who is at odds, or over what.
   const open = `${premise ?? ""} ${great ? `${great.what} ${great.felt}` : ""}`.toLowerCase(), given = [...factions.flatMap((f) => [say.form("bare", f.name), ...(f.goal === "find" ? [say.form("bare", full(f.target))] : [])]), ...folk.map((p) => p.name)].find((x) => open.includes(x.toLowerCase()));
   if (given) { no(`the premise and great may not speak of ${given}`); }
-  if (busy.size > people.length / 2) no("more than half of the people are in factions");
-  // An enemy is another faction that is really there, with a reason; without one there is none.
-  for (const f of factions) if (!f.enemy || f.enemy === f.name || !titles.has(f.enemy) || !isLine(f.grudge)) { delete f.enemy; delete f.grudge; }
   return { names, beyond, premise: given ? undefined : premise, great: given ? undefined : great, people: folk, factions, faults };
 }
 
@@ -181,17 +162,7 @@ export function finished(made, d, bare, told, you, seed) {
 export class Creation {
   constructor({ ask, log = () => {}, roll = () => 1 + Math.floor(Math.random() * 999_999) }) { Object.assign(this, { ask, log, roll }); }
 
-  /** Asks, and asks once more if something is wrong with the answer. Gives the better of the two, or null if there was none. */
-  async #askFor(what, promptOf, read) {
-    let best = null;
-    for (const n of [1, 2]) {
-      let one;
-      try { const { answer, tokens, seconds } = await this.ask(promptOf(best?.faults ?? []), { tries: 1 }); one = read(answer); this.log({ what, n, at: new Date().toISOString(), tokens, seconds, faults: one.faults, answer }); } catch (error) { this.log({ what, n, at: new Date().toISOString(), error: String(error?.message) }); continue; }
-      if (!best || one.faults.length < best.faults.length) best = one;
-      if (!best.faults.length) break;
-    }
-    return best;
-  }
+  #askFor(what, promptOf, read) { return askTwice(this.ask, this.log, what, promptOf, read); }
 
   /** Makes a world out of a draft, or makes the last one again with what the player wants changed. */
   async draw(asked, last = null) {
@@ -211,6 +182,8 @@ export class Creation {
   async finish(asked, { made, bare, told, seed, isAlone, draft: before }) {
     const now = draftOf(asked), draft = { ...before, you: now.you, begins: now.begins, hasTies: now.hasTies, hardness: now.hardness }, shown = finished(made, draft, bare, told, null, seed);
     const you = isAlone || !(draft.you.who || draft.hasTies) ? null : await this.#askFor("you", (complaints) => youPrompt(draft, shown, shown.data.people, complaints), (answer) => youFrom(answer, shown));
-    return finished(made, draft, bare, told, you, seed);
+    const whole = finished(made, draft, bare, told, you, seed);
+    // A world asked for without the game master stays without it, however far the player walks.
+    return isAlone ? { ...whole, made: { ...whole.made, isPlain: true } } : whole;
   }
 }

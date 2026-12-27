@@ -14,9 +14,9 @@ export const IN_TOWN = 420; const ABOUT = 3000;
 
 /** A town with its people: `home` or a hex. `data` is { people, factions }, kept with the story. */
 class Cast {
-  constructor(g, id, { people, factions }) {
+  constructor(g, id, { people, factions, about = null, trouble = null, isWritten = false }) {
     const { ground } = g, isHome = id === HOME, hex = isHome ? ground.hexes.find((h) => h.kind === "town") : ground.hex(id);
-    Object.assign(this, { id, isHome, people, factions, ground, centre: hex.hub ?? hex.centre, name: ground.kindOf(hex).name, buildings: isHome ? ground.buildings : hex.built.buildings });
+    Object.assign(this, { id, isHome, people, factions, about, trouble, isWritten, ground, centre: hex.hub ?? hex.centre, name: ground.kindOf(hex).name, buildings: isHome ? ground.buildings : hex.built.buildings });
     this.routes = isHome ? ground.routes : new Routes(ground, [...hex.paths, ...hex.built.tracks]);
     this.inn = this.ofKind(g.story.gather)[0] ?? null;
   }
@@ -30,7 +30,7 @@ export function castsOf(g) {
   const kept = g.S?.casts ?? [];
   if (g.casted?.list !== kept || g.casted.n !== kept.length) {
     // A copy of the state has the same towns, so what was made for them is used again.
-    const old = new Map((g.casted?.all ?? []).map((c) => [c.id, c])), all = [old.get(HOME) ?? new Cast(g, HOME, g.first), ...kept.map((c) => { const o = old.get(c.id); return o && o.people.length === c.people.length && o.people.every((p, i) => p.name === c.people[i].name) ? o : new Cast(g, c.id, c); })];
+    const old = new Map((g.casted?.all ?? []).map((c) => [c.id, c])), all = [old.get(HOME) ?? new Cast(g, HOME, g.first), ...kept.map((c) => { const o = old.get(c.id); return o && o.isWritten === Boolean(c.isWritten) && o.people.length === c.people.length && o.people.every((p, i) => p.name === c.people[i].name) ? o : new Cast(g, c.id, c); })];
     const own = new Map(all.flatMap((c) => [...c.people, ...c.factions].map((x) => [x.name, c])));
     g.casted = { list: kept, n: kept.length, all, own, data: kept.length ? { ...g.first, people: all.flatMap((c) => c.people), factions: all.flatMap((c) => c.factions) } : g.first };
     g.casted.at = new Map(g.casted.data.people.map((p) => [p.name, p]));
@@ -80,13 +80,13 @@ function someone(folk, { role, wears, hat }, kind, i, rng) {
 const named = (g, id, people) => people.map((p) => (g.S.people[p.name] ? { ...p, name: g.say("name.of-town", { name: p.name, town: g.ground.wild.townName(id) }) } : p));
 
 /** Gives a town its people, and everything the game keeps about each of them. There is one lost thing in a world, so nobody here seeks another. */
-export function settle(g, id, { people: folk, factions: all = [] }) {
+export function settle(g, id, { people: folk, factions: all = [], ...more }) {
   const { S } = g, people = named(g, id, folk), cell = g.ground.wild.cellOf(id), factions = all.filter((f) => f.goal !== "find"), { buildings } = g.ground.hex(id).built, rng = random(S.seed, "homes", id);
   const find = (kind) => rng.pick(buildings.filter((b) => b.kind === kind).concat(buildings.some((b) => b.kind === kind) ? [] : buildings)).id;
   for (const [n, p] of people.entries()) { const work = find(p.work); S.people[p.name] = { home: p.home === p.work ? work : find(p.home), work, hurt: 0, healsAt: 0, post: null, owns: null, no: numbered(cell, n) }; }
   Object.assign(S.masks, newMasks({ people, factions }, `${S.seed}/${id}`));
   for (const f of factions) S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null };
-  S.casts = [...S.casts, { id, people, factions }];
+  S.casts = [...S.casts, { ...more, id, people, factions }];
 }
 
 /** Fills the towns the player is coming near, and forgets those left far behind where nothing passed between them and anybody. */
@@ -98,7 +98,34 @@ export function settleTowns(g) {
   if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } S.casts = S.casts.filter((c) => !gone.includes(c)); }
   if (ground.wild.outBy(at) < -1000) return;
   let ring = new Set([hexOf(at).join()]); for (let i = 0; i < NEAR; i++) ring = new Set([...ring].flatMap((x) => [x, ...beside(x)]));
-  for (const id of ring) if (!ground.wild.isHome(id) && ground.wild.isTown(id) && ground.wild.kind(id) === "town" && !S.casts.some((c) => c.id === id)) { const people = plainFolk(g, id); if (people.length) settle(g, id, { people }); }
+  for (const id of ring) if (!ground.wild.isHome(id) && ground.wild.isTown(id) && ground.wild.kind(id) === "town" && !S.casts.some((c) => c.id === id)) { const people = plainFolk(g, id); if (people.length) settle(g, id, { people, isFresh: true }); }
+  writeIn(g);
+  for (const c of S.casts) delete c.isFresh;
+}
+
+/** How long a written town had been at it before the player heard of it: enough to walk into the middle of something. */
+const BEFORE = [1, 4];
+/**
+ * Puts what has been written of a town into it: habits, wishes, factions, and what is the matter there. Its people stay who they
+ * were, names, homes and all, so it may be done at any time, whether or not the player has met them.
+ */
+export function writeIn(g) {
+  const { S } = g;
+  if (!S.casts.some((c) => !c.isWritten && g.towns[c.id])) return;
+  S.casts = S.casts.map((c) => {
+    const told = g.towns[c.id];
+    if (c.isWritten || !told) return c;
+    // Somebody may go by their town's name as well, if another has theirs; and whoever has the player's own name is not here.
+    const nameOf = (n) => c.people.find((p) => p.name === n)?.name ?? c.people.find((p) => p.name === g.say("name.of-town", { name: n, town: g.ground.wild.townName(c.id) }))?.name;
+    const people = c.people.map((p) => { const t = Object.entries(told.people).find(([n]) => nameOf(n) === p.name)?.[1]; return t ? { ...p, manner: t.habit ?? p.manner, wants: t.wish ?? p.wants } : p; });
+    const factions = told.factions.filter((f) => !S.factions[f.name]).map((f) => ({ ...f, members: f.members.map(nameOf).filter(Boolean), target: f.goal === "oust" ? nameOf(f.target) : f.target })).filter((f) => f.members.length > 1 && f.target);
+    for (const f of factions) { if (!factions.some((x) => x.name === f.enemy)) { delete f.enemy; delete f.grudge; } S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null }; }
+    // Who is false hangs on who is on which side. Whoever the player knows already is as they were.
+    const masks = newMasks({ people, factions }, `${S.seed}/${c.id}`); for (const [n, m] of Object.entries(masks)) if (!S.met.includes(n)) S.masks[n] = m;
+    // Nothing is made to have happened round somebody who has been standing in the middle of it.
+    const isThere = !c.isFresh && far(g.ground.plan(c.id).centre, g.spot()) < IN_TOWN, days = random(S.seed, "town before", c.id).between(...BEFORE);
+    return { ...c, people, factions, about: told.about, trouble: told.trouble, isWritten: true, isNew: true, seen: isThere ? S.min : Math.max(0, S.min - Math.round(days * 1440)) };
+  });
 }
 
 /** What is wrong with a world's plain folk, in words its writer can act on. Without them, towns nobody has written stand empty. */
