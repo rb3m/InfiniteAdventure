@@ -158,8 +158,10 @@ Things that will cost you an afternoon, and that you cannot discover by reading.
 **Do not re-derive the agy contract.** `result.response` is the answer; `text_delta`
 is only the live monologue; a non-zero exit *with* a response is housekeeping
 failing, not the answer. The prompt goes last on the argv, the system block is
-labelled `SYSTEM PROMPT:` and never fenced with `---`, and
-`--dangerously-skip-permissions` is required or agy wedges on the first confirmation.
+labelled `SYSTEM PROMPT:` and never fenced with `---`. Every tool is denied through
+`--settings` (`AgyHandler.toolRefusals`): a denied tool fails at once and never asks, so
+nothing wedges. Never go back to `--dangerously-skip-permissions`; it also lets commands
+out of `--sandbox`.
 
 **Run the tests through `scripts/test.sh`, never a bare `swift test`.** swift-testing's
 macros live one directory deeper than the plugins the build finds on its own, so
@@ -213,7 +215,7 @@ dialog, and on a headless server that dialog waits forever. A hung syscall looks
 exactly like a hung model.
 
 **6868 must never be port-forwarded.** Basic auth over plain HTTP, and the service
-drives a CLI agent with skip-permissions against the filesystem. LAN only.
+drives a CLI agent on the owner's account. LAN only.
 
 **Two deadlines, not one.** A wall clock cannot tell productive work from a hang.
 `timeouts.idle` is the working deadline and must stay below the ceiling.

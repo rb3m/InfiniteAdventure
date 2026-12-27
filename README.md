@@ -31,8 +31,9 @@ One idea shapes all of it:
 
 ## Read this before you run it
 
-**The game runs an AI agent on your Mac with its permission checks turned off** (`--dangerously-skip-permissions`),
-because it cannot answer the agent's questions in the middle of a turn. What players type reaches that agent.
+**The game runs an AI agent on your Mac, and what players type reaches that agent.** It is run in agy's sandbox and
+refused commands, files, web pages and MCP servers, because it only has to write. It can still search the web, and
+every turn spends your allowance.
 
 - Run it only on a machine and network you trust, with players you trust.
 - It has one password and plain HTTP. **Never forward its port to the internet.**

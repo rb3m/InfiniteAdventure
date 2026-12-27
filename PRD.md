@@ -99,7 +99,8 @@ These were bought with real debugging and are carried over as-is:
 - The prompt goes **last** on the argv, and the system block is labelled
   `SYSTEM PROMPT:`, never fenced with `---` — a payload beginning with dashes is
   parsed as a CLI option.
-- `--dangerously-skip-permissions`, or agy wedges on the first tool confirmation.
+- Every agy tool denied through `--settings`, so none can stop to ask. This replaced
+  `--dangerously-skip-permissions` in December 2026: the game master never needed a tool.
 - Two deadlines, not one: a wall-clock ceiling and a shorter **idle** deadline.
   A single clock cannot tell productive work from a hang.
 - A macOS TCC consent dialog on a headless desktop hangs a syscall forever. Keep
