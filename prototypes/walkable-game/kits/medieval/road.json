@@ -1,0 +1,82 @@
+{
+ "folk": [
+  {
+   "role": "masterless man-at-arms",
+   "wears": [
+    "{colour} surcoat over mail",
+    "iron helmet"
+   ],
+   "hat": "helmet",
+   "doing": "stands across the way with folded arms",
+   "wants": "guards a bridge, a stone or a stretch of mud that nobody asked to have guarded, and wants paying for it",
+   "arms": "an old short sword",
+   "mettle": "dangerous",
+   "takes": "toll"
+  },
+  {
+   "role": "relic pedlar",
+   "wears": [
+    "{colour} wool cloak pinned at the throat",
+    "round felt cap"
+   ],
+   "hat": "cap",
+   "doing": "kneels by the way, and gets up when anybody comes",
+   "wants": "offers a finger bone of doubtful origin, and grows loud and insulting if it is doubted",
+   "mettle": "weak"
+  },
+  {
+   "role": "runaway villein",
+   "wears": [
+    "patched {colour} tunic and wool hose",
+    "wool hood"
+   ],
+   "hat": "hood",
+   "doing": "stops dead, and picks up a branch",
+   "wants": "takes the player for somebody sent to fetch them back, and is frightened enough to be dangerous",
+   "arms": "a hawthorn cudgel",
+   "mettle": "able"
+  },
+  {
+   "role": "outlaw",
+   "wears": [
+    "{colour} coarse wool tunic with leather leggings",
+    "deep wool hood"
+   ],
+   "hat": "hood",
+   "doing": "waits half behind an oak",
+   "wants": "wants what the player carries, and says that it is a kind of tax",
+   "arms": "a rondel dagger",
+   "mettle": "dangerous",
+   "takes": "all"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "grey wolf",
+   "doing": "trots along the trees, never quite away",
+   "mettle": "able",
+   "shape": {
+    "long": 1.1,
+    "high": 0.78,
+    "thick": 0.2,
+    "colour": "#77756f",
+    "ears": "point",
+    "tail": "bush"
+   }
+  },
+  {
+   "name": "tusked boar",
+   "doing": "stands in the way and does not mean to leave it",
+   "mettle": "dangerous",
+   "shape": {
+    "long": 1.2,
+    "high": 0.85,
+    "thick": 0.31,
+    "colour": "#3f342d",
+    "ears": "point",
+    "tail": "short",
+    "tusks": true
+   }
+  }
+ ]
+}

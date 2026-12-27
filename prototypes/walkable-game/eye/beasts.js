@@ -1,0 +1,35 @@
+// Beasts that are met on the way, built from a few measures that each kit gives: how long, high and thick they are, what ears,
+// tail, tusks or horns they have, and their colour. A machine that behaves like one is here too.
+import * as THREE from "three";
+
+const PI = Math.PI;
+/** Gives the same parts as a person has, so that it walks, looks about and falls down like one: legs in two pairs, arms that are not there, and a head. */
+export function beast(f, materials) {
+  const g = new THREE.Group(), { long, high, thick, colour } = f, rough = materials.tile("cloth", 3, 2), plain = (hex, shine = 0.92) => new THREE.MeshStandardMaterial({ color: hex, roughness: shine }), furry = (by) => new THREE.MeshStandardMaterial({ color: new THREE.Color(colour).multiplyScalar(by), normalMap: rough.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 1 }), hide = furry(0.8), dark = furry(0.42), isLean = f.tail === "bush" || (f.ears === "point" && !f.tusks), pale = plain("#e6dcc4", 0.6), black = plain("#15120f", 0.3);
+  const add = (to, geometry, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geometry, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+  const legs = [new THREE.Group(), new THREE.Group()], arms = [new THREE.Group(), new THREE.Group()], head = new THREE.Group(); g.add(...legs, ...arms); g.userData.bandage = new THREE.Group();
+  if (f.isDrone) {
+    head.position.y = high; g.add(head); const metal = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.45, metalness: 0.5 });
+    add(head, new THREE.SphereGeometry(thick, 20, 14), metal, 0, 0, 0, 1.2, 0.75, 1.3); add(head, new THREE.SphereGeometry(thick * 0.36, 14, 10), new THREE.MeshStandardMaterial({ color: "#ff9a5a", emissive: "#ff6a2a", emissiveIntensity: 1.6 }), 0, -0.02, thick * 1.12);
+    for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { add(head, new THREE.CylinderGeometry(0.02, 0.02, long * 0.45, 6), metal, x * long * 0.22, 0.03, z * long * 0.22).rotation.set(0, Math.atan2(x, z), PI / 2, "YXZ"); add(head, new THREE.TorusGeometry(long * 0.17, 0.014, 6, 20), dark, x * long * 0.38, 0.05, z * long * 0.38).rotation.x = PI / 2; }
+    return Object.assign(g, { legs, arms, head, isBeast: true });
+  }
+  const hips = high - thick, body = add(g, new THREE.CapsuleGeometry(thick, Math.max(0.05, long * 0.72 - thick), 8, 16), hide, 0, hips, 0, isLean ? 0.72 : 0.88, 1, isLean ? 0.84 : 1); body.rotation.x = PI / 2;
+  add(g, new THREE.SphereGeometry(thick * 1.08, 16, 12), hide, 0, hips + thick * 0.02, long * 0.25, isLean ? 0.82 : 0.9, 1.05, 1.15);
+  add(g, new THREE.SphereGeometry(thick * 0.86, 16, 12), hide, 0, hips + thick * 0.04, -long * 0.25, 0.86, 1, 1.1); add(g, new THREE.CapsuleGeometry(thick * 0.3, long * 0.5, 4, 8), dark, 0, hips + thick * (isLean ? 0.56 : 0.72), 0).rotation.x = PI / 2;
+  const reach = hips - thick * 0.35, fat = Math.max(0.03, thick * 0.24);
+  // Opposite legs go together.
+  [[1, 1, 0], [-1, -1, 0], [-1, 1, 1], [1, -1, 1]].forEach(([x, z, pair]) => { const leg = new THREE.Group(); leg.position.set(x * thick * 0.5, hips - thick * 0.35, z * long * 0.29); add(leg, new THREE.CylinderGeometry(fat * 1.25, fat * 0.72, reach, 8), hide, 0, -reach / 2, 0); add(leg, new THREE.SphereGeometry(fat * 0.95, 8, 6), dark, 0, -reach + fat * 0.45, fat * 0.3, 1, 0.6, 1.3); legs[pair].add(leg); });
+  const size = Math.min(thick * 0.86, high * 0.21); head.position.set(0, high * 0.98, long * 0.5); g.add(head);
+  add(g, new THREE.CylinderGeometry(size * 0.72, thick * 0.78, long * 0.28, 12), hide, 0, high * 0.9 - thick * 0.25, long * 0.39).rotation.x = 0.95;
+  add(head, new THREE.SphereGeometry(size, 16, 12), hide, 0, 0, 0, 0.88, 0.92, 1.08); add(head, new THREE.CylinderGeometry(size * (isLean ? 0.27 : 0.42), size * 0.6, size * (isLean ? 1.7 : 1.35), 12), hide, 0, -size * 0.24, size * (isLean ? 1.25 : 1.15)).rotation.x = PI / 2; add(head, new THREE.SphereGeometry(size * 0.3, 10, 8), black, 0, -size * 0.14, size * (isLean ? 2.1 : 1.84), 1.1, 0.8, 0.6);
+  for (const s of [-1, 1]) {
+    add(head, new THREE.SphereGeometry(size * 0.13, 8, 6), black, s * size * 0.52, size * 0.22, size * 0.8);
+    if (f.ears === "point") add(head, new THREE.ConeGeometry(size * 0.38, size * 1.15, 6), dark, s * size * 0.5, size * 1.12, -size * 0.12, 1, 1, 0.55).rotation.z = -s * 0.2; else add(head, new THREE.SphereGeometry(size * 0.32, 10, 8), dark, s * size * 0.86, size * 0.5, -size * 0.1, 1, 0.8, 0.45);
+    if (f.tusks) add(head, new THREE.ConeGeometry(size * 0.1, size * 0.6, 6), pale, s * size * 0.45, -size * 0.12, size * 1.5).rotation.set(-0.3, 0, -s * 0.35);
+    if (f.horns) { const h = add(head, new THREE.CylinderGeometry(size * 0.07, size * 0.2, f.horns, 8), pale, s * (size * 0.6 + f.horns * 0.42), size * 0.95, 0); h.rotation.z = -s * 1.25; }
+  }
+  const tail = { bush: [thick * 0.34, long * 0.42], thin: [thick * 0.11, long * 0.4], short: [thick * 0.1, long * 0.13] }[f.tail]; if (tail) add(g, new THREE.CapsuleGeometry(tail[0], tail[1], 4, 8), dark, 0, hips + thick * 0.1 - tail[1] * 0.35, -long * 0.48 - tail[1] * 0.12).rotation.x = 0.5;
+  if (f.spots) for (let i = 0; i < 26; i++) { const a = (i * 2.4) % (PI * 1.5) - PI * 0.75, z = ((i * 0.618) % 1 - 0.5) * long * 0.7; add(g, new THREE.SphereGeometry(thick * 0.16, 6, 5), dark, Math.sin(a) * thick * 0.75, hips + Math.cos(a) * thick * 0.87, z, 1, 1, 1.3); }
+  return Object.assign(g, { legs, arms, head, isBeast: true });
+}

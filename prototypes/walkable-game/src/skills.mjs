@@ -77,6 +77,8 @@ export function practise(g, name) {
 
 /** What somebody could teach the player that they do not know: their trade, a pastime, and a secret once the player knows of it. */
 function teaches(g, name) {
+  // Nobody met on the way stays long enough to teach.
+  if (g.S.people[name].roams) return [];
   const secret = secrets(g).filter((x) => g.S.known.adepts.includes(x.name) && adeptOf(g, x) === name).map((x) => ({ ...x, isHushed: true }));
   return [...[tradeOf(g, name)].filter(Boolean).map((x) => ({ ...x, isTrade: true })), ...[g.S.knacks[name]].filter(Boolean), ...secret].filter((x) => !has(g, x.name));
 }

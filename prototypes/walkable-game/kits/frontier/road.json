@@ -1,0 +1,83 @@
+{
+ "folk": [
+  {
+   "role": "drifter",
+   "wears": [
+    "dust-caked {colour} canvas coat",
+    "sweat-stained felt hat"
+   ],
+   "hat": "brim",
+   "doing": "squats by a dead fire with a hat pulled low",
+   "wants": "is out of water and out of luck, and is too proud to ask nicely",
+   "arms": "a bowie knife",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "fence rider",
+   "wears": [
+    "{colour} denim shirt and leather chaps",
+    "dusty felt hat"
+   ],
+   "hat": "brim",
+   "doing": "sits a fence rail and watches the way",
+   "wants": "says that this is private range, that strangers pay or turn round, and may even believe it",
+   "arms": "a long-barrelled revolver",
+   "mettle": "dangerous",
+   "takes": "toll"
+  },
+  {
+   "role": "card player",
+   "wears": [
+    "{colour} satin waistcoat",
+    "black bowler hat"
+   ],
+   "hat": "bowler",
+   "doing": "deals cards to nobody on a flat rock",
+   "wants": "has just lost everything, and wants to win it back from the player or pick a quarrel about it",
+   "mettle": "weak"
+  },
+  {
+   "role": "road agent",
+   "wears": [
+    "long {colour} wool coat",
+    "cotton shawl scarf"
+   ],
+   "hat": "scarf",
+   "doing": "waits beside the way, face covered to the eyes",
+   "wants": "wants what the player carries, quickly, and has done this before",
+   "arms": "a long-barrelled revolver",
+   "mettle": "dangerous",
+   "takes": "all"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "coyote",
+   "doing": "stands side-on, watching",
+   "mettle": "weak",
+   "shape": {
+    "long": 0.85,
+    "high": 0.6,
+    "thick": 0.15,
+    "colour": "#a08562",
+    "ears": "point",
+    "tail": "bush"
+   }
+  },
+  {
+   "name": "loose longhorn",
+   "doing": "paws the ground and blows",
+   "mettle": "dangerous",
+   "shape": {
+    "long": 1.9,
+    "high": 1.35,
+    "thick": 0.42,
+    "colour": "#8a5335",
+    "ears": "round",
+    "tail": "thin",
+    "horns": 0.7
+   }
+  }
+ ]
+}

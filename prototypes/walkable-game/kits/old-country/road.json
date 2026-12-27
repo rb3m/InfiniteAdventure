@@ -1,0 +1,84 @@
+{
+ "folk": [
+  {
+   "role": "toll dodger",
+   "wears": [
+    "mud-caked {colour} wool coat",
+    "broad felt hat"
+   ],
+   "hat": "brim",
+   "doing": "stands in the middle of the way with one hand up",
+   "wants": "says there is a new toll here, which there is not, and wants it paid",
+   "arms": "a hawthorn cudgel",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "discharged soldier",
+   "wears": [
+    "brass-buttoned {colour} wool coat",
+    "knitted wool scarf"
+   ],
+   "hat": "scarf",
+   "doing": "sits on a stone by the way, cleaning a blade that is clean already",
+   "wants": "is hungry, proud and short of patience, and wants food or the price of some",
+   "arms": "an old short sword",
+   "mettle": "dangerous",
+   "takes": "toll"
+  },
+  {
+   "role": "drover",
+   "wears": [
+    "muddy {colour} wool jacket",
+    "broad straw hat"
+   ],
+   "hat": "brim",
+   "doing": "walks up and down, shouting at nobody",
+   "wants": "has lost a cow, has been drinking, and is sure that the player has seen it or taken it",
+   "mettle": "able"
+  },
+  {
+   "role": "footpad",
+   "wears": [
+    "patched {colour} canvas coat",
+    "deep hood scarf"
+   ],
+   "hat": "hood",
+   "doing": "leans on a tree, and looks away too late",
+   "wants": "wants what the player carries, and would rather not have to hurt anybody",
+   "arms": "a hawthorn cudgel",
+   "mettle": "able",
+   "takes": "all",
+   "when": "dark"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "stray dog",
+   "doing": "follows at the edge of the grass, ears flat",
+   "mettle": "weak",
+   "shape": {
+    "long": 0.75,
+    "high": 0.55,
+    "thick": 0.15,
+    "colour": "#6d5a44",
+    "ears": "point",
+    "tail": "thin"
+   }
+  },
+  {
+   "name": "wild boar",
+   "doing": "roots in the mud, and lifts its head",
+   "mettle": "dangerous",
+   "shape": {
+    "long": 1.15,
+    "high": 0.8,
+    "thick": 0.3,
+    "colour": "#4a3c32",
+    "ears": "point",
+    "tail": "short",
+    "tusks": true
+   }
+  }
+ ]
+}

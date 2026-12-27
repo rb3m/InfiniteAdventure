@@ -17,6 +17,7 @@ import { tradeFaults } from "./src/trade.mjs";
 import { ARCHETYPES, BEGINS, Creation, DIALS, HARDNESS } from "./src/creation.mjs";
 import { townWanted, writeTown } from "./src/towns.mjs";
 import { FIRST, Stories, writeWhole } from "./src/stories.mjs";
+import { roadFaults } from "./src/road.mjs";
 import { wakeTowns } from "./src/factions.mjs";
 import { lookFaults, mixFaults, worldOf } from "./src/kits.mjs";
 import { folkFaults, writeIn } from "./src/casts.mjs";
@@ -33,7 +34,7 @@ import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 // Everything the 3D page may load, by name. Nothing else on disk is served.
 const FILES = {
   "/walk": "walk.html", "/stories": "stories.html", "/eye/stories.js": "eye/stories.js",
-  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "nature", "weather", "random", "shapes", "stones", "things", "bag"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["languages.json", "words.js", "page.js", ...Object.keys(LANGUAGES).flatMap((code) => ["interface.json", "story.json", "grammar.js"].map((f) => `${code}/${f}`))].map((f) => [`/lang/${f}`, `lang/${f}`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
@@ -46,7 +47,7 @@ export function worldFaults(parts) {
   if (parts?.data !== undefined && !(isObject(parts.data) && [parts.data.people, parts.data.factions].every((l) => Array.isArray(l) && l.every((x) => isObject(x) && typeof x.name === "string")))) shapeless.push("data needs a list of people and a list of factions, each with a name; either list may be empty");
   if (shapeless.length) return shapeless;
   // Whatever else is out of shape is still said, and not thrown at whoever asked.
-  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
+  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...roadFaults(parts.road, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
 }
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD, seed = SEED) {
@@ -92,7 +93,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     const lines = game.log.splice(0).map((t) => `${JSON.stringify({ seed: game.seed, ...t })}\n`).join("");
     if (lines) await appendFile(join(home, "turns.jsonl"), lines).catch((error) => console.error(error));
   }
-  const paintThose = (names) => { for (const n of names) { const one = game.S.people[n]; painter.want(game.person(n), game.seed); if (one.hurt) painter.want(game.person(n), game.seed, true); } };
+  const paintThose = (names) => { for (const n of names.filter((x) => game.person(x) && !game.person(x).beast)) { const one = game.S.people[n]; painter.want(game.person(n), game.seed); if (one.hurt) painter.want(game.person(n), game.seed, true); } };
 
   /** Towns nobody could be asked about since the program began: once is enough until it is begun again. */
   const unanswered = new Map();

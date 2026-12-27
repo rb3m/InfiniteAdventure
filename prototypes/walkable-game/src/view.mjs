@@ -68,7 +68,7 @@ function personView(g, name, isHere) {
   const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name);
   return {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? g.roleOf(name) : null,
-    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
+    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: p.beast ? "" : `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}),
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
     ...(isHere && one.hurt < 3 && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };

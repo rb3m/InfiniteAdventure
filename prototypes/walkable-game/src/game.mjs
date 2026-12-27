@@ -3,21 +3,22 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
 import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
-import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
+import { bearing, far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
-import { breakOff, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
+import { breakOff, callThem, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
 import { make, order, ordersFrom, skillUsed, worksHere } from "./making.mjs";
 import { newMasks } from "./masks.mjs";
 import { namer } from "../lang/words.js";
 import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
+import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
-import { bank, buy, canPayOff, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
+import { bank, buy, canPayOff, isBeastly, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
 import { briefing, isInReach, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
 
@@ -182,6 +183,7 @@ export class Game {
     if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
     else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
+    if (S.isPlaying) tend(this);
   }
 
   /** Somebody who has stood at a door has been to the place. */
@@ -203,7 +205,13 @@ export class Game {
 
   spot() { const { S, ground } = this; return S.node.at ?? (S.node.room ? ground.door(ground.building(S.node.room)) : ground.door(ground.building(S.node.yard))); }
 
-  walkTo(p) { const to = this.ground.settle(p); this.arrive({ at: to }, this.ground.minutes(this.spot(), to)); }
+  walkTo(p) {
+    const to = this.ground.settle(p), from = this.spot(), minutes = this.ground.minutes(from, to), stop = this.S.node.at || this.S.node.room || this.S.node.yard ? stopOnTheWay(this, from, to, minutes) : null;
+    if (!stop) { this.arrive({ at: to }, minutes); return; }
+    this.arrive({ at: stop.at }, stop.minutes);
+    if (appear(this, from)) this.asides.push(this.say("road.stopped")); else this.arrive({ at: to }, Math.max(1, minutes - stop.minutes));
+  }
+  bearingTo(from, to) { return bearing(from, to); }
 
   rest(minutes) {
     const { S } = this, before = S.min;
@@ -280,6 +288,7 @@ export class Game {
   /** Somebody who came to find the player has now said their piece. */
   welcome() {
     const { S } = this, c = S.coming;
+    if (["road", "holdup", "beast"].includes(c.ask.kind)) { if (c.ask.kind === "holdup") this.note("seen", this.say("journal.stopped", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; faced(this, c); return; }
     if (c.ask.kind === "robbery") { this.note("seen", this.say("journal.robber", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; squareUp(this, c.who, true); return; }
     S.factions[c.faction].asked++; S.factions[c.faction].missed = 0;
     (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
@@ -414,13 +423,14 @@ export class Game {
   }
 
   payOff() {
+    if (isBeastly(this)) throw new Refusal("no.they-refuse");
     const { foe } = this.S, peace = foe ? peaceOf(this) : 0;
     if (!foe || foe.isMine || !presentAt(this, this.S.node).includes(foe.who)) throw new Refusal("no.nobody-fighting");
     if (!canPayOff(this)) throw new Refusal("no.peace-costs", { sum: pence(this, peace) });
     const s = scene(this), to = s.people.find((i) => s.ids[i].name === foe.who);
     this.byHand(s, { do: "pay", id: to, amount: peace }, "no.they-refuse");
-    if (foe.isRobber) this.asides.push(this.say("pay.robber", { sum: pence(this, peace) }));
-    else this.asides.push(this.say("pay.sum", { sum: pence(this, peace), who: foe.who }));
+    if (foe.isRobber && !foe.isRoad) this.asides.push(this.say("pay.robber", { sum: pence(this, peace) }));
+    else this.asides.push(this.say("pay.sum", { sum: pence(this, peace), who: callThem(this, foe.who) }));
     return undefined;
   }
 
@@ -503,7 +513,9 @@ export class Game {
       }
       const minutes = Math.floor(S.paces / PACE);
       S.paces -= minutes * PACE;
+      const { min } = S, before = S.node.at;
       this.arrive({ at: here }, minutes);
+      lookAhead(this, min, before);
       sendSomebody(this);
     }, true);
   }
@@ -620,7 +632,7 @@ export class Game {
     S.met = [...new Set([...S.met, ...names])];
     // Whoever talks with one of them again may be asked again.
     if (!isArrival) for (const n of names) { const f = this.factionOf(n); if (f) S.factions[f].missed = 0; }
-    for (const name of names) if (!S.known.people.includes(name) && new RegExp(`(?<!\\p{L})${firstName(name)}(?!\\p{L})`, "u").test(answer.telling)) S.known.people.push(name);
+    for (const name of names) if (!S.known.people.includes(name) && !this.person(name).beast && new RegExp(`(?<!\\p{L})${firstName(name)}(?!\\p{L})`, "u").test(answer.telling)) S.known.people.push(name);
     hearQuarrels(this, answer.telling);
     for (const f of this.data.factions) if ((this.castOf(f.name).isHome || this.castOf(f.name).isNear(this.spot())) && answer.telling.includes(this.say.form("bare", f.name))) this.learnFaction(f.name, [], false);
     S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), ...(answer.skill ? { skill: answer.skill } : {}), place: s.title, people: names });

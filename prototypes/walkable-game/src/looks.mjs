@@ -22,6 +22,7 @@ export function looksOf(p, seed) {
 const SKIN = ["#e6bd9c", "#c68f65", "#7d5033"], HAIR = ["#2a211d", "#6b4527", "#a8502a", "#c9a566"];
 /** The same looks as the painting, for building a 3D figure. */
 export function figureOf(p, seed) {
+  if (p.beast) return { beast: p.beast };
   const words = looksOf(p, seed).join("; "), nth = (list) => list.findIndex((w) => words.includes(w)), beard = p.sex === "man" ? nth(BEARDS) : 0;
   return {
     sex: p.sex, age: p.age, build: ["thin", "sturdy", "stout"][nth(BUILDS)], skin: SKIN[nth(SKINS)], hair: p.age === "old" ? "#c4c1ba" : HAIR[HAIRS.findIndex((h) => words.includes(`${h} hair`))],

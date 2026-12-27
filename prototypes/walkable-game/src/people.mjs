@@ -46,6 +46,8 @@ function placeAt(g, name, min) {
 export function whereIs(g, name) {
   const { S, ground } = g, one = S.people[name];
   if (one.hurt >= 4) return null;
+  // Somebody met on the way is where they were met, and then gone.
+  if (one.roams) return one.post && one.post.until > S.min ? one.post.node : null;
   if (one.hurt < 2 && one.errand) { const e = one.errand, { routes } = g.castOf(name), gone = (S.min + (S.paces ?? 0) / PACE - e.left) * PACE; return gone < e.long ? { at: routes.along(routes.between(e.from, e.to), gone), isWalking: true, to: null } : { at: e.to }; }
   if (one.post && one.post.until > S.min) return one.post.node;
   if (one.hurt >= 2) return { room: ground.hall(ground.building(one.home)).id };
@@ -107,7 +109,7 @@ const TOLD = 30, SPREADS = 8, NEVER = 40_000;
 /** Whether this person would know of an event by now: they did it, it was done to them, or word has reached them. */
 export function knowsOf(g, name, e) {
   if (e.who === name || e.about === name || e.witness === name) return true;
-  if (e.secret) return false;
+  if (e.secret || g.S.people[name].roams) return false;
   if (g.factionOf(name) && g.factionOf(name) === e.faction) return true;
   if (!e.loud) return Boolean(e.faction) && g.S.min - e.min >= 120 && hasSpyIn(g, name, e.faction);
   const age = g.S.min - e.min, gap = far(g.ground.door(g.ground.building(g.S.people[name].home)), g.ground.door(g.ground.building(e.building)));

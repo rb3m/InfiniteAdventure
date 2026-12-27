@@ -221,7 +221,7 @@ const RULES = {
     const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
     if (!until) return "wait until hour, evening or morning";
     // Whoever has come to fight, and is saying so this very turn, will not stand by either.
-    if (S.foe || (isSpoken && S.coming?.stage === 1 && ["reckoning", "robbery"].includes(S.coming.ask.kind) && s.people.some((id) => s.ids[id].name === S.coming.who))) return "nobody waits with somebody at their throat";
+    if (S.foe || (isSpoken && S.coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast"].includes(S.coming.ask.kind) && s.people.some((id) => s.ids[id].name === S.coming.who))) return "nobody waits with somebody at their throat";
     g.rest(Math.min(until, c.until === "morning" ? DAY : LONGEST_WAIT));
   },
   allow: ({ s, t, c, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !(c.how === "trick" ? s.rolls.guile.normal : c.how === "talk" ? s.rolls.charm.normal : s.rolls.charm.normal || s.rolls.guile.normal) ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
@@ -241,7 +241,7 @@ const RULES = {
   },
   deal: ({ g, t, c, S }) => {
     const what = String(c.what ?? "").trim().slice(0, 140);
-    if (t.cls !== "person" || !what) return "deal needs a person's id and what was agreed";
+    if (t.cls !== "person" || g.person(t.name).beast || !what) return "deal needs a person's id and what was agreed";
     S.deals.push({ with: t.name, what, min: S.min, meant: means(g, t.name) });
   },
   haggle: ({ g, s, t, c, words }) => {
@@ -268,7 +268,7 @@ const RULES = {
     return sell(g, to.name, t.kind) ?? undefined;
   },
   pay: ({ g, s, t, c, S, once, words }) => {
-    if (!g.trade || t.cls !== "person") return "pay needs a person's id";
+    if (!g.trade || t.cls !== "person" || g.person(t.name).beast) return "pay needs a person's id";
     const n = Number(c.amount), isForPeace = S.foe?.who === t.name && !S.foe.isMine;
     if (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !(isForPeace && offerIn(g, words) === null && n === peaceOf(g)) && !(n === S.coins && g.reads.ALL_OF_IT.test(words))) return "the player named no such sum";
     if (once.has("pay")) return "money is handed over once a turn";
@@ -325,6 +325,7 @@ const RULES = {
     if (!g.reads.saysDeath(words)) return "the player did not say that they kill anybody";
     S.people[t.name].hurt = 4;
     const faction = g.factionOf(t.name);
+    if (g.person(t.name).beast) return;
     if (faction) sway(g, faction, -2, yours(g, "killed", { who: t.name }), t.name);
     deed(g, s, g.say.fill(g.story.deeds.killed, { you: g.called, who: t.name }), true, t.name);
   },

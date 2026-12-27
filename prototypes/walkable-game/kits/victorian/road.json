@@ -1,0 +1,81 @@
+{
+ "folk": [
+  {
+   "role": "navvy",
+   "wears": [
+    "{colour} patched moleskin jacket",
+    "brown flat cap"
+   ],
+   "hat": "cap",
+   "doing": "swings a bottle by the neck and sings two songs at once",
+   "wants": "has been paid and has drunk it, and wants company, more to drink, or a fight, in no order",
+   "mettle": "dangerous"
+  },
+  {
+   "role": "gate squatter",
+   "wears": [
+    "{colour} corduroy coat",
+    "brown cloth cap"
+   ],
+   "hat": "cap",
+   "doing": "sits on a gate that was not there last week",
+   "wants": "has put up a gate of their own, and wants twopence for opening it",
+   "arms": "an ash truncheon",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "gentleman of the road",
+   "wears": [
+    "{colour} velvet waistcoat",
+    "black top hat"
+   ],
+   "hat": "top",
+   "doing": "bows from the far side of the way",
+   "wants": "wants what the player carries, and is extremely polite about it",
+   "arms": "a sword-stick",
+   "mettle": "dangerous",
+   "takes": "all"
+  },
+  {
+   "role": "street preacher",
+   "wears": [
+    "{colour} wool overcoat",
+    "white clerical collar"
+   ],
+   "hat": null,
+   "doing": "preaches to a hedge",
+   "wants": "has a message about the end of the world, and grows furious with whoever will not hear it out",
+   "mettle": "weak"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "loose mastiff",
+   "doing": "trails a broken chain along the way",
+   "mettle": "able",
+   "shape": {
+    "long": 1.15,
+    "high": 0.8,
+    "thick": 0.25,
+    "colour": "#a5875d",
+    "ears": "round",
+    "tail": "thin"
+   }
+  },
+  {
+   "name": "escaped bullock",
+   "doing": "stands steaming in the middle of the way",
+   "mettle": "dangerous",
+   "shape": {
+    "long": 1.8,
+    "high": 1.3,
+    "thick": 0.42,
+    "colour": "#6b4334",
+    "ears": "round",
+    "tail": "thin",
+    "horns": 0.35
+   }
+  }
+ ]
+}

@@ -24,7 +24,7 @@ export function faults(g) {
   const isReal = (node) => { try { return node.room ? Boolean(ground.room(node.room)) : node.yard ? Boolean(ground.yard(node.yard)) : node.at.every(Number.isFinite) && ground.isInRegion(node.at); } catch { return false; } };
   say(isReal(S.node), "the player is nowhere");
   if (S.node.at) say(far(ground.settle(S.node.at), S.node.at) < 0.01, "the player stands in a wall or the creek");
-  for (const p of g.data.people) { const w = whereIs(g, p.name); if (S.people[p.name].hurt < 4) say(w && isReal(w), `${p.name} is nowhere`); }
+  for (const p of g.data.people) { const w = whereIs(g, p.name); if (S.people[p.name].hurt < 4 && !S.people[p.name].roams) say(w && isReal(w), `${p.name} is nowhere`); }
   S.events.forEach((e, i) => {
     say(e.n === i + 1 && e.min <= S.min, `event ${e.n} is out of order`);
     say(Boolean(ground.building(e.building)), `event ${e.n} happened nowhere`);

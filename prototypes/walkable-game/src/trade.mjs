@@ -63,8 +63,8 @@ const feelOf = (g, name) => clamp(g.S.people[name].feel ?? 0, -3, 3);
 
 /** Whether somebody is well, and at their own place of work. */
 export function isAtWork(g, name) {
-  const { S, ground } = g, one = S.people[name], w = whereIs(g, name), b = ground.building(one.work);
-  if (!w || w.isWalking || one.hurt >= 2) return false;
+  const { S, ground } = g, one = S.people[name], w = whereIs(g, name), b = one.work && ground.building(one.work);
+  if (!w || w.isWalking || one.hurt >= 2 || one.roams) return false;
   return w.at ? far(w.at, ground.door(b)) < AT_THE_DOOR : ground.building(w.room ?? w.yard).id === b.id;
 }
 /** Those here who are at their work by day, with nothing worse going on. */
@@ -106,12 +106,13 @@ export function rob(g, name) {
   const fit = S.carried.filter((k) => worth(g, k) >= WORTH_IT && !isKept(g, k)).sort((a, b) => worth(g, b) - worth(g, a)), things = [...purse, ...(fit.length && rng() < 0.5 ? [fit[0]] : [])];
   const loot = (S.loot[name] ??= { coins: 0, things: [] }); loot.coins += took;
   for (const k of things) { dropOne(S.carried, k); words.push(k); stash(g, name, k, rng, loot); }
-  if (words.length) S.dealings.push({ who: name, min: S.min, text: `they robbed the player in the dark, and got ${words.join(" and ")}` });
+  if (words.length) S.dealings.push({ who: name, min: S.min, text: `they robbed the player${g.S.people[name].roams ? " on the road" : " in the dark"}, and got ${words.join(" and ")}` });
   S.robbedAt = S.min;
   return words;
 }
 /** They keep it at home, in something that opens, or else on them. It is still the player's own, wherever it lies. */
 function stash(g, name, kind, rng, loot) {
+  if (g.S.people[name].roams) { loot.things.push(kind); return; }
   const pieces = g.holding.of(g.ground.building(g.S.people[name].home)).pieces.filter((p) => p.rule);
   if (!pieces.length || kind === g.story.money) { loot.things.push(kind); return; }
   const piece = rng.pick(pieces), box = (g.S.boxes[piece.id] ??= { things: [...piece.things], mine: [] });
@@ -248,7 +249,9 @@ export function pay(g, name, n) {
 }
 /** What it takes to send somebody away who has come for a fight. A robber wants all of it. */
 export const peaceOf = (g) => (g.S.foe?.isRobber ? Math.max(1, g.S.coins) : g.trade.coin.peace);
-export const canPayOff = (g) => (g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
+/** Whether whoever is fighting the player is a beast, to whom money is nothing. */
+export const isBeastly = (g) => Boolean(g.S.foe && g.person(g.S.foe.who)?.beast);
+export const canPayOff = (g) => (isBeastly(g) ? false : g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
 
 // --- What the game master is told ---
 

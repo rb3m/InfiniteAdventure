@@ -270,7 +270,7 @@ const TEMPTING = 20, LURKS = 0.12, LAY_LOW = 5 * DAY;
 /** Alone in the dark out of doors, with money, the player may be robbed: by somebody real, who fits the story's words and does not like them. */
 function robberFor(g) {
   const { S, story } = g;
-  if (!story.robbery || !S.node.at || !isDark(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
+  if (!story.robbery || S.road?.now || !S.node.at || !isDark(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
   const at = g.spot(), fit = folkNear(g, at).filter((p) => reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);

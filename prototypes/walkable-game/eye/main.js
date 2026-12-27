@@ -224,7 +224,8 @@ function renderCard() {
   card.hidden = !p;
   if (!p) return;
   text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role && shown(p.role), p.state && t.label("state", p.state)].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, told(p.standing), p.match && (p.arms ? t("card.arms", { match: t.label("match", p.match), arms: shown(p.arms) }) : t.label("match", p.match))].filter(Boolean).join(". "));
-  const face = card.querySelector(".face");
+  const face = card.querySelector(".face"); face.hidden = Boolean(p.isBeast);
+  if (p.isBeast) return;
   if (!p.isMet) { face.dataset.url = ""; text(face, t("card.unspoken")); return; }
   if (face.dataset.url === p.portrait) return;
   face.dataset.url = p.portrait; text(face, t("card.painting")); fetchFace(p.portrait);
@@ -561,7 +562,7 @@ const REACH = { person: 4.2, door: 3, thing: 2.3, chest: 1.9, shop: 5 }, LABEL =
 const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
   const list = [], people = state.room ? folk.in : folk.out;
-  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: t(o.info.isComing ? "hint.listen" : "hint.talk", { who: o.info.name ?? capital(o.info.words) }), run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
+  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: t(o.info.isComing ? "hint.listen" : o.info.isBeast ? "hint.beast" : "hint.talk", { who: o.info.name ?? capital(o.info.words) }), run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
   for (const l of lying) { const isNear = Math.hypot(l.mesh.position.x - me.x, l.mesh.position.z - me.z) < REACH.thing; list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: LABEL, words: isNear ? t("hint.pick-up", { thing: shown(l.kind) }) : capital(shown(l.kind)), run: isNear ? () => act("/take", { kind: l.kind }) : null }); }
   // Anything else within reach comes before the furniture.
   if (state.room) for (const f of state.room.furniture) {

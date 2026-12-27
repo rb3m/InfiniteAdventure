@@ -1,0 +1,82 @@
+{
+ "folk": [
+  {
+   "role": "causeway keeper",
+   "wears": [
+    "{colour} cotton mantle",
+    "reed sandals"
+   ],
+   "hat": null,
+   "doing": "sweeps the same stretch of the way again and again",
+   "wants": "keeps this stretch swept without being asked, and wants something for it from whoever dirties it",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "ballgame gambler",
+   "wears": [
+    "{colour} cotton mantle",
+    "feather headband"
+   ],
+   "hat": "feathers",
+   "doing": "argues with a bundle on the ground",
+   "wants": "has lost a bet on the ballgame, down to the sandals, and wants the player to stand them a new stake",
+   "mettle": "weak"
+  },
+  {
+   "role": "stray warrior",
+   "wears": [
+    "{colour} cotton waist wrap",
+    "maguey sandals"
+   ],
+   "hat": null,
+   "doing": "practises blows against the empty air",
+   "wants": "has come home from a war to nobody, and wants to be asked about it, or to fight somebody",
+   "arms": "a short macuahuitl",
+   "mettle": "dangerous"
+  },
+  {
+   "role": "path thief",
+   "wears": [
+    "{colour} cotton loincloth",
+    "cotton head scarf"
+   ],
+   "hat": "scarf",
+   "doing": "crouches by the way over a sandal strap that is not broken",
+   "wants": "wants what the player carries, and is ashamed enough of it to be rude",
+   "arms": "an obsidian knife",
+   "mettle": "able",
+   "takes": "all"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "collared peccary",
+   "doing": "clacks its teeth among the scrub",
+   "mettle": "able",
+   "shape": {
+    "long": 0.85,
+    "high": 0.5,
+    "thick": 0.21,
+    "colour": "#57504a",
+    "ears": "round",
+    "tail": "short",
+    "tusks": true
+   }
+  },
+  {
+   "name": "jaguar",
+   "doing": "lies along the shade and looks this way",
+   "mettle": "dangerous",
+   "shape": {
+    "long": 1.35,
+    "high": 0.75,
+    "thick": 0.24,
+    "colour": "#c08f45",
+    "ears": "round",
+    "tail": "thin",
+    "spots": true
+   }
+  }
+ ]
+}

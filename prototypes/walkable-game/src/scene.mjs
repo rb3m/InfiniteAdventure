@@ -1,5 +1,6 @@
 // What is true where the player stands. The game master knows nothing except what is written here.
 // `ids` maps short names to things. `where` holds the direction words that code puts into the telling.
+import { withArticle } from "../eye/bag.js";
 import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
@@ -27,7 +28,7 @@ export function clock(min) {
   return { day: Math.floor(min / DAY), time: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, part, dark: isDark(min) };
 }
 /** What anybody can see of a stranger. */
-export const strangerWords = (g, p) => g.say(`stranger.${p.sex}.${p.age}`, { coat: g.named(p.wears[0]) });
+export const strangerWords = (g, p) => (p.beast ? g.named(p.kind) === p.kind ? withArticle(p.kind) : g.named(p.kind) : g.say(`stranger.${p.sex}.${p.age}`, { coat: g.named(p.wears[0]) }));
 
 /** Open, shut or locked. A front door is not locked while somebody is at work behind it. */
 export function shut(g, l) {
@@ -225,8 +226,10 @@ const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; 
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
   if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(g, p)}, ${HURT[one.hurt]}`); return; }
+  if (p.beast) { s.lines.push(`${id}: ${p.name}, a beast${one.hurt ? `; ${HURT[one.hurt]}` : ""}. It ${S.foe?.who === p.name ? "is fighting the player" : S.road?.now?.isHostile ? "is ill-tempered" : "means no harm unless it is harmed"}. It never speaks, and belongs to nobody`); return; }
   const lines = [`${id}: ${p.name}, ${p.role}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
   lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(g, p)}" or by what they look like, unless they give it themselves`);
+  if (one.roams) lines.push(`was met on the way, is a stranger to these parts, and knows nobody here. What they want of the player: they are somebody who ${p.asks}. ${S.foe?.who === p.name ? "" : S.road?.now?.who === p.name && S.road.now.isHostile ? "" : "They will not use force over it, whatever they say, and take no for an answer in the end"}`);
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(w.to ? `is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to` : "is on the way somewhere with a purpose, and stops if spoken to");
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
@@ -289,6 +292,9 @@ function happenings(g, s) {
     // Private business is not told before others: they ask for a word apart, and it waits.
     if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“]/.test(said));
     else if (id && c.ask.kind === "robbery") add("visitor", c.who, `${id} steps out of the dark in front of the player. They have come ${c.ask.text}. They say so, short and low, and make plain that they will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said));
+    else if (id && c.ask.kind === "beast") add("visitor", c.who, `${id} turns on the player: it comes close, and shows that it means to attack. Give them a moment: it does not strike this turn`, (said) => mentions(said, c.who) || isNamed(said, c.who) || strong(c.who).some((w) => said.includes(w.slice(0, 5))));
+    else if (id && c.ask.kind === "holdup") add("visitor", c.who, `${id} steps into the player's way and speaks first. They ${c.ask.text}. They make plain that they mean to have it, and will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“]/.test(said));
+    else if (id && c.ask.kind === "road") add("visitor", c.who, `${id}, whom the player has come up to on the way, speaks first. They ${c.ask.text}. They come round to it in their own words, and do not say their name unasked. Never quote this line`, (said) => /["“]/.test(said));
     else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said) && (isOld || isNamed(said, c.who)));
     else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (isNamed(said, c.who) && strong(c.faction).some((w) => said.includes(w)))));
   }

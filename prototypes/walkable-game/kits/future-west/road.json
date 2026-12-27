@@ -1,0 +1,80 @@
+{
+ "folk": [
+  {
+   "role": "claim jumper",
+   "wears": [
+    "{colour} padded vest",
+    "grey hard helmet"
+   ],
+   "hat": "helmet",
+   "doing": "hammers a new marker into the ground",
+   "wants": "says that this ground was claimed an hour ago, and wants a crossing fee",
+   "arms": "a stun baton",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "stranded pilot",
+   "wears": [
+    "{colour} quilted coat",
+    "peaked cloth cap"
+   ],
+   "hat": "cap",
+   "doing": "kicks a dead machine, and then kicks it again",
+   "wants": "needs a part that the player cannot have, and takes it badly",
+   "mettle": "able"
+  },
+  {
+   "role": "bounty hunter without a bounty",
+   "wears": [
+    "{colour} duster with a metal badge",
+    "wide-brimmed felt hat"
+   ],
+   "hat": "brim",
+   "doing": "compares the horizon with a small picture",
+   "wants": "thinks that the player looks a good deal like somebody worth money",
+   "arms": "a slug pistol",
+   "mettle": "dangerous"
+  },
+  {
+   "role": "dust pirate",
+   "wears": [
+    "{colour} canvas jacket",
+    "dust scarf wrapped over the hair"
+   ],
+   "hat": "scarf",
+   "doing": "sits on a rock with a hand inside the jacket",
+   "wants": "wants what the player carries, and quotes a tariff for it",
+   "arms": "a slug pistol",
+   "mettle": "dangerous",
+   "takes": "all"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "feral guard dog",
+   "doing": "circles a post that it is no longer chained to",
+   "mettle": "able",
+   "shape": {
+    "long": 1,
+    "high": 0.75,
+    "thick": 0.2,
+    "colour": "#3c3a3c",
+    "ears": "point",
+    "tail": "thin"
+   }
+  },
+  {
+   "name": "stray security drone",
+   "doing": "hovers at head height, and turns its light this way",
+   "mettle": "able",
+   "shape": {
+    "long": 0.7,
+    "high": 1.5,
+    "thick": 0.2,
+    "colour": "#8f9aa3",
+    "isDrone": true
+   }
+  }
+ ]
+}

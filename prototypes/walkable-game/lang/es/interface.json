@@ -434,6 +434,7 @@
  "lesson.hours": "2 horas",
  "lesson.free": "gratis",
  "hint.minutes": "{n} {n#minuto|minutos}",
+ "hint.beast": "{who}",
  "hint.talk": "{who}: hablar",
  "hint.listen": "{who}: oír qué quiere",
  "hint.pick-up": "Recoger {thing}",

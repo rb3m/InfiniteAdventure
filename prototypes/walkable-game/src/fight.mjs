@@ -3,6 +3,7 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky, qualityOf } from "../eye/bag.js";
 import { far } from "./ground.mjs";
+import { LINGERS } from "./road.mjs";
 import { yours } from "./story.mjs";
 import { canPayOff, peaceOf, pence, recover } from "./trade.mjs";
 import { message } from "./words.mjs";
@@ -70,11 +71,12 @@ export function mettleOf(g, name) {
   return told >= 0 ? told : Math.max(0, Math.min(2, 1 + (is(strong) ? 1 : 0) - (is(frail) ? 1 : 0) - (p.age === "old" ? 1 : 0)));
 }
 /** Those who come with a blow in mind: sent by a faction, or out to rob. */
-const COMES_TO_FIGHT = new Set(["reckoning", "robbery"]), isComingFor = (S, name) => S.coming?.who === name && COMES_TO_FIGHT.has(S.coming.ask.kind);
+const COMES_TO_FIGHT = new Set(["reckoning", "robbery", "holdup", "beast"]), isComingFor = (S, name) => S.coming?.who === name && COMES_TO_FIGHT.has(S.coming.ask.kind);
 /** What somebody would fight with: the tool of their trade where they work, or whatever they brought for the purpose. */
 export function armsOf(g, name) {
-  const { S } = g, one = S.people[name], folk = g.story.folk ?? {}, own = folk.arms?.[g.person(name).role] ?? null;
+  const { S } = g, one = S.people[name], folk = g.story.folk ?? {}, { arms = null, isRoad } = g.person(name), own = isRoad ? arms : folk.arms?.[g.person(name).role] ?? null;
   if (one.disarmed) return null;
+  if (isRoad) return own;
   if ((S.foe?.who === name && !S.foe.isMine) || isComingFor(S, name)) return own ?? folk.sent ?? null;
   return S.node.room && g.ground.building(S.node.room).id === one.work ? own : null;
 }
@@ -87,7 +89,7 @@ export function matchFor(g, name) {
   return c >= 0.75 ? "You could take them" : c >= 0.5 ? "A fair match for you" : "More than a match for you";
 }
 
-const callThem = (g, name) => (g.S.known.people.includes(name) ? name : g.say(`them.${g.person(name).age === "old" ? "old." : ""}${g.person(name).sex}`));
+export const callThem = (g, name) => (g.person(name).beast || g.S.known.people.includes(name) ? name : g.say(`them.${g.person(name).age === "old" ? "old." : ""}${g.person(name).sex}`));
 const isUp = (g, name) => g.S.people[name].hurt < 3;
 
 // --- What the game master is told ---
@@ -114,12 +116,12 @@ export function blowLines(g, s) {
 export function foeLines(g, s) {
   const { S } = g, id = S.foe && s.people.find((x) => s.ids[x].name === S.foe.who);
   if (!id) return [];
-  const purse = s.carried.find((c) => s.ids[c].kind === g.story.money), peace = g.trade && (!S.foe.isRobber || S.coins) ? peaceOf(g) : null;
+  const purse = s.carried.find((c) => s.ids[c].kind === g.story.money), isBeast = Boolean(g.person(S.foe.who).beast), peace = !isBeast && g.trade && (!S.foe.isRobber || S.coins) ? peaceOf(g) : null;
   return [
-    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
-    `if the player tries to talk ${id} out of it: ${s.rolls.charm.normal ? `it works (calm ${id})` : `it does not work this turn, and ${id} strikes, as below`}`,
+    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : g.person(S.foe.who).beast ? "has turned on the player, as a beast does: it says nothing and wants nothing they could give it" : S.foe.isRoad ? "has stopped the player on the way, and will fight over it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
+    `if the player tries to ${g.person(S.foe.who).beast ? `calm ${id}, back off slowly or scare it away` : `talk ${id} out of it`}: ${s.rolls.charm.normal ? `it works (calm ${id})` : `it does not work this turn, and ${id} strikes, as below`}`,
     ...(peace && !S.foe.isMine ? [S.foe.isRobber ? `${id} wants all the money the player carries, ${pence(g, peace)}. If the player hands it over, ${id} takes it and goes (pay ${id}); less than that does not settle it. If the player goes down, ${id} takes it all, and perhaps something worth having` : canPayOff(g) ? `if the player gives them ${pence(g, peace)} or more, ${id} takes it and goes (pay ${id}); less than that does not settle it` : `${id} would go for ${pence(g, peace)}, which the player has not got`] : []),
-    ...(purse && !S.foe.isMine ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
+    ...(purse && !isBeast && !S.foe.isMine ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
     `if the player goes out through a way here, code tells how they got clear. Out of doors they run on their own feet, on screen: do not tell it`,
     `if the player does anything else but strike, ${id} strikes at them (list struck ${id}): the player ${dodges(g, s.dice, S.foe.who) ? "gets out of the way" : S.wounds >= 2 ? "goes down" : "is hurt"}`,
   ];
@@ -136,7 +138,7 @@ export const squareUp = (g, name, isRobber = false) => { if (isUp(g, name)) swin
 /** They are done with it, and go about their business. */
 export function standDown(g) {
   const { S } = g, one = S.people[S.foe.who];
-  if (one.post && one.hurt < 3) one.post = { node: { ...S.foe.at }, until: S.min };
+  if (one.post && one.hurt < 3) one.post = { node: { ...S.foe.at }, until: S.min + (one.roams ? LINGERS : 0) };
   S.foe = null;
 }
 
@@ -145,7 +147,7 @@ export function standDown(g) {
  * recall, sway and deed. Whoever is struck at and can fight back does so from then on.
  */
 export function strike(g, s, name, kind, { recall, sway, deed }) {
-  const { S } = g, one = S.people[name], faction = g.factionOf(name), wasFoe = S.foe?.who === name, isSent = wasFoe ? !S.foe.isMine : isComingFor(S, name), isRobber = wasFoe ? Boolean(S.foe.isRobber) : isSent && S.coming.ask.kind === "robbery";
+  const { S } = g, one = S.people[name], faction = g.factionOf(name), wasFoe = S.foe?.who === name, isSent = wasFoe ? !S.foe.isMine : isComingFor(S, name), isRoad = Boolean(g.person(name).isRoad), isRobber = wasFoe ? Boolean(S.foe.isRobber) : isSent && S.coming.ask.kind === "robbery";
   const arms = armsOf(g, name), { them, you } = blow(s.dice.blow, bonusWith(g, kind), needOf(g, name)), you_ = { you: g.called, who: name };
   if (kind) S.held = kind;
   one.feel = -3;
@@ -167,7 +169,10 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
     if (arms) { (S.loose[S.key] ??= []).push(arms); one.disarmed = true; }
     const back = recover(g, name); if (back) g.asides.push(back);
   } else if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent, isRobber);
-  if (isDown && isSent) deed(isRobber ? g.say.fill(g.story.robbery.foughtOff, you_) : g.say.fill(g.story.deeds.foughtOff, { ...you_, f: faction }));
+  // Nobody talks of a wolf that was struck at, and there is no town to be sorry for it.
+  if (g.person(name).beast) return;
+  if (isDown && isSent && isRoad) deed(g.say.fill(g.story.deeds.beaten, you_));
+  else if (isDown && isSent) deed(isRobber ? g.say.fill(g.story.robbery.foughtOff, you_) : g.say.fill(g.story.deeds.foughtOff, { ...you_, f: faction }));
   else if (!isSent) deed(g.say.fill(g.story.deeds[isDown ? "beaten" : "struck"], you_));
 }
 

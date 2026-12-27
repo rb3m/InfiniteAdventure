@@ -1,6 +1,7 @@
 // People: a body from simple shapes in cloth, and a face inked and washed on by code from the same record
 // that the portrait is painted from.
 import * as THREE from "three";
+import { beast } from "./beasts.js";
 import { clamp, random } from "./random.js";
 
 const { PI } = Math, GIRTH = { thin: 0.86, sturdy: 0.98, stout: 1.12 }, TALL = { man: 1.74, woman: 1.64 }, PACE = 1.35, HURRY = 3.4;
@@ -104,7 +105,7 @@ export class Folk {
       let one = this.people.get(p.key);
       const [x, z] = placeFor(p);
       if (!one) {
-        const body = build(p.figure, p.key, this.cloth, this.materials), away = p.isComing && p.from ? Math.atan2(p.from[1] - z, p.from[0] - x) : null, start = away === null || isIndoors ? [x, z] : [x + Math.cos(away) * 16, z + Math.sin(away) * 16];
+        const body = p.figure.beast ? beast(p.figure.beast, this.materials) : build(p.figure, p.key, this.cloth, this.materials), away = p.isComing && p.from ? Math.atan2(p.from[1] - z, p.from[0] - x) : null, start = away === null || isIndoors ? [x, z] : [x + Math.cos(away) * 16, z + Math.sin(away) * 16];
         body.position.set(start[0], 0, start[1]); this.scene.add(body); one = { body, phase: random(p.key)() * 9, step: 0 }; this.people.set(p.key, one);
       }
       if (Math.hypot(one.body.position.x - x, one.body.position.z - z) > 45) one.body.position.set(x, 0, z);
@@ -122,7 +123,7 @@ export class Folk {
       const swing = isWalking ? Math.sin(one.step) * 0.5 : 0; body.legs[0].rotation.x = swing; body.legs[1].rotation.x = -swing;
       const talk = one.isTalking ? Math.sin(time * 5 + one.phase) * 0.09 : 0; body.arms[0].rotation.x = -swing * 0.7 - 0.08 + talk; body.arms[1].rotation.x = swing * 0.7 - 0.08 - talk * 1.6;
       body.head.rotation.y = isWalking ? 0 : Math.sin(time * 0.4 + one.phase) * 0.08; body.head.rotation.z = talk * 0.35;
-      body.position.y = this.height(body.position.x, body.position.z) + (one.isDown ? 0.22 : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004); body.rotation.x = one.isDown ? -PI / 2 : 0;
+      body.position.y = this.height(body.position.x, body.position.z) + (one.isDown ? 0.22 : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004); body.rotation.x = one.isDown && !body.isBeast ? -PI / 2 : 0; body.rotation.z = one.isDown && body.isBeast ? PI / 2 : 0;
     }
   }
   get hasMovers() { return [...this.people.values()].some((o) => Math.hypot(o.to[0] - o.body.position.x, o.to[1] - o.body.position.z) > 0.3); }
