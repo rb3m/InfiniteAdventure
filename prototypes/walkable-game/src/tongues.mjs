@@ -36,7 +36,7 @@ export function toldIn(code, parts, made, left = null) {
   if (left) for (const k of namesOf(parts)) if (!Object.hasOwn(names, bare(k)) && !k.includes("{")) left.add(k);
   return {
     ...parts, recipe: each(recipe, ["look"], tell), life: { ...life, weather: each(life.weather, ["sky", "feel"], tell) },
-    story: { ...laid(story, common.story), stats: each(story.stats, ["name", "what"], tell), sounds: each(story.sounds, ["text"], tell) },
+    story: { ...drawnAs(story, laid(story, common.story)), stats: each(story.stats, ["name", "what"], tell), sounds: each(story.sounds, ["text"], tell) },
     skills: { ...skills, own: skills.own.map(skill), taught: Object.fromEntries(Object.entries(skills.taught).map(([k, s]) => [k, skill(s)])), secret: skills.secret.map(skill) },
     making: { ...making, recipes: making.recipes.map((r) => (r.skill ? { ...r, skill: tell(r.skill) } : r)) },
     wild: { ...wild, ground: each(wild.ground ?? {}, ["name", "look"], tell), water: Object.fromEntries(Object.entries(wild.water ?? {}).map(([k, v]) => [k, tell(v)])), towns: called.towns ?? wild.towns },
@@ -45,6 +45,8 @@ export function toldIn(code, parts, made, left = null) {
     language: { code, names, women: Object.fromEntries(Object.entries(women).filter(([k]) => used.has(k))) },
   };
 }
+/** What a deed leaves at a door is drawn by the English words for it, so they are kept beside the others. */
+const drawnAs = (was, now) => ({ ...now, moves: Object.fromEntries(Object.entries(now.moves).map(([goal, steps]) => [goal, steps.map((s, i) => (was.moves[goal][i].mark ? { ...s, markAs: was.moves[goal][i].mark.replace(/\{\w+\}/g, "a sign") } : s))])), events: { ...now.events, brawlMarkAs: was.events.brawlMark } });
 const colourIn = (boxes, colour) => boxes.map((b) => b.names?.colours?.[colour]).find(Boolean);
 /** Every fixed name a world has that somebody may read. */
 export function namesOf({ recipe: r, life, story, holding, making, trade, folk, skills, things }) {

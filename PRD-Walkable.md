@@ -262,7 +262,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **1. Let go of the player** *(built 2026-12-27)* | No decision, lost thing or faction is needed any more; the player may say who they are | X | None |
 | **2. People belong to places** *(built 2026-12-27)* | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
 | **3. Kits** *(built 2026-12-27)* | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
-| **4. Creation** *(English stories built 2026-12-27; Spanish ones, and settings other than open land, are not)* | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
+| **4. Creation** *(built 2026-12-27, in English and Spanish; settings other than open land come with step 7)* | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
 | **5. Towns that fill themselves** | | U | One a town |
 | **6. Danger on the way** | | V | None |
 | **7. Passages and closed places** | The station | Z | One a zone |
@@ -514,7 +514,7 @@ not planned. Anything stronger than bare hands comes from the object's record, n
 | **The game master** | Is always briefed in English, and tells in the story's language |
 | **Spanish** | As spoken in Mexico; the interface says "tú" |
 
-**Step 1, built:** the interface in both languages, every sentence code tells in both, and fixed names. **Step 2, with world creation:** the question itself; a world written
+**Step 1, built:** the interface in both languages, every sentence code tells in both, and fixed names. **Step 2, built on 2026-12-27 with world creation:** the question itself; a world written
 in Spanish, with both names for each thing, those agy invents in play included; agy telling in Spanish; and, for each language, the rules that read words: sums, promises, threats and
 offers in what the player types, and secrets, compass words and slips by liars in what agy writes. **Those last are the risk:** a weak check lets a liar give themselves away.
 

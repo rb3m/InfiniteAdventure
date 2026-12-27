@@ -98,8 +98,8 @@ test("sums and offers are read in Spanish, with accents or without", () => {
 
 test("what the player means is read in Spanish", () => {
   const all = (rule, yes, no) => { for (const x of yes) assert.ok(rule(es.fold(x)), x); for (const x of no) assert.ok(!rule(es.fold(x)), x); };
-  all(es.saysDeath, ["Lo mato.", "Le corto la garganta", "Acabo con él", "La remato de un tiro", "Voy a matarlo"], ["No lo mato.", "Le doy un golpe", "Me voy sin matarlo", "Miro la matanza de lejos y sigo", "La mata de romero huele bien", "Lo dejo vivir"]);
-  all((x) => es.PROMISES.test(x), ["Te lo prometo", "Mañana te traeré leña", "Voy a ayudarte", "Te debo una", "a cambio de un favor"], ["¿Qué quieres?", "Quiero aprender", "Enséñame"]);
+  all(es.saysDeath, ["Lo mato.", "Le corto la garganta", "Acabo con él", "La remato de un tiro", "Voy a matarlo", "Le clavo el cuchillo en el corazón", "Le corto el pescuezo"], ["No lo mato.", "Le doy un golpe", "Me voy sin matarlo", "Miro la matanza de lejos y sigo", "La mata de romero huele bien", "Lo dejo vivir"]);
+  all((x) => es.PROMISES.test(x), ["Te lo prometo", "Mañana te traeré leña", "Voy a ayudarte", "Te debo una", "a cambio de un favor", "Lo haré", "Vendré mañana", "Te lo pago con trabajo"], ["¿Qué quieres?", "La torre es de mi madre", "Buen aire", "No quiere", "Quiero aprender", "Enséñame"]);
   all(es.isTakingOut, ["Quiero sacar diez", "Dame mis ahorros", "Vengo a retirar cinco"], ["Guárdame diez", "Quiero dejar esto a salvo", "Deposito cinco y me voy"]);
   all((x) => es.PUTS_IN.test(x), ["Guárdame diez", "Quiero dejar cinco", "pon esto con lo demás"], ["Quiero sacar diez"]);
   all((x) => es.UNARMED.test(x), ["Le doy un puñetazo", "a mano limpia", "le doy una patada"], ["le pego con el hacha"]);
@@ -158,6 +158,19 @@ test("deeds are told to the player and to others in words that fit each", () => 
   const s = scene(g), id = s.people.find((x) => s.ids[x].name === name);
   assert.equal(applyAll(g, s, [{ do: "kill", id }], { isSpoken: true, words: "Lo mato" }).reason, undefined);
   assert.equal(g.S.factions[f.name].swayed.at(-1).why, `Mataste a ${name}`); assert.equal(g.S.events.at(-1).text, `alguien de paso mató a ${name}`);
+});
+
+/** The page finds "three" by an import map, and node by this. */
+async function marksOf() {
+  const { registerHooks } = await import("node:module"), at = (p) => new URL(`../../mallard-walk/${p}`, import.meta.url).href;
+  registerHooks({ resolve: (name, context, next) => (name === "three" ? { url: at("vendor/three.module.js"), shortCircuit: true } : /^\/lib\//.test(name) ? { url: at(`src/${name.slice(5)}`), shortCircuit: true } : next(name, context)) });
+  return import("../eye/houses.js");
+}
+test("what is left at a door is drawn the same in any language", async () => {
+  const { MARKS } = await marksOf(), w = world("frontier", 9), english = JSON.parse(JSON.stringify(compose({ kit: "frontier" }).story));
+  for (const [goal, steps] of Object.entries(w.story.moves)) steps.forEach((s, i) => { if (s.mark) { const by = (x) => MARKS.findIndex(([t]) => t.test(x)); assert.equal(by(s.markAs), by(english.moves[goal][i].mark.replace("{sign}", "a sign")), s.mark); } });
+  const g = new Game(w, 9); for (const m of g.S.marks) { assert.ok(m.as, m.text); m.noticed = true; g.S.seen.buildings.push(m.building); g.S.known.places.push(m.building); }
+  assert.ok(g.S.marks.length); for (const m of look(g).marks) { assert.equal(m.drawn.length, m.texts.length); assert.doesNotMatch(m.drawn.join(), /[áéíóúñ]/); }
 });
 
 test("a house elsewhere, a lone house and a woman's trade are named as people name them", () => {

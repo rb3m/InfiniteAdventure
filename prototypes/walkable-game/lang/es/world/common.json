@@ -11,8 +11,8 @@
    "foughtOff": "{you} derribó a {who}, que había intentado robarle en la oscuridad"
   },
   "visits": {
-   "warning": "para advertirte que {f} están hartos de que te metas en sus asuntos, y que más te vale irte de aquí",
-   "reckoning": "porque ya te lo advirtieron y no has hecho caso: {f} están hartos, y quieren que te den una paliza",
+   "warning": "para advertirte que a {f} se les acabó la paciencia contigo, y que más te vale irte de aquí",
+   "reckoning": "porque ya te lo advirtieron y no has hecho caso: a {f} se les acabó la paciencia, y quieren que te den una paliza",
    "demand": "porque {f} creen que tienes {target}; lo quieren, y van a pedirlo por las buenas una sola vez",
    "help": "para preguntarte, de parte de {f}, si te has topado con {target} en tus andanzas, y prometerte un favor a cambio"
   },
@@ -70,7 +70,7 @@
     { "text": "{x} le cobró el doble a {neighbour} en {b}, por el bien de {f}", "loud": true, "about": "neighbour" },
     { "text": "{x} mandó descargar un montón de piedra labrada junto a {b}", "loud": true, "mark": "al lado hay un montón de piedra recién labrada" },
     { "text": "{x} tendió una cadena que cierra el paso en {b}", "loud": true, "mark": "una cadena pesada cierra ahora el paso" },
-    { "text": "todo el que pasa por {b} les paga ahora a {f}, que se están haciendo ricos con eso", "loud": true, "mark": "un tablero anuncia nuevos cobros, y la pintura sigue fresca" }
+    { "text": "todo el que pasa por {b} les paga ahora a {f}, que se enriquecen con eso", "loud": true, "mark": "un tablero anuncia nuevos cobros, y la pintura sigue fresca" }
    ]
   },
   "events": {

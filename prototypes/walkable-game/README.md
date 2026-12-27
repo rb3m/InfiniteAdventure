@@ -57,12 +57,15 @@ The story is saved in `saves/game.json`. A new story keeps the old file beside i
 
 There are two, and neither follows the other. **The page's** is chosen on its first screen or on the flat map, may be changed at any time, and is
 kept in the browser: buttons, headings, help and refusals. **The story's** belongs to its world and never changes: what is told, what
-people say, what things are called and what the player types. Only English stories can be told so far; Spanish ones wait for world creation.
+people say, what things are called and what the player types. It is chosen when the world is made.
 
-`lang/languages.json` lists the languages. Each has a folder with `interface.json`, `story.json` and `grammar.js`, which bends a name to its sentence
-("un arcón", "del arcón"). `lang/words.js` explains the gaps. **To add one**, copy `lang/en`, translate it and add it to the list; `tests/words.test.mjs`
+`lang/languages.json` lists the languages. Each has a folder with `interface.json`, `story.json`, `grammar.js`, which bends a name to its sentence
+("un arcón", "del arcón"), and `reading.js`, which says what words mean to the game: sums, promises, threats, directions. A language that stories can be
+told in has `world/` as well: a file for each kit with the names of its things and all that is read of it, and `common.json` for what every world shares.
+`src/tongues.mjs` lays them over a world when it is made. `lang/words.js` explains the gaps. **To add one**, copy `lang/en`, translate it and add it to the list; `tests/words.test.mjs`
 says what is missing. **To add a sentence**, put it in every folder, and use `message()` on the server for the page's words, `g.say()` for the story's
-and `t()` in the page. What the game master is told is not in there, and stays in English.
+and `t()` in the page. What the game master is told is not in there, and stays in English; beside it goes a list
+of what the things in it are called in the story. `tests/spanish.test.mjs` plays worlds of every kind and looks for English in what the player reads.
 
 **Everything has one fixed English name** in every world, by which it is kept, drawn, sorted and weighed: things, furniture, buildings, trades, clothes and
 weather. A world's `language` part, `{ "code": "es", "names": { "toll chest": "un arcón de peaje" } }`, says what each is called in its story.

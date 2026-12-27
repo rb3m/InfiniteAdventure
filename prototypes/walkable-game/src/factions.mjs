@@ -51,17 +51,17 @@ const occupant = (g, b, not = []) => g.data.people.map((p) => p.name).find((n) =
 /** One step of a plan, in the story's words: what happened, and optionally a mark it leaves. `loud` means people talk about it. */
 function stepOf(g, goal, n, words) {
   const step = g.story.moves[goal][n], line = step.alone && !words.who ? step.alone : step.text;
-  return { text: g.say.fill(line, words), loud: Boolean(step.loud), ...(step.about ? { about: words[step.about] } : {}), ...(step.mark ? { mark: g.say.fill(step.mark, words) } : {}) };
+  return { text: g.say.fill(line, words), loud: Boolean(step.loud), ...(step.about ? { about: words[step.about] } : {}), ...(step.mark ? { mark: g.say.fill(step.mark, words), ...(step.markAs ? { markAs: step.markAs } : {}) } : {}) };
 }
 
 /** Writes down a fact, leaves its mark, and notices whether the player is near enough to see or hear it. */
 export function record(g, e) {
   const { S, ground } = g, b = ground.building(e.building);
   const event = { n: S.events.length + 1, min: S.min, loud: false, about: null, faction: null, heard: null, ...e };
-  delete event.mark;
+  delete event.mark; delete event.markAs;
   event.about ??= null;
   S.events.push(event);
-  if (e.mark) S.marks.push({ building: b.id, room: e.room ?? null, text: e.mark, event: event.n, noticed: false });
+  if (e.mark) S.marks.push({ building: b.id, room: e.room ?? null, text: e.mark, ...(e.markAs ? { as: e.markAs } : {}), event: event.n, noticed: false });
   if (!S.isPlaying || e.who === "you") return event;
   const gap = far(spotOf(g, S.node), ground.door(b)), isInside = S.node.room && ground.building(S.node.room).id === b.id;
   const isSeen = e.room ? S.node.room === e.room : S.node.at && gap < NEAR && ground.heights.sees(S.node.at, ground.door(b), 2);
@@ -129,7 +129,7 @@ function brawl(g, f, x, enemy, rng) {
   const state = g.S.factions[enemy.name], isSetBack = loser === y && state.progress > 0 && !state.done && enemy.goal !== "find";
   if (isSetBack) state.progress--;
   const say = g.story.events, words = { x, y, b: the(g, b), f: f.name, enemy: enemy.name, loser };
-  record(g, { faction: f.name, who: x, about: y, building: b.id, kind: "brawl", loud: true, mark: say.brawlMark, text: `${g.say.fill(say.brawl, words)}${isSetBack ? g.say.fill(say.brawlSetBack, words) : ""}` });
+  record(g, { faction: f.name, who: x, about: y, building: b.id, kind: "brawl", loud: true, mark: say.brawlMark, ...(say.brawlMarkAs ? { markAs: say.brawlMarkAs } : {}), text: `${g.say.fill(say.brawl, words)}${isSetBack ? g.say.fill(say.brawlSetBack, words) : ""}` });
 }
 
 /** One faction's turn to act. Called by the clock every two hours, in rotation. */

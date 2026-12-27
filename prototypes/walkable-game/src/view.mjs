@@ -200,7 +200,7 @@ export function look(g) {
     gates: S.node.at ? s.ways.filter((x) => s.ids[x.id].link.cls === "gate").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, state: s.ids[x.id].state, at: s.ids[x.id].link.at })) : [],
     doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard), ...(t.state === "locked" && canPick(g, s, t.link.id, t) ? { canPick: true } : {}) }; }),
     mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.around(g.spot()).tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),
-    marks: map.buildings.filter((b) => b.marks.length).map((b) => ({ building: b.id, texts: b.marks })),
+    marks: map.buildings.filter((b) => b.marks.length).map((b) => ({ building: b.id, texts: b.marks, drawn: S.marks.filter((m) => m.building === b.id && !m.room && m.noticed).map((m) => m.as ?? m.text) })),
     known: map.buildings.filter((b) => b.isNotable && S.known.places.includes(b.id)).map((b) => ({ id: b.id, kind: b.kind, at: b.at })),
   };
 }

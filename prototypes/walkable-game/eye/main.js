@@ -30,6 +30,7 @@ const [look, region, known] = await Promise.all([get("/look.json"), get("/words"
 /** Every request says which story this page shows, so that it never acts in another that was opened since. */
 const own = (path) => `${path}?story=${region.tale}`;
 const speech = await load(region.language, "story"), found = {}, { full, shown } = namer(region.names, speech, found);
+look.painted = speech("paint.out");
 const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.tale}`;
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];

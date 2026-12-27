@@ -211,7 +211,7 @@ export function house(b, h, style, rng) {
 }
 
 /** What factions have left at a door, made from the words that record it. */
-const MARKS = [
+export const MARKS = [
   [/\bOUT\b/, (b, x, z) => b.box("out", 1.1, 0.7, 0.02, { x: x - 1.35, y: 1.45, z: z - 0.03 })],
   [/shutters/, (b, x, z, rng) => { for (let i = 0; i < 9; i++) b.box("timber", 0.09, 0.03, rng.between(0.3, 0.8), { x: x + rng.between(-1.8, 1.8), y: 0.03, z: z - rng.between(0.3, 1.5), ry: rng() * 3, tint: tint("#d8b078", 1.3) }); }],
   [/stone lies/, (b, x, z, rng) => { for (let i = 0; i < 14; i++) b.box("ashlar", 0.5, 0.28, 0.32, { x: x + 2.2 + rng.between(-0.7, 0.7), y: 0.14 + (i % 3) * 0.26, z: z - 1 + rng.between(-0.5, 0.5), ry: rng() * 0.6 }); }],

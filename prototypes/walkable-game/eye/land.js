@@ -201,7 +201,7 @@ export class Land {
       rock: stoneMaterial(random("stones")), glow: new THREE.MeshBasicMaterial({ vertexColors: true }), plastic: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38 }), lamp: new THREE.MeshStandardMaterial({ color: "#d8cfae", roughness: 0.2, emissive: "#ffb964", emissiveIntensity: 0.15 }),
       metal: this.#like("iron", { metalness: 0.15, roughness: 0.5, map: null }, 0.95), stucco: this.#like("plaster", { roughness: 0.95, map: null }, 0.95), tile: this.#like("slate", { roughness: 0.85 }, 1.7),
       pane: new THREE.MeshStandardMaterial({ color: "#2a3238", roughness: 0.18, emissive: "#ffa040", emissiveIntensity: 0 }), daylight: new THREE.MeshBasicMaterial({ color: "#dfe6e2" }), "water-dark": new THREE.MeshStandardMaterial({ color: "#141a18", roughness: 0.08 }),
-      out: (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 160; const g = c.getContext("2d"); g.fillStyle = "#f2ead8"; g.font = "bold 118px Georgia"; g.textAlign = "center"; g.translate(128, 118); g.rotate(-0.06); g.fillText("OUT", 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1 }); m.userData.isDecal = true; return m; })(),
+      out: (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 160; const g = c.getContext("2d"); g.fillStyle = "#f2ead8"; g.font = "bold 118px Georgia"; g.textAlign = "center"; g.translate(128, 118); g.rotate(-0.06); g.fillText(this.look.painted ?? "OUT", 0, 0, 236); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1 }); m.userData.isDecal = true; return m; })(),
     };
     return this.special[name] ?? this.materials.surface(name, 0.5, 0.5);
   }
@@ -226,12 +226,12 @@ export class Land {
 
   /** Shows what has been noticed at each door, and rebuilds only what changed. */
   setMarks(list) {
-    for (const { building, texts } of list) {
-      const key = texts.join("|"), old = this.marked.get(building), b = this.buildings().find((x) => x.id === building);
+    for (const { building, texts, drawn = texts } of list) {
+      const key = drawn.join("|"), old = this.marked.get(building), b = this.buildings().find((x) => x.id === building);
       if (!b || old?.key === key) continue;
       if (old) this.#drop(old.group);
       const batch = new Batch((name) => this.surface(name)), group = new THREE.Group();
-      batch.at(b.at[0], this.height(...b.at), b.at[1], yawOf(b.dir)); marks(batch, b, texts, random(building, "marks")); group.add(...batch.meshes()); this.root.add(group);
+      batch.at(b.at[0], this.height(...b.at), b.at[1], yawOf(b.dir)); marks(batch, b, drawn, random(building, "marks")); for (const m of batch.meshes()) group.add(m); this.root.add(group);
       this.marked.set(building, { key, group });
     }
     for (const [id, m] of this.marked) if (!list.some((x) => x.building === id)) { this.#drop(m.group); this.marked.delete(id); }

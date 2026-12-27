@@ -31,6 +31,7 @@
  "place.in-town": "{place} de {town}",
  "place.of-own": "{place} de {own}",
  "name.of-town": "{name} de {town}",
+ "paint.out": "FUERA",
  "creek.name": "el arroyo {name}",
  "self.stranger": "Va de paso, y no tiene aquí más asuntos que los propios.",
  "self.traveller": "alguien de paso",

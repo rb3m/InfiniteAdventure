@@ -368,3 +368,12 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Weirford is not moved.** It stays in `saves/`, and the others stand beside it.
 - **Codex** found eleven faults, among them that a page left open could play on in another story, then a few more in the mending. All are mended, but it has not seen the last round. One older thing is left: if the program is stopped at just the wrong moment, a turn may be missing from the log, though never from the save.
 - **Not there yet:** stories told in Spanish, closed settings, and a great event that moves by itself. Portraits have not been tried in the new worlds.
+
+## Stories told in Spanish (2026-12-27, about 20 agy calls)
+- **Chosen when a world is made, for good.** All six kits can be told in Spanish: some 2,350 names and 1,100 lines, drafted by seven Codex workers at once, then sampled and corrected here. Nobody has read all of it.
+- **Two names for everything.** Things are drawn, sorted and weighed by their English names as before; the player only sees the Spanish ones. What agy thinks of in play has to come with both.
+- **People and towns:** old country, medieval and frontier have Spanish names of their own; Mesoamerica has its day names in Spanish; Victorian England keeps its English ones. A trade has a form for a woman.
+- **The rules that read words are now one file for each language:** sums, offers, promises, killing, banking, threats, directions, and slips by liars.
+- **One real world was made,** a frontier with a long drought: 30 s and 15 s, about 48,000 tokens, nothing asked twice. Seventeen turns were played in it, about 27,000 tokens each; one had to be asked twice. No English was left in any, and haggling, the bank, a blow and an impossible act came out right.
+- **English is unchanged:** twelve worlds of 60 moves and the live save, with everything agy would be told, came out identical in the old code and the new.
+- **Found by looking:** what is left at a door (a chain, a heap of stone) was drawn by its words, so in Spanish it was not drawn at all. It goes by the English ones now.

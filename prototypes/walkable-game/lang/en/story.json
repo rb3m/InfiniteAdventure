@@ -31,6 +31,7 @@
  "place.in-town": "{place} in {town}",
  "place.of-own": "{own} {place}",
  "name.of-town": "{name} of {town}",
+ "paint.out": "OUT",
  "creek.name": "{name} water",
  "self.stranger": "A traveller with no business here but their own.",
  "self.traveller": "the traveller",

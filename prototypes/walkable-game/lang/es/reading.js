@@ -25,13 +25,13 @@ export const MANY = /\b(tod[oa]s?|cada|amb[oa]s|algun[oa]s|vari[oa]s|unos|unas|p
 
 // --- What the player means ---
 
-const MEANS_DEATH = /\b((?<!\b(?:la|una|las|unas) )mat(?:o|a|ar|as|e|en|alo|ala|arl[oae]s?|ando|andol[oa])\b|asesin|ejecut|remat|acab(?:o|ar|arl[oae]) con|degoll|degue|garganta|muert|muer[ae]|morir|apunal|acuchill|estrangul|asfixi|ahog|ahorc|decapit|dispar|(?:quit|arranc)\w* la vida|atravies)/i, SPARES = /\b(no|nunca|jamas|sin|ni|perdon\w*|en vez de|en lugar de|dejo vivir|dejarl[oae] vivir)\b/i;
+const MEANS_DEATH = /\b((?<!\b(?:la|una|las|unas) )matas?\b|mat(?:o|ar|e|en|alo|ala|arl[oae]s?|ando|andol[oa])\b|asesin|ejecut|remat|acab(?:o|ar|arl[oae]) con|degoll|degue|garganta|pescuezo|cuchillo en el|termin\w+ con (?:su|la) vida|liquid(?:o|ar|arl[oa])\b|muert|muer[ae]|morir|apunal|acuchill|estrangul|asfixi|ahog|ahorc|decapit|dispar|(?:quit|arranc)\w* la vida|atravies)/i, SPARES = /\b(no|nunca|jamas|sin|ni|perdon\w*|en vez de|en lugar de|dejo vivir|dejarl[oae] vivir)\b/i;
 export const saysDeath = (words) => words.split(/[.!?;\n]+/).some((x) => MEANS_DEATH.test(x) && !SPARES.test(x));
 export const UNARMED = /\b(a mano limpia|manos (?:desnudas|vacias)|punos?|punetazos?|patad|pate[oa]|bofetada|cachetada|cabezazo|codazo|rodillazo|trompada|trancazo)/i;
 /** In Spanish a promise is mostly a verb in the future, or "voy a". */
-export const PROMISES = /\b(prometo|te lo juro|juro|voy a|deb[oe]|deberia|favor|a cambio|tienes mi palabra|palabra de honor|me encargo|dejame|yo te|cuenta conmigo|(?!(?:re)?quiere\b|prefiere\b|hiere\b|muere\b)\w{2,}(?:are|ere|ire)|\w{2,}(?:aremos|eremos|iremos))\b/i, NOTHING = /^\W*(nada|ningun[oa]?|no|n\/?a|null|nothing|none)\b/i;
-export const PUTS_IN = /\b(pon\w*|dej\w+|guard\w+|deposit\w+|mete\w*|meto|cuid\w+|ahorr\w+|confi\w+|entreg\w+|encarg\w+|agreg\w+)\b/i, COMES_BACK = /\b(sac\w+|retir\w+|de vuelta|devuel\w+|regres\w+)\b/i;
-const TAKES_OUT = /\b(sac\w+|retir\w+|recog\w+|recoj\w+|cobr\w+|devuel\w+|devolv\w+|dame|deme|regres\w+|llevarme|me llevo)\b/i;
+export const PROMISES = /\b(prometo|te lo juro|juro|voy a|deb[oe]|deberia|favor|a cambio|tienes mi palabra|palabra de honor|me encargo|dejame|yo te|cuenta conmigo|vengo a|te (?:lo |la )?pago|(?!(?:re|ad)?quiere\b|(?:pre|re|in|su)?fiere\b|hiere\b|muere\b|(?:des)?(?:aire|pare|mire|tire|gire|retire|admire|respire|prepare|compare|dispare|separe|espere|opere|genere|supere|coopere|considere)\b)\w+(?:are|ere|ire)|(?!(?:com|co)?[mp]adre\b)\w+dre|querre|\w{2,}(?:aremos|eremos|iremos))\b/i, NOTHING = /^\W*(nada|ningun[oa]?|no|n\/?a|null|nothing|none)\b/i;
+export const PUTS_IN = /\b(pon\w*|dej\w+|guard\w+|deposit\w+|mete\w*|meto|cuid\w+|ahorr\w+|confi\w+|entreg\w+|encarg\w+|agreg\w+|ingres\w+)\b/i, COMES_BACK = /\b(sac\w+|retir\w+|de vuelta|devuel\w+|regres\w+)\b/i;
+const TAKES_OUT = /\b(sac\w+|retir\w+|recog\w+|recoj\w+|cobr\w+|devuel\w+|devolv\w+|dame|deme|regres\w+|llevarme|me llevo|me das)\b/i;
 export const isTakingOut = (words) => { const a = words.search(TAKES_OUT), b = words.search(PUTS_IN); return a >= 0 ? (b < 0 || a < b) && !/\b(a salvo|segur[oa]|cuid\w+)\b/i.test(words) : b < 0 && /\b(necesito|quiero|vuelta)\b/i.test(words); };
 export const ASKS = /\?|\b(pregunt\w*|sabe[ns]?|saben|sabes|conoce[ns]?|ensen\w*|aprend\w*|muestr\w*|di|dime|digame|cuent\w*|quien(?:es)?|habil\w*|ayud\w*)\b/i;
 
@@ -40,10 +40,10 @@ export const ASKS = /\?|\b(pregunt\w*|sabe[ns]?|saben|sabes|conoce[ns]?|ensen\w*
 export const strongWords = (text) => fold(text).toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4);
 export const THREAT = /dinero|bolsa|moneda|golpe|golpiz|golpear|\bpunos?\b|paliza|pelea|hueso|diente|leccion|ensenar|advert|avis|lastim|herir|basta|harto|pagar|\bpagas|cobrar|cuentas|romper|\brompo|partir|sangre|arrepent/;
 /** "Este" is also "this", so it only counts where it can be nothing else. */
-export const COMPASS = /\b(norte|sur|oeste|noreste|nordeste|noroeste|sureste|sudeste|suroeste|sudoeste|oriente|poniente|occidente)\b|\b(?:al|del|hacia el|desde el) este\b(?=\s*(?:$|[.,;:!?"”»)]|(?:de|del|y|hay|esta|queda)\b))/i;
+export const COMPASS = /\b(norte|sur|oeste|noreste|nordeste|noroeste|sureste|sudeste|suroeste|sudoeste|oriente|poniente|occidente)\b|\b(?:al|del|hacia el|desde el|por el) este\b(?=\s*(?:$|[.,;:!?"”»)]|(?:de|del|y|hay|esta|queda)\b))/i;
 export const fitWhere = (telling) => telling.replace(/\b(al|hacia el|desde el) (al|desde el) /g, "$2 ").replace(/\b(hacia|desde) al /gi, "$1 el ").replace(/\bhacia (arriba|abajo|desde)\b/g, "$1").replace(/\bdesde desde\b/g, "desde").replace(/\bde al /g, "del ").replace(/ +([,.;])/g, "$1");
 /** The verb alone says who is speaking, so "sirvo" is enough. */
-export const ownsUp = (x) => /\b(sirvo|servimos|trabajo (?:para|con)|trabajamos (?:para|con)|respondo ante|pertenezco|estoy con|soy (?:de|leal|fiel|uno|una)|somos (?:de|leales)|me pagan?|mi lealtad|(?:mi|mis|nuestr[oa]s?) (?:verdader[oa]s?|gente|bando))\b/.test(x) && !/\b(no|nunca|jamas|ni|tampoco|como si|apenas)\b/.test(x);
+export const ownsUp = (x) => /\b(sirvo|servimos|trabajo (?:para|con)|trabajamos (?:para|con)|respondo (?:ante|a)|(?:estoy|estamos) de parte|pertenezco|estoy con|soy (?:de|leal|fiel|uno|una)|somos (?:de|leales)|me pagan?|mi lealtad|(?:mi|mis|nuestr[oa]s?) (?:verdader[oa]s?|gente|bando))\b/.test(x) && !/\b(no|nunca|jamas|ni|tampoco|como si|apenas)\b/.test(x);
 /** In Spanish the thing itself comes first: "una llave de hierro" is a key. */
 export const headOf = (bareName) => fold(bareName).split(" ")[0];
 
