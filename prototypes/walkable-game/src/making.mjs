@@ -153,10 +153,11 @@ export function improvise(g, { what, called, from, stat }, skill, dice) {
 }
 /** A name for something nobody has named yet, in the language of the story. Things go by English names in every world, so elsewhere the game master has to give both. */
 const CALLED = /^(un|una|unos|unas) \p{L}[\p{L}\p{M}\d' ,-]{1,60}$/u, tidied = (x) => (typeof x === "string" ? x.trim().replace(/\.$/, "") : ""), lower = (x) => x.charAt(0).toLowerCase() + x.slice(1);
-export const isUnnamed = (g, what, called) => (g.reads.needsNames && g.named(what) === what && !CALLED.test(lower(tidied(called))) ? `"called" must say what ${what} is called in the language of the story, with "un" or "una"` : null);
+const isTaken = (g, called) => [...Object.values(g.language?.names ?? {}), ...Object.values(g.S.names)].includes(called);
+export const isUnnamed = (g, what, called) => (g.reads.needsNames && g.named(what) === what && !CALLED.test(lower(tidied(called))) ? `"called" must say what ${what} is called in the language of the story, with "un" or "una"` : g.reads.needsNames && g.named(what) === what && isTaken(g, lower(tidied(called))) ? `something else is called ${called} already` : null);
 export function callIt(g, what, called) {
   if (!g.reads.needsNames || g.named(what) !== what) return;
-  g.S.names = { ...g.S.names, [plainName(plainly(what))]: lower(tidied(called)) }; Object.assign(g.found, g.S.names);
+  g.S.names = { ...g.S.names, [plainName(plainly(what))]: lower(tidied(called)) };
 }
 
 /** Whether a thing is what somebody picks locks with. */

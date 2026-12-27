@@ -120,7 +120,7 @@ export function worldFrom(answer, { parts, people }) {
   if (told.size < people.length * 0.8) no(`people has ${told.size} of ${people.length}`);
   const single = new Set(lone(parts)), lost = lostThings(parts), used = new Set(), busy = new Set(), titles = new Set(), factions = [];
   // Either name of a thing will do, and whatever stood beside it in brackets is let go.
-  const oneOf = (list, aim) => { const x = bareOf(aim.replace(/ \(.*\)$/, "").trim()); return list.find((k) => [bareOf(k), full(k).toLowerCase(), shown(k).toLowerCase(), say.form("bare", full(k)).toLowerCase()].includes(x)) ?? null; };
+  const oneOf = (list, aim) => { const x = bareOf(aim.replace(/ \(.*\)$/, "").trim()); return list.find((k) => [bareOf(k), full(k).toLowerCase(), shown(k).toLowerCase(), ...["bare", "the"].map((f) => say.form(f, full(k)).toLowerCase())].includes(x)) ?? null; };
   for (const f of (Array.isArray(a.factions) ? a.factions : []).filter(isObject).slice(0, MOST_FACTIONS)) {
     const name = isLine(f.name, 50) ? f.name.trim() : null, members = Array.isArray(f.members) && f.members.every(Number.isInteger) ? [...new Set(f.members)] : [], wrong = (why) => no(`${name ?? "a faction"} ${why}`), aim = ["string", "number"].includes(typeof f.target) ? String(f.target) : "", n = /^\d+$/.test(aim) ? Number(aim) : 0;
     if (!name || titles.has(name)) { wrong("needs a name of its own"); continue; }

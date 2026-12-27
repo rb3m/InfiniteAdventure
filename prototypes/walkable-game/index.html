@@ -1248,8 +1248,8 @@
       dress();
       offerLanguages();
       /** What the player says in the story's own language, and what things are called there. Both come with the region. */
-      const found = {}; let speech = null, shown = (kind) => kind;
-      async function takeRegion(data) { regionData = data; if (storyId !== null && data.tale !== storyId) return void location.reload(); storyId = data.tale; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech, found)); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
+      let speech = null, shown = (kind) => kind;
+      async function takeRegion(data) { regionData = data; if (storyId !== null && data.tale !== storyId) return void location.reload(); storyId = data.tale; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech, () => gameState?.named ?? {})); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
 
       const HEX_RADIUS = 288.7;
       const TERRAIN_FILL = {
@@ -1522,7 +1522,7 @@
 
       function applyState(nextState, { scrollStory = true } = {}) {
         const hasWandered = gameState && gameState.seed === nextState.seed && gameState.wandered !== nextState.wandered;
-        gameState = nextState; Object.assign(found, nextState.named);
+        gameState = nextState;
         // The map grows as the player walks into new land.
         if (hasWandered) fetch("/region").then((r) => r.json()).then(takeRegion).then(() => { drawLocalMap(); }).catch(() => {});
         el.btnListen.hidden = !nextState.hasNews;

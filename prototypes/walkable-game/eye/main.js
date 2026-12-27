@@ -29,7 +29,7 @@ const [look, region, known] = await Promise.all([get("/look.json"), get("/words"
 /** What the player says is in the language of the story, whatever the page is in; and things are called what the story calls them. */
 /** Every request says which story this page shows, so that it never acts in another that was opened since. */
 const own = (path) => `${path}?story=${region.tale}`;
-const speech = await load(region.language, "story"), found = {}, { full, shown } = namer(region.names, speech, found);
+const speech = await load(region.language, "story"), { full, shown } = namer(region.names, speech, () => state?.named ?? {});
 look.painted = speech("paint.out");
 const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.tale}`;
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
@@ -107,7 +107,7 @@ function apply(s) {
   // What has been searched, or lies in a chest, does not change how the room looks; a raised lid does.
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
   const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark));
-  state = s; Object.assign(found, s.named);
+  state = s;
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
   if (now !== sky) { sky = now; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }

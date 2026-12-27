@@ -90,18 +90,18 @@ for (const pair of kinds) test(`nothing the player reads is left in English: ${p
 
 const coins = { reads: es, trade: { coin: { one: "maravedí", many: "maravedíes", units: { "maravedi(?:es|s)?": 1, "cuartos?": 4, "real(?:es)?": 12 } } } };
 test("sums and offers are read in Spanish, with accents or without", () => {
-  for (const [text, sums] of [["Te doy treinta y cinco maravedíes", [35]], ["te doy un real y dos cuartos", [20]], ["Dos reales por la llave", [24]], ["ciento veinte maravedis", [120]], ["Nunca diez maravedíes", []], ["veintidós maravedíes, ni uno más", [22]], ["una docena de cuartos", []], ["Está bien.", []]]) assert.deepEqual(sumsIn(coins, text), sums, text);
+  for (const [text, sums] of [["Te doy treinta y cinco maravedíes", [35]], ["te doy un real y dos cuartos", [20]], ["Dos reales por la llave", [24]], ["ciento veinte maravedis", [120]], ["Nunca diez maravedíes", []], ["veintidós maravedíes, ni uno más", [22]], ["una docena de cuartos", [48]], ["No te doy cinco maravedíes", []], ["Te doy seiscientos veinte maravedíes", [620]], ["No, te doy cinco maravedíes", [5]], ["Está bien.", []]]) assert.deepEqual(sumsIn(coins, text), sums, text);
   for (const [text, offer] of [["Te doy ocho.", 8], ["¿Me lo dejas en veinticinco?", 25], ["Quiero dos llaves", null], ["Una cosa, amigo", null], ["treinta y uno por el hacha", 31], ["un cuarto", 4]]) assert.equal(offerIn(coins, text), offer, text);
   assert.equal(countIn(coins, "Me llevo tres panes"), 3); assert.equal(countIn(coins, "Me los llevo todos"), Infinity); assert.equal(countIn(coins, "Me llevo el pan"), 1);
-  assert.equal(limitIn(coins, "dos panes a 3 maravedíes cada uno"), Infinity); assert.equal(limitIn(coins, "te doy 6 maravedíes por el pan"), 6);
+  assert.equal(limitIn(coins, "dos panes a 3 maravedíes cada uno"), 6); assert.equal(limitIn(coins, "te doy 6 maravedíes por el pan"), 6);
 });
 
 test("what the player means is read in Spanish", () => {
   const all = (rule, yes, no) => { for (const x of yes) assert.ok(rule(es.fold(x)), x); for (const x of no) assert.ok(!rule(es.fold(x)), x); };
-  all(es.saysDeath, ["Lo mato.", "Le corto la garganta", "Acabo con él", "La remato de un tiro", "Voy a matarlo", "Le clavo el cuchillo en el corazón", "Le corto el pescuezo"], ["No lo mato.", "Le doy un golpe", "Me voy sin matarlo", "Miro la matanza de lejos y sigo", "La mata de romero huele bien", "Lo dejo vivir"]);
-  all((x) => es.PROMISES.test(x), ["Te lo prometo", "Mañana te traeré leña", "Voy a ayudarte", "Te debo una", "a cambio de un favor", "Lo haré", "Vendré mañana", "Te lo pago con trabajo"], ["¿Qué quieres?", "La torre es de mi madre", "Buen aire", "No quiere", "Quiero aprender", "Enséñame"]);
-  all(es.isTakingOut, ["Quiero sacar diez", "Dame mis ahorros", "Vengo a retirar cinco"], ["Guárdame diez", "Quiero dejar esto a salvo", "Deposito cinco y me voy"]);
-  all((x) => es.PUTS_IN.test(x), ["Guárdame diez", "Quiero dejar cinco", "pon esto con lo demás"], ["Quiero sacar diez"]);
+  all(es.saysDeath, ["Lo mato.", "Le corto la garganta", "Acabo con él", "La remato de un tiro", "Voy a matarlo", "Le clavo el cuchillo en el corazón", "Le corto el pescuezo", "Lo mataré", "Lo mato sin hacer ruido", "La mato"], ["No lo mato.", "Le doy un golpe", "Me voy sin matarlo", "Miro la matanza de lejos y sigo", "La mata de romero huele bien", "Lo dejo vivir", "¿Está muerto?", "Disparo al aire", "Me muero de hambre", "El sol me mata"]);
+  all((x) => es.PROMISES.test(x), ["Te lo prometo", "Mañana te traeré leña", "Voy a ayudarte", "Te debo una", "a cambio de un favor", "Lo haré", "Vendré mañana", "Te lo pago con trabajo"], ["¿Qué quieres?", "La torre es de mi madre", "Buen aire", "No quiere", "No te prometo nada", "No te ayudaré", "Quiero aprender", "Enséñame"]);
+  all(es.isTakingOut, ["Quiero sacar diez", "Dame mis ahorros", "Vengo a retirar cinco", "¿Me deja sacar cinco maravedíes?"], ["Guárdame diez", "Quiero dejar esto a salvo", "Deposito cinco y me voy", "No quiero sacar cinco maravedíes"]);
+  all((x) => es.PUTS_IN.test(x), ["Guárdame diez", "Quiero dejar cinco", "pon esto con lo demás", "¿No me guarda diez reales?"], ["Quiero sacar diez", "No deposites cinco maravedíes"]);
   all((x) => es.UNARMED.test(x), ["Le doy un puñetazo", "a mano limpia", "le doy una patada"], ["le pego con el hacha"]);
   all((x) => es.ASKS.test(x), ["¿Quién abre cerraduras?", "Enséñame a abrir cerraduras"], ["Esa cerradura es vieja"]);
   assert.ok(es.NOTHING.test("nada") && !es.NOTHING.test("nadar contigo"));
@@ -115,7 +115,7 @@ test("the telling is checked in Spanish: directions, secrets and whoever plays d
   const [id, where] = Object.entries(s.where).find(([, w]) => /^to the/.test(w));
   assert.equal(finish(g, s, reply(`La torre queda hacia {${id}}.`)).telling, `La torre queda ${g.say.label("where", where).replace(/^al /, "hacia el ")}.`);
   assert.equal(finish(g, s, reply(`Está al {${id}}, dice.`)).telling, `Está ${g.say.label("where", where)}, dice.`);
-  for (const t of ["Vas al norte.", "El camino sale al este.", "Viene del suroeste.", "Al este de la plaza hay humo."]) assert.match(wrong(t), /compass/, t);
+  for (const t of ["Vas al norte.", "El camino sale al este.", "Viene del suroeste.", "Al este de la plaza hay humo.", "Vas al este con cuidado."]) assert.match(wrong(t), /compass/, t);
   for (const t of ["Este hombre no sabe nada.", "Mira a este y luego al otro.", "En Paso del Norte nadie pregunta eso."]) assert.equal(wrong(t), "", t);
   // A faction is not named before the player has heard of it, whichever way it is written.
   const [f] = g.data.factions; g.S.known.factions = []; for (const e of g.S.events) e.heard = 0; at(g, f.members[0]); g.S.people[f.members[0]].post = { node: g.S.node, until: g.S.min + 60 };
@@ -123,6 +123,7 @@ test("the telling is checked in Spanish: directions, secrets and whoever plays d
   // Somebody who serves the other side never owns to it unasked.
   const [name] = f.members, other = g.data.factions[1]; g.S.masks[name] = { nature: "false", heart: other.name }; g.S.known.factions = g.data.factions.map((x) => x.name);
   const u = scene(g); assert.match(finish(g, u, reply('"La verdad es que sirvo a los del Último Turno", dice.')).wrong.join(), /gave away/);
+  assert.match(finish(g, u, reply('"En realidad colaboro con los del Último Turno", confiesa.')).wrong.join(), /gave away/);
   for (const x of ['"Yo no trabajo para los del Último Turno", dice.', '"Los del Último Turno rompieron la puerta", dice.']) assert.doesNotMatch(finish(g, u, reply(x)).wrong.join(), /gave away/, x);
 });
 
@@ -150,7 +151,22 @@ test("a thing somebody thinks of gets a name in both languages, and keeps it", (
   assert.equal(hand({ what: "a blue handkerchief", called: "Un pañuelo azul." }), undefined);
   assert.deepEqual([g.named("a blue handkerchief"), g.shown("a blue handkerchief"), g.say.form("the", g.named("a blue handkerchief"))], ["un pañuelo azul", "un pañuelo azul", "el pañuelo azul"]);
   assert.equal(view(g).named["blue handkerchief"], "un pañuelo azul"); assert.equal(look(g).named["blue handkerchief"], "un pañuelo azul");
+  assert.match(hand({ what: "a red ribbon", called: "un pañuelo azul" }), /called .* already/);
   const again = new Game(world("old-country", 9), 9, structuredClone(g.toSave())); assert.equal(again.named("a blue handkerchief"), "un pañuelo azul");
+});
+
+test("a name goes when the turn that gave it is taken back, or never held", async () => {
+  const g = new Game(world("old-country", 9), 9), [name] = g.data.people.map((p) => p.name); at(g, name); g.S.people[name].post = { node: g.S.node, until: g.S.min + 60 }; g.S.coming = null; g.S.sent = null; g.S.quiet = 0;
+  const id = (() => { const s = scene(g); return s.people.find((x) => s.ids[x].name === name); })(), give = (called, more = []) => ({ answer: reply("Te tiende algo.", { changes: [{ do: "receive", id, what: "an old rag", called }, ...more] }) });
+  const answers = [give("un trapo viejo", [{ do: "open", id: "x9" }]), give("un paño rojo")]; await g.turn("¿Me das algo?", async () => answers.shift());
+  assert.equal(g.named("an old rag"), "un paño rojo"); g.undo(); assert.equal(g.named("an old rag"), "an old rag");
+});
+
+test("a hidden way is not spoken of before it is found, and is found in Spanish", () => {
+  const g = new Game(world("old-country", 9), 9), way = g.ground.buildings.flatMap((b) => g.ground.links(b)).find((l) => l.cls === "concealed door"), room = way.ends.find((e) => !e.endsWith("/tunnel")); g.arrive({ room }, 0);
+  const s = scene(g), [id, t] = Object.entries(s.ids).find(([, x]) => x.cls === "secret" && !x.gives);
+  assert.match(finish(g, s, reply("Notas una puerta oculta que lleva a un túnel.")).wrong.join(), /without being found/); assert.doesNotMatch(finish(g, s, reply("Notas una puerta oculta.", { changes: [{ do: "reveal", id }] })).wrong.join(), /without being found/);
+  assert.match(g.named(t.text), /^una puerta oculta que da a un/);
 });
 
 test("deeds are told to the player and to others in words that fit each", () => {

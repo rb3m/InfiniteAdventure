@@ -178,7 +178,7 @@ const RULES = {
     handOver(g, s, t.kind, to.name);
   },
   receive: ({ g, t, c, S, once }) => {
-    const what = String(c.what ?? "").trim().slice(0, 60);
+    const said = String(c.what ?? "").trim().slice(0, 60), what = g.reads.needsNames ? said.toLowerCase() : said;
     if (t.cls !== "person" || !what) return "receive needs a person's id and what they hand over";
     const unnamed = isUnnamed(g, what, c.called);
     if (unnamed) return unnamed;

@@ -10,4 +10,4 @@ function the(name) {
 }
 export const forms = { bare, the };
 /** "de el" is "del", "a el" is "al", and "y" turns to "e" before the same sound. */
-export const tidy = (t) => t.replace(/\b([Dd])e el (?=\S)/g, "$1el ").replace(/(^|[\s¿¡(])([Aa]) el (?=\S)/g, "$1$2l ").replace(/ y (?=h?i(?!e))/gi, " e ");
+export const tidy = (t) => t.replace(/\b([Dd])e el (?=\S)/g, "$1el ").replace(/(^|[\s¿¡(])([Aa]) el (?=\S)/g, "$1$2l ").replace(/ y (?=h?[ií](?!e))/gi, " e ");

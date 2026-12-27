@@ -36,11 +36,11 @@ const HAS_ARTICLE = /^(an?|the|some) /i, KEY = /^the key of the (.+) at the (.+)
 /**
  * Everything in a world has one fixed name, by which it is kept, drawn, sorted and weighed. That name is English in every world,
  * and `names` says what it is called in the language of the story; a name in there may have gaps, as in "a letter for {to}".
- * A thing may be named without its article, or with another one than in the list: "axe" says what "an axe" and "the axe" are. `more` are names found along the way, and may be added to.
+ * A thing may be named without its article, or with another one than in the list: "axe" says what "an axe" and "the axe" are. `more` gives those found along the way, as they are now.
  * Gives `full`, the name with its article, for a sentence to bend; and `shown`, which has an article only if the fixed name has.
  */
-export function namer(names = {}, say, more = {}) {
-  const all = (k) => (Object.hasOwn(names, k) ? names[k] : Object.hasOwn(more, k) ? more[k] : undefined), plain = (k) => k.replace(HAS_ARTICLE, "");
+export function namer(names = {}, say, more = () => ({})) {
+  const all = (k) => (Object.hasOwn(names, k) ? names[k] : Object.hasOwn(more(), k) ? more()[k] : undefined), plain = (k) => k.replace(HAS_ARTICLE, "");
   /** What the list itself says, or undefined. */
   const listed = (kind) => { const own = all(kind), bare = own ?? all(plain(kind)); return own === undefined && bare !== undefined && /^the /i.test(kind) ? say.form("the", bare) : bare; };
   const shapes = Object.entries(names).filter(([k]) => k.includes("{")).sort(([a], [b]) => b.length - a.length).map(([k, v]) => { const gaps = gapsIn(k); return { v, gaps: [...k.matchAll(GAP)].map((m) => m[1]).filter((g) => gaps.includes(g)), test: new RegExp(`^${k.split(GAP).filter((_, i) => i % 4 === 0).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+)")}$`) }; });

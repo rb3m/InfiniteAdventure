@@ -2,6 +2,7 @@
  "names": {
   "tree": "un árbol", "trees": "unos árboles", "thicket": "un matorral", "thickets": "unos matorrales", "rock": "una roca", "rocks": "unas rocas",
   "walled yard": "un patio con muros", "door key": "una llave de puerta", "sealed letter": "una carta sellada", "a sealed letter for {to}": "una carta sellada para {to}",
+  "the concealed mouth of a tunnel": "una boca de túnel oculta", "a concealed door, behind which runs a {way}": "una puerta oculta que da a {way}",
   "the mouth of the {way}": "la boca de {way:the}"
  },
  "story": {

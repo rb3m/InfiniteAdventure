@@ -160,6 +160,7 @@ function leaks(g, s, telling, isTold) {
   const low = (x) => g.reads.fold(x).toLowerCase(), bare = (x) => low(g.say.form("bare", x)), said = low(telling), found = [], news = low(s.news.map((n) => n.text).join(" "));
   for (const [id, t] of Object.entries(s.ids)) {
     if (t.cls === "secret" && !isTold(id) && t.gives && said.includes(bare(g.named(t.gives))) && !news.includes(low(t.gives)) && !news.includes(low(g.named(t.gives)))) found.push(`${id} was told without being found`);
+    if (t.cls === "secret" && !t.gives && !isTold(id) && g.reads.HIDDEN_WAY?.test(said)) found.push(`${id} was told without being found`);
     if (t.cls === "faction" && !g.S.known.factions.includes(t.name) && !isTold(id) && said.includes(bare(t.name)) && !news.includes(low(t.name)) && !s.lines.some((l) => l.includes(`news`) && l.includes(t.name))) found.push(`${t.name} were named without tell ${id}`);
   }
   // Somebody who serves another side may be faced with it, but never lets it out unasked.

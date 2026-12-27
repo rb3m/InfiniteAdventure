@@ -157,7 +157,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     "/create/world": ({ draft, key }) => alone(async () => { await keepMaking({ ...(await master.draw(draft, making && making.key === key ? making : null)), key: randomUUID() }); return shownMaking(); }),
     "/create/begin": ({ draft, key }) => alone(async () => {
       if (!making) throw new Fault(409, "no.world");
-      if (making.key !== key) throw new Fault(409, "no.world-other");
+      if (making.key !== key || (draft?.language !== undefined && draft.language !== making.draft.language)) throw new Fault(409, "no.world-other");
       const whole = await master.finish(draft, making), wrong = worldFaults(whole);
       if (wrong.length) { console.error(wrong); throw new Fault(500, "no.world-broke"); }
       let made = null;

@@ -64,7 +64,7 @@ export function namesOf({ recipe: r, life, story, holding, making, trade, folk, 
  * story's own words. The longest are looked for first, so that a part of one is not taken for another.
  */
 export function glossary(g, text) {
-  const { names = {}, women = {} } = g.language ?? {}, all = { ...names, ...g.found }, n = Object.keys(all).length;
+  const { names = {}, women = {} } = g.language ?? {}, all = { ...names, ...g.S.names }, n = Object.keys(all).length;
   if (g.glossed?.n !== n) { const known = Object.keys(all).filter((k) => !k.includes("{")).sort((a, b) => b.length - a.length); g.glossed = { n, seek: known.length ? new RegExp(`(?<![\\p{L}-])(?:${known.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}-])`, "gu") : null }; }
   if (!g.glossed.seek) return [];
   return [...new Set(text.match(g.glossed.seek))].map((k) => `${k} = ${all[k]}${women[k] && women[k] !== all[k] ? ` (a woman: ${women[k]})` : ""}`);

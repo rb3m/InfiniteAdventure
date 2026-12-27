@@ -45,8 +45,7 @@ export class Game {
     /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
     this.say = storyWords(this.language?.code ?? DEFAULT);
     /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
-    this.found = { ...S?.names };
-    const { full, shown } = namer(this.language?.names, this.say, this.found);
+    const { full, shown } = namer(this.language?.names, this.say, () => this.S?.names ?? {});
     this.named = full; this.shown = shown;
     /** What the words of the story mean, by the rules of its language. */
     this.reads = readingOf(this.say.code);
