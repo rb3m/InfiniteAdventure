@@ -72,7 +72,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   const telemetry = new Telemetry(join(folder, "telemetry.json"), region(game));
   telemetry.update(shown.map);
   /** What the list of stories says of this one. */
-  const about = () => ({ title: game.story.title, who: game.S.self.name, what: game.S.self.who, town: parts.recipe.kinds.town.name, day: Math.floor(game.S.min / 1440) + 1, turn: game.S.turn, last: Date.now() });
+  const about = () => ({ title: game.story.title, who: game.S.self.name, what: game.S.self.who, town: parts.recipe.kinds.town.name, day: Math.floor(game.S.min / 1440), turn: game.S.turn, last: Date.now() });
 
   async function save(one) {
     await mkdir(home, { recursive: true });
