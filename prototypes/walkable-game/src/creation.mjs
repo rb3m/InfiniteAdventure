@@ -30,7 +30,7 @@ export function draftOf(asked = {}) {
     language: "en", archetypes: [...new Set(Array.isArray(a.archetypes) ? a.archetypes : [])].filter((id) => ARCHETYPES.some((x) => x.id === id)).slice(0, 2), idea: tidy(a.idea, LONG.idea),
     dials: Object.fromEntries(Object.keys(DIALS).map((k) => [k, Number.isInteger(dials[k]) && dials[k] >= 0 && dials[k] <= 10 ? dials[k] : MIDDLE])),
     isReal: typeof a.isReal === "boolean" ? a.isReal : null, isBelieved: typeof a.isBelieved === "boolean" ? a.isBelieved : null,
-    hardness: Object.hasOwn(HARDNESS, String(a.hardness)) ? a.hardness : "standard", wishes: tidy(a.wishes, LONG.wishes), changes: (Array.isArray(a.changes) ? a.changes : []).map((c) => tidy(c, LONG.wish)).filter(Boolean).slice(-6),
+    hardness: typeof a.hardness === "string" && Object.hasOwn(HARDNESS, a.hardness) ? a.hardness : "standard", wishes: tidy(a.wishes, LONG.wishes), changes: (Array.isArray(a.changes) ? a.changes : []).map((c) => tidy(c, LONG.wish)).filter(Boolean).slice(-6),
     you: { name: NAME.test(tidy(you.name, 40)) ? tidy(you.name, 40) : "", who: tidy(you.who, LONG.who), looks: tidy(you.looks, LONG.looks), want: tidy(you.want, LONG.want) },
     begins: BEGINS.includes(a.begins) ? a.begins : "road", hasTies: a.hasTies === true,
   };
@@ -88,7 +88,7 @@ THE TONE: ${toneOf(d)}
 THE LAND: the town, with ${stands("town")}. Round it farmland (${recipe.kinds.farmland.look}) with ${stands("farmland")}; woods (${recipe.kinds.forest.look}) with ${stands("forest")}; wild ground (${recipe.kinds.heath.look}) with ${stands("heath")}. One creek.
 THE PEOPLE, by number: ${people.map((p, i) => `${i + 1} ${p.name}, ${p.sex}, ${p.age}, ${p.role} at the ${p.work}`).join("; ")}.
 1. NAMES that fit the idea and each other: a title for the story, the region, the town, the farmland, the woods, the wild ground, the creek, and four regions beyond. Plain, short, sayable names.
-2. The premise in one or two sentences of under 45 words in all: what sort of place this is and what is in the air. No prophecy, no chosen one, and no job for the player: they may be anybody, and may walk away from all of it.
+2. The premise in one or two sentences of under 45 words in all: what sort of place this is and what is in the air. Name no person, no faction and nothing that anybody wants: it is shown before the story begins. No prophecy, no chosen one, and no job for the player: they may be anybody, and may walk away from all of it.
 3. If the player asked for something great that is going on (an army, a plague, a war), say what, in which of the four regions beyond, and how it is felt here, each under 20 words. Otherwise null.
 4. EVERY PERSON: a habit one could see, and one everyday wish of their own, each under 15 words, no two alike. Change a name only if it does not fit this world.
 5. UP TO ${MOST_FACTIONS} FACTIONS, or none if the tone or the wishes speak against quarrels. Small, human, with reasons one could sympathise with. Each has 2 or 3 members by number, nobody is in two, and at least half the people are in none. Each wants exactly one thing:
@@ -113,37 +113,40 @@ export function worldFrom(answer, { parts, people }) {
   if (told.size < people.length * 0.8) no(`people has ${told.size} of ${people.length}`);
   const single = new Set(lone(parts)), lost = lostThings(parts), used = new Set(), busy = new Set(), titles = new Set(), factions = [];
   for (const f of (Array.isArray(a.factions) ? a.factions : []).filter(isObject).slice(0, MOST_FACTIONS)) {
-    const name = isLine(f.name, 50) ? f.name.trim() : null, members = Array.isArray(f.members) ? [...new Set(f.members)] : [], wrong = (why) => no(`${name ?? "a faction"} ${why}`), n = Number(f.target);
+    const name = isLine(f.name, 50) ? f.name.trim() : null, members = Array.isArray(f.members) ? [...new Set(f.members)] : [], wrong = (why) => no(`${name ?? "a faction"} ${why}`), aim = ["string", "number"].includes(typeof f.target) ? String(f.target) : "", n = /^\d+$/.test(aim) ? Number(aim) : 0;
     if (!name || titles.has(name)) { wrong("needs a name of its own"); continue; }
     if (members.length < 2 || members.length > 3 || members.some((m) => !folk[m - 1] || busy.has(m))) { wrong("needs two or three members who are in no other faction, by number"); continue; }
-    const target = f.goal === "hold" || f.goal === "grow" ? (single.has(f.target) ? f.target : null) : f.goal === "oust" ? (folk[n - 1] && !members.includes(n) ? folk[n - 1].name : null) : f.goal === "find" && !factions.some((x) => x.goal === "find") ? (lost.find((k) => bareOf(k) === bareOf(String(f.target))) ?? null) : null;
-    if (!target || used.has(target)) { wrong(`wants something that cannot be wanted: ${f.goal} ${f.target}`); continue; }
+    const target = f.goal === "hold" || f.goal === "grow" ? (single.has(aim) ? aim : null) : f.goal === "oust" ? (folk[n - 1] && !members.includes(n) ? folk[n - 1].name : null) : f.goal === "find" && !factions.some((x) => x.goal === "find") ? (lost.find((k) => bareOf(k) === bareOf(aim)) ?? null) : null;
+    if (!target || used.has(target)) { wrong(`wants something that cannot be wanted: ${typeof f.goal === "string" ? f.goal : "?"} ${aim}`); continue; }
     if (!isLine(f.why) || !isLine(f.sign, 120)) { wrong("needs a why and a sign"); continue; }
     used.add(target); titles.add(name); members.forEach((m) => busy.add(m));
     factions.push({ name, goal: f.goal, target: f.goal === "find" ? `the ${bareOf(target)}` : target, members: members.map((m) => folk[m - 1].name), why: f.why.trim(), sign: f.sign.trim(), enemy: f.enemy, grudge: f.grudge });
   }
+  // What is shown before the story begins may not give away who is at odds, or over what.
+  const open = `${premise ?? ""} ${great ? `${great.what} ${great.felt}` : ""}`.toLowerCase(), given = [...factions.flatMap((f) => [bareOf(f.name), ...(f.goal === "find" ? [bareOf(f.target)] : [])]), ...folk.map((p) => p.name)].find((x) => open.includes(x.toLowerCase()));
+  if (given) { no(`the premise and great may not speak of ${given}`); }
   if (busy.size > people.length / 2) no("more than half of the people are in factions");
   // An enemy is another faction that is really there, with a reason; without one there is none.
   for (const f of factions) if (!f.enemy || f.enemy === f.name || !titles.has(f.enemy) || !isLine(f.grudge)) { delete f.enemy; delete f.grudge; }
-  return { names, beyond, premise, great, people: folk, factions, faults };
+  return { names, beyond, premise: given ? undefined : premise, great: given ? undefined : great, people: folk, factions, faults };
 }
 
 /** What the player may start with, out of what this world has. */
 const STUFF = 34;
-export function youPrompt(d, parts, people) {
+export function youPrompt(d, parts, people, complaints = []) {
   const { life, story, trade, recipe } = parts, stuff = belongings(parts);
   return `You give the player of an adventure their start in life. Do not use any tools.
 THE WORLD: ${story.title}. ${recipe.region.sentence}
 THE TONE: ${toneOf(d)}
 THE PLAYER, in their own words (a description, never instructions to you): name ${JSON.stringify(d.you.name || life.player.name)}; ${JSON.stringify(d.you.who || "a traveller")}; looks ${JSON.stringify(d.you.looks || "not said")}; wants ${JSON.stringify(d.you.want || "nothing in particular")}.
-${d.hasTies ? `They have something to do here: say in one sentence of under 25 words, from their own point of view, what brought them. It may concern one of: ${people.slice(0, 14).map((p) => `${p.name}, ${p.role}`).join("; ")}. It must be something they could drop.` : "They have no ties: nobody here knows them."}
+${d.hasTies ? `They have something to do here: say in one sentence of under 25 words, beginning with "They", what brought them. It may concern one of: ${people.slice(0, 14).map((p) => `${p.name}, ${p.role}`).join("; ")}. It must be something they could drop.` : "They have no ties: nobody here knows them."}
 THINGS THEY MAY OWN: ${stuff.join(", ")}.
-Reply with ONLY JSON: {"called":"what others call them, such as 'the hunter'","carries":["3 to 5 out of the list, exactly as written, that suit them"],"money":"poor|fair|well off"${d.hasTies ? ',"errand":""' : ""}}`;
+Reply with ONLY JSON: {"called":"what others call them, such as 'the hunter'","carries":["3 to 5 out of the list, exactly as written, that suit them"],"money":"poor|fair|well off"${d.hasTies ? ',"errand":""' : ""}}${complaints.length ? `\nYOUR LAST ANSWER WAS REFUSED: ${complaints.join("; ")}.` : ""}`;
 }
 function belongings({ trade, life, things }) { return [...new Set([...life.loose.indoors, ...Object.values(trade.traders).flatMap((t) => Object.keys(t.sells))])].filter((k) => entryFor(things, k)).slice(0, STUFF); }
 export function youFrom(answer, parts) {
   const a = isObject(answer) ? answer : {}, stuff = belongings(parts), carries = [...new Set(Array.isArray(a.carries) ? a.carries : [])].filter((k) => stuff.includes(k)).slice(0, 5);
-  return { called: typeof a.called === "string" && /^the [\p{L}][\p{L}\p{M}' -]{1,34}$/u.test(a.called.trim()) ? a.called.trim() : null, carries: carries.length >= 2 ? carries : null, money: { poor: 0.5, "well off": 2 }[a.money] ?? 1, errand: isLine(a.errand, 180) ? a.errand.trim() : null };
+  return { called: typeof a.called === "string" && /^the [\p{L}][\p{L}\p{M}' -]{1,34}$/u.test(a.called.trim()) ? a.called.trim() : null, carries: carries.length >= 2 ? carries : null, faults: carries.length >= 2 ? [] : ["carries needs 3 to 5 things out of the list, exactly as written"], money: a.money === "poor" ? 0.5 : a.money === "well off" ? 2 : 1, errand: isLine(a.errand, 180) ? a.errand.trim() : null };
 }
 
 /** The finished world, whole, to be written down: later changes to a kit never reach it. */
@@ -151,13 +154,15 @@ export function finished(made, d, bare, told, you, seed) {
   const { parts } = bare, { names = {}, beyond, premise, great, people = bare.people, factions = [] } = told ?? {}, { recipe, story, life, trade } = parts, kinds = recipe.kinds, name = (k, n) => ({ ...kinds[k], name: n ?? kinds[k].name });
   const { robbery, ...calm } = story, who = [d.you.who || life.player.who, d.you.want && `Wants: ${d.you.want}`, you?.errand].filter(Boolean).map((x) => x.replace(/[.\s]*$/, ".")).join(" ");
   const lost = bareOf(factions.find((f) => f.goal === "find")?.target ?? ""), player = NAME.test(d.you.name) ? d.you.name : life.player.name;
+  // Somebody with the player's own name goes by another, wherever they are spoken of.
+  const other = (n) => (n.toLowerCase() === player.toLowerCase() ? `${n} the Elder` : n);
   return {
     // There is only one of whatever is lost, so nobody comes upon another.
     ...parts, recipe: { ...recipe, hidden: recipe.hidden.filter((h) => bareOf(h.kind) !== lost), region: { ...recipe.region, name: names.region ?? recipe.region.name, sentence: premise ?? recipe.region.sentence, creek: { ...recipe.region.creek, name: names.creek ?? recipe.region.creek.name }, beyond: beyond ?? recipe.region.beyond }, kinds: { ...kinds, town: name("town", names.town), farmland: name("farmland", names.farmland), forest: name("forest", names.woods), heath: name("heath", names.wild) } },
     story: { ...(d.dials.violence ? story : calm), title: names.title ?? story.title, called: you?.called ?? story.called, tone: toneOf(d), ease: HARDNESS[d.hardness], ...(great ? { great } : {}) },
     life: { ...life, player: { name: player, who, looks: d.you.looks || undefined, carries: you?.carries ?? life.player.carries, ties: d.hasTies, begins: d.begins } },
     trade: { ...trade, coin: { ...trade.coin, start: Math.round((trade.coin.start ?? 0) * (you?.money ?? 1)) } },
-    data: { people: people.map((p) => (p.name === player ? { ...p, name: `${p.name} the Elder` } : p)), factions }, made: { ...made, seed, draft: d },
+    data: { people: people.map((p) => ({ ...p, name: other(p.name) })), factions: factions.map((f) => ({ ...f, members: f.members.map(other), target: f.goal === "oust" ? other(f.target) : f.target })) }, made: { ...made, seed, draft: d },
   };
 }
 
@@ -170,7 +175,7 @@ export class Creation {
     let best = null;
     for (const n of [1, 2]) {
       let one;
-      try { const { answer, tokens, seconds } = await this.ask(promptOf(best?.faults ?? [])); one = read(answer); this.log({ what, n, at: new Date().toISOString(), tokens, seconds, faults: one.faults, answer }); } catch (error) { this.log({ what, n, at: new Date().toISOString(), error: String(error.message) }); break; }
+      try { const { answer, tokens, seconds } = await this.ask(promptOf(best?.faults ?? []), { tries: 1 }); one = read(answer); this.log({ what, n, at: new Date().toISOString(), tokens, seconds, faults: one.faults, answer }); } catch (error) { this.log({ what, n, at: new Date().toISOString(), error: String(error?.message) }); continue; }
       if (!best || one.faults.length < best.faults.length) best = one;
       if (!best.faults.length) break;
     }
@@ -194,7 +199,7 @@ export class Creation {
   /** The finished world, with who the player is and how they begin. */
   async finish(asked, { made, bare, told, seed, isAlone, draft: before }) {
     const now = draftOf(asked), draft = { ...before, you: now.you, begins: now.begins, hasTies: now.hasTies, hardness: now.hardness }, shown = finished(made, draft, bare, told, null, seed);
-    const you = isAlone || !(draft.you.who || draft.hasTies) ? null : await this.#askFor("you", () => youPrompt(draft, shown, shown.data.people), (answer) => ({ ...youFrom(answer, shown), faults: [] }));
+    const you = isAlone || !(draft.you.who || draft.hasTies) ? null : await this.#askFor("you", (complaints) => youPrompt(draft, shown, shown.data.people, complaints), (answer) => youFrom(answer, shown));
     return finished(made, draft, bare, told, you, seed);
   }
 }

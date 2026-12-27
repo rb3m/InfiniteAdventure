@@ -27,8 +27,10 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.or
 const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
 const [look, region, known] = await Promise.all([get("/look.json"), get("/words"), get("/things.json")]);
 /** What the player says is in the language of the story, whatever the page is in; and things are called what the story calls them. */
+/** Every request says which story this page shows, so that it never acts in another that was opened since. */
+const own = (path) => `${path}?story=${region.story}`;
 const speech = await load(region.language, "story"), { full, shown } = namer(region.names, speech);
-const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look);
+const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = new Land(out, materials, look), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.story}`;
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
 let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy = false, isStriding = null, target = null, focus = null, toldAt = [0, 0], leash = null, shownStory = -1, carded = "";
@@ -37,7 +39,8 @@ let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy 
 
 /** `isRefusal` marks a plain no, after which nothing has changed. Anything else may or may not have happened. */
 async function post(path, body = {}) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, eye: true }) }), answer = await r.json();
+  const r = await fetch(own(path), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, eye: true }) }), answer = await r.json();
+  if (answer.say?.[0] === "no.other-story") location.reload();
   if (!r.ok) throw Object.assign(new Error(told(answer.say ? answer : answer.error)), { isRefusal: r.status < 500 });
   return answer;
 }
@@ -63,7 +66,7 @@ function stride() { if (!isBusy && !isStriding && !state.room && !state.yard && 
 /** Takes up whatever the server holds, once it has finished what it is doing. */
 async function reconcile() {
   let s;
-  for (let n = 0; n < 200; n++) { s = await get("/eye-state").catch(() => null); if (s && !s.isBusy) break; await new Promise((d) => setTimeout(d, s ? 1000 : 2500)); }
+  for (let n = 0; n < 200; n++) { s = await get(own("/eye-state")).catch(() => null); if (s && !s.isBusy) break; await new Promise((d) => setTimeout(d, s ? 1000 : 2500)); }
   if (!s || s.isBusy) return say(t("no.village"));
   if (s.seed !== state.seed) return location.reload();
   if (placeOf(s) === placeOf(state) && Math.hypot(s.at[0] - me.x, s.at[1] - me.z) < 2) { posted = s.at; return apply(s); }
@@ -230,7 +233,7 @@ function fetchFace(url) {
   const img = new Image(), face = $("#card .face"); img.alt = "";
   img.onload = () => { if (face.dataset.url === url) face.replaceChildren(img); };
   img.onerror = () => setTimeout(() => { if (face.dataset.url === url) fetchFace(url); }, 12000);
-  img.src = url;
+  img.src = own(url);
 }
 function showBusy() { renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
@@ -715,7 +718,7 @@ function sayHere() {
   const screen = onScreen();
   if (screen === saidScreen && performance.now() - saidAt < 4000) return;
   saidAt = performance.now(); saidScreen = screen;
-  fetch("/here", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: PAGE, screen, looking: screen === "world" ? target?.words : null }) }).catch(() => {});
+  fetch(own("/here"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: PAGE, screen, looking: screen === "world" ? target?.words : null }) }).catch(() => {});
 }
 
 // --- Every frame ---
@@ -747,7 +750,7 @@ function frame(now) {
   if (now - lastStep > 500) { lastStep = now; stride(); if (!isIn && !isLoading) { isLoading = true; land.load(state.hexes, me.x, me.z).then((added) => { if (added) { settle(); nature.at = null; pickStacks(); land.setMarks(state.marks); } }).finally(() => { isLoading = false; }); pickStacks(); } }
 }
 
-state = await get("/eye-state"); posted = state.at; me.x = state.at[0]; me.z = state.at[1];
+state = await get(own("/eye-state")); posted = state.at; me.x = state.at[0]; me.z = state.at[1];
 await land.load(state.hexes, me.x, me.z); land.gather(me.x, me.z);
 const first = state; state = undefined; apply(first); arrive(); if (!first.room) me.yaw = Math.atan2(me.x - region.town.at[0], me.z - region.town.at[1]);
 text($("#name"), region.name); document.title = region.title; text($("#who"), `${state.self.name}. ${state.self.who}`); pickStacks();

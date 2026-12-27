@@ -1,6 +1,6 @@
 // Several stories side by side. Each made in the game has a folder of its own under `saves/stories/`, with its whole world, its
 // save, its faces and its log. The story that was there first stays where it has always been, in `saves/` itself.
-import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export const FIRST = "first";
@@ -25,6 +25,8 @@ export class Stories {
     await mkdir(this.folderOf(id), { recursive: true }); await writeWhole(join(this.folderOf(id), "world.json"), JSON.stringify(parts));
     return id;
   }
+  /** Takes back a story that was put there a moment ago and could not be opened. */
+  async drop(id) { if (id !== FIRST && ID.test(id)) await rm(this.folderOf(id), { recursive: true, force: true }); }
   /** A few words on each story for the list of them, kept beside its save so that a long story need not be read for it. */
   async note(id, about) { await writeWhole(join(this.folderOf(id), "about.json"), JSON.stringify(about)); }
   async all() {

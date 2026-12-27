@@ -324,6 +324,8 @@
  "no.making": "Ya se está haciendo un mundo.",
  "no.story": "Esa historia no existe.",
  "no.world": "Todavía no hay un mundo donde empezar. Primero haz uno.",
+ "no.other-story": "Se abrió otra historia. Esta página va para allá.",
+ "no.world-other": "Se hizo otro mundo después, quizá en otra pestaña. Vuelve a cargar la página para verlo.",
  "no.world-broke": "Este mundo no se sostuvo. Hazlo de nuevo.",
  "sheet.title": "¿Quién eres?",
  "sheet.how": "Tienes {points} puntos para repartir, de 1 a 10 en cada una. Esto se pregunta una sola vez.",

@@ -108,7 +108,7 @@ export class Land {
       if (this.#asked.has(id)) continue;
       this.#asked.add(id);
       // Whatever goes wrong, this piece can be asked for again.
-      const hex = await fetch(`/land/${id}`, { signal: AbortSignal.timeout(PATIENCE) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const hex = await fetch(`/land/${id}${this.query ?? ""}`, { signal: AbortSignal.timeout(PATIENCE) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!hex) { this.#asked.delete(id); continue; }
       this.#build(hex); added = true;
       // One piece a frame, but a tab out of sight has no frames and must not wait for them.

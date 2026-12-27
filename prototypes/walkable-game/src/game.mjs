@@ -111,7 +111,7 @@ export class Game {
     this.S = {
       seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
       carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(first, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life), rules: 2, casts: [], sent: null, lastSeen: null,
-      seen: { buildings: [], rooms: [], places: [] }, known: { people: [], factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
+      seen: { buildings: [], rooms: [], places: [] }, known: { people: first.people.map((p) => p.name).filter((n) => life.player.who.includes(n)), factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
     };

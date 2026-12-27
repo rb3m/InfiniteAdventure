@@ -4,6 +4,7 @@
 //
 // With --telemetry-lan, other computers may read the telemetry, and only that, on port 6876: see TELEMETRY.md.
 // The page says what the player does and nothing else. What is true is decided here.
+import { randomUUID } from "node:crypto";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
@@ -35,7 +36,7 @@ const FILES = {
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
 };
-const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 8192, SEED = 10001, WORLD = "alderweir";
+const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 8192, MOST_WAITS = 2000, SEED = 10001, WORLD = "alderweir";
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 /** Everything that is wrong with a finished world, in words its writer can act on. */
 export function worldFaults(parts) {
@@ -64,7 +65,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function read(which) {
     const at = stories.folderOf(which), own = which === FIRST ? ready ?? await content(world, seed) : await stories.world(which), file = join(at, "game.json"), saved = await readFile(file, "utf8").then(JSON.parse, (error) => { if (error.code === "ENOENT") return null; throw error; });
     const next = new Game(own, own.made?.seed ?? seed, saved);
-    return { parts: own, painter: given ?? new Painter(join(at, "portraits"), { style: own.story.style }), home: at, path: file, id: which, game: next, shown: { map: view(next), eye: look(next) } };
+    return { parts: own, painter: given ?? new Painter(join(at, "portraits"), { style: own.story.style }), home: at, path: file, id: which, isNew: !saved, game: next, shown: { map: view(next), eye: look(next) } };
   }
   const open = (one) => { ({ parts, painter, home, path, id, game, shown } = one); };
   open(await read(await stories.current()));
@@ -129,29 +130,46 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     },
   };
 
-  /** The world being made, until it is begun or left: { draft, made, bare, told, seed }. */
-  let making = null, isMaking = false;
-  const alone = async (work) => { if (isMaking) throw new Fault(409, "no.making"); isMaking = true; try { return await work(); } finally { isMaking = false; } };
-  /** Changes which story is open. Nothing may be going on in the one that is. */
-  async function turnTo(which) {
-    if (isBusy) throw new Fault(409, "no.busy");
+  /** The world being made, until it is begun: { key, draft, made, bare, told, seed }. It is written down, since making it may have cost something. */
+  const makingAt = join(folder, "making.json"), alone = async (work) => { if (isMaking) throw new Fault(409, "no.making"); isMaking = true; try { return await work(); } finally { isMaking = false; } };
+  let isMaking = false, making = await readFile(makingAt, "utf8").then(JSON.parse).catch(() => null);
+  const keepMaking = async (next) => { making = next; await mkdir(folder, { recursive: true }); await writeWhole(makingAt, JSON.stringify(next)); };
+  /* What was written down by an older game may make no sense to this one, and is let go. */
+  const shownMaking = () => { try { return making && { ...master.preview(making), key: making.key }; } catch { return null; } };
+  /** Changes which story is open. The one that is open finishes what it is doing first. `before` is done once it is quiet, and gives the story to open. */
+  async function turnTo(before) {
+    for (let n = 0; isBusy; n++) { if (n > MOST_WAITS) throw new Fault(409, "no.busy"); await new Promise((done) => setTimeout(done, 100)); }
     isBusy = true;
-    try { const next = await read(which); await stories.choose(which); await stories.note(id, about()).catch(() => {}); open(next); telemetry.region = region(game); telemetry.update(shown.map, "/new"); await save(game); } finally { isBusy = false; }
+    try {
+      const next = await read(await before());
+      // It has a save of its own before it becomes the open one, and becomes that in one stroke.
+      await mkdir(next.home, { recursive: true });
+      if (next.isNew) await writeWhole(next.path, JSON.stringify(next.game.toSave()));
+      await stories.choose(next.id); open(next);
+      telemetry.region = region(game); telemetry.update(shown.map, "/new"); await stories.note(id, about()).catch((error) => console.error(error));
+    } finally { isBusy = false; }
   }
   const master = new Creation({ ask, log: (line) => mkdir(folder, { recursive: true }).then(() => appendFile(join(folder, "worlds.jsonl"), `${JSON.stringify(line)}\n`)).catch((error) => console.error(error)) });
   /** What is done with stories and not within one. */
   const shelfWork = {
-    "/stories/open": async ({ id: which }) => { if (!(await stories.has(which))) throw new Fault(404, "no.story"); await turnTo(which); return { id }; },
-    "/create/world": ({ draft }) => alone(async () => { making = await master.draw(draft, making); return master.preview(making); }),
-    "/create/begin": ({ draft }) => alone(async () => {
+    "/stories/open": async ({ id: which }) => { if (!(await stories.has(which))) throw new Fault(404, "no.story"); await turnTo(() => which); return { id }; },
+    // A page says which world it is looking at, by its key: another may have been made since, in another tab.
+    "/create/world": ({ draft, key }) => alone(async () => { await keepMaking({ ...(await master.draw(draft, making && making.key === key ? making : null)), key: randomUUID() }); return shownMaking(); }),
+    "/create/begin": ({ draft, key }) => alone(async () => {
       if (!making) throw new Fault(409, "no.world");
+      if (making.key !== key) throw new Fault(409, "no.world-other");
       const whole = await master.finish(draft, making), wrong = worldFaults(whole);
       if (wrong.length) { console.error(wrong); throw new Fault(500, "no.world-broke"); }
-      const next = await stories.add(whole); await turnTo(next); making = null; return { id: next };
+      let made = null;
+      try { await turnTo(async () => (made = await stories.add(whole))); } catch (error) { if (made && id !== made) await stories.drop(made).catch(() => {}); throw error; }
+      await keepMaking(null); return { id: made };
     }),
   };
 
-  async function post(request, name) {
+  /** A page left open on another story may not speak for this one. */
+  const sameStory = (which) => { if (which !== null && which !== id) throw new Fault(409, "no.other-story"); };
+
+  async function post(request, name, which) {
     // Any web page can send a request to localhost, and this one starts an agent. Only our own page may.
     if (!hosts.some((host) => request.headers.origin === `http://${host}`)) throw new Fault(403, "no.stranger");
     if (!request.headers["content-type"]?.startsWith("application/json")) throw new Fault(415, "no.json-only");
@@ -162,9 +180,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     try { body = JSON.parse(text || "{}"); } catch { throw new Fault(400, "no.json"); }
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Fault(400, "no.json");
     // Saying one is still there is not a move, so it may come at any time.
-    if (name === "/here") { telemetry.here(body); return {}; }
+    if (name === "/here") { if (which === null || which === id) telemetry.here(body); return {}; }
     if (Object.hasOwn(shelfWork, name)) return shelfWork[name](body);
     if (isBusy) throw new Fault(409, "no.busy");
+    sameStory(which);
     isBusy = true;
     // Nothing counts until it is on disk: if saving fails, the game in memory goes back too.
     const before = { game, S: game.S, past: game.past };
@@ -183,15 +202,16 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     } finally { await keepLog(); isBusy = false; }
   }
 
-  async function get(name) {
+  async function get(name, which) {
+    if (/^\/(portrait|land)\/|state$/.test(name)) sameStory(which);
     if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
     if (name === "/stories.json") return ["application/json", JSON.stringify(await stories.all())];
-    if (name === "/create.json") return ["application/json", JSON.stringify({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: making && master.preview(making), isMaking })];
+    if (name === "/create.json") return ["application/json", JSON.stringify({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(), isMaking })];
     if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
     if (name === "/look.json") return ["application/json", JSON.stringify(parts.look)];
     if (name === "/things.json") return ["application/json", JSON.stringify(parts.things)];
-    if (name === "/words") return ["application/json", JSON.stringify(region(game, false))];
-    if (name === "/region") return ["application/json", JSON.stringify(region(game))];
+    if (name === "/words") return ["application/json", JSON.stringify({ ...region(game, false), story: id })];
+    if (name === "/region") return ["application/json", JSON.stringify({ ...region(game), story: id })];
     if (name === "/state") return ["application/json", JSON.stringify({ ...shown.map, isBusy })];
     if (name === "/eye-state") return ["application/json", JSON.stringify({ ...shown.eye, isBusy })];
     const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name);
@@ -207,10 +227,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     const send = (status, type, body) => response.writeHead(status, { "content-type": type.startsWith("image") ? type : `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff" }).end(body);
     try {
       if (!hosts.includes(request.headers.host)) throw new Fault(403, "no.stranger");
-      const { pathname } = new URL(request.url, "http://localhost");
-      if (request.method === "POST") return send(200, "application/json", JSON.stringify(await post(request, pathname)));
+      const { pathname, searchParams } = new URL(request.url, "http://localhost"), which = searchParams.get("story") || null;
+      if (request.method === "POST") return send(200, "application/json", JSON.stringify(await post(request, pathname, which)));
       if (request.method !== "GET") throw new Fault(405, "no.method");
-      return send(200, ...(await get(pathname)));
+      return send(200, ...(await get(pathname, which)));
     } catch (error) {
       if (!(error instanceof Fault) && !(error instanceof Refusal)) console.error(error);
       const status = error.status ?? (error instanceof Refusal ? 422 : 500);

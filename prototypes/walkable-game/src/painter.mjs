@@ -10,7 +10,8 @@ import { run } from "./master.mjs";
 
 const AT_ONCE = 2, TRIES = 2, LIMIT = 300_000, SECRET = /KEY|TOKEN|SECRET/i;
 const exists = (path) => access(path).then(() => true, () => false);
-export const slug = (name) => name.toLowerCase().replace(/[^a-z]+/g, "-");
+/** A name as a file. Letters beyond a to z are spelt out by number, so that no two names come to one picture. */
+export const slug = (name) => name.toLowerCase().replace(/[^a-z]+/g, (gap) => { const odd = [...gap].filter((c) => c.codePointAt(0) > 127); return odd.length ? `-${odd.map((c) => c.codePointAt(0).toString(16)).join("-")}-` : "-"; });
 
 async function paint(prompt, to, reference) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !SECRET.test(k)));

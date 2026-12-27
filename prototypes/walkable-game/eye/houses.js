@@ -205,8 +205,8 @@ export function house(b, h, style, rng) {
   b.box("timber", 1.02, 1.95, 0.09, { x: doorX, y: 1.0, z, ...wood }).box("timber", 1.34, 0.17, 0.2, { x: doorX, y: 2.07, z, tint: OAK }).box("ashlar", 1.4, 0.14, 0.6, { x: doorX, y: 0.07, z: z - 0.25 });
   for (const dx of [-0.6, 0.6]) b.box("timber", 0.15, 2.05, 0.18, { x: doorX + dx, y: 1.02, z, tint: OAK });
   if (isHalf) b.box("soot", 1.02, 0.04, 0.11, { x: doorX, y: 1.05, z });
-  else for (const y of [0.45, 1.55]) b.box("iron", 0.85, 0.07, 0.11, { x: doorX, y, z, tint: IRON });
-  b.ball("iron", 0.045, { x: doorX + 0.36, y: 1.02, z: z - 0.08, tint: IRON });
+  else if (style.door !== "plain") for (const y of [0.45, 1.55]) b.box("iron", 0.85, 0.07, 0.11, { x: doorX, y, z, tint: IRON });
+  if (style.door !== "plain") b.ball("iron", 0.045, { x: doorX + 0.36, y: 1.02, z: z - 0.08, tint: IRON });
   if (h.back) { const x = h.back.x - w / 2, zb = d / 2 + 0.04; b.box("timber", 0.95, 1.9, 0.08, { x, y: 0.97, z: zb, tint: tint("#9a7650", 1.2) }).box("timber", 1.25, 0.15, 0.16, { x, y: 2.0, z: zb, tint: OAK }); for (const dx of [-0.55, 0.55]) b.box("timber", 0.14, 1.98, 0.15, { x: x + dx, y: 0.99, z: zb, tint: OAK }); }
 }
 

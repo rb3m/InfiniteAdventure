@@ -1249,7 +1249,7 @@
       offerLanguages();
       /** What the player says in the story's own language, and what things are called there. Both come with the region. */
       let speech = null, shown = (kind) => kind;
-      async function takeRegion(data) { regionData = data; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech)); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
+      async function takeRegion(data) { regionData = data; storyId = data.story; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech)); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
 
       const HEX_RADIUS = 288.7;
       const TERRAIN_FILL = {
@@ -1500,8 +1500,10 @@
         for (const b of el.regionPlaces.querySelectorAll("button")) b.disabled = busy;
       }
 
+      /** Which story this page shows. Every request says so, and is refused once another has been opened. */
+      let storyId = null;
       async function apiPost(path, body) {
-        const res = await fetch(path, {
+        const res = await fetch(`${path}?story=${storyId ?? ""}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body ?? {})
@@ -3296,7 +3298,7 @@
       // Tells the server somebody is reading, for the telemetry file. Inside the 3D view, that page does it.
       if (!isMapOnly) {
         const page = Math.random().toString(36).slice(2);
-        const stillHere = () => fetch("/here", {
+        const stillHere = () => fetch(`/here?story=${storyId ?? ""}`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ page, isFlat: true, screen: document.hidden ? "away" : busy ? "waiting" : document.activeElement === el.input && el.input.value ? "typing" : "map" }),

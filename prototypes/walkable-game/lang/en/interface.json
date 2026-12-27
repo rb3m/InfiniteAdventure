@@ -324,6 +324,8 @@
  "no.making": "A world is being made already.",
  "no.story": "There is no such story.",
  "no.world": "There is no world to begin yet. Make one first.",
+ "no.other-story": "Another story has been opened since. This page is going there.",
+ "no.world-other": "Another world was made since, perhaps in another tab. Load the page again to see it.",
  "no.world-broke": "This world did not hold together. Make it again.",
  "sheet.title": "Who are you?",
  "sheet.how": "You have {points} points to share out, from 1 to 10 each. This is only asked once.",

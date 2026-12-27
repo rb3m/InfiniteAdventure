@@ -28,7 +28,8 @@
     "awning",
     "jars"
    ],
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "pochteca lodge": {
    "wall": "stucco",
@@ -38,7 +39,8 @@
    "floor": "stucco",
    "windows": "none",
    "shape": "flat",
-   "extra": "awning"
+   "extra": "awning",
+   "door": "plain"
   },
   "copper hearth": {
    "wall": "plaster",
@@ -48,7 +50,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "jars",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "copal platform": {
    "wall": "stucco",
@@ -57,7 +60,8 @@
    "roofTint": "#e2d0ac",
    "floor": "stucco",
    "windows": "none",
-   "shape": "stepped"
+   "shape": "stepped",
+   "door": "plain"
   },
   "tortilla hearth": {
    "wall": "plaster",
@@ -67,7 +71,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "awning",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "cedar shaper's yard": {
    "wall": "plaster",
@@ -77,7 +82,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "logs",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "patio house": {
    "wall": "plaster",
@@ -87,7 +93,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "garden",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "calpulli house": {
    "wall": "stucco",
@@ -100,7 +107,8 @@
    "extra": [
     "banner",
     "steps"
-   ]
+   ],
+   "door": "plain"
   },
   "telpochcalli": {
    "wall": "plaster",
@@ -110,7 +118,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "palisade",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "temazcal": {
    "wall": "stucco",
@@ -120,7 +129,8 @@
    "floor": "stucco",
    "windows": "none",
    "shape": "dome",
-   "extra": "jars"
+   "extra": "jars",
+   "door": "plain"
   },
   "amate court": {
    "wall": "plaster",
@@ -130,7 +140,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "porch",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "feather mosaic house": {
    "wall": "plaster",
@@ -140,7 +151,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "banner",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "slip pot court": {
    "wall": "plaster",
@@ -150,7 +162,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "jars",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "milpa house": {
    "wall": "plaster",
@@ -160,7 +173,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "garden",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "cuezcomate": {
    "wall": "plaster",
@@ -170,7 +184,8 @@
    "floor": "mud",
    "windows": "none",
    "shape": "round",
-   "extra": "jars"
+   "extra": "jars",
+   "door": "plain"
   },
   "turkey roost house": {
    "wall": "plaster",
@@ -180,7 +195,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "palisade",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "dog keeper's yard": {
    "wall": "plaster",
@@ -190,7 +206,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "palisade",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "honey shelter": {
    "wall": "plaster",
@@ -200,7 +217,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "jars",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "dyewood shelter": {
    "wall": "plaster",
@@ -210,7 +228,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "logs",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "ceiba temple": {
    "wall": "ashlar",
@@ -219,7 +238,8 @@
    "roofTint": "#dfcaab",
    "floor": "ashlar",
    "windows": "none",
-   "shape": "stepped"
+   "shape": "stepped",
+   "door": "plain"
   },
   "copal drying shelter": {
    "wall": "plaster",
@@ -228,7 +248,8 @@
    "roofTint": "#c8b078",
    "floor": "mud",
    "windows": "none",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "obsidian mine": {
    "wall": "plaster",
@@ -238,7 +259,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "palisade",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "tequesquite salt works": {
    "wall": "plaster",
@@ -248,7 +270,8 @@
    "floor": "mud",
    "windows": "none",
    "extra": "jars",
-   "shape": "hip"
+   "shape": "hip",
+   "door": "plain"
   },
   "ridge watch post": {
    "wall": "stucco",
@@ -258,7 +281,8 @@
    "floor": "stucco",
    "windows": "none",
    "shape": "flat",
-   "extra": "banner"
+   "extra": "banner",
+   "door": "plain"
   }
  },
  "cloth": {

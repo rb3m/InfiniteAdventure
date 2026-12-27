@@ -11,6 +11,7 @@ import { prompt } from "../src/master.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { FIRST, Stories } from "../src/stories.mjs";
 import { makeServer, worldFaults } from "../serve.mjs";
+import { slug } from "../src/painter.mjs";
 import { faults } from "./check.mjs";
 
 const single = (bare) => Object.values(bare.parts.recipe.kinds).flatMap((k) => k.buildings).filter((b) => b.how_many === "one").map((b) => b.kind);
@@ -22,8 +23,9 @@ export const good = (bare) => ({
   factions: [{ name: "the Creek Board", goal: "hold", target: single(bare)[0], members: [1, 2], why: "Whoever holds it holds the water.", enemy: "the Late Shift", grudge: "They laugh at the minutes.", sign: "a chalk cup" }, { name: "the Late Shift", goal: "oust", target: "5", members: [3, 4], why: "He talks in his sleep, about them.", enemy: "the Creek Board", grudge: "Too many meetings.", sign: "a bent spoon" }],
 });
 const bareOf = (ids, seed, draft = {}) => bareWorld(combined(ids, seed), draftOf(draft), seed);
+const PACK = ["a brass thimble", "a deck of worn cards"];
 /** A game master who answers whatever is asked of it well, unless told otherwise. */
-const standIn = (seed, ids, spoil = (a) => a) => { const asked = []; return { asked, ask: async (text) => { const what = /choose the parts/.test(text) ? "kits" : /fill in the names/.test(text) ? "world" : "you"; asked.push(what); const answer = what === "kits" ? { kit: "frontier", mix: {}, also: [] } : what === "world" ? good(bareOf(ids, seed)) : { called: "the hunter", carries: [], money: "poor", errand: "Came about a horse." }; return { answer: spoil(answer, what, asked.length), tokens: 1, seconds: 0 }; } }; };
+const standIn = (seed, ids, spoil = (a) => a) => { const asked = []; return { asked, ask: async (text) => { const what = /choose the parts/.test(text) ? "kits" : /fill in the names/.test(text) ? "world" : "you"; asked.push(what); const answer = what === "kits" ? { kit: "frontier", mix: {}, also: [] } : what === "world" ? good(bareOf(ids, seed)) : { called: "the hunter", carries: PACK, money: "poor", errand: "They came about a horse." }; return { answer: spoil(answer, what, asked.length), tokens: 1, seconds: 0 }; } }; };
 
 test("a draft takes only what makes sense, whatever it is sent", () => {
   for (const bad of [undefined, null, 3, "x", [], { dials: 7, you: "me", archetypes: "frontier", changes: {}, begins: "moon", hardness: "toString" }, { archetypes: [null, "nope", "__proto__"], dials: { humour: 11, grit: -1, violence: "9" }, you: { name: "<b>", who: 4 } }]) { const d = draftOf(bad); assert.deepEqual([d.archetypes, d.hardness, d.begins, d.you.name], [[], "standard", "road", ""]); assert.ok(Object.values(d.dials).every((n) => n === 5)); }
@@ -40,7 +42,7 @@ test("the dials, what is real and what is believed are told to the game master, 
   for (const k of Object.keys(DIALS)) { const low = toneOf(draftOf({ dials: { [k]: 0 } })), high = toneOf(draftOf({ dials: { [k]: 10 } })); assert.ok(low.includes(DIALS[k][0]) && high.includes(DIALS[k][2]), k); }
   const four = [[true, true], [true, false], [false, true], [false, false]].map(([isReal, isBelieved]) => toneOf(draftOf({ isReal, isBelieved }))); assert.equal(new Set(four).size, 4);
   const seed = 31, ids = ["frontier"], bare = bareOf(ids, seed), d = draftOf({ archetypes: ids, hardness: "harsh", you: { name: "Ana Paz", who: "A hunter.", looks: "tall" } }), whole = finished(combined(ids, seed), d, bare, worldFrom(good(bare), bare), null, seed), g = new Game(whole, seed), s = scene(g), text = prompt(g, s, briefing(g, s, g.weather(), null), "x");
-  assert.match(text, /THE TONE: /); assert.match(text, /far off in Hammer Hills: Two companies are at war\./); assert.match(text, /HOW THE PLAYER LOOKS/); assert.doesNotMatch(text, /undefined|\[object|NaN/); assert.equal(g.story.ease, -2);
+  assert.match(text, /THE TONE: /); assert.match(text, /far off in Hammer Hills .*"Two companies are at war\."/); assert.match(text, /HOW THE PLAYER LOOKS/); assert.doesNotMatch(text, /undefined|\[object|NaN/); assert.equal(g.story.ease, -2);
   assert.ok(!("robbery" in finished(combined(ids, seed), draftOf({ dials: { violence: 0 } }), bare, null, null, seed).story));
 });
 
@@ -78,6 +80,14 @@ test("the game master is asked as seldom as can be", async () => {
   let n = seed; c = new Creation({ ...standIn(seed, ["frontier"]), roll: () => n++ }); const one = await c.draw(d), two = await c.draw({ ...d, changes: ["less gloomy"] }, one); assert.deepEqual([two.seed, two.made], [one.seed, one.made]); assert.notEqual((await c.draw({ archetypes: ["medieval"] }, two)).seed, one.seed);
 });
 
+test("what a world says of itself names nobody, and names lead to one face each", () => {
+  const seed = 71, bare = bareOf(["frontier"], seed), g = good(bare); for (const x of ["The Creek Board wants the bank.", `Everybody asks ${bare.people[0].name} for money.`]) { const told = worldFrom({ ...g, premise: x }, bare); assert.match(told.faults.join(), /may not speak of/); assert.equal(told.premise, undefined); }
+  // Whoever has the player's name is renamed in every quarrel too.
+  const told = worldFrom(good(bare), bare), whole = finished(combined(["frontier"], seed), draftOf({ you: { name: bare.people[4].name } }), bare, told, null, seed); assert.deepEqual(worldFaults(whole), []); assert.match(whole.data.factions[1].target, / the Elder$/);
+  for (const bad of [{ toString: null }, [], null, true]) { assert.ok(draftOf({ hardness: bad }).hardness === "standard"); const a = good(bare); a.factions[0].target = bad; a.factions[1].goal = bad; assert.ok(worldFrom(a, bare).faults.length); }
+  assert.equal(new Set(["Ána Paz", "Éna Paz", "Ana Paz", "Na Paz"].map(slug)).size, 4); assert.equal(slug("Nora Peat"), "nora-peat");
+});
+
 test("what is shown beforehand gives away nobody's business", async () => {
   const seed = 70, c = new Creation({ ...standIn(seed, ["frontier"]), roll: () => seed }), w = await c.draw({ archetypes: ["frontier"] }), sent = JSON.stringify(c.preview(w));
   assert.match(sent, /the Creek Board/); for (const f of w.told.factions) for (const secret of [f.why, f.sign, f.grudge, ...f.members]) assert.ok(!sent.includes(secret), secret); assert.doesNotMatch(sent, /"(goal|target|members|faults|hidden)"/);
@@ -91,9 +101,13 @@ test("stories stand side by side, and the first stays where it was", async (t) =
   assert.equal((await post("/create/begin", { draft: {} })).status, 409); assert.equal((await post("/create/world", { draft: {} }, "http://elsewhere")).status, 403);
   const draft = { archetypes: ["medieval"], isPlain: true, you: { name: "Ana Paz" } }, seen = await post("/create/world", { draft }); assert.equal(seen.status, 200); assert.ok(seen.town); assert.deepEqual((await get("/create.json")).made.title, seen.title);
   assert.equal(readFileSync(join(folder, "game.json"), "utf8"), before, "making a world touches no story");
-  const begun = await post("/create/begin", { draft }); assert.equal(begun.status, 200); assert.match(begun.id, /^s\d+$/); assert.equal((await get("/words")).title, seen.title); assert.equal((await get("/create.json")).made, null);
+  // Another tab makes another world: the first may not begin with it.
+  assert.equal((await post("/create/begin", { draft, key: "old" })).status, 409); assert.equal((await get("/create.json")).made.key, seen.key);
+  const begun = await post("/create/begin", { draft, key: seen.key }); assert.equal(begun.status, 200); assert.match(begun.id, /^s\d+$/); assert.equal((await get("/words")).title, seen.title); assert.equal((await get("/create.json")).made, null);
   assert.ok(Object.keys((await get("/look.json")).buildings).includes("castle keep")); await post("/wait", { until: "hour" });
   assert.equal(readFileSync(join(folder, "game.json"), "utf8"), before, "the first story is as it was left");
+  // A page left open on the first story can do nothing in this one, nor see its faces.
+  assert.equal((await post(`/wait?story=${FIRST}`, { until: "hour" })).status, 409); assert.equal((await post(`/wait?story=${begun.id}`, { until: "hour" })).status, 200); for (const p of ["/portrait/0", "/eye-state", "/land/0,0"]) assert.equal((await fetch(`${at}${p}?story=${FIRST}`)).status, 409, p);
   const list = await get("/stories.json"); assert.equal(list.length, 2); assert.equal(list.find((s) => s.isOpen).id, begun.id); assert.equal(list.find((s) => s.id === begun.id).who, "Ana Paz");
   for (const id of ["nope", "../first", "s999", null, 3, { toString: null }]) assert.equal((await post("/stories/open", { id })).status, 404, JSON.stringify(id));
   assert.equal((await post("/stories/open", { id: FIRST })).status, 200); assert.equal((await get("/eye-state")).clock.time, first.clock.time);

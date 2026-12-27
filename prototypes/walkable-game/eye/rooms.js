@@ -12,7 +12,7 @@ export class Room {
   constructor(scene, land, look) { Object.assign(this, { scene, land, look, group: null }); this.lamps = Array.from({ length: SLOTS }, () => { const l = new THREE.PointLight("#ffc890", 0, 12, 1.6); l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.004; scene.add(l); return l; }); this.fill = new THREE.HemisphereLight("#fff", "#7a6248", 1); scene.add(this.fill); }
 
   build(r, isDark) {
-    this.clear();
+    this.clear(); this.isPlain = this.look.buildings[r.building]?.door === "plain";
     const { rect } = r, style = this.look.buildings[r.building], isCellar = r.floor === "c", b = new Batch((n) => this.land.surface(n)), wall = isCellar ? ["ashlar", tint("#8f897c", 1.1)] : [style.wall, tint(style.wallTint, 1.3)], rng = random(r.id), cx = rect.x + rect.w / 2, cz = rect.y + rect.d / 2, lights = [];
     b.at(cx, 0, cz);
     const beam = /metal|plastic|iron/.test(style.wall) ? "metal" : "timber", floor = isCellar ? "cobble" : r.floor === "u" ? beam : style.floor;
@@ -48,7 +48,7 @@ export class Room {
     else {
       b.box("soot", 0.98, 1.95, 0.02, { y: 0.98, z: 0.012 });
       if (isOpen) b.box("timber", 0.06, 1.93, 0.92, { x: -0.48, y: 0.97, z: 0.46, tint: tint("#a07a50", 1.25) });
-      else { b.box("timber", 0.98, 1.95, 0.07, { y: 0.98, z: 0.045, tint: tint(w.cls === "tunnel" ? "#6b6458" : "#a07a50", 1.25) }); for (const y of [0.42, 1.52]) b.box("iron", 0.8, 0.07, 0.09, { y, z: 0.05, tint: tint("#fff", 1.4) }); b.ball("iron", 0.04, { x: 0.36, y: 1, z: 0.12, tint: tint("#fff", 1.4) }); if (w.state === "locked") b.box("iron", 0.16, 0.2, 0.05, { x: 0.36, y: 0.88, z: 0.1, tint: tint("#d8b060", 1.6) }); }
+      else { b.box("timber", 0.98, 1.95, 0.07, { y: 0.98, z: 0.045, tint: tint(w.cls === "tunnel" ? "#6b6458" : "#a07a50", 1.25) }); if (!this.isPlain) for (const y of [0.42, 1.52]) b.box("iron", 0.8, 0.07, 0.09, { y, z: 0.05, tint: tint("#fff", 1.4) }); if (!this.isPlain) b.ball("iron", 0.04, { x: 0.36, y: 1, z: 0.12, tint: tint("#fff", 1.4) }); if (w.state === "locked") b.box("iron", 0.16, 0.2, 0.05, { x: 0.36, y: 0.88, z: 0.1, tint: tint("#d8b060", 1.6) }); }
     }
     for (const dx of [-0.57, 0.57]) b.box("timber", 0.15, 2.05, 0.13, { x: dx, y: 1.02, z: 0.05, tint: OAK });
     b.box("timber", 1.3, 0.16, 0.13, { y: 2.08, z: 0.05, tint: OAK });

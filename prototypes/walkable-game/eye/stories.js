@@ -28,7 +28,7 @@ function seen() {
   return el("div", { id: "seen" }, p(made.title, "title"), p(t("forge.place", { town: made.town, region: made.region })), p(made.premise), made.great && p(t("forge.great", { where: made.great.where, what: made.great.what })), p(t("forge.land", { places: list(made.land.map((l) => l.name)) })), p(t("forge.beyond", { places: list(made.beyond) })), p(t("forge.houses", { houses: list(made.houses) })), p(t("forge.folk", { n: made.people })), p(made.factions.length ? t("forge.factions", { factions: list(made.factions) }) : t("forge.no-factions")), made.isPlain && !made.isAlone && p(t("forge.no-master")));
 }
 async function draw(isPlain) {
-  await busy("forge.drawing", async () => { made = await ask("/create/world", { draft: { ...draft, isPlain } }); });
+  await busy("forge.drawing", async () => { made = await ask("/create/world", { draft: { ...draft, isPlain }, key: made?.key }); });
   show();
 }
 
@@ -74,6 +74,6 @@ $("#leave").addEventListener("click", shelf); $("#before").addEventListener("cli
 $("#forge").addEventListener("submit", (e) => {
   e.preventDefault(); if (isBusy || $("#next").disabled) return;
   if (at < STEPS.length - 1) return go(at + 1);
-  busy("forge.beginning", async () => { await ask("/create/begin", { draft }); delete localStorage[KEPT]; location.href = "/walk"; });
+  busy("forge.beginning", async () => { await ask("/create/begin", { draft, key: made?.key }); delete localStorage[KEPT]; location.href = "/walk"; });
 });
 await shelf();
