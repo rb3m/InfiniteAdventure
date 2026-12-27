@@ -12,6 +12,7 @@ import { prompt } from "../src/master.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { isQuietTown, townFrom, townPrompt, townWanted, writeTown } from "../src/towns.mjs";
 import { makeServer } from "../serve.mjs";
+import { World } from "../src/worlds.mjs";
 import { content, faults, wander, wildMaster } from "./check.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 
@@ -143,4 +144,17 @@ test("the server asks while the player goes on, once for each town, and keeps wh
   server.close(); server = await open(port + 1); await post(port + 1, "/wait", { until: "hour" }); await new Promise((d) => setTimeout(d, 200)); assert.equal(asked, 1);
   // The page is told nothing of what goes on before anybody says so.
   const state = await (await fetch(`http://127.0.0.1:${port + 1}/state?story=first`)).text(); assert.doesNotMatch(state, /tastes of iron|Somebody has to watch it/); assert.ok(isFailing === false);
+});
+
+test("a town is written once for a world, from its first day, whoever comes near it and whatever they have done", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "walkable-world-")); t.after(() => rmSync(folder, { recursive: true, force: true })); const seed = 10001, asks = [];
+  const open = () => World.open(folder, null), one = await open(), fresh = start(seed), id = loud(fresh), ask = async (text) => { asks.push(text); await new Promise((d) => setTimeout(d, 20)); return { answer: good(fresh, id), tokens: 1, seconds: 0 }; };
+  // Two come near it at the same moment, and one of them has lived here for a while under a name out of its own lists.
+  const theirs = structuredClone(content); theirs.life.player.name = plainFolk(fresh, id)[0].name; assert.deepEqual(await Promise.all([one.write(content, seed, id, ask), one.write(theirs, seed, id, ask)]), [true, true]); assert.equal(asks.length, 1);
+  assert.equal(await one.write(content, seed, id, ask), true); assert.equal(asks.length, 1); const told = one.townsOf(seed)[id];
+  // Had the other one come first, it would have been asked and kept word for word the same.
+  const other = new World(folder, null, {}); await other.write(theirs, seed, id, ask); assert.equal(asks[1], asks[0]); assert.deepEqual(other.townsOf(seed)[id], told); assert.deepEqual((await open()).townsOf(seed)[id], told);
+  for (const parts of [content, theirs]) { const g = new Game(parts, seed, null, one.townsOf(seed)); g.S.stats = { might: 5, wits: 5, charm: 5, guile: 5 }; quiet(g); g.arrive({ at: hub(g, id) }, 0); const c = castsOf(g).all.find((x) => x.id === id); assert.ok(c.isWritten && c.about === told.about); assert.deepEqual(faults(g), []); }
+  // One that cannot be had is given up for everybody until the program begins again, and does no harm.
+  t.mock.method(console, "error", () => {}); const none = new World(folder, null, {}); assert.equal(await none.write(content, seed, id, async () => { throw new Error("no"); }), false); assert.ok(none.givenUp(seed).has(id)); assert.equal(none.townsOf(seed)[id], undefined);
 });

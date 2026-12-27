@@ -16,7 +16,7 @@ import { capital, namer } from "/lang/words.js";
 
 const EYE = 1.62, WALK = 2.9, RUN = 6.4, LOOK = 0.0021, STRIDE = 7, PATH = 90, LEASH = 5, { PI } = Math;
 const $ = (q) => document.querySelector(q), text = (el, words) => { el.textContent = words ?? ""; };
-const get = async (path) => { const r = await fetch(path); if (!r.ok) { const no = await r.json(); if (no.say?.[0] === "no.other-story") location.reload(); throw new Error(no.error); } return r.json(); };
+const get = async (path) => { const r = await fetch(path); if (!r.ok) { const no = await r.json(); if (r.status === 401) location.href = "/door"; if (no.say?.[0] === "no.story-yet") location.href = "/stories"; throw new Error(no.error); } return r.json(); };
 dress(); offerLanguages();
 
 const renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true, powerPreference: "high-performance" });
@@ -41,7 +41,7 @@ let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy 
 /** `isRefusal` marks a plain no, after which nothing has changed. Anything else may or may not have happened. */
 async function post(path, body = {}) {
   const r = await fetch(own(path), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, eye: true }) }), answer = await r.json();
-  if (answer.say?.[0] === "no.other-story") location.reload();
+  if (r.status === 401) location.href = "/door";
   if (!r.ok) throw Object.assign(new Error(told(answer.say ? answer : answer.error)), { isRefusal: r.status < 500 });
   return answer;
 }
@@ -255,7 +255,7 @@ async function fetchOlder() {
   const first = state.story[0]?.n ?? 0, id = `${state.seed}/${first}`;
   if (olderOf === id) return;
   olderOf = id;
-  try { older = (await get("/state")).story; if (shownPage === "story") renderSide(); } catch { olderOf = null; }
+  try { older = (await get(own("/state"))).story; if (shownPage === "story") renderSide(); } catch { olderOf = null; }
 }
 /** One element, its words, and what follows them. */
 const el = (tag, cls, words, ...inside) => { const e = Object.assign(document.createElement(tag), { className: cls, textContent: words ?? "" }); e.append(...inside); return e; };

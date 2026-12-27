@@ -14,7 +14,7 @@ const exists = (path) => access(path).then(() => true, () => false);
 /** A name as a file. One of plain letters is itself; any other has a mark after it, so that no two names come to one picture. */
 export const slug = (name) => { const plain = name.toLowerCase().replace(/[^a-z]+/g, "-"); return /^[a-z]+( [a-z]+)*$/i.test(name) ? plain : `${plain}-${createHash("sha1").update(name).digest("hex").slice(0, 8)}`; };
 
-async function paint(prompt, to, reference) {
+export async function paint(prompt, to, reference) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !SECRET.test(k)));
   const brief = `Role: worker. Delegated by claude. Do the work yourself; do not call other agents or AI CLIs, whatever AGENTS.md says about delegating.
 Call your built-in image generation tool exactly once, with the text between the lines as the prompt, word for word${reference ? ", and the attached picture as its reference image" : ""}. Do not look at the picture, judge it, copy it or make another. No scripts and no other tools.
@@ -34,30 +34,30 @@ export class Painter {
 
   file(seed, name, isHurt) { return join(this.folder, String(seed), `${slug(name)}${isHurt ? "-hurt" : ""}.jpg`); }
 
-  /** Asks for a picture, once. A bandaged one is always made from the first picture, so the face cannot drift. */
-  want(person, seed, isHurt = false) {
+  /** Asks for a picture, once, for whoever it is painted. A bandaged one is always made from the first picture, so the face cannot drift. */
+  want(person, seed, isHurt = false, by = null) {
     const to = this.file(seed, person.name, isHurt);
     if (this.wanted.has(to)) return;
     this.wanted.add(to);
-    this.queue.push({ person, seed, isHurt, to });
+    this.queue.push({ person, seed, isHurt, to, by });
     this.next();
   }
 
   /** Makes a picture unless it is there already, or already being made. */
-  make(to, prompt, from) {
-    if (!this.making.has(to)) this.making.set(to, exists(to).then((is) => (is ? null : this.work(prompt, to, from))).finally(() => this.making.delete(to)));
+  make(to, prompt, from, by) {
+    if (!this.making.has(to)) this.making.set(to, exists(to).then((is) => (is ? null : this.work(prompt, to, from, by))).finally(() => this.making.delete(to)));
     return this.making.get(to);
   }
 
   async next() {
     if (this.busy >= AT_ONCE || !this.queue.length) return;
-    const job = this.queue.shift(), { person, seed, isHurt, to } = job;
+    const job = this.queue.shift(), { person, seed, isHurt, to, by } = job;
     this.busy++;
     try {
       await mkdir(join(this.folder, String(seed)), { recursive: true });
       const first = this.file(seed, person.name, false);
-      await this.make(first, portrait(person, seed, this.style), null);
-      if (isHurt) await this.make(to, bandaged(this.style), first);
+      await this.make(first, portrait(person, seed, this.style), null, by);
+      if (isHurt) await this.make(to, bandaged(this.style), first, by);
     } catch (error) {
       this.failed[to] = (this.failed[to] ?? 0) + 1;
       console.error(`portrait of ${person.name}: ${error.message}`);

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>Walkable worlds</title>
+<style>
+:root { --ink:#2c2620; --paper:#f3ead6; --paper2:#eadfc4; --line:#a58d62; --red:#8a3b1e }
+* { box-sizing:border-box } [hidden] { display:none !important }
+body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px 16px; background:#1b1a17; color:var(--ink); font:17px/1.5 Georgia,"Iowan Old Style",serif }
+main { width:100%; max-width:440px; padding:28px; background:var(--paper); border:1px solid var(--line); border-radius:8px }
+h1 { margin:0 0 6px; font-size:26px } p { margin:0 0 16px } small { display:block; margin-top:4px; font-size:15px; color:#5d5140 }
+label { display:block; margin-bottom:16px } label>span { display:block; margin-bottom:4px }
+input,button,select { font:inherit; font-size:16px; color:var(--ink); border:1px solid var(--line); border-radius:5px } input { width:100%; padding:9px 10px; background:#fffaf0 }
+button { padding:9px 20px; background:var(--ink); color:var(--paper); border-color:var(--ink); cursor:pointer } button:hover:not(:disabled) { background:#4a4036 } button:disabled { opacity:.55; cursor:default }
+:is(button,input,select):focus-visible { outline:3px solid var(--red); outline-offset:2px } [role=alert] { color:var(--red); font-weight:bold }
+footer { margin-top:22px; padding-top:16px; border-top:1px solid var(--line) } footer label { margin:0; display:flex; gap:10px; align-items:center }
+</style>
+<main>
+<h1 id="title"></h1><p id="how"></p>
+<form id="form">
+<label id="named"><span data-t="door.name-of"></span><input id="name" autocomplete="username" maxlength="40" required></label>
+<label><span data-t="door.password"></span><input id="password" type="password" maxlength="200" required><small id="least" hidden></small></label>
+<label id="twice" hidden><span data-t="door.again"></span><input id="again" type="password" autocomplete="new-password" maxlength="200"></label>
+<p id="know" hidden><small data-t="door.join-know"></small></p>
+<p role="alert" id="wrong" hidden></p><button id="go"></button>
+</form>
+<p id="invited"><small data-t="door.invited"></small></p>
+<footer><label><span data-t="page.language"></span> <select class="languages"></select></label></footer>
+</main>
+<script type="module" src="/eye/door.js"></script>

@@ -25,11 +25,11 @@ test("every language has every sentence, with the same gaps in it", () => {
 });
 
 test("every sentence the code asks for is there", () => {
-  const files = ["src", "eye"].flatMap((d) => readdirSync(new URL(`../${d}`, import.meta.url)).map((f) => `${d}/${f}`)).concat("serve.mjs", "index.html", "walk.html", "lang/page.js"), all = { ...english.interface, ...english.story }, groups = new Set(Object.keys(all).map((n) => n.split(".")[0]));
+  const files = ["src", "eye"].flatMap((d) => readdirSync(new URL(`../${d}`, import.meta.url)).map((f) => `${d}/${f}`)).concat("serve.mjs", "index.html", "walk.html", "stories.html", "door.html", "house.html", "lang/page.js"), all = { ...english.interface, ...english.story }, groups = new Set(Object.keys(all).map((n) => n.split(".")[0]));
   let n = 0;
   for (const f of files) {
     const code = read(f);
-    for (const [, name] of code.matchAll(/["'`]([a-z]+\.[a-z][a-z0-9-]*)["'`]/g)) if (groups.has(name.split(".")[0]) && !/\.(js|json)$/.test(name) && !/^(deeds|visits|errand|events|choice|waking|where\.place)/.test(name)) { n++; assert.ok(all[name] !== undefined, `${f} asks for ${name}`); }
+    for (const [, name] of code.matchAll(/["'`]([a-z]+\.[a-z][a-z0-9-]*)["'`]/g)) if (groups.has(name.split(".")[0]) && !/\.(js|json|jsonl|html|txt)$/.test(name) && !/^(deeds|visits|errand|events|choice|waking|where\.place)/.test(name)) { n++; assert.ok(all[name] !== undefined, `${f} asks for ${name}`); }
     for (const [, name] of code.matchAll(/data-t(?:-\w+)?="([^"]+)"/g)) { n++; assert.ok(english.interface[name] !== undefined, `${f} asks for ${name}`); }
   }
   assert.ok(n > 300, `only ${n} were looked at`);

@@ -42,8 +42,8 @@ export async function ask(text, { tries = 2 } = {}) {
     const started = Date.now(), out = await run("agy", agyArgs(text));
     try {
       const { response, usage } = JSON.parse(out);
-      return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens: usage?.total_tokens ?? 0, seconds: (Date.now() - started) / 1000 };
-    } catch (error) { if (attempt >= tries) { const no = message("no.answer"); throw Object.assign(new Error(String(no)), { say: no.say }); } }
+      return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens: usage?.total_tokens ?? 0, seconds: (Date.now() - started) / 1000, calls: attempt };
+    } catch (error) { if (attempt >= tries) { const no = message("no.answer"); throw Object.assign(new Error(String(no)), { say: no.say, calls: attempt }); } }
   }
 }
 

@@ -108,8 +108,9 @@ test("stories stand side by side, and the first stays where it was", async (t) =
   const begun = await post("/create/begin", { draft, key: seen.key }); assert.equal(begun.status, 200); assert.match(begun.id, /^s\d+$/); assert.equal((await get("/words")).title, seen.title); assert.equal((await get("/create.json")).made, null);
   assert.ok(Object.keys((await get("/look.json")).buildings).includes("castle keep")); await post("/wait", { until: "hour" });
   assert.equal(readFileSync(join(folder, "game.json"), "utf8"), before, "the first story is as it was left");
-  // A page left open on the first story can do nothing in this one, nor see its faces.
-  assert.equal((await post(`/wait?story=${FIRST}`, { until: "hour" })).status, 409); assert.equal((await post(`/wait?story=${begun.id}`, { until: "hour" })).status, 200); for (const p of ["/portrait/0", "/eye-state", "/land/0,0"]) assert.equal((await fetch(`${at}${p}?story=${FIRST}`)).status, 409, p);
+  // A page left open on the first story goes on in that one, and touches nothing in this.
+  const mine = join(folder, "stories", begun.id, "game.json"), now = readFileSync(mine, "utf8"); assert.equal((await post(`/wait?story=${FIRST}`, { until: "hour" })).status, 200); assert.equal(readFileSync(mine, "utf8"), now); assert.notEqual(readFileSync(join(folder, "game.json"), "utf8"), before); assert.equal((await post(`/undo?story=${FIRST}`, {})).status, 200);
+  assert.equal((await post(`/wait?story=${begun.id}`, { until: "hour" })).status, 200); for (const [id, title] of [[FIRST, first.tale], [begun.id, begun.id]]) assert.equal((await get(`/eye-state?story=${id}`)).tale, title); for (const p of ["/portrait/0", "/eye-state", "/land/0,0"]) assert.equal((await fetch(`${at}${p}?story=s1`)).status, 404, p);
   // Which story it is stands beside what has been told, and never in its place.
   for (const p of ["/state", "/eye-state"]) { const s = await get(p); assert.ok(Array.isArray(s.story), p); assert.equal(s.tale, begun.id); } for (const p of ["/words", "/region"]) assert.equal((await get(p)).tale, begun.id);
   const list = await get("/stories.json"); assert.equal(list.length, 2); assert.ok(list.every((s) => s.title && s.who && s.town)); assert.equal(list.find((s) => s.isOpen).id, begun.id); assert.equal(list.find((s) => s.id === begun.id).who, "Ana Paz");

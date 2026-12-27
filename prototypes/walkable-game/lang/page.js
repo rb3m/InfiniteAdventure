@@ -4,6 +4,10 @@ import { speaker } from "./words.js";
 const KEPT = "walkable.language", get = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(path); return r.json(); };
 const languages = await get("/lang/languages.json"), DEFAULT = "en", chosen = Object.hasOwn(languages, localStorage[KEPT] ?? "") ? localStorage[KEPT] : DEFAULT;
 
+export const language = () => chosen;
+/** Keeps a language for the pages loaded from now on. */
+export const chooseLanguage = (code) => { if (Object.hasOwn(languages, code)) localStorage[KEPT] = code; };
+
 /** One language's sentences. Anything it has not got yet is said in English. */
 export async function load(code, part) {
   const [own, base, grammar] = await Promise.all([get(`/lang/${code}/${part}.json`), get(`/lang/${DEFAULT}/${part}.json`), import(`/lang/${code}/grammar.js`)]);
@@ -26,5 +30,10 @@ export function dress(root = document) {
 export const offerLanguages = () => document.querySelectorAll("select.languages").forEach((select) => {
   select.replaceChildren(...Object.entries(languages).map(([value, name]) => Object.assign(document.createElement("option"), { value, textContent: name, lang: value })));
   select.value = chosen;
-  select.addEventListener("change", () => { localStorage[KEPT] = select.value; location.reload(); });
+  select.addEventListener("change", async () => {
+    localStorage[KEPT] = select.value;
+    // Remembered for whoever is signed in, on any other computer as well. At the door there is nobody yet.
+    await fetch("/me/language", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ language: select.value }) }).catch(() => {});
+    location.reload();
+  });
 });

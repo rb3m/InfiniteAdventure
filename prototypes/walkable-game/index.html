@@ -1500,7 +1500,7 @@
         for (const b of el.regionPlaces.querySelectorAll("button")) b.disabled = busy;
       }
 
-      /** Which story this page shows. Every request says so, and is refused once another has been opened. */
+      /** Which story this page shows. Every request says so, so that two pages may show two stories. */
       let storyId = null;
       async function apiPost(path, body) {
         const res = await fetch(`${path}?story=${storyId ?? ""}`, {
@@ -1508,6 +1508,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body ?? {})
         });
+        if (res.status === 401) location.href = "/door";
         let data = null;
         try {
           data = await res.json();
@@ -1524,7 +1525,7 @@
         const hasWandered = gameState && gameState.seed === nextState.seed && gameState.wandered !== nextState.wandered;
         gameState = nextState;
         // The map grows as the player walks into new land.
-        if (hasWandered) fetch("/region").then((r) => r.json()).then(takeRegion).then(() => { drawLocalMap(); }).catch(() => {});
+        if (hasWandered) fetch(`/region?story=${storyId ?? ""}`).then((r) => r.json()).then(takeRegion).then(() => { drawLocalMap(); }).catch(() => {});
         el.btnListen.hidden = !nextState.hasNews;
         const spotKey = `${nextState.inside ? `in:${nextState.inside.kind}:${nextState.inside.floor}` : "out"}:${nextState.at[0]},${nextState.at[1]}`;
         if (spotKey !== lastSpotKey) {

@@ -12,6 +12,7 @@ button { padding:7px 16px; background:var(--paper2); cursor:pointer } button:hov
 :is(button,select,input,textarea,a,.card):focus-visible,.card:focus-within { outline:3px solid var(--red); outline-offset:2px }
 input[type=text],textarea { width:100%; padding:8px 10px; background:#fffaf0 } textarea { min-height:74px; resize:vertical } a { color:var(--red) }
 ul { list-style:none; margin:0 0 20px; padding:0; display:grid; gap:10px } li.tale { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:12px 16px; background:var(--paper2); border:1px solid var(--line); border-radius:6px } li.tale b { display:block; font-size:18px }
+li.tale span,li.tale .line { display:block } li.tale .acts { display:flex; flex-direction:column; gap:8px; flex:none } #shelf h2 { margin-top:28px } #who { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:28px; padding-top:16px; border-top:1px solid var(--line) } #change { display:grid; gap:10px; max-width:320px; margin-top:12px } #change input { width:100%; padding:8px 10px; background:#fffaf0 } #notice { padding:12px 16px; background:var(--paper2); border:1px solid var(--line); border-radius:6px }
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; margin-bottom:18px }
 .card { position:relative; display:block; padding:12px 14px; background:var(--paper2); border:1px solid var(--line); border-radius:6px; cursor:pointer } .card input { position:absolute; opacity:0 } .card b { display:block } .card span { font-size:15px; line-height:1.35; display:block } .card:has(input:checked) { background:var(--ink); color:var(--paper) } .card i { position:absolute; top:8px; right:12px; font-style:normal }
 label.field { display:block; margin-bottom:16px } label.field select, label.field small { display:block; margin-top:4px } label.field>span { display:block; margin-bottom:4px }
@@ -23,7 +24,9 @@ footer { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; padding-top:18
 </style>
 <main>
 <header><h1 id="title"></h1><label><span data-t="page.language"></span> <select class="languages"></select></label></header>
-<section id="shelf"><p class="how" data-t="tales.how"></p><ul id="tales"></ul><button class="main" id="new" data-t="tales.new"></button> <a href="/walk" data-t="tales.back"></a></section>
+<section id="shelf"><p id="notice" hidden><a href="/house"></a></p><p class="how" data-t="tales.how"></p><p id="none" data-t="tales.none" hidden></p><ul id="tales"></ul><button class="main" id="new" data-t="tales.new"></button> <a href="/walk" id="back" data-t="tales.back"></a>
+<div id="worlds-part" hidden><h2 data-t="worlds.title"></h2><p class="how" data-t="worlds.how"></p><ul id="worlds"></ul></div>
+<div id="who" hidden><span id="me"></span><a href="/house" id="house" data-t="house.link" hidden></a><button id="out" data-t="me.out"></button><details><summary data-t="me.password"></summary><form id="change"><label><span data-t="me.old"></span><input id="old" type="password" autocomplete="current-password" maxlength="200" required></label><label><span data-t="me.new"></span><input id="fresh" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label><button data-t="house.keep"></button><p id="changed" role="status" hidden></p></form></details></div></section>
 <form id="forge" hidden><p class="how" id="count"></p><div id="step"></div><p role="alert" id="wrong" hidden></p><footer><button type="button" id="before" data-t="forge.before"></button><span class="gap"></span><button type="button" id="leave" data-t="forge.leave"></button><button class="main" id="next"></button></footer></form>
 </main>
 <script type="module" src="/eye/stories.js"></script>

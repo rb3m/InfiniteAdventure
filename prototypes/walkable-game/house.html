@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>Players</title>
+<style>
+:root { --ink:#2c2620; --paper:#f3ead6; --paper2:#eadfc4; --line:#a58d62; --red:#8a3b1e }
+* { box-sizing:border-box } [hidden] { display:none !important }
+body { margin:0; min-height:100vh; padding:32px 16px; background:#1b1a17; color:var(--ink); font:17px/1.5 Georgia,"Iowan Old Style",serif }
+main { max-width:980px; margin:0 auto; padding:28px clamp(18px,4vw,40px); background:var(--paper); border:1px solid var(--line); border-radius:8px }
+h1 { margin:0; font-size:28px } p { margin:0 0 14px } small,.how { font-size:15px; color:#5d5140 } a { color:var(--red) }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 20px; margin-bottom:12px }
+button,input { font:inherit; font-size:16px; color:var(--ink); border:1px solid var(--line); border-radius:5px } button { padding:6px 14px; background:var(--paper2); cursor:pointer } button:hover { background:#e0d2b0 } button.main { background:var(--ink); color:var(--paper); border-color:var(--ink) } button.main:hover { background:#4a4036 }
+input { padding:6px 10px; background:#fffaf0 } input[type=number] { width:110px } :is(button,input,a):focus-visible { outline:3px solid var(--red); outline-offset:2px }
+.wide { overflow-x:auto } table { width:100%; border-collapse:collapse; margin:16px 0 } th,td { padding:10px 14px 10px 0; text-align:left; vertical-align:top; border-top:1px solid var(--line) } thead th { border:0 } td ul { margin:0; padding:0; list-style:none } td button { margin:0 6px 6px 0 }
+.note { padding:14px 18px; margin-bottom:16px; background:var(--paper2); border:1px solid var(--line); border-radius:6px } .note input { width:100%; margin:6px 0 10px } [role=alert] { color:var(--red); font-weight:bold }
+form { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+</style>
+<main>
+<header><h1 data-t="house.title"></h1><a href="/stories" data-t="tales.title"></a></header>
+<p class="how" data-t="house.how"></p>
+<div class="note" id="notice" hidden><p id="notice-words"></p><button id="seen" data-t="house.seen"></button></div>
+<p role="alert" id="wrong" hidden></p>
+<button class="main" id="invite" data-t="house.invite"></button>
+<div class="note" id="link" hidden style="margin-top:16px"><span id="link-how"></span><input id="link-words" readonly><button id="copy" data-t="house.copy"></button></div>
+<div class="wide"><table><thead><tr><th data-t="house.person"></th><th data-t="house.today"></th><th data-t="house.week"></th><th data-t="house.all"></th><th data-t="house.stories"></th><th></th></tr></thead><tbody id="people"></tbody></table></div>
+<p class="how" data-t="house.calls-how"></p>
+<form id="limit"><label for="most" data-t="house.most"></label><input id="most" type="number" min="1" max="100000" required><button data-t="house.keep"></button></form>
+</main>
+<script type="module" src="/eye/house.js"></script>

@@ -1,18 +1,13 @@
 // The shelf of stories, and the making of a new world step by step. What has been answered is kept in the browser until the
 // story begins, so that leaving the page loses nothing.
-import { dress, offerLanguages, t, told } from "/lang/page.js";
+import { dress, offerLanguages, t } from "/lang/page.js";
+import { ask, el, noticed } from "/eye/desk.js";
 
 const $ = (s) => document.querySelector(s), KEPT = "walkable.draft", here = document.documentElement.lang || "en";
-const el = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter((x) => x !== null && x !== undefined && x !== false)); return e; };
-async function ask(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined), answer = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(answer.say ? told({ say: answer.say }) : answer.error ?? r.statusText);
-  return answer;
-}
 
 dress(); offerLanguages();
 const lang = document.documentElement.lang || here, known = await ask("/create.json"), named = (x) => x[lang] ?? x.en;
-let draft = { dials: {}, you: {}, archetypes: [], changes: [] }, made = known.made, at = 0, isBusy = false;
+let draft = { dials: {}, you: {}, archetypes: [], changes: [] }, made = known.made, at = 0, isBusy = false, into = null;
 try { draft = { ...draft, ...JSON.parse(localStorage[KEPT] ?? "{}") }; } catch { /* a spoilt draft is no draft */ }
 if (!Object.hasOwn(known.tells, draft.language ?? "")) draft.language = Object.hasOwn(known.tells, lang) ? lang : "en";
 if (made && made.language !== draft.language) made = null;
@@ -57,7 +52,9 @@ const STEPS = [
   () => [...head("forge.you", "forge.you-how"), field("forge.name", line(() => draft.you.name, (v) => { draft.you.name = v; }, null, 40)), field("forge.who", line(() => draft.you.who, (v) => { draft.you.who = v; }, "forge.who-hint", 160)), field("forge.looks", line(() => draft.you.looks, (v) => { draft.you.looks = v; }, null, 160)), field("forge.want", line(() => draft.you.want, (v) => { draft.you.want = v; }, null, 160))],
   () => { const ties = el("input", { type: "checkbox", checked: draft.hasTies === true }); ties.addEventListener("change", () => { draft.hasTies = ties.checked; keep(); }); return [...head("forge.begins", "forge.points"), choice("begins", known.begins.map((b) => [b, `forge.${b}`]), draft.begins ?? "road", (v) => { draft.begins = v; }), el("label", {}, ties, ` ${t("forge.ties")}`)]; },
 ];
-const WORLD = 3;
+const WORLD = 3, YOU = 4;
+/** The steps on the way: all of them for a new world, and only what concerns the player for one that is there already. */
+const steps = () => (into ? [STEPS[YOU], () => [...STEPS[YOU + 1](), el("div", { className: "row" }, el("div", {}, el("span", { textContent: t("forge.dice") }), choice("hardness", known.hardness.map((h) => [h, `forge.${h}`]), draft.hardness ?? "standard", (v) => { draft.hardness = v; })))]] : STEPS);
 
 /** Holds the page while the server works, and says what went wrong if it did. */
 async function busy(words, work) {
@@ -65,24 +62,39 @@ async function busy(words, work) {
   isBusy = true; $("#wrong").hidden = true; $("#step").inert = true; for (const b of document.querySelectorAll("#forge footer button")) b.disabled = true; $("#next").textContent = t(words); $("#forge").setAttribute("aria-busy", "true");
   try { await work(); } catch (error) { $("#wrong").textContent = error.message; $("#wrong").hidden = false; } finally { isBusy = false; $("#step").inert = false; $("#forge").removeAttribute("aria-busy"); foot(); }
 }
-function foot() { const isLast = at === STEPS.length - 1; $("#next").textContent = t(isLast ? "forge.begin" : "forge.next"); $("#next").disabled = at >= WORLD && !made; $("#before").disabled = at === 0; $("#leave").disabled = false; $("#count").textContent = t("forge.steps", { n: at + 1, all: STEPS.length }); }
-function show() { $("#step").replaceChildren(...STEPS[at]().filter(Boolean)); foot(); }
+function foot() { const isLast = at === steps().length - 1; $("#next").textContent = t(isLast ? "forge.begin" : "forge.next"); $("#next").disabled = !into && at >= WORLD && !made; $("#before").disabled = at === 0; $("#leave").disabled = false; $("#count").textContent = t("forge.steps", { n: at + 1, all: steps().length }); }
+function show() { $("#step").replaceChildren(...steps()[at]().filter(Boolean)); foot(); }
 function go(to) { at = to; $("#wrong").hidden = true; show(); $("#step h2").tabIndex = -1; $("#step h2").focus(); scrollTo(0, 0); }
 
 async function shelf() {
   $("#forge").hidden = true; $("#shelf").hidden = false; $("#title").textContent = document.title = t("tales.title");
   const list = await ask("/stories.json");
+  const worlds = await ask("/worlds.json"), me = await ask("/me.json"), notice = noticed(me.notice);
+  $("#who").hidden = !me.name; $("#me").textContent = me.name ? t("me.name", { name: me.name }) : ""; $("#house").hidden = !me.isAdmin; $("#notice").hidden = !notice; $("#notice a").textContent = notice ?? "";
+  $("#back").hidden = !list.some((s) => s.isOpen); $("#none").hidden = list.length > 0; $("#worlds-part").hidden = !worlds.length;
+  $("#worlds").replaceChildren(...worlds.map((w) => {
+    const begin = el("button", { textContent: t("worlds.begin") }), share = w.isMine && me.name && el("button", { textContent: t(w.isShared ? "worlds.unshare" : "worlds.share") }), small = (words) => el("small", { textContent: words, className: "line" });
+    begin.addEventListener("click", () => { into = w; forge(t("forge.into", { world: w.title }), 0); });
+    if (share) share.addEventListener("click", async () => { try { await ask("/worlds/share", { world: w.id, isShared: !w.isShared }); await shelf(); } catch (error) { share.textContent = error.message; } });
+    return el("li", { className: "tale" }, el("div", {}, el("b", { textContent: w.title }), el("span", { textContent: w.premise }), small([w.isMine ? t("worlds.mine") : t("worlds.by", { name: w.by ?? "?" }), t("worlds.told-in", { language: known.tells[w.language] ?? w.language }), ...(w.isMine && me.name ? [t(w.isShared ? "worlds.shared" : "worlds.private")] : [])].join(" · "))), el("div", { className: "acts" }, begin, share));
+  }));
   $("#tales").replaceChildren(...list.map((s) => {
     const open = el("button", { textContent: t(s.isOpen ? "tales.now" : "tales.open"), disabled: s.isOpen });
     open.addEventListener("click", async () => { try { await ask("/stories/open", { id: s.id }); location.href = "/walk"; } catch (error) { open.textContent = error.message; } });
     return el("li", { className: "tale" }, el("div", {}, el("b", { textContent: s.title ?? t("tales.first") }), s.who ? el("small", { textContent: t("tales.at", { who: s.who, town: s.town, day: s.day }) }) : null), open);
   }));
 }
-$("#new").addEventListener("click", () => { $("#shelf").hidden = true; $("#forge").hidden = false; $("#title").textContent = document.title = t("forge.title"); go(made ? WORLD : 0); });
+function forge(title, to) { $("#shelf").hidden = true; $("#forge").hidden = false; $("#title").textContent = document.title = title; go(to); }
+$("#new").addEventListener("click", () => { into = null; forge(t("forge.title"), made ? WORLD : 0); });
+$("#out").addEventListener("click", async () => { await ask("/door/out", {}).catch(() => {}); location.href = "/door"; });
+$("#change").addEventListener("submit", async (e) => {
+  e.preventDefault(); const out = $("#changed"); out.hidden = false;
+  try { await ask("/me/password", { old: $("#old").value, password: $("#fresh").value }); e.target.reset(); out.textContent = t("me.changed"); } catch (error) { out.textContent = error.message; }
+});
 $("#leave").addEventListener("click", shelf); $("#before").addEventListener("click", () => go(Math.max(0, at - 1)));
 $("#forge").addEventListener("submit", (e) => {
   e.preventDefault(); if (isBusy || $("#next").disabled) return;
-  if (at < STEPS.length - 1) return go(at + 1);
-  busy("forge.beginning", async () => { await ask("/create/begin", { draft, key: made?.key }); delete localStorage[KEPT]; location.href = "/walk"; });
+  if (at < steps().length - 1) return go(at + 1);
+  busy("forge.beginning", async () => { if (into) await ask("/worlds/begin", { world: into.id, draft }); else { await ask("/create/begin", { draft, key: made?.key }); delete localStorage[KEPT]; } location.href = "/walk"; });
 });
 await shelf();

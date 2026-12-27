@@ -345,10 +345,10 @@ test("if saving fails, the turn did not happen", async (t) => {
   const base = `http://127.0.0.1:${port}`, post = (path, body) => fetch(base + path, { method: "POST", headers: { origin: `http://localhost:${port}`, "content-type": "application/json" }, body: JSON.stringify(body) }), state = async () => (await fetch(`${base}/state`)).json();
   await post("/wait", { until: "hour" });
   const was = await state();
-  mkdirSync(join(folder, "game.json.new"));
+  const kept = readFileSync(join(folder, "game.json"), "utf8"); rmSync(join(folder, "game.json")); mkdirSync(join(folder, "game.json"));
   t.mock.method(console, "error", () => {});
   for (const [path, body] of [["/wait", { until: "evening" }], ["/undo", {}], ["/new", { seed: 5 }]]) { assert.equal((await post(path, body)).status, 500); assert.deepEqual(await state(), was); }
-  rmSync(join(folder, "game.json.new"), { recursive: true });
+  rmSync(join(folder, "game.json"), { recursive: true }); writeFileSync(join(folder, "game.json"), kept);
   assert.equal((await post("/wait", { until: "evening" })).status, 200);
   assert.notDeepEqual((await state()).clock, was.clock);
   await post("/undo", {});
