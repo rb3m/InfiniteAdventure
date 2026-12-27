@@ -14,6 +14,9 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `kits/<name>/`, `src/kits.mjs` | A kit is a tested box of land, houses, goods, clothes and names; the code mixes any of them into a world, and says what is wrong with one. `kits/words.json` has the sentences that serve any world |
 | `data/alderweir.story.json` | What belongs to this story and not to the game: who the player is, what everybody wants, what an errand is, and the words for what happens |
 | `kits/<name>/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
+| `src/creation.mjs`, `data/archetypes.json` | Making a world: what the player asks for, what agy is asked (three things at most), and the checks on its answers |
+| `src/stories.mjs` | Several stories side by side. The first is in `saves/`, and each made in the game in `saves/stories/<id>/`, with its whole world |
+| `stories.html`, `eye/stories.js` | http://localhost:6873/stories: the list of stories, and the steps of making a world |
 | `src/holding.mjs` | What each piece holds and where its key is, all from the seed |
 | `src/story.mjs` | Fills the gaps in those words, and says what is missing or wrong in a new story |
 | `data/alderweir.json` | Factions and villagers, written once by agy (`setup.py`) and checked by code |
@@ -42,10 +45,10 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `serve.mjs`, `index.html` | A server for this machine only, and the map page |
 | `walk.html`, `eye/` | The 3D page: `main` (walking, hands, words), `land`, `houses`, `nature`, `weather`, `rooms`, `things`, `people` |
 | `kits/<name>/look.json` | What each kind of building is made of, what grows, what the streets are, and the colours of land, leaves and cloth |
-| `data/things.json` | The shapes and descriptions of small things, shared by every kit |
+| `data/things.json`, `kits/<name>/things.json` | The shapes and descriptions of small things, one library for every kit |
 
 Tests: `node --test tests/*.test.mjs`, `node tests/boxes.mjs 1 100` for chests and keys, `node tests/fights.mjs` for how often fights are won, then `node tests/sweep.mjs 1 300` (no model calls).
-`node tests/mixed.mjs` opens five mixed worlds to walk about in (test Y), also without a model.
+`node tests/mixed.mjs` opens a world of every archetype to walk about in (test Y), also without a model. `node tests/kit-check.mjs <kit>` says what is wrong with a kit, alone and mixed.
 `node tests/sitting.mjs <seed> <turns> <out.json>` has models play, and **spends agy's allowance: ask first**.
 
 The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.

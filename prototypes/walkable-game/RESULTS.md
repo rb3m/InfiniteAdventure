@@ -355,3 +355,16 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Found on the way:** a traveller with the same name as the carpenter, two kits teaching one skill, and recipes for things whose stuff grew only in the other kit.
 - **Codex** found eleven faults, then three more in the mending. All are mended but one, which is for step 4: a world made only of kits changes if its kit does, so creation must write the whole world down. It has not seen the last round, nor the dirt streets and lower house fronts that came after it.
 - **Looked at in the browser:** three of the five mixed worlds properly and the fifth only up against a wall, a barroom, a mine, a mission and a water tower. **Not tried:** agy in a mixed world, and the frontier in Spanish.
+
+## Four more kits (2026-12-27, no agy calls)
+- **Medieval, Mesoamerica, the Future West and Victorian,** 97 kinds of building and 141 new objects. Drafted by four Codex workers at once, against a checker that mixes each kit with every other; then read, corrected and drawn here.
+- **New to draw:** keeps, stepped platforms, domes, vaults, flat and hipped roofs, town houses, turf, stucco, painted metal, neon, gas lamps, palms and agaves, five kinds of hat, and some twenty pieces of furniture.
+- **Corrected by hand:** the drafter had named Mesoamerican townsfolk after kings. They now have day names and everyday ones. Doors and censers there have no iron.
+- **Checked:** 200 random mixes of all six, and every house and piece of furniture built without a browser. Seen in the browser: all but the two old kits, by day; Victorian by night, but no gas lamp close by.
+
+## Making worlds, and several stories (2026-12-27, three agy calls)
+- **One real world was made,** steampunk with a wish for an airship war: 30 s for the world and 15 s for the player, about 47,000 tokens together, and neither had to be asked twice. *All Brass and No Brakes* has 26 people and three factions.
+- **One real turn was played in it,** in the tone that was asked for.
+- **Weirford is not moved.** It stays in `saves/`, and the others stand beside it.
+- **Codex** found eleven faults, among them that a page left open could play on in another story. Mended, but for one that is older: if the program is stopped at just the wrong moment, a turn may be missing from the log, though never from the save.
+- **Not there yet:** stories told in Spanish, closed settings, and a great event that moves by itself. Portraits have not been tried in the new worlds.

@@ -3,7 +3,7 @@
 import { dress, offerLanguages, t, told } from "/lang/page.js";
 
 const $ = (s) => document.querySelector(s), KEPT = "walkable.draft", here = document.documentElement.lang || "en";
-const el = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter((x) => x !== null && x !== undefined)); return e; };
+const el = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter((x) => x !== null && x !== undefined && x !== false)); return e; };
 async function ask(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined), answer = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(answer.say ? told({ say: answer.say }) : answer.error ?? r.statusText);

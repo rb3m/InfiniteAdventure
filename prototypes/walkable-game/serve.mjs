@@ -205,7 +205,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function get(name, which) {
     if (/^\/(portrait|land)\/|state$/.test(name)) sameStory(which);
     if (name === "/") return ["text/html", await readFile(join(HERE, "index.html"))];
-    if (name === "/stories.json") return ["application/json", JSON.stringify(await stories.all())];
+    if (name === "/stories.json") return ["application/json", JSON.stringify((await stories.all()).map((s) => (s.isOpen ? { ...about(), ...s, last: undefined } : s)))];
     if (name === "/create.json") return ["application/json", JSON.stringify({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(), isMaking })];
     if (name === "/telemetry") return ["application/json", JSON.stringify(telemetry.snapshot())];
     if (name === "/look.json") return ["application/json", JSON.stringify(parts.look)];
