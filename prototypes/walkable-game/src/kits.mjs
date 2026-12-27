@@ -12,6 +12,17 @@ export const kitNames = () => readdirSync(new URL("kits/", HERE), { withFileType
 const kept = new Map();
 export function kit(name) { if (!kept.has(name)) kept.set(name, Object.freeze(Object.fromEntries(PIECES.map((p) => [p, read(`kits/${name}/${p}.json`)])))); return kept.get(name); }
 
+/** Every small thing there is, of whatever kit, in one library: a world may be given things of any. A kit adds shapes of its own, and words for what they are. */
+let shelf = null;
+export function library() {
+  if (shelf) return shelf;
+  const all = read("data/things.json"), more = kitNames().filter((n) => existsSync(new URL(`kits/${n}/things.json`, HERE))).map((n) => read(`kits/${n}/things.json`)), words = (...w) => w.filter(Boolean).join("|");
+  return (shelf = {
+    ...all, bulky: words(all.bulky, ...more.map((m) => m.bulky)), arms: Object.fromEntries(["real", "handy"].map((k) => [k, words(all.arms[k], ...more.map((m) => m.arms?.[k]))])),
+    sorts: all.sorts.map((s) => ({ ...s, words: words(...more.map((m) => m.sorts?.[s.name]), s.words) })), things: Object.assign({}, ...more.map((m) => m.things), all.things),
+  });
+}
+
 const isObject = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
 /** Lays one thing over another. Lists are taken whole, and nothing is taken away. */
 export const laidOver = (under, over) => (over === undefined ? under : isObject(under) && isObject(over) ? Object.fromEntries([...new Set([...Object.keys(under), ...Object.keys(over)])].map((k) => [k, laidOver(under[k], over[k])])) : over);
@@ -48,7 +59,7 @@ export function compose({ kit: base, mix = {}, also = [], ...own }) {
   const firstOf = new Map(lead.flatMap((k) => [...Object.values(k.skills.taught), ...k.skills.secret]).reverse().map((s) => [s.name, s])), taught = Object.fromEntries(Object.entries(union((k) => k.skills.taught)).filter(([role]) => roles.has(role)).map(([role, s]) => [role, firstOf.get(s.name)]));
   const secret = houses.skills.secret, learned = new Set([...Object.values(taught), ...secret].map((s) => s.name)), places = union((k) => k.making.places), furnished = Object.values(recipe.furniture).flat(), hasPlace = (at) => !at || furnishedHas(recipe, places[at], furnished);
   const recipes = goods.making.recipes.filter((r) => hasPlace(r.at)).flatMap((r) => (!r.skill || learned.has(r.skill) ? [r] : r.isTrade ? [] : [without(r, "skill")]));
-  const things = read("data/things.json");
+  const things = library();
   const parts = {
     recipe, life: { loose: { indoors: goods.life.loose.indoors, outdoors: land.life.loose.outdoors }, weather: land.life.weather, player: {} },
     story: {
@@ -128,7 +139,7 @@ export function kitFaults(name) {
   if (!kitNames().includes(name)) return [`there is no such kit; there are ${kitNames().join(", ")}`];
   const out = PIECES.filter((p) => !existsSync(new URL(`kits/${name}/${p}.json`, HERE))).map((p) => `${name} has no ${p}.json`);
   if (out.length) return out;
-  const k = kit(name), kinds = Object.values(k.land.kinds).flatMap((x) => x.buildings), work = workOf(k), seen = new Map(), things = read("data/things.json");
+  const k = kit(name), kinds = Object.values(k.land.kinds).flatMap((x) => x.buildings), work = workOf(k), seen = new Map(), things = library();
   for (const b of kinds) { if (!k.look.buildings[b.kind]) out.push(`${b.kind} has no look`); for (const r of [...b.rooms, ...(b.upper ?? [])]) if (!k.land.furniture[r]?.length) out.push(`the ${r} of the ${b.kind} has nothing in it`); }
   for (const b of kinds.filter((x) => x.how_many !== "few" || work[x.kind])) if (!work[b.kind] && k.land.kinds.town.buildings.includes(b)) out.push(`nobody works in the ${b.kind}`);
   for (const [kind, w] of Object.entries(work)) { if (!kinds.some((b) => b.kind === kind)) out.push(`somebody works in the ${kind}, and there is none`); if (!w.calling) out.push(`the ${w.role} has no calling`); else if (seen.has(w.calling) && seen.get(w.calling) !== w.role) out.push(`the ${w.role} and the ${seen.get(w.calling)} have one calling`); seen.set(w.calling, w.role); }

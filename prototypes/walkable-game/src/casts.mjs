@@ -8,7 +8,7 @@ import { beside, hexOf, unique } from "./wild.mjs";
 
 export const HOME = "home";
 /** How many hexes off a town is filled, how many people it has at most, and how far behind an unknown town is forgotten. */
-const NEAR = 2, MOST = 10, FORGOTTEN = 15_000;
+const HATS = ["cap", "brim", "scarf", "hood", "top", "bowler", "feathers", "helmet"], NEAR = 2, MOST = 10, FORGOTTEN = 15_000;
 /** How near a town somebody is in it, and how far from their own town its people may still be about. */
 export const IN_TOWN = 420; const ABOUT = 3000;
 
@@ -110,6 +110,6 @@ export function folkFaults(folk) {
   for (const k of ["starts", "ends"]) if (folk.houses !== undefined && !isList(folk.houses?.[k])) out.push(`folk.houses.${k} must be a list of parts of names`);
   if (!folk.colours || !Object.values(folk.colours).length || !Object.values(folk.colours).every((c) => /^#[0-9a-f]{6}$/i.test(c))) out.push("folk.colours must give a colour for each word, such as #8c4a2b");
   if (!folk.trades || typeof folk.trades !== "object" || !Object.keys(folk.trades).length) out.push("folk.trades must say who works in each kind of building");
-  for (const [kind, t] of Object.entries(folk.trades ?? {})) if (typeof t?.role !== "string" || !isList(t.wears) || ![null, "cap", "brim", "scarf"].includes(t.hat)) out.push(`whoever works in the ${kind} needs a role, clothes, and a hat that is cap, brim, scarf or null`);
+  for (const [kind, t] of Object.entries(folk.trades ?? {})) if (typeof t?.role !== "string" || !isList(t.wears) || ![null, ...HATS].includes(t.hat)) out.push(`whoever works in the ${kind} needs a role, clothes, and a hat that is ${HATS.join(", ")} or null`);
   return out;
 }

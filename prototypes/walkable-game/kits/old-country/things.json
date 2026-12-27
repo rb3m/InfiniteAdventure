@@ -1,0 +1,6 @@
+{
+ "things": {
+  "stoppered glass phial of bog-myrtle oil": {"recipe": {"stuff": "glass", "colour": "#8f9a5a", "stain": "#3d4424", "wear": 0.15, "parts": [{"op": "turned", "smooth": true, "profile": [[0, 0], [1.4, 0], [1.6, 0.4], [1.6, 4.4], [0.7, 5.6], [0.6, 7], [0.8, 7.1], [0.8, 7.4], [0, 7.4]]}, {"op": "turned", "profile": [[0, 6.8], [0.55, 6.8], [0.7, 8.3], [0, 8.4]], "stuff": "bark", "colour": "#9b7850"}]}, "look": "A finger-long phial of greenish glass, stopped with cork. The oil in it is thick and yellow, and smells sharply of resin and wet moor."},
+  "mould-spotted leather ledger": {"recipe": {"stuff": "leather", "colour": "#5d4630", "stain": "#7f8a66", "wear": 0.6, "parts": [{"op": "plate", "outline": [[-8, -11], [8, -11], [8, 11], [-8, 11]], "thick": 0.5, "bevel": 0.1}, {"op": "plate", "outline": [[-7.4, -10.4], [7.6, -10.4], [7.6, 10.4], [-7.4, 10.4]], "thick": 2.4, "at": [0, 0.45, 0], "stuff": "paper", "colour": "#d5c39a"}, {"op": "plate", "outline": [[-8, -11], [8, -11], [8, 11], [-8, 11]], "thick": 0.5, "bevel": 0.1, "at": [0, 2.8, 0]}]}, "look": "A thick account book in brown calf, furred along the spine with grey-green mould. The pages have swollen with damp and part from each other with a crackle."}
+ }
+}
