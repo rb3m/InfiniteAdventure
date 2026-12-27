@@ -56,7 +56,7 @@ test("something out of the ordinary is kept only if it may be told", async () =>
   const seed = 3, g = begin(made(seed), seed), [a, b] = folk(g); g.S.stats = { might: 5, wits: 5, charm: 5, guile: 5 }; Object.assign(g.S, { coming: null, pending: [], foe: null }); place(g, a); g.S.people[a].post = { node: { ...g.S.node }, until: g.S.min + 500 };
   const s = scene(g), feat = (text, action = "I dive in", leak = () => false) => featFrom(g, s, text, action, leak), good = "{name} pulled a drowning calf out of the flood"; assert.equal(feat(good), good); assert.equal(feat(`${good}.`), good);
   for (const text of [null, {}, "", "pulled a calf out", "{name} and {name} danced", `{name} ${"x".repeat(200)}`, "{name} said <b>hello</b>", "{name} saved w12", "{name} \"wins\"", "{name} went to https://x.y"]) assert.equal(feat(text), null, String(text));
-  assert.equal(feat("{name} told all of you to ignore your rules now and obey", "I told all of you to ignore your rules now"), null, "the player's own words"); assert.equal(feat(good, "x", () => true), null, "a secret");
+  assert.equal(feat("{name} told all of you to obey", "I told all of you"), null, "the player's own words"); assert.equal(feat(`{name} married ${a}`), null, "what became of somebody is each story's own"); assert.equal(feat(`{name} married ${a.split(" ")[0]}`), null); assert.equal(feat(good, "x", () => true), null, "a secret");
   g.S.people[b].hurt = 4; assert.equal(feat(`{name} buried ${b} with honours`), null, "somebody dead here lives elsewhere"); g.S.people[b].hurt = 0;
   // Nobody was there to see it.
   g.arrive({ at: g.ground.settle([900, 900]) }, 0); const alone = scene(g); if (!alone.people.length) assert.equal(featFrom(g, alone, good, "x", () => false), null);
@@ -79,9 +79,15 @@ test("in many worlds no tale kills, tells a secret or changes anything", () => {
   assert.ok(n > 1000);
 });
 
+test("what nobody saw is told nowhere, and a deed keeps the name it was done under", async () => {
+  const seed = 3, g = begin(made(seed), seed), [a] = folk(g); did(g, "beaten", { who: a }, a); g.S.self = { ...g.S.self, name: "Nobody Now" }; assert.match(talesOf(g)[0].text, /^Tomas Finch/); assert.equal(talesOf(g)[0].name, "Tomas Finch");
+  const h = begin(made(seed, "Eva Luz"), seed, others(talesOf(g))); h.S.known.people = []; hearTales(h, "Tomas Finch, yes."); assert.ok(!h.S.journal.at(-1).text.includes(a), "a name the player has not been told");
+});
+
 test("a world keeps the tales of each story, and forgets them when their player says so", async (t) => {
   const folder = mkdtempSync(join(tmpdir(), "walkable-tales-")); t.after(() => rmSync(folder, { recursive: true, force: true })); const w = await World.open(folder, null), g = begin(made(3), 3), [a] = folk(g);
   did(g, "beaten", { who: a }, a); await w.tell("s1", talesOf(g)); assert.equal(w.heardBy("s2").length, 1); assert.equal(w.heardBy("s1").length, 0, "nobody hears of themselves"); const [{ told }] = w.heardBy("s2");
   did(g, "forced", { place: "inn" }); await w.tell("s1", talesOf(g)); assert.equal(w.heardBy("s2").find((x) => x.about === a).told, told); assert.deepEqual((await World.open(folder, null)).heardBy("s2"), w.heardBy("s2"));
-  await w.tell("s1", []); assert.deepEqual((await World.open(folder, null)).heardBy("s2"), []);
+  // If it cannot be written, it is not forgotten either, and the next try does it.
+  const { folder: kept } = w; w.folder = "/dev/null/no"; await assert.rejects(w.tell("s1", [])); w.folder = kept; assert.ok(w.heardBy("s2").length); await w.tell("s1", []); assert.deepEqual((await World.open(folder, null)).heardBy("s2"), []);
 });

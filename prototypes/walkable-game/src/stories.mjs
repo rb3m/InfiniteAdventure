@@ -38,13 +38,12 @@ export class Stories {
   /** The finished world of a story, as it was when it was made. The first story has none of its own: its world comes with the game. */
   world(id) { return readJson(join(this.folderOf(id), "world.json")); }
 
-  /** Puts a story with its finished world on the shelf. */
-  async add(parts, { owner = null, world = null } = {}, now = Date.now()) {
-    const id = await newFolder(this.shelf, "s", now), at = this.folderOf(id);
-    // The world comes last: without it there is no story.
-    await writeWhole(join(at, "link.json"), JSON.stringify({ owner, world })); await writeWhole(join(at, "world.json"), JSON.stringify(parts));
-    return id;
+  /** Makes room for a story. Until its world is put there as well, nobody can find it, so its first save can be written in peace. */
+  async reserve({ owner = null, world = null } = {}, now = Date.now()) {
+    const id = await newFolder(this.shelf, "s", now); await this.link(id, { owner, world, isQuiet: false }); return id;
   }
+  /** Puts the finished world of a story beside its save, and with that the story on the shelf. */
+  async publish(id, parts) { await writeWhole(join(this.folderOf(id), "world.json"), JSON.stringify(parts)); }
   /** Takes back a story that was put there a moment ago and could not be opened. */
   async drop(id) { if (id !== FIRST && ID.test(id)) await rm(this.folderOf(id), { recursive: true, force: true }); }
   /** A few words on each story for the list of them, kept beside its save so that a long story need not be read for it. */

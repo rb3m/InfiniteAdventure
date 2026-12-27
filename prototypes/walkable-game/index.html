@@ -1501,7 +1501,7 @@
       }
 
       /** Which story this page shows. Every request says so, so that two pages may show two stories. */
-      let storyId = null;
+      let storyId = new URLSearchParams(location.search).get("story");
       async function apiPost(path, body) {
         const res = await fetch(`${path}?story=${storyId ?? ""}`, {
           method: "POST",
@@ -1661,7 +1661,7 @@
           const body = seedValue !== null ? { seed: seedValue } : {};
           const next = await apiPost("/new", body);
           if (next.seed !== prevSeed) {
-            const regRes = await fetch("/region");
+            const regRes = await fetch(`/region?story=${storyId ?? ""}`);
             if (regRes.ok) {
               await takeRegion(await regRes.json());
             }
@@ -3311,7 +3311,7 @@
       // Initial load: GET /region once; GET /state on load (never auto-POST /turn {} on load)
       async function boot() {
         try {
-          const [regRes, stateRes] = await Promise.all([fetch("/region"), fetch("/state")]);
+          const [regRes, stateRes] = await Promise.all(["/region", "/state"].map((path) => fetch(`${path}?story=${storyId ?? ""}`)));
           const [regJson, stateJson] = await Promise.all([regRes.json(), stateRes.json()]);
           if (!regRes.ok || regJson?.error) throw new Error(told(regJson));
           if (!stateRes.ok || stateJson?.error) throw new Error(told(stateJson));

@@ -25,7 +25,7 @@ Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.order = "YXZ";
 const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
-const [look, region, known] = await Promise.all([get("/look.json"), get("/words"), get("/things.json")]);
+const region = await get("/words"), [look, known] = await Promise.all(["/look.json", "/things.json"].map((path) => get(`${path}?story=${region.tale}`)));
 /** What the player says is in the language of the story, whatever the page is in; and things are called what the story calls them. */
 /** Every request says which story this page shows, so that it never acts in another that was opened since. */
 const own = (path) => `${path}?story=${region.tale}`;
@@ -664,7 +664,7 @@ async function openMap() {
   if (isBusy) return;
   // The map opens where the player really is.
   await isStriding; while (crumbs.length) if (!(await sendTrail())) break;
-  document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = t("page.map-title"); map.append(f); map.showModal(); }
+  document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?story=${region.tale}&facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = t("page.map-title"); map.append(f); map.showModal(); }
 map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
 const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet, "settle-skills": settleSkills, "settle-self": settleSelf, "close-self": () => selfSheet.close() };
 document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.page) { b.blur(); shownPage = b.dataset.page; written = ""; return renderSide(); } if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });

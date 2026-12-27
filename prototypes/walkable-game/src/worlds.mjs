@@ -4,7 +4,8 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Game } from "./game.mjs";
-import { writeWhole } from "./stories.mjs";
+import { finished } from "./creation.mjs";
+import { orNull, readJson, writeWhole } from "./stories.mjs";
 import { writeTown } from "./towns.mjs";
 
 /** A player nobody can share a name with, since the people of a town may not hang on who comes there first. */
@@ -22,11 +23,21 @@ export class World {
    */
   tell(story, tales) {
     const old = this.tales[story] ?? [], next = tales.map((t) => ({ ...t, told: old.find((o) => o.key === t.key && o.text === t.text)?.told ?? Date.now() }));
-    if (JSON.stringify(old) === JSON.stringify(next)) return this.keeping;
-    if (next.length) this.tales[story] = next; else delete this.tales[story];
-    const work = this.keeping.then(async () => { await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "tales.json"), JSON.stringify(this.tales)); });
-    this.keeping = work.catch((error) => console.error(error)); return this.keeping;
+    if (JSON.stringify(old) === JSON.stringify(next)) return Promise.resolve();
+    // What is in memory changes once it is on disk, so that whatever could not be written is tried again.
+    return this.#inTurn(async () => {
+      const all = { ...this.tales }; if (next.length) all[story] = next; else delete all[story];
+      await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "tales.json"), JSON.stringify(all)); this.tales = all;
+    });
   }
+  /** One file after another, so that an older state never lands on a newer one. Gives what the work gives, or fails with it. */
+  #inTurn(work) { const done = this.keeping.then(work); this.keeping = done.catch(() => {}); return done; }
+
+  /**
+   * The world as nobody in particular finds it. Two stories in it may differ by who is played, since somebody there may have the
+   * player's name; what belongs to both may not. A world of one story alone is as that story has it.
+   */
+  #canon(parts) { return (this.plain ??= readJson(join(this.folder, "basis.json")).catch(orNull).then((b) => (b ? finished(b.made, b.draft, b.bare, b.told, null, b.seed) : null))).then((own) => own ?? parts); }
   /** The tales of every other story of this world. */
   heardBy(story) { return Object.entries(this.tales).filter(([id]) => id !== story).flatMap(([id, list]) => list.map((t) => ({ ...t, story: id }))); }
 
@@ -48,13 +59,12 @@ export class World {
   }
   async #write(parts, seed, hex, ask, towns) {
     try {
-      const untouched = new Game(parts, seed, null, towns); untouched.S.self = { ...untouched.S.self, ...NOBODY };
+      const untouched = new Game(await this.#canon(parts), seed, null, towns); untouched.S.self = { ...untouched.S.self, ...NOBODY };
       const told = await writeTown(untouched, hex, ask, (line) => mkdir(this.folder, { recursive: true }).then(() => appendFile(join(this.folder, "towns.jsonl"), `${JSON.stringify(line)}\n`)).catch((error) => console.error(error)));
       if (this.isClosed) return false;
       if (!told) { this.givenUp(seed).add(hex); return false; }
-      towns[hex] = told;
-      await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "towns.json"), JSON.stringify(this.towns));
+      await this.#inTurn(async () => { await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "towns.json"), JSON.stringify({ ...this.towns, [seed]: { ...towns, [hex]: told } })); towns[hex] = told; });
       return true;
-    } catch (error) { delete towns[hex]; this.givenUp(seed).add(hex); console.error(error); return false; }
+    } catch (error) { this.givenUp(seed).add(hex); console.error(error); return false; }
   }
 }

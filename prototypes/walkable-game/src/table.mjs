@@ -81,17 +81,22 @@ export class Table {
     await writeWhole(join(this.home, "game.json"), JSON.stringify(this.game.toSave()));
     // The list can do without its few words; a move cannot be lost for them.
     await this.stories.note(this.id, this.about()).catch((error) => console.error(error));
-    try { if (!this.isQuiet) await this.world.tell(this.id, talesOf(this.game)); } catch (error) { console.error(error); }
+    try { await this.world.tell(this.id, this.isQuiet ? [] : talesOf(this.game)); } catch (error) { console.error(error); }
   }
   /** What the game master was told and answered, one line a turn, for finding out why something was said. */
   async #keepLog() {
     const { game } = this, lines = game.log.splice(0).map((t) => `${JSON.stringify({ seed: game.seed, ...t })}\n`).join("");
     if (lines) await appendFile(join(this.home, "turns.jsonl"), lines).catch((error) => console.error(error));
   }
+  /** By what number faces are kept. Whoever is met on the way is of this story alone, and in another somebody else may have their name. */
+  faces(name) { const { game } = this; return this.isShared && game.person(name).isRoad ? `${game.seed}-${this.id}` : game.seed; }
   paint(names) {
     const { game } = this;
-    for (const n of names.filter((x) => game.person(x) && !game.person(x).beast)) { this.want(game.person(n), game.seed); if (game.S.people[n].hurt) this.want(game.person(n), game.seed, true); }
+    for (const n of names.filter((x) => game.person(x) && !game.person(x).beast)) { this.want(game.person(n), this.faces(n)); if (game.S.people[n].hurt) this.want(game.person(n), this.faces(n), true); }
   }
+
+  /** Writes down a story that has only just begun, before anything can happen in it. */
+  async keepFirst() { if (!this.isNew || !(await this.#quiet())) return; try { if (this.isNew) { await this.save(); this.isNew = false; } } finally { this.isBusy = false; } }
 
   /** Waits until nothing is under way here, and takes the place. */
   async #quiet() { for (let n = 0; this.isBusy; n++) { if (n > MOST_WAITS) return false; await new Promise((done) => setTimeout(done, PAUSE)); } return (this.isBusy = true); }

@@ -155,6 +155,8 @@ test("a town is written once for a world, from its first day, whoever comes near
   // Had the other one come first, it would have been asked and kept word for word the same.
   const other = new World(folder, null, {}); await other.write(theirs, seed, id, ask); assert.equal(asks[1], asks[0]); assert.deepEqual(other.townsOf(seed)[id], told); assert.deepEqual((await open()).townsOf(seed)[id], told);
   for (const parts of [content, theirs]) { const g = new Game(parts, seed, null, one.townsOf(seed)); g.S.stats = { might: 5, wits: 5, charm: 5, guile: 5 }; quiet(g); g.arrive({ at: hub(g, id) }, 0); const c = castsOf(g).all.find((x) => x.id === id); assert.ok(c.isWritten && c.about === told.about); assert.deepEqual(faults(g), []); }
+  // Two towns that come at once are both kept.
+  const pair = new World(mkdtempSync(join(tmpdir(), "walkable-pair-")), null, {}), [x, y] = townsOf(fresh).slice(0, 2), slow = (n) => async () => { await new Promise((d) => setTimeout(d, n)); return { answer: good(fresh, n > 10 ? x : y), tokens: 1, seconds: 0 }; }; await Promise.all([pair.write(content, seed, x, slow(12)), pair.write(content, seed, y, slow(10))]); assert.deepEqual(Object.keys((await World.open(pair.folder, null)).townsOf(seed)).sort(), Object.keys(pair.townsOf(seed)).sort()); assert.ok(pair.townsOf(seed)[x]); rmSync(pair.folder, { recursive: true, force: true });
   // One that cannot be had is given up for everybody until the program begins again, and does no harm.
   t.mock.method(console, "error", () => {}); const none = new World(folder, null, {}); assert.equal(await none.write(content, seed, id, async () => { throw new Error("no"); }), false); assert.ok(none.givenUp(seed).has(id)); assert.equal(none.townsOf(seed)[id], undefined);
 });

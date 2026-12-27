@@ -3,7 +3,7 @@
 import { dress, offerLanguages, t } from "/lang/page.js";
 import { ask, el, noticed } from "/eye/desk.js";
 
-const $ = (s) => document.querySelector(s), KEPT = "walkable.draft", here = document.documentElement.lang || "en";
+const $ = (s) => document.querySelector(s), me = await ask("/me.json"), KEPT = `walkable.draft${me.name ? `.${me.name}` : ""}`, here = document.documentElement.lang || "en";
 
 dress(); offerLanguages();
 const lang = document.documentElement.lang || here, known = await ask("/create.json"), named = (x) => x[lang] ?? x.en;
@@ -69,7 +69,7 @@ function go(to) { at = to; $("#wrong").hidden = true; show(); $("#step h2").tabI
 async function shelf() {
   $("#forge").hidden = true; $("#shelf").hidden = false; $("#title").textContent = document.title = t("tales.title");
   const list = await ask("/stories.json");
-  const worlds = await ask("/worlds.json"), me = await ask("/me.json"), notice = noticed(me.notice);
+  const worlds = await ask("/worlds.json"), notice = noticed(me.notice);
   $("#who").hidden = !me.name; $("#me").textContent = me.name ? t("me.name", { name: me.name }) : ""; $("#house").hidden = !me.isAdmin; $("#notice").hidden = !notice; $("#notice a").textContent = notice ?? "";
   $("#back").hidden = !list.some((s) => s.isOpen); $("#none").hidden = list.length > 0; $("#worlds-part").hidden = !worlds.length;
   $("#worlds").replaceChildren(...worlds.map((w) => {

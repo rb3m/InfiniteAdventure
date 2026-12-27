@@ -21,9 +21,12 @@ const hashed = (token) => createHash("sha256").update(token).digest("hex"), fres
 const plain = (name) => name.normalize("NFC").trim().replace(/\s+/g, " "), key = (name) => plain(name).toLowerCase();
 const text = (x, most = LONGEST) => (typeof x === "string" && x.length <= most ? x : "");
 
+/** Only so many may wait at the door: checking a password is slow on purpose. */
+const crowded = () => new Fault(429, "door.busy");
+
 export class Accounts {
   /** `now` can be another clock, for tests. */
-  constructor(folder, { people = [], tokens = [] }, sessions, now) { Object.assign(this, { folder, people, tokens, sessions, now, wrong: new Map(), hashing: new Line(2), writing: Promise.resolve() }); }
+  constructor(folder, { people = [], tokens = [] }, sessions, now) { Object.assign(this, { folder, people, tokens, sessions, now, wrong: new Map(), hashing: new Line(2, 12), writing: Promise.resolve() }); }
 
   static async open(folder, { now = Date.now } = {}) {
     const [kept, sessions] = await Promise.all(["accounts.json", "sessions.json"].map((f) => readJson(join(folder, f)).catch(orNull)));
@@ -42,11 +45,12 @@ export class Accounts {
   /** The one the server belongs to. Whatever was played here before there were accounts is theirs. */
   get first() { return this.people.find((p) => p.isFirst) ?? null; }
 
-  async #lock(password) { const salt = randomBytes(16); return { salt: salt.toString("hex"), hash: (await this.hashing.run(() => scrypt(password.normalize("NFC"), salt, LENGTH, COST))).toString("hex") }; }
+  async #lock(password) { const salt = randomBytes(16); return { salt: salt.toString("hex"), hash: (await this.hashing.run(() => scrypt(password.normalize("NFC"), salt, LENGTH, COST), null, crowded)).toString("hex") }; }
   async #opens(person, password) {
     // Somebody who is not there takes as long to refuse as somebody who is.
-    const salt = Buffer.from(person?.salt ?? "00".repeat(16), "hex"), given = await this.hashing.run(() => scrypt(password.normalize("NFC"), salt, LENGTH, COST));
-    return timingSafeEqual(given, Buffer.from(person?.hash ?? "00".repeat(LENGTH), "hex")) && Boolean(person);
+    const salt = Buffer.from(person?.salt ?? "00".repeat(16), "hex"), hash = person?.hash, given = await this.hashing.run(() => scrypt(password.normalize("NFC"), salt, LENGTH, COST), null, crowded);
+    // If the password was changed meanwhile, the old one opens nothing any more.
+    return timingSafeEqual(given, Buffer.from(hash ?? "00".repeat(LENGTH), "hex")) && Boolean(person) && person.hash === hash;
   }
   #password(x) { const p = text(x); if ([...p].length < SHORTEST) throw new Fault(400, "door.short", { least: SHORTEST }); return p; }
 
@@ -88,8 +92,8 @@ export class Accounts {
     if (!(await this.#opens(one, text(old)))) { this.#failed(one.name); throw new Fault(403, "door.wrong"); }
     await this.#relock(one, await this.#lock(this.#password(password))); return this.#session(one);
   }
-  /** A new password ends every session there is under the old one. */
-  async #relock(one, lock) { Object.assign(one, lock); this.sessions = this.sessions.filter((s) => s.id !== one.id); this.wrong.delete(key(one.name)); await this.#keep(); await this.#keepSessions(); }
+  /** A new password ends every session there is under the old one: each session is good for one password only, whatever is written last. */
+  async #relock(one, lock) { Object.assign(one, lock, { times: (one.times ?? 0) + 1 }); this.sessions = this.sessions.filter((s) => s.id !== one.id); this.wrong.delete(key(one.name)); await this.#keep(); await this.#keepSessions(); }
 
   #mayTry(name) { const w = this.wrong.get(key(name)); if (w && w.until > this.now()) throw new Fault(429, "door.wait", { n: Math.ceil((w.until - this.now()) / 1000) }); }
   #failed(name) {
@@ -109,14 +113,14 @@ export class Accounts {
   /** Lets somebody in: { person, token }, the token for their browser alone. */
   async #session(one) {
     const token = fresh(), now = this.now();
-    this.sessions = [...this.sessions.filter((s) => s.last + SIGNED_IN > now), { hash: hashed(token), id: one.id, last: now }];
+    this.sessions = [...this.sessions.filter((s) => s.last + SIGNED_IN > now), { hash: hashed(token), id: one.id, times: one.times ?? 0, last: now }];
     await this.#keepSessions(); return { person: one, token };
   }
   /** Whoever a browser's token belongs to, or null. */
   by(token) {
     if (!token) return null;
     const h = hashed(text(token)), s = this.sessions.find((x) => x.hash === h), now = this.now(), one = s && s.last + SIGNED_IN > now ? this.person(s.id) : null;
-    if (!one || one.isShut) return null;
+    if (!one || one.isShut || (s.times ?? 0) !== (one.times ?? 0)) return null;
     if (now - s.last > NOTED) { s.last = now; this.#keepSessions().catch((error) => console.error(error)); }
     return one;
   }
