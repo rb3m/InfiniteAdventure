@@ -29,6 +29,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/standing.mjs` | Where the player stands with each faction, how much of it their Wits let them see, and which factions matter here |
 | `src/trade.mjs`, `data/alderweir.trade.json` | Counted money, stock, prices, haggling and swaps; and the world's own coins, prices and traders |
 | `src/skills.mjs`, `data/alderweir.skills.json` | What the player is good at, who teaches what, and locks; and the world's own skills. The code knows no skill by name |
+| `lang/`, `src/words.mjs` | Every sentence the player reads, in a folder for each language; see **Languages** |
 | `src/memory.mjs` | What each person remembers of the player: strong impressions for good, small talk for a while |
 | `src/view.mjs` | What the page is sent, and nothing the player has not learned |
 | `src/looks.mjs`, `src/painter.mjs` | Faces, painted in the background by Codex |
@@ -41,6 +42,20 @@ Tests: `node --test tests/*.test.mjs`, `node tests/boxes.mjs 1 100` for chests a
 `node tests/sitting.mjs <seed> <turns> <out.json>` has models play, and **spends agy's allowance: ask first**.
 
 The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.
+
+## Languages
+
+There are two, and neither follows the other. **The page's** is chosen on its first screen or on the flat map, may be changed at any time, and is
+kept in the browser: buttons, headings, help and refusals. **The story's** belongs to its world and never changes: what is told, what
+people say, what things are called and what the player types. Only English stories can be told so far; Spanish ones wait for world creation.
+
+`lang/languages.json` lists the languages. Each has a folder with `interface.json`, `story.json` and `grammar.js`, which bends a name to its sentence
+("un arcón", "del arcón"). `lang/words.js` explains the gaps. **To add one**, copy `lang/en`, translate it and add it to the list; `tests/words.test.mjs`
+says what is missing. **To add a sentence**, put it in every folder, and use `message()` on the server for the page's words, `g.say()` for the story's
+and `t()` in the page. What the game master is told is not in there, and stays in English.
+
+**Everything has one fixed English name** in every world, by which it is kept, drawn, sorted and weighed: things, furniture, buildings, trades, clothes and
+weather. A world's `language` part, `{ "code": "es", "names": { "toll chest": "un arcón de peaje" } }`, says what each is called in its story.
 
 ## When agy is called
 

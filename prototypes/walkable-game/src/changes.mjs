@@ -1,5 +1,6 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
 import { nameIn } from "../eye/bag.js";
+import { message } from "./words.mjs";
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
 import { hasRoomFor, heldBy, standDown, strike, struckBy } from "./fight.mjs";
@@ -21,11 +22,9 @@ const LONGEST_WAIT = 600;
  */
 function offerTrip(g, s, building) {
   const { S, ground } = g;
-  if (!building) { S.trip = { building: null, canGo: false, words: "You will have to walk that yourself." }; return; }
+  if (!building) { S.trip = { building: null, canGo: false, line: ["trip.road"] }; return; }
   const door = ground.door(ground.building(building)), n = ground.minutes(s.at, door), canGo = S.been.includes(building);
-  const name = `the ${ground.building(building).kind}`, time = `${n} minute${n === 1 ? "" : "s"}`;
-  const lies = S.known.places.includes(building) ? ` It lies to the ${bearing(s.at, door)}, about ${time} on foot.` : "";
-  S.trip = { building, canGo, words: canGo ? `Go to ${name}? It is about ${time} on foot.` : `You have not been to ${name} yet, so you must find your own way there.${lies}` };
+  S.trip = { building, canGo, line: [canGo ? "trip.go" : S.known.places.includes(building) ? "trip.lies" : "trip.unknown", { place: g.shown(ground.building(building).kind), n, where: { label: ["where", `to the ${bearing(s.at, door)}`] } }] };
 }
 
 /** Changes how a faction feels, and its enemy the other way when it matters. */
@@ -216,9 +215,9 @@ const RULES = {
   tell: ({ g, s, t, S }) => {
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
     else if (t.cls === "lie") g.believe(t);
-    else if (t.cls === "heart") { addTo(S.known.hearts, t.name); g.note("told", `${t.name} owned up: they pass for one of ${g.factionOf(t.name)}, but serve ${S.masks[t.name].heart}`); }
-    else if (t.cls === "lore") { S.lore.told = true; addTo(S.known.places, S.lore.building); g.note("told", `${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`); }
-    else if (t.cls === "adept") { addTo(S.known.adepts, t.skill); g.note("told", t.by === t.name ? `${t.name} owned up to knowing ${t.skill}` : g.saidBy(t.by, `${t.name} knows ${t.skill}`)); }
+    else if (t.cls === "heart") { addTo(S.known.hearts, t.name); g.note("told", g.say("journal.double", { who: t.name, faction: g.factionOf(t.name), heart: S.masks[t.name].heart })); }
+    else if (t.cls === "lore") { S.lore.told = true; addTo(S.known.places, S.lore.building); g.note("told", g.say("journal.lore", { thing: g.named(g.thingName), place: g.named(g.ground.building(S.lore.building).kind) })); }
+    else if (t.cls === "adept") { addTo(S.known.adepts, t.skill); g.note("told", t.by === t.name ? g.say("journal.adept", { who: t.name, skill: t.skill }) : g.saidBy(t.by, g.say("journal.knows", { who: t.name, skill: t.skill }))); }
     else if (t.cls === "faction") g.learnFaction(t.name, s.people.map((id) => s.ids[id].name));
     else if (t.cls === "known") addTo(S.known.places, t.building);
     else return "tell needs the id of news, a faction or a place";
@@ -327,7 +326,7 @@ const RULES = {
   },
 };
 /** The fight ends without a loser, and whoever sent them counts it as something. */
-function settle(g) { const { who, faction, isMine } = g.S.foe; standDown(g); if (faction && !isMine) sway(g, faction, 1, `You settled a fight with ${who}`, who); }
+function settle(g) { const { who, faction, isMine } = g.S.foe; standDown(g); if (faction && !isMine) sway(g, faction, 1, g.say("why.settled", { who }), who); }
 /** Two factions may write to the same person, so letters can look alike: the first still to arrive is meant. */
 export const letterOf = (S, item) => S.letters.find((l) => l.item === item && l.delivered === undefined) ?? S.letters.find((l) => l.item === item);
 
@@ -343,11 +342,11 @@ function regard({ g, t, once }, by) {
   // One is enough; a second is dropped rather than sending the whole turn back.
   if (once.has("regard")) return undefined;
   once.add("regard");
-  if (t.cls === "faction") { sway(g, t.name, by, `You ${by > 0 ? "pleased" : "angered"} them`); return undefined; }
+  if (t.cls === "faction") { sway(g, t.name, by, g.say(by > 0 ? "why.pleased-them" : "why.angered-them")); return undefined; }
   if (t.cls !== "person") return "that needs the id of a person or a faction";
   const one = g.S.people[t.name], faction = g.factionOf(t.name);
   one.feel = clampFeel((one.feel ?? 0) + by);
-  if (faction) sway(g, faction, by, `You ${by > 0 ? "pleased" : "angered"} ${t.name}`, t.name);
+  if (faction) sway(g, faction, by, g.say(by > 0 ? "why.pleased" : "why.angered", { who: t.name }), t.name);
 }
 
 /** Some things matter to whoever is given them. */

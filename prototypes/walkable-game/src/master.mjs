@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { isDouble } from "./masks.mjs";
 import { STATS } from "./fight.mjs";
 import { isCounted } from "./trade.mjs";
+import { message } from "./words.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
 const REFUSALS = [
@@ -39,7 +40,7 @@ export async function ask(text) {
     try {
       const { response, usage } = JSON.parse(out);
       return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens: usage?.total_tokens ?? 0, seconds: (Date.now() - started) / 1000 };
-    } catch (error) { if (attempt === 1) throw new Error("The game master did not answer. Nothing has changed; try again."); }
+    } catch (error) { if (attempt === 1) { const no = message("no.answer"); throw Object.assign(new Error(String(no)), { say: no.say }); } }
   }
 }
 

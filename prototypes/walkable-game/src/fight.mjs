@@ -5,6 +5,7 @@ import { gradeOf, isBulky } from "../eye/bag.js";
 import { far } from "./ground.mjs";
 import { fill } from "./story.mjs";
 import { canPayOff, peaceOf, pence, recover } from "./trade.mjs";
+import { message } from "./words.mjs";
 
 export const STATS = ["might", "wits", "charm", "guile"], POINTS = 20, LEAST = 1, MOST = 10;
 export const NEED = { easy: 10, normal: 14, hard: 18 };
@@ -39,10 +40,10 @@ export const bodily = (g, key) => statOf(g, key) - (key === "might" || key === "
 
 /** What is wrong with a way of sharing out the points, or null. */
 export function sheetFault(stats) {
-  if (!stats || typeof stats !== "object" || Object.keys(stats).sort().join() !== [...STATS].sort().join()) return "Every stat needs a number.";
+  if (!stats || typeof stats !== "object" || Object.keys(stats).sort().join() !== [...STATS].sort().join()) return message("no.stats-each");
   const list = STATS.map((k) => stats[k]);
-  if (!list.every((n) => Number.isInteger(n) && n >= LEAST && n <= MOST)) return `Each stat is a whole number from ${LEAST} to ${MOST}.`;
-  return list.reduce((a, b) => a + b, 0) === POINTS ? null : `There are ${POINTS} points to share out.`;
+  if (!list.every((n) => Number.isInteger(n) && n >= LEAST && n <= MOST)) return message("no.stats-range", { least: LEAST, most: MOST });
+  return list.reduce((a, b) => a + b, 0) === POINTS ? null : message("no.stats-sum", { points: POINTS });
 }
 
 /** This turn's throws, and what they settle for each stat. The same turn always throws the same. */
@@ -84,8 +85,7 @@ export function matchFor(g, name) {
   return c >= 0.75 ? "You could take them" : c >= 0.5 ? "A fair match for you" : "More than a match for you";
 }
 
-const callThem = (g, name) => (g.S.known.people.includes(name) ? name : `the ${g.person(name).age === "old" ? "old " : ""}${g.person(name).sex}`);
-const capital = (t) => t[0].toUpperCase() + t.slice(1);
+const callThem = (g, name) => (g.S.known.people.includes(name) ? name : g.say(`them.${g.person(name).age === "old" ? "old." : ""}${g.person(name).sex}`));
 const isUp = (g, name) => g.S.people[name].hurt < 3;
 
 // --- What the game master is told ---
@@ -149,7 +149,7 @@ export function strike(g, s, name, kind, { recall, sway, deed }) {
   one.feel = -3;
   S.wounds = Math.min(3, S.wounds + you);
   if (!them) {
-    if (!wasFoe && !isSent) { recall("the player went for them with intent to hurt"); if (faction) sway(faction, -1, `You went for ${name}`); }
+    if (!wasFoe && !isSent) { recall("the player went for them with intent to hurt"); if (faction) sway(faction, -1, g.say("why.went-for", { who: name })); }
     if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent, isRobber);
     return;
   }
@@ -176,7 +176,7 @@ export function struckBy(g, s, name) { if (!dodges(g, s.dice, name)) g.S.wounds+
 export function strikeUnbidden(g, s, name) {
   const { S } = g, before = S.wounds;
   struckBy(g, s, name);
-  return S.wounds > before ? [`${capital(callThem(g, name))} lands a blow on you.`] : [];
+  return S.wounds > before ? [g.say("fight.lands", { who: callThem(g, name) })] : [];
 }
 
 /** Whether the player has got away from whoever is fighting them. */
@@ -188,9 +188,9 @@ export function isClear(g) {
 export function breakOff(g) {
   const { S } = g, name = S.foe.who, isFree = g.isBlowDone || dodges(g, throwDice(g).dice, name), who = callThem(g, name);
   standDown(g);
-  if (isFree) return `You get clear of ${who}${g.isBlowDone ? "" : " before a blow lands"}.`;
+  if (isFree) return g.say(g.isBlowDone ? "fight.clear" : "fight.clear-first", { who });
   S.wounds++;
-  return `${capital(who)} catches you a blow as you break away.`;
+  return g.say("fight.caught", { who });
 }
 
 /** What is wrong with what a story says of its people's strength and its stats. Saying nothing is allowed. */

@@ -9,6 +9,7 @@ import { clock, isInReach, scene, strangerWords, WOUNDS } from "./scene.mjs";
 import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trade.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
+import { message } from "./words.mjs";
 
 const AROUND = 260;
 const round = (p) => p.map((v) => Math.round(v * 10) / 10);
@@ -18,7 +19,7 @@ const line = (points) => points.map(round);
 export function region(g) {
   const { recipe, ground } = g, { sketch } = ground.world;
   return {
-    name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, edge: g.story.edge, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
+    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, edge: g.story.edge, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.story.choice.page, player: g.life.player.name, who: g.life.player.who,
     hexes: ground.hexes.map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: recipe.kinds[h.kind].name })),
     creek: { name: recipe.region.creek.name, lines: sketch.creek.map((c) => ({ width: c.width, points: line(c.points) })) },
     roads: sketch.paths.map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
@@ -56,7 +57,7 @@ function inside(g) {
 function personView(g, name, isHere) {
   const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.data.people.indexOf(p);
   return {
-    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(p), role: isKnown ? p.role : null,
+    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? p.role : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
     ...(isHere && one.hurt < 3 && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
@@ -74,10 +75,16 @@ function foeView(g) {
 }
 
 /** Outdoors a door is just the building it belongs to. */
-function shortDoor(g, s, t) { const b = g.ground.building(t.building), gap = far(g.ground.door(b), s.at); return `the ${b.kind}, ${gap < 4 ? "right here" : `${Math.round(gap)} m ${t.where}`}`; }
+function shortDoor(g, s, t) { const b = g.ground.building(t.building), gap = far(g.ground.door(b), s.at); return message(gap < 4 ? "way.right-here" : "way.off", { place: g.shown(b.kind), n: Math.round(gap), where: { label: ["where", t.where] } }); }
+
+/** Any other way out, as the page says it. */
+function plainWay(g, { note }, t) { const { of, place, gap } = note ?? {}; return message(of ? `way.${of}` : "way.plain", { way: g.shown(t.kind), where: { label: ["where", t.where] }, ...(of ? { place: g.shown(place), n: gap } : {}) }); }
 
 /** Whoever has come and not spoken yet. Somebody who only asked for a word apart is simply there. */
 const waiting = (S) => (S.coming && !S.coming.hushed ? S.coming.who : null);
+
+/** Where the player spoke of going, as a question or a no. A story saved before there were languages has it in plain words. */
+const tripView = (trip) => (trip ? { building: trip.building, canGo: trip.canGo, words: trip.line ? message(...trip.line) : trip.words } : null);
 
 export function view(g) {
   const { S } = g, s = scene(g), w = g.weather();
@@ -86,12 +93,12 @@ export function view(g) {
   return {
     seed: S.seed, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
-    at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : x.plain, state: t.state, guarded: Boolean(t.guard) }; }),
+    at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
     stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
-    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
+    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
     story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, ...(t.skill ? { skill: t.skill } : {}), clock: clock(t.min) })),
   };
 }
@@ -121,7 +128,7 @@ export function land(g, id) {
 const towards = (at, from) => { const d = far(at, from) || 1; return [at[0] + ((from[0] - at[0]) / d) * 16, at[1] + ((from[1] - at[1]) / d) * 16]; };
 
 /** Whoever means to rob the player is nobody in particular until they speak. */
-const SHADOW = { key: "shadow", name: null, words: "somebody in the dark", role: null, faction: null, portrait: "", state: "", deals: [] };
+const shadow = (g) => ({ key: "shadow", name: null, words: g.say("shadow"), role: null, faction: null, portrait: "", state: "", deals: [] });
 
 /** People in sight: those in the room, or out of doors and near enough to make out. */
 function folk(g) {
@@ -129,8 +136,8 @@ function folk(g) {
   return g.data.people.flatMap((p, i) => {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
-    const isComing = waiting(S) === p.name, v = isComing && S.coming.ask.kind === "robbery" ? SHADOW : personView(g, p.name, true);
-    return [{ ...v, isMet: v !== SHADOW && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: v === SHADOW ? SHADE : figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
+    const isComing = waiting(S) === p.name, isShadow = isComing && S.coming.ask.kind === "robbery", v = isShadow ? shadow(g) : personView(g, p.name, true);
+    return [{ ...v, isMet: !isShadow && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: isShadow ? SHADE : figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });
 }
 

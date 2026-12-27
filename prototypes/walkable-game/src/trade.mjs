@@ -99,7 +99,7 @@ export function bank(g, name, n, isOut) {
   if (!Number.isInteger(n) || n < 1) return "that needs a whole number of coins";
   if ((isOut ? S.bank : S.coins) < n) return isOut ? "the player has not so much put by" : NO_MONEY;
   S.coins += isOut ? n : -n; S.bank += isOut ? -n : n;
-  g.receipts.push(`You ${isOut ? "take" : "put"} ${pence(g, n)} ${isOut ? "out of" : "into"} the ${what}. You carry ${pence(g, S.coins)}, and have ${pence(g, S.bank)} there.`);
+  g.receipts.push(g.say(isOut ? "bank.out" : "bank.in", { sum: pence(g, n), place: g.named(what), left: pence(g, S.coins), kept: pence(g, S.bank) }));
   return null;
 }
 
@@ -130,9 +130,9 @@ export function recover(g, name) {
   const { S } = g, loot = S.loot[name];
   if (!loot || (!loot.coins && !loot.things.length)) return null;
   S.coins += loot.coins; S.purses[name] -= loot.coins; (S.loose[S.key] ??= []).push(...loot.things);
-  const words = [...(loot.coins ? [pence(g, loot.coins)] : []), ...loot.things];
+  const words = [...(loot.coins ? [pence(g, loot.coins)] : []), ...loot.things.map(g.named)];
   delete S.loot[name];
-  return `They still had what they took from you: ${words.join(" and ")}.`;
+  return g.say("loot.back", { things: g.say.list(words) });
 }
 
 /** What a trader has now. Every day they make one more of each thing, up to what they keep, and have their money made up again. */
@@ -193,7 +193,7 @@ export function settleTerms(g, s, name, kind, isSale, offer) {
   const out = haggled(g, s, name, kind, isSale, offer);
   if (!out) return null;
   if (out.how !== "said") shopToKeep(g, name).terms[`${isSale ? "sell" : "buy"}|${kind}`] = out.price;
-  if (out.how === "moved") g.receipts.push(`The price of ${kind} is now ${pence(g, out.price)}, for today.`);
+  if (out.how === "moved") g.receipts.push(g.say("trade.moved", { thing: g.named(kind), sum: pence(g, out.price) }));
   return out;
 }
 
@@ -206,12 +206,12 @@ function remember(g, name, what) {
   one.trades = [...one.trades, what].slice(-6); one.min = S.min; one.text = `the player ${one.trades.join("; ")}`;
 }
 const dropOne = (list, x) => { const i = list.indexOf(x); if (i >= 0) list.splice(i, 1); };
-export const NO_MONEY = "the player has not the money for it";
+export const NO_MONEY = "the player has not the money for it", NOT_SOLD = "it is not for sale here", NOT_BOUGHT = "they do not buy that", NO_TILL = "they have not the money for it today";
 
 /** `swaps` are things of the player's own handed over in part payment, at what this trader would give for them. No more than `limit` is paid. Gives a reason why not, or null. */
 export function buy(g, name, kind, swaps = [], limit = Infinity) {
   const { S } = g, price = priceOf(g, name, kind);
-  if (price === null) return "it is not for sale here";
+  if (price === null) return NOT_SOLD;
   const left = [...S.carried], credits = [];
   for (const k of swaps) { const n = left.includes(k) ? priceOf(g, name, k, true) : null; if (n === null) return "they do not want that in exchange"; dropOne(left, k); credits.push(n); }
   const due = Math.max(0, price - credits.reduce((a, b) => a + b, 0));
@@ -223,19 +223,19 @@ export function buy(g, name, kind, swaps = [], limit = Infinity) {
   for (const k of swaps) shop.goods[k] = (shop.goods[k] ?? 0) + 1;
   if (!shop.goods[kind] && !(kind in rulesFor(g, name).sells)) delete shop.goods[kind];
   gain(g, kind);
-  const paid = [...swaps, ...(due || !swaps.length ? [pence(g, due)] : [])].join(" and ");
+  const sum = due || !swaps.length ? [pence(g, due)] : [], paid = [...swaps, ...sum].join(" and ");
   remember(g, name, `bought ${kind} from them for ${paid}`);
-  g.receipts.push(`You buy ${kind} for ${paid}. You have ${pence(g, S.coins)} left.`);
+  g.receipts.push(g.say("trade.bought", { thing: g.named(kind), paid: g.say.list([...swaps.map(g.named), ...sum]), left: pence(g, S.coins) }));
   return null;
 }
 export function sell(g, name, kind) {
   const { S } = g, price = S.carried.includes(kind) ? priceOf(g, name, kind, true) : null;
-  if (price === null) return "they do not buy that";
+  if (price === null) return NOT_BOUGHT;
   const shop = shopToKeep(g, name);
-  if (shop.till < price) return "they have not the money for it today";
+  if (shop.till < price) return NO_TILL;
   dropOne(S.carried, kind); S.coins += price; shop.till -= price; shop.goods[kind] = (shop.goods[kind] ?? 0) + 1;
   remember(g, name, `sold them ${kind} for ${pence(g, price)}`);
-  g.receipts.push(`You sell ${kind} for ${pence(g, price)}. You have ${pence(g, S.coins)}.`);
+  g.receipts.push(g.say("trade.sold", { thing: g.named(kind), sum: pence(g, price), left: pence(g, S.coins) }));
   return null;
 }
 /** Money handed over for whatever reason. What becomes of it is theirs to say. */
@@ -244,7 +244,7 @@ export function pay(g, name, n) {
   if (!Number.isInteger(n) || n < 1) return "pay needs a whole number of coins";
   if (S.coins < n) return NO_MONEY;
   S.coins -= n; S.purses[name] = (S.purses[name] ?? 0) + n;
-  g.receipts.push(`You hand over ${pence(g, n)}. You have ${pence(g, S.coins)} left.`);
+  g.receipts.push(g.say("trade.paid", { sum: pence(g, n), left: pence(g, S.coins) }));
   return null;
 }
 /** What it takes to send somebody away who has come for a fight. A robber wants all of it. */
@@ -285,7 +285,7 @@ export const wrongSums = (g, s, telling) => (s.shops?.length ? [...new Set(sumsI
 /** If a made-up price slips through all the same, code sets it right: what the things spoken of really cost. */
 export function trueSums(g, s, telling) {
   const said = telling.toLowerCase(), told = s.shops.flatMap((name) => Object.entries(shopOf(g, name).goods).filter(([k, n]) => n > 0 && said.includes(nameIn(g.things, k).split(" ").at(-1))).map(([k]) => [k, priceOf(g, name, k)])).filter(([, p]) => p !== null);
-  return told.length ? `As it stands: ${told.map(([k, p]) => `${k}, ${pence(g, p)}`).join("; ")}.` : "No price has been settled.";
+  return told.length ? g.say("trade.stands", { prices: told.map(([k, p]) => `${g.named(k)}, ${pence(g, p)}`).join("; ") }) : g.say("trade.unsettled");
 }
 
 /** What the page shows of a shop. */

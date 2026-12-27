@@ -298,3 +298,13 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Not tried:** the game master itself with any of this, and so whether it stretches skills too far or invents good pastimes.
 - **Checked:** 146 tests; 48 new worlds of 40 moves, played twice; the live save on a copy. One crash was found and mended: a visitor who left in the very turn that told of them.
 - **Codex** found nine faults, then six of them not wholly mended and two new. All are mended and have tests, but it has not seen the last round.
+
+## Languages, step 1 (2026-12-26, no model calls)
+- **Two settings.** The interface is in English or Spanish, changed on the first screen or the flat map at any time. A story keeps the language of its world; the Commander's stays English.
+- **No sentences in the code.** About 430 for the interface and 100 told by code are in `lang/en` and `lang/es`. The server sends the page the name of a sentence and what goes in it.
+- **Fixed names.** Things are kept, drawn, sorted and weighed by one English name, with another for the story to show.
+- **Checked:** twelve worlds of 60 moves came out word for word as they did before. A made-up language, in which all that is translated is marked, played three worlds
+  of 70 moves with nothing told by code left unmarked. The live save on a copy is unchanged.
+- **Found by looking:** the flat map matched doors to ways by their English words, and broke in Spanish. It goes by fixed names now, and a test keeps sentences out of the pages.
+- **Codex** found two faults, a trip shown as [object Object] on the flat map and a refusal that carried the way to a place not yet found, and some smaller ones. All are mended.
+- **Not done, and only needed for a story in Spanish:** what the player types, the checks on what agy writes, and agy itself. Nobody but its writer has read the Spanish yet.

@@ -5,6 +5,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { bodily, hasRoomFor, NEED, passes, STATS, statWords } from "./fight.mjs";
 import { DAY, hourOf, presentAt } from "./people.mjs";
 import { gain, isAtWork, pence } from "./trade.mjs";
+import { message } from "./words.mjs";
 
 export const LEVELS = ["", "beginner", "able", "master"], OWN = 3, LESSONS = 3, LESSON = 120;
 /** What each level adds to a throw, and on how many different days a skill must have been used to reach it. */
@@ -24,11 +25,11 @@ const tradeOf = (g, name) => g.skills?.taught?.[g.person(name).role] ?? null;
 const listed = (g) => [...Object.values(g.skills?.taught ?? {}), ...secrets(g)];
 /** What is wrong with a skill somebody has made up, or null. What this world teaches has to be learned, and nothing made up opens a lock. */
 function madeUpFault(g, s) {
-  if (typeof s?.name !== "string" || !NAME.test(s.name.trim())) return "A skill needs a short name in plain words.";
-  if (typeof s.what !== "string" || !s.what.trim() || s.what.length > LONGEST) return `Say in a few words what ${s.name.trim()} covers.`;
-  if (!STATS.includes(s.stat)) return `${s.name.trim()} has to lean on one of the four stats.`;
+  if (typeof s?.name !== "string" || !NAME.test(s.name.trim())) return message("no.skill-name");
+  if (typeof s.what !== "string" || !s.what.trim() || s.what.length > LONGEST) return message("no.skill-what", { skill: s.name.trim() });
+  if (!STATS.includes(s.stat)) return message("no.skill-stat", { skill: s.name.trim() });
   const isLike = (x) => plain(x.name) === plain(s.name) || (x.words && new RegExp(`\\b(?:${x.words})`, "i").test(`${s.name} ${s.what}`));
-  return listed(g).some(isLike) ? `${s.name.trim()} is something to be learned from somebody here.` : null;
+  return listed(g).some(isLike) ? message("no.skill-taught", { skill: s.name.trim() }) : null;
 }
 
 /** Who has a secret skill. It follows from the seed, so nobody has to write it down, and only the game master is told. */
@@ -39,7 +40,7 @@ const gossips = (g, skill) => { const who = adeptOf(g, skill); return random(g.S
 /** The game master has thought of a pastime for somebody. It is theirs for good, if it holds. Gives a reason why not, or null. */
 export function addKnack(g, name, { name: called, stat, what } = {}) {
   const one = { name: plain(String(called ?? "")), stat, what: String(what ?? "").trim() }, wrong = madeUpFault(g, one);
-  if (wrong) return wrong;
+  if (wrong) return String(wrong);
   if (g.S.knacks[name]) return "one pastime is enough for anybody";
   if (Object.values(g.S.knacks).some((k) => k.name === one.name)) return "somebody else has that already";
   g.S.knacks[name] = one;
@@ -50,10 +51,10 @@ export function addKnack(g, name, { name: called, stat, what } = {}) {
 
 /** The player says what they were good at before the story began: once, and in their own words. Gives a fault, or the list. */
 export function ownSkills(g, list) {
-  if (!Array.isArray(list) || !list.length || list.length > OWN) return { fault: `Name between one and ${OWN} skills.` };
+  if (!Array.isArray(list) || !list.length || list.length > OWN) return { fault: message("no.skills-count", { most: OWN }) };
   const own = g.skills.own ?? [], fault = list.map((s) => (own.some((o) => plain(o.name) === plain(String(s?.name ?? ""))) && STATS.includes(s.stat) && typeof s.what === "string" && s.what.trim() && s.what.length <= LONGEST ? null : madeUpFault(g, s))).find(Boolean);
   if (fault) return { fault };
-  if (new Set(list.map((s) => plain(s.name))).size < list.length) return { fault: "Each skill can only be named once." };
+  if (new Set(list.map((s) => plain(s.name))).size < list.length) return { fault: message("no.skills-twice") };
   return { skills: list.map((s) => ({ ...pickOf(own.find((o) => plain(o.name) === plain(s.name))), name: plain(s.name), stat: s.stat, what: s.what.trim(), level: 2, uses: 0, usedOn: null })) };
 }
 /** The parts of a listed skill that go with it into the player's hands. */
@@ -68,7 +69,7 @@ export function practise(g, name) {
   const s = g.S.skills.find((x) => x.name === name);
   if (!s || s.usedOn === today(g)) return;
   s.usedOn = today(g); s.uses++;
-  if (s.level < 3 && s.uses >= PRACTICE[s.level + 1]) { s.level++; const told = `Practice has made you ${s.level === 3 ? "a master" : "able"} at ${s.name}`; g.note("done", told); g.receipts.push(`${told}.`); }
+  if (s.level < 3 && s.uses >= PRACTICE[s.level + 1]) { s.level++; const told = g.say(s.level === 3 ? "skill.master" : "skill.able", { skill: s.name }); g.note("done", told); g.receipts.push(`${told}.`); }
 }
 
 // --- Learning ---
@@ -78,14 +79,16 @@ function teaches(g, name) {
   const secret = secrets(g).filter((x) => g.S.known.adepts.includes(x.name) && adeptOf(g, x) === name).map((x) => ({ ...x, isHushed: true }));
   return [...[tradeOf(g, name)].filter(Boolean).map((x) => ({ ...x, isTrade: true })), ...[g.S.knacks[name]].filter(Boolean), ...secret].filter((x) => !has(g, x.name));
 }
+/** Why there is no lesson now, as the game master is told it. The page has the same reasons under `lesson.<name>`. */
+const WHY_NOT = { cold: () => "does not care to teach the player", distrust: () => "will not teach that to somebody they hardly trust", others: () => "will not speak of that before others", enough: () => "has taught them enough for one day", hour: () => "will not start a lesson at this hour", place: (kind) => `can only teach it at the ${kind}`, friend: () => "would only teach a friend" };
 /** The lessons somebody here could give, on what terms, and why not now if so. A friend asks half, and somebody who trusts the player nothing. */
 export function lessonsFrom(g, name) {
   const { S } = g, one = S.people[name], feel = one.feel ?? 0, hour = hourOf(S.min);
   if (!g.skills || one.hurt >= 2 || S.foe || S.coming?.who === name) return [];
   return teaches(g, name).map((x) => {
     const own = S.lessons[x.name]?.who === name ? S.lessons[x.name] : null, isFree = feel >= TRUSTED || Boolean(own?.isFavour);
-    const why = feel < 0 ? "does not care to teach the player" : x.isHushed && feel < TRUSTED ? "will not teach that to somebody they hardly trust" : x.isHushed && presentAt(g, S.node).length > 1 ? "will not speak of that before others" : own?.day === today(g) ? "has taught them enough for one day" : hour < FROM || hour >= UNTIL ? "will not start a lesson at this hour" : x.isTrade && !isAtWork(g, name) ? `can only teach it at the ${g.ground.building(one.work).kind}` : !g.trade && !isFree && feel < FRIEND ? "would only teach a friend" : null;
-    return { skill: x, n: (own?.n ?? 0) + 1, price: isFree || !g.trade ? 0 : Math.max(1, Math.round((x.fee ?? g.skills.fee ?? FEE) * (feel >= FRIEND ? 0.5 : 1))), why, canOwe: !isFree && !x.isHushed && Boolean(g.trade) };
+    const not = feel < 0 ? "cold" : x.isHushed && feel < TRUSTED ? "distrust" : x.isHushed && presentAt(g, S.node).length > 1 ? "others" : own?.day === today(g) ? "enough" : hour < FROM || hour >= UNTIL ? "hour" : x.isTrade && !isAtWork(g, name) ? "place" : !g.trade && !isFree && feel < FRIEND ? "friend" : null, why = not && WHY_NOT[not](g.ground.building(one.work).kind);
+    return { skill: x, n: (own?.n ?? 0) + 1, price: isFree || !g.trade ? 0 : Math.max(1, Math.round((x.fee ?? g.skills.fee ?? FEE) * (feel >= FRIEND ? 0.5 : 1))), why, not, place: g.ground.building(one.work).kind, canOwe: !isFree && !x.isHushed && Boolean(g.trade) };
   });
 }
 
@@ -102,14 +105,14 @@ export function teach(g, name, skill, { isFavour = false, limit = Infinity } = {
   S.lessons[skill] = { who: name, n: one.n, day: today(g), ...(isOwed ? { isFavour: true } : {}) };
   S.dealings.push({ who: name, min: S.min, text: `they gave the player a lesson in ${skill}, number ${one.n} of ${LESSONS}${price ? `, for ${pence(g, price)}` : isOwed ? ", for a favour promised" : ", for nothing"}` });
   S.people[name].post = { node: { ...S.node }, until: S.min + LESSON + 5 };
-  g.receipts.push(`${price ? `You pay ${pence(g, price)}. ` : ""}Two hours go by over ${skill}: lesson ${one.n} of ${LESSONS}.`);
+  g.receipts.push([...(price ? [g.say("lesson.paid", { sum: pence(g, price) })] : []), g.say("lesson.done", { skill, n: one.n, of: LESSONS })].join(" "));
   if (one.n >= LESSONS) {
     delete S.lessons[skill];
     S.skills.push({ name: x.name, stat: x.stat, what: x.what, ...pickOf(x), level: 1, uses: 0, usedOn: null });
-    const told = `${S.known.people.includes(name) ? name : "Somebody"} has taught you ${skill}`; g.note("done", told);
-    g.receipts.push(`You are a beginner at ${skill} now.`);
+    const told = g.say("lesson.taught", { who: S.known.people.includes(name) ? name : g.say("somebody"), skill }); g.note("done", told);
+    g.receipts.push(g.say("lesson.beginner", { skill }));
     // Nobody can use what they have learned without the tools for it, so the first set comes with the last lesson.
-    if (x.gives) { S.given.push(x.gives); if (hasRoomFor(g, x.gives)) gain(g, x.gives); else (S.loose[S.key] ??= []).push(x.gives); g.receipts.push(`They give you ${x.gives} to begin with.`); }
+    if (x.gives) { S.given.push(x.gives); if (hasRoomFor(g, x.gives)) gain(g, x.gives); else (S.loose[S.key] ??= []).push(x.gives); g.receipts.push(g.say("lesson.gift", { thing: g.named(x.gives) })); }
   }
   g.arrive(S.node, LESSON);
   return null;
@@ -173,7 +176,7 @@ export const skillsView = (g) => (!g.skills ? null : {
   learning: Object.entries(g.S.lessons).map(([name, l]) => ({ name, n: l.n, of: LESSONS })),
 });
 /** Lessons to be had by asking for them. Those that cannot be had here and now are shown only once they have been begun. */
-export const lessonView = (g, name) => lessonsFrom(g, name).filter((x) => !x.why || x.n > 1).map(({ skill, n, price, why }) => ({ skill: skill.name, what: skill.what, n, of: LESSONS, price, why: why?.replace(/the player|\bthem\b/g, "you") ?? null }));
+export const lessonView = (g, name) => lessonsFrom(g, name).filter((x) => !x.why || x.n > 1).map(({ skill, n, price, not, place }) => ({ skill: skill.name, what: skill.what, n, of: LESSONS, price, why: not ? message(`lesson.${not}`, { place: g.shown(place) }) : null }));
 
 // --- A world's own list ---
 

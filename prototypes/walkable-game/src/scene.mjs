@@ -14,7 +14,7 @@ import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
-const metres = (n) => `${Math.max(2, Math.round(n))} m`;
+const paces = (n) => Math.max(2, Math.round(n)), metres = (n) => `${paces(n)} m`;
 const HURT = ["", "has a bandaged head from a recent blow", "badly hurt and in bed", "unconscious", "dead"];
 export const WOUNDS = ["unhurt", "hurt", "badly hurt", "down"];
 const FEEL = { "-3": "hates the player", "-2": "is hostile to the player", "-1": "is cool towards the player", 0: "has no opinion of the player", 1: "is friendly to the player", 2: "trusts the player", 3: "would do a lot for the player" };
@@ -26,7 +26,7 @@ export function clock(min) {
   return { day: Math.floor(min / DAY), time: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, part, dark: isDark(min) };
 }
 /** What anybody can see of a stranger. */
-export function strangerWords(p) { const age = { young: "young", middle: "middle-aged", old: "old" }[p.age]; return `${/^o/.test(age) ? "an" : "a"} ${age} ${p.sex} in a ${p.wears[0]}`; }
+export const strangerWords = (g, p) => g.say(`stranger.${p.sex}.${p.age}`, { coat: g.named(p.wears[0]) });
 
 /** Open, shut or locked. A front door is not locked while somebody is at work behind it. */
 export function shut(g, l) {
@@ -68,14 +68,16 @@ export function scene(g, words = "") {
 const furnished = (room) => room.furniture.map((f) => f.kind).join(", ") || "bare";
 function peopleIn(g, room) { const n = presentAt(g, { room }).length; return n ? `${n === 1 ? "somebody is" : `${n} people are`} in there` : "nobody in sight"; }
 
-function wayLine(g, s, l, where, beyond, note = "") {
+/** `note` says more of a way seen from outside: whose it is, and how far off. `of` is "of" for a door and "yard" for a gate. */
+const noteWords = ({ of, place, gap }) => ` ${of === "yard" ? "into the yard of" : "of"} the ${place}, ${metres(gap)} away`;
+function wayLine(g, s, l, where, beyond, note = null) {
   const state = shut(g, l);
   const b = l.id.startsWith("building:") ? g.ground.building(l.id) : null, holder = b && l.id.endsWith("/front") ? g.S.holders[b.id] : null;
   const guard = holder && !s.indoors && !g.S.allowed.includes(b.id) ? s.people.find((id) => g.factionOf(s.ids[id].name) === holder.faction && !whereIs(g, s.ids[id].name).isWalking) : null;
   const id = s.put("w", { cls: "way", link: l, kind: l.kind, where, state, beyond, guard, building: b?.id });
   const force = state === "locked" ? ` If they try to force it: ${s.rolls.might.hard ? "it gives" : "it holds"}.${lockWords(g, s, l.id)}` : "";
   const barred = guard ? ` ${guard} stands in front of it and lets nobody by. If the player talks their way past: ${s.rolls.charm.normal ? 'it works (allow, with "how": "talk")' : "it does not work"}. If they trick or slip their way past: ${s.rolls.guile.normal ? 'it works (allow, with "how": "trick")' : "it does not work"}.` : "";
-  s.ways.push({ id, text: `${l.kind}${note}, ${where}, ${state}.${force}${barred}`, plain: `${l.kind}${note}, ${where}` });
+  s.ways.push({ id, text: `${l.kind}${note ? noteWords(note) : ""}, ${where}, ${state}.${force}${barred}`, note });
   if (!beyond) return;
   if (state === "open") s.ways.at(-1).text += ` Leads to ${beyond}.`;
   else s.secrets.push(`what is beyond ${id} (tell it only once it is open): ${beyond}`);
@@ -101,7 +103,7 @@ function roomScene(g, s) {
   const { S, ground } = g, r = ground.room(S.node.room), b = ground.building(r.id), mid = worldOf(b, [r.rect.x + r.rect.w / 2, r.rect.y + r.rect.d / 2]);
   s.at = mid; s.building = b; s.room = r;
   s.about = `Indoors: the ${r.kind} of the ${b.kind} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}`;
-  s.title = `the ${r.kind} of the ${b.kind}`;
+  s.title = g.say("place.room", { room: g.named(r.kind), building: g.named(b.kind) });
   const pieces = g.holding.inRoom(r.id), put = (key, text, hard, gives, how) => secret(s, key, text, hard, gives, spotIn(g, r.id, how));
   for (const p of pieces) s.things.push(`${pieceLine(g, s, p)}`);
   for (const l of ground.links(b).filter((x) => x.ends.includes(r.id))) {
@@ -126,7 +128,7 @@ function yardScene(g, s) {
   const gate = ground.gate(y), mid = worldOf(y, [y.w / 2, y.d / 2]);
   s.at = mid; s.building = b;
   s.about = `Outdoors: a small walled yard behind the ${b.kind}, ${y.w} by ${y.d} m, bare but for what is listed. The walls hide everything beyond.`;
-  s.title = `the yard of the ${b.kind}`;
+  s.title = g.say("place.yard", { yard: g.say("yard"), building: g.named(b.kind) });
   wayLine(g, s, back, `to the ${bearing(mid, worldOf(b, back.at))}`, `the ${b.kind}`);
   wayLine(g, s, gate, `to the ${bearing(mid, gate.at)}`, "the open ground outside");
 }
@@ -138,7 +140,7 @@ function outScene(g, s) {
   const isSeen = (p, high) => ground.heights.sees(at, p, high);
   s.at = at; s.hex = hex; s.place = place;
   s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}`;
-  s.title = place ? `the ${place.kind}` : `open ground in ${kind.name}`;
+  s.title = place ? g.say("place.place", { place: g.named(place.kind) }) : g.say("place.open", { ground: kind.name });
   const near = hex.built.scatter.filter((x) => far(x.at, at) < 30), n = (k) => near.filter((x) => x.kind === k).length;
   const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${s.put("f", { cls: "fixture", kind: c === 1 ? one : many })}: ${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
   s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");
@@ -148,14 +150,14 @@ function outScene(g, s) {
   s.building = doors[0]?.gap < 6 ? doors[0].b : null;
   for (const { b, gap } of doors) {
     const l = ground.links(b).find((x) => x.id === `${b.id}/front`), room = ground.hall(b);
-    wayLine(g, s, l, `to the ${bearing(at, worldOf(b, l.at))}`, `its ${room.kind} (${furnished(room)}; ${peopleIn(g, room.id)})`, ` of the ${b.kind}, ${metres(gap)} away`);
+    wayLine(g, s, l, `to the ${bearing(at, worldOf(b, l.at))}`, `its ${room.kind} (${furnished(room)}; ${peopleIn(g, room.id)})`, { of: "of", place: b.kind, gap: paces(gap) });
     if (gap > REACH) s.ways.at(-1).text += " Too far off to go through yet.";
   }
   s.near = doors.map((d) => d.b);
   // A yard gate only matters to somebody standing at it.
   for (const y of ground.yards) {
     const gate = ground.gate(y), gap = far(gate.at, at);
-    if (gap < GATE) wayLine(g, s, gate, `to the ${bearing(at, gate.at)}`, "a bare walled yard, nobody in it", ` into the yard of the ${ground.building(y.id).kind}, ${metres(gap)} away`);
+    if (gap < GATE) wayLine(g, s, gate, `to the ${bearing(at, gate.at)}`, "a bare walled yard, nobody in it", { of: "yard", place: ground.building(y.id).kind, gap: paces(gap) });
   }
   const w = ground.nearestWater(at);
   if (w.away < sight && isSeen(w.at, 0.5)) {
@@ -212,9 +214,9 @@ const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; 
 
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
-  if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(p)}, ${HURT[one.hurt]}`); return; }
+  if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(g, p)}, ${HURT[one.hurt]}`); return; }
   const lines = [`${id}: ${p.name}, ${p.role}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
-  lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(p)}" or by what they look like, unless they give it themselves`);
+  lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(g, p)}" or by what they look like, unless they give it themselves`);
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(`is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to`);
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);

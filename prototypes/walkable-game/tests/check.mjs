@@ -87,8 +87,8 @@ export function wildMaster(g, rng) {
 }
 
 /** Plays `steps` moves of every kind. `watch` is called after each; it may return faults. */
-export async function wander(seed, steps, watch, salt = "") {
-  const g = new Game(content, seed), rng = random(seed, "wander", salt);
+export async function wander(seed, steps, watch, salt = "", world = content) {
+  const g = new Game(world, seed), rng = random(seed, "wander", salt);
   let refused = 0;
   for (let i = 0; i < steps; i++) {
     const s = scene(g), roll = rng(), known = [...g.S.been, ...(rng() < 0.2 ? g.S.known.places : [])], at = g.spot();
@@ -114,7 +114,7 @@ export async function wander(seed, steps, watch, salt = "") {
       else if (roll < 0.9) await g.walk({ at: [at[0] + rng.between(-250, 250), at[1] + rng.between(-250, 250)] });
       else if (roll < 0.96) await g.wait(rng.pick(["hour", "evening", "morning"]));
       else g.undo();
-    } catch (error) { if (!(error instanceof Refusal)) throw error; refused++; }
+    } catch (error) { if (!(error instanceof Refusal)) throw error; refused++; if (!error.say) throw new Error(`a refusal with no name: ${error.message}`); }
     const found = watch(g, i);
     if (found?.length) return { g, found, step: i, refused };
   }

@@ -9,16 +9,21 @@ import { FLOOR, Holding } from "./holding.mjs";
 import { breakOff, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
 import { newMasks } from "./masks.mjs";
 import { fill } from "./story.mjs";
+import { namer } from "../lang/words.js";
+import { DEFAULT, Message, message, storyWords } from "./words.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
-import { bank, buy, canPayOff, countUp, NO_MONEY, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
+import { bank, buy, canPayOff, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
 import { briefing, isInReach, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
 
+/** What the player is told when there is no deal, by the reason the rules give. */
+const NO_DEAL = { [NO_MONEY]: "no.money-for-that", [NOT_SOLD]: "no.not-for-sale", [ARMS_FULL]: "no.arms-full", [NOT_BOUGHT]: "no.do-not-buy", [NO_TILL]: "no.no-till" };
 const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, TRIES = 2, PATH = 90, PACES = 3, PICKING = 10;
-export class Refusal extends Error {}
+/** A plain no. It has the name of a sentence, or a message made already, so that the page can say it in the player's language. */
+export class Refusal extends Error { constructor(name, values) { const m = name instanceof Message ? name : message(name, values); super(String(m)); this.say = m.say; } }
 
 export class Game {
   /** `content` is { recipe, life, data }. `saved` is what `toSave` gave, or nothing for a new game. */
@@ -27,6 +32,11 @@ export class Game {
     const S = saved?.S ?? null;
     Object.assign(this, content);
     this.seed = S?.seed ?? seed;
+    /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
+    this.say = storyWords(this.language?.code ?? DEFAULT);
+    /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
+    const { full, shown } = namer(this.language?.names, this.say);
+    this.named = full; this.shown = shown;
     this.ground = new Ground(this.recipe, this.seed);
     this.ground.routes = new Routes(this.ground);
     this.holding = new Holding(this.ground, content.holding, this.seed);
@@ -163,7 +173,7 @@ export class Game {
     for (const f of this.data.factions) if (e.text.includes(f.name)) this.learnFaction(f.name, [], false);
   }
 
-  saidBy(name, text) { const p = name && this.person(name); return p ? `${this.S.known.people.includes(name) ? name : strangerWords(p)} says: ${text}` : text; }
+  saidBy(name, text) { const p = name && this.person(name); return p ? this.say("journal.says", { who: this.S.known.people.includes(name) ? name : strangerWords(this, p), text }) : text; }
 
   /** Takes in a lie as if it were news. The truth stays unheard, for somebody else to tell. */
   believe({ by, event, text }) {
@@ -178,9 +188,9 @@ export class Game {
     const { S, ground } = this;
     for (const { kind, ref } of news) {
       if (kind === "seen") this.hear(S.events[ref.event - 1], "seen");
-      if (kind === "heard") { const e = S.events[ref.event - 1]; this.note("heard", `Noise from ${s.building?.id === e.building ? "somewhere in the building" : `the direction of the ${ground.building(e.building).kind}`}: ${ref.noise}`); }
+      if (kind === "heard") { const e = S.events[ref.event - 1]; this.note("heard", s.building?.id === e.building ? this.say("journal.noise-inside", { noise: ref.noise }) : this.say("journal.noise", { place: this.named(ground.building(e.building).kind), noise: ref.noise })); }
       if (kind === "seen" || kind === "heard") S.pending = S.pending.filter((p) => p.event !== ref.event);
-      if (kind === "mark") { const m = S.marks.find((x) => x.event === ref); m.noticed = true; this.note("seen", `At the ${ground.building(m.building).kind}: ${m.text}`); }
+      if (kind === "mark") { const m = S.marks.find((x) => x.event === ref); m.noticed = true; this.note("seen", this.say("journal.mark", { place: this.named(ground.building(m.building).kind), text: m.text })); }
       if (kind === "coming" && S.coming) { S.coming.stage = 1; S.people[ref].post = { node: S.node, until: S.min + 90 }; }
       // Time may have passed in the same turn, and whoever it was given up and gone.
       if (kind === "visitor" && S.coming?.who === ref) this.welcome();
@@ -198,12 +208,12 @@ export class Game {
   tellPlainly() {
     const s = scene(this), { S, ground } = this, news = s.news.filter((n) => ["heard", "mark", "coming"].includes(n.kind));
     if (!news.length) return;
-    const capital = (t) => t[0].toUpperCase() + t.slice(1), where = (n) => s.where[/\{(\w+)\}/.exec(n.text)[1]];
+    const { say } = this, where = (n) => say.label("where", s.where[/\{(\w+)\}/.exec(n.text)[1]]);
     const lines = news.map((n) => {
-      if (n.kind === "coming") return `Somebody is coming, ${where(n)}: ${this.person(n.ref).gait}.`;
-      if (n.kind === "heard") return `${capital(where(n))}: ${n.ref.noise}.`;
+      if (n.kind === "coming") return say("told.coming", { where: where(n), gait: this.person(n.ref).gait });
+      if (n.kind === "heard") return say("told.noise", { where: where(n), noise: n.ref.noise });
       const m = S.marks.find((x) => x.event === n.ref);
-      return m.room ? `${capital(m.text)}.` : `At the ${ground.building(m.building).kind}, ${m.text}.`;
+      return m.room ? say("told.mark-inside", { text: m.text }) : say("told.mark", { place: this.named(ground.building(m.building).kind), text: m.text });
     });
     this.settleNews(s, news);
     S.story.push({ n: S.turn++, min: S.min, action: null, telling: lines.join(" "), can: null, gist: "", place: s.title, people: [], byCode: true });
@@ -212,12 +222,12 @@ export class Game {
   /** Somebody who came to find the player has now said their piece. */
   welcome() {
     const { S } = this, c = S.coming;
-    if (c.ask.kind === "robbery") { this.note("seen", `${this.S.known.people.includes(c.who) ? c.who : strangerWords(this.person(c.who))} tried to rob you`); S.coming = null; squareUp(this, c.who, true); return; }
+    if (c.ask.kind === "robbery") { this.note("seen", this.say("journal.robber", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; squareUp(this, c.who, true); return; }
     S.factions[c.faction].asked++;
     (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
     this.learnFaction(c.faction, [c.who], c.ask.kind === "survey");
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
-    this.note("told", `${c.who} came to find you from ${c.faction}, ${c.ask.text}`);
+    this.note("told", this.say("journal.came", { who: c.who, faction: c.faction, text: c.ask.text }));
     if (c.ask.kind === "thanks") for (const l of S.letters) if (l.from === c.faction && l.to === c.ask.to) l.thanked = true;
     if (c.ask.kind === "letter") { const item = fill(this.story.errand.item, { to: c.ask.to }); (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min }); }
     S.coming = null;
@@ -247,7 +257,7 @@ export class Game {
 
   /** How the player shares out their points: once in a story, and for everything in it that can still be taken back to. */
   choose(stats) {
-    if (this.S.stats) throw new Refusal("You have settled who you are already.");
+    if (this.S.stats) throw new Refusal("no.stats-settled");
     const wrong = sheetFault(stats);
     if (wrong) throw new Refusal(wrong);
     this.past = this.past.map((S) => ({ ...S, stats: { ...stats } }));
@@ -256,7 +266,7 @@ export class Game {
 
   /** What the player was good at before the story began: once, like their points. What they have learned since is kept beside it. */
   chooseSkills(list) {
-    if (!this.skills || this.S.hasOwn) throw new Refusal("You have settled that already.");
+    if (!this.skills || this.S.hasOwn) throw new Refusal("no.skills-settled");
     const { fault, skills } = ownSkills(this, list);
     if (fault) throw new Refusal(fault);
     const add = (S) => ({ ...S, hasOwn: true, skills: [...structuredClone(skills), ...S.skills.filter((x) => !skills.some((s) => s.name === x.name))] });
@@ -268,9 +278,9 @@ export class Game {
   learn(who, skill, price = null) {
     return this.attempt(() => {
       const name = this.data.people[who]?.name, { S } = this, one = name && presentAt(this, S.node).includes(name) ? lessonsFrom(this, name).find((x) => x.skill.name === skill) : null, s = scene(this);
-      if (!one || one.why) throw new Refusal("There is no lesson to be had in that here and now.");
-      if (price !== null && price !== one.price) throw new Refusal("The price has changed. Look again.");
-      if (teach(this, name, skill)) throw new Refusal("You have not the money for that.");
+      if (!one || one.why) throw new Refusal("no.lesson");
+      if (price !== null && price !== one.price) throw new Refusal("no.price-changed");
+      if (teach(this, name, skill)) throw new Refusal("no.money-for-that");
       const telling = this.receipts.splice(0).join(" ");
       S.story.push({ n: S.turn++, min: S.min, action: null, telling, can: null, gist: "", place: s.title, people: [], byCode: true });
       S.notice = telling;
@@ -282,14 +292,14 @@ export class Game {
   pick({ piece, way }) {
     return this.attempt(() => {
       const { S } = this, s = scene(this), id = piece ? this.fixture(s, piece) : way, t = s.ids[id];
-      if (S.foe) throw new Refusal("Not with somebody here who means to fight you.");
-      if (t?.cls !== "way" && !t?.piece) throw new Refusal("That is not here.");
+      if (S.foe) throw new Refusal("no.foe-here");
+      if (t?.cls !== "way" && !t?.piece) throw new Refusal("no.not-here");
       const { can, why } = lockLook(this, s.dice, t.piece?.id ?? t.link.id);
-      if (!isInReach(this, t)) throw new Refusal("Step closer to it first.");
-      if (!can) throw new Refusal(/skill/.test(why) ? "It is locked, and you have no skill at locks." : /tools/.test(why) ? "It is locked, and you have not the tools to pick it." : "You have tried that lock today. It will not give.");
-      this.byHand(s, { do: "pick", id }, "That is not locked.");
+      if (!isInReach(this, t)) throw new Refusal("no.step-closer");
+      if (!can) throw new Refusal(/skill/.test(why) ? "no.locked-no-skill" : /tools/.test(why) ? "no.locked-no-tools" : "no.lock-tried");
+      this.byHand(s, { do: "pick", id }, "no.not-locked");
       const isOpen = S.unlocked.includes(t.piece?.id ?? t.link.id), kind = t.piece?.kind ?? t.kind;
-      S.notice = [isOpen ? `The lock of the ${kind} turns over with a click.` : `The lock of the ${kind} will not give today.`, ...this.receipts.splice(0)].join(" ");
+      S.notice = [this.say(isOpen ? "lock.opens" : "lock.holds", { thing: this.named(kind) }), ...this.receipts.splice(0)].join(" ");
       this.arrive(S.node, PICKING);
       sendSomebody(this);
     });
@@ -297,33 +307,33 @@ export class Game {
 
   /** Holds a thing ready, or puts it away again. */
   hold(kind) {
-    return this.attempt(() => { if (kind !== null && !this.S.carried.includes(kind)) throw new Refusal("You do not carry that."); this.S.held = kind; }, true);
+    return this.attempt(() => { if (kind !== null && !this.S.carried.includes(kind)) throw new Refusal("no.not-carried"); this.S.held = kind; }, true);
   }
   /** Puts something down where the player stands. */
   lay(kind) {
-    return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("You do not carry that."); this.byHand(s, { do: "drop", id }, "You cannot put that down."); });
+    return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("no.not-carried"); this.byHand(s, { do: "drop", id }, "no.cannot-put-down"); });
   }
   /** Buys off whoever has come to fight. */
   pay() {
     return this.attempt(() => {
       if (this.trade) return this.payOff();
       const { S, story } = this, s = scene(this), id = s.carried.find((i) => s.ids[i].kind === story.money), to = S.foe && !S.foe.isMine && s.people.find((i) => s.ids[i].name === S.foe.who);
-      if (!to) throw new Refusal("Nobody here has come for a fight.");
-      if (!id) throw new Refusal("You have nothing to pay them with.");
+      if (!to) throw new Refusal("no.nobody-fighting");
+      if (!id) throw new Refusal("no.nothing-to-pay");
       const { who } = S.foe;
-      this.byHand(s, { do: "give", id, to }, "They will not take it.");
-      this.asides.push(`You hold out ${story.money}. ${who} weighs it in one hand, and lets it be.`);
+      this.byHand(s, { do: "give", id, to }, "no.they-refuse");
+      this.asides.push(this.say("pay.thing", { thing: this.named(story.money), who }));
     });
   }
 
   payOff() {
     const { foe } = this.S, peace = foe ? peaceOf(this) : 0;
-    if (!foe || foe.isMine || !presentAt(this, this.S.node).includes(foe.who)) throw new Refusal("Nobody here has come for a fight.");
-    if (!canPayOff(this)) throw new Refusal(`It would take ${pence(this, peace)}, and you have not got it.`);
+    if (!foe || foe.isMine || !presentAt(this, this.S.node).includes(foe.who)) throw new Refusal("no.nobody-fighting");
+    if (!canPayOff(this)) throw new Refusal("no.peace-costs", { sum: pence(this, peace) });
     const s = scene(this), to = s.people.find((i) => s.ids[i].name === foe.who);
-    this.byHand(s, { do: "pay", id: to, amount: peace }, "They will not take it.");
-    if (foe.isRobber) this.asides.push(`You hand over ${pence(this, peace)}, and are left standing in the dark.`);
-    else this.asides.push(`You hold out ${pence(this, peace)}. ${foe.who} weighs it in one hand, and lets it be.`);
+    this.byHand(s, { do: "pay", id: to, amount: peace }, "no.they-refuse");
+    if (foe.isRobber) this.asides.push(this.say("pay.robber", { sum: pence(this, peace) }));
+    else this.asides.push(this.say("pay.sum", { sum: pence(this, peace), who: foe.who }));
     return undefined;
   }
 
@@ -331,10 +341,10 @@ export class Game {
   deal(who, kind, isSale, price = null) {
     return this.attempt(() => {
       const name = this.data.people[who]?.name;
-      if (!shopsHere(this).includes(name)) throw new Refusal("They are not trading here and now.");
-      if (price !== null && price !== priceOf(this, name, kind, isSale)) throw new Refusal("The price has changed. Look again.");
+      if (!shopsHere(this).includes(name)) throw new Refusal("no.not-trading");
+      if (price !== null && price !== priceOf(this, name, kind, isSale)) throw new Refusal("no.price-changed");
       const reason = isSale ? sell(this, name, kind) : buy(this, name, kind);
-      if (reason) throw new Refusal(reason === NO_MONEY ? "You have not the money for that." : /arms are full/.test(reason) ? "Your arms are full. Put something down first." : `${reason[0].toUpperCase()}${reason.slice(1)}.`);
+      if (reason) throw new Refusal(NO_DEAL[reason] ?? "no.deal");
       this.S.notice = this.receipts.splice(0).join(" ");
     });
   }
@@ -343,13 +353,13 @@ export class Game {
   save(who, n) {
     return this.attempt(() => {
       const reason = bank(this, this.data.people[who]?.name, Math.abs(n), n < 0);
-      if (reason) throw new Refusal(reason === NO_MONEY ? "You do not carry so much." : /put by/.test(reason) ? "You have not so much put by." : "Nobody here can do that for you now.");
+      if (reason) throw new Refusal(reason === NO_MONEY ? "no.carry-not-so-much" : /put by/.test(reason) ? "no.put-by-not-so-much" : "no.nobody-banks");
       this.S.notice = this.receipts.splice(0).join(" ");
     });
   }
 
   undo() {
-    if (!this.past.length) throw new Refusal("There is nothing to take back.");
+    if (!this.past.length) throw new Refusal("no.undo");
     this.S = this.past.at(-1);
     this.past = this.past.slice(0, -1);
   }
@@ -358,23 +368,23 @@ export class Game {
   walk({ way, building, at }) {
     return this.attempt(() => {
       const { S, ground } = this;
-      if (S.wounds >= 3) throw new Refusal("You are in no state to walk.");
+      if (S.wounds >= 3) throw new Refusal("no.walk-wounds");
       if (way) {
         const s = scene(this), t = s.ids[way];
-        if (t?.cls !== "way") throw new Refusal("That way is not here.");
-        if (t.guard) throw new Refusal("Somebody is standing in the way. You will have to talk to them.");
+        if (t?.cls !== "way") throw new Refusal("no.way-not-here");
+        if (t.guard) throw new Refusal("no.guarded");
         if (shut(this, t.link) === "locked") {
-          if (!S.carried.includes(keyFor(this, t.link))) throw new Refusal("It is locked.");
+          if (!S.carried.includes(keyFor(this, t.link))) throw new Refusal("no.locked");
           S.unlocked.push(t.link.id);
         }
         const { reason } = applyAll(this, s, [{ do: "go", id: way }]);
-        if (reason) throw new Refusal("You cannot go that way.");
+        if (reason) throw new Refusal("no.cannot-go");
       } else if (building) {
-        if (!S.been.includes(building)) throw new Refusal("You have not been there yet. You must find your own way first.");
+        if (!S.been.includes(building)) throw new Refusal("no.not-been");
         this.walkTo(ground.door(ground.building(building)));
       } else {
-        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal("That is beyond the edge of the map.");
-        if (far(this.spot(), at) > FARTHEST) throw new Refusal("That is too far to see. Walk part of the way first.");
+        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal("no.edge");
+        if (far(this.spot(), at) > FARTHEST) throw new Refusal("no.too-far");
         this.walkTo(at);
       }
       sendSomebody(this);
@@ -388,13 +398,13 @@ export class Game {
   stride({ path }) {
     return this.attempt(() => {
       const { S, ground } = this;
-      if (!S.node.at) throw new Refusal("You are indoors.");
-      if (!Array.isArray(path) || !path.length || path.length > PATH) throw new Refusal("That is no way to walk.");
+      if (!S.node.at) throw new Refusal("no.indoors");
+      if (!Array.isArray(path) || !path.length || path.length > PATH) throw new Refusal("no.bad-walk");
       let here = S.node.at;
       for (const at of path) {
-        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at) || !ground.isClear(at)) throw new Refusal("Nobody can walk there.");
+        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at) || !ground.isClear(at)) throw new Refusal("no.nobody-walks");
         const gone = far(here, at);
-        if (gone > PACES) throw new Refusal("That is too long a step.");
+        if (gone > PACES) throw new Refusal("no.long-step");
         S.paces = (S.paces ?? 0) + gone;
         this.visit(at);
         here = at;
@@ -410,26 +420,26 @@ export class Game {
   take(kind) {
     return this.attempt(() => {
       const s = scene(this), id = [...s.loose, ...s.offered].find((x) => s.ids[x].kind === kind);
-      if (!id) throw new Refusal("That is not here.");
-      this.byHand(s, { do: "take", id }, "You cannot take that.");
+      if (!id) throw new Refusal("no.not-here");
+      this.byHand(s, { do: "take", id }, "no.cannot-take");
     });
   }
 
   /** One change the player makes with their own hands, by what it is done to. Everything goes past the same referee. */
   byHand(s, change, no) {
     const { reason } = applyAll(this, s, [change]);
-    if (reason) throw new Refusal(reason.endsWith(ARMS_FULL) ? "Your arms are full. Put something down first." : /locked/.test(reason) ? "It is locked." : no);
+    if (reason) throw new Refusal(reason.endsWith(ARMS_FULL) ? "no.arms-full" : /locked/.test(reason) ? "no.locked" : no);
   }
   /** The piece of furniture of that name in this room, as the scene knows it. */
-  fixture(s, piece) { const id = Object.keys(s.ids).find((i) => s.ids[i].cls === "fixture" && s.ids[i].piece?.id === piece); if (!id) throw new Refusal("That is not here."); return id; }
+  fixture(s, piece) { const id = Object.keys(s.ids).find((i) => s.ids[i].cls === "fixture" && s.ids[i].piece?.id === piece); if (!id) throw new Refusal("no.not-here"); return id; }
 
-  open(piece) { return this.attempt(() => { const s = scene(this); this.byHand(s, { do: "open", id: this.fixture(s, piece) }, "That does not open."); }, true); }
+  open(piece) { return this.attempt(() => { const s = scene(this); this.byHand(s, { do: "open", id: this.fixture(s, piece) }, "no.does-not-open"); }, true); }
   /** `isTheirs` tells apart two things of one name, only one of which is the player's own. */
   takeOut(piece, kind, isTheirs = null) {
-    return this.attempt(() => { const s = scene(this), alike = s.stored.filter((i) => s.ids[i].piece.id === piece && s.ids[i].kind === kind), id = alike.find((i) => s.ids[i].isTheirs === isTheirs) ?? (isTheirs === null ? alike[0] : null); if (!id) throw new Refusal("That is not in there."); this.byHand(s, { do: "take", id }, "You cannot take that."); });
+    return this.attempt(() => { const s = scene(this), alike = s.stored.filter((i) => s.ids[i].piece.id === piece && s.ids[i].kind === kind), id = alike.find((i) => s.ids[i].isTheirs === isTheirs) ?? (isTheirs === null ? alike[0] : null); if (!id) throw new Refusal("no.not-in-there"); this.byHand(s, { do: "take", id }, "no.cannot-take"); });
   }
   putIn(piece, kind) {
-    return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("You do not carry that."); this.byHand(s, { do: "drop", id, to: this.fixture(s, piece) }, "It has to be opened first."); });
+    return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("no.not-carried"); this.byHand(s, { do: "drop", id, to: this.fixture(s, piece) }, "no.open-first"); });
   }
 
   /** How long the next look at a piece would take, or null once there is nothing left to find out. */
@@ -441,18 +451,18 @@ export class Game {
    */
   search(piece) {
     return this.attempt(() => {
-      if (this.S.foe) throw new Refusal("Not with somebody here who means to fight you.");
-      const { S } = this, room = S.node.room, minutes = this.looking(piece), known = room && (piece === `${room}#${FLOOR}` ? "the floor and walls" : this.holding.inRoom(room).find((p) => p.id === piece)?.kind);
-      if (!known) throw new Refusal(room ? "That is not here." : "There is nothing here to search that way.");
-      if (minutes === null) throw new Refusal("You have been over every inch of it. There is nothing more to find.");
-      const name = piece.endsWith(FLOOR) ? known : `the ${known}`, looks = S.searched[piece] = (S.searched[piece] ?? 0) + 1, s = scene(this), hits = Object.keys(s.ids).filter((i) => s.ids[i].cls === "secret" && s.ids[i].at === piece && s.ids[i].hard <= looks);
+      if (this.S.foe) throw new Refusal("no.foe-here");
+      const { S } = this, room = S.node.room, minutes = this.looking(piece), known = room && (piece === `${room}#${FLOOR}` ? this.say("search.room") : this.holding.inRoom(room).find((p) => p.id === piece)?.kind);
+      if (!known) throw new Refusal(room ? "no.not-here" : "no.search-outdoors");
+      if (minutes === null) throw new Refusal("no.searched-out");
+      const name = piece.endsWith(FLOOR) ? known : this.say.form("the", this.named(known)), looks = S.searched[piece] = (S.searched[piece] ?? 0) + 1, s = scene(this), hits = Object.keys(s.ids).filter((i) => s.ids[i].cls === "secret" && s.ids[i].at === piece && s.ids[i].hard <= looks);
       seenSearching(this, s, name);
-      for (const id of hits) { s.ids[id].isFound = true; this.byHand(s, { do: "reveal", id }, "Something was out of step. Try that again."); }
-      const found = hits.map((i) => s.ids[i].gives ?? s.ids[i].text);
+      for (const id of hits) { s.ids[id].isFound = true; this.byHand(s, { do: "reveal", id }, "no.out-of-step"); }
+      const found = hits.map((i) => this.named(s.ids[i].gives ?? s.ids[i].text)), things = this.say.list(found);
       this.arrive(S.node, minutes);
       const next = this.looking(piece);
-      if (found.length) S.story.push({ n: S.turn++, min: S.min, action: null, telling: `You search ${name}, and find ${found.join(" and ")}.`, can: null, gist: "", place: s.title, people: [], byCode: true });
-      S.notice = found.length ? `You find ${found.join(" and ")}.` : next === null ? `You go over every inch of ${name}. There is nothing hidden there.` : `Nothing yet. A closer look at ${name} would take ${next} minutes.`;
+      if (found.length) S.story.push({ n: S.turn++, min: S.min, action: null, telling: this.say("search.told", { piece: name, things }), can: null, gist: "", place: s.title, people: [], byCode: true });
+      S.notice = found.length ? this.say("search.found", { things }) : this.say(next === null ? "search.over" : "search.nothing", { piece: name, n: next });
       sendSomebody(this);
       return found.length;
     }, (found) => !found);
@@ -460,9 +470,9 @@ export class Game {
 
   wait(until) {
     return this.attempt(() => {
-      if (this.S.foe) throw new Refusal("Not with somebody here who means to fight you.");
+      if (this.S.foe) throw new Refusal("no.foe-here");
       const { reason } = applyAll(this, scene(this), [{ do: "wait", until }]);
-      if (reason) throw new Refusal("Wait an hour, until evening, or until morning.");
+      if (reason) throw new Refusal("no.wait-what");
     });
   }
 
@@ -502,12 +512,12 @@ export class Game {
         this.S = S;
       }
       this.log.push({ turn: S.turn, action, facts, tries, isRefused: true });
-      throw new Refusal("The game master got in a muddle, so nothing has happened. Try again, or put it another way.");
+      throw new Refusal("no.muddle");
     });
   }
 
   /** What there is to see in whatever has just been opened. The game master never knows it beforehand, so it cannot let it out. */
-  sawInside(opened) { return opened.map(({ kind, things }) => (things.length ? `In the ${kind}: ${things.join(", ")}.` : `The ${kind} is empty.`)); }
+  sawInside(opened) { return opened.map(({ kind, things }) => this.say(things.length ? "told.contents" : "told.empty", { piece: this.named(kind), things: things.map(this.named).join(", ") })); }
 
   close(s, sound, isArrival, action, answer, news) {
     const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => ["wait", "teach"].includes(c.do));
@@ -541,11 +551,11 @@ export class Game {
   carriedHome(foe = this.S.foe) {
     const taken = foe?.isRobber ? rob(this, foe.who) : [];
     // Whoever did this has had what they came for, and so have those who sent them.
-    if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, "They gave you a beating, and count it as settled"); }
+    if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, this.say("why.beaten")); }
     const { S, ground } = this, inn = ground.ofKind(this.story.gather)[0] ?? ground.buildings[0];
     S.wounds = 2;
     this.arrive({ room: ground.hall(inn).id }, 600);
-    const told = `${fill(this.story.waking.found, { place: inn.kind })}${taken.length ? fill(this.story.waking.poorer, { what: `${taken.join(" and ")} ${taken.length > 1 || !/^(1|an?) /.test(taken[0]) ? "are" : "is"}` }) : ""}`;
+    const told = `${fill(this.story.waking.found, { place: this.shown(inn.kind) })}${taken.length ? fill(this.story.waking.poorer, { what: this.say(taken.length > 1 || !/^(1|an?) /.test(taken[0]) ? "taken.many" : "taken.one", { things: this.say.list(taken.map(this.named)) }) }) : ""}`;
     this.note("done", told); this.asides.push(`${told}.`);
   }
 }

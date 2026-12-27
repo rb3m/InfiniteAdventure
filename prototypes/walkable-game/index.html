@@ -66,13 +66,13 @@
       border: 0;
     }
 
-    button, input, textarea {
+    button, input, select, textarea {
       font-family: inherit;
       font-size: 0.9375rem;
       color: var(--ink);
     }
 
-    button {
+    button, .nav-actions select {
       background: var(--paper-raised);
       border: 1px solid var(--line-strong);
       border-radius: 3px;
@@ -1085,34 +1085,35 @@
   <div class="app">
     <header class="topbar">
       <div class="status-group" aria-live="polite">
-        <span id="clock-text" class="clock-text">Loading&hellip;</span>
+        <span id="clock-text" class="clock-text" data-t="flat.loading"></span>
         <span id="weather-text" class="weather-text"></span>
         <span id="wounds-badge" class="wounds-badge" hidden></span>
       </div>
-      <nav class="nav-actions" aria-label="Story records and controls">
-        <button type="button" id="btn-region">Region map</button>
-        <button type="button" id="btn-journal">Journal</button>
-        <button type="button" id="btn-belongings">Belongings</button>
-        <button type="button" id="btn-undo" disabled>Take back</button>
-        <button type="button" id="btn-new">New story</button>
+      <nav class="nav-actions" data-t-label="flat.nav">
+        <button type="button" id="btn-region" data-t="flat.region"></button>
+        <button type="button" id="btn-journal" data-t="flat.journal"></button>
+        <button type="button" id="btn-belongings" data-t="flat.belongings"></button>
+        <button type="button" id="btn-undo" disabled data-t="menu.undo"></button>
+        <button type="button" id="btn-new" data-t="flat.new"></button>
+        <label><span class="sr-only" data-t="page.language"></span><select id="language" class="languages"></select></label>
       </nav>
     </header>
 
     <main class="workspace">
-      <section class="map-pane" aria-label="Surroundings and movement">
+      <section class="map-pane" data-t-label="flat.around">
         <div id="map-stage" class="map-stage">
-          <canvas id="local-map" aria-label="Local map. Click a building or open ground to walk."></canvas>
+          <canvas id="local-map" data-t-label="flat.local"></canvas>
           <div id="map-mark-note" class="map-mark-note" hidden>
             <span id="map-mark-note-text" class="map-mark-note-text"></span>
-            <button type="button" id="map-mark-close" aria-label="Close mark note">&times;</button>
+            <button type="button" id="map-mark-close" data-t-label="flat.close-mark">&times;</button>
           </div>
           <div class="map-controls">
             <div class="map-controls-row">
-              <button type="button" id="btn-zoom-in" aria-label="Zoom in">+</button>
-              <button type="button" id="btn-zoom-out" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="btn-zoom-in" data-t-label="flat.zoom-in">+</button>
+              <button type="button" id="btn-zoom-out" data-t-label="flat.zoom-out">&minus;</button>
             </div>
             <div class="map-controls-row">
-              <button type="button" id="btn-find-me">Find me</button>
+              <button type="button" id="btn-find-me" data-t="flat.find-me"></button>
             </div>
           </div>
           <div id="map-hover" class="map-hover-label" hidden></div>
@@ -1123,33 +1124,33 @@
             <h2 id="place-title" class="place-title"></h2>
             <p id="place-look" class="place-look"></p>
           </div>
-          <div id="ways-row" class="tray-row" aria-label="Ways out"></div>
-          <div id="wait-row" class="tray-row" aria-label="Pass time">
-            <button type="button" class="wait-btn" data-wait="hour">Wait an hour</button>
-            <button type="button" class="wait-btn" data-wait="evening">Until evening</button>
-            <button type="button" class="wait-btn" data-wait="morning">Until morning</button>
+          <div id="ways-row" class="tray-row" data-t-label="flat.ways"></div>
+          <div id="wait-row" class="tray-row" data-t-label="flat.pass-time">
+            <button type="button" class="wait-btn" data-wait="hour" data-t="menu.hour"></button>
+            <button type="button" class="wait-btn" data-wait="evening" data-t="menu.evening"></button>
+            <button type="button" class="wait-btn" data-wait="morning" data-t="menu.morning"></button>
           </div>
-          <div id="things-row" class="tray-row" aria-label="Things at hand" hidden></div>
+          <div id="things-row" class="tray-row" data-t-label="flat.things" hidden></div>
         </div>
       </section>
 
-      <section class="story-pane" aria-label="Story">
+      <section class="story-pane" data-t-label="flat.story">
         <div id="story-stream" class="story-stream" aria-live="polite"></div>
 
-        <div id="people-section" class="people-section" aria-label="People here" hidden>
+        <div id="people-section" class="people-section" data-t-label="flat.people" hidden>
           <div id="people-cards" class="people-cards"></div>
         </div>
 
         <div id="error-bar" class="error-bar" role="alert" hidden>
           <span id="error-text" class="error-text"></span>
-          <button type="button" id="error-dismiss" class="error-dismiss" aria-label="Dismiss error">Dismiss</button>
+          <button type="button" id="error-dismiss" class="error-dismiss" data-t-label="flat.dismiss-label" data-t="flat.dismiss"></button>
         </div>
 
         <form id="composer" class="composer">
-          <label for="action-input" class="sr-only">Say or do anything</label>
-          <textarea id="action-input" rows="1" placeholder="Say or do anything"></textarea>
-          <button type="button" id="btn-listen" hidden>Listen</button>
-          <button type="submit" id="btn-send">Send</button>
+          <label for="action-input" class="sr-only" data-t="talk.label"></label>
+          <textarea id="action-input" rows="1" data-t-placeholder="talk.label"></textarea>
+          <button type="button" id="btn-listen" hidden data-t="flat.listen"></button>
+          <button type="submit" id="btn-send" data-t="talk.send"></button>
         </form>
       </section>
     </main>
@@ -1158,32 +1159,32 @@
   <!-- Region Map Dialog -->
   <dialog id="region-dialog" closedby="any" aria-labelledby="region-dialog-title">
     <div class="dialog-head">
-      <h1 id="region-dialog-title">Region map</h1>
-      <button type="button" data-close-dialog="region-dialog">Close</button>
+      <h1 id="region-dialog-title" data-t="flat.region"></h1>
+      <button type="button" data-close-dialog="region-dialog" data-t="flat.close"></button>
     </div>
     <div class="region-dialog-body">
       <div id="region-stage" class="region-stage">
-        <canvas id="region-map" aria-label="Map of the region. Click a known building to walk to it."></canvas>
+        <canvas id="region-map" data-t-label="flat.region-label"></canvas>
         <div class="map-controls">
           <div class="map-controls-row">
-            <button type="button" id="reg-zoom-in" aria-label="Zoom region map in">+</button>
-            <button type="button" id="reg-zoom-out" aria-label="Zoom region map out">&minus;</button>
+            <button type="button" id="reg-zoom-in" data-t-label="flat.region-in">+</button>
+            <button type="button" id="reg-zoom-out" data-t-label="flat.region-out">&minus;</button>
           </div>
           <div class="map-controls-row">
-            <button type="button" id="reg-fit">Whole region</button>
+            <button type="button" id="reg-fit" data-t="flat.whole"></button>
           </div>
         </div>
         <div id="reg-hover" class="map-hover-label" hidden></div>
       </div>
-      <div id="region-places" class="region-foot" aria-label="Known buildings"></div>
+      <div id="region-places" class="region-foot" data-t-label="flat.known"></div>
     </div>
   </dialog>
 
   <!-- Journal Dialog -->
   <dialog id="journal-dialog" closedby="any" aria-labelledby="journal-dialog-title">
     <div class="dialog-head">
-      <h1 id="journal-dialog-title">Journal</h1>
-      <button type="button" data-close-dialog="journal-dialog">Close</button>
+      <h1 id="journal-dialog-title" data-t="flat.journal"></h1>
+      <button type="button" data-close-dialog="journal-dialog" data-t="flat.close"></button>
     </div>
     <div id="journal-body" class="dialog-body"></div>
   </dialog>
@@ -1191,8 +1192,8 @@
   <!-- Belongings Dialog -->
   <dialog id="belongings-dialog" closedby="any" aria-labelledby="belongings-dialog-title">
     <div class="dialog-head">
-      <h1 id="belongings-dialog-title">Belongings</h1>
-      <button type="button" data-close-dialog="belongings-dialog">Close</button>
+      <h1 id="belongings-dialog-title" data-t="flat.belongings"></h1>
+      <button type="button" data-close-dialog="belongings-dialog" data-t="flat.close"></button>
     </div>
     <div id="belongings-body" class="dialog-body"></div>
   </dialog>
@@ -1200,20 +1201,20 @@
   <!-- Person Portrait & Deals Dialog -->
   <dialog id="person-dialog" closedby="any" aria-labelledby="person-dialog-title">
     <div class="dialog-head">
-      <h1 id="person-dialog-title">Person</h1>
-      <button type="button" data-close-dialog="person-dialog">Close</button>
+      <h1 id="person-dialog-title" data-t="flat.person"></h1>
+      <button type="button" data-close-dialog="person-dialog" data-t="flat.close"></button>
     </div>
     <div id="person-body" class="dialog-body"></div>
   </dialog>
 
   <!-- Going somewhere the player has been before -->
   <dialog id="go-dialog" aria-labelledby="go-dialog-title">
-    <div class="dialog-head"><h1 id="go-dialog-title">Go there?</h1></div>
+    <div class="dialog-head"><h1 id="go-dialog-title" data-t="flat.go-title"></h1></div>
     <div class="dialog-body">
       <p id="go-words"></p>
       <div class="dialog-actions">
-        <button type="button" id="go-no" autofocus>Stay</button>
-        <button type="button" id="go-yes" class="btn-primary">Go there</button>
+        <button type="button" id="go-no" autofocus data-t="flat.stay"></button>
+        <button type="button" id="go-yes" class="btn-primary" data-t="flat.go"></button>
       </div>
     </div>
   </dialog>
@@ -1221,28 +1222,34 @@
   <!-- New Story Dialog -->
   <dialog id="new-dialog" closedby="any" aria-labelledby="new-dialog-title">
     <div class="dialog-head">
-      <h1 id="new-dialog-title">New story</h1>
-      <button type="button" data-close-dialog="new-dialog">Close</button>
+      <h1 id="new-dialog-title" data-t="flat.new"></h1>
+      <button type="button" data-close-dialog="new-dialog" data-t="flat.close"></button>
     </div>
     <div class="dialog-body">
       <form id="new-story-form" class="new-story-form">
-        <p>Begin a fresh story? Your present story is kept safely on disk beside the new one and is not overwritten.</p>
+        <p data-t="flat.new-how"></p>
         <div class="field-row">
-          <label for="seed-input">Seed number (optional, 1 to 999999)</label>
-          <input id="seed-input" type="number" min="1" max="999999" step="1" inputmode="numeric" placeholder="Leave blank to keep the current seed">
+          <label for="seed-input" data-t="flat.seed"></label>
+          <input id="seed-input" type="number" min="1" max="999999" step="1" inputmode="numeric" data-t-placeholder="flat.seed-blank">
         </div>
         <p id="new-error" class="person-state" hidden></p>
         <div class="dialog-actions">
-          <button type="button" id="new-cancel" autofocus>Keep playing</button>
-          <button type="submit" id="new-confirm" class="btn-primary">Begin new story</button>
+          <button type="button" id="new-cancel" autofocus data-t="flat.keep"></button>
+          <button type="submit" id="new-confirm" class="btn-primary" data-t="flat.begin"></button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <script>
+  <script type="module">
+    import { dress, load, offerLanguages, t, told } from "/lang/page.js";
+    import { capital, namer } from "/lang/words.js";
     (() => {
-      "use strict";
+      dress();
+      offerLanguages();
+      /** What the player says in the story's own language, and what things are called there. Both come with the region. */
+      let speech = null, shown = (kind) => kind;
+      async function takeRegion(data) { regionData = data; speech = await load(data.language, "story"); ({ shown } = namer(data.names, speech)); regBounds = computeRegionBounds(); if (data.name) document.title = data.name; }
 
       const HEX_RADIUS = 288.7;
       const TERRAIN_FILL = {
@@ -1387,7 +1394,7 @@
         const frame = make("div", isLarge ? "portrait-frame is-large" : "portrait-frame");
         const img = document.createElement("img");
         img.alt = "";
-        const wait = make("div", "portrait-wait", "being painted");
+        const wait = make("div", "portrait-wait", t("card.painting"));
         wait.hidden = true;
 
         const record = {
@@ -1461,7 +1468,7 @@
               pendingTurn.seconds += 1;
               const counter = document.getElementById("pending-turn-counter");
               if (counter) {
-                counter.textContent = `Being told\u2026 ${pendingTurn.seconds}s`;
+                counter.textContent = t("talk.waiting", { n: pendingTurn.seconds });
               }
             }, 1000)
           };
@@ -1502,10 +1509,10 @@
         try {
           data = await res.json();
         } catch {
-          throw new Error(`Unexpected response (${res.status}).`);
+          throw new Error(t("flat.odd", { status: res.status }));
         }
         if (!res.ok || data?.error) {
-          throw new Error(data?.error || `Request failed (${res.status}).`);
+          throw new Error(told(data?.say ? data : data?.error) || t("flat.failed", { status: res.status }));
         }
         return data;
       }
@@ -1551,8 +1558,8 @@
           setBusy(false);
           arrivalPending = false;
           applyState(next, { scrollStory: true });
-          if (next.trip?.canGo) askToGo(next.trip.building, next.trip.words);
-          else if (next.trip) showError(next.trip.words);
+          if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words));
+          else if (next.trip) showError(told(next.trip.words));
           retryPendingPortraits();
           if (!document.querySelector("dialog[open]")) {
             el.input.focus({ preventScroll: true });
@@ -1564,7 +1571,7 @@
             syncTextareaFallback();
           }
           renderStory(true);
-          showError(err.message || "Could not complete turn.");
+          showError(err.message || t("flat.no-turn"));
           if (!document.querySelector("dialog[open]")) {
             el.input.focus({ preventScroll: true });
           }
@@ -1575,6 +1582,7 @@
 
       // Inside the 3D view this page is only a map: the player walks there, not here.
       const isMapOnly = window.top !== window;
+      document.getElementById("language").parentElement.hidden = isMapOnly;
       const goDialog = document.getElementById("go-dialog");
       let goingTo = null;
       function askToGo(building, words) {
@@ -1593,11 +1601,11 @@
         if (endpoint !== "/walk") return true;
         if (payload.building) {
           const b = gameState.map.buildings.find((x) => x.id === payload.building);
-          if (b?.isVisited) askToGo(b.id, `Go to the ${b.kind}? It is about ${b.minutes} minute${b.minutes === 1 ? "" : "s"} on foot.`);
-          else showError(`You have not been to the ${b?.kind ?? "place"} yet, so you must find your own way there.`);
+          if (b?.isVisited) askToGo(b.id, t("trip.go", { place: shown(b.kind), n: b.minutes }));
+          else showError(t("trip.unknown", { place: shown(b?.kind ?? "") }));
           return false;
         }
-        if (isMapOnly) showError("Close the map and walk there. From here you can only go back to places you have been.");
+        if (isMapOnly) showError(t("flat.map-only"));
         return !isMapOnly;
       }
 
@@ -1616,7 +1624,7 @@
         } catch (err) {
           arrivalPending = false;
           setBusy(false);
-          showError(err.message || "Could not do that.");
+          showError(err.message || t("flat.no-do"));
         }
       }
 
@@ -1631,7 +1639,7 @@
           el.input.focus({ preventScroll: true });
         } catch (err) {
           setBusy(false);
-          showError(err.message || "Could not take back.");
+          showError(err.message || t("flat.no-undo"));
         }
       }
 
@@ -1647,9 +1655,7 @@
           if (next.seed !== prevSeed) {
             const regRes = await fetch("/region");
             if (regRes.ok) {
-              regionData = await regRes.json();
-              regBounds = computeRegionBounds();
-              if (regionData.name) document.title = regionData.name;
+              await takeRegion(await regRes.json());
             }
           }
           setBusy(false);
@@ -1662,7 +1668,7 @@
           el.input.focus({ preventScroll: true });
         } catch (err) {
           setBusy(false);
-          const msg = err.message || "Could not start a new story.";
+          const msg = err.message || t("flat.no-new");
           el.newError.textContent = msg;
           el.newError.hidden = false;
           showError(msg);
@@ -1673,12 +1679,12 @@
       function renderTopbar() {
         if (!gameState) return;
         const { clock, weather, wounds } = gameState;
-        el.clock.textContent = `Day ${clock.day} \u00b7 ${clock.time}, ${clock.part}`;
-        el.weather.textContent = weather?.feel || "";
-        el.weather.title = weather?.sky || "";
+        el.clock.textContent = t("day.dot", { ...clock, part: t.label("part", clock.part) });
+        el.weather.textContent = shown(weather?.feel || "");
+        el.weather.title = shown(weather?.sky || "");
 
         if (wounds && wounds !== "unhurt") {
-          el.wounds.textContent = wounds[0].toUpperCase() + wounds.slice(1);
+          el.wounds.textContent = capital(t.label("wounds", wounds));
           el.wounds.hidden = false;
         } else {
           el.wounds.hidden = true;
@@ -1698,11 +1704,11 @@
           for (const w of gameState.ways) {
             const btn = make("button", "way-btn");
             btn.type = "button";
-            btn.append(document.createTextNode(w.text));
+            btn.append(document.createTextNode(told(w.text)));
             const flags = [];
-            if (w.state === "shut") flags.push({ text: "shut", alert: false });
-            if (w.state === "locked") flags.push({ text: "locked", alert: true });
-            if (w.guarded) flags.push({ text: "guarded", alert: true });
+            if (w.state === "shut") flags.push({ text: t.label("state", "shut"), alert: false });
+            if (w.state === "locked") flags.push({ text: t.label("state", "locked"), alert: true });
+            if (w.guarded) flags.push({ text: t.label("state", "guarded"), alert: true });
             for (const f of flags) {
               btn.append(document.createTextNode(" "));
               const span = make("span", f.alert ? "way-tag-alert" : "way-tag", `(${f.text})`);
@@ -1722,14 +1728,14 @@
         ];
         if (items.length) {
           el.thingsRow.hidden = false;
-          el.thingsRow.append(make("span", "tray-label", "At hand:"));
+          el.thingsRow.append(make("span", "tray-label", t("flat.at-hand")));
           for (const item of items) {
-            const label = item.offered ? `${item.name} (offered)` : item.name;
+            const label = item.offered ? t("flat.offered", { thing: shown(item.name) }) : shown(item.name);
             const btn = make("button", "thing-btn", label);
             btn.type = "button";
             btn.disabled = busy;
             btn.addEventListener("click", () => {
-              el.input.value = `I take ${item.name}.`;
+              el.input.value = speech("say.take", { thing: shown(item.name) });
               syncTextareaFallback();
               el.input.focus();
               el.input.setSelectionRange(el.input.value.length, el.input.value.length);
@@ -1750,7 +1756,7 @@
         const displayName = p.name || p.words;
         meta.append(make("div", "person-name", displayName));
         if (p.role) {
-          meta.append(make("div", "person-sub", p.role));
+          meta.append(make("div", "person-sub", shown(p.role)));
         } else if (p.name && p.words) {
           meta.append(make("div", "person-sub", p.words));
         }
@@ -1758,7 +1764,7 @@
           meta.append(make("div", "person-faction", p.faction));
         }
         if (p.state) {
-          meta.append(make("div", "person-state", p.state));
+          meta.append(make("div", "person-state", t.label("state", p.state)));
         }
         if (noteText) {
           meta.append(make("div", "person-sub", noteText));
@@ -1801,7 +1807,7 @@
           if (regionData.sentence) opening.append(make("p", "opening-sentence", regionData.sentence));
           const whoLine = regionData.player ? `${regionData.player} \u2014 ${regionData.who}` : regionData.who;
           if (whoLine) opening.append(make("p", "opening-who", whoLine));
-          opening.append(make("p", "opening-how", "Walk by clicking the map, and type to do or say anything."));
+          opening.append(make("p", "opening-how", t("flat.how")));
           el.storyStream.append(opening);
         }
 
@@ -1813,7 +1819,7 @@
           }
           const wrap = make("article", "story-turn");
           if (entry.clock) {
-            wrap.append(make("div", "story-clock", `Day ${entry.clock.day}, ${entry.clock.time} \u00b7 ${entry.clock.part}`));
+            wrap.append(make("div", "story-clock", t("day.turn", { ...entry.clock, part: t.label("part", entry.clock.part) })));
           }
           if (entry.action) {
             wrap.append(make("blockquote", "story-action", entry.action));
@@ -1830,12 +1836,12 @@
           }
           const wrap = make("article", "story-turn");
           if (gameState.clock) {
-            wrap.append(make("div", "story-clock", `Day ${gameState.clock.day}, ${gameState.clock.time} \u00b7 ${gameState.clock.part}`));
+            wrap.append(make("div", "story-clock", t("day.turn", { ...gameState.clock, part: t.label("part", gameState.clock.part) })));
           }
           if (pendingTurn.words) {
             wrap.append(make("blockquote", "story-action", pendingTurn.words));
           }
-          const sign = make("p", "story-pending-sign", `Being told\u2026 ${pendingTurn.seconds}s`);
+          const sign = make("p", "story-pending-sign", t("talk.waiting", { n: pendingTurn.seconds }));
           sign.id = "pending-turn-counter";
           wrap.append(sign);
           el.storyStream.append(wrap);
@@ -1850,7 +1856,7 @@
 
       // --- Dialogs: Person, Journal, Belongings, New Story, Region Map ---
       function openPersonDialog(p) {
-        const title = p.name || p.words || "Stranger";
+        const title = p.name || p.words || t("flat.stranger");
         el.personDialogTitle.textContent = title;
         el.personBody.replaceChildren();
 
@@ -1858,14 +1864,14 @@
         box.append(buildPortrait(p.portrait, true));
 
         const meta = make("div", "person-detail-meta");
-        if (p.role) meta.append(make("p", "person-sub", p.role));
+        if (p.role) meta.append(make("p", "person-sub", shown(p.role)));
         if (p.name && p.words) meta.append(make("p", "person-sub", p.words));
-        if (p.faction) meta.append(make("p", "person-faction", `Faction: ${p.faction}`));
-        if (p.state) meta.append(make("p", "person-state", p.state));
+        if (p.faction) meta.append(make("p", "person-faction", t("flat.faction", { faction: p.faction })));
+        if (p.state) meta.append(make("p", "person-state", t.label("state", p.state)));
         if (meta.childNodes.length) box.append(meta);
 
         const dealsSec = make("div", "ledger-section");
-        dealsSec.append(make("h2", "", "Deals and agreements"));
+        dealsSec.append(make("h2", "", t("flat.deals")));
         if (p.deals?.length) {
           const ul = make("ul", "plain-list");
           for (const d of p.deals) {
@@ -1873,7 +1879,7 @@
           }
           dealsSec.append(ul);
         } else {
-          dealsSec.append(make("p", "empty-note", "No deals made with them yet."));
+          dealsSec.append(make("p", "empty-note", t("flat.no-deals")));
         }
         box.append(dealsSec);
 
@@ -1887,22 +1893,22 @@
 
         // 1. Seen, heard and told (newest first)
         const notesSec = make("section", "ledger-section");
-        notesSec.append(make("h2", "", "Seen, heard and told"));
+        notesSec.append(make("h2", "", t("journal.title")));
         if (gameState.journal?.length) {
           const ul = make("ul", "journal-list");
           for (const j of gameState.journal) {
             const li = make("li", "journal-item");
             const when = make("div", "journal-when");
             const hourStr = `${String(j.hour).padStart(2, "0")}:00`;
-            when.append(document.createTextNode(`Day ${j.day}, ${hourStr} \u00b7 `));
-            when.append(make("span", "journal-how", j.how));
+            when.append(document.createTextNode(t("day.note", { day: j.day, time: hourStr })));
+            when.append(make("span", "journal-how", t.label("how", j.how)));
             li.append(when);
             li.append(make("div", "", j.text));
             ul.append(li);
           }
           notesSec.append(ul);
         } else {
-          notesSec.append(make("p", "empty-note", "Nothing recorded in your journal yet."));
+          notesSec.append(make("p", "empty-note", t("flat.no-notes")));
         }
 
         // 2. Factions known & survey
@@ -1913,11 +1919,11 @@
             const card = make("div", "faction-card");
             const head = make("div", "faction-head");
             head.append(make("span", "faction-name", f.name));
-            head.append(make("span", "faction-feeling", f.feeling));
+            head.append(make("span", "faction-feeling", t.label("feeling", f.feeling)));
             card.append(head);
 
             const wishText = f.wish
-              ? `Want: ${f.wish}`
+              ? t("flat.want", { wish: f.wish })
               : regionData.choice.unknown;
             card.append(make("p", "faction-wish", wishText));
 
@@ -1926,12 +1932,12 @@
             facSec.append(card);
           }
         } else {
-          facSec.append(make("p", "empty-note", "You have not heard of any factions yet."));
+          facSec.append(make("p", "empty-note", t("flat.no-factions")));
         }
 
         // 3. People met (including people standing here now + met elsewhere)
         const metSec = make("section", "ledger-section");
-        metSec.append(make("h2", "", "People met"));
+        metSec.append(make("h2", "", t("flat.met")));
         const seenKeys = new Set();
         const allMet = [];
         for (const p of gameState.people || []) {
@@ -1949,11 +1955,11 @@
         if (allMet.length) {
           const grid = make("div", "met-grid");
           for (const { person, here } of allMet) {
-            grid.append(buildPersonCard(person, here ? "Here now" : ""));
+            grid.append(buildPersonCard(person, here ? t("flat.here-now") : ""));
           }
           metSec.append(grid);
         } else {
-          metSec.append(make("p", "empty-note", "You have met nobody yet."));
+          metSec.append(make("p", "empty-note", t("flat.nobody-met")));
         }
 
         el.journalBody.append(notesSec, facSec, metSec);
@@ -1963,17 +1969,17 @@
         el.belongingsBody.replaceChildren();
         if (!gameState) return;
         const sec = make("section", "ledger-section");
-        sec.append(make("h2", "", "Carried with you"));
-        if (gameState.purse) sec.append(make("p", "", `Money: ${gameState.purse.words}${gameState.bank?.n ? `, and ${gameState.bank.words} in the ${gameState.bank.what}` : ""}`));
-        if (gameState.skills?.list.length) sec.append(make("p", "", `Good at: ${gameState.skills.list.map((s) => `${s.name} (${s.level})`).join(", ")}`));
+        sec.append(make("h2", "", t("flat.carried")));
+        if (gameState.purse) sec.append(make("p", "", gameState.bank?.n ? t("flat.money-safe", { sum: gameState.purse.words, kept: gameState.bank.words, place: shown(gameState.bank.what) }) : t("flat.money", { sum: gameState.purse.words })));
+        if (gameState.skills?.list.length) sec.append(make("p", "", t("flat.good", { skills: gameState.skills.list.map((s) => `${s.name} (${t.label("level", s.level)})`).join(", ") })));
         if (gameState.carried?.length) {
           const ul = make("ul", "plain-list");
           for (const item of gameState.carried) {
-            ul.append(make("li", "carried-item", item));
+            ul.append(make("li", "carried-item", shown(item)));
           }
           sec.append(ul);
         } else {
-          sec.append(make("p", "empty-note", "Your pockets and hands are empty."));
+          sec.append(make("p", "empty-note", t("flat.empty")));
         }
         el.belongingsBody.append(sec);
       }
@@ -1982,9 +1988,9 @@
         el.regionPlaces.replaceChildren();
         if (!gameState) return;
         const buildings = (gameState.map?.buildings || []).filter((b) => b.isNotable);
-        el.regionPlaces.append(make("span", "tray-label", "Walk to known place:"));
+        el.regionPlaces.append(make("span", "tray-label", t("flat.walk-known")));
         if (!buildings.length) {
-          el.regionPlaces.append(make("span", "empty-note", "None known yet."));
+          el.regionPlaces.append(make("span", "empty-note", t("flat.none-known")));
           return;
         }
         const counts = {};
@@ -1992,7 +1998,7 @@
         const seenKind = {};
         for (const b of buildings) {
           seenKind[b.kind] = (seenKind[b.kind] || 0) + 1;
-          const label = counts[b.kind] > 1 ? `${b.kind} (${seenKind[b.kind]})` : b.kind;
+          const label = counts[b.kind] > 1 ? `${shown(b.kind)} (${seenKind[b.kind]})` : shown(b.kind);
           const btn = make("button", "way-btn", label);
           btn.type = "button";
           btn.disabled = busy;
@@ -2372,7 +2378,7 @@
           for (const place of local.places || []) {
             const [px, py] = toScreen(place.at);
             if (px > -40 && px < w + 40 && py > -20 && py < h + 20) {
-              drawHaloText(ctx, place.kind, px, py, "#574330", haloColor);
+              drawHaloText(ctx, shown(place.kind), px, py, "#574330", haloColor);
             }
           }
         }
@@ -2399,13 +2405,13 @@
           }
 
           if (scale >= 1.1) {
-            const tw = ctx.measureText(b.kind).width;
+            const tw = ctx.measureText(shown(b.kind)).width;
             const ly = by - Math.max(10, 4.5 * scale);
             const box = { x0: bx - tw / 2 - 4, x1: bx + tw / 2 + 4, y0: ly - 9, y1: ly + 9 };
             const collides = placedBoxes.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0);
             if (!collides) {
               placedBoxes.push(box);
-              drawHaloText(ctx, b.kind, bx, ly, "#2b1e15", haloColor);
+              drawHaloText(ctx, shown(b.kind), bx, ly, "#2b1e15", haloColor);
             }
           }
         }
@@ -2497,7 +2503,7 @@
             const longSide = vertical ? fd : fw;
             const shortSide = vertical ? fw : fd;
             if (shortSide >= 16) {
-              const label = fitFurnitureText(ctx, f.kind, longSide - 6);
+              const label = fitFurnitureText(ctx, shown(f.kind), longSide - 6);
               if (label) {
                 ctx.save();
                 ctx.translate(fx + fw / 2, fy + fd / 2);
@@ -2552,7 +2558,7 @@
           ctx.lineWidth = 1.8;
           ctx.strokeRect(sx, sy, pw, pd);
 
-          const matchingWays = (gameState.ways || []).filter((way) => way.text.startsWith(`${st.kind},`));
+          const matchingWays = (gameState.ways || []).filter((way) => way.kind === st.kind);
           indoorInteractiveDoors.push({
             kind: st.kind,
             rect: { x0: sx, y0: sy, x1: sx + pw, y1: sy + pd },
@@ -2576,7 +2582,7 @@
           ctx.lineWidth = 1.4;
           ctx.strokeRect(x0, y0, bw, bh);
 
-          const matchingWays = (gameState.ways || []).filter((way) => way.text.startsWith(`${d.kind},`));
+          const matchingWays = (gameState.ways || []).filter((way) => way.kind === d.kind);
           indoorInteractiveDoors.push({
             kind: d.kind,
             rect: { x0: x0 - 4, y0: y0 - 4, x1: x0 + bw + 4, y1: y0 + bh + 4 },
@@ -2593,10 +2599,10 @@
           const cy = r.rect.y + r.rect.d / 2;
           const [sx, sy] = toScreen([cx, cy]);
           if (r.isHere) {
-            drawHaloText(ctx, r.kind, sx, sy - 13, "#6b3e1e", "#fbf3e1");
+            drawHaloText(ctx, shown(r.kind), sx, sy - 13, "#6b3e1e", "#fbf3e1");
             drawPlayerPin(ctx, sx, sy + 5, true);
           } else if (r.rect.w * scale > 44) {
-            drawHaloText(ctx, r.kind, sx, sy, "#594636", "#efe2c9");
+            drawHaloText(ctx, shown(r.kind), sx, sy, "#594636", "#efe2c9");
           }
         }
 
@@ -2604,7 +2610,7 @@
         ctx.font = `600 14px ${fontFam}`;
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        drawHaloText(ctx, `${inside.kind[0].toUpperCase()}${inside.kind.slice(1)} \u2014 ${inside.floor}`, 12, 10, "#2b1e15", "#eadcc1");
+        drawHaloText(ctx, t("flat.floor", { place: shown(inside.kind), floor: t.label("floor", inside.floor) }), 12, 10, "#2b1e15", "#eadcc1");
       }
 
       // --- Local Map Hover & Click ---
@@ -2631,21 +2637,21 @@
           for (const item of indoorInteractiveDoors) {
             if (sx >= item.rect.x0 && sx <= item.rect.x1 && sy >= item.rect.y0 && sy <= item.rect.y1) {
               if (item.way) {
-                const status = item.way.state !== "open" ? ` (${item.way.state})` : "";
-                return { type: "way", way: item.way, label: `Go through: ${item.way.text}${status}` };
+                const status = item.way.state !== "open" ? ` (${t.label("state", item.way.state)})` : "";
+                return { type: "way", way: item.way, label: `${t("hint.through", { way: told(item.way.text) })}${status}` };
               }
-              return { type: "info", label: item.kind };
+              return { type: "info", label: shown(item.kind) };
             }
           }
           const [wx, wy] = toWorld(sx, sy);
           for (const r of gameState.inside.rooms || []) {
             for (const f of r.furniture || []) {
               if (wx >= f.x && wx <= f.x + f.w && wy >= f.y && wy <= f.y + f.d) {
-                return { type: "info", label: f.kind };
+                return { type: "info", label: shown(f.kind) };
               }
             }
             if (wx >= r.rect.x && wx <= r.rect.x + r.rect.w && wy >= r.rect.y && wy <= r.rect.y + r.rect.d) {
-              return { type: "info", label: r.isHere ? `${r.kind} (you are here)` : r.kind };
+              return { type: "info", label: r.isHere ? t("flat.you-here", { place: shown(r.kind) }) : shown(r.kind) };
             }
           }
           return null;
@@ -2658,7 +2664,7 @@
             return {
               type: "mark",
               building: badge.building,
-              label: `At the ${badge.building.kind}: ${notes}`
+              label: t("flat.mark", { place: shown(badge.building.kind), notes })
             };
           }
         }
@@ -2670,22 +2676,20 @@
         for (const b of gameState.map?.buildings || []) {
           const [bsx, bsy] = toScreen(b.at);
           if (pointInPoly([wx, wy], b.corners) || Math.hypot(sx - bsx, sy - bsy) <= 9) {
-            const markSuffix = b.marks?.length ? ` \u2014 Mark: ${b.marks.join("; ")}` : "";
             return {
               type: "building",
               building: b,
-              label: `Walk to the ${b.kind}${markSuffix}`
+              label: t(b.marks?.length ? "flat.walk-to-mark" : "flat.walk-to", { place: shown(b.kind), notes: b.marks?.join("; ") })
             };
           }
         }
 
         // 3. Open ground
         const dist = Math.round(Math.hypot(wx - gameState.at[0], wy - gameState.at[1]));
-        const dir = dist >= 2 ? ` ${compassWord(gameState.at, [wx, wy])}` : "";
-        return {
+                return {
           type: "ground",
           at: [Math.round(wx * 10) / 10, Math.round(wy * 10) / 10],
-          label: dist < 2 ? "Stand here" : `Walk here (${dist} m${dir})`
+          label: dist < 2 ? t("flat.stand") : t("flat.walk-here", { n: dist, where: t.label("dir", compassWord(gameState.at, [wx, wy])) })
         };
       }
 
@@ -3079,12 +3083,12 @@
 
           regBuildingsHit.push({ sx: bx, sy: by, building: b });
 
-          const tw = ctx.measureText(b.kind).width;
+          const tw = ctx.measureText(shown(b.kind)).width;
           const ly = by + 13;
           const box = { x0: bx - tw / 2 - 3, x1: bx + tw / 2 + 3, y0: ly - 8, y1: ly + 8 };
           if (!labelBoxes.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) {
             labelBoxes.push(box);
-            drawHaloText(ctx, b.kind, bx, ly, "#3b2414", "#f8efd9");
+            drawHaloText(ctx, shown(b.kind), bx, ly, "#3b2414", "#f8efd9");
           }
         }
 
@@ -3132,7 +3136,7 @@
           }
           const b = hitRegionBuilding(sx, sy);
           if (b) {
-            el.regHover.textContent = `Walk to the ${b.kind}`;
+            el.regHover.textContent = t("flat.walk-to", { place: shown(b.kind) });
             el.regHover.hidden = false;
             el.regionCanvas.classList.toggle("is-pointer", !busy);
           } else {
@@ -3204,7 +3208,7 @@
         }
         const parsed = Number(raw);
         if (!Number.isInteger(parsed) || parsed < 1 || parsed > 999999) {
-          el.newError.textContent = "A seed is a whole number from 1 to 999999.";
+          el.newError.textContent = t("flat.no-seed");
           el.newError.hidden = false;
           return;
         }
@@ -3246,7 +3250,7 @@
         if (busy) return;
         const words = el.input.value;
         if (!words.trim()) {
-          showError("Say or do something first.");
+          showError(t("flat.say-first"));
           el.input.focus();
           return;
         }
@@ -3279,11 +3283,9 @@
         try {
           const [regRes, stateRes] = await Promise.all([fetch("/region"), fetch("/state")]);
           const [regJson, stateJson] = await Promise.all([regRes.json(), stateRes.json()]);
-          if (!regRes.ok || regJson?.error) throw new Error(regJson?.error || "Could not load region.");
-          if (!stateRes.ok || stateJson?.error) throw new Error(stateJson?.error || "Could not load state.");
-          regionData = regJson;
-          regBounds = computeRegionBounds();
-          if (regionData.name) document.title = regionData.name;
+          if (!regRes.ok || regJson?.error) throw new Error(told(regJson));
+          if (!stateRes.ok || stateJson?.error) throw new Error(told(stateJson));
+          await takeRegion(regJson);
           applyState(stateJson, { scrollStory: !reducedMotion() });
           if (stateJson.isBusy) {
             setBusy(true, null);
@@ -3295,7 +3297,7 @@
           }
           el.input.focus({ preventScroll: true });
         } catch (err) {
-          showError(err.message || "Could not connect to the village server.");
+          showError(err.message || t("flat.no-server"));
         }
       }
 

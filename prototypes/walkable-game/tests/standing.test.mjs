@@ -20,7 +20,7 @@ test("the clever read a faction exactly, others roughly, and the dull hardly at 
   assert.equal(at(5, 1).feeling, at(5, 3).feeling, "how much is not given away");
   assert.equal(at(2, 1).feeling, at(2, -1).feeling);
   assert.notEqual(at(2, 3).feeling, at(2, -3).feeling, "love and hate show to anybody");
-  assert.equal(insight(withWits(7)), null); assert.match(insight(withWits(5)), /rough idea/); assert.match(insight(withWits(2)), /notice little/);
+  assert.equal(insight(withWits(7)), null); assert.match(String(insight(withWits(5))), /rough idea/); assert.match(String(insight(withWits(2))), /notice little/);
 });
 
 test("somebody who has been warned knows it, whatever their Wits", () => {
@@ -73,7 +73,7 @@ test("an older save learns its quarrels from what was already told", () => {
 const TOWNS = ["Ash", "Birch", "Cedar", "Dogwood", "Elm"], places = { Ash: "Northshire", Birch: "Northshire", Cedar: "Northshire", Dogwood: "Southshire", Elm: "Southshire", Northshire: "Realm", Southshire: "Realm", Realm: "Galaxy" };
 const make = (name, where, enemy) => ({ name, where, enemy, goal: "hold", members: [], target: "x", why: "w", grudge: `${enemy} did it.`, survey: "s", sign: "s" });
 const factions = [...TOWNS.flatMap((t) => [make(`${t} One`, t, `${t} Two`), make(`${t} Two`, t, `${t} One`)]), make("Shire League", "Northshire", "Crown"), make("Crown", "Realm", "Shire League"), make("Star Fleet", "Galaxy", "Crown"), { ...make("Old Night", undefined, "Crown"), where: undefined }];
-const world = (here) => ({ data: { factions, places, here }, story: content.story, person: () => null, S: { stats: { might: 5, wits: 8, charm: 5, guile: 5 }, wounds: 0, survey: {}, letters: [], deals: [], carried: [], masks: {}, factions: Object.fromEntries(factions.map((f) => [f.name, { feel: 0, came: {} }])), known: { factions: factions.map((f) => f.name), wishes: [], members: [], hearts: [], people: [], quarrels: [] } } });
+const world = (here) => ({ data: { factions, places, here }, story: content.story, person: () => null, named: (kind) => kind, S: { stats: { might: 5, wits: 8, charm: 5, guile: 5 }, wounds: 0, survey: {}, letters: [], deals: [], carried: [], masks: {}, factions: Object.fromEntries(factions.map((f) => [f.name, { feel: 0, came: {} }])), known: { factions: factions.map((f) => f.name), wishes: [], members: [], hearts: [], people: [], quarrels: [] } } });
 
 test("in one town of five, its own factions come first, then the wide ones, and the rest are elsewhere", () => {
   for (const town of TOWNS) {
@@ -95,7 +95,7 @@ test("seeing two sides come to blows explains that they quarrel, and a story wit
 
 test("business with a faction elsewhere is still known", () => {
   const g = world("Ash"); g.S.letters.push({ item: "a note", from: "Elm One", to: "X" }); g.S.carried.push("a note");
-  assert.deepEqual(factionsView(g).find((f) => f.name === "Elm One").business, ["You carry a note"]); assert.match(inBrief(g, "Elm One"), /Undecided/);
+  assert.deepEqual(factionsView(g).find((f) => f.name === "Elm One").business.map(String), ["You carry a note"]); assert.match(String(inBrief(g, "Elm One")), /Undecided/);
 });
 
 test("a world may leave its places out, and is told when they make no sense", () => {

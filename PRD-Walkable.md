@@ -64,6 +64,7 @@ Confirmed with the Commander:
 | Coming back | The place stays. People and small things, such as barrels, may have moved |
 | People | **3D figures** in the world; **one painted portrait each** in conversation |
 | Portrait style | **Illustrated, never realistic.** The genre and tone pick the style |
+| Languages | **English by default, Spanish as an option, room for more.** A story keeps the language its world was made in; the interface has its own, changed at any time |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
 | Models | A Gemini API key may be used, as Familiar does |
@@ -300,7 +301,24 @@ not planned. Anything stronger than bare hands comes from the object's record, n
 | **Learning** | From people, in three lessons on three days, for money, a favour or friendship. Using a skill improves it |
 | **Locks** | Only with the skill and the tools, once a day for each lock. Those who know hide it. Without it, there are still keys and force |
 
-**Making (test N) comes next and leans on these:** a skill such as candle-making has little use until things can be made.
+**Making (test N) comes after the languages (§5.9c) and leans on these:** a skill such as candle-making has little use until things can be made.
+
+### 5.9c Languages
+
+*Agreed with the Commander on 2026-12-26. Step 1 is built in the prototype.* The Commander: "if you started an adventure in English it stays in English."
+
+| Part | Rule |
+| --- | --- |
+| **The story's language** | Chosen when its world is made, and never changed. The telling, what people say, the journal, the names of things and what the player types |
+| **The interface's language** | The player's own choice, at any time. Buttons, headings, help and refusals. It may differ from the story's |
+| **Fixed names** | Everything has one hidden English name in every world, by which code draws, sorts, weighs and saves it, and a name in the story's language beside it |
+| **Sentences** | None in the code: a folder for each language, with its own grammar. A new language is a new folder |
+| **The game master** | Is always briefed in English, and tells in the story's language |
+| **Spanish** | As spoken in Mexico; the interface says "tú" |
+
+**Step 1, built:** the interface in both languages, every sentence code tells in both, and fixed names. **Step 2, with world creation:** the question itself; a world written
+in Spanish, with both names for each thing, those agy invents in play included; agy telling in Spanish; and, for each language, the rules that read words: sums, promises, threats and
+offers in what the player types, and secrets, compass words and slips by liars in what agy writes. **Those last are the risk:** a weak check lets a liar give themselves away.
 
 ### 5.10 Companions, and Old Barnaby's kick
 
@@ -547,6 +565,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |
 | **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |
+| **S · The languages** | Does a story hold together in Spanish? | Step 1: a made-up language shows no English left in what code tells. Step 2: a new world plays 30 turns in Spanish; code finds no secret let out in either language; the Commander reads ten turns and says they sound right | **Step 1's code part passed on 2026-12-26.** Step 2 about five turns, then the Commander's ten |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -563,6 +582,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 
 **Order: E, then F, then G.** E comes first because it is nearly free, and F means nothing without it.
 
+**Languages before N** (the Commander, 2026-12-26): each new feature adds sentences, so it gets dearer the longer it waits. From here on, every feature is written in both.
 **If E fails,** the builder is fixed and E is run again: it is ordinary code.
 **R can come any time after Q,** since feelings must be made for a new story's people as well.
 **Every rule must serve new stories, not this one** (the Commander, 2026-12-26). What belongs to one story lives in its data: who the player is, what they decide, their

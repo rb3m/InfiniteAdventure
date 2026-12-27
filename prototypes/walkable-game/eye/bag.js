@@ -28,17 +28,18 @@ export function sortFaults({ sorts = [], arms = {}, bulky } = {}) {
 /** Every word looked for must be in the name or the description. "keys" finds a key. */
 const isFound = (seek, words) => seek.toLowerCase().split(/\s+/).filter(Boolean).every((w) => words.includes(w.length > 3 ? w.replace(/s$/, "") : w));
 
-export const WAYS = { sort: "By kind", name: "By name", newest: "Newest" };
+export const WAYS = ["sort", "name", "newest"];
 
 /**
- * `carried` is a list of names, the last picked up at the end. Gives [{ name, things: [{ kind, words, n, look }] }],
+ * `carried` is a list of fixed names, the last picked up at the end; `nameOf` gives what a thing is called
+ * in the story, `bareOf` the same without its article, and `language` is the story's, for the order of its letters. Gives [{ name, things: [{ kind, words, n, look }] }],
  * where `name` is empty unless things are grouped by kind.
  */
-export function arrange(carried, { by = "sort", seek = "", known = {}, lookOf = () => null } = {}) {
+export function arrange(carried, { by = "sort", seek = "", known = {}, nameOf = (kind) => kind, bareOf = bare, language = "en", lookOf = () => null } = {}) {
   const things = new Map();
-  for (const kind of [...carried].reverse()) things.set(kind, { kind, words: bare(kind), n: (things.get(kind)?.n ?? 0) + 1, look: lookOf(kind) });
-  const found = [...things.values()].filter((t) => isFound(seek, `${t.kind} ${t.look ?? ""}`.toLowerCase()));
-  if (by !== "newest") found.sort((a, b) => a.words.localeCompare(b.words, "en"));
+  for (const kind of [...carried].reverse()) things.set(kind, { kind, words: bareOf(kind), n: (things.get(kind)?.n ?? 0) + 1, look: lookOf(kind) });
+  const found = [...things.values()].filter((t) => isFound(seek, `${nameOf(t.kind)} ${t.look ?? ""}`.toLowerCase()));
+  if (by !== "newest") found.sort((a, b) => a.words.localeCompare(b.words, language));
   if (by !== "sort") return found.length ? [{ name: "", things: found }] : [];
   return [...(known.sorts ?? []).map((s) => s.name), OTHER].map((name) => ({ name, things: found.filter((t) => sortOf(known, t.kind) === name) })).filter((g) => g.things.length);
 }

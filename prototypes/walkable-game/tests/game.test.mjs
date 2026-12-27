@@ -370,7 +370,7 @@ test("words take nobody anywhere: they ask first, and only for places the player
   await g.turn("I go to the inn", says([{ do: "travel", id: at(inn.id) }]));
   assert.deepEqual(g.S.node.at, start);
   assert.equal(g.S.trip.canGo, false);
-  assert.match(g.S.trip.words, /have not been to the inn yet.*It lies to the/);
+  assert.match(String(view(g).trip.words), /have not been to the inn yet.*It lies to the/);
   await assert.rejects(g.walk({ building: inn.id }), /not been there/);
   // Walking up to the door is enough to have been there.
   goTo(g, inn.id); g.walkTo(start);
@@ -399,7 +399,7 @@ test("words take the player through a door at hand, but not through a far one, a
   const here = g.S.node.at;
   await g.turn("I follow the road", says([{ do: "go", id: road }]));
   assert.deepEqual(g.S.node.at, here);
-  assert.match(g.S.trip.words, /walk that yourself/);
+  assert.match(String(view(g).trip.words), /walk that yourself/);
   goTo(g, inn.id);
   await g.turn("I go into the inn", says([{ do: "go", id: front() }]));
   assert.ok(g.S.node.room, "through the door in front of them");
