@@ -179,7 +179,7 @@ const RULES = {
   },
   receive: ({ g, t, c, S, once }) => {
     const said = String(c.what ?? "").trim().slice(0, 60), what = g.reads.needsNames ? said.toLowerCase() : said;
-    if (t.cls !== "person" || !what) return "receive needs a person's id and what they hand over";
+    if (t.cls !== "person" || g.person(t.name).beast || !what) return "receive needs a person's id and what they hand over";
     const unnamed = isUnnamed(g, what, c.called);
     if (unnamed) return unnamed;
     if (g.thingName && what.toLowerCase().includes(g.thingName.replace(/^(the|a|an) /, ""))) return `${g.thingName} cannot be had that way`;

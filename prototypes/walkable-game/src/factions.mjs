@@ -219,7 +219,7 @@ const WORD_TRAVELS = 2 * HOUR;
 export const answerDue = (g, l) => l.delivered + (8 + random(g.S.seed, "answer", l.to, l.from)() * 10) * HOUR;
 
 /** Everybody with the player who is not of this faction, and so should not hear its business. */
-export const company = (g, faction, who = null) => presentAt(g, g.S.node).filter((n) => n !== who && g.factionOf(n) !== faction);
+export const company = (g, faction, who = null) => presentAt(g, g.S.node).filter((n) => n !== who && g.factionOf(n) !== faction && !g.person(n).beast);
 
 /** Those a faction could send for a fight. Nobody sends somebody who would only be knocked down. */
 const fighters = (g, f) => hands(g, f).filter((n) => mettleOf(g, n) > 0);
@@ -273,7 +273,7 @@ function robberFor(g) {
   if (!story.robbery || S.road?.now || !S.node.at || !isDark(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
-  const at = g.spot(), fit = folkNear(g, at).filter((p) => reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
+  const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
   return fit.length ? rng.pick(fit).name : null;
 }
 

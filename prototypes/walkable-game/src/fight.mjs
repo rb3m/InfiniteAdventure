@@ -130,7 +130,7 @@ const dodges = (g, dice, name) => passes(dice.dodge, bodily(g, "guile"), needOf(
 
 // --- What comes of it ---
 
-const swing = (g, name, isMine, isRobber = false) => { const { S } = g; S.foe = { who: name, faction: isRobber ? null : g.factionOf(name), at: { ...S.node }, until: S.min + FIGHT, isMine, ...(isRobber ? { isRobber } : {}) }; };
+const swing = (g, name, isMine, isRobber = false) => { const { S } = g; S.foe = { who: name, faction: isRobber ? null : g.factionOf(name), at: { ...S.node }, until: S.min + FIGHT, isMine, ...(isRobber ? { isRobber } : {}), ...(g.person(name).isRoad ? { isRoad: true } : {}) }; };
 
 /** Somebody has come for a fight, and has said so. */
 export const squareUp = (g, name, isRobber = false) => { if (isUp(g, name)) swing(g, name, false, isRobber); };

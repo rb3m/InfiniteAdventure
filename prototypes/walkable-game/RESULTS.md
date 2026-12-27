@@ -389,3 +389,12 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Found on the way:** in worlds made from kits, towns further out had five people instead of ten, since the first town had used up the first names. All have ten now, and always somebody at the inn.
 - **The first town is unchanged:** twelve games of 60 moves and the live save came out the same in the old code and the new.
 - **Codex** found twelve faults, among them that a walk back skipped the days a town had missed, and that an answer could be lost by opening another story at the wrong moment; then six smaller ones in the mending. All that matter are mended, with tests, but it has not seen the last round. Left: a side called by one common word, such as "the Rain", may be taken to have been named when the weather is.
+
+## Danger on the way (2026-12-27, about 10 agy calls)
+- **By the violence dial, and measured over 1,000 journeys of an hour for each setting:** never at 0; about every 20 hours on foot at 2, 5 hours at 5, 2 hours at 8 and 45 minutes at 10, with at least 8 hours, 2 hours, 40 and 10 minutes of quiet after each. Night and open country make it likelier, a road less, and there is none in a town or by a house.
+- **Seen before it is met:** somebody or something stands 50 to 95 m ahead (26 to 32 by night), and a line says so. The player may go up to them, go round or turn back. Whoever is let be stays where they are, and is forgotten.
+- **Most only want something.** From one in five (at 2) to one in two (at 10) means harm, and can still be talked round, paid, fought or run from. A beast cannot be paid.
+- **A trip is a walk too:** it may be stopped on the way, and goes on when the player asks again.
+- **Each kit has its own:** four sorts of people and two beasts, in English and Spanish, from a relic pedlar to a stray security drone. Beasts are drawn from a few measures.
+- **Three meetings were played with agy:** a holdup in Spanish that ended in paying, a boar felled with a stoneware cup, and a card player who only wanted his luck back.
+- **Worlds with no dial have none,** Weirford among them.

@@ -54,6 +54,7 @@
  "journal.mark": "At {place:the}: {text}",
  "journal.stopped": "{who} stopped you on the way",
  "road.seen": "{where:cap}, some {n} m off, {who} {doing}.",
+ "road.seen-beast": "{where:cap}, some {n} m off, {who} {doing}.",
  "road.stopped": "You stop where you are.",
  "journal.robber": "{who} tried to rob you",
  "journal.came": "{who} came to find you from {faction}, {text}",

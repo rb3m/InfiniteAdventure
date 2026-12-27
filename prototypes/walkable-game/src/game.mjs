@@ -209,13 +209,14 @@ export class Game {
     const to = this.ground.settle(p), from = this.spot(), minutes = this.ground.minutes(from, to), stop = this.S.node.at || this.S.node.room || this.S.node.yard ? stopOnTheWay(this, from, to, minutes) : null;
     if (!stop) { this.arrive({ at: to }, minutes); return; }
     this.arrive({ at: stop.at }, stop.minutes);
-    if (appear(this, from)) this.asides.push(this.say("road.stopped")); else this.arrive({ at: to }, Math.max(1, minutes - stop.minutes));
+    if (appear(this, from)) { if (stop.minutes < minutes) this.asides.push(this.say("road.stopped")); } else if (stop.minutes < minutes) this.arrive({ at: to }, minutes - stop.minutes);
   }
   bearingTo(from, to) { return bearing(from, to); }
 
   rest(minutes) {
     const { S } = this, before = S.min;
     advance(this, minutes, true);
+    tend(this);
     if (S.min - before >= 360) S.wounds = Math.max(0, S.wounds - 1);
   }
 
@@ -412,6 +413,7 @@ export class Game {
   /** Buys off whoever has come to fight. */
   pay() {
     return this.attempt(() => {
+      if (isBeastly(this)) throw new Refusal("no.they-refuse");
       if (this.trade) return this.payOff();
       const { S, story } = this, s = scene(this), id = s.carried.find((i) => s.ids[i].kind === story.money), to = S.foe && !S.foe.isMine && s.people.find((i) => s.ids[i].name === S.foe.who);
       if (!to) throw new Refusal("no.nobody-fighting");
@@ -423,7 +425,6 @@ export class Game {
   }
 
   payOff() {
-    if (isBeastly(this)) throw new Refusal("no.they-refuse");
     const { foe } = this.S, peace = foe ? peaceOf(this) : 0;
     if (!foe || foe.isMine || !presentAt(this, this.S.node).includes(foe.who)) throw new Refusal("no.nobody-fighting");
     if (!canPayOff(this)) throw new Refusal("no.peace-costs", { sum: pence(this, peace) });

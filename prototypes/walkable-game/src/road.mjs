@@ -54,9 +54,10 @@ function falls(g, slot, at) {
 export function stopOnTheWay(g, from, to, minutes) {
   const { S } = g;
   if (!dialOf(g) || isBusy(S) || !S.isPlaying) return null;
-  for (let slot = Math.floor(S.min / SLOT) + 1; slot * SLOT < S.min + minutes; slot++) {
-    const t = (slot * SLOT - S.min) / minutes, at = g.ground.settle([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]);
-    if (falls(g, slot, at) && placeFor(g, at, to)) return { at, minutes: slot * SLOT - S.min };
+  for (let slot = Math.floor(S.min / SLOT) + 1; slot * SLOT <= S.min + minutes; slot++) {
+    const t = (slot * SLOT - S.min) / minutes, at = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+    // The straight line is not the way they really go, so where it runs through water or a wall there is nobody to be met.
+    if (g.ground.isInRegion(at) && g.ground.isClear(at) && falls(g, slot, at) && placeFor(g, at, to)) return { at, minutes: slot * SLOT - S.min };
   }
   return null;
 }
@@ -87,16 +88,26 @@ function madeUp(g, n) {
   return { isHostile, takes: one.takes ?? null, p: { name, sex, age: rng.pick(["young", "middle", "middle", "old"]), role: one.role, mettle: one.mettle, arms: one.arms ?? null, doing: one.doing, asks: one.wants, wears: one.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: one.hat ?? null, manner: rng.pick(folk.manners), wants: rng.pick(folk.wants), gait: rng.pick(folk.gaits), isRoad: true, no } };
 }
 
+/** Beasts have no names to be remembered by: once one is out of sight, there may be another like it. */
+function sweep(g) {
+  const { S } = g, gone = S.road.people.filter((p) => p.beast && S.road.now?.who !== p.name && !whereIs(g, p.name)).map((p) => p.name);
+  if (gone.length) { for (const n of gone) forget(S, n); S.road = { ...S.road, people: S.road.people.filter((p) => !gone.includes(p.name)) }; }
+}
+const forget = (S, name) => { delete S.people[name]; delete S.masks[name]; delete S.loot[name]; S.met = S.met.filter((x) => x !== name); S.dealings = S.dealings.filter((d) => d.who !== name); };
+
 /** Puts them there, and says what the player sees. */
 export function appear(g, before) {
   const { S } = g, here = S.node.at, road = roadOf(S), ahead = far(before, here) > 0.5 ? [here[0] * 2 - before[0], here[1] * 2 - before[1]] : [here[0] + 1, here[1]], at = placeFor(g, here, ahead);
   if (!at) return false;
+  sweep(g);
   const n = road.n + 1, { p, isHostile, takes } = madeUp(g, n);
+  // Whoever it would have been is about already, so the next throw is for somebody else.
+  S.road = { ...S.road, n };
   if (!p.name || S.people[p.name]) return false;
   S.people[p.name] = { home: null, work: null, hurt: 0, healsAt: 0, post: { node: { at }, until: S.min + STAYS }, owns: null, no: p.no, roams: true };
   S.masks[p.name] = { nature: "plain", heart: null };
-  S.road = { ...road, n, people: [...road.people, p], now: { who: p.name, at, isHostile, takes, isMet: false } };
-  g.asides.push(g.say("road.seen", { where: { label: ["where", `to the ${g.bearingTo(here, at)}`] }, n: Math.round(far(here, at) / 5) * 5, who: strangerWords(g, p), doing: p.doing }));
+  S.road = { ...S.road, people: [...S.road.people, p], now: { who: p.name, at, isHostile, takes, isMet: false } };
+  g.asides.push(g.say(p.beast ? "road.seen-beast" : "road.seen", { where: { label: ["where", `to the ${g.bearingTo(here, at)}`] }, n: Math.round(far(here, at) / 5) * 5, who: strangerWords(g, p), doing: p.doing }));
   return true;
 }
 
@@ -128,7 +139,8 @@ function end(g) {
   const { S } = g, { who } = S.road.now, isKept = S.met.includes(who) || S.known.people.includes(who) || S.people[who].hurt || S.loot[who] || S.purses[who] || S.dealings.some((d) => d.who === who);
   S.road = { ...S.road, last: S.min, now: null, people: isKept ? S.road.people : S.road.people.filter((p) => p.name !== who) };
   if (S.coming?.who === who) S.coming = null;
-  if (!isKept) { delete S.people[who]; delete S.masks[who]; } else if (S.people[who].hurt < 3 && S.people[who].post) S.people[who].post = { ...S.people[who].post, until: Math.min(S.people[who].post.until, S.min + LINGERS) };
+  if (!isKept) forget(S, who);
+  else if (S.people[who].hurt < 3 && S.people[who].post) S.people[who].post = { ...S.people[who].post, until: Math.min(S.people[who].post.until, S.min + LINGERS) };
 }
 export { LINGERS, PACE };
 

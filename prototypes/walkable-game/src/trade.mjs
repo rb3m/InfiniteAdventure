@@ -58,7 +58,7 @@ export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g
 
 // --- Shops ---
 
-const rulesFor = (g, name) => g.trade?.traders[g.person(name).role] ?? null;
+const rulesFor = (g, name) => (g.S.people[name].roams ? null : g.trade?.traders[g.person(name).role] ?? null);
 const feelOf = (g, name) => clamp(g.S.people[name].feel ?? 0, -3, 3);
 
 /** Whether somebody is well, and at their own place of work. */

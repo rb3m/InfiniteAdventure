@@ -218,7 +218,7 @@ The land already sets a town about every 4.5 km. **What is missing is people**, 
 
 ### Danger on the way
 
-Code throws for it, by the violence dial. **A first guess, to be tuned by 1,000 journeys in code:**
+Code throws for it, by the violence dial. **Measured over 1,000 journeys in code on 2026-12-27, and as it was meant to be:**
 
 | Dial | Trouble that could turn violent, on average | Never sooner after the last than |
 | --- | --- | --- |
@@ -264,7 +264,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **3. Kits** *(built 2026-12-27)* | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
 | **4. Creation** *(built 2026-12-27, in English and Spanish; settings other than open land come with step 7)* | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
 | **5. Towns that fill themselves** *(built 2026-12-27)* | People with habits and wishes, sides, and something the matter, written once as the player comes near | U | One a town, and none for three in ten |
-| **6. Danger on the way** | | V | None |
+| **6. Danger on the way** *(built 2026-12-27)* | By the violence dial: people and beasts of the kits, seen from afar, that can be avoided, talked to, paid or fought | V | None |
 | **7. Passages and closed places** | The station | Z | One a zone |
 | **8. The sea, by one's own means** | | W | None |
 
@@ -766,7 +766,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **S · The languages** | Does a story hold together in Spanish? | Step 1: a made-up language shows no English left in what code tells. Step 2: a new world plays 30 turns in Spanish; code finds no secret let out in either language; the Commander reads ten turns and says they sound right | **Step 1's code part passed on 2026-12-26.** Step 2 about five turns, then the Commander's ten |
 | **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Passed by the Commander** on 2026-12-27, after walking to a house past the old edge: "I like it, I think it works." |
 | **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | **Two towns written and three turns played in each on 2026-12-27**, one call and some 26,000 tokens a town. The twenty turns are the Commander's |
-| **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
+| **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | **The part code can answer passed on 2026-12-27.** What it feels like is the Commander's |
 | **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
 | **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | **Code's half passed** (2026-12-27, no model calls): 1,000 games, nobody stopped, chased or stuck. The Commander's turns are still to come |
 | **Y · The kits** | Do mixed worlds hold together? | 200 worlds mixed at random from two kits: nothing without a price, a shape or a place, and test E's promises kept; the Commander looks at five and can tell them apart | **Half passed, 2026-12-27:** the 200 hold together, and the Commander has yet to look at five (`node tests/mixed.mjs`). No model calls |
