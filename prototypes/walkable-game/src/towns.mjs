@@ -15,7 +15,7 @@ const NEAR = 2, QUIET = 0.3, FEWEST = 4;
 /** Whether nothing much goes on in a town. It costs nothing, and not every town is troubled. */
 export const isQuietTown = (g, id) => random(g.S.seed, "quiet town", id)() < QUIET;
 /** A world from before every story had words for all that sides do cannot have any in another town either. */
-const canQuarrel = ({ moves, visits, errand, events, noises }) => ["hold", "grow", "oust"].every((k) => moves?.[k]?.length === 5) && Boolean(visits?.warning && visits.reckoning && errand && events && noises);
+const canQuarrel = ({ moves, visits, errand, events, noises }) => ["hold", "grow", "oust"].every((k) => moves?.[k]?.length === 5 && moves[k].every((s) => s?.text)) && Boolean(visits?.warning && visits.reckoning && errand && events && noises);
 /** The nearest town the player has come close to that nobody has written yet, or null. `given` are those that have been given up. A world made without the game master is never written. */
 export function townWanted(g, given = new Set()) {
   const { wild } = g.ground;

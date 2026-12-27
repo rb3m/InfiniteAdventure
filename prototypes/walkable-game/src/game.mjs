@@ -449,7 +449,7 @@ export class Game {
     if (!this.past.length) throw new Refusal("no.undo");
     this.S = structuredClone(this.past.at(-1));
     this.past = this.past.slice(0, -1);
-    writeIn(this);
+    writeIn(this); wakeTowns(this);
   }
 
   /** Walking costs no model call: through a way out, to a place the player has been before, or to a spot nearby. */

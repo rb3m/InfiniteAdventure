@@ -11,7 +11,7 @@ export const tidy = (x) => x.replace(/\s+/g, " ").trim();
 /** What a world calls things, in its own language. */
 export const wordsOf = (parts) => { const say = storyWords(parts.language?.code ?? DEFAULT); return { say, ...namer(parts.language?.names, say) }; };
 
-/** A side's name has a capital in it, or "the rain" in a telling would be taken for them. */
+/** Nobody's own name begins with an article, so a side's always does, and the two are never taken for each other. A side's name has a capital in it, or "the rain" in a telling would be taken for them. */
 const named = (x) => (/\p{Lu}/u.test(x.replace(/^(The|Los|Las) /, "")) ? x : x.replace(/\S+$/, (w) => w[0].toUpperCase() + w.slice(1)));
 
 /**
@@ -19,11 +19,11 @@ const named = (x) => (/\p{Lu}/u.test(x.replace(/^(The|Los|Las) /, "")) ? x : x.r
  * looked for. `taken` are names no faction may have. Faults go to `no`. Gives { factions, busy }, where `busy` are the members' numbers.
  */
 export function factionsFrom(list, { parts, folk, single, lost = [], taken = [] }, no) {
-  const { full, say, shown } = wordsOf(parts), isTold = say.code !== DEFAULT, used = new Set(), busy = new Set(), titles = new Set(taken.map((x) => x.toLowerCase())), factions = [];
+  const { full, say, shown } = wordsOf(parts), isTold = say.code !== DEFAULT, withArticle = (x) => (isTold || /^the /i.test(x) ? x : `the ${x}`), used = new Set(), busy = new Set(), titles = new Set(taken.map((x) => x.toLowerCase())), factions = [];
   // Either name of a thing will do, and whatever stood beside it in brackets is let go.
   const oneOf = (all, aim) => { const x = bareOf(aim.replace(/ \(.*\)$/, "").trim()); return all.find((k) => [bareOf(k), full(k).toLowerCase(), shown(k).toLowerCase(), ...["bare", "the"].map((f) => say.form(f, full(k)).toLowerCase())].includes(x)) ?? null; };
   for (const f of (Array.isArray(list) ? list : []).filter(isObject).slice(0, MOST_FACTIONS)) {
-    const name = isLine(f.name, 50) ? named(tidy(f.name)) : null, members = Array.isArray(f.members) && f.members.every(Number.isInteger) ? [...new Set(f.members)] : [], wrong = (why) => no(`${name ?? "a faction"} ${why}`), aim = ["string", "number"].includes(typeof f.target) ? String(f.target) : "", n = /^\d+$/.test(aim) ? Number(aim) : 0;
+    const name = isLine(f.name, 50) ? withArticle(named(tidy(f.name))) : null, members = Array.isArray(f.members) && f.members.every(Number.isInteger) ? [...new Set(f.members)] : [], wrong = (why) => no(`${name ?? "a faction"} ${why}`), aim = ["string", "number"].includes(typeof f.target) ? String(f.target) : "", n = /^\d+$/.test(aim) ? Number(aim) : 0;
     if (!name || titles.has(name.toLowerCase())) { wrong("needs a name of its own"); continue; }
     if (isTold && !/^(los|las) /.test(name)) { wrong("needs a name in the plural, beginning with los or las"); continue; }
     if (members.length < 2 || members.length > 3 || members.some((m) => !folk[m - 1] || busy.has(m))) { wrong("needs two or three members who are in no other faction, by number"); continue; }
@@ -31,7 +31,7 @@ export function factionsFrom(list, { parts, folk, single, lost = [], taken = [] 
     if (!target || used.has(target)) { wrong(`wants something that cannot be wanted: ${typeof f.goal === "string" ? f.goal : "?"} ${aim}`); continue; }
     if (!isLine(f.why) || !isLine(f.sign, 120)) { wrong("needs a why and a sign"); continue; }
     used.add(target); titles.add(name.toLowerCase()); members.forEach((m) => busy.add(m));
-    factions.push({ name, goal: f.goal, target: f.goal === "find" ? `the ${bareOf(target)}` : target, members: members.map((m) => folk[m - 1].name), why: tidy(f.why), sign: tidy(f.sign), enemy: typeof f.enemy === "string" ? named(tidy(f.enemy)) : null, grudge: isLine(f.grudge) ? tidy(f.grudge) : null });
+    factions.push({ name, goal: f.goal, target: f.goal === "find" ? `the ${bareOf(target)}` : target, members: members.map((m) => folk[m - 1].name), why: tidy(f.why), sign: tidy(f.sign), enemy: typeof f.enemy === "string" ? withArticle(named(tidy(f.enemy))) : null, grudge: isLine(f.grudge) ? tidy(f.grudge) : null });
   }
   if (busy.size > folk.length / 2) no("more than half of the people are in factions");
   // An enemy is another faction that is really there, with a reason; without one there is none.
