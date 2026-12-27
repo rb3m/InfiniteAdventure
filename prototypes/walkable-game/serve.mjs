@@ -13,6 +13,7 @@ import { ask as askMaster } from "./src/master.mjs";
 import { Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
 import { tradeFaults } from "./src/trade.mjs";
+import { folkFaults } from "./src/casts.mjs";
 import { wildFaults } from "./src/wild.mjs";
 import { makingFaults } from "./src/making.mjs";
 import { skillFaults } from "./src/skills.mjs";
@@ -35,7 +36,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_POR
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD) {
-  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...languageFaults(parts.language)];
+  const parts = Object.fromEntries(await Promise.all(Object.entries(await load(`data/${name}.world.json`)).map(async ([part, path]) => [part, await load(path)]))), wrong = [...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...languageFaults(parts.language)];
   if (wrong.length) throw new Error(`The world "${name}" cannot be played yet:\n- ${wrong.join("\n- ")}`);
   return parts;
 }
@@ -64,7 +65,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   const named = (x) => { if (typeof x !== "string" || !x) throw new Fault(400, "no.name"); return x; };
 
   const sum = (n) => { if (!Number.isInteger(n)) throw new Fault(400, "no.price"); return n; };
-  const seller = (key) => { const n = /^n(\d{1,3})$/.exec(named(key))?.[1]; if (n === undefined) throw new Fault(400, "no.person"); return Number(n); };
+  const seller = (key) => { const n = /^n(\d{1,8})$/.exec(named(key))?.[1]; if (n === undefined) throw new Fault(400, "no.person"); return Number(n); };
 
   const actions = {
     "/turn": async ({ words }) => {
@@ -146,7 +147,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name);
     if (hex) { const l = land(game, `${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return ["application/json", JSON.stringify(l)]; }
     if (Object.hasOwn(FILES, name)) return [name.endsWith(".js") ? "text/javascript" : name.endsWith(".json") ? "application/json" : "text/html", await readFile(join(HERE, FILES[name]))];
-    const face = /^\/portrait\/(\d{1,2})(-hurt)?$/.exec(name), person = face && parts.data.people[+face[1]];
+    const face = /^\/portrait\/(\d{1,8})(-hurt)?$/.exec(name), person = face && game.personAt(+face[1]);
     // Only faces the player has met; asking for another is the same as asking for nothing.
     if (!person || !game.S.met.includes(person.name)) throw new Fault(404, "no.thing");
     try { return ["image/jpeg", await readFile(painter.file(game.seed, person.name, Boolean(face[2])))]; } catch { throw new Fault(404, "no.unpainted"); }

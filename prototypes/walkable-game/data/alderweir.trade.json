@@ -18,6 +18,8 @@
   "dairymaid": { "sells": {"a wedge of hard cheese": 4, "a wooden butter stamp": 1}, "buys": "wooden|comb|thimble|yarn|shirt|spinning top", "till": 20 },
   "shepherd": { "sells": {"a folded wool blanket": 1, "a ball of grey yarn": 3, "an ash shepherd's crook": 1}, "buys": "wool|yarn|shuttle|shirt|bread|cheese|tinder", "till": 24 },
   "woodcutter": { "sells": {"a hawthorn cudgel": 2, "a turned wooden bowl": 2, "a coil of hemp rope": 1, "a billet of seasoned ash": 3}, "buys": "whetstone|hatchet|rope|wooden|tinder|bread", "till": 24 },
+  "baker": { "sells": {"a loaf of brown bread": 6}, "buys": "flour|bread|apple", "till": 30 },
+  "weaver": { "sells": {"a folded wool blanket": 1, "a ball of grey yarn": 4, "a folded linen shirt": 1}, "buys": "wool|yarn|shirt|shuttle", "till": 36 },
   "tollkeeper": { "sells": {"a goose quill": 3, "a small inkhorn": 1, "a stick of red sealing wax": 1}, "buys": "badge|bead|comb|thimble|needle-case|inkhorn|quill|sealing wax|slate|arrowhead|charm|salt cellar|shirt", "till": 90 }
  }
 }

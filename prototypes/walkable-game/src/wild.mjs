@@ -8,6 +8,7 @@ import { ACROSS, box, bridge, centre, groundAt, hexName, insideHex } from "../..
 const STEPS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], ROWS = ACROSS * 0.8660254037844386;
 const smooth = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
 /** How far out the first region still shapes the land, and how many hexes there are to a town. */
+const DAY_WALK = 60;
 const BLEND = 700, CELL = 9, CLEAR = 5, KEPT = 90;
 const WATER = 1, BANK = 2, PATH = 4, SHORE = 0.6, SPOT = 16, LONGEST_BRIDGE = 30;
 const edgeName = (a, b) => [a, b].sort().join("|"), parse = (id) => id.split(",").map(Number);
@@ -27,7 +28,14 @@ export const beside = (id) => { const [q, r] = parse(id); return STEPS.map(([a, 
 const ring = ([q, r], [i, j]) => (Math.abs(q - i) + Math.abs(r - j) + Math.abs(q + r - i - j)) / 2;
 
 /** Names for the towns of a world that has not said how its own sound. */
+const PLAIN_HOUSES = { starts: ["Bird", "Bush", "Clay", "Fern", "Hare", "Hedge", "Pine", "Sand", "Reed", "Stone"], ends: ["brook", "corner", "end", "foot", "gap", "hollow", "ridge", "rise", "side", "top"] }, HOUSES_BY = ["", "Upper ", "Nether ", "Little ", "Old ", "Far "];
 const PLAIN_NAMES = { starts: ["Far", "High", "Low", "New", "Old", "East", "West", "North", "South", "Broad", "Clear", "Green", "White", "Red", "Good", "Long"], ends: ["ford", "ton", "bridge", "stead", "field", "wood", "hill", "water", "gate", "well", "moor", "church"] }, FEWEST = 100;
+
+/** A share of a long list for each place, by where it is, so that no two places anywhere near each other have the same. */
+export function unique(list, [i, j], n = 1) {
+  const shares = Math.max(1, Math.floor(list.length / n)), wide = Math.max(1, Math.floor(Math.sqrt(shares))), high = Math.max(1, Math.floor(shares / wide)), mod = (a, by) => ((a % by) + by) % by, k = mod(i, wide) + mod(j, high) * wide;
+  return list.slice(k * n, k * n + n);
+}
 
 /** Keeps the last few things worked out, by name. Whatever is dropped comes out the same when it is asked for again. */
 class Memo {
@@ -42,7 +50,11 @@ class Memo {
 
 export class Wild {
   /** `home` is the sketch of the first region, and `words` what the world calls things out here. */
-  constructor(recipe, home, words = {}) {
+  constructor(recipe, home, words = {}, spared = null) {
+    /** Kinds of house that somebody at home lives by or quarrels over. None like them stands within a day's walk. */
+    this.spared = spared ?? new Set();
+    // A story from before lone houses had names keeps them as they were, keys and all.
+    this.isNamed = spared !== null;
     Object.assign(this, { recipe, home, words, seed: home.seed, homes: new Set(home.hexes.map((h) => h.id)), levels: new Memo(20_000), plans: new Memo(600), hexes: new Memo(KEPT), roads: new Memo(200), sites: new Memo(400), flows: new Memo(20_000) });
     const end = home.creek[0].points.at(-1), before = home.creek[0].points.at(-2), run = far(end, before) || 1, on = [end[0] + (end[0] - before[0]) / run, end[1] + (end[1] - before[1]) / run];
     /** Where the first region's creek leaves it, which is fixed: the hex it runs into, and how high the water stands there. */
@@ -149,8 +161,13 @@ export class Wild {
     // Every name is used once before any is used again, so that no two towns within some days' walk share one, or the keys to it.
     const { starts, ends } = this.words.towns ?? PLAIN_NAMES, taken = new Set(this.near.names.values());
     this.names ??= random(this.seed, "town names").shuffle(starts.flatMap((a) => ends.map((b) => `${a}${b}`))).filter((n) => !taken.has(n));
-    const wide = Math.max(1, Math.floor(Math.sqrt(this.names.length))), high = Math.max(1, Math.floor(this.names.length / wide)), [i, j] = this.cellOf(id), mod = (n, by) => ((n % by) + by) % by;
-    return this.names[mod(i, wide) + mod(j, high) * wide];
+    return unique(this.names, this.cellOf(id))[0];
+  }
+  /** A lone house goes by the name of the place it stands at. */
+  houseName(id, n) {
+    const { starts, ends } = this.words.houses ?? PLAIN_HOUSES;
+    this.houses ??= random(this.seed, "house names").shuffle(starts.flatMap((a) => ends.map((b) => `${a}${b}`)));
+    return `${HOUSES_BY[Math.min(n, HOUSES_BY.length - 1)]}${unique(this.houses, parse(id))[0]}`;
   }
   cellOf(id) { const [q, r] = parse(id); return [Math.round(q / CELL), Math.round(r / CELL)]; }
   isTown(id) { return this.site(...this.cellOf(id)) === id; }
@@ -253,13 +270,13 @@ export class Wild {
         if (!made.tracks.some((t) => t.bridges.some((b) => far(b.from, b.to) > LONGEST_BRIDGE))) break;
       }
       const town = plan.kind === "town" ? this.townName(id) : null;
-      for (const b of made.buildings) Object.assign(b, { isWild: true, town, seed: made.seed });
+      for (const b of made.buildings) Object.assign(b, { isWild: true, town, seed: made.seed, own: town || !this.isNamed ? null : this.houseName(id, made.buildings.indexOf(b)) });
       return { ...plan, built: made };
     });
   }
   /** A single house of a rarer sort stands here and there in the wild, as it does in the first region. */
   built({ id, kind }) {
-    const spec = this.recipe.kinds[kind], rng = random(this.seed, "only", id), ones = (spec?.buildings ?? []).map((b, i) => (b.how_many === "one" ? i : -1)).filter((i) => i >= 0);
+    const spec = this.recipe.kinds[kind], rng = random(this.seed, "only", id), ones = (spec?.buildings ?? []).map((b, i) => (b.how_many === "one" ? i : -1)).filter((i) => i >= 0 && !(this.spared.has(spec.buildings[i].kind) && ring(parse(id), [0, 0]) < DAY_WALK));
     return { spec, only: kind !== "town" && ones.length && rng() < 0.12 ? [rng.pick(ones)] : [] };
   }
 

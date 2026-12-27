@@ -40,7 +40,7 @@ export function lieAbout(g, name, e) {
   if (g.S.masks[name].nature !== "false" || !e.faction || e.faction !== trueSide(g, name) || e.secret) return null;
   if (g.S.lies.some((l) => l.who === name && l.event === e.n)) return null;
   // Their enemy first. Never the side that was wronged: nobody would believe that it did it to itself.
-  const mine = g.faction(e.faction), blamed = [g.faction(mine.enemy), ...g.data.factions].find((f) => f && f !== mine && f.name !== g.factionOf(e.about) && f.members.some((n) => n !== name));
+  const mine = g.faction(e.faction), blamed = [g.faction(mine.enemy), ...g.castOf(name).factions].find((f) => f && f !== mine && f.name !== g.factionOf(e.about) && f.members.some((n) => n !== name));
   const culprit = blamed?.members.find((n) => n !== name);
   if (!culprit) return null;
   const swap = { [e.who]: culprit, [e.faction]: blamed.name, [blamed.name]: e.faction, [culprit]: e.who };

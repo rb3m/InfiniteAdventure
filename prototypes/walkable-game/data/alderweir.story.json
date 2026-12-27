@@ -10,7 +10,8 @@
  "folk": {
   "strong": "blacksmith|woodcutter|charcoal burner|tanner",
   "arms": { "blacksmith": "a forging hammer", "woodcutter": "a woodcutter's hatchet", "miller": "a heavy fire iron" },
-  "sent": "a hawthorn cudgel"
+  "sent": "a hawthorn cudgel",
+  "roving": "shepherd|woodcutter|charcoal burner|turf cutter|tollkeeper|carter"
  },
  "called": "the surveyor",
  "home": "parish",

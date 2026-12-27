@@ -40,7 +40,7 @@ export function memories(g, name, words = "") {
   const strong = turns.filter((t) => isStrong(t, name)), lately = turns.slice(-LATELY).filter((t) => S.min - t.min < STALE), rest = turns.filter((t) => !strong.includes(t) && !lately.includes(t));
   const back = rest.map((t) => ({ t, n: score(t) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || b.t.min - a.t.min).slice(0, BROUGHT_BACK).map((x) => x.t);
   // Turns from before anything was marked: those that were about them, and about nobody else before all, stand in for the strong ones.
-  const others = g.data.people.filter((p) => p.name !== name).map((p) => firstName(p.name)), crowd = (t) => others.filter((n) => t.gist.includes(n)).length;
+  const others = g.castOf(name).people.filter((p) => p.name !== name).map((p) => firstName(p.name)), crowd = (t) => others.filter((n) => t.gist.includes(n)).length;
   const old = rest.filter((t) => !t.strong && !back.includes(t) && t.gist.toLowerCase().includes(first)).map((t) => ({ t, n: crowd(t) })).sort((a, b) => a.n - b.n || b.t.min - a.t.min).slice(0, UNMARKED).map((x) => x.t);
   const talks = [...new Set([...strong, ...lately, ...back, ...old])].map((t) => ({ min: t.min, text: `${isStrong(t, name) ? "(made a strong impression) " : ""}${t.gist}` }));
   return [...facts, ...talks].sort((a, b) => a.min - b.min).map((m) => `${when(m.min)}: ${m.text}`);

@@ -18,11 +18,11 @@ export const REACH = 6;
 const WINDING = 1.25, SIXTEEN = Array.from({ length: 16 }, (_, k) => [Math.cos((k * Math.PI) / 8), Math.sin((k * Math.PI) / 8)]);
 
 /** Beyond this the numbers themselves grow coarse. It is a walk of some weeks. */
-const WORLD = 2_000_000, NEARBY = 60, SHORE = 0.12, OUTLYING = 400;
+const WORLD = 2_000_000, NEARBY = 60, SHORE = 0.12;
 
 export class Ground {
   /** `words` is what the world calls the land beyond its first region. */
-  constructor(recipe, seed, words = {}) {
+  constructor(recipe, seed, words = {}, spared = null) {
     this.recipe = recipe;
     this.world = new World(recipe, seed);
     this.hexes = this.world.sketch.hexes.map((h) => ({ ...h, built: this.world.hex(h.id) }));
@@ -35,7 +35,7 @@ export class Ground {
     this.creek = this.world.sketch.creek.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width })));
     this.streams = this.world.sketch.creek;
     this.words = words;
-    this.wild = new Wild(recipe, this.world.sketch, words);
+    this.wild = new Wild(recipe, this.world.sketch, words, spared);
     this.heights = new Heights(this);
     this.byId = new Map(this.buildings.map((b) => [b.id, b]));
     this.insides = new Map(); this.surroundings = new Map();
@@ -67,8 +67,6 @@ export class Ground {
     if (isHome) return own;
     return { ...own, look: said?.look ?? own?.look ?? "Open water.", name: hex.kind === "town" ? this.wild.townName(hex.id) : said?.name ?? "the wild country" };
   }
-  /** Whether a spot is so far outside the first region that none of its people would come there. */
-  isFarOut(p) { return this.wild.outBy(p) > OUTLYING; }
 
   building(id) { const own = id.split("/")[0], home = this.byId.get(own); if (home) return home; const at = own.split(":")[1] ?? ""; return isHexName(at) && !this.wild.isHome(at) ? this.wild.hex(at).built.buildings.find((b) => b.id === own) : undefined; }
   /** Rooms and doors. Out in the wild they are worked out from the house itself, and the last few are kept. */
@@ -80,7 +78,7 @@ export class Ground {
   links(b) { return this.insideOf(b).links; }
   rooms(b) { return this.insideOf(b).rooms; }
   /** What a house goes by where there may be another like it in the next town. */
-  nameOf(b) { return b.town ? `${b.kind} in ${b.town}` : b.kind; }
+  nameOf(b) { return b.town ? `${b.kind} in ${b.town}` : b.own ? `${b.own} ${b.kind}` : b.kind; }
   room(id) { return this.rooms(this.building(id)).find((r) => r.id === id); }
   yard(id) { return this.yards.find((y) => y.id === id) ?? this.hex(id.split(":")[1]).built.yards.find((y) => y.id === id); }
   /** The way into a yard from the open. */

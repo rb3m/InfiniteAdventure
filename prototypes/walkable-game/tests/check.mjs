@@ -14,6 +14,9 @@ import { look, view } from "../src/view.mjs";
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 export const content = Object.fromEntries(Object.entries(load("../data/alderweir.world.json")).map(([part, path]) => [part, load(`../${path}`)]));
 
+/** Sends somebody as the game does, to a player who was seen just now, and has them there at once: for tests of why people come, not how. */
+export function callAtOnce(g) { const { S } = g; S.sent = null; for (const p of Object.values(S.people)) p.errand = null; S.lastSeen = { at: g.spot(), min: S.min }; g.meetAtOnce(); }
+
 /** What is broken now, in words. An empty list is a pass. */
 export function faults(g) {
   const { S, ground } = g, out = [], say = (ok, text) => { if (!ok) out.push(text); };
@@ -28,11 +31,13 @@ export function faults(g) {
     say(e.who === "you" || g.factionOf(e.who) === e.faction, `event ${e.n} was done by somebody from another faction`);
     say(!/undefined|null|NaN|\[object/.test(e.text), `event ${e.n} reads badly: ${e.text}`);
   });
-  for (const m of S.marks) say(ground.byId.has(m.building) && (!m.room || ground.building(m.room).id === m.building), "a mark is nowhere");
+  for (const m of S.marks) say(Boolean(ground.building(m.building)) && (!m.room || ground.building(m.room).id === m.building), "a mark is nowhere");
   for (const f of g.data.factions) { const s = S.factions[f.name]; say(s.progress >= 0 && s.progress <= STEPS + 1 && Math.abs(s.feel) <= 3, `${f.name} have an impossible record`); }
   // The lost thing is in exactly one place.
   const lying = [...Object.values(S.loose).flat(), ...Object.values(S.boxes).flatMap((b) => b.things)].filter((t) => t === g.thingName).length, carried = S.carried.filter((t) => t === g.thingName).length;
   if (S.thing) say(lying + carried + (S.thing.holder && S.thing.holder !== "you" ? 1 : 0) + (!S.thing.found && !S.thing.holder ? 1 : 0) === 1, "the lost thing is in no place, or in several");
+  say(!S.sent || (!S.coming || S.coming.hushed), "somebody is on the way and here at once"); say(Object.entries(S.people).filter(([, p]) => p.errand).every(([n]) => S.sent?.who === n), "somebody walks an errand nobody sent them on");
+  const numbers = g.data.people.map((p) => g.numberOf(p.name)); say(new Set(numbers).size === numbers.length && g.data.people.every((p) => g.personAt(g.numberOf(p.name)) === p), "two people go by one number");
   if (S.foe) say(S.people[S.foe.who]?.hurt < 3 && presentAt(g, S.node).includes(S.foe.who), "somebody who is not here is fighting the player");
   say(armful(g).has <= armful(g).limit, "the player carries more than they can");
   say(!S.stats || !sheetFault(S.stats), "the player's stats are impossible");

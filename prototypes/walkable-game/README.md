@@ -20,6 +20,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/wild.mjs`, `data/alderweir.wild.json` | The land beyond the first region, which never ends, a hex at a time; and what this world calls things out there |
 | `src/people.mjs` | Where everybody is by the clock, and what each would know |
 | `src/heights.mjs` | How high the ground is, with level places for houses and bridges, and what a hill hides |
+| `src/casts.mjs`, `data/alderweir.folk.json` | Which people and factions belong to which town, and the plain folk of towns nobody has written |
 | `src/routes.mjs` | The way somebody walks from one door to another |
 | `src/factions.mjs` | Moves, dice, news, and who comes to find you |
 | `src/scene.mjs` | The briefing: everything true where you stand |

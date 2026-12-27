@@ -5,7 +5,8 @@ import { lerp } from "../../walkable-tests/world/src/geometry.js";
 const APART = 8, JOIN = 14, STEP = 2;
 
 export class Routes {
-  constructor(ground) { Object.assign(this, { ground, known: new Map() }); }
+  /** `ways` are the roads and tracks of one town, or all those of the first region. */
+  constructor(ground, ways = ground.ways) { Object.assign(this, { ground, ways, known: new Map() }); }
 
   /** Whether one can walk straight from a to b. */
   isOpen(a, b) { const n = Math.ceil(far(a, b) / STEP); for (let i = 1; i < n; i++) if (!this.ground.isClear(lerp(a, b, i / n))) return false; return true; }
@@ -14,7 +15,7 @@ export class Routes {
   get web() {
     if (this.made) return this.made;
     const nodes = [], links = [], join = (i, j) => { const d = far(nodes[i], nodes[j]); links[i].push([j, d]); links[j].push([i, d]); };
-    for (const w of this.ground.ways) w.points.forEach((p, i) => {
+    for (const w of this.ways) w.points.forEach((p, i) => {
       const n = i ? Math.max(1, Math.ceil(far(w.points[i - 1], p) / APART)) : 1;
       for (let k = 1; k <= n; k++) { nodes.push(i ? lerp(w.points[i - 1], p, k / n) : [...p]); links.push([]); if (i) join(nodes.length - 1, nodes.length - 2); }
     });

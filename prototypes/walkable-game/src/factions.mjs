@@ -1,12 +1,13 @@
 // What factions do when nobody is asking. Code picks a move, rolls for it, and writes down what
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { far } from "./ground.mjs";
+import { far, PACE } from "./ground.mjs";
 import { mettleOf } from "./fight.mjs";
 import { fill } from "./story.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
+import { castsOf, folkNear } from "./casts.mjs";
 import { isDark } from "./scene.mjs";
-import { DAY, firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
+import { DAY, firstName, hourOf, presentAt, send, setOut, spotOf, stopThere, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
 export const PATIENCE = 3;
@@ -39,7 +40,7 @@ export function wishOf(g, f) {
 
 /** The building a faction is concerned with, if its goal has one. */
 export function targetOf(g, f) {
-  if (f.goal === "hold" || f.goal === "grow") return g.ground.ofKind(f.target)[0];
+  if (f.goal === "hold" || f.goal === "grow") return g.castOf(f.name).ofKind(f.target)[0];
   if (f.goal === "oust") return g.ground.building(g.S.people[f.target].work);
   return g.ground.building(g.S.factions[f.name].order[g.S.factions[f.name].progress % SEARCHED]);
 }
@@ -74,7 +75,7 @@ export function record(g, e) {
 function hands(g, f) {
   if (!f) return [];
   const here = presentAt(g, g.S.node);
-  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && g.S.coming?.who !== n);
+  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
 }
 
 function hurtSomebody(g, name, by) {
@@ -84,7 +85,7 @@ function hurtSomebody(g, name, by) {
 }
 
 function takeStep(g, f, x, rng) {
-  const { S, ground, data } = g, state = S.factions[f.name], b = targetOf(g, f), who = f.goal === "oust" ? f.target : occupant(g, b, f.members);
+  const { S, ground } = g, state = S.factions[f.name], b = targetOf(g, f), who = f.goal === "oust" ? f.target : occupant(g, b, f.members);
   send(g, x, { at: ground.door(b) }, STAY);
   const base = { faction: f.name, who: x, building: b.id };
   // Somebody who serves another side sees to it that more goes wrong.
@@ -95,8 +96,8 @@ function takeStep(g, f, x, rng) {
     record(g, { ...base, kind: "failed", loud: true, about: who, text: `${S.people[x].work === b.id ? fill(say.failedAtWork, words) : `${fill(say.failed, words)}${who && who !== x ? fill(say.failedBy, { who }) : ""}`}${isHurt ? say.failedHurt : ""}` });
     return;
   }
-  const refuge = ground.buildings.find((h) => g.story.refuges.includes(h.kind) && h.id !== b.id && !occupant(g, h)) ?? ground.building(S.people[x].home);
-  const neighbour = rng.pick(data.people.filter((p) => !f.members.includes(p.name)))?.name ?? x;
+  const refuge = g.castOf(f.name).buildings.find((h) => g.story.refuges.includes(h.kind) && h.id !== b.id && !occupant(g, h)) ?? ground.building(S.people[x].home);
+  const neighbour = rng.pick(g.castOf(f.name).people.filter((p) => !f.members.includes(p.name)))?.name ?? x;
   const step = stepOf(g, f.goal, state.progress, { x, b: the(b), f: f.name, who, sign: f.sign, neighbour, to: the(refuge) });
   state.progress++;
   record(g, { ...base, kind: "step", ...step, text: step.text });
@@ -134,9 +135,11 @@ function brawl(g, f, x, enemy, rng) {
 
 /** One faction's turn to act. Called by the clock every two hours, in rotation. */
 export function move(g, slot) {
-  if (!g.data.factions.length) return;
-  const { S, data } = g, rng = random(S.seed, "move", slot), f = data.factions[slot % data.factions.length], state = S.factions[f.name], hour = hourOf(S.min);
-  const isNight = hour >= 22 || hour < 6, free = hands(g, f), enemy = data.factions.find((o) => o.name === f.enemy);
+  for (const c of castsOf(g).all) if (c.factions.length) moveIn(g, slot, c);
+}
+function moveIn(g, slot, { id, isHome, factions }) {
+  const { S } = g, rng = isHome ? random(S.seed, "move", slot) : random(S.seed, "move", slot, id), f = factions[slot % factions.length], state = S.factions[f.name], hour = hourOf(S.min);
+  const isNight = hour >= 22 || hour < 6, free = hands(g, f), enemy = factions.find((o) => o.name === f.enemy);
   if (!free.length || (isNight && f.goal !== "find")) return;
   const x = rng.pick(free), isGoalOpen = !state.done && (f.goal === "find" ? state.progress < SEARCHED : S.people[f.target]?.hurt !== 4);
   const weights = [["goal", isGoalOpen ? 6 : 0], ["brawl", !isNight && hands(g, enemy).length ? 1.2 : 0], ["rest", 1]];
@@ -151,14 +154,14 @@ export function move(g, slot) {
  * for, and somebody may see it. A liar passes on what the player confided. These are real events, so they can be found out.
  */
 export function serve(g, slot) {
-  const { S, data } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && S.coming?.who !== n;
+  const { S } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && S.coming?.who !== n && S.sent?.who !== n;
   for (const x of Object.keys(S.masks).filter((n) => isDouble(g, n) && isFree(n))) {
     const rng = random(S.seed, "meeting", slot, x), theirs = g.faction(S.masks[x].heart).members.filter(isFree);
     if (hour < 20 || hour > 22 || !theirs.length || rng() > 0.45) continue;
     const y = rng.pick(theirs), known = [x, ...g.faction(S.masks[x].heart).members, ...g.faction(g.factionOf(x)).members], placeOf = (n) => { const w = whereIs(g, n); return w && (w.at ?? g.ground.door(g.ground.building(w.room ?? w.yard))); };
     // Some nights they are careless, and meet within sight of somebody's window; otherwise by one of their own doors.
-    const about = data.people.map((p) => p.name).filter((n) => !known.includes(n) && S.people[n].hurt < 3), careless = rng() < 0.6 && about.length ? rng.pick(about) : null;
-    const b = careless ? rng.pick(g.ground.buildings.filter((h) => { const d = far(g.ground.door(h), placeOf(careless)); return d > 8 && d < WINDOW; }).concat(g.ground.building(S.people[y].work))) : g.ground.building(S.people[y].work);
+    const about = g.castOf(x).people.map((p) => p.name).filter((n) => !known.includes(n) && S.people[n].hurt < 3), careless = rng() < 0.6 && about.length ? rng.pick(about) : null;
+    const b = careless ? rng.pick(g.castOf(x).buildings.filter((h) => { const d = far(g.ground.door(h), placeOf(careless)); return d > 8 && d < WINDOW; }).concat(g.ground.building(S.people[y].work))) : g.ground.building(S.people[y].work);
     const witness = about.filter((n) => far(placeOf(n), g.ground.door(b)) < WINDOW);
     send(g, x, { at: g.ground.door(b) }, 40); send(g, y, { at: g.ground.door(b) }, 40);
     record(g, { faction: g.factionOf(x), who: x, about: y, building: b.id, kind: "meeting", secret: true, witness: witness.length ? rng.pick(witness) : null, text: fill(g.story.events.meeting, { x, y, b: the(b) }) });
@@ -234,7 +237,7 @@ function errandOf(g, f, rng, theirs, isTime) {
   if (f.goal === "find" && !state.done) return isTime("help") && (state.times?.help ?? 0) < AT_MOST ? { kind: "help", text: fill(g.story.visits.help, { f: f.name, target: f.target }) } : null;
   // Letters never taken, or taken and laid aside, are an answer too.
   if (theirs.filter((l) => l.delivered === undefined && !S.carried.includes(l.item)).length >= AT_MOST) return null;
-  const fresh = g.data.people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
+  const fresh = g.castOf(f.name).people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
   if (!fresh.length || !isTime("letter")) return null;
   const to = rng.pick(fresh).name;
   return { kind: "letter", to, says: letterSays(g, f, to), text: fill(g.story.errand.ask, { to, f: f.name }) };
@@ -244,11 +247,11 @@ function errandOf(g, f, rng, theirs, isTime) {
 const TEMPTING = 20, LURKS = 0.12, LAY_LOW = 5 * DAY;
 /** Alone in the dark out of doors, with money, the player may be robbed: by somebody real, who fits the story's words and does not like them. */
 function robberFor(g) {
-  const { S, data, story } = g;
+  const { S, story } = g;
   if (!story.robbery || !S.node.at || !isDark(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
-  const fit = data.people.filter((p) => new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
+  const at = g.spot(), fit = folkNear(g, at).filter((p) => reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
   return fit.length ? rng.pick(fit).name : null;
 }
 
@@ -260,29 +263,68 @@ export function callOff(g) {
   S.coming = null;
 }
 
+/** Minutes on foot that people go from home for the player's sake: most, those whose work takes them far, and a robber. Anger doubles it. */
+const RANGE = 60, ROVES = 2.5, PROWLS = 45, WINDS = 1.25;
+/** How long somebody goes on looking where the player was last seen, how close is found, and how close they may be put right by others. */
+const FRESH = 6 * HOUR, FOUND = 60, PUT_RIGHT = 400;
+const rangeOf = (g, name, kind) => RANGE * (g.story.folk?.roving && new RegExp(`\\b(?:${g.story.folk.roving})\\b`, "i").test(g.person(name).role) ? ROVES : 1) * (kind === "reckoning" ? 2 : 1);
+/** Whether a spot is within so many minutes of somebody, and of where they live or work. */
+function reaches(g, name, to, minutes) {
+  const one = g.S.people[name], w = whereIs(g, name), most = (minutes * PACE) / WINDS;
+  return Boolean(w) && far(spotOf(g, w), to) <= most && [one.home, one.work].some((id) => far(g.ground.building(id).at, to) <= most);
+}
+/** Notes where the player was last seen by anybody. Nobody can go looking for them anywhere else. */
+export function noticePlayer(g) {
+  const { S } = g, at = g.spot(), isSeen = (name) => { const w = whereIs(g, name); return w && S.people[name].hurt < 3 && ((S.node.room && w.room === S.node.room) || (S.node.at && w.at && far(w.at, at) < FOUND && g.ground.heights.sees(w.at, at, 1.7))); };
+  if (folkNear(g, at).some((p) => isSeen(p.name))) S.lastSeen = { at, min: S.min };
+}
+
+/** Whoever set out for the player goes on: they get there, are put right, or find nobody and go home. Gives whether they are still on it. */
+function onTheWay(g) {
+  const { S } = g, c = S.sent, one = S.people[c.who], at = g.spot(), isMet = presentAt(g, S.node).includes(c.who), isThere = S.min >= c.due;
+  if (one.hurt || one.leftFor) { one.errand = null; S.sent = null; return false; }
+  // Somebody in the open is found by looking about. Whoever is indoors, or out of sight, has to have been seen going there.
+  const isInSight = S.node.at && far(c.to, at) < FOUND && g.ground.heights.sees(c.to, at, 1.7), isKnown = S.lastSeen && far(S.lastSeen.at, at) < 2 && far(c.to, at) < FOUND;
+  if (isMet || (isThere && (isInSight || isKnown))) {
+    const from = c.from; one.errand = null; S.sent = null;
+    S.coming = { stage: 0, who: c.who, faction: c.faction, ask: c.ask, isQuiet: c.isQuiet, from };
+    return true;
+  }
+  if (!isThere) return true;
+  const { at: seen, min } = S.lastSeen ?? {};
+  if (!c.isPutRight && seen && min > c.since && far(c.to, seen) < PUT_RIGHT) { const from = whereIs(g, c.who).at; Object.assign(c, { isPutRight: true, from, to: seen, since: min, due: S.min + setOut(g, c.who, seen) }); return true; }
+  stopThere(g, c.who); S.sent = null;
+  return false;
+}
+/** Somebody sets out for where the player was last seen, or is there already. */
+function setOff(g, c) {
+  const { S } = g, w = whereIs(g, c.who), from = spotOf(g, w), to = S.lastSeen.at, minutes = far(from, to) < FOUND ? 0 : setOut(g, c.who, to);
+  if (minutes < 1 && far(to, g.spot()) < FOUND) { S.people[c.who].errand = null; S.coming = { stage: 0, ...c, from }; } else S.sent = { ...c, from, to, since: S.lastSeen.min, due: S.min + minutes, isPutRight: false };
+}
+
 /**
- * If it has been quiet, somebody comes to find the player: first heard, then there. Whoever comes was
- * free to come, and is really gone from wherever they were. Private business waits until there is nobody to overhear.
+ * If it has been quiet, somebody sets out to find the player: they walk to where the player was last seen, are heard, then there.
+ * Whoever comes was free to come, and is really gone from wherever they were. Private business waits until there is nobody to overhear.
  */
 export function sendSomebody(g) {
-  // Nobody from the first region goes looking for the player in the wild.
-  if (g.ground.isFarOut(g.spot())) return;
-  const { S, data } = g, hour = hourOf(S.min);
+  const { S } = g, hour = hourOf(S.min);
   if (S.foe) return;
   // A visitor the player walked away from gives up.
   if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) passBy(g);
   const c = S.coming;
   if (c?.hushed) return followUp(g, c);
-  const robber = c ? null : robberFor(g);
+  if (!c && S.sent && onTheWay(g)) return;
+  const robber = c || S.sent ? null : robberFor(g);
   if (robber) { const from = whereIs(g, robber); S.robbedAt = S.min; S.coming = { stage: 0, who: robber, faction: null, ask: { kind: "robbery", text: g.story.robbery.ask }, isQuiet: false, from: from ? spotOf(g, from) : null }; return; }
-  if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
-  const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)]));
-  const able = data.factions.filter((f) => { const a = asks.get(f); return a && hands(g, f).length && !((QUIET.has(a.kind) || a.kind === "reckoning") && company(g, f.name).length); });
+  if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23 || !S.lastSeen || S.min - S.lastSeen.min > FRESH) return;
+  const rng = random(S.seed, "visit", S.turn, S.min), all = castsOf(g).all.filter((x) => x.isNear(S.lastSeen.at)).flatMap((x) => x.factions), asks = new Map(all.map((f) => [f, askOf(g, f, rng)]));
+  const fit = new Map(all.map((f) => { const a = asks.get(f); return [f, a ? (a.kind === "reckoning" ? fighters(g, f) : hands(g, f)).filter((n) => reaches(g, n, S.lastSeen.at, rangeOf(g, n, a.kind))) : []]; }));
+  const able = all.filter((f) => { const a = asks.get(f); return fit.get(f).length && !((QUIET.has(a.kind) || a.kind === "reckoning") && company(g, f.name).length); });
   if (!able.length) return;
   const weight = (f) => 1 + Math.abs(S.factions[f.name].feel) + (S.factions[f.name].suspects ? 3 : 0) + (S.factions[f.name].asked ? 0 : 1.5);
   let at = rng() * able.reduce((n, f) => n + weight(f), 0);
-  const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], ask = asks.get(f), who = rng.pick(ask.kind === "reckoning" ? fighters(g, f) : hands(g, f)), from = whereIs(g, who);
-  S.coming = { stage: 0, who, faction: f.name, ask, isQuiet: QUIET.has(ask.kind), from: from ? spotOf(g, from) : null };
+  const f = able.find((o) => (at -= weight(o)) < 0) ?? able[0], ask = asks.get(f), who = rng.pick(fit.get(f));
+  setOff(g, { who, faction: f.name, ask, isQuiet: QUIET.has(ask.kind) });
 }
 
 /** The player has walked away from somebody who came to find them. That is an answer, and it is remembered. */
@@ -293,16 +335,23 @@ function followUp(g, c) {
   const { S } = g, isHere = presentAt(g, S.node).includes(c.who), isAlone = !company(g, c.faction, c.who).length;
   if (S.min > c.until) { passBy(g); return; }
   if (!isAlone) return;
-  const from = whereIs(g, c.who);
-  if (isHere) c.hushed = false;
-  else if (from) Object.assign(c, { hushed: false, stage: 0, from: spotOf(g, from) });
-  else S.coming = null;
+  if (isHere) { c.hushed = false; return; }
+  const { who, faction, ask, isQuiet } = c;
+  S.coming = null;
+  if (S.lastSeen && S.min - S.lastSeen.min <= FRESH && reaches(g, who, S.lastSeen.at, rangeOf(g, who, ask.kind))) setOff(g, { who, faction, ask, isQuiet });
 }
 
 /** Moves the clock on, letting factions act as it passes. Stops early, if asked, once there is news. */
 export function advance(g, minutes, stopsForNews = false) {
   const { S } = g, end = S.min + minutes;
+  // Whoever is on their way arrives when they arrive, and not when the player has finished waiting.
+  const isMetBy = (until) => { 
+    // Put right at most once, so twice is as often as anybody can arrive. In a fight, or while somebody else waits for a word, they are not seen to at all.
+    for (let i = 0; i < 2 && stopsForNews && S.sent && S.sent.due <= until; i++) { S.min = Math.max(S.min, S.sent.due); sendSomebody(g); if (S.coming && !S.coming.hushed) return true; }
+    return false;
+  };
   for (let next = (Math.floor(S.min / SLOT) + 1) * SLOT; next <= end; next += SLOT) {
+    if (isMetBy(next)) return;
     S.min = next;
     for (const one of Object.values(S.people)) if (one.hurt && one.hurt < 4 && one.healsAt <= S.min) one.hurt = 0;
     move(g, next / SLOT);
@@ -312,5 +361,6 @@ export function advance(g, minutes, stopsForNews = false) {
     sendSomebody(g);
     if (S.pending.length || (S.coming && !S.coming.hushed)) return;
   }
+  if (isMetBy(end)) return;
   S.min = end;
 }

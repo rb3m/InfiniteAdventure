@@ -1,5 +1,6 @@
 // What furniture holds, which of it is locked and where the key is. All of it comes from the seed, so it is
 // there before anybody looks. The state only keeps what has been opened, moved or searched.
+import { folkNear } from "./casts.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 
 const FAR = 60;
@@ -57,7 +58,7 @@ export const isLocked = (g, p) => Boolean(p.key) && !g.S.unlocked.includes(p.id)
 export const isOpen = (g, p) => g.S.open.includes(p.id);
 
 /** Those who live or work in a building, and so would call what is in it theirs. */
-export const ownersOf = (g, b) => g.data.people.map((p) => p.name).filter((n) => { const one = g.S.people[n]; return one.hurt < 4 && [one.home, one.work].includes(b.id); });
+export const ownersOf = (g, b) => folkNear(g, b.at).map((p) => p.name).filter((n) => { const one = g.S.people[n]; return one.hurt < 4 && [one.home, one.work].includes(b.id); });
 /**
  * Everything in a piece, one by one, and whether taking it would be taking what is somebody else's. What the
  * player put in is their own, even beside another just like it that is not.

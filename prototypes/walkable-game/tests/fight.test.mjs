@@ -3,11 +3,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gradeOf, isBulky } from "../eye/bag.js";
 import { armful, armsOf, blow, chance, fightFaults, mettleOf, passes, sheetFault, squareUp, throwDice } from "../src/fight.mjs";
-import { sendSomebody } from "../src/factions.mjs";
 import { Game, Refusal } from "../src/game.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { look, view } from "../src/view.mjs";
-import { content, faults } from "./check.mjs";
+import { content, faults, callAtOnce } from "./check.mjs";
 
 const SHEET = { might: 4, wits: 7, charm: 5, guile: 4 }, fresh = (seed = 22) => { const g = new Game(content, seed); g.S.coming = null; return g; };
 const says = (changes, telling = "So it goes.") => async () => ({ answer: { needs: [], can: "yes", why: "", telling, gist: "It went.", changes } });
@@ -158,7 +157,7 @@ test("somebody only comes for a fight after a warning that has had time to sink 
       const g = Object.assign(Object.create(Game.prototype), land, { S: structuredClone(land.S), asides: [] }); g.arrive({ at: g.ground.settle([g.spot()[0] + 1, g.spot()[1]]) }, 0);
       const { S } = g; S.min = 3 * 1440 + 12 * 60; S.quiet = 9; S.pending = []; S.wounds = 0;
       for (const f of Object.values(S.factions)) Object.assign(f, { feel: -2, asked: 1, stirred: S.min - 300, came: { survey: 1440, warning: S.min - 600 } });
-      change(S); sendSomebody(g);
+      change(S); callAtOnce(g);
       if (S.coming) { kinds[S.coming.ask.kind] = 1; if (S.coming.ask.kind === "reckoning") assert.ok(mettleOf(g, S.coming.who) > 0, "nobody sends the frail"); }
     }
     return kinds;

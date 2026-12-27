@@ -9,14 +9,14 @@ import { briefing, scene } from "../src/scene.mjs";
 import { storyFaults } from "../src/story.mjs";
 import { look, region, view } from "../src/view.mjs";
 import { BARE } from "./bare.mjs";
-import { content, faults, wander } from "./check.mjs";
+import { callAtOnce, content, faults, wander } from "./check.mjs";
 
 const kept = new Map(), start = (world = content, seed = 22) => { if (!kept.has(world)) kept.set(world, new Map()); const own = kept.get(world); if (!own.has(seed)) own.set(seed, new Game(world, seed).toSave()); return new Game(world, seed, structuredClone(own.get(seed))); };
 const says = (changes, more = {}) => async () => ({ answer: { needs: [], can: "yes", why: "", telling: "So it goes.", gist: "It went.", changes, ...more } });
 const told = (g, words = "x") => { const s = scene(g, words); return prompt(g, s, briefing(g, s, g.weather(), null), words); };
 const HUNTER = { who: "A hunter who follows the deer and owes nobody anything.", called: "the hunter" };
 /** Lets days go by, with everything that could bring somebody, and says what they came for. */
-const visits = (g, days) => { const kinds = []; for (let i = 0; i < days * 12; i++) { g.S.min += 120; g.S.quiet = 9; g.S.turn++; g.S.coming = null; g.S.foe = null; g.S.pending = []; sendSomebody(g); if (g.S.coming) { kinds.push(g.S.coming.ask.kind); if (g.S.coming.faction) { const c = g.S.coming; c.stage = 1; g.welcome(); } } } return kinds; };
+const visits = (g, days) => { const kinds = []; for (let i = 0; i < days * 12; i++) { g.S.min += 120; g.S.quiet = 9; g.S.turn++; g.S.coming = null; g.S.foe = null; g.S.pending = []; callAtOnce(g); if (g.S.coming) { kinds.push(g.S.coming.ask.kind); if (g.S.coming.faction) { const c = g.S.coming; c.stage = 1; g.welcome(); } } } return kinds; };
 
 for (const [name, world] of Object.entries(BARE)) test(`a world can be played with ${name}`, async () => {
   assert.deepEqual(storyFaults(world.story, world), []);
@@ -78,7 +78,7 @@ test("nobody asks for ever", () => {
 
 test("whoever keeps walking away is left alone, until they talk with one of them again", async () => {
   const g = start(BARE["no decision"]), [f] = g.data.factions, x = f.members[0]; g.S.coming = null; const flee = () => { g.S.coming = { stage: 1, who: x, faction: f.name, ask: { kind: "letter", to: "Bram Cobble", says: "x", text: "x" } }; g.S.quiet = 0; sendSomebody(g); };
-  flee(); g.S.coming = { stage: 1, hushed: true, until: g.S.min - 1, who: x, faction: f.name, ask: { kind: "letter" } }; sendSomebody(g); assert.equal(g.S.factions[f.name].missed, 2); const mine = () => { const out = []; for (let i = 0; i < 60; i++) { g.S.min += 120; g.S.quiet = 9; g.S.turn++; g.S.coming = null; g.S.pending = []; sendSomebody(g); if (g.S.coming?.faction === f.name) out.push(1); } return out.length; };
+  flee(); g.S.coming = { stage: 1, hushed: true, until: g.S.min - 1, who: x, faction: f.name, ask: { kind: "letter" } }; sendSomebody(g); assert.equal(g.S.factions[f.name].missed, 2); const mine = () => { const out = []; for (let i = 0; i < 60; i++) { g.S.min += 120; g.S.quiet = 9; g.S.turn++; g.S.coming = null; g.S.pending = []; callAtOnce(g); if (g.S.coming?.faction === f.name) out.push(1); } return out.length; };
   assert.equal(mine(), 0); g.S.factions[f.name].missed = 0; assert.ok(mine() > 0);
 });
 

@@ -12,6 +12,7 @@ import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trad
 import { makingView, ordersView } from "./making.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
+import { folkNear } from "./casts.mjs";
 import { selfView } from "./self.mjs";
 import { message } from "./words.mjs";
 
@@ -64,7 +65,7 @@ function inside(g) {
 }
 
 function personView(g, name, isHere) {
-  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.data.people.indexOf(p);
+  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name);
   return {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? p.role : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`,
@@ -84,7 +85,7 @@ function foeView(g) {
 }
 
 /** Outdoors a door is just the building it belongs to. */
-function shortDoor(g, s, t) { const b = g.ground.building(t.building), gap = far(g.ground.door(b), s.at); return message(gap < 4 ? "way.right-here" : "way.off", { place: g.shown(b.kind), n: Math.round(gap), where: { label: ["where", t.where] } }); }
+function shortDoor(g, s, t) { const b = g.ground.building(t.building), gap = far(g.ground.door(b), s.at); return message(gap < 4 ? "way.right-here" : "way.off", { place: g.shown(g.placeName(b)), n: Math.round(gap), where: { label: ["where", t.where] } }); }
 
 /** Any other way out, as the page says it. */
 function plainWay(g, { note }, t) { const { of, place, gap } = note ?? {}; return message(of ? `way.${of}` : "way.plain", { way: g.shown(t.kind), where: { label: ["where", t.where] }, ...(of ? { place: g.shown(place), n: gap } : {}) }); }
@@ -142,7 +143,7 @@ const shadow = (g) => ({ key: "shadow", name: null, words: g.say("shadow"), role
 /** People in sight: those in the room, or out of doors and near enough to make out. */
 function folk(g) {
   const { S } = g, at = g.spot();
-  return g.data.people.flatMap((p, i) => {
+  return folkNear(g, at).flatMap((p) => {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
     const isComing = waiting(S) === p.name, isShadow = isComing && S.coming.ask.kind === "robbery", v = isShadow ? shadow(g) : personView(g, p.name, true);

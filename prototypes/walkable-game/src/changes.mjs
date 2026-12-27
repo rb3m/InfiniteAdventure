@@ -26,7 +26,7 @@ function offerTrip(g, s, building) {
   const { S, ground } = g;
   if (!building) { S.trip = { building: null, canGo: false, line: ["trip.road"] }; return; }
   const door = ground.door(ground.building(building)), n = ground.minutes(s.at, door), canGo = S.been.includes(building);
-  S.trip = { building, canGo, line: [canGo ? "trip.go" : S.known.places.includes(building) ? "trip.lies" : "trip.unknown", { place: g.shown(ground.building(building).kind), n, where: { label: ["where", `to the ${bearing(s.at, door)}`] } }] };
+  S.trip = { building, canGo, line: [canGo ? "trip.go" : S.known.places.includes(building) ? "trip.lies" : "trip.unknown", { place: g.shown(g.placeName(ground.building(building))), n, where: { label: ["where", `to the ${bearing(s.at, door)}`] } }] };
 }
 
 /** Changes how a faction feels, and its enemy the other way when it matters. */

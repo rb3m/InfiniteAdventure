@@ -8,5 +8,6 @@
  "trade": "data/alderweir.trade.json",
  "skills": "data/alderweir.skills.json",
  "making": "data/alderweir.making.json",
- "wild": "data/alderweir.wild.json"
+ "wild": "data/alderweir.wild.json",
+ "folk": "data/alderweir.folk.json"
 }

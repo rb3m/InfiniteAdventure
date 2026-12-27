@@ -87,7 +87,7 @@ export const shopsHere = (g) => (g.trade ? openHere(g).filter((name) => rulesFor
 
 /** Whoever keeps people's money in this world. If they are dead, it has passed to another who trades, so that it is never lost. */
 function keeperOf(g) {
-  const living = g.data.people.filter((p) => g.S.people[p.name].hurt < 4);
+  const living = g.first.people.filter((p) => g.S.people[p.name].hurt < 4);
   return (living.find((p) => p.role === g.trade.bank.role) ?? living.find((p) => g.trade.traders[p.role]) ?? living[0])?.name ?? null;
 }
 /** The keeper, if the player can go to them now. What they think of the player makes no odds: it is the player's own money. */
@@ -150,8 +150,10 @@ const shopToKeep = (g, name) => (g.S.trade[name] = structuredClone(shopOf(g, nam
 const BY_QUALITY = [0.5, 1, 1.5], ENOUGH = 3;
 export const worth = (g, kind) => { const plain = g.trade?.prices[nameIn(g.things, kind)] ?? 0; return plain && Math.max(1, Math.round(plain * BY_QUALITY[qualityOf(kind) + 1])); };
 const part = (n, hundredths) => (n * hundredths) / 100;
-const askOf = (g, name, kind) => Math.max(1, Math.round(part(worth(g, kind), Math.max(LEAST, ASKS - FOND.ask * feelOf(g, name)))));
-const payOf = (g, name, kind) => Math.floor(part(worth(g, kind), Math.min(MOST, PAYS + FOND.pay * feelOf(g, name))));
+/** What a thing is worth in a trader's own town: in another one, some things are dear and others cheap, which is what carts are for. */
+const localWorth = (g, name, kind) => { const { id, isHome } = g.castOf(name), plain = worth(g, kind); return isHome || !plain ? plain : Math.max(1, Math.round(plain * random(g.S.seed, "dear", id, nameIn(g.things, kind)).between(0.7, 1.4))); };
+const askOf = (g, name, kind) => Math.max(1, Math.round(part(localWorth(g, name, kind), Math.max(LEAST, ASKS - FOND.ask * feelOf(g, name)))));
+const payOf = (g, name, kind) => Math.floor(part(localWorth(g, name, kind), Math.min(MOST, PAYS + FOND.pay * feelOf(g, name))));
 
 /** Not for sale, whatever is offered: what there is only one of, what is somebody else's, and what the story cannot go on without. */
 export const isKept = (g, kind) => kind === g.thingName || g.S.letters.some((l) => l.item === kind) || (!g.S.isDone && Boolean(g.choice?.needs.some((n) => kind.includes(n))));
@@ -181,7 +183,7 @@ export function haggled(g, s, name, kind, isSale, offer) {
   const now = priceOf(g, name, kind, isSale);
   if (now === null) return null;
   if (isSettled(g, name, kind, isSale)) return { how: "said", price: now };
-  const r = s.rolls.charm, step = r.hard ? 3 : r.normal ? 2 : r.easy ? 1 : 0, value = worth(g, kind), liked = feelOf(g, name);
+  const r = s.rolls.charm, step = r.hard ? 3 : r.normal ? 2 : r.easy ? 1 : 0, value = localWorth(g, name, kind), liked = feelOf(g, name);
   const end = isSale ? Math.max(now, Math.floor(part(value, Math.min(MOST, PAYS + FOND.pay * liked + MOVES.pay[step])))) : Math.min(now, Math.max(1, Math.round(part(value, Math.max(LEAST, ASKS - FOND.ask * liked - MOVES.ask[step])))));
   // From here on, better for the player is less when they buy and more when they sell.
   const isBetter = (a, b) => (isSale ? a > b : a < b);
@@ -307,7 +309,7 @@ export function shopView(g, name) {
 // --- A world's own list ---
 
 /** What is wrong with a world's money, prices and traders, in words its writer can act on. A world may do without. */
-export function tradeFaults(trade, { data, things, thingName, story } = {}, hasShape = () => true) {
+export function tradeFaults(trade, { data, things, thingName, story, folk } = {}, hasShape = () => true) {
   if (trade === undefined) return [];
   const { coin, prices, traders, bank: keeps } = trade ?? {}, out = [], isText = (x) => typeof x === "string" && Boolean(x.trim()), isWhole = (n) => Number.isInteger(n) && n > 0, isList = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
   if (!isList(coin) || !isList(prices) || !isList(traders)) return ["the trade file needs coin, prices and traders"];
@@ -317,7 +319,7 @@ export function tradeFaults(trade, { data, things, thingName, story } = {}, hasS
   for (const [k, n] of [...Object.entries(prices), ...Object.entries(coin.things ?? {})]) if (!isWhole(n)) out.push(`${k} needs a price that is a whole number`);
   if (keeps !== undefined && (!isText(keeps?.role) || !isText(keeps.what))) out.push("bank needs the role of whoever keeps the money, and what they keep it in"); else if (keeps && data && !data.people.some((p) => p.role === keeps.role)) out.push(`there is no ${keeps.role} to keep the money`);
   for (const [role, t] of Object.entries(traders)) {
-    if (data && !data.people.some((p) => p.role === role)) out.push(`there is no ${role} to trade`);
+    if (data && !data.people.some((p) => p.role === role) && !Object.values(folk?.trades ?? {}).some((t) => t?.role === role)) out.push(`there is no ${role} to trade`);
     if (!isList(t?.sells) || !isText(t.buys) || !isWhole(t.till)) { out.push(`the ${role} needs what they sell, what they buy and a till`); continue; }
     try { new RegExp(t.buys); } catch { out.push(`what the ${role} buys cannot be read as words to look for`); }
     for (const [kind, n] of Object.entries(t.sells)) {

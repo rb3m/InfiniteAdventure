@@ -10,6 +10,7 @@ import { fill } from "./story.mjs";
 import { answerDue, wishOf, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
+import { folkNear, townAt } from "./casts.mjs";
 import { makingLines } from "./making.mjs";
 import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
@@ -38,7 +39,7 @@ export function shut(g, l) {
 }
 function isStaffed(g, b) {
   const hour = hourOf(g.S.min);
-  return hour >= 7 && hour < 20 && g.data.people.some((p) => { const w = whereIs(g, p.name); return w && g.S.people[p.name].work === b.id && (w.room ? g.ground.building(w.room).id === b.id : w.at && !w.isWalking && far(w.at, g.ground.door(b)) < 1); });
+  return hour >= 7 && hour < 20 && folkNear(g, b.at).some((p) => { const w = whereIs(g, p.name); return w && g.S.people[p.name].work === b.id && (w.room ? g.ground.building(w.room).id === b.id : w.at && !w.isWalking && far(w.at, g.ground.door(b)) < 1); });
 }
 export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.nameOf(g.ground.building(l.id))}`;
 
@@ -102,15 +103,15 @@ function pieceLine(g, s, p) {
 
 /** Said of anywhere past the first region, whose people and business stay behind. */
 function outlying(g, at) {
-  const { ground, recipe } = g, out = ground.wild.outBy(at), town = ground.hexes.find((h) => h.kind === "town").centre;
-  return out <= 0 ? "" : ` This is beyond ${recipe.region.name} and off the player's own map, some ${Math.max(1, Math.round(far(at, town) / 1000))} km to the ${bearing(town, at)} of ${recipe.kinds.town.name}. The player knows nobody here, and nobody is about but those listed`;
+  const { ground, recipe } = g, out = ground.wild.outBy(at), town = ground.hexes.find((h) => h.kind === "town").centre, here = townAt(g, at);
+  return out <= 0 ? "" : ` This is beyond ${recipe.region.name} and off the player's own map, some ${Math.max(1, Math.round(far(at, town) / 1000))} km to the ${bearing(town, at)} of ${recipe.kinds.town.name}. ${here && !here.isHome ? `This is the town of ${here.name}. Its people have lives of their own here: ${recipe.kinds.town.name} and its quarrels are at most a name to them` : "The player knows nobody here"}, and nobody is about but those listed`;
 }
 
 function roomScene(g, s) {
   const { S, ground } = g, r = ground.room(S.node.room), b = ground.building(r.id), mid = worldOf(b, [r.rect.x + r.rect.w / 2, r.rect.y + r.rect.d / 2]);
   s.at = mid; s.building = b; s.room = r;
-  s.about = `Indoors: the ${r.kind} of the ${b.kind} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}${outlying(g, b.at)}`;
-  s.title = g.say("place.room", { room: g.named(r.kind), building: g.named(b.kind) });
+  s.about = `Indoors: the ${r.kind} of the ${g.placeName(b)} (${FLOOR[r.floor]}), ${r.rect.w} by ${r.rect.d} m. ${b.look}${outlying(g, b.at)}`;
+  s.title = g.say("place.room", { room: g.named(r.kind), building: g.named(g.placeName(b)) });
   const pieces = g.holding.inRoom(r.id), put = (key, text, hard, gives, how) => secret(s, key, text, hard, gives, spotIn(g, r.id, how));
   for (const p of pieces) s.things.push(`${pieceLine(g, s, p)}`);
   for (const l of ground.links(b).filter((x) => x.ends.includes(r.id))) {
@@ -135,7 +136,7 @@ function yardScene(g, s) {
   const gate = ground.gate(y), mid = worldOf(y, [y.w / 2, y.d / 2]);
   s.at = mid; s.building = b;
   s.about = `Outdoors: a small walled yard behind the ${b.kind}, ${y.w} by ${y.d} m, bare but for what is listed. The walls hide everything beyond.`;
-  s.title = g.say("place.yard", { yard: g.say("yard"), building: g.named(b.kind) });
+  s.title = g.say("place.yard", { yard: g.say("yard"), building: g.named(g.placeName(b)) });
   wayLine(g, s, back, `to the ${bearing(mid, worldOf(b, back.at))}`, `the ${b.kind}`);
   wayLine(g, s, gate, `to the ${bearing(mid, gate.at)}`, "the open ground outside");
 }
@@ -157,14 +158,14 @@ function outScene(g, s) {
   s.building = doors[0]?.gap < 6 ? doors[0].b : null;
   for (const { b, gap } of doors) {
     const l = ground.links(b).find((x) => x.id === `${b.id}/front`), room = ground.hall(b);
-    wayLine(g, s, l, `to the ${bearing(at, worldOf(b, l.at))}`, `its ${room.kind} (${furnished(room)}; ${peopleIn(g, room.id)})`, { of: "of", place: b.kind, gap: paces(gap) });
+    wayLine(g, s, l, `to the ${bearing(at, worldOf(b, l.at))}`, `its ${room.kind} (${furnished(room)}; ${peopleIn(g, room.id)})`, { of: "of", place: g.placeName(b), gap: paces(gap) });
     if (gap > REACH) s.ways.at(-1).text += " Too far off to go through yet.";
   }
   s.near = doors.map((d) => d.b);
   // A yard gate only matters to somebody standing at it.
   for (const y of close.yards) {
     const gate = ground.gate(y), gap = far(gate.at, at);
-    if (gap < GATE) wayLine(g, s, gate, `to the ${bearing(at, gate.at)}`, "a bare walled yard, nobody in it", { of: "yard", place: ground.building(y.id).kind, gap: paces(gap) });
+    if (gap < GATE) wayLine(g, s, gate, `to the ${bearing(at, gate.at)}`, "a bare walled yard, nobody in it", { of: "yard", place: g.placeName(ground.building(y.id)), gap: paces(gap) });
   }
   const w = ground.nearestWater(at);
   if (w.away < sight && isSeen(w.at, 0.5)) {
@@ -199,13 +200,15 @@ function knowledge(g, s) {
   const goTo = (b, isKnown) => {
     const walk = ground.minutes(s.at, ground.door(b)), folk = data.people.filter((p) => S.people[p.name].work === b.id).map((p) => p.name);
     const id = s.put("k", { cls: "known", building: b.id, isKnown, where: `to the ${bearing(s.at, ground.door(b))}` });
-    s.known.push(`${id}: the ${b.kind}, {${id}}, ${walk < 2 ? "a minute" : `about ${walk} minutes`} on foot${folk.length && minds.length ? `; ${folk.join(" and ")} can usually be found there` : ""}${isKnown ? "" : " (the player does not know of it; people here do)"}`);
+    s.known.push(`${id}: the ${g.placeName(b)}, {${id}}, ${walk < 2 ? "a minute" : `about ${walk} minutes`} on foot${folk.length && minds.length ? `; ${folk.join(" and ")} can usually be found there` : ""}${isKnown ? "" : " (the player does not know of it; people here do)"}`);
   };
   const isNamed = (b) => ground.ofKind(b.kind).length === 1, byWalk = (list) => list.sort((a, b) => far(ground.door(a), s.at) - far(ground.door(b), s.at)).slice(0, KNOWN_FOR);
   const matters = (b) => isNamed(b) || S.holders[b.id] || data.people.some((p) => S.known.people.includes(p.name) && [S.people[p.name].work, S.people[p.name].home].includes(b.id));
   const known = ground.buildings.filter((b) => S.known.places.includes(b.id) && b.id !== s.building?.id && matters(b));
   for (const b of byWalk(known)) goTo(b, true);
-  if (minds.length) for (const b of byWalk(ground.buildings.filter((b) => isNamed(b) && !S.known.places.includes(b.id) && b.id !== s.building?.id))) goTo(b, false);
+  // In another town its own houses come first, and its people know no others.
+  const town = townAt(g, s.at); if (town && !town.isHome) for (const b of byWalk(town.buildings.filter((x) => town.ofKind(x.kind).length === 1 && x.id !== s.building?.id && (minds.length || S.known.places.includes(x.id))))) goTo(b, S.known.places.includes(b.id));
+  if (minds.some((id) => g.castOf(s.ids[id].name).isHome)) for (const b of byWalk(ground.buildings.filter((b) => isNamed(b) && !S.known.places.includes(b.id) && b.id !== s.building?.id))) goTo(b, false);
 
   const factionIds = {}, faction = (name) => factionIds[name] ??= s.put("g", { cls: "faction", name });
   for (const f of data.factions) if (S.known.factions.includes(f.name)) faction(f.name);
@@ -226,7 +229,7 @@ function personLines(g, s, id, faction) {
   const lines = [`${id}: ${p.name}, ${p.role}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
   lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(g, p)}" or by what they look like, unless they give it themselves`);
   const w = whereIs(g, p.name);
-  if (w?.isWalking) lines.push(`is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to`);
+  if (w?.isWalking) lines.push(w.to ? `is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to` : "is on the way somewhere with a purpose, and stops if spoken to");
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
   const past = memories(g, p.name, s.words), met = meetings(g, p.name);

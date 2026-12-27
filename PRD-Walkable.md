@@ -200,13 +200,14 @@ as a passenger, or by oneself on whatever floats (test W).
 The land already sets a town about every 4.5 km. **What is missing is people**, who until now were written once for the whole game.
 
 - **People, factions and troubles belong to a town.** When the player comes within two hexes of a new one, agy writes it, once, while they are still walking: six to eight people,
-  up to three factions and one thing going wrong. If agy fails, code fills the place with plain folk and says nothing.
+  up to three factions and one thing going wrong. If agy fails, code fills the place with plain folk and says nothing. *(The plain folk are built: names, trades, homes and habits, and no quarrels. Until step 5 every town has them.)*
 - **Not every town is troubled.** Some are only somewhere to sleep.
-- **Only the town one is in, and those lately left, act by the day.** The others are brought up to date when somebody comes back.
+- **Only the town one is in, and those lately left, act by the day.** The others are brought up to date when somebody comes back. *(Not built: until step 5 no other town has factions.)*
+- **Every town has prices of its own,** some things dear and some cheap, so that carrying goods between them pays. *(Built 2026-12-27.)*
 - **News travels at walking pace,** so a deed may outrun the player or be left behind.
 - **Everybody has a range.** Most people go no more than an hour's walk from home or work; carters, shepherds and robbers further; a great grudge stretches it. They walk every step, look where
   the player was last seen, and may miss them.
-- **Every house that stands alone has a name of its own,** and nothing there is only one of near the start is copied within a day's walk of it.
+- **Every house that stands alone has a name of its own,** and no house that somebody at home lives by or quarrels over is copied within a day's walk of it.
 
 ### Danger on the way
 
@@ -240,7 +241,7 @@ always be seen coming, avoided, talked to, paid or run from. What it is comes fr
 Found in the code while drafting this:
 
 1. ~~A story **must** have one decision that every faction pulls on, and one lost thing that a faction seeks.~~ Mended in step 1.
-2. The first people and factions are the only ones there will ever be, and every rule about them looks at one single list.
+2. ~~The first people and factions are the only ones there will ever be, and every rule about them looks at one single list.~~ Mended in step 2.
 3. The first region always has exactly one town, and the ground comes in four kinds with fixed names: town, farmland, forest and heath. A creek always runs through.
 4. The sentences for what happens are kept with Alderweir's story, though most would serve any world.
 5. There is room for one story at a time. Others are put away in files that no page can open.
@@ -252,7 +253,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | Step | What | Test | agy |
 | --- | --- | --- | --- |
 | **1. Let go of the player** *(built 2026-12-27)* | No decision, lost thing or faction is needed any more; the player may say who they are | X | None |
-| **2. People belong to places** | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
+| **2. People belong to places** *(built 2026-12-27)* | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
 | **3. Kits** | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
 | **4. Creation** | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here** | Q, S | Three or four a world |
 | **5. Towns that fill themselves** | | U | One a town |

@@ -1,5 +1,6 @@
 // Who the player is, which is theirs to say: when a story begins and at any time after. Nobody has to stay what a world first
 // took them for. What they carry, what they can do and what they have done stay with them; others remember who they were.
+import { stopThere } from "./people.mjs";
 import { message } from "./words.mjs";
 
 const NAME = /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u, WHO = 160, CALLED = /^\p{L}[\p{L}\p{M}' -]{1,39}$/u, KEPT = 6;
@@ -40,7 +41,7 @@ export function become(g, wanted) {
   const isNew = next.who !== now.who || next.called !== now.called;
   S.self = { ...next, was: [...now.was, { name: now.name, who: now.who, called: now.called, until: S.min }].slice(-KEPT) };
   // A new name alone is no change of trade.
-  if (isNew && g.choice) { S.isDone = true; if (["survey", "press"].includes(S.coming?.ask.kind)) S.coming = null; }
+  if (isNew && g.choice) { S.isDone = true; const isAbout = (c) => ["survey", "press"].includes(c?.ask.kind); if (isAbout(S.coming)) S.coming = null; if (isAbout(S.sent)) { stopThere(g, S.sent.who); S.sent = null; } }
   const told = g.say(isNew ? "self.now" : "self.named", { name: next.name, who: next.who.replace(/[.\s]+$/, "") });
   g.note("done", told); g.receipts.push(`${told}.`);
   return null;

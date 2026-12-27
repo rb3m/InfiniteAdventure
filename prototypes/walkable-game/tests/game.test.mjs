@@ -15,7 +15,7 @@ import { briefing, memories, scene } from "../src/scene.mjs";
 import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
 import { land, look, region, view } from "../src/view.mjs";
 import { makeServer } from "../serve.mjs";
-import { content, faults, pageLeaks, wander } from "./check.mjs";
+import { content, faults, pageLeaks, wander, callAtOnce } from "./check.mjs";
 import { region as hills } from "./hills.mjs";
 
 const SEED = 10001;
@@ -618,7 +618,7 @@ test("a save from before memories were kept knows which letters arrived", async 
 test("a faction sends one letter at a time, and asks how the last one went", () => {
   const g = fresh(), f = g.data.factions.find((x) => x.goal !== "find"), others = g.data.factions.filter((x) => x !== f), item = "a sealed letter for Bram Cobble";
   for (const o of g.data.factions) g.S.factions[o.name].asked = 1;
-  const asks = () => { const out = new Set(); for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; g.S.min = 2 * 1440 + 600; sendSomebody(g); if (g.S.coming?.faction === f.name) out.add(g.S.coming.ask.kind); } g.S.coming = null; return [...out]; };
+  const asks = () => { const out = new Set(); for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; g.S.min = 2 * 1440 + 600; callAtOnce(g); if (g.S.coming?.faction === f.name) out.add(g.S.coming.ask.kind); } g.S.coming = null; return [...out]; };
   assert.deepEqual(asks(), ["letter"]);
   g.S.letters.push({ item, to: "Bram Cobble", from: f.name, says: "x" }); g.S.carried.push(item);
   assert.deepEqual(asks(), ["press"], "no new letter while the player still has one of theirs");
@@ -670,7 +670,7 @@ test("a letter held out and not taken is waited for, but not for ever", () => {
   for (const o of g.data.factions) g.S.factions[o.name].asked = 1;
   g.S.min = 2 * 1440 + 600;
   g.S.letters.push({ item, to: "Bram Cobble", from: f.name, says: "x", min: g.S.min - 60 }); g.S.offers[f.members[0]] = [item];
-  const comes = () => { for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; sendSomebody(g); if (g.S.coming?.faction === f.name && g.S.coming.ask.kind === "letter") return true; } return false; };
+  const comes = () => { for (let n = 0; n < 60; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 100 + n; callAtOnce(g); if (g.S.coming?.faction === f.name && g.S.coming.ask.kind === "letter") return true; } return false; };
   assert.ok(!comes());
   g.S.min += 1440;
   assert.ok(comes());
@@ -688,7 +688,7 @@ function street() {
   return { g, guild, crowd };
 }
 /** Everybody who would come over so many tries, by faction and errand. */
-function callers(g) { const out = new Set(); for (let n = 0; n < 80; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 500 + n; sendSomebody(g); if (g.S.coming) out.add(`${g.S.coming.faction}: ${g.S.coming.ask.kind}`); } g.S.coming = null; return [...out]; }
+function callers(g) { const out = new Set(); for (let n = 0; n < 80; n++) { g.S.coming = null; g.S.quiet = 9; g.S.turn = 500 + n; callAtOnce(g); if (g.S.coming) out.add(`${g.S.coming.faction}: ${g.S.coming.ask.kind}`); } g.S.coming = null; return [...out]; }
 
 test("nobody comes for an answer at once, nor about a secret while others can hear", () => {
   const { g, guild, crowd } = street(), thanks = `${guild.name}: thanks`;

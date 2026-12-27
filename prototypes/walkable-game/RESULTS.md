@@ -335,3 +335,14 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Codex** found nine faults, among them two worlds that could not start and a lie taken for the truth, then eight in the mending. All are mended but three, left as they are: a robber may still stop a stranger, since danger is not a quarrel;
   and the game master is still trusted to say when somebody owns up to their faction, and not to put a secret into who the player says they are. It has not seen the last round.
 - **Looked at in the browser:** said in words, confirmed with Y, and changed by hand. agy has not been tried with it.
+
+## People belong to places (2026-12-27, no model calls)
+- **From the Commander's play:** Nora Peat found the player 39 minutes' walk away in a few, and swore there was one tollhouse while standing in the second.
+- **Towns have their own people,** seven to ten of them, with homes, trades, habits and evenings at the inn. They know their own houses and not Weirford's quarrels.
+- **Whoever comes, walks.** They set out for where somebody last saw the player, within an hour's walk for most, are put right once if the player was seen close by, or go home. News goes about on foot too.
+- **Lone houses have names,** and none is like what somebody at home lives by. Every town has prices of its own.
+- **An older story** keeps the land and house names it knew, but its people walk like everybody else, and the towns it comes to fill up.
+- **Codex** found eight faults: who lived in a town hung on the order of a journey, portraits could change hands, and somebody hidden could be found; then three more in the mending. All mended and tested, but it has not
+  seen the last round. One thing is meant: whoever saw the player at a door will look inside it.
+- **Checked:** some 5,200 moves on 60 journeys between towns, with nothing broken; the slowest move took 0.8 s with six of them running at once. Oakhaven Shire looked at in the browser.
+- **Not tried:** agy with the new people. Each one the player talks to is painted by Codex, as in Weirford.

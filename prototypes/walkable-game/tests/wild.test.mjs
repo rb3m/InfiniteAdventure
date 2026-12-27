@@ -62,7 +62,7 @@ test("every kind of move works far from home, and the page is told no more than 
       for (let i = 0; i < 45; i++) {
         const s = scene(g), roll = rng(), p = g.spot();
         try { if (roll < 0.35) await g.turn("I try something", wildMaster(g, rng)); else if (roll < 0.7 && s.ways.length) await g.walk({ way: rng.pick(s.ways).id }); else if (roll < 0.8) await g.walk({ at: [p[0] + rng.between(-200, 200), p[1] + rng.between(-200, 200)] }); else if (roll < 0.9 && g.S.node.room) await g.search(`${g.S.node.room}#floor`); else await g.wait("hour"); } catch (e) { if (!(e instanceof Refusal)) throw e; }
-        assert.deepEqual(faults(g), []); if (g.ground.isFarOut(g.spot())) assert.ok(!g.S.coming || g.S.coming.stage === 1, "nobody sets out after them here");
+        assert.deepEqual(faults(g), []); if (g.ground.wild.outBy(g.spot()) > 5000) assert.ok(!g.S.coming || g.castOf(g.S.coming.who)?.isNear(g.spot()), "nobody comes after them from so far");
       }
     }
     const again = new Game(content, 0, JSON.parse(JSON.stringify(g.toSave()))); assert.deepEqual(look(again), look(g)); assert.ok(g.S.been.some((id) => g.ground.building(id).isWild));

@@ -200,7 +200,7 @@ export function fightFaults({ stats, folk, suggested } = {}) {
   if (suggested !== undefined && sheetFault(suggested)) out.push(`suggested: ${sheetFault(suggested)}`);
   if (folk === undefined) return out;
   if (!folk || typeof folk !== "object") return [...out, "folk must say who is strong, who is frail and what they fight with"];
-  for (const k of ["strong", "frail"]) if (folk[k] !== undefined) { try { if (!isText(folk[k])) throw new Error(); new RegExp(folk[k]); } catch { out.push(`folk.${k} cannot be read as words to look for`); } }
+  for (const k of ["strong", "frail", "roving"]) if (folk[k] !== undefined) { try { if (!isText(folk[k])) throw new Error(); new RegExp(folk[k]); } catch { out.push(`folk.${k} cannot be read as words to look for`); } }
   if (folk.sent !== undefined && !isText(folk.sent)) out.push("folk.sent must be the name of a thing");
   if (folk.arms !== undefined && (!folk.arms || typeof folk.arms !== "object" || !Object.values(folk.arms).every(isText))) out.push("folk.arms must give the name of a thing for each trade");
   return out;
