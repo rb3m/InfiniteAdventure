@@ -65,6 +65,10 @@ Confirmed with the Commander:
 | People | **3D figures** in the world; **one painted portrait each** in conversation |
 | Portrait style | **Illustrated, never realistic.** The genre and tone pick the style |
 | Languages | **English by default, Spanish as an option, room for more.** A story keeps the language its world was made in; the interface has its own, changed at any time |
+| Must the player play along? | **No.** Starting people and factions are something to do, never something one must do. Walking away is a proper way to play |
+| How real? | **Feel before fact.** No care for the right helmet in the right century |
+| Mixing | **Archetypes that combine**, to save drawing and computing; the player may still type anything |
+| Going further | **Another town, with other people and factions**, once one is far enough. Between zones, a passage: at once, and with no flying or fighting to do |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
 | Models | A Gemini API key may be used, as Familiar does |
@@ -108,6 +112,144 @@ wrote that scene. A faction made its move while you were in the forest, and you 
 
 ---
 
+## 4b. Making a world, and somebody to live in it
+
+*Drafted on 2026-12-27 from the Commander's words. Nothing here is built. The next new game starts from this, and the story in Weirford is not mended for it.*
+
+### The promise: nobody has to play along
+
+> "At the start of Weirford I could have said that I'm not the surveyor, but a hunter, and then walk the other way. InfiniteAdventure should allow that. The factions
+> and the starting people are there to have something to do and cause interesting interactions, not to force an action from the player." *(the Commander)*
+
+| Rule | What it means |
+| --- | --- |
+| **Who you are is yours to say** | At creation and afterwards. Say you are a hunter now, and you are: the skills must still be learned, and whoever hired a surveyor may be cross |
+| **Everything offered may be ignored** | An errand, a quarrel, a whole town. It goes on without you, and ends however it ends. Nothing follows you to make you care |
+| **No world needs one great decision** | Alderweir has its map. Another may have nothing of the kind, and no lost thing, and even no factions where you begin |
+| **Boring is allowed** | A long walk where nothing happens is a proper way to play |
+| **Far enough is somewhere else** | Walk on, and there is another town, with other people and other troubles, that never heard of the first |
+| **Feel before fact** | Nobody minds a wheelbarrow in the wrong century. The game master never corrects the player's history, and neither does the code |
+
+### What the player is asked
+
+Every question has a suggestion, "surprise me", and room to type anything. Nothing costs a model call until the first draft.
+
+| Step | Asked | What it settles |
+| --- | --- | --- |
+| **1. Language** | English or Spanish | The story's language, for good (§5.9c) |
+| **2. The idea** | One or two archetypes to mix, or a sentence: "cowboys, but with clockwork", "a monastery on the Moon" | The kits used, below |
+| **3. The setting** | Open land, islands, or a closed place; one place or several with passages between | Its borders, and how one leaves |
+| **4. The dials** | The text game's six, 0 to 10: humour, grit, darkness, weirdness, magic or technology, violence. And forgiving, standard or harsh | Violence sets the danger of the road; magic or technology what can be learned, made and carried; the last one the dice. The rest go to the game master every turn, as in the text game |
+| **5. Wishes** | "A heist", "no dragons", "everybody is tired" | Told to agy when it writes, and kept |
+| **6. The world, to look at** | Its premise, places and factions. "Make it less gloomy" is one more call, as often as wanted | Shown without its secrets: who lies, who hides a skill, what is lost |
+| **7. You** | Name, who you are in your own words, looks, what you want or nothing at all, 20 points, up to three skills | The sheet as it is now |
+| **8. How you begin** | In a town, on the road, or in the middle of nowhere. With something to do, or with no ties | Who knows you. "No ties" means nobody does |
+
+**You may be anybody.** The suggestions fit the world, and typing something else is always allowed. If it goes beyond the dials, such as a wizard where there is no
+magic, the game asks once: *is it real, for you alone, or is it only what you say you are?* Either is played honestly.
+
+### Mixing: kits
+
+**A kit is a tested box of parts**: buildings and rooms, furniture, clothes, goods with prices, trades with their skills, things to make, names, and the stuff everything is
+made of. agy picks from kits, renames and mixes. It never invents prices or floor plans, which is what keeps a new world cheap and sound.
+
+- **A world takes one kit as its ground and borrows from others.** Each part can come from a different one: the frontier's streets, clockwork goods, monks' clothes.
+- **What no kit has** is drawn as the nearest thing that one has, under its own name and description, and written on a list of what to build next.
+- **Objects are one shared library.** Alderweir's 72 shapes are the start. New ones are made ten to a call (§9), and belong to every world after.
+
+| Kit | Why, and when |
+| --- | --- |
+| **Old country** | Everything in Alderweir, taken out of it. First, since it exists |
+| **Frontier** | Boardwalks, saloon, stable, mine. Second: timber houses along a road, so little is new to draw, and it proves the mixing |
+| **Closed place** | A station, a great ship, a vault: corridors and halls, no sky. Third: it needs a builder of its own |
+| Later | Desert, harbour and islands, ruins after the fall, a modern city. A big city is the hardest, for its many people and tall houses |
+
+### Settings, zones and passages
+
+**A zone is a stretch of world with one kind of ground and its own border.** Open land has none (§5.1b). A closed place has walls, and they are real.
+
+**A passage takes the player from one zone to another at once:** a shuttle, a ship, a caravan, a train, a door that should not be there.
+
+| Rule | |
+| --- | --- |
+| **Whether there are any** | Decided at creation. A station with no passages is the whole world, and that is a fine world |
+| **Where** | At a real place, with somebody who runs it: a dock, a harbour, a yard |
+| **How to board** | Pay, bargain, work for it, or hide aboard. It is asked about before it leaves, like every trip |
+| **What happens** | The time passes, the fare is gone, a few lines tell of the way. Once in a while something happens on it, by the violence dial. Nobody steers and nobody shoots: there is no space combat |
+| **What is there** | A new zone, made when the player boards. It stays, and so does the way back |
+
+This adds to the rule that quick travel goes only where one has been: a passage may lead somewhere new, since somebody else knows the way. **A sea may be crossed both ways:** at once,
+as a passenger, or by oneself on whatever floats (test W).
+
+### Towns that fill themselves
+
+The land already sets a town about every 4.5 km. **What is missing is people**, who until now were written once for the whole game.
+
+- **People, factions and troubles belong to a town.** When the player comes within two hexes of a new one, agy writes it, once, while they are still walking: six to eight people,
+  up to three factions and one thing going wrong. If agy fails, code fills the place with plain folk and says nothing.
+- **Not every town is troubled.** Some are only somewhere to sleep.
+- **Only the town one is in, and those lately left, act by the day.** The others are brought up to date when somebody comes back.
+- **News travels at walking pace,** so a deed may outrun the player or be left behind.
+- **Everybody has a range.** Most people go no more than an hour's walk from home or work; carters, shepherds and robbers further; a great grudge stretches it. They walk every step, look where
+  the player was last seen, and may miss them.
+- **Every house that stands alone has a name of its own,** and nothing there is only one of near the start is copied within a day's walk of it.
+
+### Danger on the way
+
+Code throws for it, by the violence dial. **A first guess, to be tuned by 1,000 journeys in code:**
+
+| Dial | Trouble that could turn violent, on average | Never sooner after the last than |
+| --- | --- | --- |
+| 0 | Never | |
+| 2 | Every 20 hours on foot | 8 hours |
+| 5 | Every 5 hours, or about one walk between towns in five | 2 hours |
+| 8 | Every 2 hours | 40 minutes |
+| 10 | Every 45 minutes | 10 minutes |
+
+The gap is the point: no rhinoceros, hippopotamus and emu inside five minutes. Night and wild country make it likelier, a town and a busy road less. **Most meetings are not fights**, and what is met can nearly
+always be seen coming, avoided, talked to, paid or run from. What it is comes from the kit.
+
+### Who makes what
+
+| Part | Who | When |
+| --- | --- | --- |
+| Which kits, how they mix, names, premise, dials turned into words | agy | One call; one more for each change asked for |
+| The first town: its people, factions and troubles | agy | One call |
+| The player's past, belongings and first money | agy, within the kit's prices | One call |
+| Shapes for things no kit has | agy | One call for ten, if wanted at all |
+| Land, houses, stock, prices, dice, danger, secrets | Code | From the seed |
+
+**The aim is three or four calls before play, at Helium's low effort, and one for each new town.** *Not measured.* Code checks every answer, as it checks Alderweir now, and asks again once.
+
+### What stands in the way today
+
+Found in the code while drafting this:
+
+1. A story **must** have one decision that every faction pulls on, and one lost thing that a faction seeks. The game does not start without either.
+2. The first people and factions are the only ones there will ever be, and every rule about them looks at one single list.
+3. The first region always has exactly one town, and the ground comes in four kinds with fixed names: town, farmland, forest and heath. A creek always runs through.
+4. The sentences for what happens are kept with Alderweir's story, though most would serve any world.
+5. There is room for one story at a time. Others are put away in files that no page can open.
+
+### The order
+
+Each step ends in something that can be played or checked, and Weirford stays playable to the end.
+
+| Step | What | Test | agy |
+| --- | --- | --- | --- |
+| **1. Let go of the player** | No decision, lost thing or faction is needed any more; the player may say who they are | X | None |
+| **2. People belong to places** | Towns have their own people and factions; range, travel time and news; houses with names | X | None |
+| **3. Kits** | Old country taken out of Alderweir, then the frontier, then mixing them | Y | None, or one for shapes |
+| **4. Creation** | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here** | Q, S | Three or four a world |
+| **5. Towns that fill themselves** | | U | One a town |
+| **6. Danger on the way** | | V | None |
+| **7. Passages and closed places** | The station | Z | One a zone |
+| **8. The sea, by one's own means** | | W | None |
+
+Companions (P) come after that. Steps 1 and 2 are the dull ones, and everything else stands on them.
+
+---
+
 ## 5. The world
 
 ### 5.1 The region sketch
@@ -139,15 +281,11 @@ that one. Each follows from the seed and from where it is, and never from the wa
 | **Towns** | About one to every 4.5 km, on dry land. The roads out of the first region lead to the places its people name |
 | **Between** | Woods, moor and fields, paths, lone houses and things to find |
 
-**Still to come, in this order:**
+**Still to come** (§4b has the order): people in the towns (U), danger on the way (V), and the sea (W). The text game asks at creation *how often trouble turns violent*, 0 to 10,
+and passes the number to the game master, who does as it sees fit; here code throws by it.
 
-1. **Somewhere to arrive (U).** A town beyond has streets and houses, but nobody in it yet. agy describes its people and their quarrels once, as the player comes
-   near, and code keeps it. A kind of world decides what is out there: villages, cities, fields, stations.
-2. **The road is not safe (V).** The text game asks at creation *how often trouble turns violent*, 0 to 10, and passes the number to the game master, who does as it
-   sees fit; no rule there depends on it. Here code keeps the dial and throws for what is met on the way: by day or night, near a town or far from one. At 0
-   trouble is weather, a lost path or a broken bridge. The game master tells it.
-3. **The sea (W).** Anybody may try to cross by any means they can get: a boat bought, made or stolen, a passage, a raft, a swim. Storms, pirates, creatures, scurvy,
-   hunger and boredom are all fair. Losing never ends the game, as anywhere else.
+**The sea.** Anybody may try to cross by any means they can get: a boat bought, made or stolen, a passage, a raft, a swim. Storms, pirates, creatures, scurvy, hunger and boredom are
+all fair. Losing never ends the game, as anywhere else.
 
 ### 5.2 Recipes
 
@@ -601,9 +739,16 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | **Built 2026-12-27; the first half holds in tests.** Passed by the Commander on 2026-12-27: "It works. I like it." |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | **Code's part passed but for one thing** (2026-12-26, no model calls): somebody strong or well armed is all but certain to beat the weak. The Commander's three fights not yet: picking one is out of character for the surveyor, and the Commander chose to go on to M |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
-| **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers by one or two calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. One or two calls to make it, then the turns |
+| **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers (§4b) by three or four calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. Three or four calls to make it, then the turns |
 | **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |
 | **S · The languages** | Does a story hold together in Spanish? | Step 1: a made-up language shows no English left in what code tells. Step 2: a new world plays 30 turns in Spanish; code finds no secret let out in either language; the Commander reads ten turns and says they sound right | **Step 1's code part passed on 2026-12-26.** Step 2 about five turns, then the Commander's ten |
+| **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Passed by the Commander** on 2026-12-27, after walking to a house past the old edge: "I like it, I think it works." |
+| **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | Not run. A few calls for each town, not measured |
+| **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
+| **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
+| **X · The free player** | Can one ignore everything? | In 1,000 games by code alone, a player with no ties, in worlds with no decision, no lost thing and sometimes no faction, walks off and is never stopped, chased or stuck; the Commander says "I am a hunter", leaves, and is let go | Not run. Two or three turns |
+| **Y · The kits** | Do mixed worlds hold together? | 200 worlds mixed at random from two kits: nothing without a price, a shape or a place, and test E's promises kept; the Commander looks at five and can tell them apart | Not run. No model calls |
+| **Z · The passage** | Is a closed place a world, and is leaving it easy? | 1,000 stations with every room reached and no way out but the dock; a passage there and back finds both ends as they were; the Commander takes a shuttle | Not run. One call a zone |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -625,7 +770,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 **R can come any time after Q,** since feelings must be made for a new story's people as well.
 **Every rule must serve new stories, not this one** (the Commander, 2026-12-26). What belongs to one story lives in its data: who the player is, what they decide, their
 money, where people gather, what an errand looks like, what can be heard. Test Q proves it, and should come before much more is built on Alderweir alone.
-**T, U, V and W come before P** (the Commander, 2026-12-27: land that never ends "is a must"), and companions then have somewhere to travel.
+**From here the order is that of §4b:** X, Y, Q with S, U, V, Z, W, and then P, so that companions have somewhere to travel.
 **The order is L, O, M, N.** Containers need nothing else; haggling and making need stats, so O comes before them. M and N each go
 ahead only if the one before was worth having. P needs O, and may come before or after trade; animals join once the world has them.
 **J comes before K**, and K only if the Commander still wants mountains after walking the hills.
@@ -644,10 +789,6 @@ cannot describe truthfully is not worth drawing in 3D.
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
 | **6 · Own** | Containers, then stats and fighting, then trade, then making, after tests L, O, M and N | Yes |
 | **7 · Travel together** | Companions, then animals that help, after test P | Yes |
-| **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Built 2026-12-27; code's half holds.** The Commander's walk is still to come |
-| **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | Not run. A few calls for each town, not measured |
-| **V · The road is not safe** | Is travel as dangerous as the world was asked to be? | At 0 nothing on the road ever turns violent; at 10 a day's walk is a real risk; code measures both over 1,000 journeys, and the player can always talk, pay, hide or run | Not run. No model calls but the turns themselves |
-| **W · The sea** | Can one try to cross it, by any means they can get? | A boat can be bought, made, begged a place on or stolen; a crossing can end in a storm, pirates, a creature, scurvy, hunger or plain boredom; there is always a far shore | Not run |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.
