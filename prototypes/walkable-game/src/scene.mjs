@@ -10,6 +10,7 @@ import { fill } from "./story.mjs";
 import { answerDue, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
+import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
@@ -40,6 +41,9 @@ function isStaffed(g, b) {
 }
 export const keyFor = (g, l) => `the key of the ${l.kind} at the ${g.ground.building(l.id).kind}`;
 
+/** Whether the player stands close enough to a way out to lay a hand on it. Indoors everything is. */
+export const isInReach = (g, t) => !(g.S.node.at && t.building && t.link?.cls !== "gate" && far(g.ground.door(g.ground.building(t.building)), g.S.node.at) > REACH);
+
 /** `words` are what the player says this turn, if anything: they bring things back to people. */
 export function scene(g, words = "") {
   const { S } = g;
@@ -69,7 +73,7 @@ function wayLine(g, s, l, where, beyond, note = "") {
   const b = l.id.startsWith("building:") ? g.ground.building(l.id) : null, holder = b && l.id.endsWith("/front") ? g.S.holders[b.id] : null;
   const guard = holder && !s.indoors && !g.S.allowed.includes(b.id) ? s.people.find((id) => g.factionOf(s.ids[id].name) === holder.faction && !whereIs(g, s.ids[id].name).isWalking) : null;
   const id = s.put("w", { cls: "way", link: l, kind: l.kind, where, state, beyond, guard, building: b?.id });
-  const force = state === "locked" ? ` If they try to force it: ${s.rolls.might.hard ? "it gives" : "it holds"}.` : "";
+  const force = state === "locked" ? ` If they try to force it: ${s.rolls.might.hard ? "it gives" : "it holds"}.${lockWords(g, s, l.id)}` : "";
   const barred = guard ? ` ${guard} stands in front of it and lets nobody by. If the player talks their way past: ${s.rolls.charm.normal ? 'it works (allow, with "how": "talk")' : "it does not work"}. If they trick or slip their way past: ${s.rolls.guile.normal ? 'it works (allow, with "how": "trick")' : "it does not work"}.` : "";
   s.ways.push({ id, text: `${l.kind}${note}, ${where}, ${state}.${force}${barred}`, plain: `${l.kind}${note}, ${where}` });
   if (!beyond) return;
@@ -89,7 +93,7 @@ function pieceLine(g, s, p) {
   if (!p.rule) return `${id}: ${p.kind}`;
   if (isOpen(g, p)) { const things = contents(g, p); for (const t of things) s.stored.push(s.put("b", { cls: "stored", ...t, piece: p, in: id })); return `${id}: ${p.kind} (open${things.length ? "" : ", empty"})`; }
   const isShut = isLocked(g, p);
-  s.secrets.push(`${id}: you do not know what is in it. If they open it, tell only that it opens; code adds what they see in it${isShut ? `. It is locked${g.S.carried.includes(p.key) ? ", and the player carries its key" : ", and the player has no key to it"}. If they try to force it: ${s.rolls.might.hard ? "it gives (force)" : "it holds"}` : ""}`);
+  s.secrets.push(`${id}: you do not know what is in it. If they open it, tell only that it opens; code adds what they see in it${isShut ? `. It is locked${g.S.carried.includes(p.key) ? ", and the player carries its key" : ", and the player has no key to it"}. If they try to force it: ${s.rolls.might.hard ? "it gives (force)" : "it holds"}.${lockWords(g, s, p.id)}` : ""}`);
   return `${id}: ${p.kind} (${isShut ? "locked" : "shut"})`;
 }
 
@@ -213,6 +217,7 @@ function personLines(g, s, id, faction) {
   lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(p)}" or by what they look like, unless they give it themselves`);
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(`is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to`);
+  if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
   const past = memories(g, p.name, s.words), met = meetings(g, p.name);
   if (met.length) lines.push(`HAS BEEN WITH THE PLAYER: ${met.join(" | ")}`);
@@ -241,6 +246,7 @@ function personLines(g, s, id, faction) {
     for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
     if (state.done && f.goal === "find" && S.thing.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
+  const taught = teachingLines(g, s, id, p.name); lines.push(...taught.lines); s.keeps.push(...taught.keeps);
   s.keeps.push(...maskLines(g, id, p.name, s.rolls, () => s.put("r", { cls: "heart", name: p.name })));
   s.lines.push(lines.join("; "));
 }
@@ -252,7 +258,7 @@ const strong = (text) => text.toLowerCase().split(/[^a-z]+/).filter((w) => w.len
 const mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); };
 
 /** Somebody who comes for a fight has to be heard to say so. */
-const THREAT = /fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|settle|answer for|hiding|thrash/;
+const THREAT = /money|purse|coin|pence|fight|fist|beat|blow|bruis|bone|teeth|lesson|teach|warn|hurt|enough|pay for|settle|answer for|hiding|thrash/;
 
 /** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
 function happenings(g, s) {
@@ -276,6 +282,7 @@ function happenings(g, s) {
     const others = c.isQuiet ? company(g, c.faction, c.who) : [];
     // Private business is not told before others: they ask for a word apart, and it waits.
     if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“]/.test(said));
+    else if (id && c.ask.kind === "robbery") add("visitor", c.who, `${id} steps out of the dark in front of the player. They have come ${c.ask.text}. They say so, short and low, and make plain that they will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said));
     else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said) && (isOld || said.includes(firstName(c.who).toLowerCase())));
     else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (said.includes(firstName(c.who).toLowerCase()) && strong(c.faction).some((w) => said.includes(w)))));
   }
@@ -315,6 +322,7 @@ export function briefing(g, s, weather, sound) {
     list("SECRET: never tell, hint at or act on, except as each line allows", [...s.secrets, ...s.keeps], "nothing"),
     ...(g.trade ? [list("MONEY AND TRADE (every price here is settled already)", tradeLines(g, s, s.words), "")] : []),
     ...(s.people.length ? [list("A FIGHT", foeLines(g, s), "nobody here has come to fight the player"), list("IF IT COMES TO BLOWS, the dice have already said (tell it so, list strike, and nobody is killed by it)", blowLines(g, s), "nobody here is fit to fight")] : []),
+    ...(g.skills ? [list("WHAT THE PLAYER IS SKILLED IN, with the dice already rolled for it", skillLines(g, s), "nothing beyond what anybody can do")] : []),
     `DICE, already rolled, for anything uncertain not settled above. Take what the attempt calls for, and how hard it is; never speak of dice, numbers or these words:\n${STATS.map((k) => { const { name, what } = statWords(g, k), r = s.rolls[k]; return `- ${name} (${what}): easy ${r.easy ? "succeeds" : "fails"}, normal ${r.normal ? "succeeds" : "fails"}, hard ${r.hard ? "succeeds" : "fails"}`; }).join("\n")}`,
   ].join("\n\n");
 }

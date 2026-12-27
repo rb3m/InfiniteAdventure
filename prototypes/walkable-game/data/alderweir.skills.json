@@ -1,0 +1,28 @@
+{
+ "own": [
+  { "name": "measuring land", "stat": "wits", "what": "judging distances, heights, slopes and boundaries, by eye or with a line" },
+  { "name": "drawing plans", "stat": "wits", "what": "drawing maps, plans and likenesses, and seeing what is wrong with somebody else's" },
+  { "name": "reading old papers", "stat": "wits", "what": "old maps, deeds, boundary marks and bad handwriting, and what has changed since" }
+ ],
+ "fee": 10,
+ "taught": {
+  "chandler": { "name": "candle-making", "stat": "wits", "what": "rendering tallow, dipping and moulding candles, and telling good wax from bad" },
+  "innkeeper": { "name": "brewing", "stat": "wits", "what": "brewing ale and cider, and telling what is in a cup by its taste" },
+  "blacksmith": { "name": "smithing", "stat": "might", "what": "heating, shaping and mending iron, and judging how well a thing was forged", "fee": 16 },
+  "miller": { "name": "milling and baking", "stat": "might", "what": "grinding, sifting and baking, and the workings of mills and millstones" },
+  "chapel keeper": { "name": "bell-ringing", "stat": "might", "what": "ringing and hanging bells, knots, and the care of bell ropes", "fee": 6 },
+  "tanner": { "name": "leather-working", "stat": "wits", "what": "tanning, cutting and stitching leather, and telling what beast a hide came from" },
+  "tenant farmer": { "name": "ploughing", "stat": "might", "what": "driving a plough team, sowing, and reading soil and weather", "fee": 6 },
+  "dairymaid": { "name": "milking and cheese-making", "stat": "charm", "what": "gentling and milking cows, and making butter and cheese", "fee": 6 },
+  "dovecote keeper": { "name": "pigeon-keeping", "stat": "charm", "what": "calming, feeding and homing pigeons, and reading how birds behave", "fee": 6 },
+  "charcoal burner": { "name": "charcoal-burning", "stat": "wits", "what": "building and tending slow fires, and reading smoke and embers", "fee": 8 },
+  "woodcutter": { "name": "felling and carving", "stat": "might", "what": "felling and splitting trees, carving, and knowing timber by its grain", "fee": 8 },
+  "hermit": { "name": "bee-keeping", "stat": "wits", "what": "calming and moving swarms, tending hives, and telling honeys apart", "fee": 4 },
+  "shepherd": { "name": "handling sheep and dogs", "stat": "charm", "what": "herding, whistling up dogs, and treating sick beasts", "fee": 6 },
+  "turf cutter": { "name": "peat-cutting", "stat": "might", "what": "cutting and stacking peat, and finding firm footing on wet ground", "fee": 6 },
+  "tollkeeper": { "name": "keeping accounts", "stat": "wits", "what": "tallies, ledgers and tolls, and spotting a sum that has been tampered with", "fee": 14 }
+ },
+ "secret": [
+  { "name": "lock-picking", "stat": "guile", "what": "opening locks quietly without their key, and telling a good lock from a poor one", "fee": 18, "opensLocks": true, "tools": "lockpicks?", "gives": "a roll of bent lockpicks", "words": "lock|burgl|thie[fv]" }
+ ]
+}

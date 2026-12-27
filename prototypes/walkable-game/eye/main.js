@@ -199,7 +199,7 @@ function renderStory(isForced = false) {
   // The words waiting for an answer stay up until it comes.
   if (isTelling || (!isForced && last?.n === shownStory)) return;
   const fresh = shownStory < 0 ? state.story.slice(-1) : state.story.filter((t) => t.n > shownStory), list = fresh.length ? fresh : state.story.slice(-1);
-  box.replaceChildren(...list.flatMap((t) => [t.action && line("said", t.action), line(t.action || t.can ? "" : "plain", t.telling)].filter(Boolean)));
+  box.replaceChildren(...list.flatMap((t) => [t.action && line("said", t.action), line(t.action || t.can ? "" : "plain", t.telling), t.skill && line("plain", `You used your skill: ${t.skill}.`)].filter(Boolean)));
   shownStory = last?.n ?? -1; toldAt = [me.x, me.z]; box.hidden = false; box.scrollTop = 0;
   const names = new Set(state.folk.filter((p) => p.isHere).map((p) => p.key));
   for (const f of [folk.out, folk.in]) for (const [key, o] of f.people) o.isTalking = names.has(key) && /["“]/.test(last?.telling ?? "");
@@ -312,6 +312,12 @@ function factionLine(f) {
   ]);
 }
 
+/** What the player is good at, what they are learning, and the chance to say so while it has not been said. */
+function skillLines({ list, learning, isChosen }) {
+  return [el("h2", "", "You are good at"), ...(list.length ? list.map((s) => el("p", "note", "", el("b", "", capital(s.name)), `${capital(s.level)}, with ${s.stat}${s.isLacking ? "; you have not the tools" : ""}`, el("i", "", s.what))) : [el("p", "none", isChosen ? "Nothing yet." : "You have not said.")]),
+    ...learning.map((l) => el("p", "note", `Learning ${l.name}: ${l.n} of ${l.of} lessons`)), ...(isChosen ? [] : [button("Say what you are good at", openSkills)])];
+}
+
 const write = {
   journal: ({ journal, promises }) => [
     el("h2", "", "Seen, heard and told"), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", `Day ${j.day}, ${String(j.hour).padStart(2, "0")}:00, ${j.how}`), j.text)) : [el("p", "none", "Nothing yet.")]),
@@ -326,9 +332,9 @@ const write = {
       ...(away.length ? [el("h2", "", "Elsewhere"), ...places.map((p) => { const there = away.filter((f) => f.place === p), n = there.filter((f) => f.business.length).length; return folding(`place:${p}`, false, [`${p} (${there.length})`, ...(n ? [el("small", "", "business with you")] : [])], there.map(factionLine)); })] : []),
     ];
   },
-  story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling)]),
-  belongings: ({ carried, wounds, stats, bulk, purse }) => [...(purse ? [el("h2", "", "Your purse"), el("p", "note", capital(purse.words))] : []), el("h2", "", `You carry${carried.length > 1 ? ` ${carried.length} things` : ""}`), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", "You are"), el("p", "note", capital(wounds)),
-    el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", s.name), el("span", "", String(s.value)), el("i", "", s.what)])), ...(stats.isChosen ? [] : [button("Share out your points", openSheet)])],
+  story: ({ story }) => [...older.filter((t) => t.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((t) => [el("p", "note", "", el("small", "", `Day ${t.clock.day}, ${t.clock.time}, ${t.place}`), ...(t.action ? [el("i", "", t.action)] : []), t.telling, ...(t.skill ? [el("i", "", `You used your skill: ${t.skill}.`)] : []))]),
+  belongings: ({ carried, wounds, stats, bulk, purse, bank, skills }) => [...(purse ? [el("h2", "", "Your purse"), el("p", "note", `${capital(purse.words)}${bank?.n ? `, and ${bank.words} safe in the ${bank.what}` : ""}`)] : []), el("h2", "", `You carry${carried.length > 1 ? ` ${carried.length} things` : ""}`), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", "You are"), el("p", "note", capital(wounds)),
+    el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", s.name), el("span", "", String(s.value)), el("i", "", s.what)])), ...(stats.isChosen ? [] : [button("Share out your points", openSheet)]), ...(skills ? skillLines(skills) : [])],
 };
 function renderSide() {
   if (shownPage === "story") fetchOlder();
@@ -364,7 +370,27 @@ function renderSheet() {
   sheet.querySelector("div").replaceChildren(...list.map((s) => el("div", "row", "", el("span", "", "", el("b", "", s.name), el("small", "", s.what)), step(s, -1, "−"), el("b", "", String(shares[s.key])), step(s, 1, "+"))));
   text(sheet.querySelector("footer span"), left ? `${left} point${left === 1 ? "" : "s"} left` : "All shared out"); $("[data-do=settle]").disabled = left !== 0 || isBusy;
 }
-async function settleSheet() { await act("/stats", { stats: shares }); if (state.stats.isChosen) { sheet.close(); hold(); } }
+async function settleSheet() { await act("/stats", { stats: shares }); if (state.stats.isChosen) { sheet.close(); if (state.skills && !state.skills.isChosen) openSkills(); else hold(); } }
+
+/** What they were good at before the story began, in their own words. The story's own suggestions are there to be kept or written over. */
+const skillSheet = $("#skills");
+function openSkills() {
+  document.exitPointerLock?.(); keys.clear();
+  const { suggested, most } = state.skills, field = (tag, words, value) => Object.assign(el(tag), { value, ariaLabel: words, placeholder: words });
+  skillSheet.querySelector("div").replaceChildren(...Array.from({ length: most }, (_, i) => {
+    const s = suggested[i] ?? { name: "", what: "", stat: state.stats.list[0].key }, pick = el("select", "", "", ...state.stats.list.map((x) => Object.assign(el("option", "", x.name), { value: x.key })));
+    Object.assign(pick, { value: s.stat, ariaLabel: `What skill ${i + 1} leans on` });
+    return el("div", "skill", "", Object.assign(field("input", "A skill, such as whistling", s.name), { maxLength: 32 }), pick, Object.assign(field("input", "What it covers", s.what), { maxLength: 120 }));
+  }));
+  text(skillSheet.querySelector("footer span"), "");
+  if (!skillSheet.open) skillSheet.showModal();
+}
+async function settleSkills() {
+  const skills = [...skillSheet.querySelectorAll(".skill")].map((r) => { const [name, stat, what] = r.children; return { name: name.value.trim(), stat: stat.value, what: what.value.trim() }; }).filter((s) => s.name);
+  await act("/skills", { skills });
+  // Whatever is wrong is said by the page behind the sheet, so it is said here too.
+  if (state.skills.isChosen) { skillSheet.close(); hold(); } else text(skillSheet.querySelector("footer span"), $("#say").textContent);
+}
 
 /** A place the player spoke of going to. They are only taken there if they say so, and have been there before. */
 let answered = -1;
@@ -386,7 +412,7 @@ function answerTrip(isYes) {
 let seller = null;
 const shopOf = (key) => state.shops.find((s) => s.who === key), traderNear = () => (shopOf(target?.info?.key) ?? shopOf(focus) ?? state.shops[0])?.who ?? null;
 const isStillWith = (key) => { const o = (state.room ? folk.in : folk.out).people.get(key); return Boolean(o && shopOf(key)) && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < REACH.shop; };
-function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say("Step closer to whoever is selling."); chest = null; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
+function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say("Step closer to them first."); chest = null; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
 const coins = (n) => (n === 1 ? `1 ${region.coin.one}` : `${n} ${region.coin.many}`);
 const buyOne = (w) => act("/buy", { who: seller, kind: w.kind, price: w.price }), sellOne = (w) => act("/sell", { who: seller, kind: w.kind, price: w.price });
 /** Writes the start of an offer, and leaves the sum to the player: a turn like any other. */
@@ -408,6 +434,8 @@ async function openChest(piece) {
   if (pieceOf(piece)?.box?.state !== "open") return;
   chest = piece; renderChest(); keys.clear(); document.exitPointerLock?.();
 }
+/** A lock that gives leaves the piece open. */
+async function pickChest(piece) { await act("/pick", { piece }); if (pieceOf(piece)?.box?.state === "open") openChest(piece); }
 function closeChest() { if (!chest && !seller) return; chest = seller = null; sifts.chest.clear(); renderChest(); hold(); }
 const goods = () => pieceOf(chest).box.things;
 const takeOut = ({ kind, isTheirs }) => act("/take-out", { piece: chest, kind, isTheirs }), putIn = (kind) => act("/put-in", { piece: chest, kind });
@@ -434,7 +462,7 @@ function renderChest() {
 function renderShop(box) {
   const shop = shopOf(seller), who = state.folk.find((p) => p.key === seller);
   if (!shop || !who) { seller = null; sifts.chest.clear(); box.hidden = true; chested = ""; return; }
-  const now = JSON.stringify([shop, who.name, state.purse, state.bulk, isBusy]);
+  const now = JSON.stringify([shop, who.name, state.purse, state.bank, state.bulk, isBusy]);
   if (now === chested) return;
   chested = now; box.hidden = false; sifts.chest.place.hidden = true;
   const line = (w, i, isSale) => {
@@ -446,9 +474,22 @@ function renderShop(box) {
     return el("div", "ware", "", main, talk);
   };
   const [theirs, mine] = box.querySelectorAll(":scope > div");
-  theirs.replaceChildren(el("header", "", "", el("b", "", `Trading with ${who.name ?? who.words}`), button("Close (E)", closeChest)), el("p", "", `You have ${state.purse.words}.`),
-    ...(shop.wares.length ? shop.wares.map((w, i) => line(w, i, false)) : [el("p", "none", "Everything is sold for today.")]));
-  mine.replaceChildren(el("b", "", "They would buy"), ...(shop.buys.length ? shop.buys.map((w, i) => line(w, i, true)) : [el("p", "none", "Nothing that you carry.")]));
+  theirs.replaceChildren(el("header", "", "", el("b", "", capital(who.name ?? who.words)), button("Close (E)", closeChest)), ...(state.purse ? [el("p", "", `You have ${state.purse.words}.`)] : []),
+    ...(!shop.isShop ? [] : shop.wares.length ? shop.wares.map((w, i) => line(w, i, false)) : [el("p", "none", "Everything is sold for today.")]));
+  mine.replaceChildren(...(shop.isShop ? [el("b", "", "They would buy"), ...(shop.buys.length ? shop.buys.map((w, i) => line(w, i, true)) : [el("p", "none", "Nothing that you carry.")])] : []),
+    ...(shop.isBank ? bankLines() : []), ...(shop.lessons.length ? [el("b", "", "They would teach you"), ...shop.lessons.map(lessonLine)] : []));
+}
+
+/** Money put by is safe from robbers. Any sum can be named in words; these are the common ones. */
+function bankLines() {
+  const { purse, bank } = state, move = (words, amount, has) => { const b = button(words, () => act("/bank", { who: seller, amount })); b.disabled = isBusy || has < Math.abs(amount) || !amount; return b; };
+  return [el("b", "", `Their ${bank.what} keeps money safe`), el("p", "", bank.n ? `You have ${bank.words} in it.` : "You have nothing in it."),
+    el("div", "sums", "", move("Put in 10", 10, purse.n), move("Put in all", purse.n, purse.n), move("Take out 10", -10, bank.n), move("Take out all", -bank.n, bank.n))];
+}
+function lessonLine(l) {
+  const cannot = l.why ?? (l.price > (state.purse?.n ?? 0) ? "too dear for you" : null), b = button(capital(l.skill), () => act("/learn", { who: seller, skill: l.skill, price: l.price }));
+  b.append(el("small", "", [`lesson ${l.n} of ${l.of}`, "2 hours", l.price ? coins(l.price) : "for nothing", cannot].filter(Boolean).join(", "))); b.title = l.what; b.disabled = isBusy || Boolean(cannot);
+  return b;
 }
 
 /** Searching takes game time, and nothing else: no game master is asked. */
@@ -473,18 +514,19 @@ function candidates() {
   for (const l of lying) { const isNear = Math.hypot(l.mesh.position.x - me.x, l.mesh.position.z - me.z) < REACH.thing; list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: LABEL, words: isNear ? `Pick up ${l.kind}` : capital(l.kind), run: isNear ? () => act("/take", { kind: l.kind }) : null }); }
   // Anything else within reach comes before the furniture.
   if (state.room) for (const f of state.room.furniture) {
-    const isNear = f.box && isStillBy(f), note = { locked: f.box?.hasKey ? " (locked; you have the key)" : " (locked)" }[f.box?.state] ?? "";
-    list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: f.box && isNear ? `${f.box.state === "open" ? "Look into" : "Open"} the ${f.kind}${note}` : capital(f.kind), run: isNear ? () => openChest(f.piece) : null });
+    const isNear = f.box && isStillBy(f), note = { locked: f.box?.hasKey ? " (locked; you have the key)" : " (locked)" }[f.box?.state] ?? "", isPicked = f.box?.canPick && !f.box.hasKey;
+    list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: isPicked && isNear ? `Pick the lock of the ${f.kind} (10 minutes)` : f.box && isNear ? `${f.box.state === "open" ? "Look into" : "Open"} the ${f.kind}${note}` : capital(f.kind), run: isNear ? () => (isPicked ? pickChest(f.piece) : openChest(f.piece)) : null });
   }
   // A step sent first can change what each way out is called, so it is looked up again by its link.
   const now = (link) => [...(state.room?.ways ?? []), ...(state.yard?.ways ?? []), ...state.gates, ...state.mouths].find((x) => x.link === link)?.id;
-  const go = (w) => () => act("/walk", () => { const way = now(w.link); if (!way) say("You cannot reach that from here."); return way ? { way } : null; }, { link: w.link }), note = (s) => (s === "open" ? "" : ` (${s})`);
-  if (state.room) for (const w of room.ways) list.push({ type: "door", at: w, y: 1.1, reach: REACH.door, words: `${w.where === "up" || w.where === "down" ? `Go ${w.where}` : w.to === "outside" ? "Go outside" : "Go through"}: ${w.kind}${note(w.state)}`, run: go(w) });
+  const pick = (w) => () => act("/pick", () => { const way = now(w.link); return way ? { way } : null; });
+  const go = (w) => w.canPick ? pick(w) : () => act("/walk", () => { const way = now(w.link); if (!way) say("You cannot reach that from here."); return way ? { way } : null; }, { link: w.link }), note = (s) => (s === "open" ? "" : ` (${s})`);
+  if (state.room) for (const w of room.ways) list.push({ type: "door", at: w, y: 1.1, reach: REACH.door, words: w.canPick ? `Pick the lock of the ${w.kind} (10 minutes)` : `${w.where === "up" || w.where === "down" ? `Go ${w.where}` : w.to === "outside" ? "Go outside" : "Go through"}: ${w.kind}${note(w.state)}`, run: go(w) });
   else if (state.yard) for (const w of state.yard.ways) list.push({ type: "door", at: { x: w.at[0], z: w.at[1] }, y: 1.1, reach: 3.4, words: `Go through: ${w.kind}${note(w.state)}`, run: go(w) });
   else {
     for (const b of land.solid?.boxes ?? []) {
       const [ux, uz] = b.dir, i = b.front.x - b.w / 2, j = -b.d / 2, d = state.doors.find((x) => x.building === b.id);
-      list.push({ type: "door", at: { x: b.at[0] + ux * i - uz * j, z: b.at[1] + uz * i + ux * j }, y: 1.1, reach: REACH.door, words: `Go in: the ${b.kind}${d ? (d.guarded ? " (somebody bars the way)" : note(d.state)) : ""}`, run: () => act("/walk", () => { const now = state.doors.find((x) => x.building === b.id); if (!now) { say("You cannot reach the door from here."); return null; } return { way: now.id }; }, { link: `${b.id}/front` }) });
+      list.push({ type: "door", at: { x: b.at[0] + ux * i - uz * j, z: b.at[1] + uz * i + ux * j }, y: 1.1, reach: REACH.door, words: d?.canPick ? `Pick the lock of the ${b.kind} (10 minutes)` : `Go in: the ${b.kind}${d ? (d.guarded ? " (somebody bars the way)" : note(d.state)) : ""}`, run: () => act(d?.canPick ? "/pick" : "/walk", () => { const now = state.doors.find((x) => x.building === b.id); if (!now) { say("You cannot reach the door from here."); return null; } return { way: now.id }; }, { link: `${b.id}/front` }) });
     }
     // Trees and rocks can be looked at too. The nearest will do: they are not things to pick out one by one.
     for (const [x, z, r, kind] of land.solid?.round ?? []) {
@@ -528,7 +570,7 @@ function find() {
   if (chest || seller || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` Search the floor and walls (${minutes(state.room.base.look)})`) : text(hint, "");
-  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` Search it (${minutes(pieceOf(best.piece).look)})`] : []) : closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), " Buy or sell"] : []));
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` Search it (${minutes(pieceOf(best.piece).look)})`] : []) : closer(best) ? [document.createElement("br"), key("F"), " Look closer"] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), " Buy, sell or learn"] : []));
 }
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (t) => (t?.type === "person" ? `I look closely at ${t.info.name ?? t.info.words}.` : t?.kind ? `I look closely at ${/^(an?|the) /.test(t.kind) ? t.kind.replace(/^an? /, "the ") : `the ${t.kind}`}.` : null);
@@ -577,12 +619,12 @@ async function openMap() {
   await isStriding; while (crumbs.length) if (!(await sendTrail())) break;
   document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = "Map and journal"; map.append(f); map.showModal(); }
 map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
-const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet };
+const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet, "settle-skills": settleSkills };
 document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.page) { b.blur(); shownPage = b.dataset.page; written = ""; return renderSide(); } if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
 $("form").addEventListener("submit", (e) => { e.preventDefault(); const words = $("textarea").value; hold(); speak(words); });
 $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
 addEventListener("keydown", (e) => {
-  if (map.open || sheet.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (map.open || sheet.open || skillSheet.open || !$("#start").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   // These work wherever the keyboard is, one of the chest's own buttons included.
   if (chest || seller) {
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
@@ -595,7 +637,7 @@ addEventListener("keydown", (e) => {
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
   if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run?.(); return; }
-  if (e.code === "KeyB") { e.preventDefault(); if (!e.repeat && !isBusy) { const key = traderNear(); if (key) openShop(key); else say("Nobody here is selling anything just now."); } return; }
+  if (e.code === "KeyB") { e.preventDefault(); if (!e.repeat && !isBusy) { const key = traderNear(); if (key) openShop(key); else say("Nobody here has anything to sell or teach just now."); } return; }
   if (e.code === "KeyF") { e.preventDefault(); if (!e.repeat) lookCloser(); return; }
   if (PAGES[e.code]) { e.preventDefault(); return openPage(PAGES[e.code]); }
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
@@ -621,7 +663,7 @@ function drift(time) { for (const s of smoke) { const b = stacks[Math.floor(s.us
 
 // --- For the telemetry file ---
 
-const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open || sheet.open ? "map" : isTelling ? "waiting" : isTyping() ? "typing" : "world");
+const onScreen = () => (document.hidden ? "away" : !$("#start").hidden ? "title" : map.open || sheet.open || skillSheet.open ? "map" : isTelling ? "waiting" : isTyping() ? "typing" : "world");
 const PAGE = Math.random().toString(36).slice(2); let saidAt = 0, saidScreen = "";
 /** Says what is on screen: at once when it changes, and otherwise every few seconds. */
 function sayHere() {
@@ -640,7 +682,7 @@ function resize() { const { clientWidth: w, clientHeight: h } = renderer.domElem
 addEventListener("resize", resize); resize();
 function frame(now) {
   const real = now - last, dt = Math.min(0.05, real / 1000), time = now / 1000; last = now; frames.push(real); if (frames.length > 300) frames.shift();
-  if ($("#start").hidden && !map.open && !sheet.open) move(dt);
+  if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open) move(dt);
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;

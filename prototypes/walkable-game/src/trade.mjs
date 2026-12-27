@@ -5,6 +5,7 @@ import { nameIn } from "../eye/bag.js";
 import { hasRoomFor } from "./fight.mjs";
 import { far } from "./ground.mjs";
 import { DAY, hourOf, presentAt, whereIs } from "./people.mjs";
+import { lessonSums } from "./skills.mjs";
 
 const OPENS = 7, SHUTS = 22, AT_THE_DOOR = 6, WILL_NOT = -2;
 /**
@@ -26,7 +27,7 @@ export const coinsIn = (g, kind) => (!g.trade ? 0 : kind === g.story.money ? g.t
 export function gain(g, kind) { const n = coinsIn(g, kind); if (n) g.S.coins += n; else g.S.carried.push(kind); }
 /** A save from before money was counted carries it as things. */
 export function countUp(g, S) {
-  S.trade ??= {}; S.purses ??= {}; S.given ??= [];
+  S.trade ??= {}; S.purses ??= {}; S.given ??= []; S.bank ??= 0; S.loot ??= {}; S.robbedAt ??= null;
   if (!g.trade || Number.isInteger(S.coins)) { S.coins ??= 0; return; }
   S.coins = S.carried.reduce((n, k) => n + coinsIn(g, k), 0); S.carried = S.carried.filter((k) => !coinsIn(g, k));
 }
@@ -68,15 +69,70 @@ export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g
 const rulesFor = (g, name) => g.trade?.traders[g.person(name).role] ?? null;
 const feelOf = (g, name) => clamp(g.S.people[name].feel ?? 0, -3, 3);
 
-/** Whoever here has goods with them and is minded to deal: awake, at their own place of work, by day. */
-export function shopsHere(g) {
-  const { S, ground } = g, hour = hourOf(S.min);
-  if (!g.trade) return [];
-  return presentAt(g, S.node).filter((name) => {
-    const one = S.people[name], w = whereIs(g, name), b = ground.building(one.work);
-    if (!rulesFor(g, name) || one.hurt >= 2 || w.isWalking || S.foe || S.coming?.who === name || feelOf(g, name) <= WILL_NOT || hour < OPENS || hour >= SHUTS) return false;
-    return w.at ? far(w.at, ground.door(b)) < AT_THE_DOOR : ground.building(w.room ?? w.yard).id === b.id;
-  });
+/** Whether somebody is well, and at their own place of work. */
+export function isAtWork(g, name) {
+  const { S, ground } = g, one = S.people[name], w = whereIs(g, name), b = ground.building(one.work);
+  if (!w || w.isWalking || one.hurt >= 2) return false;
+  return w.at ? far(w.at, ground.door(b)) < AT_THE_DOOR : ground.building(w.room ?? w.yard).id === b.id;
+}
+/** Those here who are at their work by day, with nothing worse going on. */
+function openHere(g) {
+  const { S } = g, hour = hourOf(S.min);
+  return S.foe || hour < OPENS || hour >= SHUTS ? [] : presentAt(g, S.node).filter((name) => S.coming?.who !== name && isAtWork(g, name));
+}
+/** Whoever here has goods with them and is minded to deal. */
+export const shopsHere = (g) => (g.trade ? openHere(g).filter((name) => rulesFor(g, name) && feelOf(g, name) > WILL_NOT) : []);
+
+// --- Money kept safe ---
+
+/** Whoever keeps people's money in this world. If they are dead, it has passed to another who trades, so that it is never lost. */
+function keeperOf(g) {
+  const living = g.data.people.filter((p) => g.S.people[p.name].hurt < 4);
+  return (living.find((p) => p.role === g.trade.bank.role) ?? living.find((p) => g.trade.traders[p.role]) ?? living[0])?.name ?? null;
+}
+/** The keeper, if the player can go to them now. What they think of the player makes no odds: it is the player's own money. */
+export function bankHere(g) { const name = g.trade?.bank ? keeperOf(g) : null; return name && openHere(g).includes(name) ? name : null; }
+/** Puts money in, or takes it out again. Gives a reason why not, or null. */
+export function bank(g, name, n, isOut) {
+  const { S } = g, { what } = g.trade?.bank ?? {};
+  if (!what || bankHere(g) !== name) return "nobody here keeps money for people";
+  if (!Number.isInteger(n) || n < 1) return "that needs a whole number of coins";
+  if ((isOut ? S.bank : S.coins) < n) return isOut ? "the player has not so much put by" : NO_MONEY;
+  S.coins += isOut ? n : -n; S.bank += isOut ? -n : n;
+  g.receipts.push(`You ${isOut ? "take" : "put"} ${pence(g, n)} ${isOut ? "out of" : "into"} the ${what}. You carry ${pence(g, S.coins)}, and have ${pence(g, S.bank)} there.`);
+  return null;
+}
+
+// --- Robbers ---
+
+/** Worth taking off somebody in the dark. */
+const WORTH_IT = 8;
+/** A robber takes the money the player carries, and as often as not the best thing they have. All of it can be found again. Gives what was taken, in words. */
+export function rob(g, name) {
+  const { S, story } = g, rng = random(S.seed, "loot", name, S.turn), purse = S.carried.includes(story.money) ? [story.money] : [], took = S.coins, words = [];
+  if (took) { words.push(pence(g, took)); S.purses[name] = (S.purses[name] ?? 0) + took; S.coins = 0; }
+  const fit = S.carried.filter((k) => worth(g, k) >= WORTH_IT && !isKept(g, k)).sort((a, b) => worth(g, b) - worth(g, a)), things = [...purse, ...(fit.length && rng() < 0.5 ? [fit[0]] : [])];
+  const loot = (S.loot[name] ??= { coins: 0, things: [] }); loot.coins += took;
+  for (const k of things) { dropOne(S.carried, k); words.push(k); stash(g, name, k, rng, loot); }
+  if (words.length) S.dealings.push({ who: name, min: S.min, text: `they robbed the player in the dark, and got ${words.join(" and ")}` });
+  S.robbedAt = S.min;
+  return words;
+}
+/** They keep it at home, in something that opens, or else on them. It is still the player's own, wherever it lies. */
+function stash(g, name, kind, rng, loot) {
+  const pieces = g.holding.of(g.ground.building(g.S.people[name].home)).pieces.filter((p) => p.rule);
+  if (!pieces.length || kind === g.story.money) { loot.things.push(kind); return; }
+  const piece = rng.pick(pieces), box = (g.S.boxes[piece.id] ??= { things: [...piece.things], mine: [] });
+  box.things.push(kind); box.mine.push(kind);
+}
+/** Whoever is beaten senseless gives up what they robbed the player of. The things are left lying there. Gives what there is to tell. */
+export function recover(g, name) {
+  const { S } = g, loot = S.loot[name];
+  if (!loot || (!loot.coins && !loot.things.length)) return null;
+  S.coins += loot.coins; S.purses[name] -= loot.coins; (S.loose[S.key] ??= []).push(...loot.things);
+  const words = [...(loot.coins ? [pence(g, loot.coins)] : []), ...loot.things];
+  delete S.loot[name];
+  return `They still had what they took from you: ${words.join(" and ")}.`;
 }
 
 /** What a trader has now. Every day they make one more of each thing, up to what they keep, and have their money made up again. */
@@ -191,8 +247,9 @@ export function pay(g, name, n) {
   g.receipts.push(`You hand over ${pence(g, n)}. You have ${pence(g, S.coins)} left.`);
   return null;
 }
-/** What it takes to send somebody away who has come for a fight. */
-export const canPayOff = (g) => (g.trade ? g.S.coins >= g.trade.coin.peace : g.S.carried.includes(g.story.money));
+/** What it takes to send somebody away who has come for a fight. A robber wants all of it. */
+export const peaceOf = (g) => (g.S.foe?.isRobber ? Math.max(1, g.S.coins) : g.trade.coin.peace);
+export const canPayOff = (g) => (g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
 
 // --- What the game master is told ---
 
@@ -205,8 +262,10 @@ const MOST_LINES = 12;
 export function tradeLines(g, s, words) {
   if (!g.trade) return [];
   const { S } = g, offer = offerIn(g, words), shops = shopsHere(g), out = [`the player has ${S.coins ? pence(g, S.coins) : `no ${g.trade.coin.many} at all`}, and no other money`];
-  s.shops = shops; s.sums = new Set([S.coins, ...sumsIn(g, words)]);
+  s.shops = shops; s.bank = bankHere(g); s.sums = new Set([S.coins, S.bank, ...sumsIn(g, words)]);
+  if (g.trade.bank && (S.bank || s.bank)) out.push(s.bank ? `${s.people.find((id) => s.ids[id].name === s.bank)} keeps money safe for people in a ${g.trade.bank.what}, free of charge, and pays nothing for the use of it. The player has ${S.bank ? pence(g, S.bank) : "nothing"} there (bank)` : `the player also has ${pence(g, S.bank)} put by in the ${g.trade.bank.what}, out of reach here`);
   if (shops.length) out.push(offer === null ? "the player names no sum" : `the player names ${pence(g, offer)}; it is taken as meant for one thing`);
+  for (const n of lessonSums(s)) s.sums.add(n);
   const line = (name, kind, isSale) => { const price = priceOf(g, name, kind, isSale), h = haggled(g, s, name, kind, isSale, offer); s.sums.add(price).add(h.price); return `${pence(g, price)}; if haggled over now, the trader ${HOW[h.how](g, h, offer)}`; };
   for (const id of s.people) {
     const { name } = s.ids[id];
@@ -243,12 +302,13 @@ export function shopView(g, name) {
 /** What is wrong with a world's money, prices and traders, in words its writer can act on. A world may do without. */
 export function tradeFaults(trade, { data, things, thingName, story } = {}, hasShape = () => true) {
   if (trade === undefined) return [];
-  const { coin, prices, traders } = trade ?? {}, out = [], isText = (x) => typeof x === "string" && Boolean(x.trim()), isWhole = (n) => Number.isInteger(n) && n > 0, isList = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
+  const { coin, prices, traders, bank: keeps } = trade ?? {}, out = [], isText = (x) => typeof x === "string" && Boolean(x.trim()), isWhole = (n) => Number.isInteger(n) && n > 0, isList = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
   if (!isList(coin) || !isList(prices) || !isList(traders)) return ["the trade file needs coin, prices and traders"];
   for (const k of ["one", "many"]) if (!isText(coin[k])) out.push(`coin.${k} must be a word for the money`);
   for (const k of ["start", "peace"]) if (!isWhole(coin[k])) out.push(`coin.${k} must be a whole number`);
   if (!isList(coin.units) || !Object.keys(coin.units).length || !Object.values(coin.units).every(isWhole)) out.push("coin.units must give each coin's words and what it is worth"); else for (const w of Object.keys(coin.units)) try { new RegExp(w); } catch { out.push(`"${w}" cannot be read as words for a coin`); }
   for (const [k, n] of [...Object.entries(prices), ...Object.entries(coin.things ?? {})]) if (!isWhole(n)) out.push(`${k} needs a price that is a whole number`);
+  if (keeps !== undefined && (!isText(keeps?.role) || !isText(keeps.what))) out.push("bank needs the role of whoever keeps the money, and what they keep it in"); else if (keeps && data && !data.people.some((p) => p.role === keeps.role)) out.push(`there is no ${keeps.role} to keep the money`);
   for (const [role, t] of Object.entries(traders)) {
     if (data && !data.people.some((p) => p.role === role)) out.push(`there is no ${role} to trade`);
     if (!isList(t?.sells) || !isText(t.buys) || !isWhole(t.till)) { out.push(`the ${role} needs what they sell, what they buy and a till`); continue; }

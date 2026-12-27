@@ -5,6 +5,7 @@ import { far } from "./ground.mjs";
 import { mettleOf } from "./fight.mjs";
 import { fill } from "./story.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
+import { isDark } from "./scene.mjs";
 import { DAY, firstName, hourOf, presentAt, send, spotOf, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
@@ -220,6 +221,26 @@ function errandOf(g, f, rng, theirs, isTime) {
   return { kind: "letter", to, says: letterSays(g, f, to), text: fill(g.story.errand.ask, { to, f: f.name }) };
 }
 
+/** How much money draws a robber, how likely one is in any hour of the dark, and how long before there is another. */
+const TEMPTING = 20, LURKS = 0.12, LAY_LOW = 5 * DAY;
+/** Alone in the dark out of doors, with money, the player may be robbed: by somebody real, who fits the story's words and does not like them. */
+function robberFor(g) {
+  const { S, data, story } = g;
+  if (!story.robbery || !S.node.at || !isDark(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
+  const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
+  if (rng() >= LURKS) return null;
+  const fit = data.people.filter((p) => new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
+  return fit.length ? rng.pick(fit).name : null;
+}
+
+/** A robber who has not spoken yet thinks better of it if it grows light, or the player is no longer alone in the open. */
+export function callOff(g) {
+  const { S } = g, c = S.coming;
+  if (c?.ask.kind !== "robbery" || (S.node.at && isDark(S.min) && !presentAt(g, S.node).some((n) => n !== c.who))) return;
+  if (c.stage) S.people[c.who].post = null;
+  S.coming = null;
+}
+
 /**
  * If it has been quiet, somebody comes to find the player: first heard, then there. Whoever comes was
  * free to come, and is really gone from wherever they were. Private business waits until there is nobody to overhear.
@@ -231,6 +252,8 @@ export function sendSomebody(g) {
   if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) S.coming = null;
   const c = S.coming;
   if (c?.hushed) return followUp(g, c);
+  const robber = c ? null : robberFor(g);
+  if (robber) { const from = whereIs(g, robber); S.robbedAt = S.min; S.coming = { stage: 0, who: robber, faction: null, ask: { kind: "robbery", text: g.story.robbery.ask }, isQuiet: false, from: from ? spotOf(g, from) : null }; return; }
   if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23) return;
   const rng = random(S.seed, "visit", S.turn, S.min), asks = new Map(data.factions.map((f) => [f, askOf(g, f, rng)]));
   const able = data.factions.filter((f) => { const a = asks.get(f); return a && hands(g, f).length && !((QUIET.has(a.kind) || a.kind === "reckoning") && company(g, f.name).length); });

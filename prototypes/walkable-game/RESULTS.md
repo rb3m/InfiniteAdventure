@@ -271,7 +271,7 @@ What somebody says, what they mean and what they do can be three things, and onl
 - Every strong one is told, without a limit; small talk goes after three days at the latest. Whether the game master marks the right turns has not been tried.
 
 ## Trade and haggling (2026-12-26, no model calls)
-- **Money is counted.** The purse became 60 pence, in old saves too, and so do coins that are picked up. Being carried home senseless costs all of it.
+- **Money is counted.** The purse became 60 pence, in old saves too, and so do coins that are picked up. Being carried home senseless cost all of it at first; see the next part.
 - **Nine trades** sell and buy at their own place, by day. Stock is made again one a day, their money daily. Six new goods got shapes and descriptions by hand.
 - **Code sets every price.** The game master is told each one, and what haggling would come to, before it writes. A sum nobody has settled sends the telling back once.
 - **Haggling is a guess.** Dice, Charm and the trader's liking decide how far they would go. An offer within that is taken as it is, one a little beyond is met half way,
@@ -284,3 +284,17 @@ What somebody says, what they mean and what they do can be three things, and onl
   things the story needs, made-up prices, and strong impressions beyond the 24th. Daily restocking and losing the purse in a defeat are meant. That a telling may name
   somebody the player has not met is older, and how people here are spoken of. It has not seen the fixes.
 - **Not done:** a price for several together, commissions, debts and any use for what is bought beyond carrying, giving, swapping and fighting with it. **The game master has not been tried with it.**
+
+## Robbers, the bank and skills (2026-12-26, no model calls)
+- **Losing a fight costs no money**, unless it is lost to a robber. The Commander: "A fight shouldn't cost all the money." This replaces the lost purse above.
+- **Robbers** come seldom, and only in the dark, to somebody alone out of doors with 20 pence or more. They are real people of the world, whose trade fits `robbery.who`
+  and who are no friends of the player. They take the money carried and, half the time, the best thing. They keep the money on them and the thing at home, so both can be had back.
+- **The bank** is one person's strongbox: free, no interest, by day. It passes to somebody else if its keeper dies, and a grudge does not shut it.
+- **Skills have no list in the code.** Each is a name, what it covers, a stat and a level (beginner, able, master), worth 2 a level on the dice. They come from
+  the player (up to three, in their own words), from people's trades, and from pastimes the game master thinks of when asked, one to a person.
+- **The game master judges only whether a skill fits**, and names it; the page shows it. It opens no lock and changes no price or blow.
+- **Lessons:** three, on three days, two hours each. The asking fee, half for a friend, nothing for somebody trusted, or one promised favour for all three. Use on 5 and 15 days makes able and master.
+- **One secret skill, lock-picking.** Who has it follows from the seed; a few others have an idea. Its first tools come with the last lesson.
+- **Not tried:** the game master itself with any of this, and so whether it stretches skills too far or invents good pastimes.
+- **Checked:** 146 tests; 48 new worlds of 40 moves, played twice; the live save on a copy. One crash was found and mended: a visitor who left in the very turn that told of them.
+- **Codex** found nine faults, then six of them not wholly mended and two new. All are mended and have tests, but it has not seen the last round.

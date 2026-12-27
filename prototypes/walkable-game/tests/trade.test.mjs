@@ -27,7 +27,7 @@ function shop(name = CHANDLER, seed = 22) {
 const at = (g, test) => { const s = scene(g); briefing(g, s, g.weather(), null); return Object.keys(s.ids).find((i) => test(s.ids[i])); };
 const ware = (g, kind) => at(g, (t) => t.cls === "ware" && t.kind === kind), mine = (g, kind) => at(g, (t) => t.cls === "carried" && t.kind === kind), body = (g, name) => at(g, (t) => t.cls === "person" && t.name === name);
 const charm = (g, tier) => { for (let n = 0; n < 4000; n++, g.S.turn++) { const r = throwDice(g).rolls.charm; if ((r.hard ? 3 : r.normal ? 2 : r.easy ? 1 : 0) === tier) return; } throw new Error("the dice never fell that way"); };
-const wealth = (g) => g.S.coins + Object.values(g.S.trade).reduce((n, t) => n + t.till, 0) + Object.values(g.S.purses).reduce((a, b) => a + b, 0);
+const wealth = (g) => g.S.coins + g.S.bank + Object.values(g.S.trade).reduce((n, t) => n + t.till, 0) + Object.values(g.S.purses).reduce((a, b) => a + b, 0);
 const goods = (g) => [...g.S.carried, ...Object.values(g.S.trade).flatMap((t) => Object.entries(t.goods).flatMap(([k, n]) => Array(n).fill(k)))].sort().join();
 
 test("the purse becomes counted money, in new stories and old saves alike", () => {

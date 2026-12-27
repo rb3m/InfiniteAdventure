@@ -31,7 +31,12 @@
  },
  "waking": {
   "found": "You were found senseless and carried to the {place}",
-  "poorer": "; your purse is gone"
+  "poorer": "; {what} gone"
+ },
+ "robbery": {
+  "who": "charcoal burner|woodcutter|turf cutter|tanner|tenant farmer",
+  "ask": "to rob the player: they want all the money the player has on them, now, and quietly",
+  "foughtOff": "{you} knocked down {who}, who had tried to rob them in the dark"
  },
  "choice": {
   "heading": "FACTIONS THE PLAYER KNOWS OF, AND THE SURVEY",
@@ -93,7 +98,8 @@
   "foughtOff": "{you} knocked down {who}, who had come from {f} to give them a beating",
   "handed": "{you} found {thing} and handed it to {who}",
   "stole": "{you} took {thing} from the {piece} at the {place}",
-  "broke": "{you} broke open the {piece} at the {place}"
+  "broke": "{you} broke open the {piece} at the {place}",
+  "picked": "{you} was seen picking the lock of the {piece} at the {place}"
  },
  "moves": {
   "hold": [

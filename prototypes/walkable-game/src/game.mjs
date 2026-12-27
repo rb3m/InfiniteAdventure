@@ -2,7 +2,7 @@
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
-import { advance, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
+import { advance, callOff, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
@@ -12,11 +12,12 @@ import { fill } from "./story.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { Routes } from "./routes.mjs";
 import { impressed } from "./memory.mjs";
-import { buy, canPayOff, countUp, NO_MONEY, pay, pence, priceOf, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
+import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
+import { bank, buy, canPayOff, countUp, NO_MONEY, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
-import { briefing, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
+import { briefing, isInReach, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
 
-const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, TRIES = 2, PATH = 90, PACES = 3;
+const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, TRIES = 2, PATH = 90, PACES = 3, PICKING = 10;
 export class Refusal extends Error {}
 
 export class Game {
@@ -51,7 +52,7 @@ export class Game {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null;
-    countUp(this, S);
+    countUp(this, S); newSkills(S);
     S.masks ??= newMasks(this.data, S.seed); S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data }, text); }
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
@@ -79,7 +80,7 @@ export class Game {
       people: settlePeople(data, ground, seed), holders: {}, survey: {}, ...newFactions(data, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
     };
-    countUp(this, this.S);
+    countUp(this, this.S); newSkills(this.S);
     // The factions were at it before the player came, so there is already something to walk into.
     advance(this, START);
     Object.assign(this.S, { isPlaying: true, pending: [] });
@@ -114,7 +115,7 @@ export class Game {
       for (const b of ground.buildings) if (far(ground.door(b), node.at) < 90) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
       for (const p of ground.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
     }
-    if (S.foe && isClear(this)) { this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(); }
+    if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
     else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
   }
@@ -181,7 +182,8 @@ export class Game {
       if (kind === "seen" || kind === "heard") S.pending = S.pending.filter((p) => p.event !== ref.event);
       if (kind === "mark") { const m = S.marks.find((x) => x.event === ref); m.noticed = true; this.note("seen", `At the ${ground.building(m.building).kind}: ${m.text}`); }
       if (kind === "coming" && S.coming) { S.coming.stage = 1; S.people[ref].post = { node: S.node, until: S.min + 90 }; }
-      if (kind === "visitor") this.welcome();
+      // Time may have passed in the same turn, and whoever it was given up and gone.
+      if (kind === "visitor" && S.coming?.who === ref) this.welcome();
       if (kind === "aside" && S.coming) { Object.assign(S.coming, { hushed: true, until: S.min + 240 }); S.people[ref].post = { node: { ...S.node }, until: S.min + 30 }; }
     }
     S.quiet = news.length ? 0 : S.quiet + 1;
@@ -210,6 +212,7 @@ export class Game {
   /** Somebody who came to find the player has now said their piece. */
   welcome() {
     const { S } = this, c = S.coming;
+    if (c.ask.kind === "robbery") { this.note("seen", `${this.S.known.people.includes(c.who) ? c.who : strangerWords(this.person(c.who))} tried to rob you`); S.coming = null; squareUp(this, c.who, true); return; }
     S.factions[c.faction].asked++;
     (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
     this.learnFaction(c.faction, [c.who], c.ask.kind === "survey");
@@ -231,7 +234,7 @@ export class Game {
     const before = this.S;
     this.S = structuredClone(before);
     Object.assign(this.S, { trip: null, notice: null }); this.asides = []; this.receipts = []; this.isBlowDone = false;
-    try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+    try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }
 
   /** Code tells of a blow, or of getting away from one, in a line of its own. */
@@ -249,6 +252,47 @@ export class Game {
     if (wrong) throw new Refusal(wrong);
     this.past = this.past.map((S) => ({ ...S, stats: { ...stats } }));
     this.S = { ...this.S, stats: { ...stats } };
+  }
+
+  /** What the player was good at before the story began: once, like their points. What they have learned since is kept beside it. */
+  chooseSkills(list) {
+    if (!this.skills || this.S.hasOwn) throw new Refusal("You have settled that already.");
+    const { fault, skills } = ownSkills(this, list);
+    if (fault) throw new Refusal(fault);
+    const add = (S) => ({ ...S, hasOwn: true, skills: [...structuredClone(skills), ...S.skills.filter((x) => !skills.some((s) => s.name === x.name))] });
+    this.past = this.past.map(add);
+    this.S = add(this.S);
+  }
+
+  /** A lesson at the terms it has now. Asking for one needs no game master. */
+  learn(who, skill, price = null) {
+    return this.attempt(() => {
+      const name = this.data.people[who]?.name, { S } = this, one = name && presentAt(this, S.node).includes(name) ? lessonsFrom(this, name).find((x) => x.skill.name === skill) : null, s = scene(this);
+      if (!one || one.why) throw new Refusal("There is no lesson to be had in that here and now.");
+      if (price !== null && price !== one.price) throw new Refusal("The price has changed. Look again.");
+      if (teach(this, name, skill)) throw new Refusal("You have not the money for that.");
+      const telling = this.receipts.splice(0).join(" ");
+      S.story.push({ n: S.turn++, min: S.min, action: null, telling, can: null, gist: "", place: s.title, people: [], byCode: true });
+      S.notice = telling;
+      sendSomebody(this);
+    });
+  }
+
+  /** Ten quiet minutes over a lock, by hand: the same dice and the same referee as in words. */
+  pick({ piece, way }) {
+    return this.attempt(() => {
+      const { S } = this, s = scene(this), id = piece ? this.fixture(s, piece) : way, t = s.ids[id];
+      if (S.foe) throw new Refusal("Not with somebody here who means to fight you.");
+      if (t?.cls !== "way" && !t?.piece) throw new Refusal("That is not here.");
+      const { can, why } = lockLook(this, s.dice, t.piece?.id ?? t.link.id);
+      if (!isInReach(this, t)) throw new Refusal("Step closer to it first.");
+      if (!can) throw new Refusal(/skill/.test(why) ? "It is locked, and you have no skill at locks." : /tools/.test(why) ? "It is locked, and you have not the tools to pick it." : "You have tried that lock today. It will not give.");
+      this.byHand(s, { do: "pick", id }, "That is not locked.");
+      const isOpen = S.unlocked.includes(t.piece?.id ?? t.link.id), kind = t.piece?.kind ?? t.kind;
+      S.notice = [isOpen ? `The lock of the ${kind} turns over with a click.` : `The lock of the ${kind} will not give today.`, ...this.receipts.splice(0)].join(" ");
+      this.arrive(S.node, PICKING);
+      sendSomebody(this);
+    });
   }
 
   /** Holds a thing ready, or puts it away again. */
@@ -273,12 +317,13 @@ export class Game {
   }
 
   payOff() {
-    const { foe } = this.S, { peace } = this.trade.coin;
+    const { foe } = this.S, peace = foe ? peaceOf(this) : 0;
     if (!foe || foe.isMine || !presentAt(this, this.S.node).includes(foe.who)) throw new Refusal("Nobody here has come for a fight.");
     if (!canPayOff(this)) throw new Refusal(`It would take ${pence(this, peace)}, and you have not got it.`);
     const s = scene(this), to = s.people.find((i) => s.ids[i].name === foe.who);
     this.byHand(s, { do: "pay", id: to, amount: peace }, "They will not take it.");
-    this.asides.push(`You hold out ${pence(this, peace)}. ${foe.who} weighs it in one hand, and lets it be.`);
+    if (foe.isRobber) this.asides.push(`You hand over ${pence(this, peace)}, and are left standing in the dark.`);
+    else this.asides.push(`You hold out ${pence(this, peace)}. ${foe.who} weighs it in one hand, and lets it be.`);
     return undefined;
   }
 
@@ -290,6 +335,15 @@ export class Game {
       if (price !== null && price !== priceOf(this, name, kind, isSale)) throw new Refusal("The price has changed. Look again.");
       const reason = isSale ? sell(this, name, kind) : buy(this, name, kind);
       if (reason) throw new Refusal(reason === NO_MONEY ? "You have not the money for that." : /arms are full/.test(reason) ? "Your arms are full. Put something down first." : `${reason[0].toUpperCase()}${reason.slice(1)}.`);
+      this.S.notice = this.receipts.splice(0).join(" ");
+    });
+  }
+
+  /** Money put by, or taken out again: a sum below nothing is taken out. */
+  save(who, n) {
+    return this.attempt(() => {
+      const reason = bank(this, this.data.people[who]?.name, Math.abs(n), n < 0);
+      if (reason) throw new Refusal(reason === NO_MONEY ? "You do not carry so much." : /put by/.test(reason) ? "You have not so much put by." : "Nobody here can do that for you now.");
       this.S.notice = this.receipts.splice(0).join(" ");
     });
   }
@@ -437,9 +491,11 @@ export class Game {
         // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
         if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone && s.people.some((id) => s.ids[id].name === S.foe.who)) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
         if (reason) wrong.push(reason);
+        const used = this.skills && answer?.can !== "no" ? s.ids[answer?.skill] : null, skill = used?.cls === "skill" && used.isReady ? used.name : null;
+        if (skill && !wrong.length) practise(this, skill);
         tries.push({ telling, wrong, tokens, seconds });
         if (!wrong.length) {
-          this.close(s, sound, isArrival, action, { ...answer, telling: [telling, ...this.sawInside(opened), ...(this.told ? [this.told] : []), ...this.receipts.splice(0), ...this.asides.splice(0)].join(" ") }, s.news.filter((x) => !missing.includes(x)));
+          this.close(s, sound, isArrival, action, { ...answer, skill, telling: [telling, ...this.sawInside(opened), ...(this.told ? [this.told] : []), ...this.receipts.splice(0), ...this.asides.splice(0)].join(" ") }, s.news.filter((x) => !missing.includes(x)));
           this.log.push({ turn: S.turn, action, facts, changes: answer.changes ?? [], can: answer.can, telling, tries });
           return this.S.story.at(-1);
         }
@@ -454,7 +510,7 @@ export class Game {
   sawInside(opened) { return opened.map(({ kind, things }) => (things.length ? `In the ${kind}: ${things.join(", ")}.` : `The ${kind} is empty.`)); }
 
   close(s, sound, isArrival, action, answer, news) {
-    const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => c.do === "wait");
+    const names = s.people.map((id) => s.ids[id].name), isAway = (answer.changes ?? []).some((c) => ["wait", "teach"].includes(c.do));
     const { S } = this;
     this.settleNews(s, news);
     if ((answer.changes ?? []).some((c) => c.do === "tell")) S.quiet = 0;
@@ -463,7 +519,7 @@ export class Game {
     for (const name of names) if (!S.known.people.includes(name) && new RegExp(`\\b${firstName(name)}\\b`).test(answer.telling)) S.known.people.push(name);
     hearQuarrels(this, answer.telling);
     for (const f of this.data.factions) if (answer.telling.includes(f.name.replace(/^the /, ""))) this.learnFaction(f.name, [], false);
-    S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), place: s.title, people: names });
+    S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), ...(answer.skill ? { skill: answer.skill } : {}), place: s.title, people: names });
     S.turn++;
     if (S.wounds >= 3) this.carriedHome();
     else if (!isAway) { this.keepCompany(); advance(this, isArrival ? 2 : TURN); }
@@ -481,16 +537,15 @@ export class Game {
     if (S.min > S.foe.until || S.people[S.foe.who].hurt >= 3 || !presentAt(this, S.node).includes(S.foe.who)) standDown(this); else S.foe.at = { ...S.node };
   }
 
-  carriedHome() {
+  /** The player is down. Only a robber takes anything from them: `foe` is whoever it was, if they are not fighting any more. */
+  carriedHome(foe = this.S.foe) {
+    const taken = foe?.isRobber ? rob(this, foe.who) : [];
     // Whoever did this has had what they came for, and so have those who sent them.
     if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, "They gave you a beating, and count it as settled"); }
-    const { S, ground } = this, inn = ground.ofKind(this.story.gather)[0] ?? ground.buildings[0], lost = S.carried.find((x) => x === this.story.money);
-    const isPoorer = Boolean(lost) || S.coins > 0;
-    if (lost) S.carried.splice(S.carried.indexOf(lost), 1);
-    S.coins = 0;
+    const { S, ground } = this, inn = ground.ofKind(this.story.gather)[0] ?? ground.buildings[0];
     S.wounds = 2;
     this.arrive({ room: ground.hall(inn).id }, 600);
-    const told = `${fill(this.story.waking.found, { place: inn.kind })}${isPoorer ? this.story.waking.poorer : ""}`;
+    const told = `${fill(this.story.waking.found, { place: inn.kind })}${taken.length ? fill(this.story.waking.poorer, { what: `${taken.join(" and ")} ${taken.length > 1 || !/^(1|an?) /.test(taken[0]) ? "are" : "is"}` }) : ""}`;
     this.note("done", told); this.asides.push(`${told}.`);
   }
 }

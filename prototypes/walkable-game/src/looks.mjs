@@ -30,6 +30,9 @@ export function figureOf(p, seed) {
   };
 }
 
+/** Somebody muffled up in the dark, the same whoever it is. */
+export const SHADE = { sex: "man", age: "middle", build: "sturdy", skin: SKIN[1], hair: HAIR[0], cut: "short", beard: null, nose: "long", mark: null, coat: "a long dark cloak", wears: ["a long dark cloak"], hat: "a dark hood" };
+
 /** `style` is the story's own way of drawing people. */
 export const portrait = (p, seed, style) => `${style} Portrait of an adult, a ${p.role}. Looks, all of which must be right: ${looksOf(p, seed).join("; ")}. Wearing: ${p.wears.join("; ")}. Show nothing else about them. ${FIXED}`;
 export const bandaged = (style) => `${style} Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: a clean linen bandage around the brow, and a bruise under one eye. Everything the change does not mention stays as it is in the reference. ${FIXED}`;

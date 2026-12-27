@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDouble } from "./masks.mjs";
+import { STATS } from "./fight.mjs";
 import { isCounted } from "./trade.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
@@ -37,11 +38,18 @@ export async function ask(text) {
 
 /** What can be done with money. Buying and selling are only spoken of where somebody trades. */
 const MONEY = (s) => `pay (a person's id), with "amount": how many ${"coins"}, as a number: whenever the player really hands money to somebody for anything but goods. The sum is one the player named
-${s.shops?.length ? `haggle (a ware's id, q; or a carried thing's id, with "to": the trader's id), whenever the player tries for a better price. What it comes to is under MONEY AND TRADE: tell it so
+${s.bank ? `bank (the id of whoever keeps money safe), with "how": "in" or "out", and "amount": when the player puts money by with them, or takes it out again
+` : ""}${s.shops?.length ? `haggle (a ware's id, q; or a carried thing's id, with "to": the trader's id), whenever the player tries for a better price. What it comes to is under MONEY AND TRADE: tell it so
 buy (a ware's id, q), once for each piece, when the player takes it at the price it has now or has just been brought down to; with "with": [ids of carried things], if they swap those for it. Not if they only ask or haggle
 sell (a carried thing's id), with "to": the trader's id, when the player agrees to what the trader gives
 Name no sum that is not under MONEY AND TRADE or in the player's words. Money is never received or taken, and wares are never given away. Code adds what was paid and what is left, so leave that out
 ` : ""}`;
+
+/** What can be done with skills, where a world has them. */
+const SKILLS = (s) => { const has = (cls) => Object.values(s.ids).some((t) => t.cls === cls); return `${has("lesson") ? `teach (a lesson's id, l), with "how": "pay", "favour" or "free", when both sides have agreed to a lesson on those terms and it begins now. Code tells of the lesson itself and the time it takes: tell only what is said before it. For a favour, list deal with what the player promises as well
+` : ""}${s.people.length ? `knack (a person's id), with "name", "stat" (${STATS.join(", ")}) and "what" in under 15 words: only when the player asks somebody what else they are good at, and they own to an everyday pastime of theirs that is not listed. A real craft, of this time and place, that suits them; never locks, stealing or magic. Rare
+` : ""}pick (a locked way or piece of furniture): when the player tries to pick its lock and its line allows it, whether it opens or not
+`; };
 
 export function prompt(g, s, facts, action, complaints) {
   const { S, life, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode).slice(-2).map((t) => t.telling).join(" // ");
@@ -71,22 +79,23 @@ HOW TO TELL IT
 - What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. What made a strong impression stays vivid however long ago it was. A FACT outranks anything they are remembered as saying. Where they HAVE BEEN WITH THE PLAYER they remember being: they never deny it, though small talk that is not listed may have grown hazy. If the player claims something else between them that is not listed, they do not remember it.
 - People stay true to what they have said, promised and wanted, as their lines show it, unless a SECRET line says they are false. Then what they say serves what they really want: they lie calmly and in character, with nothing in the telling to mark it as a lie, and only what they do gives them away. They invent no false facts beyond those listed. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
 - A blow comes out as the dice have said, however good the plan. Nobody but the player is ever the first to strike, unless A FIGHT says so, and a fight stops when somebody goes down.
-- People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
+${g.skills ? `- When what they try truly falls under one of the player's skills, as its line says what it covers, go by that skill's dice instead of the plain ones, and put its id in "skill". A skill that would have to be stretched to fit is no help: leave "skill" null. It changes no price, blow or lock beyond what their own lines say. What takes a trade to do, such as forging a blade, cannot be done well by somebody with no skill in it.
+` : ""}- People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
 - Somebody with news may pass on one piece of it when talk turns that way. They need not, and never in answer to something it has nothing to do with.
 - An unknown name stays unknown until its owner says it aloud.
 - Do not invent a way out, a person, a building, water, or a thing they could use. Small harmless detail is free.
 - Never write a compass direction yourself. Write a marker such as {w1} and code puts in the words "to the north-east", "up", or "from the west". Only these have one: ${Object.keys(s.where).join(", ") || "none here"}. Never write an id outside a marker.
 Reply with ONLY JSON:
-{"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows","strong":[],
+{"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows","strong":[],${g.skills ? '"skill":null,' : ""}
 "changes":[{"do":"","id":""}]}
 "strong" lists the ids of the people who will not forget this turn as long as they live near the player: a promise, a quarrel, a kindness, an insult, a flirtation, a secret shared, a fright. Not for small talk or business; usually empty.
 "changes" lists only what really changed, in order; an empty list is common. Each is one of:
 open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
-tell (r, g or k) when somebody passes on that news, admits to that faction, or gives directions to that place
+tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
-${isCounted(g) ? MONEY(s) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
+${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
 draw (a faction's id), with "how": "for" or "against", ${g.story.choice.rule}
 strike (a person's id), with "with": the id of what they strike with, or "hands": whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
 calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
@@ -99,7 +108,7 @@ export function finish(g, s, answer) {
   const telling = raw.replace(/\{(\w+)\}/g, (all, id) => { if (!s.where[id]) wrong.push(`${all} has no direction`); return s.where[id] ?? ""; })
     .replace(/\b(to the|from the) (to the|from the) /g, "$2 ").replace(/\bfrom to the /g, "from the ").replace(/ +([,.;])/g, "$1");
   if (/\b(north|south|east|west)(ern|ward|wards|erly)?\b/i.test(raw)) wrong.push("a compass direction was written out instead of a marker");
-  if (/\b[wpftcsegkrobq]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
+  if (/\b[wpftcsegkrobqlm]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');
   if (changes !== undefined && !Array.isArray(changes)) wrong.push('"changes" must be a list');
   if (!Array.isArray(answer?.needs)) return { telling, wrong: [...wrong, '"needs" is missing'] };

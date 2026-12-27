@@ -28,6 +28,7 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `src/fight.mjs` | Stats, dice, blows, who is dangerous, and how much can be carried |
 | `src/standing.mjs` | Where the player stands with each faction, how much of it their Wits let them see, and which factions matter here |
 | `src/trade.mjs`, `data/alderweir.trade.json` | Counted money, stock, prices, haggling and swaps; and the world's own coins, prices and traders |
+| `src/skills.mjs`, `data/alderweir.skills.json` | What the player is good at, who teaches what, and locks; and the world's own skills. The code knows no skill by name |
 | `src/memory.mjs` | What each person remembers of the player: strong impressions for good, small talk for a while |
 | `src/view.mjs` | What the page is sent, and nothing the player has not learned |
 | `src/looks.mjs`, `src/painter.mjs` | Faces, painted in the background by Codex |
@@ -53,7 +54,8 @@ noises and marks on doors are all code.
 - In a window 1920 pixels wide or more, the journal stays open on the right. The mouse wheel scrolls it, even while
   the mouse is held by the view.
 - **Buying and selling (B)**, near somebody at their own place of work, from 7 to 22. The asking price costs no model call; **Haggle** starts a sentence for
-  you to finish, which is a turn. A world without a `trade` file plays as before, with its purse as a single thing.
+  you to finish, which is a turn. The same key opens the **strongbox** of whoever keeps money safe, and the **lessons** somebody there would give. A world without a `trade` file plays as before, with its purse as a single thing.
+- **Locks (E)** can be picked by a player with the skill and the tools: ten minutes, no model call, one try a day for each lock.
 - **Factions (G)** come by place: first those of the town, then those with longer arms, then the rest folded under Elsewhere. A world says
   where with `here`, `places` (which place lies in which) and a faction's `where`; left out, a faction is everywhere.
 - The server owns what is true. The page sends the path walked, a pace at a time, and every step is

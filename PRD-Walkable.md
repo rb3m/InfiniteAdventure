@@ -253,6 +253,9 @@ haggling and odd attempts, such as a lantern from a bottle and a candle stub, ta
 **It must not become bookkeeping.** One kind of coin, few materials, no weights to count (bulk, §5.9, is not a weight) and nothing that wears out. Each step
 should feed the story: a debt, a theft or a rare part is something for a faction to act on.
 
+**Robbers and the bank.** *Agreed and built on 2026-12-26.* A lost fight costs no money. A robber, who is somebody real and comes only in the dark, takes what is
+carried and perhaps one good thing, and can be made to give it back. Money put by with whoever keeps it in this world is safe.
+
 **A gap to avoid, found in the original:** there, money and goods are changed separately, and money stops at zero. Somebody
 with 5 coins can buy a 100-coin sword, and end with the sword and no coins. It is not fixed there yet.
 
@@ -270,7 +273,7 @@ with. What Alderweir does well is what follows: people stay hurt or dead, factio
 | **Other people** | Each has a simple strength, weak, able or dangerous, that follows from who they are and can be guessed by looking |
 | **Objects as weapons** | Three levels, set by code when a thing is made: no use (a feather), handy (a poker, a bottle), a real weapon (a sword, a pistol). A better one hits harder. Carried openly, it makes people wary |
 | **Who starts it** | Others may too. A faction that hates you can send somebody, and you can fight, run, talk or pay |
-| **What follows** | As now: wounds last, a loss leaves you hurt and poorer but never ends the game, and people hear of it |
+| **What follows** | As now: wounds last, a loss leaves you hurt, and poorer only if it was to a robber, but never ends the game, and people hear of it |
 
 **How much you can carry: bulk, not weight.** *Agreed with the Commander and built on 2026-12-26: the limit is one bulky thing, and one more for every 3 points of Might.*
 
@@ -284,6 +287,20 @@ with. What Alderweir does well is what follows: people stay hurt or dead, factio
 
 **A fight stays turn by turn and in words,** one model call a turn, with the dice rolled first. Fighting in real time would need animation and is
 not planned. Anything stronger than bare hands comes from the object's record, never from the game master's say-so.
+
+### 5.9b Skills
+
+*Agreed with the Commander and built in the prototype on 2026-12-26.* The Commander: "I don't want a rigid list of skills, but one that makes sense for the world and the character."
+
+| Part | Rule |
+| --- | --- |
+| **What a skill is** | A name, a line on what it covers, the stat it leans on, any tools, and a level: beginner, able, master. The code knows none by name, so bee-keeping is thrown for like any other |
+| **Where they come from** | Up to three of the player's own, in their words; everybody's trade, from the world's data; and pastimes the game master invents for people, which then stay true |
+| **Who decides** | Code throws the dice first. The game master says only whether the skill fits, and names it, and the page shows it |
+| **Learning** | From people, in three lessons on three days, for money, a favour or friendship. Using a skill improves it |
+| **Locks** | Only with the skill and the tools, once a day for each lock. Those who know hide it. Without it, there are still keys and force |
+
+**Making (test N) comes next and leans on these:** a skill such as candle-making has little use until things can be made.
 
 ### 5.10 Companions, and Old Barnaby's kick
 

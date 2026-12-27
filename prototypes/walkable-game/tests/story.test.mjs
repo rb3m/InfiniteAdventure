@@ -20,7 +20,9 @@ const life = { ...content.life, player: { name: "Zo Zorp", who: "A zorper.", car
 const data = { ...content.data, factions: content.data.factions.map((f) => ({ ...f, survey: "Zorp it.", why: "Zorp.", grudge: "Zorp.", sign: "a zorp", target: f.goal === "find" ? "the zorp disc" : f.target })) };
 /** Money by another name, and nothing sold that belongs to the first story's business. */
 const trade = { ...content.trade, coin: { one: "zorpin", many: "zorpins", start: 9, peace: 2, units: { "zorpins?": 1 } }, traders: Object.fromEntries(Object.entries(content.trade.traders).map(([k, t]) => [k, { ...t, sells: Object.fromEntries(Object.entries(t.sells).filter(([x]) => !/pocketknife|poker/.test(x))) }])) };
-const other = { ...content, story, life, data, trade };
+/** Skills of their own, taught by the same trades. */
+const skills = { own: [{ name: "zorping", stat: "wits", what: "zorps of all kinds" }], taught: Object.fromEntries(Object.keys(content.skills.taught).map((k) => [k, { name: `zorp ${k}`, stat: "might", what: "zorps" }])), secret: [{ name: "zorp-turning", stat: "guile", what: "zorps", opensLocks: true }] };
+const other = { ...content, story, life, data, trade, skills };
 /** Words of the first story's business. Its buildings and people are still those of the world used here. */
 const BUSINESS = /survey|\bmaps?\b|graphite|letter|(?<!wax-)\bsealed?\b|parish|county|purse|carters|poker|handcart|\begg\b|cartload|tolls|wind in the heather|pocketknife|linen map|Finch|\bpence\b/i;
 
@@ -108,5 +110,5 @@ test("Alderweir's rarest lines read as they did before they moved out of the cod
   assert.equal(fill(deeds.beaten, { you, who: "X" }), "the surveyor beat senseless X");
   assert.equal(fill(deeds.handed, { you, thing: "a cup", who: "X" }), "the surveyor found a cup and handed it to X");
   assert.equal(fill(errand.brought, { to: "X", f: "Y" }), "You brought X the letter from Y");
-  assert.equal(fill(waking.found, { place: "inn" }) + waking.poorer, "You were found senseless and carried to the inn; your purse is gone");
+  assert.equal(fill(waking.found, { place: "inn" }) + fill(waking.poorer, { what: "60 pence are" }), "You were found senseless and carried to the inn; 60 pence are gone");
 });

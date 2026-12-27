@@ -7,9 +7,10 @@ import { fill } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
-import { keyFor, shut } from "./scene.mjs";
+import { isInReach, keyFor, shut } from "./scene.mjs";
+import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
-import { buy, coinsIn, countIn, gain, limitIn, offerIn, pay, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
+import { bank, buy, coinsIn, countIn, gain, limitIn, offerIn, pay, peaceOf, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
 
 const clampFeel = (n) => Math.max(-3, Math.min(3, n));
 const LONGEST_WAIT = 600;
@@ -80,6 +81,12 @@ const MEANS_DEATH = /\b(kill|murder|slay|execut|finish|throat|dead|death|die|sta
 const saysDeath = (words) => words.split(/[.!?;\n]+/).some((x) => MEANS_DEATH.test(x) && !SPARES.test(x));
 /** Said to be done with no weapon at all. */
 const UNARMED = /\b(bare[- ]?(hand|fist|knuckle)|(my|a) fists?|punch|kick|slap|headbutt|elbow|knee)/i;
+const PICKED = "{you} was seen picking the lock of the {piece} at the {place}";
+/** The player's own words for a promise, and for money going one way or the other. */
+const PROMISES = /\b(i['’]ll|i will|i shall|i promise|let me|owe|favou?r|in return|in exchange|you have my word)\b/i, NOTHING = /^\W*(nothing|none|no|n\/?a|null)\b/i;
+const PUTS_IN = /\b(put|leave|keep|deposit|store|stow|look after|hold|save|bank|entrust|hand|add|lodge)\b/i, TAKES_OUT = /\b(take|withdraw|draw|fetch|get|have|give me|collect|return)\b/i;
+/** Whether money is to come out: that is what is spoken of first, or all that is spoken of. "Take this and keep it safe" is neither. */
+const isTakingOut = (words) => { const a = words.search(TAKES_OUT), b = words.search(PUTS_IN); return a >= 0 ? (b < 0 || a < b) && !/\b(safe|look after)\b/i.test(words) : b < 0 && /\b(need|want|back|out)\b/i.test(words); };
 const RULES = {
   open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
@@ -92,11 +99,35 @@ const RULES = {
       return undefined;
     }
     if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
+    if (!isInReach(g, t)) return "it is too far off";
     if (!s.rolls.might.hard) return "the dice say it holds";
     addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
     if (t.building) deed(g, s, fill(g.story.deeds.forced, { you: g.called, place: g.ground.building(t.building).kind }), true);
   },
   unlock: ({ g, t, S }) => (t.piece ? (!isLocked(g, t.piece) ? "it is not locked" : !S.carried.includes(t.piece.key) ? "the player does not carry its key" : void addTo(S.unlocked, t.piece.id)) : t.cls !== "way" || shut(g, t.link) !== "locked" ? "it is not a locked way" : !S.carried.includes(keyFor(g, t.link)) ? "the player does not carry its key" : void addTo(S.unlocked, t.link.id)),
+  /** Quietly, with the right skill and tools. Whether it opens was settled by the dice. */
+  pick: ({ g, s, t, S, opened }) => {
+    const id = t.piece?.id ?? t.link?.id, isShut = t.piece ? isLocked(g, t.piece) : t.cls === "way" && shut(g, t.link) === "locked";
+    if (!isShut) return "it is not locked";
+    if (!isInReach(g, t)) return "it is too far off";
+    const { can, why, opens, name } = lockLook(g, s.dice, id), kind = t.piece?.kind ?? t.kind, place = s.building?.kind ?? "door";
+    if (!can) return why;
+    triedLock(g, id); practise(g, name);
+    // Somebody bent over a lock that is not theirs is seen for what they are.
+    if (watchers(g, s).length) { for (const n of watchers(g, s)) recall(g, n, `they saw the player picking the lock of the ${kind}`); deed(g, s, fill(g.story.deeds.picked ?? PICKED, { you: g.called, piece: kind, place }), true); }
+    if (!opens) return undefined;
+    addTo(S.unlocked, id);
+    return t.piece ? openPiece(g, t.piece, opened) : undefined;
+  },
+  teach: ({ g, t, c, words, list }) => {
+    if (t.cls !== "lesson") return "teach needs the id of a lesson listed here";
+    const isFavour = c.how === "favour" && t.price > 0;
+    if (!["pay", "favour", "free"].includes(c.how) || (c.how === "free" && t.price)) return "that is not on the terms listed";
+    if (isFavour && !list.some((x) => x.do === "deal" && !NOTHING.test(String(x.what ?? "")) && g.S.deals.some((d) => d.with === t.by && d.min === g.S.min))) return "a favour has to be promised, as a deal";
+    if (isFavour && !PROMISES.test(words)) return "the player has promised nothing";
+    return teach(g, t.by, t.skill, { isFavour, limit: Math.min(t.price, g.trade ? limitIn(g, words) : 0) }) ?? undefined;
+  },
+  knack: ({ g, t, c }) => (t.cls !== "person" ? "knack needs a person's id" : addKnack(g, t.name, c) ?? undefined),
   take: ({ g, s, t, S, once }) => {
     // Two things of one name have an id each, so one id is one thing.
     if (once.has(t)) return "it has been taken already";
@@ -174,10 +205,11 @@ const RULES = {
     g.arrive(g.through(t.link), t.link.cls === "way" ? 2 : 1);
   },
   travel: ({ g, s, t }) => (!t.building ? "travel needs the id of a place" : offerTrip(g, s, t.building)),
-  wait: ({ g, c, S }) => {
+  wait: ({ g, s, c, S, isSpoken }) => {
     const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
     if (!until) return "wait until hour, evening or morning";
-    if (S.foe) return "nobody waits with somebody at their throat";
+    // Whoever has come to fight, and is saying so this very turn, will not stand by either.
+    if (S.foe || (isSpoken && S.coming?.stage === 1 && ["reckoning", "robbery"].includes(S.coming.ask.kind) && s.people.some((id) => s.ids[id].name === S.coming.who))) return "nobody waits with somebody at their throat";
     g.rest(Math.min(until, c.until === "morning" ? DAY : LONGEST_WAIT));
   },
   allow: ({ s, t, c, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !(c.how === "trick" ? s.rolls.guile.normal : c.how === "talk" ? s.rolls.charm.normal : s.rolls.charm.normal || s.rolls.guile.normal) ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
@@ -186,6 +218,7 @@ const RULES = {
     else if (t.cls === "lie") g.believe(t);
     else if (t.cls === "heart") { addTo(S.known.hearts, t.name); g.note("told", `${t.name} owned up: they pass for one of ${g.factionOf(t.name)}, but serve ${S.masks[t.name].heart}`); }
     else if (t.cls === "lore") { S.lore.told = true; addTo(S.known.places, S.lore.building); g.note("told", `${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`); }
+    else if (t.cls === "adept") { addTo(S.known.adepts, t.skill); g.note("told", t.by === t.name ? `${t.name} owned up to knowing ${t.skill}` : g.saidBy(t.by, `${t.name} knows ${t.skill}`)); }
     else if (t.cls === "faction") g.learnFaction(t.name, s.people.map((id) => s.ids[id].name));
     else if (t.cls === "known") addTo(S.known.places, t.building);
     else return "tell needs the id of news, a faction or a place";
@@ -221,14 +254,25 @@ const RULES = {
   pay: ({ g, s, t, c, S, once, words }) => {
     if (!g.trade || t.cls !== "person") return "pay needs a person's id";
     const n = Number(c.amount), isForPeace = S.foe?.who === t.name && !S.foe.isMine;
-    if (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !(isForPeace && offerIn(g, words) === null && n === g.trade.coin.peace) && !(n === S.coins && /\b(all|everything|every|purse)\b/i.test(words))) return "the player named no such sum";
+    if (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !(isForPeace && offerIn(g, words) === null && n === peaceOf(g)) && !(n === S.coins && /\b(all|everything|every|purse)\b/i.test(words))) return "the player named no such sum";
     if (once.has("pay")) return "money is handed over once a turn";
     once.add("pay");
-    const reason = pay(g, t.name, n);
+    const peace = isForPeace ? peaceOf(g) : 0, reason = pay(g, t.name, n);
     if (reason) return reason;
+    if (isForPeace && S.foe.isRobber) (S.loot[t.name] ??= { coins: 0, things: [] }).coins += n;
     recall(g, t.name, `the player gave them ${pence(g, n)}`);
-    if (isForPeace && n >= g.trade.coin.peace) settle(g);
+    if (isForPeace && n >= peace) settle(g);
     return undefined;
+  },
+  bank: ({ g, t, c, S, once, words }) => {
+    const n = Number(c.amount), isOut = c.how === "out";
+    if (t.cls !== "person" || !["in", "out"].includes(c.how)) return "bank needs a person's id, and in or out";
+    if (!g.trade || (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !(n === (isOut ? S.bank : S.coins) && /\b(all|everything|every|purse|rest)\b/i.test(words)))) return "the player named no such sum";
+    // A sum named in passing moves nothing: the words have to be about putting it that way.
+    if (isOut ? !isTakingOut(words) : !PUTS_IN.test(words) || (isTakingOut(words) && /\b(out|back|withdraw)\b/i.test(words))) return `the player did not ask to ${isOut ? "take money out" : "put money in"}`;
+    if (once.has("bank")) return "money is put by once a turn";
+    once.add("bank");
+    return bank(g, t.name, n, isOut) ?? undefined;
   },
   favour: (x) => regard(x, 1),
   cross: (x) => regard(x, -1),
@@ -322,7 +366,7 @@ function handOver(g, s, kind, name) {
   }
 }
 
-const MOVES = ["go", "travel", "wait"];
+const MOVES = ["go", "travel", "wait", "teach"];
 
 /**
  * Applies a list to `g.S`. Returns the first reason not to; the caller throws the copy away.
@@ -332,10 +376,10 @@ const MOVES = ["go", "travel", "wait"];
  */
 export function applyAll(g, s, changes, { isSpoken = false, words = "" } = {}) {
   const done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
-  if (list.filter(isMove).length > 1) return { reason: "only one go, travel or wait a turn" };
+  if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait or teach a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[c?.id], needsNoId = c?.do === "wait" || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
-    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, words, opened });
+    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, words, opened, list });
     if (once.has("blow")) g.isBlowDone = true;
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };
     done.push(c);

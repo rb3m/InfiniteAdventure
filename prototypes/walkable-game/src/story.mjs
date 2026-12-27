@@ -9,7 +9,7 @@ export const fill = (line, words = {}) => line.replace(/\{(\w+)\}/g, (gap, name)
 
 /** Each line the game asks for, and the gaps it can fill there. */
 const MOVE = "x b f who sign neighbour to", NEEDS = {
-  title: "", called: "", home: "", money: "", gather: "", style: "", "edge.road": "to", "edge.end": "", "waking.found": "place", "waking.poorer": "",
+  title: "", called: "", home: "", money: "", gather: "", style: "", "edge.road": "to", "edge.end": "", "waking.found": "place", "waking.poorer": "what",
   "choice.heading": "", "choice.want": "wish", "choice.unknown": "", "choice.for": "", "choice.against": "", "choice.open": "", "choice.lacking": "", "choice.already": "", "choice.rule": "", "choice.didFor": "you f", "choice.didAgainst": "you f", "choice.note": "F wish",
   "choice.page.heading": "", "choice.page.for": "", "choice.page.against": "", "choice.page.open": "", "choice.page.unknown": "",
   "visits.survey": "f wish why", "visits.warning": "f", "visits.demand": "f target", "visits.help": "f target", "visits.press": "f", "visits.reckoning": "f",
@@ -35,6 +35,9 @@ export function storyFaults(story, { recipe, life, data, holding } = {}) {
   for (const [name, allowed] of Object.entries(NEEDS)) check(name, name.split(".").reduce((o, k) => o?.[k], story), allowed);
   // Newer than some stories, so they may do without it.
   if (story?.choice?.page?.cost !== undefined) check("choice.page.cost", story.choice.page.cost, "enemy");
+  if (story?.deeds?.picked !== undefined) check("deeds.picked", story.deeds.picked, "you piece place");
+  // Robbers too: a story that names none has none.
+  if (story?.robbery !== undefined) { check("robbery.ask", story.robbery?.ask, ""); check("robbery.foughtOff", story.robbery?.foughtOff, "you who"); try { if (!story.robbery?.who) throw new Error(); new RegExp(story.robbery.who); } catch { out.push("robbery.who cannot be read as words to look for"); } }
   for (const goal of ["hold", "oust", "grow"]) {
     const steps = story?.moves?.[goal];
     if (!Array.isArray(steps) || steps.length !== 5) { out.push(`moves.${goal} needs five steps`); continue; }

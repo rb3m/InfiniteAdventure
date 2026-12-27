@@ -1,5 +1,6 @@
 {
  "coin": { "one": "penny", "many": "pence", "start": 60, "peace": 15, "units": {"penny|pennies|pence": 1, "groats?": 4, "shillings?": 12}, "things": {"worn copper penny": 1, "tarnished silver groat": 4} },
+ "bank": { "role": "innkeeper", "what": "strongbox" },
  "prices": {
   "beeswax candle": 6, "half-burned beeswax stub": 2, "tin tallow lantern": 24, "tin box of dry tinder": 5, "ball of twine": 3, "stick of red sealing wax": 4, "glass phial of linseed oil": 8, "coil of hemp rope": 14,
   "loaf of brown bread": 2, "wedge of hard cheese": 5, "withered apple": 1, "bundle of dried thyme": 3, "stoneware cup": 4, "turned wooden bowl": 4, "pewter spoon": 5, "chipped stoneware jug": 5, "tin salt cellar": 7,

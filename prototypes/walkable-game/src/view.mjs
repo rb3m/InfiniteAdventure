@@ -3,10 +3,11 @@ import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { far, worldOf } from "./ground.mjs";
 import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } from "./fight.mjs";
-import { figureOf } from "./looks.mjs";
+import { figureOf, SHADE } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
-import { clock, scene, strangerWords, WOUNDS } from "./scene.mjs";
-import { canPayOff, pence, shopsHere, shopView } from "./trade.mjs";
+import { clock, isInReach, scene, strangerWords, WOUNDS } from "./scene.mjs";
+import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trade.mjs";
+import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
 
 const AROUND = 260;
@@ -69,7 +70,7 @@ function foeView(g) {
   const { S } = g;
   if (!S.foe) return null;
   const { key, name, words } = personView(g, S.foe.who, true);
-  return { key, who: name ?? words, purse: !S.foe.isMine && canPayOff(g) ? (g.trade ? pence(g, g.trade.coin.peace) : g.story.money) : null };
+  return { key, who: name ?? words, purse: !S.foe.isMine && canPayOff(g) ? (g.trade ? pence(g, peaceOf(g)) : g.story.money) : null };
 }
 
 /** Outdoors a door is just the building it belongs to. */
@@ -86,12 +87,12 @@ export function view(g) {
     seed: S.seed, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.recipe.kinds[s.hex.kind].look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : x.plain, state: t.state, guarded: Boolean(t.guard) }; }),
-    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null,
-    stats: sheet(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
+    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
+    stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: S.trip ?? null, notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
-    story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, clock: clock(t.min) })),
+    story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, ...(t.skill ? { skill: t.skill } : {}), clock: clock(t.min) })),
   };
 }
 
@@ -119,14 +120,17 @@ export function land(g, id) {
 /** A spot a few paces off in the right direction. How far they have come is not the player's to know. */
 const towards = (at, from) => { const d = far(at, from) || 1; return [at[0] + ((from[0] - at[0]) / d) * 16, at[1] + ((from[1] - at[1]) / d) * 16]; };
 
+/** Whoever means to rob the player is nobody in particular until they speak. */
+const SHADOW = { key: "shadow", name: null, words: "somebody in the dark", role: null, faction: null, portrait: "", state: "", deals: [] };
+
 /** People in sight: those in the room, or out of doors and near enough to make out. */
 function folk(g) {
   const { S } = g, at = g.spot();
   return g.data.people.flatMap((p, i) => {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
-    const isComing = waiting(S) === p.name, v = personView(g, p.name, true);
-    return [{ ...v, isMet: S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
+    const isComing = waiting(S) === p.name, v = isComing && S.coming.ask.kind === "robbery" ? SHADOW : personView(g, p.name, true);
+    return [{ ...v, isMet: v !== SHADOW && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: v === SHADOW ? SHADE : figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });
 }
 
@@ -142,9 +146,9 @@ function room(g, s) {
   const { room: r, building: b } = s, links = g.ground.links(b);
   return {
     id: r.id, kind: r.kind, building: b.kind, floor: r.floor, rect: r.rect, w: b.w, d: b.d, dir: b.dir,
-    furniture: g.holding.inRoom(r.id).map((p, i) => { const { kind, x, y, w, d } = r.furniture[i]; return { kind, x, y, w, d, piece: p.id, look: g.looking(p.id), ...(p.rule ? { box: boxView(g, p) } : {}) }; }),
+    furniture: g.holding.inRoom(r.id).map((p, i) => { const { kind, x, y, w, d } = r.furniture[i]; return { kind, x, y, w, d, piece: p.id, look: g.looking(p.id), ...(p.rule ? { box: { ...boxView(g, p), ...(isLocked(g, p) && canPick(g, s, p.id) ? { canPick: true } : {}) } } : {}) }; }),
     base: { piece: `${r.id}#${FLOOR}`, look: g.looking(`${r.id}#${FLOOR}`) },
-    ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
+    ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, ...(t.state === "locked" && canPick(g, s, t.link.id) ? { canPick: true } : {}), where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
   };
 }
 
@@ -155,15 +159,26 @@ function yardOf(g, s) {
   return { at, dir, w, d, ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, link: t.link.id, kind: t.kind, state: t.state, at: t.link.cls === "gate" ? t.link.at : worldOf(s.building, t.link.at) }; }) };
 }
 
+/** Everybody here the player can do business with: whoever sells, keeps money safe or gives lessons. */
+function dealers(g, s) {
+  const shops = shopsHere(g), banker = bankHere(g);
+  return s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(g.S)).flatMap((name) => {
+    const isShop = shops.includes(name), lessons = lessonView(g, name), isBank = name === banker;
+    return isShop || isBank || lessons.length ? [{ who: personView(g, name, true).key, isShop, ...(isShop ? shopView(g, name) : { wares: [], buys: [] }), lessons, isBank }] : [];
+  });
+}
+/** Whether the player could try a lock now. What would come of it is not theirs to know. */
+const canPick = (g, s, id, way = null) => Boolean(g.skills) && (!way || isInReach(g, way)) && lockLook(g, s.dice, id).can;
+
 /** Everything the 3D page needs after a move, without the flat map. */
 export function look(g) {
   const { map, inside: _, look: words, things, met, ...rest } = view(g), { S } = g, s = scene(g);
   return {
     ...rest, story: rest.story.slice(-12), hexes: g.ground.hexes.map((h) => ({ id: h.id, centre: h.centre })), key: S.key, yard: yardOf(g, s), words,
     promises: [...rest.people, ...met].flatMap((p) => p.deals.map((what) => ({ with: p.name ?? p.words, what }))),
-    folk: folk(g), shops: shopsHere(g).map((name) => ({ who: personView(g, name, true).key, ...shopView(g, name) })), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
+    folk: folk(g), shops: dealers(g, s), room: room(g, s), isAwaited: Boolean(waiting(S) && S.coming.stage === 1),
     gates: S.node.at ? s.ways.filter((x) => s.ids[x.id].link.cls === "gate").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, state: s.ids[x.id].state, at: s.ids[x.id].link.at })) : [],
-    doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard) }; }),
+    doors: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].building && s.ids[x.id].link.cls !== "gate").map((x) => { const t = s.ids[x.id]; return { id: x.id, building: t.building, state: t.state, guarded: Boolean(t.guard), ...(t.state === "locked" && canPick(g, s, t.link.id, t) ? { canPick: true } : {}) }; }),
     mouths: s.indoors ? [] : s.ways.filter((x) => s.ids[x.id].link.cls === "tunnel").map((x) => ({ id: x.id, link: s.ids[x.id].link.id, kind: s.ids[x.id].kind, at: g.ground.tunnels.find((t) => s.ids[x.id].link.id.startsWith(t.of + "/")).points.at(-1) })),
     marks: map.buildings.filter((b) => b.marks.length).map((b) => ({ building: b.id, texts: b.marks })),
     known: map.buildings.filter((b) => b.isNotable && S.known.places.includes(b.id)).map((b) => ({ id: b.id, kind: b.kind, at: b.at })),

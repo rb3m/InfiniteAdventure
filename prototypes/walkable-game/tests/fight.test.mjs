@@ -129,7 +129,7 @@ test("a fight somebody else started can be talked down, paid off, run from, foug
 
   g = beset(22); g.S.wounds = 2; until(g, (s) => s.dice.dodge === 1);
   await g.turn("I look at the ceiling", says([{ do: "struck", id: id(g, STRONG) }]));
-  assert.deepEqual([g.S.foe, g.S.wounds > 0 && g.S.wounds < 3, g.S.coins], [null, true, 0]); assert.match(g.S.story.map((t) => t.telling).join(" "), /found senseless/);
+  assert.deepEqual([g.S.foe, g.S.wounds > 0 && g.S.wounds < 3, g.S.coins], [null, true, content.trade.coin.start], "a beating costs no money"); assert.match(g.S.story.map((t) => t.telling).join(" "), /found senseless/);
   assert.equal(g.S.factions[g.factionOf(STRONG)].feel, -1, "they have had what they came for"); assert.deepEqual(faults(g), []);
 });
 
