@@ -1729,6 +1729,8 @@
             btn.addEventListener("click", () => runMoveOrWait("/walk", { way: w.id }));
             el.waysRow.append(btn);
           }
+        }
+        {
           // A crossing of one's own is made ready for and gone through here as well, plainly.
           const step = (words, endpoint, body, isOff = false) => { const btn = make("button", "way-btn", words); btn.type = "button"; btn.disabled = busy || isOff; btn.addEventListener("click", () => runMoveOrWait(endpoint, body, true)); el.waysRow.append(btn); };
           const { trek: k, crossing: c } = gameState;

@@ -167,7 +167,7 @@
    },
    {
     "id": "bare",
-    "name": "one's own two feet",
+    "name": "two good boots",
     "isBare": true,
     "speed": 0.7,
     "sturdy": 0.55,
@@ -300,7 +300,7 @@
    },
    {
     "id": "bare",
-    "name": "one's own two feet",
+    "name": "two good boots",
     "isBare": true,
     "speed": 0.6,
     "sturdy": 0.45,
@@ -433,7 +433,7 @@
    },
    {
     "id": "bare",
-    "name": "one's own two feet",
+    "name": "two good boots",
     "isBare": true,
     "speed": 0.7,
     "sturdy": 0.5,
