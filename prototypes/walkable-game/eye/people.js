@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { beast } from "./beasts.js";
 import { clamp, random } from "./random.js";
 
-const { PI } = Math, GIRTH = { thin: 0.86, sturdy: 0.98, stout: 1.12 }, TALL = { man: 1.74, woman: 1.64 }, PACE = 1.35, HURRY = 3.4;
+const { PI } = Math, GIRTH = { thin: 0.86, sturdy: 0.98, stout: 1.12 }, TALL = { man: 1.74, woman: 1.64 }, PACE = 1.35, HURRY = 3.4, KEEPS_UP = 9, FLIGHT = 0.75;
 const lathe = (points, n = 18) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), n);
 
 /** The colour a garment is described in, or something plain. */
@@ -109,15 +109,18 @@ export class Folk {
         body.position.set(start[0], 0, start[1]); this.scene.add(body); one = { body, phase: random(p.key)() * 9, step: 0 }; this.people.set(p.key, one);
       }
       if (Math.hypot(one.body.position.x - x, one.body.position.z - z) > 45) one.body.position.set(x, 0, z);
-      Object.assign(one, { info: p, to: [x, z], isLeaving: false }); one.body.userData.bandage.visible = p.state === "bandaged" || p.state === "badly hurt"; one.isDown = p.state === "unconscious" || p.state === "dead";
+      // A blow has carried them off: they fly there, and only then lie down or get up.
+      if (p.flung && p.flung !== one.flung) one.flight = { from: [one.body.position.x, one.body.position.z], t: 0 };
+      Object.assign(one, { info: p, to: [x, z], isLeaving: false, flung: p.flung ?? one.flung }); one.body.userData.bandage.visible = p.state === "bandaged" || p.state === "badly hurt"; one.isDown = p.state === "unconscious" || p.state === "dead";
     }
     for (const [key, one] of this.people) if (!list.some((p) => p.key === key)) { this.scene.remove(one.body); one.body.traverse((o) => { o.geometry?.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.people.delete(key); }
   }
 
   update(time, dt, eye) {
     for (const one of this.people.values()) {
+      if (one.flight && this.#fly(one, dt)) continue;
       const { body } = one, dx = one.to[0] - body.position.x, dz = one.to[1] - body.position.z, gap = Math.hypot(dx, dz), isWalking = gap > 0.06 && !one.isDown;
-      if (isWalking) { const go = Math.min(gap, clamp(gap * 0.5, PACE, HURRY) * dt); body.position.x += (dx / gap) * go; body.position.z += (dz / gap) * go; one.step += go * 4.6; }
+      if (isWalking) { const go = Math.min(gap, clamp(gap * (one.info.along ? 1.3 : 0.5), PACE, one.info.along ? KEEPS_UP : HURRY) * dt); body.position.x += (dx / gap) * go; body.position.z += (dz / gap) * go; one.step += go * 4.6; }
       const toEye = Math.hypot(eye.x - body.position.x, eye.z - body.position.z), want = isWalking ? Math.atan2(dx, dz) : toEye < 9 ? Math.atan2(eye.x - body.position.x, eye.z - body.position.z) : one.phase, turn = Math.atan2(Math.sin(want - body.rotation.y), Math.cos(want - body.rotation.y));
       body.rotation.y += turn * Math.min(1, dt * 4);
       const swing = isWalking ? Math.sin(one.step) * 0.5 : 0; body.legs[0].rotation.x = swing; body.legs[1].rotation.x = -swing;
@@ -125,6 +128,13 @@ export class Folk {
       body.head.rotation.y = isWalking ? 0 : Math.sin(time * 0.4 + one.phase) * 0.08; body.head.rotation.z = talk * 0.35;
       body.position.y = this.height(body.position.x, body.position.z) + (one.isDown ? 0.22 : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004); body.rotation.x = one.isDown && !body.isBeast ? -PI / 2 : 0; body.rotation.z = one.isDown && body.isBeast ? PI / 2 : 0;
     }
+  }
+  /** One frame of being thrown through the air, turning over on the way. Gives whether they are still up there. */
+  #fly(one, dt) {
+    const { body, flight, to } = one, t = flight.t = Math.min(1, flight.t + dt / FLIGHT), x = flight.from[0] + (to[0] - flight.from[0]) * t, z = flight.from[1] + (to[1] - flight.from[1]) * t;
+    body.position.set(x, this.height(x, z) + 5.2 * t * (1 - t) + 0.25 * t, z); body.rotation.x = -t * (one.isDown ? PI / 2 : PI * 2);
+    for (const [i, limb] of [...body.legs, ...body.arms].entries()) limb.rotation.x = Math.sin(t * 17 + i * 1.7) * 0.9;
+    if (t < 1) return true; one.flight = null; return false;
   }
   get hasMovers() { return [...this.people.values()].some((o) => Math.hypot(o.to[0] - o.body.position.x, o.to[1] - o.body.position.z) > 0.3); }
 }

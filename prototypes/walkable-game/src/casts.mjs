@@ -3,6 +3,7 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
 import { newMasks } from "./masks.mjs";
+import { isAlong } from "./party.mjs";
 import { Routes } from "./routes.mjs";
 import { beside, hexOf, unique } from "./wild.mjs";
 
@@ -28,14 +29,15 @@ class Cast {
 const NOBODY = [];
 /** All the towns there are people for, the first one first. Worked out again only when there is another. */
 export function castsOf(g) {
-  const kept = g.S?.casts ?? [], met = g.S?.road?.people ?? NOBODY;
-  if (g.casted?.list !== kept || g.casted.n !== kept.length || g.casted.met !== met) {
+  const kept = g.S?.casts ?? [], met = g.S?.road?.people ?? NOBODY, tame = g.S?.tame ?? NOBODY;
+  if (g.casted?.list !== kept || g.casted.n !== kept.length || g.casted.met !== met || g.casted.tame !== tame) {
     // A copy of the state has the same towns, so what was made for them is used again.
     const old = new Map((g.casted?.all ?? []).map((c) => [c.id, c])), all = [old.get(HOME) ?? new Cast(g, HOME, g.first), ...kept.map((c) => { const o = old.get(c.id); return o && o.isWritten === Boolean(c.isWritten) && o.people.length === c.people.length && o.people.every((p, i) => p.name === c.people[i].name) ? o : new Cast(g, c.id, c); })];
     const own = new Map(all.flatMap((c) => [...c.people, ...c.factions].map((x) => [x.name, c])));
-    // Whoever is met on the way belongs to no town: they are among everybody, and in none of the towns there are.
-    if (met.length) { const road = { id: "road", isHome: false, isRoad: true, people: met, factions: [], buildings: [], inn: null, routes: g.ground.routes, ofKind: () => [] }; for (const p of met) own.set(p.name, road); }
-    g.casted = { list: kept, n: kept.length, met, all, own, data: kept.length || met.length ? { ...g.first, people: [...all.flatMap((c) => c.people), ...met], factions: all.flatMap((c) => c.factions) } : g.first };
+    // Whoever is met on the way belongs to no town, and nor do animals and guests: they are among everybody, and in none of the towns there are.
+    const others = [...met, ...tame.filter((p) => !own.has(p.name) && !met.some((x) => x.name === p.name))];
+    if (others.length) { const road = { id: "road", isHome: false, isRoad: true, people: others, factions: [], buildings: [], inn: null, routes: g.ground.routes, ofKind: () => [] }; for (const p of others) own.set(p.name, road); }
+    g.casted = { list: kept, n: kept.length, met, tame, all, own, data: kept.length || others.length ? { ...g.first, people: [...all.flatMap((c) => c.people), ...others], factions: all.flatMap((c) => c.factions) } : g.first };
     g.casted.at = new Map(g.casted.data.people.map((p) => [p.name, p]));
   }
   return g.casted;
@@ -45,7 +47,8 @@ export function castsOf(g) {
 export function folkNear(g, p) {
   const { S } = g, near = castsOf(g).all.filter((c) => c.isNear(p));
   if (near.length === castsOf(g).all.length) return g.data.people;
-  if (S.road?.people.length) { const now = S.road.people.filter((x) => S.people[x.name].post?.until > S.min); return [...g.data.people.filter((x) => !x.isRoad && (near.includes(g.castOf(x.name)) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room))), ...now]; }
+  const stray = [...(S.road?.people ?? NOBODY), ...(S.tame ?? NOBODY)], isBeside = (x) => isAlong(S, x.name);
+  if (stray.length || S.along?.length) { const names = new Set(stray.map((x) => x.name)), now = stray.filter((x, i) => stray.findIndex((y) => y.name === x.name) === i && (S.people[x.name].post?.until > S.min || isBeside(x))); return [...g.data.people.filter((x) => !names.has(x.name) && (isBeside(x) || near.includes(g.castOf(x.name)) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room))), ...now]; }
   return g.data.people.filter((x) => near.includes(g.castOf(x.name)) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room));
 }
 /** The town a spot is in, if it is one with people. */
@@ -109,12 +112,19 @@ export function settleTowns(g) {
   if (!g.folk) return;
   const isTouched = (c) => c.factions.length || c.people.some((p) => S.met.includes(p.name) || S.people[p.name].hurt || S.trade[p.name] || S.purses[p.name] || S.events.some((e) => [e.who, e.about].includes(p.name)) || S.dealings.some((d) => d.who === p.name));
   const gone = S.casts.filter((c) => far(ground.plan(c.id).centre, at) > FORGOTTEN && !isTouched(c));
-  if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } S.casts = S.casts.filter((c) => !gone.includes(c)); }
+  if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } forgetAnimals(g, gone); S.casts = S.casts.filter((c) => !gone.includes(c)); }
   if (ground.wild.outBy(at) < -1000) return;
   let ring = new Set([hexOf(at).join()]); for (let i = 0; i < NEAR; i++) ring = new Set([...ring].flatMap((x) => [x, ...beside(x)]));
   for (const id of ring) if (!ground.wild.isHome(id) && ground.wild.isTown(id) && ground.wild.kind(id) === "town" && !S.casts.some((c) => c.id === id)) { const people = plainFolk(g, id); if (people.length) settle(g, id, { people, isFresh: true }); }
   writeIn(g);
   for (const c of S.casts) delete c.isFresh;
+}
+
+/** The animals of towns that are forgotten go with them, unless the player has had to do with one. They will be there again. */
+function forgetAnimals(g, towns) {
+  const { S } = g, isGone = (p) => p.isTame && !S.met.includes(p.name) && !isAlong(S, p.name) && !S.people[p.name].hurt && towns.some((c) => far(g.ground.plan(c.id).centre, S.people[p.name].post.node.at ?? [0, 0]) < 1000), out = (S.tame ?? NOBODY).filter(isGone);
+  S.tame = (S.tame ?? NOBODY).filter((p) => !out.includes(p)); S.stocked = (S.stocked ?? []).filter((id) => !towns.some((c) => c.id === id));
+  for (const p of out) { delete S.people[p.name]; delete S.masks[p.name]; }
 }
 
 /** How long a written town had been at it before the player heard of it: enough to walk into the middle of something. */

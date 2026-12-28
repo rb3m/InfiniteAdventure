@@ -10,6 +10,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { sortOf } from "../eye/bag.js";
 import { DAY } from "./people.mjs";
 import { kit } from "./kits.mjs";
+import { headsOf, mates, minds, packUp, unpack } from "./party.mjs";
 import { appear } from "./road.mjs";
 import { isKept } from "./trade.mjs";
 import { cross, docksOf, HOME_ZONE, zoneOf } from "./zones.mjs";
@@ -19,6 +20,8 @@ export const WIDES = JSON.parse(readFileSync(new URL("../data/wides.json", impor
 export const WIDE = "wide";
 export const PACES = { easy: 0.75, steady: 1, hard: 1.3 }, RATIONS = { full: 1, half: 0.5, none: 0 };
 const DAYS = [6, 12], FOOD = 2, WELL = 100, MORNING = 8 * 60, FOUL = 0.22, FAIR = 0.45, NEAR = 90, FOUND_THERE = 0.35, WANTED = "Food and herbs";
+/** What it is worth to have somebody along: a little more ground each day, and a good deal less harm. */
+const HELPS = { speed: 1.1, health: 0.85 };
 /** What a day costs or gives, in health. */
 const COST = { hard: 7, half: 5, none: 13, dry: 24, foul: 20, sick: 6 }, REST = 7;
 
@@ -50,7 +53,8 @@ export function wideParts(parts) {
 
 const roomIn = (gear, means) => means.carries - gear.food, rolled = (g, what) => random(g.S.seed, "trek", what, g.S.turn, Math.floor(g.S.min / 60));
 export const meansOf = (g, id) => g.homeWords?.means.find((m) => m.id === id) ?? null;
-const gearOf = (S) => (S.gear ??= { means: null, food: 0 });
+/** What there is to go with. Food is counted in days for everybody who goes along now, so it lasts less long once there are more. */
+const gearNow = (S) => { const { means = null, food = 0, heads = 1 } = S.gear ?? {}, now = headsOf(S); return { means, food: heads === now ? food : Math.floor((food * heads) / now), heads: now }; };
 /** Where the crossing leads from here, or null if there is none from this place. */
 const farSide = (g) => { const here = zoneOf(g.S); return !g.homeWide ? null : here === HOME_ZONE ? g.homeWide.to : here === g.homeWide.to ? HOME_ZONE : null; };
 const nameOf = (g, id) => (id === HOME_ZONE ? g.homeName : g.zones.find((z) => z.id === id)?.name);
@@ -62,8 +66,8 @@ export function crossingHere(g, building) {
   const to = farSide(g), { S, ground } = g; if (!to || S.trek) return null;
   const at = S.node.at, isEdge = at && !ground.closed && (ground.world.sketch.exits.some((e) => Math.hypot(e.at[0] - at[0], e.at[1] - at[1]) < NEAR) || (g.homeWide.kind === "sea" && ground.nearestWater(at).kind === "sea" && ground.nearestWater(at).away < 30));
   if (!isEdge && !(building && docksOf(g).includes(building) && ground.room(S.node.room).floor === "g")) return null;
-  const gear = S.gear ?? { means: null, food: 0 };
-  return { to, name: g.homeWide.name, kind: g.homeWide.kind, place: nameOf(g, to), days: g.homeWide.days, gear, foodPrice: FOOD, means: g.homeWords.means, room: roomIn(gear, meansOf(g, gear.means) ?? g.homeWords.means.find((m) => m.isBare)) };
+  const gear = gearNow(S);
+  return { to, name: g.homeWide.name, kind: g.homeWide.kind, place: nameOf(g, to), days: g.homeWide.days, gear, foodPrice: Math.round(FOOD * headsOf(S)), means: g.homeWords.means, room: roomIn(gear, meansOf(g, gear.means) ?? g.homeWords.means.find((m) => m.isBare)) };
 }
 
 /** Gets hold of something to cross by. Buying is plain; the dice have said whether it can be begged, built or stolen. Gives a reason if it cannot be done. */
@@ -73,16 +77,16 @@ export function fit(g, id, how, limit = Infinity) {
   if (how === "build" && !m.isBuilt) return "that cannot be built out of what lies about";
   if (how === "buy") { const price = Math.min(m.price, limit); if (price < m.price || S.coins < m.price) return "the player has not the money for that"; S.coins -= m.price; }
   if (how === "build") S.min += DAY / 2;
-  S.gear = { ...gearOf(S), means: id }; return null;
+  S.gear = { ...gearNow(S), means: id }; return null;
 }
 /** Buys food for so many days, as much as there is room for. */
 export function stock(g, days) {
   const { S } = g, here = crossingHere(g, S.node.room ? g.ground.building(S.node.room) : null);
-  if (!here) return "no.trek-here"; if (!Number.isInteger(days) || days < 1 || days > here.room) return "no.trek-room"; if (S.coins < days * FOOD) return "no.money-for-that";
-  S.coins -= days * FOOD; S.gear = { ...gearOf(S), food: gearOf(S).food + days }; return null;
+  if (!here) return "no.trek-here"; if (!Number.isInteger(days) || days < 1 || days > here.room) return "no.trek-room"; if (S.coins < days * here.foodPrice) return "no.money-for-that";
+  S.coins -= days * here.foodPrice; const gear = gearNow(S); S.gear = { ...gear, food: gear.food + days }; return null;
 }
 
-/** Things to eat among what is carried: each is a day's food when nothing else is left. */
+/** Things to eat among what is carried: each is a day's food for one when nothing else is left. */
 const larder = (g) => g.S.carried.filter((k) => sortOf(g.things, k) === WANTED && !isKept(g, k));
 
 /** The first morning out. */
@@ -97,28 +101,28 @@ export function setOut(g) {
 }
 /** Puts the player somewhere new in the emptiness, in the morning, with nobody about. */
 function camp(g) {
-  const { S, ground } = g, rng = random(S.seed, "camp", S.trek.day, S.turn); S.min = Math.floor(S.min / DAY) * DAY + MORNING + (S.trek.day ? 0 : S.min % DAY > MORNING ? DAY : 0);
+  packUp(g); const { S, ground } = g, rng = random(S.seed, "camp", S.trek.day, S.turn); S.min = Math.floor(S.min / DAY) * DAY + MORNING + (S.trek.day ? 0 : S.min % DAY > MORNING ? DAY : 0);
   const [x, y] = ground.closed?.isAfloat ? [0, 0] : ground.closed ? rng.pick(ground.hexes).hub : [rng.between(-700, 700), rng.between(-700, 700)];
   Object.assign(S, { loose: {}, foe: null, coming: null, road: { ...(S.road ?? { last: S.min, people: [], n: 0 }), now: null, people: [] } });
   // Nobody met out here is met again, and nothing that passed with them hangs on anything.
-  Object.assign(S, { people: {}, masks: {}, met: [], events: [], marks: [], deals: [], dealings: [], lies: [], loot: {}, purses: {}, trade: {}, letters: [], offers: {}, sent: null, pending: [], known: { ...S.known, people: [], members: [], hearts: [], quarrels: [] } });
-  g.arrive({ at: ground.settle([x, y]) }, 0);
+  Object.assign(S, { people: {}, masks: {}, met: [], events: [], marks: [], deals: [], dealings: [], lies: [], tame: [], loot: {}, purses: {}, trade: {}, letters: [], offers: {}, sent: null, pending: [], known: { ...S.known, people: [], members: [], hearts: [], quarrels: [] } });
+  unpack(g); g.arrive({ at: ground.settle([x, y]) }, 0);
 }
 
 /** One day further, or back. Gives the name of a refusal, or null. */
 export function trekOn(g, { pace = "steady", ration = "full", isBack = false } = {}) {
   const { S } = g; if (!S.trek) return "no.trek-none";
   if (!Object.hasOwn(PACES, pace) || !Object.hasOwn(RATIONS, ration) || typeof isBack !== "boolean") return "no.trek-how"; if (S.foe) return "no.foe-here";
-  const kind = g.homeWide.kind, words = g.homeWords, means = meansOf(g, S.trek.means), t = structuredClone(S.trek), rng = random(S.seed, "day", t.day, S.turn), say = (name, values = {}) => g.say(`trek.${name}`, { name: g.homeWide.name, ...values }), told = [];
+  const kind = g.homeWide.kind, words = g.homeWords, means = meansOf(g, S.trek.means), t = structuredClone(S.trek), rng = random(S.seed, "day", t.day, S.turn), say = (name, values = {}) => g.say(`trek.${name}`, { name: g.homeWide.name, ...values }), told = [], hasCompany = mates(S).some((c) => !c.isBeast);
   if (isBack !== t.isBack) { t.isBack = isBack; t.gone = 1 - t.gone; [t.from, t.to] = [t.to, t.from]; told.push(say(isBack ? "back" : "forth")); }
   t.day++;
   const roll = rng(), sky = roll < FOUL ? "foul" : roll < FOUL + FAIR ? "fair" : "dull"; t.sky = sky;
   // How far it goes. Whoever has nothing under them but the water may even be carried back.
-  const drift = sky === "foul" ? (kind === "sea" ? rng.between(-0.3, 0.35) : 0.3) : 1; t.gone = Math.max(0, t.gone + (means.speed * PACES[pace] * drift * rng.between(0.85, 1.15)) / t.days);
+  const drift = sky === "foul" ? (kind === "sea" ? rng.between(-0.3, 0.35) : 0.3) : 1; t.gone = Math.max(0, t.gone + (means.speed * (hasCompany ? HELPS.speed : 1) * PACES[pace] * drift * rng.between(0.85, 1.15)) / t.days);
   let health = t.health;
   // Food: out of the stores first, then out of the bag.
   let want = RATIONS[ration], ate = Math.min(want, t.food); t.food = Math.round((t.food - ate) * 2) / 2; want -= ate;
-  const bag = larder(g); if (want > 0 && bag.length) { const [meal] = bag; S.carried.splice(S.carried.indexOf(meal), 1); told.push(say("ate", { thing: g.named(meal) })); ate = Math.max(ate, RATIONS[ration]); want = 0; }
+  const bag = larder(g); if (want > 0 && bag.length) { const heads = Math.ceil(headsOf(S)), meals = bag.slice(0, heads); for (const m of meals) S.carried.splice(S.carried.indexOf(m), 1); told.push(say("ate", { thing: g.say.list(meals.map((m) => g.named(m))) })); ate = Math.max(ate, (RATIONS[ration] * meals.length) / heads); want = 0; }
   if (ate <= 0) { health -= COST.none; told.push(say("hungry")); } else if (ate < 1) health -= COST.half;
   // Water: rain fills what is carried at sea, and snow melts.
   const thirst = words.thirst * (pace === "hard" ? 1.3 : 1); if (sky === "foul" && kind === "sea") t.water = Math.min(means.carries, t.water + 3); t.water = Math.max(0, Math.round((t.water - thirst) * 10) / 10);
@@ -127,6 +131,9 @@ export function trekOn(g, { pace = "steady", ration = "full", isBack = false } =
   if (sky === "foul") { health -= COST.foul * (1 - means.sturdy); told.push(say(`foul-${kind}`)); } else told.push(say(`${sky}-${kind}-${1 + Math.floor(rng() * 3)}`));
   if (t.day > words.sick && ate > 0 && !bag.length) { health -= COST.sick; told.push(say("sick")); }
   if (pace === "easy" && ate >= 1 && t.water > 0 && sky !== "foul") health += REST;
+  // Two get through what one would not.
+  if (hasCompany && health < t.health) health = t.health - (t.health - health) * HELPS.health;
+  if (ate <= 0) minds(g, "hunger", "there was nothing to eat, and the player had not seen to it");
   t.health = Math.max(0, Math.min(WELL, Math.round(health)));
   S.min += DAY; Object.assign(S, { trek: t });
   if (t.health > 60 && S.wounds && rng() < 0.4) S.wounds--;
@@ -167,7 +174,7 @@ export function trekView(g) {
 export function trekLines(g) {
   const { trek: t } = g.S; if (!t) return [];
   const means = meansOf(g, t.means), kind = { sea: "at sea, out of sight of any land, aboard", desert: "in a desert, with", ice: "out on the ice, with", dark: "in unlit galleries far under the ground, with" }[g.homeWide.kind];
-  return [`The player is ${kind} ${means.name}, crossing ${g.homeWide.name} to ${nameOf(g, t.to)}: day ${t.day}, about ${Math.round(t.gone * 100)}% of the way. They are ${trekView(g).health}. Food for ${t.food} days, water for ${Math.floor(t.water / g.homeWords.thirst)}`, "Nobody lives here and there is no other place to go to from here. Going on or turning back is done on the page, a day at a time: tell of neither, and list no travel"];
+  return [`The player is ${kind} ${means.name}, crossing ${g.homeWide.name} to ${nameOf(g, t.to)}: day ${t.day}, about ${Math.round(t.gone * 100)}% of the way. They are ${trekView(g).health}. Food for ${t.food} days, water for ${Math.floor(t.water / g.homeWords.thirst)}${mates(g.S).length ? ", for everybody along" : ""}`, "Nobody lives here and there is no other place to go to from here. Going on or turning back is done on the page, a day at a time: tell of neither, and list no travel"];
 }
 
 export function wideFaults(parts, hasShape = () => true) {

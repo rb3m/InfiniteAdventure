@@ -3,6 +3,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
 import { folkNear } from "./casts.mjs";
 import { hasSpyIn } from "./masks.mjs";
+import { alongOf, besideYou } from "./party.mjs";
 
 export const DAY = 1440;
 export const hourOf = (min) => (min % DAY) / 60;
@@ -46,6 +47,9 @@ function placeAt(g, name, min) {
 export function whereIs(g, name) {
   const { S, ground } = g, one = S.people[name];
   if (one.hurt >= 4) return null;
+  // Whoever goes along is with the player, or where they were told to wait. Whoever is away with them, or on the way home, is not here.
+  const beside = besideYou(S, name); if (beside) return beside;
+  if (one.isAway || one.awayUntil > S.min) return null;
   // Somebody met on the way is where they were met, and then gone.
   if (one.roams) return one.post && one.post.until > S.min ? one.post.node : null;
   if (one.hurt < 2 && one.errand) { const e = one.errand, { routes } = g.castOf(name), gone = (S.min + (S.paces ?? 0) / PACE - e.left) * PACE; return gone < e.long ? { at: routes.along(routes.between(e.from, e.to), gone), isWalking: true, to: null } : { at: e.to }; }
@@ -110,6 +114,8 @@ const TOLD = 30, SPREADS = 8, NEVER = 40_000;
 export function knowsOf(g, name, e) {
   if (e.who === name || e.about === name || e.witness === name) return true;
   if (e.secret || g.S.people[name].roams) return false;
+  // What went on at home since they left, nobody has told them.
+  if (alongOf(g.S, name)?.since < e.min) return false;
   if (g.factionOf(name) && g.factionOf(name) === e.faction) return true;
   if (!e.loud) return Boolean(e.faction) && g.S.min - e.min >= 120 && hasSpyIn(g, name, e.faction);
   const age = g.S.min - e.min, gap = far(g.ground.door(g.ground.building(g.S.people[name].home)), g.ground.door(g.ground.building(e.building)));

@@ -3,7 +3,7 @@
 import { withArticle } from "../eye/bag.js";
 import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
-import { letterOf } from "./changes.mjs";
+import { letterOf, pulls } from "./changes.mjs";
 import { meetings, memories } from "./memory.mjs";
 import { tradeLines, pence } from "./trade.mjs";
 import { armful, blowLines, foeLines, STATS, statWords, throwDice } from "./fight.mjs";
@@ -12,6 +12,7 @@ import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
 import { folkNear, townAt } from "./casts.mjs";
 import { makingLines } from "./making.mjs";
+import { animalLine, isAlong, mates, partyLines } from "./party.mjs";
 import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { taleLines } from "./tales.mjs";
 import { crossingHere, trekLines } from "./trek.mjs";
@@ -80,13 +81,16 @@ function wayLine(g, s, l, where, beyond, note = null) {
   const b = l.id.startsWith("building:") ? g.ground.building(l.id) : null, holder = b && l.id.endsWith("/front") ? g.S.holders[b.id] : null;
   const guard = holder && !s.indoors && !g.S.allowed.includes(b.id) ? s.people.find((id) => g.factionOf(s.ids[id].name) === holder.faction && !whereIs(g, s.ids[id].name).isWalking) : null;
   const id = s.put("w", { cls: "way", link: l, kind: l.kind, where, state, beyond, guard, building: b?.id });
-  const force = state === "locked" ? ` If they try to force it: ${s.rolls.might.hard ? "it gives" : "it holds"}.${lockWords(g, s, l.id)}` : "";
+  const force = state === "locked" ? ` If they try to force it: ${s.rolls.might.hard ? "it gives" : "it holds"}.${pullWords(g, s)}${lockWords(g, s, l.id)}` : "";
   const barred = guard ? ` ${guard} stands in front of it and lets nobody by. If the player talks their way past: ${s.rolls.charm.normal ? 'it works (allow, with "how": "talk")' : "it does not work"}. If they trick or slip their way past: ${s.rolls.guile.normal ? 'it works (allow, with "how": "trick")' : "it does not work"}.` : "";
   s.ways.push({ id, text: `${l.kind}${note ? noteWords(note) : ""}, ${where}, ${state}.${force}${barred}`, note });
   if (!beyond) return;
   if (state === "open") s.ways.at(-1).text += ` Leads to ${beyond}.`;
   else s.secrets.push(`what is beyond ${id} (tell it only once it is open): ${beyond}`);
 }
+
+/** What an animal of the player's could do about a locked way out of doors. */
+function pullWords(g, s) { const id = g.S.node.at && s.people.find((x) => pulls(g, s, x)); return id ? ` If they set ${id} to pull or kick at it: it gives (force, with "with": ${id}).` : ""; }
 
 /** `at` is the piece of furniture it lies by, or the floor and walls. */
 function secret(s, key, text, hard, found, at) {
@@ -229,15 +233,16 @@ const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; 
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
   if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(g, p)}, ${HURT[one.hurt]}`); return; }
+  if (p.isTame) { s.lines.push(animalLine(g, s, id, p.name)); return; }
   if (p.beast) { s.lines.push(`${id}: ${p.name}, a beast${one.hurt ? `; ${HURT[one.hurt]}` : ""}. It ${S.foe?.who === p.name ? "is fighting the player" : S.road?.now?.isHostile ? "is ill-tempered" : "means no harm unless it is harmed"}. It never speaks, and belongs to nobody`); return; }
   const lines = [`${id}: ${p.name}, ${p.role}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
   lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(g, p)}" or by what they look like, unless they give it themselves`);
-  if (one.roams) lines.push(`was met on the way, is a stranger to these parts, and knows nobody here. What they want of the player: they are somebody who ${p.asks}. ${S.foe?.who === p.name ? "" : S.road?.now?.who === p.name && S.road.now.isHostile ? "" : "They will not use force over it, whatever they say, and take no for an answer in the end"}`);
+  if (one.roams && !p.isGuest && !isAlong(S, p.name)) lines.push(`was met on the way, is a stranger to these parts, and knows nobody here. What they want of the player: they are somebody who ${p.asks}. ${S.foe?.who === p.name ? "" : S.road?.now?.who === p.name && S.road.now.isHostile ? "" : "They will not use force over it, whatever they say, and take no for an answer in the end"}`);
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(w.to ? `is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to` : "is on the way somewhere with a purpose, and stops if spoken to");
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
-  const past = memories(g, p.name, s.words), met = meetings(g, p.name);
+  const past = memories(g, p.name, s.words), met = isAlong(S, p.name) ? [] : meetings(g, p.name);
   if (met.length) lines.push(`HAS BEEN WITH THE PLAYER: ${met.join(" | ")}`);
   if (past.length) lines.push(`REMEMBERS OF THE PLAYER, having been there: ${past.join(" | ")}`);
   for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}${d.done === undefined ? "" : ` (the player has done it, on ${when(d.done)}; they know only if they were told)`}`);
@@ -264,6 +269,7 @@ function personLines(g, s, id, faction) {
     for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${g.say.fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
     if (state.done && f.goal === "find" && S.thing?.holder === p.name) s.keeps.push(`${id} is carrying ${g.thingName}`);
   }
+  if (S.coming?.who !== p.name) lines.push(...partyLines(g, s, id, p.name));
   const taught = teachingLines(g, s, id, p.name); lines.push(...taught.lines); s.keeps.push(...taught.keeps);
   s.keeps.push(...maskLines(g, id, p.name, s.rolls, () => s.put("r", { cls: "heart", name: p.name })));
   s.lines.push(lines.join("; "));
@@ -324,7 +330,7 @@ function full(g) { const { has, limit } = armful(g); return has >= limit && has 
 function passageLines(g, s) {
   return passagesHere(g, s.indoors ? s.building : null).map((p) => {
     const id = s.put("v", { cls: "passage", to: p.id, name: p.name }), { charm, might, guile } = s.rolls, bargain = termsOf(p, "bargain");
-    return `${id}: ${p.by} to ${p.name}, about ${p.hours} hours, for ${pence(g, p.fare)}, which is asked of everybody (pay). If they bargain over it: ${charm.normal ? `it comes down to ${pence(g, bargain.fare)} and no lower (bargain)` : "nobody comes down"}. If they offer to work for it: ${might.normal ? "they may, for nothing, and it takes longer (work)" : "there is no work for them"}. If they try to hide aboard: ${guile.hard ? "they could (hide)" : "they are seen, and turned back"}`;
+    return `${id}: ${p.by} to ${p.name}, about ${p.hours} hours, for ${pence(g, p.fare)}, which is asked of everybody (pay). If they bargain over it: ${charm.normal ? `it comes down to ${pence(g, bargain.fare)} and no lower (bargain)` : "nobody comes down"}. If they offer to work for it: ${might.normal ? "they may, for nothing, and it takes longer (work)" : "there is no work for them"}. If they try to hide aboard: ${mates(g.S).some((c) => c.isBeast) ? "there is no hiding an animal" : guile.hard ? "they could (hide)" : "they are seen, and turned back"}`;
   });
 }
 

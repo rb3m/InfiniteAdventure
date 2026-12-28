@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDouble } from "./masks.mjs";
 import { STATS } from "./fight.mjs";
+import { isAlong } from "./party.mjs";
 import { selfLines } from "./self.mjs";
 import { isCounted } from "./trade.mjs";
 import { DEFAULT, message } from "./words.mjs";
@@ -128,9 +129,12 @@ reveal (a secret found by searching) | wait, with "until": "hour", "evening" or 
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 ${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s, g) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
-${g.choice ? `draw (a faction's id), with "how": "for" or "against", ${g.choice.rule}\n` : ""}become, with "who": one sentence on who the player is from now on, "called": what others would call them, such as "the hunter", and "name" if they take another: when the player says that they are, or have become, somebody else than described above. They are asked afterwards whether they meant it, so tell only what they say now and how it is taken
+${g.choice ? `draw (a faction's id), with "how": "for" or "against", ${g.choice.rule}\n` : ""}${s.people.length ? `join (a person's or an animal's id), when the player has asked them outright and both sides agree that they come along from now on, on the terms listed; they are asked on the page about any money, so then tell only what is said about it
+` : ""}${s.people.some((id) => isAlong(S, s.ids[id].name)) ? `urge (the id of somebody or some animal that goes along with the player), with "to": what the player asks of them, as their line shows. What nobody asked of them, they do not do
+` : ""}become, with "who": one sentence on who the player is from now on, "called": what others would call them, such as "the hunter", and "name" if they take another: when the player says that they are, or have become, somebody else than described above. They are asked afterwards whether they meant it, so tell only what they say now and how it is taken
 strike (a person's id), with "with": the id of what they strike with, or "hands": whenever the player tries to hurt somebody, hit or miss | struck (a person's id): when somebody who has come to fight strikes the player, as A FIGHT says
-calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
+calm (a person's id): when the player talks somebody out of fighting them, as A FIGHT says | shove (a person's id): when the player pushes, trips or throws them, whether they go down or not. Code says where they land, so do not
+kill (a person's id): only somebody already senseless, and only if the player says outright that they kill them
 hurt, with "id": "you", only for a mishap that is nobody's blow, and only if the dice say so`;
 }
 

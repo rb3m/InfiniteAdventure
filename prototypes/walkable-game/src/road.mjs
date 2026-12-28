@@ -5,6 +5,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { castsOf, IN_TOWN } from "./casts.mjs";
 import { squareUp } from "./fight.mjs";
 import { far, PACE } from "./ground.mjs";
+import { isAlong, mates } from "./party.mjs";
 import { isDark, strangerWords } from "./scene.mjs";
 import { presentAt, whereIs } from "./people.mjs";
 
@@ -110,6 +111,8 @@ export function appear(g, before) {
   S.masks[p.name] = { nature: "plain", heart: null };
   S.road = { ...S.road, people: [...S.road.people, p], now: { who: p.name, at, isHostile, takes, isMet: false } };
   g.asides.push(g.say(p.beast ? "road.seen-beast" : "road.seen", { where: { label: ["where", `to the ${g.bearingTo(here, at)}`] }, n: far(here, at) < 8 ? Math.round(far(here, at)) : Math.round(far(here, at) / 5) * 5, who: strangerWords(g, p), doing: p.doing }));
+  // An animal knows trouble when it smells it, and shows it.
+  const wary = isHostile && mates(S).find((c) => c.isBeast && g.person(c.name).warns); if (wary) g.asides.push(g.say("along.warns", { who: wary.name }));
   return true;
 }
 
@@ -117,8 +120,8 @@ export function appear(g, before) {
 export function tend(g) {
   const { S } = g, road = S.road, now = road?.now;
   if (!now) return;
-  const one = S.people[now.who], w = whereIs(g, now.who), at = g.spot(), gap = w ? far(w.at ?? at, at) : Infinity, isOver = now.isMet && S.foe?.who !== now.who && S.coming?.who !== now.who;
-  if (!w || one.hurt >= 3 || gap > GONE || (isOver && (gap > SPEAKS * 2 || !presentAt(g, S.node).includes(now.who)))) { end(g); return; }
+  const one = S.people[now.who], w = whereIs(g, now.who), at = g.spot(), gap = w ? far(w.at ?? at, at) : Infinity, isOver = isAlong(S, now.who) || (now.isMet && S.foe?.who !== now.who && S.coming?.who !== now.who);
+  if (!w || one.hurt >= 3 || gap > GONE || (isOver && (isAlong(S, now.who) || gap > SPEAKS * 2 || !presentAt(g, S.node).includes(now.who)))) { end(g); return; }
   if (now.isMet || !S.node.at || S.foe || S.coming) return;
   const isBeast = Boolean(g.person(now.who).beast);
   if (gap > (now.isHostile ? COMES[isDark(S.min) ? "dark" : "light"] : SPEAKS) || !g.ground.heights.sees(at, w.at, 1.6)) return;
@@ -138,11 +141,11 @@ export function faced(g, { who, ask }) {
 }
 /** It is over: the quiet begins, and nobody is kept in mind with whom nothing passed. */
 function end(g) {
-  const { S } = g, { who } = S.road.now, isKept = S.met.includes(who) || S.known.people.includes(who) || S.people[who].hurt || S.loot[who] || S.purses[who] || S.dealings.some((d) => d.who === who);
+  const { S } = g, { who } = S.road.now, isKept = isAlong(S, who) || S.met.includes(who) || S.known.people.includes(who) || S.people[who].hurt || S.loot[who] || S.purses[who] || S.dealings.some((d) => d.who === who);
   S.road = { ...S.road, last: S.min, now: null, people: isKept ? S.road.people : S.road.people.filter((p) => p.name !== who) };
   if (S.coming?.who === who) S.coming = null;
   if (!isKept) forget(S, who);
-  else if (S.people[who].hurt < 3 && S.people[who].post) S.people[who].post = { ...S.people[who].post, until: Math.min(S.people[who].post.until, S.min + LINGERS) };
+  else if (S.people[who].hurt < 3 && S.people[who].post && !isAlong(S, who)) S.people[who].post = { ...S.people[who].post, until: Math.min(S.people[who].post.until, S.min + LINGERS) };
 }
 export { LINGERS, PACE };
 

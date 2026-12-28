@@ -216,7 +216,7 @@ export function buy(g, name, kind, swaps = [], limit = Infinity) {
   const due = Math.max(0, price - credits.reduce((a, b) => a + b, 0));
   if (due > limit) return `that would cost ${due}, and the player has not agreed to pay so much`;
   if (S.coins < due) return NO_MONEY;
-  if (!hasRoomFor({ ...g, S: { ...S, carried: left } }, kind)) return "the player's arms are full";
+  if (!hasRoomFor(g, kind, left)) return "the player's arms are full";
   const shop = shopToKeep(g, name);
   S.carried = left; S.coins -= due; shop.till += due; shop.goods[kind]--;
   for (const k of swaps) { shop.goods[k] = (shop.goods[k] ?? 0) + 1; countSale(g, name, k); }

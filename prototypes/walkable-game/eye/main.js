@@ -123,8 +123,50 @@ function apply(s) {
 let maker, glow;
 function light() { maker ??= new THREE.PMREMGenerator(renderer); const s = new THREE.Scene(), parent = weather.sky.parent; weather.sky.position.set(0, 0, 0); s.add(weather.sky); const old = glow; glow = maker.fromScene(s, 0.03, 0.1, 500); out.environment = glow.texture; parent.add(weather.sky); old?.dispose(); out.environmentIntensity = 0.45; indoors.environment = out.environment; indoors.environmentIntensity = 0.12; }
 
+// --- Whoever goes along ---
+
+/** Where the player has just walked, a pace apart. Whoever goes along walks the same way, so they never go through a wall either. */
+let wake = [], isFreshHere = true;
+const isFollowing = (o) => Boolean(o.info.along && !o.info.along.isWaiting && !o.info.along.isDown);
+function leadOn(people) {
+  const last = wake.at(-1); if (!last || Math.hypot(last[0] - me.x, last[1] - me.z) > 0.7) wake = [...wake, [me.x, me.z]].slice(-14);
+  let n = 0;
+  for (const o of people.values()) {
+    if (!isFollowing(o) || o.flight) continue;
+    const place = n++, gap = Math.hypot(o.to[0] - me.x, o.to[1] - me.z), nearest = 1.3 + place * 0.9;
+    if (isFreshHere) { o.to = besideMe(place); o.body.position.x = o.to[0]; o.body.position.z = o.to[1]; } else if (gap > nearest + 1.6) o.to = abreast(place); else if (gap < 0.8) o.to = besideMe(place);
+  }
+  if (n || !people.size) isFreshHere = false;
+}
+/** Some paces back along the way the player came, each on a side of their own so that they do not walk in one another. */
+function abreast(place) {
+  const i = Math.max(0, wake.length - 3 - place * 2), at = wake[i], next = wake[Math.min(wake.length - 1, i + 1)], dx = next[0] - at[0], dz = next[1] - at[1], d = Math.hypot(dx, dz) || 1, s = (place % 2 ? 0.65 : -0.65) / d, x = at[0] - dz * s, z = at[1] + dx * s;
+  return canStand(x, z) ? [x, z] : at;
+}
+/** Whether there is room for somebody there: in the room, between the walls of a yard, or out on the land. */
+function canStand(x, z) { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.5 && Math.abs(j) < state.yard.d / 2 - 0.5; } return !land.solid || land.isFree(x, z); }
+/** A free spot a step or two behind the player, or to one side of them. */
+function besideMe(place) {
+  const s = place % 2 ? 1 : -1, is = canStand;
+  for (const [back, off] of [[1.5, 0.9], [1.5, -0.9], [0.2, 1.4], [0.2, -1.4], [2.3, 0.3], [1, 0.7], [1, -0.7], [-1.6, 0.8]]) { const o = off * s, x = me.x + Math.sin(me.yaw) * (back + place * 0.5) + Math.cos(me.yaw) * o, z = me.z + Math.cos(me.yaw) * (back + place * 0.5) - Math.sin(me.yaw) * o; if (is(x, z)) return [x, z]; }
+  return [me.x, me.z];
+}
+/**
+ * Where somebody lands who was thrown: away from the player as they are seen to stand, with nothing in between. The world only says
+ * that they are some steps off, unless it is the water they went into.
+ */
+function landing(p, old) {
+  if (/wet$/.test(p.flung) && p.at) return p.at;
+  const from = old.body.position, away = Math.atan2(from.z - me.z, from.x - me.x), is = canStand;
+  for (const d of state.room || state.yard ? [3, 2.2, 1.5] : [4, 3.2, 2.4, 1.6]) for (const off of [0, 0.4, -0.4, 0.9, -0.9]) { const at = (k) => [from.x + Math.cos(away + off) * d * k, from.z + Math.sin(away + off) * d * k]; if (is(...at(1)) && is(...at(0.75)) && is(...at(0.5))) return at(1); }
+  return [from.x, from.z];
+}
+
 /** People near the player stand round them, a little apart; others stand where the world has them. */
 function placeOutside(p) {
+  const was = folk.out.people.get(p.key);
+  if (was && p.flung && p.flung !== was.flung) { was.anchor = p.at; return landing(p, was); }
+  if (was && isFollowing({ info: p })) return was.to;
   // Somebody on their way is where the server says, step by step.
   if (p.isWalking && !p.isHere) return p.at;
   const v = random(p.key)(), here = state.folk.filter((q) => q.at && q.isHere), i = here.indexOf(p);
@@ -140,6 +182,7 @@ function placeOutside(p) {
 }
 function placeInside(p) {
   const old = folk.in.people.get(p.key), r = state.room;
+  if (old && p.flung && p.flung !== old.flung) return landing(p, old);
   if (old && old.anchor === r.id) return old.to;
   const taken = [...folk.in.people.values()].map((o) => o.to).filter(Boolean), v = random(p.key, r.id), spot = room.spot(r.rect.x + r.rect.w * v.between(0.08, 0.92), r.rect.y + r.rect.d * v.between(0.08, 0.92), [...taken, ...room.ways.map((w) => w.stand)]);
   queueMicrotask(() => { const o = folk.in.people.get(p.key); if (o) o.anchor = r.id; });
@@ -181,7 +224,8 @@ function layOut() {
 function settle() { if (!state.room) for (const { mesh } of lying) mesh.position.y = land.height(mesh.position.x, mesh.position.z) + 0.01; }
 
 /** Puts the player where the server says, just inside the way they came by. */
-function arrive(isFromInside = false) {
+function arrive(isFromInside = false) { settleHere(isFromInside); wake = []; isFreshHere = true; }
+function settleHere(isFromInside) {
   if (state.room) {
     const w = room.ways.find((x) => x.link === used) ?? room.ways.find((x) => x.isFront) ?? room.ways[0], at = w ? room.spot(...w.stand) : room.spot(state.room.rect.x + state.room.rect.w / 2, state.room.rect.y + state.room.rect.d / 2);
     Object.assign(me, { x: at[0], z: at[1], yaw: w?.yaw ?? 0, pitch: -0.04 });
@@ -221,16 +265,24 @@ function say(words) { const el = $("#say"); text(el, words); el.classList.remove
 function renderCard() {
   // Whoever was last spoken to, or else the only person close by.
   const people = (state.room ? folk.in : folk.out).people, isClose = (p) => { const o = people.get(p.key); return o && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7; };
-  const here = state.folk.filter((p) => p.isHere && !p.isComing && isClose(p)), p = here.find((q) => q.key === focus) ?? (here.length === 1 ? here[0] : null), card = $("#card");
+  const here = state.folk.filter((p) => p.isHere && !p.isComing && isClose(p)), others = here.filter((q) => !q.along || q.along.isWaiting), p = here.find((q) => q.key === focus) ?? (others.length === 1 ? others[0] : null), card = $("#card");
   carded = here.map((q) => q.key).join();
   card.hidden = !p;
   if (!p) return;
   text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role && shown(p.role), p.state && t.label("state", p.state)].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, told(p.standing), p.match && (p.arms ? t("card.arms", { match: t.label("match", p.match), arms: shown(p.arms) }) : t.label("match", p.match))].filter(Boolean).join(". "));
+  companyActs(card.querySelector(".acts"), p);
   const face = card.querySelector(".face"); face.hidden = Boolean(p.isBeast);
   if (p.isBeast) return;
   if (!p.isMet) { face.dataset.url = ""; text(face, t("card.unspoken")); return; }
   if (face.dataset.url === p.portrait) return;
   face.dataset.url = p.portrait; text(face, t("card.painting")); fetchFace(p.portrait);
+}
+/** What can be asked of whoever goes along by the press of a button, or what an animal costs. */
+function companyActs(box, p) {
+  const { along, animal } = p, ask = (words, what, more = {}) => press(words, () => act("/along", { who: p.key, what, ...more }), isBusy);
+  box.hidden = !along && !animal;
+  box.replaceChildren(...(along ? [el("small", "", along.isDown ? t("along.down-now") : along.isWaiting ? t("along.waiting") : along.wage ? t("along.for", { sum: along.wage }) : t("along.with-you")), ...(along.isAngry ? [el("small", "", t("along.angry"))] : []), ...(along.isDown || state.trek ? [] : [along.isWaiting ? ask(t("along.come"), "come") : ask(t("along.wait"), "wait"), ...(along.isWaiting ? [] : [ask(t(along.isBeast ? "along.free" : "along.part"), "part")])])]
+    : animal ? [animal.canPay ? ask(t("along.buy", { sum: animal.words }), "buy", { price: animal.price }) : el("small", "", t("along.buy", { sum: animal.words }))] : []));
 }
 /** One request at a time for each face, tried again while it is the one being shown. */
 function fetchFace(url) {
@@ -239,7 +291,7 @@ function fetchFace(url) {
   img.onerror = () => setTimeout(() => { if (face.dataset.url === url) fetchFace(url); }, 12000);
   img.src = own(url);
 }
-function showBusy() { renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
+function showBusy() { renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #card .acts button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
 /** The side panel: always there on a wide window, and called up by a key on a narrow one. */
 const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings", KeyG: "factions" }, side = $("#side"), book = $("#side > div");
@@ -425,7 +477,7 @@ function renderTrip() {
   const { trip, turn, self: { claim } } = state, box = $("#trip"), isClaim = Boolean(claim);
   box.hidden = !(trip || claim) || answered === turn;
   text(box.querySelector("p"), isClaim ? t("self.ask", claim) : told(trip?.words));
-  for (const b of box.querySelectorAll("button")) { b.hidden = !isClaim && !trip?.canGo; text(b, t(isClaim ? (b.dataset.do === "go" ? "self.yes" : "self.no") : b.dataset.do === "go" ? "trip.yes" : "trip.no")); }
+  for (const b of box.querySelectorAll("button")) { b.hidden = !isClaim && !trip?.canGo; text(b, t(isClaim ? (b.dataset.do === "go" ? "self.yes" : "self.no") : b.dataset.do === "go" ? (trip?.join ? "trip.agree" : "trip.yes") : "trip.no")); }
 }
 /** What leaves from the room the player is in. Paying is a button; for any other terms they have to talk. */
 function renderPassages() {
@@ -453,7 +505,8 @@ function answerTrip(isYes) {
   if (!isAsked()) return;
   const { trip, self: { claim } } = state; answered = state.turn; renderTrip();
   if (claim) { if (isYes) act("/become", claim); return; }
-  const { building, passage, how } = trip;
+  const { building, passage, how, join, price } = trip;
+  if (join) { if (isYes) act("/along", { who: join, what: "join", price }); return; }
   if (isYes && passage) return void act("/board", { to: passage, how }, { isTrip: true });
   if (isYes) act("/walk", { building }, { isTrip: true });
 }
@@ -586,7 +639,7 @@ const REACH = { person: 4.2, door: 3, thing: 2.3, chest: 1.9, shop: 5 }, LABEL =
 const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
   const list = [], people = state.room ? folk.in : folk.out;
-  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: t(o.info.isComing ? "hint.listen" : o.info.isBeast ? "hint.beast" : "hint.talk", { who: o.info.name ?? capital(o.info.words) }), run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
+  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: t(o.info.isComing ? "hint.listen" : o.info.isBeast && !o.info.along && !o.info.animal ? "hint.beast" : "hint.talk", { who: o.info.name ?? capital(o.info.words) }), run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
   for (const l of lying) { const isNear = Math.hypot(l.mesh.position.x - me.x, l.mesh.position.z - me.z) < REACH.thing; list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: LABEL, words: isNear ? t("hint.pick-up", { thing: shown(l.kind) }) : capital(shown(l.kind)), run: isNear ? () => act("/take", { kind: l.kind }) : null }); }
   // Anything else within reach comes before the furniture.
   if (state.room) for (const f of state.room.furniture) {
@@ -663,7 +716,7 @@ function lookCloser() {
 
 // --- Moving ---
 
-const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.55 && Math.abs(j) < state.yard.d / 2 - 0.55; } return land.isFree(x, z) && ![...folk.out.people.values()].some((o) => Math.hypot(o.body.position.x - x, o.body.position.z - z) < 0.5); };
+const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.yard) { const [i, j] = land.local(state.yard, x, z); return Math.abs(i) < state.yard.w / 2 - 0.55 && Math.abs(j) < state.yard.d / 2 - 0.55; } return land.isFree(x, z) && ![...folk.out.people.values()].some((o) => !isFollowing(o) && Math.hypot(o.body.position.x - x, o.body.position.z - z) < 0.5); };
 /** Water stops people, and so does land that has not come yet. Either should say so rather than be a wall nobody can see. */
 let toldWhy = -Infinity;
 function sayWhy(name) { if (performance.now() - toldWhy < 6000) return; toldWhy = performance.now(); say(t(name)); }
@@ -763,7 +816,7 @@ function frame(now) {
   lantern[isIn ? 1 : 0].intensity = (isDim && state.carried.some((c) => /lantern/.test(c))) || (!isIn && look.closed?.isUnlit) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
   else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
-  (isIn ? folk.in : folk.out).update(time, dt, camera.position);
+  leadOn((isIn ? folk.in : folk.out).people); (isIn ? folk.in : folk.out).update(time, dt, camera.position);
   renderer.toneMappingExposure = isIn ? (isDim ? 1.5 : 1.15) : weather.exposure;
   renderer.render(scene, camera);
   showCompass();

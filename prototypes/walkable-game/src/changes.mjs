@@ -3,17 +3,18 @@ import { nameIn } from "../eye/bag.js";
 import { message } from "./words.mjs";
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
-import { hasRoomFor, heldBy, standDown, strike, struckBy } from "./fight.mjs";
+import { hasRoomFor, heldBy, shove, standDown, strike, struckBy } from "./fight.mjs";
 import { yours } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
-import { isInReach, keyFor, shut } from "./scene.mjs";
+import { isInReach, keyFor, shut, strangerWords } from "./scene.mjs";
 import { claim } from "./self.mjs";
 import { callIt, improvise, isUnnamed, make, order, skillUsed } from "./making.mjs";
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
 import { retold } from "./tales.mjs";
+import { alongOf, amend, animalTerms, isAlong, isTreat, join, minds, mortal, obeys, onslaught, takeAnimal, tell, wouldCome } from "./party.mjs";
 import { fit } from "./trek.mjs";
 import { passagesHere, termsOf } from "./zones.mjs";
 import { bank, buy, coinsIn, countIn, gain, limitIn, offerIn, pay, peaceOf, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
@@ -35,6 +36,7 @@ function offerTrip(g, s, building) {
 /** Changes how a faction feels, and its enemy the other way when it matters. */
 export function sway(g, name, by, why, who = null) {
   shift(g, name, by, why, { who });
+  if (by < 0) minds(g, null, g.say("along.own", { faction: name }), { side: name });
   g.S.factions[name].stirred = g.S.min;
   if (Math.abs(by) >= 2 && g.S.factions[g.faction(name).enemy]) shift(g, g.faction(name).enemy, -Math.sign(by), why, { who, via: name });
 }
@@ -52,12 +54,18 @@ function deed(g, s, text, isLoud, about = null, more = {}) {
 /** The same for a deed by its name, which may be told again in another story. `kind` is what was taken, if anything was. What nobody saw is told nowhere else. */
 function doneBy(g, s, name, words, about = null, kind = null) { deed(g, s, g.say.fill(g.story.deeds[name] ?? PICKED, { you: g.called, ...words }), true, about, about || watchers(g, s).length ? retold(g, name, words, kind) : {}); }
 
-/** Those who are here and awake to see what the player does. */
-const watchers = (g, s) => s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3);
+/** What a blow at somebody leaves behind, in their own mind and in others'. */
+const blows = (g, s, name) => ({ recall: (text) => recall(g, name, text), sway: (f, by, why) => sway(g, f, by, why, name), deed: (text, deedName) => deed(g, s, text, true, name, deedName ? retold(g, deedName, { who: name }) : {}) });
+/** Something to eat makes a friend of an animal, once a day. */
+function feed(g, name, kind) { const one = g.S.people[name]; drop(g.S.carried, kind); if (one.fedOn === Math.floor(g.S.min / DAY)) return; one.fedOn = Math.floor(g.S.min / DAY); one.feel = clampFeel((one.feel ?? 0) + 1); }
+
+/** Those who are here and awake to see what the player does, and would tell of it. Whoever goes along with the player has it out with them instead. */
+const watchers = (g, s) => s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3 && !isAlong(g.S, n) && !g.person(n).beast);
 const SAME = 60;
 /** Helping oneself to what is not one's own. It is only a deed if somebody sees it; then it is talked of like any other. */
 function steal(g, s, piece, kind) {
   const { S } = g, seen = watchers(g, s), owners = ownersOf(g, s.building), key = `${s.building.id}/${S.key}`;
+  minds(g, "theft", `the player took ${kind} from the ${piece.kind}, which was not theirs`);
   if (!seen.length) return;
   for (const n of seen) recall(g, n, `they saw the player take ${kind} from the ${piece.kind}, which is not the player's`);
   // Emptying one chest is one theft, not three.
@@ -86,10 +94,51 @@ export const ARMS_FULL = "the player's arms are full";
 const PICKED = "{you} was seen picking the lock of the {piece} at the {place}";
 /** The most the player will pay for a lesson or a piece of work. What they have handed over or spent this turn came out of the sum they named. */
 const agreed = (g, t, words, once) => Math.min(t.price, limitIn(g, words) - (once.paid ?? 0) - (once.spent ?? 0));
+/** Whether an animal of the player's is put to a locked way out of doors, and has it down. */
+export const pulls = (g, s, id) => { const name = s.ids[typeof id === "string" ? id : ""]?.name; return Boolean(name && g.S.node.at && isAlong(g.S, name) && !alongOf(g.S, name).waits && g.person(name).carries >= 3 && obeys(g, name).plain && s.rolls.might.normal); };
 const RULES = {
+  /** Somebody comes along from now on. Where it costs something, the player is asked on the page first. */
+  join: ({ g, s, t, c, S }) => {
+    if (t.cls !== "person") return "join needs the id of a person or an animal";
+    if (!g.person(t.name).beast) {
+      const { wage, why } = wouldCome(g, s, t.name); if (why) return `they will not come: ${t.name} ${why}`;
+      if (wage) { S.trip = { join: t.name, price: wage, canGo: true, line: ["trip.join", { who: S.known.people.includes(t.name) ? t.name : strangerWords(g, g.person(t.name)), sum: pence(g, wage) }] }; return undefined; }
+      return void join(g, t.name);
+    }
+    const terms = animalTerms(g, t.name, s.rolls), p = g.person(t.name);
+    if (terms.why) return `it ${terms.why}`;
+    if (!terms.price) { if (!terms.wins) return "the dice say that it keeps its distance"; if (terms.treat) drop(S.carried, terms.treat); return void join(g, t.name); }
+    if (c.how !== "steal") { S.trip = { join: t.name, price: terms.price, canGo: true, line: ["trip.buy-animal", { who: t.name, sum: pence(g, terms.price) }] }; return undefined; }
+    // It is somebody's living. Whoever sees it led off says so.
+    minds(g, "theft", `the player led off ${t.name}, which was ${p.owner}'s`);
+    if (watchers(g, s).length) { const one = S.people[p.owner]; one.feel = clampFeel((one.feel ?? 0) - 2); for (const n of watchers(g, s)) recall(g, n, `they saw the player lead off ${t.name}, the ${p.kind} of ${p.owner}`); deed(g, s, g.say("along.deed-stole", { you: g.called, animal: g.named(p.kind), who: p.owner }), true, p.owner); }
+    takeAnimal(g, t.name); join(g, t.name);
+  },
+  /** Asking something of whoever goes along. */
+  urge: ({ g, s, t, c, S, once }) => {
+    if (t.cls !== "person" || !isAlong(S, t.name)) return "urge needs the id of somebody who goes along with the player";
+    if (["help", "stay", "wait", "come", "part"].includes(c.to) && !(c.to === "help" && g.person(t.name).beast)) { const no = tell(g, t.name, c.to); return no ? `that cannot be asked of them now (${no})` : undefined; }
+    if (!g.person(t.name).beast) return '"to" must be help, stay, wait, come or part for a person';
+    if (!["do", "strike", "help"].includes(c.to) || alongOf(S, t.name).waits) return '"to" must be do, strike, wait, come or part for an animal at hand';
+    const treat = s.ids[typeof c.with === "string" ? c.with : ""], will = obeys(g, t.name), isFed = treat?.cls === "carried" && S.carried.includes(treat.kind) && isTreat(g, treat.kind) && !g.person(t.name).isMachine;
+    if (!will.plain && !(will.fed && isFed)) return "the dice say that it will not budge";
+    if (isFed) feed(g, t.name, treat.kind);
+    if (c.to === "do") return undefined;
+    if (c.to === "help") { amend(g, t.name, { order: "help" }); return undefined; }
+    const at = s.ids[typeof c.at === "string" ? c.at : ""];
+    if (at?.cls !== "person" || isAlong(S, at.name) || S.people[at.name].hurt >= 3) return '"at" must be the id of somebody here who is on their feet';
+    if (once.has("blow")) return "one blow a turn is enough";
+    once.add("blow");
+    strike(g, s, at.name, null, { ...blows(g, s, at.name), by: { name: t.name, them: onslaught(g, t.name, at.name) } });
+  },
+  shove: ({ g, s, t, S, once }) => {
+    if (t.cls !== "person" || S.people[t.name].hurt >= 3) return "shove needs the id of somebody here who is on their feet";
+    if (once.has("blow")) return "one blow a turn is enough";
+    once.add("blow"); shove(g, s, t.name, blows(g, s, t.name));
+  },
   open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
-  force: ({ g, s, t, S, opened }) => {
+  force: ({ g, s, t, c, S, opened }) => {
     if (t.piece) {
       if (!isLocked(g, t.piece)) return "it is not locked";
       if (!s.rolls.might.hard) return "the dice say it holds";
@@ -99,7 +148,7 @@ const RULES = {
     }
     if (t.cls !== "way" || shut(g, t.link) !== "locked") return "only a locked way can be forced";
     if (!isInReach(g, t)) return "it is too far off";
-    if (!s.rolls.might.hard) return "the dice say it holds";
+    if (!s.rolls.might.hard && !pulls(g, s, c.with)) return "the dice say it holds";
     addTo(S.unlocked, t.link.id); addTo(S.open, t.link.id);
     if (t.building) doneBy(g, s, "forced", { place: g.named(g.ground.building(t.building).kind) });
   },
@@ -111,7 +160,7 @@ const RULES = {
     if (!isInReach(g, t)) return "it is too far off";
     const { can, why, opens, name } = lockLook(g, s.dice, id), kind = t.piece?.kind ?? t.kind, place = s.building?.kind ?? "door";
     if (!can) return why;
-    triedLock(g, id); practise(g, name);
+    triedLock(g, id); practise(g, name); minds(g, "picking", `the player picked the lock of the ${kind}`);
     // Somebody bent over a lock that is not theirs is seen for what they are.
     if (watchers(g, s).length) { for (const n of watchers(g, s)) recall(g, n, `they saw the player picking the lock of the ${kind}`); doneBy(g, s, "picked", { piece: g.named(kind), place: g.named(place) }); }
     if (!opens) return undefined;
@@ -196,6 +245,7 @@ const RULES = {
     const to = s.ids[c.to];
     if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
     if (to?.cls !== "person") return "there is nobody of that id to give it to";
+    if (g.person(to.name).beast && isTreat(g, t.kind) && !g.person(to.name).isMachine) return void feed(g, to.name, t.kind);
     drop(S.carried, t.kind);
     if (!S.letters.some((l) => l.item === t.kind && l.to === to.name)) recall(g, to.name, `the player gave them ${t.kind}`);
     handOver(g, s, t.kind, to.name);
@@ -336,7 +386,7 @@ const RULES = {
     const isBare = c.with === "hands" || (!c.with && g.reads.UNARMED.test(words)), tool = c.with && !isBare ? s.ids[c.with] : null;
     if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
-    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), { recall: (text) => recall(g, t.name, text), sway: (f, by, why) => sway(g, f, by, why, t.name), deed: (text, name) => deed(g, s, text, true, t.name, name ? retold(g, name, { who: t.name }) : {}) });
+    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), blows(g, s, t.name));
   },
   struck: ({ g, s, t, S, once }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they have not come to fight";
@@ -347,9 +397,11 @@ const RULES = {
   kill: ({ g, s, t, S, words }) => {
     if (t.cls !== "person" || S.people[t.name].hurt !== 3) return "only somebody who lies senseless can be killed, and only if the player says so";
     if (!g.reads.saysDeath(words)) return "the player did not say that they kill anybody";
+    if ((isAlong(S, t.name) || S.people[t.name].spared > S.min) && !mortal(g)) return "they came along with the player, who cannot bring themselves to it: they live, so tell it so";
     S.people[t.name].hurt = 4;
     const faction = g.factionOf(t.name);
     if (g.person(t.name).beast) return;
+    minds(g, "killing", "the player killed somebody who lay there senseless");
     if (faction) sway(g, faction, -2, yours(g, "killed", { who: t.name }), t.name);
     doneBy(g, s, "killed", { who: t.name }, t.name);
   },

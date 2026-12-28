@@ -108,7 +108,7 @@ test("people have pastimes nobody wrote down, and those can be learned too, but 
 });
 
 /** Whoever knows about locks in this world. A test may know. */
-const adept = (seed) => start(seed).data.people.map((p) => p.name).find((n) => { const g = meet(n, seed); g.S.people[n].feel = 2; return / hides it\. If the player asks/.test(told(g, "locks?")); });
+const adept = (seed) => start(seed).first.people.map((p) => p.name).find((n) => { const g = meet(n, seed); g.S.people[n].feel = 2; return / hides it\. If the player asks/.test(told(g, "locks?")); });
 test("a secret skill is hidden from the page, denied to strangers, and taught to those who are trusted", async () => {
   const WHO = adept(22), g = meet(WHO); assert.ok(WHO); assert.match(told(g, "Do you know about locks?"), /denies it, whoever asks/); for (const words of ["Hello", "I check the lock on my bag."]) assert.ok(!told(g, words).includes(LOCKS), "it is not brought up"); assert.ok(!JSON.stringify([view(g), look(g)]).includes(LOCKS)); await assert.rejects(g.learn(numberOf(g, WHO), LOCKS, 0), Refusal);
   g.S.people[WHO].feel = 2; const asked = "Between us, do you know locks?", tell = () => { const s = scene(g, asked); return Object.keys(s.ids).find((i) => s.ids[i].cls === "adept"); };

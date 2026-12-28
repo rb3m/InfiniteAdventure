@@ -552,7 +552,7 @@ test("people walk from place to place by a real way, at a walking pace, and stop
 test("somebody sent elsewhere half way turns round there, and is in the same place after loading", () => {
   const g = fresh(), DAY = 1440, door = (w) => w.at ?? g.ground.door(g.ground.building(w.room));
   let turned = 0;
-  for (const p of g.data.people) for (const until of [1085, 1435, 415, 1315]) {
+  for (const p of g.first.people) for (const until of [1085, 1435, 415, 1315]) {
     const end = DAY * 2 + until, far = g.ground.door(g.ground.buildings.find((b) => b.ground !== g.ground.building(g.S.people[p.name].home).ground));
     g.S.people[p.name].post = { node: { at: g.ground.settle(far) }, until: end };
     let last = null;
@@ -715,7 +715,7 @@ test("a visitor with a secret who finds others there asks for a word apart, and 
   sendSomebody(g);
   assert.ok(g.S.coming.hushed);
   for (const n of crowd) g.S.people[n].post = { node: { room: g.ground.hall(g.ground.building(g.S.people[n].home)).id }, until: g.S.min + 99999 };
-  for (const p of g.data.people) if (p.name !== who && !crowd.includes(p.name)) g.S.people[p.name].post = { node: { room: g.ground.hall(g.ground.building(g.S.people[p.name].home)).id }, until: g.S.min + 99999 };
+  for (const p of g.first.people) if (p.name !== who && !crowd.includes(p.name)) g.S.people[p.name].post = { node: { room: g.ground.hall(g.ground.building(g.S.people[p.name].home)).id }, until: g.S.min + 99999 };
   sendSomebody(g);
   assert.ok(!g.S.coming.hushed);
   if (g.S.coming.stage === 0) g.tellPlainly();

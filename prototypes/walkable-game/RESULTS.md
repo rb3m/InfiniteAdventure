@@ -420,3 +420,12 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Codex** found five blocking faults in this and the passages, among them that learning a stranger's name could stop the next day from coming. All are mended, with tests.
 - **Left:** if agy answers in English for a place in a Spanish story, nothing notices. It has not happened yet.
 - **Not tried:** any of this in long play.
+
+## Companions and animals (2026-12-27, about 6 agy calls)
+- **1,000 journeys by code alone,** on foot, indoors, waiting, parting and taking back: nobody was lost, in two places or left in a wall. Over 500 people were thrown, and all landed on clear ground, or in running water right behind them.
+- **Worth having, and no more than that:** against somebody able the player alone won 66 fights in 100, with a companion 88, and with a donkey that was asked 76; against somebody dangerous 28, 53 and 36.
+- **Told by agy in both languages.** Bram, after the donkey was set on a woman: *"I offered to walk the hills with you, not watch you knock folk about."* Gonzalo, in Spanish, hired at six dineros a day, would not forget a killing either.
+- **Found on the way:** strangers came along far too easily, three in ten for nothing; and the blow was told twice, once by agy and once by code.
+- **Codex** found eight blocking faults, among them that a companion left in another place could stop the clock, that an animal let go there was in two places, and that food bought for one fed three. All are mended, with tests.
+- **Tables drawn as beds:** a "scrubbed" table ends in "bed". In the same way woven mats were ovens, and pewter-topped counters pews. The last word now decides, in every kit.
+- **Not tried:** a long journey with anybody.

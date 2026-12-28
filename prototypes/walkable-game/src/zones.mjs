@@ -5,10 +5,11 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { advance } from "./factions.mjs";
 import { DAY } from "./people.mjs";
 import { kit } from "./kits.mjs";
+import { headsOf, mates, packUp, unpack } from "./party.mjs";
 
 export const HOME_ZONE = "home";
 /** Everything in the state of a story that belongs to the place the player is in, and stays there. The rest goes with the player. */
-const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces"];
+const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung"];
 /** How long a place is brought up to date for, at most: whatever happened longer ago has settled. */
 const MOST_MISSED = 3 * DAY;
 /** How many places there are to go to, how much each way of paying asks, and how likely something happens on the way, by the violence dial. */
@@ -33,7 +34,7 @@ export function passagesHere(g, building) {
   const { zones, S } = g, own = g.passage;
   if (!zones?.length || !own || !building || !docksOf(g).includes(building) || g.S.node.room && g.ground.room(g.S.node.room).floor !== "g") return [];
   const here = zoneOf(S), home = { id: HOME_ZONE, name: g.homeName }, way = zones.find((z) => z.id === here);
-  return (here === HOME_ZONE ? zones : [{ ...way, ...home }]).map((z) => ({ id: z.id, name: z.name, hours: z.hours, fare: z.fare, by: own.by, isKnown: z.id === HOME_ZONE || Boolean(S.away?.[z.id]) }));
+  return (here === HOME_ZONE ? zones : [{ ...way, ...home }]).map((z) => ({ id: z.id, name: z.name, hours: z.hours, fare: Math.round(z.fare * headsOf(S)), by: own.by, isKnown: z.id === HOME_ZONE || Boolean(S.away?.[z.id]) }));
 }
 /** What one of the ways of paying costs: { fare, hours }. */
 export const termsOf = (p, how) => ({ fare: how === "pay" ? p.fare : how === "bargain" ? Math.max(1, Math.round(p.fare * BARGAIN)) : 0, hours: how === "work" ? Math.round(p.hours * WORK) : p.hours });
@@ -42,11 +43,13 @@ export const termsOf = (p, how) => ({ fare: how === "pay" ? p.fare : how === "ba
 export function barred(g, building, to, how, asked) {
   const p = typeof to === "string" && typeof how === "string" ? passagesHere(g, building).find((x) => x.id === to) : null, { S } = g;
   if (!p || !["pay", "bargain", "work", "hide"].includes(how) || (how !== "pay" && !(asked?.passage === to && asked.how === how))) return "no.passage";
+  if (how === "hide" && mates(S).some((c) => c.isBeast)) return "no.passage-animal";
   return S.foe ? "no.foe-here" : S.wounds >= 3 ? "no.walk-wounds" : (S.coins ?? 0) < termsOf(p, how).fare ? "no.money-for-that" : null;
 }
 
 /** Takes the player to another place. `g` is bound to it by the state, so its people, land and goods are those of the new one from here on. */
 export function cross(g, to, { hours }) {
+  packUp(g);
   const was = g.S, from = zoneOf(was), left = Object.fromEntries(STAYS.filter((k) => was[k] !== undefined).map((k) => [k, was[k]])), goes = Object.fromEntries(Object.entries(was).filter(([k]) => !STAYS.includes(k) && k !== "away" && k !== "zone")), min = was.min + hours * 60, purse = g.story.money;
   const away = { ...was.away, [from]: { ...left, left: was.min } }, back = away[to]; delete away[to];
   if (back) {
@@ -60,6 +63,7 @@ export function cross(g, to, { hours }) {
   }
   // The purse is of whatever sort people carry here. What is in it counts the same.
   if (purse && g.story.money) g.S.carried = g.S.carried.map((x) => (x === purse ? g.story.money : x));
+  unpack(g);
 }
 
 /** Once in a while something happens on the way, by the dial. It is told in a line, and never costs a life. */

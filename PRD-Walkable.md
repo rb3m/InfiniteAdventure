@@ -273,8 +273,10 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **6b. Several people, shared worlds, tales** *(built 2026-12-27)* | §4c, in five parts | AA to AD | None but for trying it: a town and a few turns |
 | **7. Passages and closed places** *(built 2026-12-27)* | A space station and an underground refuge first; the great ship later | Z | One a zone |
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
+| **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
+| **10. The move to home-server** | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 
-Companions (P) come after that. Steps 1 and 2 are the dull ones, and everything else stands on them.
+Steps 1 and 2 are the dull ones, and everything else stands on them.
 
 ---
 
@@ -379,6 +381,23 @@ number that can be changed**, 100 calls to agy in a day to begin with *(assumed)
 | **e. Use** | Counting, the page and the notice | AB |
 
 **b comes before anybody else is let in.** Each part is checked by a second vendor's model before it is merged, since accounts and saves are both at stake.
+
+---
+
+## 4d. Where it runs
+
+Settled with the Commander on 2026-12-27. **The game on the workstation stays, for development:** Weirford lives there, and new things are tried there
+first. home-server gets a release only when the Commander says so.
+
+| Part | How |
+| --- | --- |
+| **The start** | Empty: no Weirford, no worlds, no accounts. The first start writes a link that makes the administrator |
+| **Reaching it** | Through Tailscale only. The game listens on the server itself, and Tailscale gives it a certificate and a name |
+| **Beside the text game** | On a port of its own. Nothing else on the server is touched |
+| **A release** | One commit, in a folder of its own. If it does not answer, the one before is put back |
+| **Copies** | Every day and before each release: 14 on the server's disk and 14 on its second disk (another disk), and one command puts one back. Those on the second disk leave out sign-in links and sessions, but hold the salted password hashes |
+
+How it is done is in `prototypes/walkable-game/ops/README.md`.
 
 ---
 
@@ -630,7 +649,7 @@ offers in what the player types, and secrets, compass words and slips by liars i
 
 ### 5.10 Companions, and Old Barnaby's kick
 
-*Agreed with the Commander on 2026-12-22. Nothing here is built yet.*
+*Agreed with the Commander on 2026-12-22, settled further and built on 2026-12-27.*
 
 **Where it comes from.** In one of the Commander's text stories, Old Barnaby the donkey is talked into kicking an
 attacker, and sends him flying. The original has no party: the game master just keeps mentioning whoever is along, so
@@ -646,6 +665,16 @@ nothing guarantees that they are still there.
 | **A mind of their own** | They object, quarrel with each other, and leave if you cross them |
 | **How many** | At most two people and one animal. Everybody present makes the briefing longer and easier to muddle |
 
+**Settled on 2026-12-27:** they can die only as the violence dial allows, and never on a crossing; in a fight they act by their own nature unless told; and
+somebody badly wronged may rob or attack the player, not only leave.
+
+**As built:**
+- **Asking** is talk, and code has decided the answer: how they feel about the player counts most, then how settled they are and the dice. Strangers rarely come, and only for pay. A wage is agreed to on the page and paid each day.
+- **They object first.** Each is strict, plain or easy-going about theft, locks and violence, by the seed. What bothers them they say; they go only if it is let lie or happens again.
+- **They are worth having:** more arms to carry with, their own trade, the places of their own town, a blow in a fight and now and then a blow taken. Fares and food cost more. On a crossing one goes a little faster and comes to less harm.
+- **Private business is still told in front of a companion,** who steps aside, unless they belong to that side's enemy.
+- **Every kind of world has a beast of burden and a stray** in each town: donkeys and dogs, a goat under the ground, a cargo machine with a temper in the station. The one is bought, or led away; the other is won with patience or food. They never walk into trouble without showing it.
+
 **Animals can be asked to do things.** Each kind has a strength, a temper and a few things it can do, and the player thinks of the use. The rule is
 never "donkeys kick this man", so uses nobody planned for work too. Persuading an animal is a roll, and a carrot helps.
 
@@ -653,7 +682,6 @@ never "donkeys kick this man", so uses nobody planned for work too. Persuading a
 They cannot go through a wall, and land in the creek only if it is behind them. Shoving, tripping and throwing use the same rule. The game master tells it and never
 says where they land.
 
-**What it needs first:** stats and fighting (§5.9), people who are seen to walk along with you, and for Barnaby, animals in the world. A plain-looking donkey will do to begin with.
 
 ---
 
@@ -870,7 +898,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | **Code's part passed** (2026-12-26, no model calls). The Commander's five not yet |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | **Built 2026-12-27; the first half holds in tests.** Passed by the Commander on 2026-12-27: "It works. I like it." |
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | **Code's part passed but for one thing** (2026-12-26, no model calls): somebody strong or well armed is all but certain to beat the weak. The Commander's three fights not yet: picking one is out of character for the surveyor, and the Commander chose to go on to M |
-| **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | Not run. About twenty turns |
+| **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | **The part code can answer passed on 2026-12-27.** The Commander's twenty turns are still to come |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers (§4b) by three or four calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. Three or four calls to make it, then the turns |
 | **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |
 | **S · The languages** | Does a story hold together in Spanish? | Step 1: a made-up language shows no English left in what code tells. Step 2: a new world plays 30 turns in Spanish; code finds no secret let out in either language; the Commander reads ten turns and says they sound right | **Step 1's code part passed on 2026-12-26.** Step 2 about five turns, then the Commander's ten |
@@ -924,7 +952,7 @@ cannot describe truthfully is not worth drawing in 3D.
 | **4 · Walk** | The 3D view, and the everyday layer; hills after test J, mountains after test K | Yes: the game itself |
 | **5 · Meet** | Looks, varied figures, names, portraits; better things and bodies, after tests H and I | Yes |
 | **6 · Own** | Containers, then stats and fighting, then trade, then making, after tests L, O, M and N | Yes |
-| **7 · Travel together** | Companions, then animals that help, after test P | Yes |
+| **7 · Travel together** | Companions and animals that help, with test P. Built in the prototype on 2026-12-27 | Yes |
 
 **3D comes fourth on purpose.** Everything that failed so far failed in the words and the map, not the
 drawing. The two prototype worlds already show that the drawing works.

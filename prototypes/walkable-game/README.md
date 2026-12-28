@@ -73,6 +73,13 @@ Tests: `node --test tests/*.test.mjs`, `node tests/boxes.mjs 1 100` for chests a
 
 The story is saved in `saves/game.json`. A new story keeps the old file beside it. `PROTOCOL.md` has the rules.
 
+## Who goes along
+
+At most two people and one animal. Ask somebody in your own words; code has decided beforehand whether they would, and for what wage. Whoever goes along has a card with
+**Wait here**, **Come on** and **Part ways** on it, and anything else is asked in words: to help in a fight or keep out of it, or to use their trade. They tell you what they think
+of what you do, and may leave, or worse. Every town has an animal that can be bought and a stray that can be won over. An animal does as it is asked when it feels like it,
+and something to eat helps. The rules are in `src/party.mjs`, the animals in `data/animals.json`.
+
 ## Languages
 
 There are two, and neither follows the other. **The page's** is chosen on its first screen or on the flat map, may be changed at any time, and is
@@ -116,3 +123,7 @@ is not used, because it also lets commands out of the sandbox. Web search has no
   wheels and signs that belong to a kind of building. A room has only its listed furniture.
 - Marks left by factions are built from the words that record them (`marks` in `eye/houses.js`).
 - Textures come from `../mallard-walk/src/materials.js`, computed on the graphics card. No image or model files.
+
+## On a server
+
+`ops/` puts a release on another Mac, keeps daily copies of its saves and puts one back: see [ops/README.md](ops/README.md). The server begins empty, and has nothing to do with the saves here.

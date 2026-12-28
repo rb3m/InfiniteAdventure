@@ -1,0 +1,40 @@
+{
+ "called": {
+  "en": ["Old Barnaby", "Juniper", "Button", "Duchess", "Mister Pike", "Thimble", "Bramble", "Captain", "Pepper", "Old Socks", "Hazel", "Biscuit"],
+  "es": ["Don Chucho", "Canela", "Botón", "La Duquesa", "Frijol", "Dedal", "Zarzamora", "Capitán", "Pimienta", "Calcetines", "Nuez", "Galleta"]
+ },
+ "kits": {
+  "old-country": {
+   "pack": { "kind": "donkey", "es": "un burro", "at": "farmhouse|byre|barn|inn", "price": 40, "mettle": "able", "temper": "stubborn", "carries": 4, "warns": true, "good": "kicks hard with both hind feet, pulls and carries, and hears trouble before anybody", "shape": { "long": 1.35, "high": 1.05, "thick": 0.27, "colour": "#8d8478", "ears": "long", "tail": "thin" } },
+   "stray": { "kind": "sheepdog", "es": "un perro pastor", "at": "inn|cottage|bakery", "mettle": "able", "temper": "loyal", "carries": 0, "warns": true, "good": "herds, tracks by smell, barks at strangers and bites if it must", "shape": { "long": 0.85, "high": 0.6, "thick": 0.16, "colour": "#4b4038", "ears": "point", "tail": "bush" } }
+  },
+  "medieval": {
+   "pack": { "kind": "pack donkey", "es": "un burro de carga", "at": "barn|grange|longhouse|alehouse", "price": 40, "mettle": "able", "temper": "stubborn", "carries": 4, "warns": true, "good": "kicks hard with both hind feet, pulls and carries, and hears trouble before anybody", "shape": { "long": 1.35, "high": 1.05, "thick": 0.27, "colour": "#7f776b", "ears": "long", "tail": "thin" } },
+   "stray": { "kind": "brindled hound", "es": "un sabueso atigrado", "at": "alehouse|bakehouse|hut", "mettle": "able", "temper": "loyal", "carries": 0, "warns": true, "good": "tracks by smell, runs things down, barks at strangers and bites if it must", "shape": { "long": 0.95, "high": 0.7, "thick": 0.16, "colour": "#7a5b3c", "ears": "round", "tail": "thin" } }
+  },
+  "frontier": {
+   "pack": { "kind": "mule", "es": "una mula", "at": "livery|barn|ranch|saloon", "price": 55, "mettle": "able", "temper": "stubborn", "carries": 5, "warns": true, "good": "kicks like a cannon, pulls and carries, and will not walk into trouble it can smell", "shape": { "long": 1.55, "high": 1.25, "thick": 0.31, "colour": "#6b4a32", "ears": "long", "tail": "thin" } },
+   "stray": { "kind": "yellow hound", "es": "un sabueso amarillo", "at": "saloon|cookhouse|bunkhouse", "mettle": "able", "temper": "loyal", "carries": 0, "warns": true, "good": "tracks by smell, howls at strangers and bites if it must", "shape": { "long": 0.95, "high": 0.66, "thick": 0.17, "colour": "#b8894c", "ears": "round", "tail": "thin" } }
+  },
+  "future-west": {
+   "pack": { "kind": "walking hauler", "es": "un cargador andante", "at": "garage|foundry|depot|bar", "price": 70, "mettle": "able", "temper": "stubborn", "carries": 5, "warns": true, "isMachine": true, "good": "an old four-legged cargo machine with a temper: it kicks, pulls and carries, and its proximity sensor never sleeps", "shape": { "long": 1.4, "high": 1.15, "thick": 0.29, "colour": "#8a9298", "isMachine": true } },
+   "stray": { "kind": "patched dog", "es": "un perro remendado", "at": "bar|stall|counter", "mettle": "able", "temper": "loyal", "carries": 0, "warns": true, "good": "tracks by smell, barks at strangers and bites with one steel tooth", "shape": { "long": 0.9, "high": 0.62, "thick": 0.17, "colour": "#5d5148", "ears": "point", "tail": "thin" } }
+  },
+  "mesoamerica": {
+   "pack": { "kind": "carrying dog", "es": "un perro de carga", "at": "dog keeper|milpa|patio", "price": 30, "mettle": "able", "temper": "loyal", "carries": 2, "warns": true, "good": "carries two small packs, tracks by smell, guards what it is told to guard and bites", "shape": { "long": 0.9, "high": 0.6, "thick": 0.19, "colour": "#5a3c2a", "ears": "point", "tail": "thin" } },
+   "stray": { "kind": "one-eyed turkey", "es": "un guajolote tuerto", "at": "turkey|pulque|calpulli", "mettle": "weak", "temper": "fierce", "carries": 0, "warns": true, "good": "makes a dreadful noise at strangers, flies at faces and fears nothing", "shape": { "long": 0.55, "high": 0.62, "thick": 0.19, "colour": "#3b3a45", "isBird": true } }
+  },
+  "victorian": {
+   "pack": { "kind": "cart donkey", "es": "un burro de carreta", "at": "cab yard|farm|creamery|public house", "price": 45, "mettle": "able", "temper": "stubborn", "carries": 4, "warns": true, "good": "kicks hard with both hind feet, pulls and carries, and hears trouble before anybody", "shape": { "long": 1.35, "high": 1.05, "thick": 0.27, "colour": "#6f675f", "ears": "long", "tail": "thin" } },
+   "stray": { "kind": "rough terrier", "es": "un terrier desgreñado", "at": "public house|coffee shop|terrace", "mettle": "weak", "temper": "loyal", "carries": 0, "warns": true, "good": "gets into small places, tracks by smell, barks at strangers and bites ankles", "shape": { "long": 0.58, "high": 0.38, "thick": 0.12, "colour": "#b39a78", "ears": "point", "tail": "short" } }
+  },
+  "station": {
+   "pack": { "kind": "cargo walker", "es": "un cargador de patas", "at": "packing bay|docking|salvage|bar", "price": 60, "mettle": "able", "temper": "stubborn", "carries": 5, "warns": true, "isMachine": true, "good": "a four-legged loading machine with a mind of its own: it kicks, pulls and carries, and stops dead at anything it does not like", "shape": { "long": 1.2, "high": 1, "thick": 0.27, "colour": "#a88a3c", "isMachine": true } },
+   "stray": { "kind": "ship's cat", "es": "una gata de a bordo", "at": "galley|bar|nursery", "mettle": "weak", "temper": "fierce", "carries": 0, "warns": true, "good": "gets into ducts and small places, hears what nobody else does, and scratches", "shape": { "long": 0.5, "high": 0.29, "thick": 0.1, "colour": "#3f3b3a", "ears": "point", "tail": "thin" } }
+  },
+  "refuge": {
+   "pack": { "kind": "saltlick goat", "es": "una cabra de saladar", "at": "byre|terrace|taproom", "price": 35, "mettle": "able", "temper": "stubborn", "carries": 3, "warns": true, "good": "butts like a hammer, climbs anything, carries, and knows its way in the dark", "shape": { "long": 1.05, "high": 0.82, "thick": 0.25, "colour": "#cfc6b8", "ears": "round", "tail": "short", "horns": 0.24 } },
+   "stray": { "kind": "pale tunnel dog", "es": "un perro pálido de túnel", "at": "taproom|bakehouse|dwelling", "mettle": "able", "temper": "loyal", "carries": 0, "warns": true, "good": "finds its way by smell in the dark, barks at strangers and bites if it must", "shape": { "long": 0.8, "high": 0.54, "thick": 0.15, "colour": "#d8cfc2", "ears": "round", "tail": "thin" } }
+  }
+ }
+}

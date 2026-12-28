@@ -43,3 +43,9 @@ test("a word inside another word never decides what a thing looks like", () => {
   // Whatever any kit calls a table is one.
   for (const name of kitNames()) for (const f of Object.values(kit(name).land.furniture).flat()) if (/\b(table|desk)s?$/.test(f)) same(f, "table");
 });
+
+test("every animal that may go along can be drawn, and walks on the legs it has", async () => {
+  globalThis.document ??= { createElement: () => ({ getContext: () => ({}) }) }; const { beast } = await import("../eye/beasts.js"), { kits } = JSON.parse((await import("node:fs")).readFileSync(new URL("../data/animals.json", import.meta.url), "utf8")), blank = { tile: () => ({ normalMap: null }) };
+  assert.deepEqual(Object.keys(kits).sort(), [...kitNames()].sort());
+  for (const [name, { pack, stray }] of Object.entries(kits)) for (const a of [pack, stray]) { const b = beast(a.shape, blank), box = new (await import(THREE_AT)).Box3().setFromObject(b); assert.ok(b.legs.length === 2 && b.arms.length === 2 && b.head && b.userData.bandage, `${name}: ${a.kind}`); assert.ok(box.min.y > -0.06 && box.min.y < 0.08, `${a.kind} stands at ${box.min.y}`); assert.ok(box.max.y > a.shape.high * 0.8 && box.max.y < a.shape.high * 1.9 + 0.2, `${a.kind} is ${box.max.y} high`); }
+});

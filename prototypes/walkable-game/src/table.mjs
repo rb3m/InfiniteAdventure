@@ -49,6 +49,7 @@ const ACTIONS = (t) => ({
   "/stock": async ({ days }) => { await t.game.stockUp(days); },
   "/set-out": async () => { const to = crossingHere(t.game, t.game.S.node.room ? t.game.ground.building(t.game.S.node.room) : null)?.to; if (to) await t.ready(to, true); await t.game.setOut(); },
   "/trek": async ({ pace, ration, isBack }) => { await t.game.trek({ pace, ration, isBack }); },
+  "/along": async ({ who, what, price }) => { await t.game.along(seller(who), named(what), price === undefined ? null : sum(price)); },
   "/wait": async ({ until }) => { await t.game.wait(until); },
   "/undo": () => { t.game.undo(); },
   "/new": async ({ seed: wanted }) => {
@@ -122,7 +123,7 @@ export class Table {
     if (lines) await appendFile(join(this.home, "turns.jsonl"), lines).catch((error) => console.error(error));
   }
   /** By what number faces are kept. Whoever is met on the way is of this story alone, and in another somebody else may have their name. */
-  faces(name) { const { game } = this; return this.isShared && game.person(name).isRoad ? `${game.seed}-${this.id}` : game.seed; }
+  faces(name) { const { game } = this; return this.isShared && game.person(name).isRoad ? `${game.person(name).seed ?? game.seed}-${this.id}` : game.person(name).seed ?? game.seed; }
   paint(names) {
     const { game } = this;
     for (const n of names.filter((x) => game.person(x) && !game.person(x).beast)) { this.want(game.person(n), this.faces(n)); if (game.S.people[n].hurt) this.want(game.person(n), this.faces(n), true); }

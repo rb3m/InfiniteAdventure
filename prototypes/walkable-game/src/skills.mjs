@@ -3,6 +3,7 @@
 // Code throws the dice and counts the lessons; the game master only judges whether a skill fits what is being tried.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { bodily, hasRoomFor, NEED, passes, STATS, statWords } from "./fight.mjs";
+import { isAlong } from "./party.mjs";
 import { DAY, hourOf, presentAt } from "./people.mjs";
 import { gain, isAtWork, pence } from "./trade.mjs";
 import { message } from "./words.mjs";
@@ -22,7 +23,7 @@ export function newSkills(S) { S.skills ??= []; S.hasOwn ??= false; S.lessons ??
 
 const secrets = (g) => g.skills?.secret ?? [];
 /** Everybody's own trade, as the world has it. */
-const tradeOf = (g, name) => g.skills?.taught?.[g.person(name).role] ?? null;
+export const tradeOf = (g, name) => g.skills?.taught?.[g.person(name).role] ?? null;
 const listed = (g) => [...Object.values(g.skills?.taught ?? {}), ...secrets(g)];
 /** What is wrong with a skill somebody has made up, or null. What this world teaches has to be learned, and nothing made up opens a lock. */
 function madeUpFault(g, s) {
@@ -65,6 +66,9 @@ export const hasTools = (g, s) => !s.tools || g.S.carried.some((k) => new RegExp
 /** This turn's throw with a skill. */
 export const throwWith = (g, dice, s) => Object.fromEntries(Object.entries(NEED).map(([tier, need]) => [tier, passes(dice[s.stat], bodily(g, s.stat) + ADDS * s.level, need)]));
 
+/** The same for somebody else, who does it for the player: an even hand with a stat, and so many levels of the skill. */
+export const throwWithLevel = (dice, stat, level) => Object.fromEntries(Object.entries(NEED).map(([tier, need]) => [tier, passes(dice[stat], 5 + ADDS * level, need)]));
+
 /** Using a skill makes one better at it, once a day whatever comes of it. */
 export function practise(g, name) {
   const s = g.S.skills.find((x) => x.name === name);
@@ -90,7 +94,7 @@ export function lessonsFrom(g, name) {
   if (!g.skills || one.hurt >= 2 || S.foe || S.coming?.who === name) return [];
   return teaches(g, name).map((x) => {
     const own = S.lessons[x.name]?.who === name ? S.lessons[x.name] : null, isFree = feel >= TRUSTED || Boolean(own?.isFavour);
-    const not = feel < 0 ? "cold" : x.isHushed && feel < TRUSTED ? "distrust" : x.isHushed && presentAt(g, S.node).length > 1 ? "others" : own?.day === today(g) ? "enough" : hour < FROM || hour >= UNTIL ? "hour" : x.isTrade && !isAtWork(g, name) ? "place" : !g.trade && !isFree && feel < FRIEND ? "friend" : null, why = not && WHY_NOT[not](g.ground.building(one.work).kind);
+    const not = feel < 0 ? "cold" : x.isHushed && feel < TRUSTED ? "distrust" : x.isHushed && presentAt(g, S.node).length > 1 ? "others" : own?.day === today(g) ? "enough" : hour < FROM || hour >= UNTIL ? "hour" : x.isTrade && !isAtWork(g, name) && !isAlong(S, name) ? "place" : !g.trade && !isFree && feel < FRIEND ? "friend" : null, why = not && WHY_NOT[not](g.ground.building(one.work).kind);
     return { skill: x, n: (own?.n ?? 0) + 1, price: isFree || !g.trade ? 0 : Math.max(1, Math.round((x.fee ?? g.skills.fee ?? FEE) * (feel >= FRIEND ? 0.5 : 1))), why, not, place: g.ground.building(one.work).kind, canOwe: !isFree && !x.isHushed && Boolean(g.trade) };
   });
 }
@@ -107,7 +111,7 @@ export function teach(g, name, skill, { isFavour = false, limit = Infinity } = {
   const isOwed = Boolean(S.lessons[skill]?.who === name && S.lessons[skill].isFavour) || (isFavour && one.canOwe);
   S.lessons[skill] = { who: name, n: one.n, day: today(g), ...(isOwed ? { isFavour: true } : {}) };
   S.dealings.push({ who: name, min: S.min, text: `they gave the player a lesson in ${skill}, number ${one.n} of ${LESSONS}${price ? `, for ${pence(g, price)}` : isOwed ? ", for a favour promised" : ", for nothing"}` });
-  S.people[name].post = { node: { ...S.node }, until: S.min + LESSON + 5 };
+  if (!isAlong(S, name)) S.people[name].post = { node: { ...S.node }, until: S.min + LESSON + 5 };
   g.receipts.push([...(price ? [g.say("lesson.paid", { sum: pence(g, price) })] : []), g.say("lesson.done", { skill, n: one.n, of: LESSONS })].join(" "));
   if (one.n >= LESSONS) {
     delete S.lessons[skill];

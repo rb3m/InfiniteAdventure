@@ -38,8 +38,8 @@ test("a town is filled the same whichever way one comes, and only while the play
 });
 
 test("only those who could be about are looked at, and nobody is in two towns", () => {
-  const { g, cast } = visit(10001), names = folkNear(g, g.spot()).map((p) => p.name); assert.deepEqual([...names].sort(), cast.people.map((p) => p.name).sort());
-  const home = start(10001); assert.deepEqual(folkNear(home, home.spot()), content.data.people);
+  const { g, cast } = visit(10001), names = folkNear(g, g.spot()).filter((p) => !p.isTame).map((p) => p.name); assert.deepEqual([...names].sort(), cast.people.map((p) => p.name).sort());
+  const home = start(10001); assert.deepEqual(folkNear(home, home.spot()).filter((p) => !p.isTame), content.data.people);
 });
 
 test("the people of another town know their own houses, and trade and teach at prices of their own", async () => {

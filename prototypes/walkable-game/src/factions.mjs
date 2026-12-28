@@ -5,6 +5,7 @@ import { far, PACE } from "./ground.mjs";
 import { mettleOf } from "./fight.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
 import { castsOf, folkNear } from "./casts.mjs";
+import { isAlong } from "./party.mjs";
 import { isDark } from "./scene.mjs";
 import { DAY, firstName, hourOf, presentAt, send, setOut, spotOf, stopThere, whereIs } from "./people.mjs";
 
@@ -70,11 +71,13 @@ export function record(g, e) {
   return event;
 }
 
+/** Whether somebody is about their own place at all: not off with the player, nor on the way back. */
+const isAbout = (g, n) => !isAlong(g.S, n) && !g.S.people[n]?.isAway && !(g.S.people[n]?.awayUntil > g.S.min);
 /** Members free to act: well, still about, and not standing in front of the player. */
 function hands(g, f) {
   if (!f) return [];
   const here = presentAt(g, g.S.node);
-  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && !g.spared?.has(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
+  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && !g.spared?.has(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
 }
 
 function hurtSomebody(g, name, by) {
@@ -162,7 +165,7 @@ function moveIn(g, slot, { id, isHome, factions }) {
   const { S } = g, rng = isHome ? random(S.seed, "move", slot) : random(S.seed, "move", slot, id), f = factions[slot % factions.length], state = S.factions[f.name], hour = hourOf(S.min);
   const isNight = hour >= 22 || hour < 6, free = hands(g, f), enemy = factions.find((o) => o.name === f.enemy);
   if (!free.length || (isNight && f.goal !== "find")) return;
-  const x = rng.pick(free), isGoalOpen = !state.done && (f.goal === "find" ? state.progress < SEARCHED : S.people[f.target]?.hurt !== 4 && !g.spared?.has(f.target));
+  const x = rng.pick(free), isGoalOpen = !state.done && (f.goal === "find" ? state.progress < SEARCHED : S.people[f.target]?.hurt !== 4 && isAbout(g, f.target) && !g.spared?.has(f.target));
   const weights = [["goal", isGoalOpen ? 6 : 0], ["brawl", !isNight && hands(g, enemy).length ? 1.2 : 0], ["rest", 1]];
   let at = rng() * weights.reduce((n, [, w]) => n + w, 0);
   const choice = weights.find(([, w]) => (at -= w) < 0)?.[0] ?? "rest";
@@ -175,21 +178,21 @@ function moveIn(g, slot, { id, isHome, factions }) {
  * for, and somebody may see it. A liar passes on what the player confided. These are real events, so they can be found out.
  */
 export function serve(g, slot) {
-  const { S } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && S.coming?.who !== n && S.sent?.who !== n;
+  const { S } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && S.coming?.who !== n && S.sent?.who !== n;
   const near = new Set(castsOf(g).all.filter((c) => c.isHome || isAwake(g, c)).flatMap((c) => c.people.map((p) => p.name)));
   for (const x of Object.keys(S.masks).filter((n) => near.has(n) && isDouble(g, n) && isFree(n))) {
     const rng = random(S.seed, "meeting", slot, x), theirs = g.faction(S.masks[x].heart).members.filter(isFree);
     if (hour < 20 || hour > 22 || !theirs.length || rng() > 0.45) continue;
     const y = rng.pick(theirs), known = [x, ...g.faction(S.masks[x].heart).members, ...g.faction(g.factionOf(x)).members], placeOf = (n) => { const w = whereIs(g, n); return w && (w.at ?? g.ground.door(g.ground.building(w.room ?? w.yard))); };
     // Some nights they are careless, and meet within sight of somebody's window; otherwise by one of their own doors.
-    const about = g.castOf(x).people.map((p) => p.name).filter((n) => !known.includes(n) && S.people[n].hurt < 3), careless = rng() < 0.6 && about.length ? rng.pick(about) : null;
+    const about = g.castOf(x).people.map((p) => p.name).filter((n) => !known.includes(n) && S.people[n].hurt < 3 && isAbout(g, n)), careless = rng() < 0.6 && about.length ? rng.pick(about) : null;
     const b = careless ? rng.pick(g.castOf(x).buildings.filter((h) => { const d = far(g.ground.door(h), placeOf(careless)); return d > 8 && d < WINDOW; }).concat(g.ground.building(S.people[y].work))) : g.ground.building(S.people[y].work);
     const witness = about.filter((n) => far(placeOf(n), g.ground.door(b)) < WINDOW);
     send(g, x, { at: g.ground.door(b) }, 40); send(g, y, { at: g.ground.door(b) }, 40);
     record(g, { faction: g.factionOf(x), who: x, about: y, building: b.id, kind: "meeting", secret: true, witness: witness.length ? rng.pick(witness) : null, text: g.say.fill(g.story.events.meeting, { x, y, b: the(g, b) }) });
   }
   for (const d of S.deals) {
-    if (d.meant !== false || d.sold || S.min - d.min < 4 * 60 || !isFree(d.with) || !trueSide(g, d.with)) continue;
+    if (d.meant !== false || d.sold || S.min - d.min < 4 * 60 || !S.people[d.with]?.work || !isFree(d.with) || !trueSide(g, d.with)) continue;
     // It is done behind a door, by somebody who is really there, and never under the player's nose.
     const b = g.ground.building(S.people[d.with].work), room = g.ground.hall(b).id;
     if (S.node.room && g.ground.building(S.node.room) === b) continue;
@@ -218,8 +221,8 @@ const WORD_TRAVELS = 2 * HOUR;
 /** Hours for a letter to be read and thought about, and for its sender to hear that it came: not the same afternoon. */
 export const answerDue = (g, l) => l.delivered + (8 + random(g.S.seed, "answer", l.to, l.from)() * 10) * HOUR;
 
-/** Everybody with the player who is not of this faction, and so should not hear its business. */
-export const company = (g, faction, who = null) => presentAt(g, g.S.node).filter((n) => n !== who && g.factionOf(n) !== faction && !g.person(n).beast);
+/** Everybody with the player who is not of this faction, and so should not hear its business. Whoever goes along with the player steps aside, unless it is their enemy's. */
+export const company = (g, faction, who = null) => presentAt(g, g.S.node).filter((n) => n !== who && g.factionOf(n) !== faction && !g.person(n).beast && !(isAlong(g.S, n) && (!g.factionOf(n) || g.faction(faction)?.enemy !== g.factionOf(n))));
 
 /** Those a faction could send for a fight. Nobody sends somebody who would only be knocked down. */
 const fighters = (g, f) => hands(g, f).filter((n) => mettleOf(g, n) > 0);
@@ -259,7 +262,7 @@ function errandOf(g, f, rng, theirs, isTime) {
   if (f.goal === "find" && !state.done) return isTime("help") && (state.times?.help ?? 0) < AT_MOST ? { kind: "help", text: g.say.fill(g.story.visits.help, { f: f.name, target: g.named(f.target) }) } : null;
   // Letters never taken, or taken and laid aside, are an answer too.
   if (theirs.filter((l) => l.delivered === undefined && !S.carried.includes(l.item)).length >= AT_MOST) return null;
-  const fresh = g.castOf(f.name).people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && !theirs.some((l) => l.to === p.name));
+  const fresh = g.castOf(f.name).people.filter((p) => !f.members.includes(p.name) && S.people[p.name].hurt < 4 && isAbout(g, p.name) && !theirs.some((l) => l.to === p.name));
   if (!fresh.length || !isTime("letter")) return null;
   const to = rng.pick(fresh).name;
   return { kind: "letter", to, says: letterSays(g, f, to), text: g.say.fill(g.story.errand.ask, { to, f: f.name }) };
@@ -273,7 +276,7 @@ function robberFor(g) {
   if (!story.robbery || S.road?.now || !S.node.at || !isDark(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
-  const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
+  const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && !p.beast && isAbout(g, p.name) && S.people[p.name].home && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
   return fit.length ? rng.pick(fit).name : null;
 }
 
@@ -298,7 +301,7 @@ function reaches(g, name, to, minutes) {
 /** Notes where the player was last seen by anybody. Nobody can go looking for them anywhere else. */
 export function noticePlayer(g) {
   const { S } = g, at = g.spot(), isSeen = (name) => { const w = whereIs(g, name); return w && S.people[name].hurt < 3 && ((S.node.room && w.room === S.node.room) || (S.node.at && w.at && far(w.at, at) < FOUND && g.ground.heights.sees(w.at, at, 1.7))); };
-  if (folkNear(g, at).some((p) => isSeen(p.name))) S.lastSeen = { at, min: S.min };
+  if (folkNear(g, at).some((p) => !p.beast && !isAlong(S, p.name) && isSeen(p.name))) S.lastSeen = { at, min: S.min };
 }
 
 /** Whoever set out for the player goes on: they get there, are put right, or find nobody and go home. Gives whether they are still on it. */

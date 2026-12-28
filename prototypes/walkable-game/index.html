@@ -1569,7 +1569,7 @@
           arrivalPending = false;
           applyState(next, { scrollStory: true });
           if (next.self?.claim && window.confirm(t("self.ask", next.self.claim))) applyState(await apiPost("/become", next.self.claim));
-          else if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words), next.trip.passage ? { to: next.trip.passage, how: next.trip.how } : null);
+          else if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words), next.trip.passage ? { to: next.trip.passage, how: next.trip.how } : null, next.trip.join ? { who: next.trip.join, what: "join", price: next.trip.price } : null);
           else if (next.trip) showError(told(next.trip.words));
           retryPendingPortraits();
           if (!document.querySelector("dialog[open]")) {
@@ -1597,15 +1597,17 @@
       const goDialog = document.getElementById("go-dialog");
       let goingTo = null;
       let boarding = null;
-      function askToGo(building, words, passage = null) {
-        goingTo = building; boarding = passage;
+      let taking = null;
+      function askToGo(building, words, passage = null, joining = null) {
+        goingTo = building; boarding = passage; taking = joining;
+        document.getElementById("go-yes").textContent = t(joining ? "trip.agree" : "trip.yes");
         document.getElementById("go-words").textContent = words;
         goDialog.showModal();
       }
       document.getElementById("go-no").addEventListener("click", () => goDialog.close());
       document.getElementById("go-yes").addEventListener("click", () => {
         goDialog.close();
-        if (boarding) runMoveOrWait("/board", boarding, true); else runMoveOrWait("/walk", { building: goingTo }, true);
+        if (taking) runMoveOrWait("/along", taking, true); else if (boarding) runMoveOrWait("/board", boarding, true); else runMoveOrWait("/walk", { building: goingTo }, true);
       });
 
       /** Being taken somewhere needs a yes, and only works for places the player has been. */
@@ -1902,6 +1904,13 @@
         if (p.faction) meta.append(make("p", "person-faction", t("flat.faction", { faction: p.faction })));
         if (p.state) meta.append(make("p", "person-state", t.label("state", p.state)));
         if (meta.childNodes.length) box.append(meta);
+        const acts = make("div", "ledger-section"), ask = (words, what, more = {}, isOff = false) => { const b = make("button", "", words); b.type = "button"; b.disabled = isOff; b.addEventListener("click", () => { el.personDialog.close(); runMoveOrWait("/along", { who: p.key, what, ...more }); }); acts.append(b, " "); };
+        if (p.along) {
+          acts.append(make("p", "person-state", p.along.isDown ? t("along.down-now") : p.along.isWaiting ? t("along.waiting") : p.along.wage ? t("along.for", { sum: p.along.wage }) : t("along.with-you")));
+          const isHere = gameState.people.some((q) => q.key === p.key);
+          if (isHere && !p.along.isDown && !gameState.trek) { if (p.along.isWaiting) ask(t("along.come"), "come"); else { ask(t("along.wait"), "wait"); ask(t(p.along.isBeast ? "along.free" : "along.part"), "part"); } }
+        } else if (p.animal) ask(t("along.buy", { sum: p.animal.words }), "buy", { price: p.animal.price }, !p.animal.canPay);
+        if (acts.childNodes.length) box.append(acts);
 
         const dealsSec = make("div", "ledger-section");
         dealsSec.append(make("h2", "", t("flat.deals")));

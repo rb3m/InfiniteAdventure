@@ -13,6 +13,7 @@ import { makingView, ordersView } from "./making.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
 import { folkNear } from "./casts.mjs";
+import { isAlong, partyView } from "./party.mjs";
 import { selfView } from "./self.mjs";
 import { message } from "./words.mjs";
 import { crossingHere, trekView } from "./trek.mjs";
@@ -70,9 +71,9 @@ function personView(g, name, isHere) {
   const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name);
   return {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? g.roleOf(name) : null,
-    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: p.beast ? "" : `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}),
+    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: p.beast ? "" : `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}), ...partyView(g, name),
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
-    ...(isHere && one.hurt < 3 && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
+    ...(isHere && one.hurt < 3 && !isAlong(S, name) && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };
 }
 
@@ -96,7 +97,7 @@ function plainWay(g, { note }, t) { const { of, place, gap } = note ?? {}; retur
 const waiting = (S) => (S.coming && !S.coming.hushed ? S.coming.who : null);
 
 /** Where the player spoke of going, as a question or a no. A story saved before there were languages has it in plain words. */
-const tripView = (trip) => (trip ? { building: trip.building, ...(trip.passage ? { passage: trip.passage, how: trip.how } : {}), canGo: trip.canGo, words: trip.line ? message(...trip.line) : trip.words } : null);
+const tripView = (trip, numberOf) => (trip ? { building: trip.building, ...(trip.passage ? { passage: trip.passage, how: trip.how } : {}), ...(trip.join ? { join: `n${numberOf(trip.join)}`, price: trip.price } : {}), canGo: trip.canGo, words: trip.line ? message(...trip.line) : trip.words } : null);
 
 /** What there is to make ready with, where a crossing begins. */
 function crossingView(g, s) {
@@ -116,7 +117,7 @@ export function view(g) {
     self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
-    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
+    map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip, (n) => g.numberOf(n)), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
     story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, ...(t.skill ? { skill: t.skill } : {}), clock: clock(t.min) })),
   };
 }
@@ -156,7 +157,7 @@ function folk(g) {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
     const isComing = waiting(S) === p.name, isShadow = isComing && S.coming.ask.kind === "robbery", v = isShadow ? shadow(g) : personView(g, p.name, true);
-    return [{ ...v, isMet: !isShadow && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: isShadow ? SHADE : figureOf(p, S.seed), at: w.at ?? null, isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
+    return [{ ...v, isMet: !isShadow && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: isShadow ? SHADE : figureOf(p, p.seed ?? S.seed), at: w.at ?? (w.yard ? g.ground.yard(w.yard).at : null), ...(S.flung?.name === p.name ? { flung: `${S.flung.turn}/${S.flung.n}${S.flung.isWet ? "/wet" : ""}` } : {}), isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });
 }
 
