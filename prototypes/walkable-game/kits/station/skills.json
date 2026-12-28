@@ -88,7 +88,8 @@
    "opensLocks": true,
    "tools": "shim picks?",
    "gives": "a roll of shim picks",
-   "fee": 22
+   "fee": 22,
+   "words": "lock|shim|burgl|thie[fv]|safe"
   }
  ]
 }

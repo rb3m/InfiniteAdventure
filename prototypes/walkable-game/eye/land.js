@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { Batch } from "/lib/build.js";
 import { house, marks, tint, yawOf } from "./houses.js";
+import { panels, plates } from "./hull.js";
 import { random } from "./random.js";
 import { stoneMaterial } from "./stones.js";
 import { thing } from "./things.js";
@@ -94,7 +95,9 @@ export class Land {
     for (const [name, k] of [["timber", 2.3], ["slate", 1.5], ["iron", 1.8], ["peat", 2], ["thatch", 1.25], ["ashlar", 1.15]]) materials.surface(name, 0.5, 0.5).color.setScalar(k);
     this.tiles = { grass: materials.tile("grass", 0.25, 0.25), mud: materials.tile("mud", 0.5, 0.5), cobble: materials.tile("cobble", 0.5, 0.5) };
     if (look.closed) { const c = look.closed, floor = PAVED[c.floor] ?? c.floor; this.tiles.grass = materials.tile(floor === "timber" || floor === "iron" || floor === "ashlar" || floor === "plaster" ? floor : "cobble", 0.25, 0.25); this.hull = Object.fromEntries(["wall", "roof"].map((k) => { const m = this.surface(c[k]).clone(); m.color.multiply(new THREE.Color(c[`${k}Tint`])); m.vertexColors = false; m.side = THREE.DoubleSide; return [k, m]; })); }
-    if (PAVED[look.street]) this.tiles[look.street] ??= materials.tile(PAVED[look.street], 0.5, 0.25);
+    // What was built, and not dug, has plates and panels.
+    if (look.closed?.wall === "metal") { const deck = plates(58); Object.assign(this.tiles, { grass: deck, mud: plates(74) }); this.hull.wall = panels(look.closed.wallTint, look.closed.line ?? "#a8452f"); this.isBuilt = true; }
+    if (this.isBuilt) this.tiles[look.street] = plates(88); else if (PAVED[look.street]) this.tiles[look.street] ??= materials.tile(PAVED[look.street], 0.5, 0.25);
     this.water = materials.water(); this.water.color.set("#4d5f58"); this.water.opacity = 0.8;
     this.bank = materials.surface("mud", 0.5, 0.75).clone(); this.bank.vertexColors = false; this.bank.color.set("#b8a88c"); this.bank.side = THREE.DoubleSide;
   }
@@ -154,8 +157,10 @@ export class Land {
   #halls(hex, batch) {
     const { ceiling, rough } = this.closed, top = (x, z) => ceiling + (rough ? 1.6 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17) : 0), at = [], uv = [];
     let run = 0; for (const [a, b, c, d] of hex.walls) {
-      const [x0, z0, x1, z1] = [a / 100, b / 100, c / 100, d / 100], long = Math.hypot(x1 - x0, z1 - z0), h0 = top(x0, z0) + 0.3, h1 = top(x1, z1) + 0.3, u0 = (x0 + z0) * 0.25, u1 = u0 + long * 0.25; run += long;
-      at.push(x0, -0.6, z0, x1, -0.6, z1, x1, h1, z1, x0, -0.6, z0, x1, h1, z1, x0, h0, z0); uv.push(u0, 0, u1, 0, u1, h1 * 0.25, u0, 0, u1, h1 * 0.25, u0, h0 * 0.25);
+      const [x0, z0, x1, z1] = [a / 100, b / 100, c / 100, d / 100], long = Math.hypot(x1 - x0, z1 - z0), h0 = top(x0, z0) + 0.3, h1 = top(x1, z1) + 0.3, turn = (Math.round(Math.atan2(z1 - z0, x1 - x0) / (Math.PI / 4)) * Math.PI) / 4, along = (x, z) => (x * Math.cos(turn) + z * Math.sin(turn)) * 0.25, u0 = along(x0, z0), u1 = along(x1, z1), v = this.isBuilt ? 1 / ceiling : 0.25;
+      // A rib every few metres holds the roof up.
+      if (this.isBuilt && (run += long) > 5.5) { run = 0; batch.at(x0, 0, z0, -Math.atan2(z1 - z0, x1 - x0)); batch.box("metal", 0.5, ceiling, 0.34, { y: ceiling / 2, tint: tint(this.look.closed.wallTint, 0.75) }).box("metal", 0.72, 0.5, 0.5, { y: 0.25, tint: tint("#4c5154") }).box("metal", 0.72, 0.4, 0.6, { y: ceiling - 0.2, tint: tint("#4c5154") }); }
+      at.push(x0, -0.6, z0, x1, -0.6, z1, x1, h1, z1, x0, -0.6, z0, x1, h1, z1, x0, h0, z0); uv.push(u0, 0, u1, 0, u1, h1 * v, u0, 0, u1, h1 * v, u0, h0 * v);
     }
     const mesh = (at, uv, material) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(g, material); hex.group.add(m); return m; };
     mesh(at, uv, this.hull.wall);
