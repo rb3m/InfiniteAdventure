@@ -109,7 +109,7 @@ export function appear(g, before) {
   S.people[p.name] = { home: null, work: null, hurt: 0, healsAt: 0, post: { node: { at }, until: S.min + STAYS }, owns: null, no: p.no, roams: true };
   S.masks[p.name] = { nature: "plain", heart: null };
   S.road = { ...S.road, people: [...S.road.people, p], now: { who: p.name, at, isHostile, takes, isMet: false } };
-  g.asides.push(g.say(p.beast ? "road.seen-beast" : "road.seen", { where: { label: ["where", `to the ${g.bearingTo(here, at)}`] }, n: Math.round(far(here, at) / 5) * 5, who: strangerWords(g, p), doing: p.doing }));
+  g.asides.push(g.say(p.beast ? "road.seen-beast" : "road.seen", { where: { label: ["where", `to the ${g.bearingTo(here, at)}`] }, n: far(here, at) < 8 ? Math.round(far(here, at)) : Math.round(far(here, at) / 5) * 5, who: strangerWords(g, p), doing: p.doing }));
   return true;
 }
 

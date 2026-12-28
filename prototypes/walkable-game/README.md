@@ -8,6 +8,17 @@ the line falls. Code owns the world and everything that happens in it; agy tells
 **http://localhost:6873/walk is the 3D view**; `/` is the flat map and journal. Both show the same story.
 Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packages.
 
+## Who may play
+
+Nobody without an account. **The first time it starts**, the server writes a link to `saves/first-door.txt`, which only its user can read. Whoever opens it
+becomes the administrator, and everything already in `saves/` is theirs. From **Your stories → Players** they make invitations for others, each for one person and for seven days.
+`serve.mjs --forgotten` writes a link there for a new password of the administrator's; everybody else gets theirs from the administrator.
+
+The server listens on this machine alone. **Behind a proxy with a certificate**, such as `tailscale serve`, tell it the names it goes by: `WALKABLE_HOSTS=name.example.ts.net node serve.mjs`.
+`WALKABLE_CALLS` says how many calls to agy may run at once for everybody together (2 if left out). **Never open its port to the internet.**
+
+A world can be shared with everybody on the server. Each player has their own character and their own copy, found as it was on its first day. The plan is `PRD-Walkable.md` §4c.
+
 | File | Role |
 | --- | --- |
 | `data/alderweir.world.json` | Which kits the world is made of, and what it says for itself. `serve.mjs --world <name>` starts another, with its own saves |
@@ -15,7 +26,14 @@ Or start `walkable-game` from `.claude/launch.json`. Node 22 or later, no packag
 | `data/alderweir.story.json` | What belongs to this story and not to the game: who the player is, what everybody wants, what an errand is, and the words for what happens |
 | `kits/<name>/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
 | `src/creation.mjs`, `data/archetypes.json` | Making a world: what the player asks for, what agy is asked (three things at most), and the checks on its answers |
-| `src/stories.mjs` | Several stories side by side. The first is in `saves/`, and each made in the game in `saves/stories/<id>/`, with its whole world |
+| `src/stories.mjs` | Several stories side by side. The first is in `saves/`, and each made in the game in `saves/stories/<id>/`; the worlds they are played in are in `saves/worlds/<id>/` |
+| `src/table.mjs`, `src/worlds.mjs` | One open story, and everything that can be done in it; and what all stories of one world share: towns, other places, faces and tales |
+| `src/accounts.mjs`, `door.html`, `eye/door.js` | Invitations, passwords and sessions |
+| `src/usage.mjs`, `house.html`, `eye/house.js` | What everybody uses of agy and Codex, and the administrator's page of players |
+| `src/tales.mjs` | The greatest deeds of other players in the same world, as people tell of them |
+| `src/hollow.mjs`, `eye/hull.js` | Closed places: which ground is a hall and which is solid wall, and what walls and decks look like |
+| `src/zones.mjs`, `kits/<name>/passage.json` | Other places of a world, and the coach, shuttle or lift that goes there |
+| `src/trek.mjs`, `data/wides.json` | Great empty crossings: sea, desert, ice and unlit galleries, day by day |
 | `stories.html`, `eye/stories.js` | http://localhost:6873/stories: the list of stories, and the steps of making a world |
 | `src/holding.mjs` | What each piece holds and where its key is, all from the seed |
 | `src/story.mjs` | Fills the gaps in those words, and says what is missing or wrong in a new story |

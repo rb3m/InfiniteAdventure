@@ -201,6 +201,9 @@ made of. agy picks from kits, renames and mixes. It never invents prices or floo
 | **What happens** | The time passes, the fare is gone, a few lines tell of the way. Once in a while something happens on it, by the violence dial. Nobody steers and nobody shoots: there is no space combat |
 | **What is there** | A new zone, made when the player boards. It stays, and so does the way back |
 
+**As built:** a closed place is laid out as any region is, and then everything that is not a way, a hall, a house or its yard is solid. A world has two other places, or none if the player asks for one place only. Each is made
+once for its world, by one call. While the player is away it stays as it was left, and on their return it is brought up to date for at most three days.
+
 This adds to the rule that quick travel goes only where one has been: a passage may lead somewhere new, since somebody else knows the way. **A sea may be crossed both ways:** at once,
 as a passenger, or by oneself on whatever floats (test W).
 
@@ -267,9 +270,9 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **4. Creation** *(built 2026-12-27, in English and Spanish; settings other than open land come with step 7)* | The eight steps, several stories side by side, English and Spanish. **The Commander's new game starts here.** The finished world is written down whole when it is made, so that a kit changed later never changes a story already begun | Q, S | Three or four a world |
 | **5. Towns that fill themselves** *(built 2026-12-27)* | People with habits and wishes, sides, and something the matter, written once as the player comes near | U | One a town, and none for three in ten |
 | **6. Danger on the way** *(built 2026-12-27)* | By the violence dial: people and beasts of the kits, seen from afar, that can be avoided, talked to, paid or fought | V | None |
-| **6b. Several people, shared worlds, tales** *(next)* | §4c, in five parts | AA to AD | None but for trying it: a town and a few turns |
-| **7. Passages and closed places** | A space station and an underground refuge first; the great ship later | Z | One a zone |
-| **8. Great empty crossings, by one's own means** | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
+| **6b. Several people, shared worlds, tales** *(built 2026-12-27)* | §4c, in five parts | AA to AD | None but for trying it: a town and a few turns |
+| **7. Passages and closed places** *(built 2026-12-27)* | A space station and an underground refuge first; the great ship later | Z | One a zone |
+| **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 
 Companions (P) come after that. Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -286,6 +289,9 @@ desert and the ice are others. They share one set of rules, and each has its own
 | **By what means** | Whatever can be had: a boat, a raft, a beast, a sledge, one's own feet. Bought, made, begged or stolen |
 | **The worst that can happen** | **Never death, in any world.** One is washed ashore, found or carried, and may have lost belongings, time and health, or be somewhere one never meant to go |
 | **The far side** | There always is one |
+
+**As built:** which crossing a world has comes from its kit: the sea for the old country, medieval and Mesoamerica; a desert for the frontier and the Future West; ice for Victorian; unlit galleries under the ground. A station has none. It leads to one
+of the places that a passage goes to as well, begins where journeys leave from, at a road's end or by the sea, and costs no call to agy unless the player speaks to somebody on the way.
 
 ---
 
