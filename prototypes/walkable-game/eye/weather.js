@@ -12,6 +12,9 @@ const HOURS = [
 
 // Where the sun never rises. The moon is high by day and low by night, which is all the difference there is.
 const NIGHTS = [[0, "#141a26", "#070a12", "#7f95c0", 0.3, 0.32, 0.014, 1.5], [12, "#26304a", "#0d1322", "#a3b6e0", 0.75, 0.55, 0.011, 1.5], [24, "#141a26", "#070a12", "#7f95c0", 0.3, 0.32, 0.014, 1.5]];
+// Where it never sets. It goes round, high at noon, and by night low and golden.
+const DAYS = [[0, "#e0ad78", "#7d8aa6", "#ffb066", 2, 0.95, 0.011, 1.05], [7, "#d6c3a4", "#8597aa", "#ffd6a0", 2.3, 1.1, 0.01, 1.03], [12, "#c9cfc6", "#8ba0ae", "#fff0d6", 2.8, 1.25, 0.0085, 1], [18, "#d6c3a4", "#8597aa", "#ffd6a0", 2.3, 1.1, 0.01, 1.03], [24, "#e0ad78", "#7d8aa6", "#ffb066", 2, 0.95, 0.011, 1.05]];
+const SKIES = { never: NIGHTS, always: DAYS };
 
 export class Weather {
   constructor(scene, renderer) {
@@ -55,17 +58,17 @@ export class Weather {
 
   set(hour, words) {
     if (this.closed) return this.#lamps(hour, this.closed);
-    const hours = this.isEver ? NIGHTS : HOURS, i = hours.findIndex((h) => h[0] > hour), b = hours[i < 0 ? hours.length - 1 : i], a = hours[(i < 0 ? hours.length - 1 : i) - 1], t = (hour - a[0]) / (b[0] - a[0]), num = (k) => a[k] + (b[k] - a[k]) * t;
+    const hours = SKIES[this.ever] ?? HOURS, i = hours.findIndex((h) => h[0] > hour), b = hours[i < 0 ? hours.length - 1 : i], a = hours[(i < 0 ? hours.length - 1 : i) - 1], t = (hour - a[0]) / (b[0] - a[0]), num = (k) => a[k] + (b[k] - a[k]) * t;
     const isWet = /drizzle|rain|mist|llovizna|lluvia|neblina/i.test(words), isFoggy = /fog|niebla/i.test(words), low = mix(a[1], b[1], t), dull = isFoggy || isWet ? 0.62 : 1;
     this.hour = hour; this.exposure = num(7);
-    const u = this.sky.material.uniforms; u.low.value.copy(low); u.high.value.copy(mix(a[2], b[2], t)).lerp(low, isFoggy ? 0.8 : 0.25); u.sun.value.copy(mix(a[3], b[3], t)).multiplyScalar(isFoggy ? 0.3 : 1); u.stars.value = this.isEver && !isFoggy ? 1 : 0;
+    const u = this.sky.material.uniforms; u.low.value.copy(low); u.high.value.copy(mix(a[2], b[2], t)).lerp(low, isFoggy ? 0.8 : 0.25); u.sun.value.copy(mix(a[3], b[3], t)).multiplyScalar(isFoggy ? 0.3 : 1); u.stars.value = this.ever === "never" && !isFoggy ? 1 : 0;
     this.sun.color.copy(mix(a[3], b[3], t)); this.sun.intensity = num(4) * dull;
     this.fill.color.copy(mix(a[2], b[2], t)).lerp(new THREE.Color("#ffffff"), 0.45); this.fill.groundColor.set("#565742"); this.fill.intensity = num(5) * 1.7;
     this.scene.fog.color.copy(low); this.scene.fog.density = num(6) * (isFoggy ? 2.2 : 1);
     this.rain.visible = isWet;
-    const swing = (this.isEver ? 0.06 + (0.88 * hour) / 24 : clamp((hour - 6) / 12.5, 0.06, 0.94)) * Math.PI; // by night the moon takes the evening's place
+    const swing = (this.ever ? 0.06 + (0.88 * hour) / 24 : clamp((hour - 6) / 12.5, 0.06, 0.94)) * Math.PI; // by night the moon takes the evening's place
     this.way = new THREE.Vector3(Math.cos(swing), Math.sin(swing) * 0.72 + 0.2, 0.55).normalize(); u.way.value.copy(this.way);
-    this.isDark = this.isEver || hour < 6.5 || hour >= 19.5;
+    this.isDark = this.ever ? this.ever === "never" : hour < 6.5 || hour >= 19.5;
   }
 
   update(eye, time, dt) {

@@ -26,7 +26,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `data/alderweir.story.json` | What belongs to this story and not to the game: who the player is, what everybody wants, what an errand is, and the words for what happens |
 | `kits/<name>/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
 | `src/creation.mjs`, `data/archetypes.json` | Making a world: what the player asks for, what agy is asked (three things at most), and the checks on its answers |
-| `data/night.json` | The weather of a world where the sun never rises (`isDark` in a world's region) |
+| `data/night.json` | The weather of a world where the sun never rises (`sun` in a world's region: "never", or "always" where it never sets) |
 | `src/stories.mjs` | Several stories side by side. The first is in `saves/`, and each made in the game in `saves/stories/<id>/`; the worlds they are played in are in `saves/worlds/<id>/` |
 | `src/table.mjs`, `src/worlds.mjs` | One open story, and everything that can be done in it; and what all stories of one world share: towns, other places, faces and tales |
 | `src/accounts.mjs`, `door.html`, `eye/door.js` | Invitations, passwords and sessions |

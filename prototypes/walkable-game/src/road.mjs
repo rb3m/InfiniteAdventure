@@ -38,7 +38,7 @@ function riskAt(g, at) {
   const { ground } = g;
   if (ground.hexAt(at).kind === "town" || castsOf(g).all.some((c) => far(c.centre, at) < IN_TOWN) || ground.around(at).buildings.some((b) => far(b.at, at) < 40)) return 0;
   const isOnRoad = ground.waysOn(at).length > 0;
-  return (isOnRoad ? ROAD : WILDS) * (isLate(g.S.min) ? NIGHT : 1);
+  return (isOnRoad ? ROAD : WILDS) * (isLate(g.S.min) && isDark(g) ? NIGHT : 1);
 }
 const isBusy = ({ foe, coming, sent, road, wounds }) => Boolean(foe || (coming && !coming.hushed) || sent || road?.now || wounds >= 2);
 

@@ -6,7 +6,7 @@ import { mettleOf } from "./fight.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
 import { castsOf, folkNear } from "./casts.mjs";
 import { isAlong } from "./party.mjs";
-import { isLate } from "./scene.mjs";
+import { isDark, isLate } from "./scene.mjs";
 import { DAY, firstName, hourOf, presentAt, send, setOut, spotOf, stopThere, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
@@ -270,10 +270,10 @@ function errandOf(g, f, rng, theirs, isTime) {
 
 /** How much money draws a robber, how likely one is in any hour of the dark, and how long before there is another. */
 const TEMPTING = 20, LURKS = 0.12, LAY_LOW = 5 * DAY;
-/** Alone out of doors at night, with money, the player may be robbed (where it is always dark, still only at night, when others sleep): by somebody real, who fits the story's words and does not like them. */
+/** Alone out of doors at night, with money, the player may be robbed (where it is always dark, still only when others sleep; where it never is, not at all): by somebody real, who fits the story's words and does not like them. */
 function robberFor(g) {
   const { S, story } = g;
-  if (!story.robbery || S.road?.now || !S.node.at || !isLate(S.min) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
+  if (!story.robbery || S.road?.now || !S.node.at || !isLate(S.min) || !isDark(g) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
   const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && !p.beast && isAbout(g, p.name) && S.people[p.name].home && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
@@ -283,7 +283,7 @@ function robberFor(g) {
 /** A robber who has not spoken yet thinks better of it if it grows light, or the player is no longer alone in the open. */
 export function callOff(g) {
   const { S } = g, c = S.coming;
-  if (c?.ask.kind !== "robbery" || (S.node.at && isLate(S.min) && !presentAt(g, S.node).some((n) => n !== c.who))) return;
+  if (c?.ask.kind !== "robbery" || (S.node.at && isLate(S.min) && isDark(g) && !presentAt(g, S.node).some((n) => n !== c.who))) return;
   if (c.stage) S.people[c.who].post = null;
   S.coming = null;
 }
