@@ -433,6 +433,8 @@
  "floor.Level 2": "Level 2",
  "floor.Level 3": "Level 3",
  "make.not-healer": "That takes a hand for healing.",
+ "hint.mound": "Overgrown mound",
+ "hint.seek": "Look under it (10 min)",
  "hint.trap-jam": "Jam it: {thing} (10 min)",
  "hint.trap-far": "Set it off from here",
  "hint.trap-jammed": "{thing:cap}: harmless now",

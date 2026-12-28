@@ -44,7 +44,7 @@ export class Room {
     this.lamps.forEach((l, i) => { const f = lights[i]; l.userData.power = f ? f.power * 1.05 : 0; if (f) l.position.set(f.x, f.y + 0.25, f.z + 0.12); });
     const isLampy = isLamplit && !isCellar; this.fill.intensity = this.isLit ? 2.6 : isLampy ? 1.7 : 0.55; this.fill.color.set(this.isLit ? "#e4e8e6" : isLampy ? "#ffd9a4" : "#8090b0");
     // Under the ground there is only what comes in by the entrance.
-    if (dug) { this.fill.intensity = dug.isLit ? 1.5 : dug.isMouth ? 0.35 : 0.14; this.fill.color.set(dug.isLit ? "#d5dde0" : "#8090b0"); }
+    if (dug) { this.fill.intensity = dug.isLamplit ? 1.1 : dug.isLit ? 1.5 : dug.isMouth ? 0.35 : 0.14; this.fill.color.set(dug.isLamplit ? "#ffd9a4" : dug.isLit ? "#d5dde0" : "#8090b0"); }
     this.rect = rect;
   }
 

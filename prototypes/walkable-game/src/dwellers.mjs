@@ -4,6 +4,7 @@
 //
 // Each dungeon has one sort in it at a time, or nobody. They are there from the first time the player comes in, and stay as they
 // were left. Some weeks after the last of them is gone, others may have moved in.
+import { usersOf } from "./fame.mjs";
 import { readFileSync } from "node:fs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { delvedIn } from "./delve.mjs";
@@ -101,6 +102,9 @@ function sortFor(g, b, n) {
   let at = rng() * sum; return list.find((s) => (at -= weight(s)) < 0) ?? list.at(-1);
 }
 
+/** Which sort lives there now, or would if the player went in: what people above can hear of it. */
+export function wouldLive(g, b) { const den = g.S.dens?.[b.id]; if (!den) return usersOf(g, b) ? null : sortFor(g, b, 0); if (!den.who.some((x) => !isGone(g.S, x))) return null; const { own, others } = dwellersOf(g); return [...own, ...others].find((s) => s.name === den.sort) ?? null; }
+
 const ageOf = (sort, rng) => { const any = rng.pick(["young", "young", "middle", "old"]); return YOUNG.test(sort.name) ? "young" : OLD.test(sort.name) || sort.sort === "creature" ? "old" : any; };
 /** Somebody, or something, of that sort: as the game keeps a person met on the way. */
 function madeUp(g, sort, b, i, rng, isHead) {
@@ -119,7 +123,7 @@ function madeUp(g, sort, b, i, rng, isHead) {
 
 /** Puts a group into the rooms: most of them together, far in, and the others about. Never in the way in, nor in a passage. */
 function settle(g, b, n) {
-  const { S, ground } = g, sort = sortFor(g, b, n), rng = random(b.seed, "dwellers", b.id, n), rooms = ground.rooms(b).filter((r) => !r.isWay && !r.isLit), deep = [...rooms].sort((x, y) => y.level * 100 + y.deep - x.level * 100 - x.deep), { violence } = dwellersOf(g).limits, who = [];
+  const { S, ground } = g, sort = usersOf(g, b) ? null : sortFor(g, b, n), rng = random(b.seed, "dwellers", b.id, n), rooms = ground.rooms(b).filter((r) => !r.isWay && !r.isLit), deep = [...rooms].sort((x, y) => y.level * 100 + y.deep - x.level * 100 - x.deep), { violence } = dwellersOf(g).limits, who = [];
   if (sort && rooms.length) {
     const levels = new Set(rooms.map((r) => r.floor)).size, [least, most] = GROUPS[sort.sort], many = sort.strength === "dangerous" && sort.sort !== "people" ? 1 : rng.whole(least, most) + (sort.temper === "fierce" && violence >= 7 ? 1 : 0) + (levels > 1 ? 1 : 0), seat = deep[rng.whole(0, Math.min(2, deep.length - 1))];
     for (let i = 0; i < many; i++) {
@@ -151,8 +155,8 @@ export function enter(g) {
   const isNew = !den || (den.who.every((x) => isGone(S, x)) && S.min - den.last >= wait);
   if (isNew) {
     if (den) forget(g, den.who, true);
-    const sort = settle(g, b, den ? den.n + 1 : 0), { isBelieved, isReal } = dwellersOf(g).limits, nth = 1 + (S.turn % 3);
-    g.asides.push(sort ? g.say(`den.sign-${nth}`, { sign: sort.sign }) + (isBelieved && !isReal && sort.temper !== "friendly" ? ` ${g.say("den.rumour")}` : "") : g.say(`den.quiet-${nth}`));
+    const users = usersOf(g, b), sort = settle(g, b, den ? den.n + 1 : 0), { isBelieved, isReal } = dwellersOf(g).limits, nth = 1 + (S.turn % 3);
+    g.asides.push(sort ? g.say(`den.sign-${nth}`, { sign: sort.sign }) + (isBelieved && !isReal && sort.temper !== "friendly" ? ` ${g.say("den.rumour")}` : "") : g.say(users ? "den.used" : `den.quiet-${nth}`));
     if (den && sort) furnish(g, b);
   } else for (const x of den.who) { const one = S.people[x]; if (one && one.hurt && one.hurt < 4 && one.healsAt <= S.min) { one.hurt = 0; one.disarmed = false; } }
   const now = S.dens[b.id]; if (now.room !== r.id) { now.room = r.id; now.visit++; } now.last = S.min;

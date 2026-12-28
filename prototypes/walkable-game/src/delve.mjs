@@ -28,9 +28,11 @@ export const hasLight = (S) => S.carried.some(isLight);
 /** The room the player is in if it is under the ground in a dungeon, or null. */
 export const delvedIn = ({ S, ground }) => { const r = S.node.room && ground.building(S.node.room)?.isDelve ? ground.room(S.node.room) : null; return r; };
 /** Whether the player is somewhere so dark that they see no more than a few steps. */
-export const isBlind = (g) => { const r = delvedIn(g); return Boolean(r) && !isDaylit(g, r) && !hasLight(g.S); };
+export const isBlind = (g) => { const r = delvedIn(g); return Boolean(r) && !isDaylit(g, r) && !isLamplit(g, r) && !hasLight(g.S); };
 /** By day a little light comes in at the entrance. */
 export const isDaylit = (g, r) => r.isLit && !isDark(g);
+/** Whether whoever is meeting in a room has brought lamps. */
+export const isLamplit = ({ S }, r) => Boolean(S.council) && S.council.room === r.id && S.min < S.council.until;
 
 // --- Where they are ---
 

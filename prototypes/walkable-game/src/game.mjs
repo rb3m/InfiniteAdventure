@@ -1,5 +1,7 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
+import { isDark } from "./sky.mjs";
+import { eavesdrop, isConcealed, isMeeting, moundAt, newFame, setUpStand, uncover, walkedInOn, withOutfit } from "./fame.mjs";
 import { fill, hasPower, newHoard, withHoard } from "./hoard.mjs";
 import { lookOut, newTraps, trapNames } from "./traps.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -16,7 +18,7 @@ import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
 import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
-import { delvedIn, delvesOf, isBlind } from "./delve.mjs";
+import { hasLight, delvedIn, delvesOf, isBlind } from "./delve.mjs";
 import { belowFrom, enter, facedBelow, fallBelow, limitsOf, newDens, tendDen } from "./dwellers.mjs";
 import { remediesAt, withRemedies, wouldHeal } from "./remedies.mjs";
 import { beside } from "./wild.mjs";
@@ -105,7 +107,7 @@ export class Game {
   }
   #build({ id, data, content: written, seed, towns, isOld }) {
     // What makes people well is laid over every world, also over those that were made before there was any of it.
-    const wonders = limitsOf(this.made?.draft), healed = withRemedies(written, wonders), { content, names: dear } = withHoard(healed.content), { remedies } = healed, called = { ...dear, ...healed.names, ...trapNames(content.language?.code) };
+    const wonders = limitsOf(this.made?.draft), light = delvesOf(written.made ? written.made.mix?.land ?? written.made.kit : "old-country")?.light, healed = withRemedies(withOutfit(written, light), wonders), { content, names: dear } = withHoard(healed.content), { remedies } = healed, called = { ...dear, ...healed.names, ...trapNames(content.language?.code) };
     const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, ...content, parts: { data, ...content }, made: this.made };
     /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
     out.towns = towns; out.seed = seed;
@@ -154,7 +156,7 @@ export class Game {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= []; S.self ??= newSelf(this.life, this.story); S.isDone ??= false; S.ties ??= true; S.casts ??= []; S.sent ??= null; S.lastSeen ??= null; S.names ??= {};
-    countUp(this, S); newSkills(S); newParty(S); newDens(S); newTraps(S); newHoard(S);
+    countUp(this, S); newSkills(S); newParty(S); newDens(S); newTraps(S); newHoard(S); newFame(S);
     S.masks ??= newMasks(this.first, S.seed); for (const p of [...(S.road?.people ?? []), ...S.tame, ...S.dwell]) S.masks[p.name] ??= { nature: "plain", heart: null }; S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data, say: this.say, reads: this.reads }, text); }
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
@@ -189,7 +191,7 @@ export class Game {
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [],
     };
-    countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S); newTraps(this.S); newHoard(this.S);
+    countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S); newTraps(this.S); newHoard(this.S); newFame(this.S);
     // The factions were at it before the player came, so there is already something to walk into.
     advance(this, START);
     Object.assign(this.S, { isPlaying: true, pending: [] });
@@ -278,20 +280,20 @@ export class Game {
     if (node.at) {
       this.visit(node.at);
       const near = ground.around(node.at);
-      for (const b of near.buildings) if (far(ground.door(b), node.at) < 90) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
+      for (const b of near.buildings) if (far(ground.door(b), node.at) < 90 && !isConcealed(this, b)) { add(S.seen.buildings, b.id); if (far(ground.door(b), node.at) < 45) add(S.known.places, b.id); }
       for (const p of near.places) if (far(p.at, node.at) < 90) add(S.seen.places, p.id);
     }
     if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
     else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
-    if (S.isPlaying) { tend(this); const below = delvedIn(this); if (below) fill(this, ground.building(below.id)); enter(this); if (below) lookOut(this); tendDen(this); }
+    if (S.isPlaying) { tend(this); const below = delvedIn(this); if (below) fill(this, ground.building(below.id)); enter(this); if (below) { lookOut(this); eavesdrop(this); } else setUpStand(this); tendDen(this); }
   }
 
   /** Somebody who has stood at a door has been to the place. */
   visit(at) {
     const { S, ground } = this, { id } = ground.hexAt(at);
     if (!ground.wild.isHome(id) && !S.wandered.includes(id)) S.wandered.push(id);
-    for (const b of ground.around(at).buildings) if (!this.S.been.includes(b.id) && far(this.ground.door(b), at) < REACH) this.S.been.push(b.id);
+    for (const b of ground.around(at).buildings) if (!this.S.been.includes(b.id) && far(this.ground.door(b), at) < REACH && !isConcealed(this, b)) this.S.been.push(b.id);
   }
 
   /** Where a way out leads. */
@@ -392,6 +394,7 @@ export class Game {
     const { S } = this, c = S.coming;
     if (["road", "holdup", "beast"].includes(c.ask.kind)) { if (c.ask.kind === "holdup") this.note("seen", this.say("journal.stopped", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; if (c.isDen) facedBelow(this, c); else faced(this, c); return; }
     if (c.ask.kind === "robbery") { this.note("seen", this.say("journal.robber", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; squareUp(this, c.who, true); return; }
+    if (c.ask.kind === "caught" || c.ask.kind === "council") { walkedInOn(this, c); return; }
     S.factions[c.faction].asked++; S.factions[c.faction].missed = 0;
     (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
     const times = (S.factions[c.faction].times ??= {}); times[c.ask.kind] = (times[c.ask.kind] ?? 0) + 1;
@@ -500,6 +503,15 @@ export class Game {
       S.notice = [this.say(isOpen ? "lock.opens" : "lock.holds", { thing: this.named(kind) }), ...this.receipts.splice(0)].join(" ");
       this.arrive(S.node, PICKING);
       sendSomebody(this);
+    });
+  }
+
+  /** Ten minutes over an overgrown mound, to see what is under it. There always is something: nobody searches a hill for nothing. */
+  seek(id) {
+    return this.attempt(() => {
+      const { S } = this, b = moundAt(this, id); if (!b) throw new Refusal("no.not-here"); if (S.foe) throw new Refusal("no.foe-here");
+      if (isDark(this) && !hasLight(S)) throw new Refusal("no.too-dark");
+      uncover(this, b, "seen"); this.arrive(S.node, 10); this.asides.push(this.say("fame.under", { place: this.named(b.kind) })); sendSomebody(this);
     });
   }
 
@@ -786,7 +798,7 @@ export class Game {
   }
 
   /** People the player is talking to do not walk off in the middle of it. */
-  keepCompany() { for (const name of presentAt(this, this.S.node)) if (!isAlong(this.S, name) && !this.person(name).isTame && !this.person(name).isDweller && this.S.people[name].hurt < 3 && this.S.flung?.name !== name) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
+  keepCompany() { for (const name of presentAt(this, this.S.node)) if (!isAlong(this.S, name) && !this.person(name).isTame && !this.person(name).isDweller && !isMeeting(this, name) && this.S.people[name].hurt < 3 && this.S.flung?.name !== name) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
 
   /** Whoever is fighting the player moves with them, and does not stand there for ever. */
   holdFoe() {

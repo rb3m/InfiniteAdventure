@@ -4,6 +4,7 @@
 //
 // `S.along` goes with the player from place to place: [{ name, from, since, wage, paid, order, waits, upset }]. `from` is the place
 // they belong to; anywhere else they are a guest, among `S.tame`, where the animals of a place are kept as well.
+import { isMeeting } from "./fame.mjs";
 import { readFileSync } from "node:fs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky, sortOf } from "../eye/bag.js";
@@ -63,7 +64,7 @@ export function wouldCome(g, s, name) {
   if (p.beast || isAlong(S, name)) return { why: "goes along already" };
   if (S.along.filter((c) => !c.isBeast).length >= MOST) return { why: "would not make a crowd: the player has two people along already" };
   if (one.hurt) return { why: "is in no state to go anywhere" };
-  if (S.trek || S.foe || S.coming?.who === name || S.road?.now?.who === name && S.road.now.isHostile || (p.isDweller && p.isHostile)) return { why: "has other things in mind now" };
+  if (S.trek || S.foe || S.coming?.who === name || S.road?.now?.who === name && S.road.now.isHostile || (p.isDweller && p.isHostile) || p.wares || isMeeting(g, name)) return { why: "has other things in mind now" };
   if (feel < 0) return { why: "wants nothing to do with the player" };
   if (side && S.factions[side].feel < 0) return { why: `will not be seen with somebody ${side} have something against` };
   const rival = S.along.find((c) => { const theirs = g.factionOf(c.name); return side && theirs && (g.faction(side).enemy === theirs || g.faction(theirs).enemy === side); });

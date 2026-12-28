@@ -15,6 +15,11 @@ const RELIC = 0.65, POWER = 0.4, PLAN = 0.45, LETTER = 0.6, HIDDEN = 0.4, SHOPS 
 const bare = (kind) => kind.replace(/^(an?|the|some) /i, ""), ids = (test) => Object.keys(DATA.things).filter((id) => test(DATA.things[id]));
 const RELICS = ids((t) => t.isRelic), POWERS = ids((t) => t.power), PAPERS = ids((t) => t.paper), MONEY = ids((t) => t.coins), byName = new Map(Object.entries(DATA.things).map(([id, t]) => [bare(t.en), { id, ...t }]));
 
+/** What is sold at a stand, and what whoever sells it is called. */
+export const SOUVENIRS = { kinds: ids((t) => t.isSouvenir).map((id) => DATA.things[id].en), role: DATA.role.en };
+/** The sorts of goods that turn up under the ground in this land. */
+export const goodsOf = (g) => (DATA.kits[g.goodsKit] ?? DATA.kits["old-country"]).map((id) => DATA.things[id].en);
+
 // --- What a world has of them ---
 
 /** Lays the treasure over what a world is made of. Gives { content, names }: what things are called in the world's language. */
@@ -23,13 +28,13 @@ export function withHoard(content) {
   const things = { ...content.things, sorts: [{ name: "Treasures", words: all.filter((t) => !t.paper).map((t) => bare(t.en)).join("|") }, { name: "Letters and papers", words: all.filter((t) => t.paper).map((t) => bare(t.en)).join("|") }, ...(content.things?.sorts ?? [])], things: { ...content.things?.things, ...Object.fromEntries(all.map((t) => [bare(t.en), { recipe: t.recipe, look: here(t, "look") }])) } };
   // Two sorts of one name are one.
   things.sorts = things.sorts.filter((s, i, list) => list.findIndex((x) => x.name === s.name) === i).map((s) => ({ ...s, words: things.sorts.filter((x) => x.name === s.name).map((x) => x.words).join("|") }));
-  const out = { ...content, things }, dear = all.filter((t) => t.price);
+  const out = { ...content, things }, priced = all.filter((t) => t.price), dear = priced.filter((t) => !t.isSouvenir);
   if (content.trade) {
     const buys = dear.map((t) => bare(t.en)).join("|"), traders = { ...content.trade.traders };
     for (const [role, t] of Object.entries(traders).sort((a, b) => Object.keys(b[1].sells).length - Object.keys(a[1].sells).length).slice(0, SHOPS)) traders[role] = { ...t, buys: [t.buys, buys].filter(Boolean).join("|") };
-    out.trade = { ...content.trade, traders, prices: { ...content.trade.prices, ...Object.fromEntries(dear.map((t) => [bare(t.en), t.price])) }, coin: { ...content.trade.coin, things: { ...content.trade.coin.things, ...Object.fromEntries(all.filter((t) => t.coins).map((t) => [bare(t.en), t.coins])) } } };
+    out.trade = { ...content.trade, traders, prices: { ...content.trade.prices, ...Object.fromEntries(priced.map((t) => [bare(t.en), t.price])) }, coin: { ...content.trade.coin, things: { ...content.trade.coin.things, ...Object.fromEntries(all.filter((t) => t.coins).map((t) => [bare(t.en), t.coins])) } } };
   }
-  return { content: out, names: told ? Object.fromEntries(all.map((t) => [bare(t.en), t[code] ?? bare(t.en)])) : {} };
+  return { content: out, names: told ? Object.fromEntries([...all.map((t) => [bare(t.en), t[code] ?? bare(t.en)]), [DATA.role.en, DATA.role[code] ?? DATA.role.en]]) : {} };
 }
 const zoneOf = (S) => S.zone ?? "home", treasure = (kind) => byName.get(bare(kind)) ?? null;
 /** Whether a thing is worth too much, or too particular, to be handed over just so. */

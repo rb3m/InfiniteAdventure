@@ -1,4 +1,5 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { isConcealed, uncover } from "./fame.mjs";
 import { giveBack, isTreasure, paperWords, takenUp } from "./hoard.mjs";
 import { handle } from "./traps.mjs";
 import { heal, isDear, wouldHeal } from "./remedies.mjs";
@@ -292,7 +293,7 @@ const RULES = {
     if (t.cls !== "secret") return "it is not a secret";
     if (!t.isFound) return "it was not found this turn";
     if (t.key === "thing" ? S.thing.found : S.found.includes(t.key)) return "it has been found already";
-    if (t.key === "thing") S.thing.found = true; else addTo(S.found, t.key);
+    if (t.key === "thing") S.thing.found = true; else if (t.mound) uncover(g, t.mound, "seen"); else addTo(S.found, t.key);
     if (t.gives) (S.loose[S.key] ??= []).push(t.gives);
     if (isSpoken && t.at) seenSearching(g, s, t.at.endsWith(FLOOR) ? "the floor and walls" : `the ${g.holding.piece(t.at).kind}`);
   },
@@ -309,7 +310,7 @@ const RULES = {
     if (state === "shut") addTo(S.open, t.link.id);
     g.arrive(g.through(t.link), t.link.cls === "way" ? 2 : 1);
   },
-  travel: ({ g, s, t }) => (!t.building ? "travel needs the id of a place" : offerTrip(g, s, t.building)),
+  travel: ({ g, s, t }) => (!t.building || (t.isHush && isConcealed(g, g.ground.building(t.building))) ? "travel needs the id of a place" : offerTrip(g, s, t.building)),
   wait: ({ g, s, c, S, isSpoken }) => {
     if (g.S.trek && c.until !== "hour") return "out here the days are gone through on the page";
     const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
@@ -330,7 +331,11 @@ const RULES = {
       const here = s.people.map((id) => s.ids[id].name).filter((n) => g.factionOf(n) === t.name && S.people[n].hurt < 3);
       g.learnFaction(t.name, here, here.length > 0);
     }
-    else if (t.cls === "known") addTo(S.known.places, t.building);
+    else if (t.cls === "known") {
+      const b = g.ground.building(t.building), isNews = b.isDelve && !S.known.places.includes(b.id);
+      if (isConcealed(g, b)) uncover(g, b, "told"); else addTo(S.known.places, b.id);
+      if (isNews && !t.isHush) g.note("told", g.say("fame.told", { place: g.named(g.ground.nameOf(b)), where: { label: ["where", t.where] } }));
+    }
     else return "tell needs the id of news, a faction or a place";
   },
   deal: ({ g, t, c, S }) => {

@@ -2835,6 +2835,228 @@
    },
    "paper": "letter"
   },
+  "badge": {
+   "en": "a painted tin badge",
+   "es": "una insignia de hojalata pintada",
+   "price": 6,
+   "look": "It says I WENT DOWN AND CAME BACK, in letters that get smaller towards the end. The pin is bent the wrong way.",
+   "look_es": "Dice BAJÉ Y REGRESÉ, con letras cada vez más chicas. El alfiler está doblado al revés.",
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c9a24a",
+    "stain": "#5a4420",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        0.25
+       ],
+       [
+        0,
+        0.25
+       ]
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.25
+       ],
+       [
+        1.5,
+        0.25
+       ],
+       [
+        1.5,
+        0.33
+       ],
+       [
+        0,
+        0.33
+       ]
+      ],
+      "colour": "#b8452f"
+     }
+    ]
+   },
+   "isSouvenir": true
+  },
+  "air": {
+   "en": "a jar of genuine dungeon air",
+   "es": "un frasco de auténtico aire de mazmorra",
+   "price": 8,
+   "look": "An empty jar with a very good lid. The label asks the owner not to open it, since then it would only be a jar.",
+   "look_es": "Un frasco vacío con muy buena tapa. La etiqueta pide no abrirlo, porque entonces sería nada más un frasco.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#cfdcd6",
+    "stain": "#7a8a84",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.8,
+        0
+       ],
+       [
+        2,
+        0.5
+       ],
+       [
+        2,
+        3.6
+       ],
+       [
+        1.4,
+        4.3
+       ],
+       [
+        1.4,
+        4.8
+       ],
+       [
+        0,
+        4.8
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        4.6
+       ],
+       [
+        1.55,
+        4.6
+       ],
+       [
+        1.55,
+        5.3
+       ],
+       [
+        0,
+        5.3
+       ]
+      ],
+      "stuff": "wood",
+      "colour": "#a5784a"
+     }
+    ]
+   },
+   "isSouvenir": true
+  },
+  "monster": {
+   "en": "a small clay monster",
+   "es": "un monstruito de barro",
+   "price": 10,
+   "look": "It has three legs, and the thumbprint of whoever made it for a face. The seller swears that it was modelled from life.",
+   "look_es": "Tiene tres patas y, por cara, la huella del pulgar de quien lo hizo. Quien lo vende jura que lo modelaron del natural.",
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#a8623c",
+    "stain": "#5a3420",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       3.4,
+       3,
+       2.8
+      ],
+      "at": [
+       0,
+       1.4,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       1.8,
+       1.6,
+       1.6
+      ],
+      "at": [
+       0,
+       3.9,
+       0.5
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.4,
+        0,
+        0.8
+       ],
+       [
+        -0.84,
+        1.8,
+        0.48
+       ]
+      ],
+      "thick": 0.45
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.4,
+        0,
+        0.8
+       ],
+       [
+        0.84,
+        1.8,
+        0.48
+       ]
+      ],
+      "thick": 0.45
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        0,
+        -1.4
+       ],
+       [
+        0.0,
+        1.8,
+        -0.84
+       ]
+      ],
+      "thick": 0.45
+     }
+    ]
+   },
+   "isSouvenir": true
+  },
   "hide": {
    "en": "a plan scratched on leather",
    "es": "un plano rayado en cuero",
@@ -2952,5 +3174,9 @@
   "it was taken from their family in a bad winter, and they never learned by whom",
   "they lost it as a child, and were blamed for it",
   "somebody in their family pawned it, and it was the beginning of a quarrel that has not ended"
- ]
+ ],
+ "role": {
+  "en": "souvenir seller",
+  "es": "una persona que vende recuerdos"
+ }
 }

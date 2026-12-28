@@ -28,6 +28,14 @@ const FORMS = {
     for (const [x, y, z, r, k] of [[-w * 0.3, 0.4, 0, 2.9, 1.1], [w * 0.31, 0.3, 0.2, 2.8, 1.2], [0, 2.9, 0.5, 2.7, 0.75], [-w * 0.1, 1, d * 0.3, 3.4, 1], [w * 0.16, 0.8, d * 0.32, 3.1, 1.1]]) b.add(boulder(rng, { tall: k }), "rock", { x, y, z, ry: rng() * 6, sx: r, sy: r, sz: r });
     b.ball("soot", 1, { y: 0.75, z: -d * 0.27, sx: 1.05, sy: 1.75, sz: 0.5, detail: 3, tint: tint("#000000") }); for (const [x, y, r] of [[-1.35, 0.5, 0.95], [1.4, 0.45, 0.9], [-0.75, 2.35, 0.9], [0.8, 2.4, 0.95]]) b.add(boulder(rng, { tall: 1.1 }), "rock", { x, y, z: -d * 0.3, ry: rng() * 6, sx: r, sy: r, sz: r }); rocks(b, rng, 7, w, -d / 2 + 0.6, 1.1);
   },
+  mound(b, w, d, rng) {
+    // Ground heaped up too evenly, brush that has been laid and not grown, and a stone or two that are squarer than they ought to be.
+    mound(b, w, d, 2.5, rng); b.box("ashlar", 1.5, 0.34, 0.5, { x: 0.4, y: 0.95, z: -d * 0.36, rz: 0.12, tint: PALE }); rocks(b, rng, 4, w, -d / 2 + 0.9, 0.7);
+    // It lies on the slope, thickest where the way in is.
+    const on = (x, y) => d * 0.14 - d * 0.52 * Math.sqrt(Math.max(0.05, 1 - (x / (w * 0.62)) ** 2 - ((y - 0.1) / 2.5) ** 2)), spot = () => { const x = (rng() + rng() - 1) * 2, y = rng.between(0.1, 1.75); return { x, y, z: on(x, y) }; };
+    for (let i = 0; i < 70; i++) { const r = rng.between(0.1, 0.26); b.ball("grass", 1, { ...spot(), sx: r * 1.5, sy: r * 0.8, sz: r, detail: 1, tint: tint(rng.pick(["#8f8a52", "#7f7a48", "#94754a", "#6f7d45", "#a08a5a"]), 1.9) }); }
+    for (let i = 0; i < 14; i++) { const p = spot(); b.tube("timber", 0.012, 0.028, rng.between(0.7, 1.5), { ...p, z: p.z - 0.06, rx: -0.5 - p.y * 0.25, rz: rng.between(0.7, 2.4), sides: 4, tint: tint("#8a7458", 1.3) }); }
+  },
   adit(b, w, d, rng, isOpen, kind) {
     mound(b, w, d, 3.4, rng, "grass", tint("#c9ae7c", 1.9)); const z = -d / 2 + 0.5;
     b.box("ashlar", w * 0.6, 2.9, 1.2, { y: 1.3, z: z + 0.75, tint: tint("#a8906f", 1.05) }); doorway(b, z, 1.7, 2.1, isOpen, kind, ["timber", OAK]);
@@ -54,6 +62,14 @@ const FORMS = {
     b.box("metal", 0.16, 3.4, 1.9, { x: r * 0.5, y: r + 1.6, z: d * 0.2, rz: -0.2, ...wall }).box("glow", 0.3, 0.07, 0.06, { y: 2.32, z: -d / 2 - 0.05, tint: tint("#e0503a", 1.4) }); mound(b, w * 0.9, d * 0.8, 1.3, rng, "grass", tint("#c7a67c", 1.9));
   },
 };
+/** A table under a striped awning, with things on it that nobody needs. */
+export function stand(b, { w, d, front }) {
+  const x = front.x - w / 2 + 3.6, z = -d / 2 - 4.2, WOOD = tint("#b08c60", 1.2);
+  b.box("timber", 2.4, 0.07, 0.95, { x, y: 0.86, z, tint: WOOD }).box("cloth", 2.44, 0.62, 0.04, { x, y: 0.55, z: z - 0.48, tint: tint("#a8452f", 1.4) });
+  for (const s of [-1, 1]) for (const t of [-1, 1]) b.tube("timber", 0.045, 0.05, t < 0 ? 2.05 : 2.5, { x: x + s * 1.15, y: t < 0 ? 1.02 : 1.25, z: z + t * 0.42, sides: 6, tint: OAK });
+  for (let i = 0; i < 6; i++) b.box("cloth", 0.45, 0.03, 1.5, { x: x - 1.12 + i * 0.45, y: 2.32, z, rx: -0.4, tint: tint(i % 2 ? "#e8dcc0" : "#a8452f", 1.35) });
+  for (let i = 0; i < 9; i++) { const at = { x: x - 0.95 + i * 0.24, z: z + ((i * 7) % 5) * 0.1 - 0.2 }; if (i % 3 === 0) b.tube("pane", 0.06, 0.06, 0.16, { ...at, y: 0.98, sides: 10 }); else if (i % 3 === 1) b.ball("mud", 0.08, { ...at, y: 0.97, detail: 1, tint: tint("#b0683e", 1.5) }); else b.tube("copper", 0.07, 0.07, 0.02, { ...at, y: 0.94, sides: 12 }); }
+}
 /** Adds the way into a dungeon to a batch already placed at its centre, front to -z. */
 export function entrance(b, h, rng) { FORMS[h.form](b, h.w, h.d, rng, h.isOpen, h.front.kind, h.walls); }
 

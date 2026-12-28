@@ -277,7 +277,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
 | **10. The move to home-server** *(in use since 2026-12-28; copies to the second disk still wait for a permission)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
-| **11. Dungeons** *(11a, 11b and 11c built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
+| **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -335,6 +335,12 @@ hands and goes off if they slip; set it off with a stone from a safe distance, w
 who tells of it when asked and gives more for it than any shop, and thanks besides; where magic is real, now and then one of six things with a power, such as a ring that makes one a little stronger, for as long as it is carried; and papers. A plan shows every room. A letter gives away something true that the player has not heard: a secret meeting, somebody who serves
 another faction than they say, what a faction wants, or else where something is hidden. Whoever is shown it can be told what it says.
 
+**Two in three are known to everybody in the nearest town** (`src/fame.mjs`): people say where it is, and what they tell of it is true of that very dungeon: what can be heard at the way in, a trap somebody found with their foot, what somebody came out with. With the dial at 6 or more the town lives off it: strangers are told of it
+unasked, some have been down there, and the biggest shop has light and rope. With both the dial and humour at 7 or more somebody sells souvenirs at the entrance.
+
+**One in three is hidden,** under an overgrown mound that anybody can see and nobody has looked at. Ten minutes by hand always finds the way in, or the dice in words; the page is not told what is under it before that. One or two people know of it, and tell a friend. Two times in three, where the town has factions, one of them has the place to itself, so nobody else lives there.
+On every other night it meets there from ten to one, with somebody at the door if there are enough of them, and says what it is after. That is a real event. From the next room one overhears it; whoever walks in is asked what they want there, and is liked less for it, or is made room for if they are a friend. A letter found below may tell of it too.
+
 **Each kit says what its dungeons are,** as data: mines for the frontier, a buried temple for Mesoamerica, crypts for the medieval kit, sewers for the Victorian one, a wrecked ship under the sand for the Future West. No kit is known to the code by name.
 
 | Part | What | Playable? |
@@ -342,7 +348,7 @@ another faction than they say, what a faction wants, or else where something is 
 | **11a. The way down** *(built)* | The dial, entrances in the land, the builder, light, the map, going in and out, companions along. The place is empty but for loose things | Yes: exploring |
 | **11b. Who lives there** *(built)* | Dwellers by the world's settings, fights and talk, what happens to whoever falls, moving in afterwards | Yes: danger |
 | **11c. What is there** *(built)* | Traps, treasure, one-of-a-kind things, powers, secrets that can be used above | Yes: reasons to go |
-| **11d. What people make of it** | Rumours and directions, the town that lives off it, the stand, hidden entrances, factions that guard one and meet in it | Yes: the whole |
+| **11d. What people make of it** *(built)* | Rumours and directions, the town that lives off it, the stand, hidden entrances, factions that guard one and meet in it | Yes: the whole |
 
 **The dial needs a measure, and a day's walk is a poor one.** The Commander asked that at 10 one cannot walk more than a day without coming across one. A day on foot is some 36 km, which takes a player an hour and a half of running without a stop.
 So it is measured by towns, which lie about 5 km apart, a quarter of an hour of running: at 10 there is one near every town, at 5 near one in three, at 3 near one in six, with an even chance of one in the first land. That keeps the Commander's promise many times over.

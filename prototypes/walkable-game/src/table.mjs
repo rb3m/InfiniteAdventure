@@ -1,5 +1,6 @@
 // One story that is open, with everything it takes to play it. There may be as many as there are players, and none of them waits
 // for another. What they share if they are played in one world is that world's towns and faces, and nothing else.
+import { fameOf } from "./fame.mjs";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { wakeTowns } from "./factions.mjs";
@@ -34,6 +35,7 @@ const ACTIONS = (t) => ({
   "/hold": async ({ kind }) => { await t.game.hold(kind === null ? null : named(kind)); },
   "/use": async ({ kind, who }) => { await t.game.use(named(kind), who === undefined || who === null ? null : seller(who)); },
   "/trap": async ({ trap, how }) => { await t.game.trap(named(trap), named(how)); },
+  "/seek": async ({ building }) => { await t.game.seek(named(building)); },
   "/lay": async ({ kind }) => { await t.game.lay(named(kind)); },
   "/pay": async () => { await t.game.pay(); },
   "/buy": async ({ who, kind, price }) => { await t.game.deal(seller(who), named(kind), false, sum(price)); },
@@ -101,10 +103,10 @@ export class Table {
   #settle() {
     const { game } = this, { S } = game, key = `${zoneOf(S)}/${S.seed}/${S.wandered.length}/${S.trek?.means ?? ""}`;
     if (this.settled?.key !== key) this.settled = { key, parts: game.parts, region: region(game), words: region(game, false) };
-    Object.assign(this.settled, { ground: game.ground, spot: game.spot() });
+    Object.assign(this.settled, { ground: game.ground, spot: game.spot(), fame: fameOf(game) });
   }
   /** One piece of land as the page asks for it. */
-  land(hex) { const { ground, spot } = this.settled; return land({ ground, spot: () => spot }, hex); }
+  land(hex) { const { ground, spot, fame } = this.settled; return land({ ground, spot: () => spot, fame }, hex); }
   /** Whether others may come to hear of what is done here is for its player to say, at any time. */
   async keepQuiet(isQuiet) { this.isQuiet = isQuiet; await this.world.tell(this.id, isQuiet ? [] : this.tales()); }
   /** Those of the place the player is in, and of the others as they were left. */

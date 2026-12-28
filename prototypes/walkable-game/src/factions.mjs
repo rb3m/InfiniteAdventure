@@ -1,5 +1,6 @@
 // What factions do when nobody is asking. Code picks a move, rolls for it, and writes down what
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
+import { isMeeting, meetBelow } from "./fame.mjs";
 import { delvedIn } from "./delve.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
@@ -57,7 +58,7 @@ function stepOf(g, goal, n, words) {
 }
 
 /** Writes down a fact, leaves its mark, and notices whether the player is near enough to see or hear it. */
-export function record(g, e) {
+export function record(g, { noise, ...e }) {
   const { S, ground } = g, b = ground.building(e.building);
   const event = { n: S.events.length + 1, min: S.min, loud: false, about: null, faction: null, heard: null, ...e };
   delete event.mark; delete event.markAs;
@@ -68,7 +69,7 @@ export function record(g, e) {
   const gap = far(spotOf(g, S.node), ground.door(b)), isInside = S.node.room && ground.building(S.node.room).id === b.id;
   const isSeen = e.room ? S.node.room === e.room : S.node.at && gap < NEAR && ground.heights.sees(S.node.at, ground.door(b), 2);
   if (isSeen) S.pending.push({ event: event.n, how: "seen", key: S.key });
-  else if (isInside || (event.loud && gap < CARRIES)) S.pending.push({ event: event.n, how: "heard", key: S.key, noise: g.story.noises[e.kind] });
+  else if (isInside || (event.loud && gap < CARRIES)) S.pending.push({ event: event.n, how: "heard", key: S.key, noise: noise ?? g.story.noises[e.kind] });
   return event;
 }
 
@@ -78,7 +79,7 @@ const isAbout = (g, n) => !isAlong(g.S, n) && !g.S.people[n]?.isAway && !(g.S.pe
 function hands(g, f) {
   if (!f) return [];
   const here = presentAt(g, g.S.node);
-  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && !g.spared?.has(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
+  return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && !isMeeting(g, n) && !g.spared?.has(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
 }
 
 function hurtSomebody(g, name, by) {
@@ -179,7 +180,7 @@ function moveIn(g, slot, { id, isHome, factions }) {
  * for, and somebody may see it. A liar passes on what the player confided. These are real events, so they can be found out.
  */
 export function serve(g, slot) {
-  const { S } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && S.coming?.who !== n && S.sent?.who !== n;
+  const { S } = g, hour = hourOf(S.min), here = presentAt(g, S.node), isFree = (n) => S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && !isMeeting(g, n) && S.coming?.who !== n && S.sent?.who !== n;
   const near = new Set(castsOf(g).all.filter((c) => c.isHome || isAwake(g, c)).flatMap((c) => c.people.map((p) => p.name)));
   for (const x of Object.keys(S.masks).filter((n) => near.has(n) && isDouble(g, n) && isFree(n))) {
     const rng = random(S.seed, "meeting", slot, x), theirs = g.faction(S.masks[x].heart).members.filter(isFree);
@@ -380,14 +381,14 @@ export function advance(g, minutes, stopsForNews = false) {
   };
   for (let next = (Math.floor(S.min / SLOT) + 1) * SLOT; next <= end; next += SLOT) {
     if (isMetBy(next)) return;
-    S.min = next;
+    S.min = next; let isHeard = false;
     for (const one of Object.values(S.people)) if (one.hurt && one.hurt < 4 && one.healsAt <= S.min) one.hurt = 0;
     move(g, next / SLOT);
-    if (S.isPlaying) serve(g, next / SLOT);
+    if (S.isPlaying) { serve(g, next / SLOT); isHeard = meetBelow(g); }
     if (!stopsForNews) continue;
     S.quiet++;
     sendSomebody(g);
-    if (S.pending.length || (S.coming && !S.coming.hushed)) return;
+    if (isHeard || S.pending.length || (S.coming && !S.coming.hushed)) return;
   }
   if (isMetBy(end)) return;
   S.min = end;

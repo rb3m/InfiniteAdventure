@@ -98,7 +98,7 @@ async function act(path, body = {}, { isTold = false, link = null, isTrip = fals
 const placeOf = (s) => s.room?.id ?? (s.yard ? `yard${s.yard.at}` : "out");
 async function through(change) {
   $("#black").classList.add("on"); await new Promise((d) => setTimeout(d, 230));
-  try { crumbs = []; await change(); toldAt = [me.x, me.z]; if (!state.room) { await land.load(state.hexes, me.x, me.z); settle(); } } finally { $("#black").classList.remove("on"); }
+  try { crumbs = []; await change(); toldAt = [me.x, me.z]; if (!state.room) { await land.load(state.hexes, me.x, me.z); settle(); land.setMarks(state.marks); } } finally { $("#black").classList.remove("on"); }
 }
 
 // --- Showing what the server says ---
@@ -658,6 +658,7 @@ function candidates() {
   else if (state.yard) for (const w of state.yard.ways) list.push({ type: "door", at: { x: w.at[0], z: w.at[1] }, y: 1.1, reach: 3.4, words: `${t("hint.through", { way: shown(w.kind) })}${note(w.state)}`, run: go(w) });
   else {
     for (const b of land.solid?.boxes ?? []) {
+      if (b.isHid) { const gap = Math.hypot(b.at[0] - me.x, b.at[1] - me.z), k = Math.min(0.85, (Math.min(b.w, b.d) / 2) / gap); list.push({ type: "trap", at: { x: b.at[0] + (me.x - b.at[0]) * k, z: b.at[1] + (me.z - b.at[1]) * k }, y: 0.9, reach: 4, words: t("hint.mound"), far: () => act("/seek", { building: b.id }), farWords: "hint.seek" }); continue; }
       const [ux, uz] = b.dir, i = b.front.x - b.w / 2, j = -b.d / 2, d = state.doors.find((x) => x.building === b.id);
       list.push({ type: "door", at: { x: b.at[0] + ux * i - uz * j, z: b.at[1] + uz * i + ux * j }, y: 1.1, reach: REACH.door, words: d?.canPick ? t("hint.pick-lock", { thing: shown(b.kind) }) : `${t("hint.in", { place: shown(b.kind) })}${d ? (d.guarded ? ` ${t("hint.barred")}` : note(d.state)) : ""}`, run: () => act(d?.canPick ? "/pick" : "/walk", () => { const now = state.doors.find((x) => x.building === b.id); if (!now) { say(t("no.reach-door")); return null; } return { way: now.id }; }, { link: `${b.id}/front` }) });
     }
@@ -703,7 +704,7 @@ function find() {
   if (chest || seller || isMaking || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` ${t("hint.search-room", { time: minutes(state.room.base.look) })}`) : text(hint, "");
-  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.far ? [document.createElement("br"), key("F"), ` ${t("hint.trap-far")}`] : []), ...(best.look ? [el("small", "", best.look)] : []), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []), ...(state.making?.spots.includes(best.piece) ? [document.createElement("br"), key("C"), ` ${t("hint.make")}`] : []));
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.far ? [document.createElement("br"), key("F"), ` ${t(best.farWords ?? "hint.trap-far")}`] : []), ...(best.look ? [el("small", "", best.look)] : []), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []), ...(state.making?.spots.includes(best.piece) ? [document.createElement("br"), key("C"), ` ${t("hint.make")}`] : []));
 }
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (x) => (x?.type === "person" ? speech("say.look-person", { who: x.info.name ?? x.info.words }) : x?.kind ? speech("say.look", { thing: full(x.kind) }) : null);

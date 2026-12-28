@@ -58,12 +58,12 @@ export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g
 
 // --- Shops ---
 
-const rulesFor = (g, name) => (g.S.people[name].roams ? null : g.trade?.traders[g.person(name).role] ?? null);
+const rulesFor = (g, name) => (g.person(name).wares ? (g.trade ? { sells: g.person(name).wares, buys: "(?!)", till: 0 } : null) : g.S.people[name].roams ? null : g.trade?.traders[g.person(name).role] ?? null);
 const feelOf = (g, name) => clamp(g.S.people[name].feel ?? 0, -3, 3);
 
 /** Whether somebody is well, and at their own place of work. */
 export function isAtWork(g, name) {
-  const { S, ground } = g, one = S.people[name], w = whereIs(g, name), b = one.work && ground.building(one.work);
+  const { S, ground } = g, one = S.people[name], w = whereIs(g, name), b = one.work && ground.building(one.work); if (g.person(name).wares) return Boolean(w) && one.hurt < 2;
   if (!w || w.isWalking || one.hurt >= 2 || one.roams) return false;
   return w.at ? far(w.at, ground.door(b)) < AT_THE_DOOR : ground.building(w.room ?? w.yard).id === b.id;
 }
@@ -272,7 +272,7 @@ export function tradeLines(g, s, words) {
   for (const id of s.people) {
     const { name } = s.ids[id];
     if (!rulesFor(g, name)) continue;
-    if (!shops.includes(name)) { out.push(`${id} ${feelOf(g, name) <= WILL_NOT ? "will have no dealings with the player" : `has nothing to sell here and now; they trade at the ${g.ground.building(S.people[name].work).kind}, from ${OPENS} in the morning until ${SHUTS - 12} at night`}`); continue; }
+    if (!shops.includes(name)) { out.push(`${id} ${feelOf(g, name) <= WILL_NOT ? "will have no dealings with the player" : `has nothing to sell here and now; they trade ${S.people[name].work ? `at the ${g.ground.building(S.people[name].work).kind}` : "right here"}, from ${OPENS} in the morning until ${SHUTS - 12} at night`}`); continue; }
     const shop = shopOf(g, name);
     for (const [kind, n] of Object.entries(shop.goods).filter(([k]) => priceOf(g, name, k) !== null).slice(0, MOST_LINES)) out.push(`${s.put("q", { cls: "ware", kind, by: name })}: ${kind}, ${n} left, sold by ${id} for ${line(name, kind, false)}`);
     const theirs = new Set(), ids = s.carried.filter((c) => { const k = s.ids[c].kind; return priceOf(g, name, k, true) !== null && !theirs.has(k) && theirs.add(k); }).slice(0, MOST_LINES);

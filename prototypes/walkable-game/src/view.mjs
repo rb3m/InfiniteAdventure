@@ -1,9 +1,10 @@
 // What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
+import { changeOf, facadeOf, fameOf, isConcealed } from "./fame.mjs";
 import { lift } from "./hoard.mjs";
 import { trapsView } from "./traps.mjs";
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
-import { hasLight, isDaylit } from "./delve.mjs";
+import { isLamplit, hasLight, isDaylit } from "./delve.mjs";
 import { far, worldOf } from "./ground.mjs";
 import { centre } from "../../walkable-tests/world/src/sketch.js";
 import { beside, hexOf, isHexName, reachOf } from "./wild.mjs";
@@ -46,11 +47,11 @@ export function region(g, hasTrail = true) {
 function around(g) {
   const { S, ground } = g, at = g.spot(), isNear = (p) => far(p, at) < AROUND, near = ground.around(at), hexes = ground.hexesAround(at);
   // Houses far from the first region are only on the map while they are near, or once the player has been to them.
-  const wild = new Map([...near.buildings.filter((b) => b.isWild), ...ground.delves, ...S.been.filter((id) => !ground.byId.has(id)).map((id) => ground.building(id))].map((b) => [b.id, b])), all = [...ground.buildings, ...wild.values()];
+  const wild = new Map([...near.buildings.filter((b) => b.isWild), ...ground.delves, ...[...S.been, ...S.known.places].filter((id) => !ground.byId.has(id)).map((id) => ground.building(id)).filter(Boolean)].map((b) => [b.id, b])), all = [...ground.buildings, ...wild.values()].filter((b) => !isConcealed(g, b));
   return {
     buildings: all.filter((b) => S.seen.buildings.includes(b.id) || S.known.places.includes(b.id)).map((b) => {
       const noticed = S.marks.filter((m) => m.building === b.id && !m.room && m.noticed).map((m) => m.text);
-      return { id: b.id, kind: ground.nameOf(b), isNotable: (b.isDelve ? S.been.includes(b.id) : b.isWild ? Boolean(b.town) && S.been.includes(b.id) : ground.ofKind(b.kind).length === 1) || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
+      return { id: b.id, kind: ground.nameOf(b), isNotable: (b.isDelve ? S.been.includes(b.id) || S.known.places.includes(b.id) : b.isWild ? Boolean(b.town) && S.been.includes(b.id) : ground.ofKind(b.kind).length === 1) || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
     }),
     places: near.places.filter((p) => S.seen.places.includes(p.id)).map((p) => ({ kind: p.kind, corners: corners(p).map(round), at: round(p.at), holds: p.holds.map((h) => ({ kind: h.kind, at: round(h.at), r: h.r })) })),
     yards: near.yards.filter((y) => S.seen.buildings.includes(y.id.split("/")[0])).map((y) => ({ corners: corners(y).map(round) })),
@@ -149,12 +150,15 @@ const EYESHOT = 150, LAND = 900;
 /** One hex as it looks from outside. Nothing hidden, no insides: only what anybody passing could see. */
 export function land(g, id) {
   if (!isHexName(id) || far(centre(...id.split(",").map(Number)), g.spot()) > LAND) return null;
-  const { ground } = g; if ((ground.closed || ground.isWide) && !ground.wild.isHome(id)) return null;
+  const { ground, fame = null } = g; if ((ground.closed || ground.isWide) && !ground.wild.isHome(id)) return null;
   const hex = ground.hex(id), { built } = hex, near = (p) => far(p, hex.centre) < 330, close = ground.around(hex.centre), sheet = ground.heights.sheet(hex.centre), isWild = !ground.wild.isHome(id);
   return {
-    id, kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
+    id, ...(changeOf(ground, fame, id) ? { rev: changeOf(ground, fame, id) } : {}), kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
     pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && !ground.closed && sheet.h.some((h) => h < 40),
-    buildings: [...built.buildings, ...(built.delves ?? [])].map((b) => ({ ...(b.isDelve ? { form: b.form, walls: b.sort.walls, isOpen: Boolean(b.sort.isOpen) } : {}), id: b.id, kind: b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: b.front.kind }, back: b.back ? { x: b.back.x } : null })),
+    buildings: [...built.buildings, ...(built.delves ?? [])].map((b) => {
+      const { isHid, hasStand } = b.isDelve ? facadeOf(b, fame) : {};
+      return { ...(isHid ? { form: "mound", isHid } : b.isDelve ? { form: b.form, walls: b.sort.walls, isOpen: Boolean(b.sort.isOpen), ...(hasStand ? { hasStand } : {}) } : {}), id: b.id, kind: isHid ? "overgrown mound" : b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: isHid ? "" : b.front.kind }, back: b.back ? { x: b.back.x } : null };
+    }),
     yards: built.yards.map(({ at, dir, w, d, gate }) => ({ at, dir, w, d, gate })),
     places: built.places.map((p) => ({ kind: p.kind, at: p.at, dir: p.dir, w: p.w, d: p.d, holds: p.holds.map(({ kind, at, r }) => ({ kind, at, r })) })),
     scatter: built.scatter.map((x) => [x.kind[0] === "t" && x.kind[1] === "r" ? 0 : x.kind[0] === "t" ? 1 : 2, ...round(x.at), x.r]),
@@ -192,7 +196,7 @@ function room(g, s) {
   if (!s.room) return null;
   const { room: r, building: b } = s, links = g.ground.links(b);
   return {
-    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, ...(r.isDug ? { dug: { ...b.sort.walls, isLit: isDaylit(g, r), isMouth: r.isLit, isGreat: r.isGreat } } : {}), rect: r.rect, w: b.w, d: b.d, dir: b.dir,
+    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, ...(r.isDug ? { dug: { ...b.sort.walls, isLit: isDaylit(g, r), ...(isLamplit(g, r) ? { isLamplit: true } : {}), isMouth: r.isLit, isGreat: r.isGreat } } : {}), rect: r.rect, w: b.w, d: b.d, dir: b.dir,
     furniture: g.holding.inRoom(r.id).map((p, i) => { const { kind, x, y, w, d } = r.furniture[i]; return { kind, x, y, w, d, piece: p.id, look: g.looking(p.id), ...(p.rule ? { box: { ...boxView(g, p), ...(isLocked(g, p) && canPick(g, s, p.id) ? { canPick: true } : {}) } } : {}) }; }),
     ...(r.isDug ? { traps: trapsView(g) } : {}),
     base: { piece: `${r.id}#${FLOOR}`, look: g.looking(`${r.id}#${FLOOR}`) },
@@ -219,7 +223,7 @@ function dealers(g, s) {
 const canPick = (g, s, id, way = null) => Boolean(g.skills) && (!way || isInReach(g, way)) && lockLook(g, s.dice, id).can;
 
 /** The hexes the page may want next: the one the player is in and two rings round it. */
-const nearHexes = (g) => { const id = hexOf(g.spot()).join(), ids = new Set([id, ...beside(id)]); for (const x of [...ids]) for (const y of beside(x)) ids.add(y); return [...ids].filter((x) => !g.ground.closed || g.ground.wild.isHome(x)).map((x) => ({ id: x, centre: round(centre(...x.split(",").map(Number))) })); };
+const nearHexes = (g) => { const fame = fameOf(g), id = hexOf(g.spot()).join(), ids = new Set([id, ...beside(id)]); for (const x of [...ids]) for (const y of beside(x)) ids.add(y); return [...ids].filter((x) => !(g.ground.closed || g.ground.isWide) || g.ground.wild.isHome(x)).map((x) => ({ id: x, rev: changeOf(g.ground, fame, x), centre: round(centre(...x.split(",").map(Number))) })); };
 
 /** Everything the 3D page needs after a move, without the flat map. */
 export function look(g) {

@@ -1,4 +1,5 @@
 // Dungeons: test AE of the plan. Nothing here calls a model.     node --test tests/delve.test.mjs
+import { isConcealed } from "../src/fame.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -74,7 +75,7 @@ test("the dial says how many there are, and older worlds have none near what is 
 
 test("one goes in and out, sees little without a light, and the map draws itself", async () => {
   for (const [name, language] of [["old-country", "en"], ["frontier", "es"], ["mesoamerica", "es"], ["future-west", "en"]]) {
-    const { g, b } = before(name, 4, { language }), s = (g.S.min = 2 * 1440 + 600, scene(g)), door = Object.keys(s.ids).find((i) => s.ids[i].building === b.id); assert.ok(door, name); assert.ok(land(g, b.id.split(":")[1]).buildings.some((x) => x.form === b.form && x.walls)); assert.equal(land(g, b.id.split(":")[1]).buildings.filter((x) => x.form).length, 1);
+    const { g, b } = before(name, 4, { language }), s = (g.S.min = 2 * 1440 + 600, isConcealed(g, b) && await g.seek(b.id), quiet(g), scene(g)), door = Object.keys(s.ids).find((i) => s.ids[i].building === b.id); assert.ok(door, name); assert.ok(land(g, b.id.split(":")[1]).buildings.some((x) => x.form === b.form && x.walls)); assert.equal(land(g, b.id.split(":")[1]).buildings.filter((x) => x.form).length, 1);
     await g.walk({ way: door }); quiet(g); assert.equal(g.S.node.room, g.ground.hall(b).id, name); const lit = look(g); assert.ok(lit.room.dug.isLit); assert.equal(lit.hasLight, false); assert.ok(g.S.loose[g.S.key].includes(g.lantern)); assert.match(told(g), /Daylight reaches in here/); assert.equal(view(g).inside.floor, "Level 1");
     const out = (r) => scene(g).ways.map((w) => ({ id: w.id, t: scene(g).ids[w.id] })).find((x) => (r ? x.t.link.id.endsWith("/front") : !x.t.link.id.endsWith("/front") && x.t.state !== "locked"));
     const day = g.S.min; g.S.min = 2 * 1440 + 60; assert.ok(isBlind(g)); assert.match(told(g), /pitch dark/); assert.equal(look(g).room.dug.isLit, false); g.S.min = day;

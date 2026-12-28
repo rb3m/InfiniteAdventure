@@ -1,7 +1,7 @@
 // The ground, creek, roads and buildings, one hex at a time as the player comes near.
 import * as THREE from "three";
 import { Batch } from "/lib/build.js";
-import { entrance } from "./delves.js";
+import { entrance, stand } from "./delves.js";
 import { house, marks, tint, yawOf } from "./houses.js";
 import { drifts, panels, plates } from "./hull.js";
 import { random } from "./random.js";
@@ -88,7 +88,7 @@ function stretches(points, isOurs) {
 }
 
 export class Land {
-  hexes = new Map(); grid = new Map(); cell = 5; #asked = new Set(); #strips = new Set();
+  hexes = new Map(); revs = new Map(); grid = new Map(); cell = 5; #asked = new Set(); #strips = new Set();
   constructor(scene, materials, look) {
     Object.assign(this, { scene, materials, look, root: new THREE.Group(), marked: new Map(), smoke: [] });
     scene.add(this.root);
@@ -106,16 +106,25 @@ export class Land {
 
   /** Fetches the hexes near a point that are not here yet. Resolves true when something was added. */
   async load(centres, x, z) {
-    const wanted = centres.filter((h) => !this.#asked.has(h.id) && Math.hypot(h.centre[0] - x, h.centre[1] - z) < 560).sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z));
+    // What each piece should be like by now, whichever load it was that asked for it.
+    for (const h of centres) this.revs.set(h.id, h.rev ?? "");
+    const isOld = (h) => { const has = this.hexes.get(h.id); return Boolean(has) && (has.rev ?? "") !== (h.rev ?? ""); }, wanted = centres.filter((h) => (!this.#asked.has(h.id) || isOld(h)) && Math.hypot(h.centre[0] - x, h.centre[1] - z) < 560).sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z));
     let added = false;
     this.#forget(x, z);
-    for (const { id } of wanted) {
+    for (const h of wanted) {
+      const { id } = h, isAgain = isOld(h);
       // Two loads may run at once, and the other may have got to it first.
-      if (this.#asked.has(id)) continue;
+      if (this.#asked.has(id) && !isAgain) continue;
       this.#asked.add(id);
       // Whatever goes wrong, this piece can be asked for again.
       const hex = await fetch(`/land/${id}${this.query ?? ""}`, { signal: AbortSignal.timeout(PATIENCE) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (!hex) { this.#asked.delete(id); continue; }
+      if (!hex) { if (!isAgain) this.#asked.delete(id); continue; }
+      // What has changed takes the place of what was there, and nobody is left without ground meanwhile.
+      const has = this.hexes.get(id), now = this.revs.get(id) ?? "";
+      if (has && ((has.rev ?? "") === now || (hex.rev ?? "") !== now)) continue;
+      // An answer from before the last change is no good to anybody, and is asked for again.
+      if (!has && (hex.rev ?? "") !== now) { this.#asked.delete(id); continue; }
+      if (has) { this.#remove(id, has); this.#asked.add(id); }
       this.#build(hex); added = true;
       // One piece a frame, but a tab out of sight has no frames and must not wait for them.
       await new Promise((done) => { requestAnimationFrame(done); setTimeout(done, 100); });
@@ -127,12 +136,17 @@ export class Land {
   #forget(x, z) {
     for (const [id, hex] of this.hexes) {
       if (Math.hypot(hex.centre[0] - x, hex.centre[1] - z) < FORGET) continue;
+      this.#remove(id, hex);
+    }
+    if (this.grid.size > MOST) { this.grid.clear(); for (const hex of this.hexes.values()) this.#note(hex); }
+  }
+  #remove(id, hex) {
+    {
       this.#drop(hex.group); hex.turf.material.userData.mask?.dispose(); hex.turf.material.dispose();
       for (const key of hex.keys) this.#strips.delete(key);
       for (const b of hex.buildings) { const m = this.marked.get(b.id); if (m) { this.#drop(m.group); this.marked.delete(b.id); } }
       this.smoke = this.smoke.filter((b) => !hex.buildings.includes(b)); this.paths?.delete(id); this.hexes.delete(id); this.#asked.delete(id);
     }
-    if (this.grid.size > MOST) { this.grid.clear(); for (const hex of this.hexes.values()) this.#note(hex); }
   }
   #note({ ground: { i0, j0, n, h } }) { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) this.grid.set((i0 + i) * 4_000_037 + j0 + j, h[j * n + i] / 100); }
 
@@ -142,7 +156,7 @@ export class Land {
     const height = (x, z) => this.height(x, z);
 
     const batch = new Batch((name) => this.surface(name));
-    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); if (b.form) { entrance(batch, b, random(b.id)); continue; } house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
+    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); if (b.form) { entrance(batch, b, random(b.id)); if (b.hasStand) stand(batch, b); continue; } house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
     for (const y of hex.yards) this.#yard(batch, y);
     for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
     if (isAfloat) this.#deck(hex, batch); else if (hex.walls) this.#halls(hex, batch);
@@ -284,6 +298,7 @@ export class Land {
     const near = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r, hexes = [...this.hexes.values()], seen = new Set();
     const hull = hexes.flatMap((h) => h.walls ?? []).filter(([a, b]) => Math.abs(a / 100 - x) < 30 && Math.abs(b / 100 - z) < 30).map((w) => w.map((v) => v / 100));
     this.solid = { x, z, hull, boxes: hexes.flatMap((h) => h.buildings).filter((b) => near(b.at, 60)), round: [], walls: hexes.flatMap((h) => h.yards).filter((y) => near(y.at, 60)), creek: [], bridges: [] };
+    for (const b of hexes.flatMap((h) => h.buildings)) if (b.hasStand && near(b.at, 40)) { const i = b.front.x - b.w / 2 + 3.6, j = -b.d / 2 - 4.2, [ux, uz] = b.dir; this.solid.round.push([b.at[0] + ux * i - uz * j, b.at[1] + uz * i + ux * j, 1.15]); }
     for (const h of hexes) {
       for (const [kind, px, pz, r] of h.scatter) if (kind !== 1 && near([px, pz], 35)) this.solid.round.push([px, pz, kind === 0 ? 0.3 : r * 0.9, kind === 0 ? "tree" : "rock"]);
       for (const p of h.places) for (const o of p.holds) if (near(o.at, 35)) this.solid.round.push([...o.at, o.r * 0.7]);
