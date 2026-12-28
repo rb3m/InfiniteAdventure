@@ -5,9 +5,11 @@
 // The first time, it writes a link to `saves/first-door.txt` that makes the first administrator; everybody else needs an
 // invitation from them. --forgotten writes one there for a new password of theirs.
 // Other names the server goes by, behind a proxy that has a certificate, are given in WALKABLE_HOSTS, with commas.
+// Saves are kept in `saves/` here, or in the folder that WALKABLE_SAVES names. `ops/` puts the game on a server.
 // With --telemetry-lan, other computers may read the telemetry, and only that, on port 6876: see TELEMETRY.md.
 // The page says what the player does and nothing else. What is true is decided here.
 import { randomUUID } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { appendFile, mkdir, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
@@ -198,7 +200,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   const cookie = (request, token, isEnd = false) => `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${isEnd ? 0 : SIGNED_IN / 1000}${more.includes(request.headers.host) ? "; Secure" : ""}`;
   const tokenOf = (request) => (request.headers.cookie ?? "").split(";").map((c) => c.trim().split("=")).find(([n]) => n === COOKIE)?.[1] ?? null;
   const personOf = (request) => (accounts ? accounts.by(tokenOf(request)) : ALONE);
-  const doorFile = join(folder, "first-door.txt"), linkTo = (request, kind, token) => `${request ? `${more.includes(request.headers.host) ? "https" : "http"}://${request.headers.host}` : `http://localhost:${port}`}/door#${kind}=${token}`;
+  const doorFile = join(folder, "first-door.txt"), linkTo = (request, kind, token) => `${request ? `${more.includes(request.headers.host) ? "https" : "http"}://${request.headers.host}` : more.length ? `https://${more[0]}` : `http://localhost:${port}`}/door#${kind}=${token}`;
   if (accounts && (!accounts.first || isForgetful)) {
     const token = accounts.first ? await accounts.invite("reset", accounts.first.id) : await accounts.invite("first");
     await writeWhole(doorFile, `${linkTo(null, accounts.first ? "reset" : "join", token)}\n`, { mode: 0o600 });
@@ -247,12 +249,15 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     // Saying one is still there is not a move, so it may come at any time.
     if (name === "/here") { const id = which ?? await currentOf(person); if (person.isFirst && id !== null && id === telling) telemetry.here(body); return { body: {} }; }
     if (!MOVES.has(name)) throw new Fault(404, "no.thing");
+
     return { body: await (await asked(person, which)).act(name, body, zone) };
   }
 
   const json = (x) => ["application/json", JSON.stringify(x)];
   async function get(request, name, which) {
     const person = personOf(request), isFile = Object.hasOwn(FILES, name), file = async () => [name.endsWith(".js") ? "text/javascript" : name.endsWith(".json") ? "application/json" : "text/html", await readFile(join(HERE, FILES[name]))];
+    // For whatever looks after the server: it says that the game is up, and nothing else.
+    if (name === "/health") return json({ ok: true });
     if (OPEN.has(name) && (accounts || name !== "/door")) return file();
     // A page sends its reader to the door; anything else says that it is shut.
     if (!person) { if (NEEDS_STORY.has(name) || (isFile && FILES[name].endsWith(".html"))) return { to: "/door" }; throw new Fault(401, "no.door"); }
@@ -286,12 +291,16 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     try { return ["image/jpeg", await readFile(table.world.painter.file(table.faces(one.name), one.name, Boolean(face[2])))]; } catch { throw new Fault(404, "no.unpainted"); }
   }
 
+  /** How many requests that change something are being seen to. */
+  let underWay = 0;
   const server = createServer(async (request, response) => {
     const send = (status, type, body, headers = {}) => response.writeHead(status, { "content-type": type.startsWith("image") ? type : `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "SAMEORIGIN", ...headers }).end(body);
     try {
       if (!hosts.includes(request.headers.host)) throw new Fault(403, "no.stranger");
       const { pathname, searchParams } = new URL(request.url, "http://localhost"), which = searchParams.get("story") || null;
-      if (request.method === "POST") { const { body, cookie: kept } = await post(request, pathname, which, searchParams.get("zone")); return send(200, "application/json", JSON.stringify(body), kept ? { "set-cookie": kept } : {}); }
+      if (request.method === "POST" && server.isEnding) throw new Fault(503, "no.ending");
+      if (request.method === "POST") underWay++;
+      if (request.method === "POST") try { const { body, cookie: kept } = await post(request, pathname, which, searchParams.get("zone")); return send(200, "application/json", JSON.stringify(body), kept ? { "set-cookie": kept } : {}); } finally { underWay--; }
       if (request.method !== "GET") throw new Fault(405, "no.method");
       const found = await get(request, pathname, which);
       // The browser's own count of the days begins again whenever a page is opened.
@@ -304,18 +313,27 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     }
   });
   server.on("close", () => { clearInterval(sweep); for (const w of worlds.values()) w.then((x) => { x.isClosed = true; }, () => {}); if (usage.timer) usage.save().catch(() => {}); });
-  return Object.assign(server, { telemetry, isNew: Boolean(accounts) && !accounts.first, doorFile });
+  /** Takes nothing more, and waits for whatever was asked for already to be told and kept, for so long at most. */
+  const finish = async (most = 180_000) => {
+    server.isEnding = true; const until = Date.now() + most, soon = (work) => Promise.race([work, new Promise((done) => { setTimeout(done, 5000).unref(); })]);
+    while (underWay && Date.now() < until) await new Promise((done) => setTimeout(done, 100));
+    await soon(usage.save().catch(() => {}));
+    server.close(); server.closeAllConnections();
+  };
+  return Object.assign(server, { finish, telemetry, isNew: Boolean(accounts) && !accounts.first, doorFile });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const words = process.argv.slice(2), at = words.indexOf("--world"), world = at < 0 ? WORLD : words[at + 1];
   if (!/^[a-z][a-z0-9-]*$/.test(world ?? "")) throw new Error("--world needs the name of a world, as in data/<name>.world.json");
   // Each world keeps its own saves; the first one has them where they have always been.
-  const folder = world === WORLD ? join(HERE, "saves") : join(HERE, "saves", world), hosts = (process.env.WALKABLE_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean), isForgetful = words.includes("--forgotten");
+  const home = process.env.WALKABLE_SAVES || join(HERE, "saves"), folder = world === WORLD ? home : join(home, world), hosts = (process.env.WALKABLE_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean), isForgetful = words.includes("--forgotten");
   const server = await makeServer({ folder, world, hosts, isForgetful, accounts: await Accounts.open(folder), seed: Number(words.find((w) => /^\d+$/.test(w))) || SEED });
   server.listen(PORT, "127.0.0.1", () => { console.log(`http://localhost:${PORT}`); if (server.isNew || isForgetful) console.log(`the way in for the administrator is in ${server.doorFile}`); });
+  // Told to go, it lets whatever is being told come to its end first.
+  for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => server.finish().finally(() => process.exit(0)));
   if (words.includes("--telemetry-lan")) {
-    const file = join(HERE, "saves/telemetry.token");
+    const file = join(home, "telemetry.token");
     telemetryDoor(server.telemetry, await tokenIn(file)).listen(TELEMETRY_PORT, "0.0.0.0", () => console.log(`telemetry for other computers: port ${TELEMETRY_PORT}, token in ${file}`));
   }
 }
