@@ -1,7 +1,7 @@
 // Several people on one server: tests AA, AB and AC of the plan. Nobody gets in without an account, nobody reaches another's
 // story, and a shared world is found as it was on its first day.
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -34,7 +34,7 @@ const make = async (one, draft = {}) => { const d = { archetypes: ["medieval"], 
 const filesIn = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? filesIn(join(d, f)) : [join(d, f)]));
 
 test("nobody gets in without an account, and nobody reaches another's story", async (t) => {
-  const { folder, client, boss, guest, first } = await house(t), nobody = client(), PAGES = ["/", "/walk", "/stories", "/house"], DATA = ["/me.json", "/house.json", "/stories.json", "/worlds.json", "/create.json", "/telemetry", "/look.json", "/things.json", "/words", "/region", "/state", "/eye-state", "/land/0,0", "/portrait/0", "/eye/main.js", "/eye/stories.js", "/eye/house.js", "/lang/en/story.json", "/lib/three.core.js"], DEEDS = [...MOVES, "/here", "/stories/open", "/create/world", "/create/begin", "/worlds/begin", "/worlds/share", "/me/password", "/me/language", "/house/invite", "/house/reset", "/house/shut", "/house/most", "/house/seen"];
+  const { folder, port, client, boss, guest, first } = await house(t), nobody = client(), PAGES = ["/", "/walk", "/stories", "/house"], DATA = ["/me.json", "/house.json", "/stories.json", "/worlds.json", "/create.json", "/telemetry", "/look.json", "/things.json", "/words", "/region", "/state", "/eye-state", "/land/0,0", "/portrait/0", "/eye/main.js", "/eye/stories.js", "/eye/house.js", "/lang/en/story.json", "/lib/three.core.js"], DEEDS = [...MOVES, "/here", "/stories/open", "/create/world", "/create/begin", "/worlds/begin", "/worlds/share", "/me/password", "/me/language", "/house/invite", "/house/reset", "/house/shut", "/house/most", "/house/seen"];
   const shut = async (one, why) => { for (const p of PAGES) assert.deepEqual([(await one.get(p)).status, (await one.get(p)).to], [302, "/door"], `${why} ${p}`); for (const p of DATA) { const r = await one.get(p); assert.equal(r.status, 401, `${why} ${p}`); assert.deepEqual(Object.keys(JSON.parse(r.body)), ["error", "say"]); } for (const p of DEEDS) assert.equal((await one.post(p)).status, 401, `${why} ${p}`); };
   await shut(nobody, "nobody"); await shut(client("walkable=made-up"), "made up"); assert.equal((await nobody.get("/door")).status, 200);
   for (const p of ["/saves/accounts.json", "/accounts.json", "/first-door.txt", "/../serve.mjs"]) assert.notEqual((await boss.get(p)).status, 200, p);
@@ -51,6 +51,7 @@ test("nobody gets in without an account, and nobody reaches another's story", as
   }
   assert.equal(readFileSync(join(folder, "stories", story, "game.json"), "utf8"), before);
   // The house is the administrator's, and says nothing of what is told in anybody's story.
+  assert.equal((await fetch(`http://127.0.0.1:${port}/`, { headers: { cookie: ana.cookie } })).headers.get("x-frame-options"), "SAMEORIGIN");
   for (const p of ["/house", "/house.json"]) { assert.equal((await ana.get(p)).status, 404); assert.equal((await boss.get(p)).status, 200); } for (const p of ["/house/invite", "/house/reset", "/house/shut", "/house/most", "/house/seen"]) assert.equal((await ana.post(p, { id: "p1", isShut: true, most: 5 })).status, 404, p);
   const seen = await boss.json("/house.json"), hers = seen.people.find((p) => p.name === "Ana"); assert.deepEqual(Object.keys(hers).sort(), ["id", "isFirst", "isShut", "name", "stories", "used"]); assert.deepEqual(Object.keys(hers.stories[0]).sort(), ["last", "title"]); assert.doesNotMatch(JSON.stringify(seen), /Ana Paz|hash|salt/);
   // Shut out, one is out at once, and cannot come back until let in.
@@ -75,6 +76,8 @@ test("passwords: wrong ones are slowed, new ones end old sessions, and links gro
   const late = (await boss.post("/house/invite")).link.split("=")[1]; now += INVITED + 1; assert.equal((await client().post("/door/join", { token: late, name: "Late", password: PASS })).status, 403);
   // A session lasts as long as it is used.
   await ana.post("/door/in", { name: "Ana", password: PASS }); for (let i = 0; i < 3; i++) { now += SIGNED_IN - 1000; assert.equal((await ana.get("/me.json")).status, 200); } now += SIGNED_IN + 1; assert.equal((await ana.get("/me.json")).status, 401);
+  // A session is good for one password only, even if ending it was never written down.
+  const back = await ana.post("/door/in", { name: "Ana", password: PASS }), held = readFileSync(join(folder, "sessions.json"), "utf8"); assert.equal(back.status, 200); await ana.post("/me/password", { old: PASS, password: "test-pass-789" }); writeFileSync(join(folder, "sessions.json"), held); const stale = await Accounts.open(folder, { now: () => now }); assert.ok(stale.sessions.length); assert.ok(stale.sessions.filter((s) => s.id === id).every((s) => s.times !== stale.person(id).times));
   // Two who use one invitation at the same moment: one gets in.
   const accounts = await Accounts.open(folder), one = await accounts.invite("join"), both = await Promise.allSettled(["Uno", "Dos"].map((name) => accounts.join({ token: one, name, password: PASS }))); assert.deepEqual(both.map((b) => b.status).sort(), ["fulfilled", "rejected"]);
 });
@@ -110,6 +113,8 @@ test("the line lets in so many at once, and in order", async () => {
   const line = new Line(2), done = []; let busy = 0, most = 0;
   const jobs = Array.from({ length: 9 }, (_, i) => line.run(async () => { most = Math.max(most, ++busy); await new Promise((d) => setTimeout(d, 5)); busy--; done.push(i); if (i === 3) throw new Error("no"); return i; }));
   const ends = await Promise.allSettled(jobs); assert.equal(most, 2); assert.deepEqual(done, [...done].sort((a, b) => a - b)); assert.equal(ends.filter((e) => e.status === "rejected").length, 1); assert.equal(await line.run(async () => "still open"), "still open");
+  // Somebody who asks for a great deal does not keep others waiting, and has a longest line of their own.
+  const fair = new Line(1, 3), order = [], ask = (who) => fair.run(async () => { await new Promise((d) => setTimeout(d, 2)); order.push(who); }, who); const all = [ask("a"), ask("a"), ask("a"), ask("a"), ask("b"), ask("c")]; await assert.rejects(ask("a"), /full/); await Promise.all(all); assert.deepEqual(order, ["a", "a", "b", "c", "a", "a"]);
 });
 
 test("what everybody uses is counted as theirs, and heavy use is told of once", async (t) => {

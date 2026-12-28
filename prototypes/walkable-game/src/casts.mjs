@@ -59,11 +59,11 @@ export function plainFolk(g, id) {
   const { folk } = g, { ground } = g, { seed } = g.S, rng = random(seed, "folk", id), { buildings } = ground.hex(id).built, kinds = [...new Set(buildings.map((b) => b.kind))].filter((k) => folk.trades[k]), { gather } = g.story;
   // There is always somebody where people gather, even in a town with more trades than people.
   const lanes = kinds.indexOf(gather) < MOST ? kinds : [...kinds.slice(0, MOST - 1), gather];
-  const all = random(seed, "names").shuffle(["women", "men"].flatMap((sex) => folk[sex].flatMap((a) => folk.surnames.map((b) => ({ sex: sex === "women" ? "woman" : "man", name: `${a} ${b}` }))))), names = unique(all, ground.wild.cellOf(id), MOST), firsts = new Set(g.first.people.map((p) => p.name.split(" ")[0])), mine = [g.S.self, ...g.S.self.was].map((x) => x.name.toLowerCase());
-  // Only against the first town and the player: were it against whoever is about, the order of a journey would change who lives here.
-  const free = names.filter((n) => !mine.includes(n.name.toLowerCase()) && !firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0]));
+  const all = random(seed, "names").shuffle(["women", "men"].flatMap((sex) => folk[sex].flatMap((a) => folk.surnames.map((b) => ({ sex: sex === "women" ? "woman" : "man", name: `${a} ${b}` }))))), names = unique(all, ground.wild.cellOf(id), MOST), firsts = new Set(g.first.people.map((p) => p.name.split(" ")[0]));
+  // Only against the first town: were it against whoever is about, or the player, who comes here would change who lives here.
+  const free = names.filter((n) => !firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0]));
   // Where the first town has used up most first names, more are looked for, so that no trade here goes without.
-  if (free.length < Math.min(MOST, lanes.length)) for (const n of random(seed, "more names", id).shuffle(all)) { if (free.length >= Math.min(MOST, lanes.length)) break; if (!mine.includes(n.name.toLowerCase()) && !firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0])) free.push(n); }
+  if (free.length < Math.min(MOST, lanes.length)) for (const n of random(seed, "more names", id).shuffle(all)) { if (free.length >= Math.min(MOST, lanes.length)) break; if (!firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0])) free.push(n); }
   const pick = (list, i) => list[(i + rng.whole(0, list.length - 1)) % list.length], colours = Object.keys(folk.colours);
   return lanes.slice(0, Math.min(MOST, free.length)).map((kind, i) => {
     const { role, wears, hat } = folk.trades[kind], colour = pick(colours, i);
@@ -88,7 +88,9 @@ function someone(folk, { role, wears, hat }, kind, i, rng) {
 function named(g, id, people) {
   const town = g.ground.wild.townName(id), of = (name) => g.say("name.of-town", { name, town });
   // Towns run out of names as well, very far away, and then somebody goes by a third.
-  return people.map((p) => (!g.S.people[p.name] ? p : { ...p, name: [of(p.name), ...[1, 2, 3, 4, 5].map((n) => of(g.say(`self.spare-${n}`, { name: p.name })))].find((n) => !g.S.people[n]) ?? `${of(p.name)} ${id}` }));
+  // Whoever has the player's own name goes by their town's too.
+  const mine = [g.S.self, ...g.S.self.was].map((x) => x.name.toLowerCase());
+  return people.map((p) => (!g.S.people[p.name] && !mine.includes(p.name.toLowerCase()) ? p : { ...p, name: [of(p.name), ...[1, 2, 3, 4, 5].map((n) => of(g.say(`self.spare-${n}`, { name: p.name })))].find((n) => !g.S.people[n]) ?? `${of(p.name)} ${id}` }));
 }
 
 /** Gives a town its people, and everything the game keeps about each of them. There is one lost thing in a world, so nobody here seeks another. */

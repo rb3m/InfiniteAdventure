@@ -38,12 +38,13 @@ export function run(command, args, { limit = LIMIT, env = process.env } = {}) {
 
 /** Asks, and once more if what came back cannot be read, unless only one try is allowed. */
 export async function ask(text, { tries = 2 } = {}) {
+  let tokens = 0;
   for (let attempt = 1; ; attempt++) {
     const started = Date.now(), out = await run("agy", agyArgs(text));
     try {
-      const { response, usage } = JSON.parse(out);
-      return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens: usage?.total_tokens ?? 0, seconds: (Date.now() - started) / 1000, calls: attempt };
-    } catch (error) { if (attempt >= tries) { const no = message("no.answer"); throw Object.assign(new Error(String(no)), { say: no.say, calls: attempt }); } }
+      const { response, usage } = JSON.parse(out); tokens += usage?.total_tokens ?? 0;
+      return { answer: JSON.parse(response.slice(response.indexOf("{"), response.lastIndexOf("}") + 1)), tokens, seconds: (Date.now() - started) / 1000, calls: attempt };
+    } catch (error) { if (attempt >= tries) { const no = message("no.answer"); throw Object.assign(new Error(String(no)), { say: no.say, calls: attempt, tokens }); } }
   }
 }
 
@@ -119,7 +120,7 @@ Reply with ONLY JSON:
 {"needs":[{"thing":"","id":"or null"}],"can":"yes|partly|no","why":"under 15 words","telling":"","gist":"one past-tense sentence of what happened, with names the player knows","strong":[],${g.made ? '"feat":null,' : ""}${g.skills ? '"skill":null,' : ""}
 "changes":[{"do":"","id":""}]}
 "strong" lists the ids of the people who will not forget this turn as long as they live near the player: a promise, a quarrel, a kindness, an insult, a flirtation, a secret shared, a fright. Not for small talk or business; usually empty.
-${g.made ? `"feat" is null, except in the rare turn, one in hundreds, in which the player really did something so far out of the ordinary that strangers would still tell of it in years, and somebody saw it: then it is what they did in under 15 words${g.say.code === DEFAULT ? "" : " and in the language of the story"}, with {name} for the player, such as "${g.say("feat.example", { name: "{name}" })}". Never for a fight, a theft, a killing or a broken lock, which code keeps by itself.
+${g.made ? `"feat" is null, except in the rare turn, one in hundreds, in which the player really did something so far out of the ordinary that strangers would still tell of it in years, and somebody saw it: then it is what they did in under 15 words${g.say.code === DEFAULT ? "" : " and in the language of the story"}, with {name} for the player and nobody else named, such as "${g.say("feat.example", { name: "{name}" })}". Never for a fight, a theft, a killing or a broken lock, which code keeps by itself.
 ` : ""}"changes" lists only what really changed, in order; an empty list is common. Each is one of:
 open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over${named(g)}

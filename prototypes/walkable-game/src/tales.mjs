@@ -24,39 +24,39 @@ const isDear = (g, kind) => { const price = worth(g, kind); return !price || pri
 const townNear = (g, at) => castsOf(g).all.reduce((a, b) => (far(b.centre, at) < far(a.centre, at) ? b : a)).name;
 
 /** What is kept of a deed beside its event, so that it can be told again with another name in it; or nothing, if it is not worth it. */
-export function retold(g, name, words, kind = null) { return GREAT[name] && !(name === "stole" && kind && !isDear(g, kind)) ? { retold: { name, words } } : {}; }
+export function retold(g, name, words, kind = null) { return GREAT[name] && !(name === "stole" && kind && !isDear(g, kind)) ? { retold: { name, words, who: g.S.self.name } } : {}; }
 
 /**
  * Something out of the ordinary, in the game master's words, with "{name}" for whoever did it. Gives the words to keep, or null
- * if they will not do: too long, about nobody, copied from what the player typed, or giving something away that is not generally
- * known. `isLeak` says whether a text lets out a secret of the scene. Somebody has to have seen it, or it was a beast.
+ * if they will not do: too long, with words the player typed, or naming anybody at all, since what became of them is each story's
+ * own. `isLeak` says whether a text lets out a secret of the scene. Somebody has to have seen it.
  */
 export function featFrom(g, s, text, action, isLeak) {
   if (typeof text !== "string") return null;
   const said = text.replace(/\s+/g, " ").trim().replace(/\.$/, ""), others = s.people.map((id) => s.ids[id].name), bare = said.replace("{name}", "");
   if (said.length > LONGEST || said.split("{name}").length !== 2 || /[{}<>"`\n]|\b[a-z]\d+\b|https?:/i.test(bare)) return null;
   if (!others.length) return null;
-  const low = (x) => g.reads.fold(x).toLowerCase(), told = low(bare), typed = low(action).match(/[\p{L}\d]+/gu) ?? [], RUN = 6;
+  const low = (x) => g.reads.fold(x).toLowerCase(), told = low(bare), typed = low(action).match(/[\p{L}\d]+/gu) ?? [], RUN = 3;
   for (let i = 0; i + RUN <= typed.length; i++) if ((told.match(/[\p{L}\d]+/gu) ?? []).join(" ").includes(typed.slice(i, i + RUN).join(" "))) return null;
   // Sides and the lost thing are for each player to find out, and nobody of this world may die in a tale.
   if (g.data.factions.some((f) => told.includes(low(g.say.form("bare", f.name)))) || (g.thingName && told.includes(low(g.say.form("bare", g.named(g.thingName)))))) return null;
-  if (g.data.people.some((p) => !p.isRoad && g.S.people[p.name].hurt >= 4 && told.includes(low(firstName(p.name)))) || isLeak(said)) return null;
+  const words = new Set(told.match(/[\p{L}\d]+/gu) ?? []); if (g.data.people.some((p) => words.has(low(firstName(p.name))) || told.includes(low(p.name))) || isLeak(said)) return null;
   return said;
 }
 
 /** All that is worth telling elsewhere of one story, as { key, weight, min, name, text, about, at, town, seed }. */
 export function talesOf(g) {
-  const { S, story, say } = g, who = S.self.name;
+  const { S, story, say } = g;
   if (!g.made) return [];
   const deeds = S.events.filter((e) => e.who === "you" && e.retold && e.loud).map((e) => {
     // Somebody of this world who was killed is alive in every other story, so they are said to have lived through it.
     const isHere = e.about && !g.person(e.about)?.isRoad, name = e.retold.name === "killed" && isHere ? "beaten" : e.retold.name, at = g.ground.door(g.ground.building(e.building));
-    return { key: `${name}/${e.about ?? e.building}`, weight: GREAT[e.retold.name], min: e.min, text: say.fill(story.deeds[name] ?? e.text, { ...e.retold.words, you: who }), about: isHere ? e.about : null, at, town: townNear(g, at) };
+    return { key: `${name}/${e.about ?? e.building}`, weight: GREAT[e.retold.name], min: e.min, text: say.fill(story.deeds[name] ?? e.text, { ...e.retold.words, you: e.retold.who }), about: isHere ? e.about : null, at, town: townNear(g, at), name: e.retold.who };
   });
-  const feats = (S.feats ?? []).map((f) => ({ key: `feat/${f.min}`, weight: GREAT.feat, min: f.min, text: f.text.replace("{name}", who), about: null, at: f.at, town: f.town }));
+  const feats = (S.feats ?? []).map((f) => ({ key: `feat/${f.min}`, weight: GREAT.feat, min: f.min, text: f.text.replace("{name}", f.who), about: null, at: f.at, town: f.town, name: f.who }));
   // One of each kind for each person or house, and only the greatest of all.
   const all = [...deeds, ...feats].sort((a, b) => b.weight - a.weight || b.min - a.min);
-  return all.filter((t, i) => all.findIndex((x) => x.key === t.key) === i).slice(0, KEPT).map((t) => ({ ...t, name: who, seed: S.seed }));
+  return all.filter((t, i) => all.findIndex((x) => x.key === t.key) === i).slice(0, KEPT).map((t) => ({ ...t, seed: S.seed }));
 }
 
 /** What a story begins with, out of all the tales of its world: the greatest first, no two alike, and not all of them one person's. */
@@ -91,6 +91,8 @@ export function hearTales(g, telling) {
   const said = g.reads.fold(telling).toLowerCase();
   g.S.tales = g.S.tales?.map((t) => {
     if (t.heard !== null || !said.includes(g.reads.fold(t.name).toLowerCase()) || g.S.self.name === t.name) return t;
-    g.note("told", g.say("journal.tale", { text: t.text, town: t.town })); return { ...t, heard: g.S.min };
+    // The player may be talking to the very one it happened to, without knowing their name yet.
+    const text = t.about && !g.S.known.people.includes(t.about) ? t.text.replace(t.about, g.say("tale.somebody")) : t.text;
+    g.note("told", g.say("journal.tale", { text, town: t.town })); return { ...t, heard: g.S.min };
   });
 }

@@ -50,6 +50,7 @@
  "search.room": "el suelo y las paredes",
  "journal.says": "{who} dice: {text}",
  "journal.tale": "Cuentan de alguien que pasó antes que tú, en {town} o cerca: {text}",
+ "tale.somebody": "alguien",
  "feat.example": "{name} sacó del agua a la hija del molinero en plena crecida",
  "journal.noise-inside": "Ruido en algún lugar del edificio: {noise}",
  "journal.noise": "Ruido del lado de {place:the}: {noise}",

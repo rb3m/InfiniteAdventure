@@ -52,7 +52,7 @@ const OPEN = new Set(["/door", "/eye/door.js", "/lang/languages.json", "/lang/wo
 const NEEDS_STORY = new Set(["/", "/walk"]);
 const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 6873, TELEMETRY_PORT = 6876, MOST_BODY = 8192, SEED = 10001, WORLD = "alderweir";
 /** How many calls to the game master, and how many pictures, may be under way at once for everybody together. */
-const CALLS = Number(process.env.WALKABLE_CALLS) || 2, PICTURES = 2;
+const CALLS = Number(process.env.WALKABLE_CALLS) || 2, PICTURES = 2, WAITING = 4;
 /** A story nobody has touched for so long is put away, and read again when somebody comes back to it. */
 const LEFT = 30 * 60_000, SWEEP = 5 * 60_000, COOKIE = "walkable";
 const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8"));
@@ -83,12 +83,12 @@ const ALONE = { id: null, name: null, isAdmin: true, isFirst: true };
  */
 export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, port = PORT, ask: master = askMaster, painter: given, world = WORLD, parts: ready, hasTowns = true, accounts = null, hosts: more = [], isForgetful = false } = {}) {
   const stories = new Stories(folder), hosts = [`localhost:${port}`, `127.0.0.1:${port}`, ...more], origins = [...hosts.map((h) => `http://${h}`), ...more.map((h) => `https://${h}`)];
-  const usage = await Usage.open(folder), calls = new Line(CALLS), pictures = new Line(PICTURES);
+  const usage = await Usage.open(folder), calls = new Line(CALLS, WAITING), pictures = new Line(PICTURES);
 
   /** The game master, for one person: they wait their turn, and what they use is counted as theirs. */
   const askerFor = (person) => (text, options) => calls.run(async () => {
-    try { const told = await master(text, options); usage.add(person.id, { calls: told.calls ?? 1, tokens: told.tokens ?? 0 }); return told; } catch (error) { usage.add(person.id, { calls: error.calls ?? 1 }); throw error; }
-  });
+    try { const told = await master(text, options); usage.add(person.id, { calls: told.calls ?? 1, tokens: told.tokens ?? 0 }); return told; } catch (error) { usage.add(person.id, { calls: error.calls ?? 1, tokens: error.tokens ?? 0 }); throw error; }
+  }, person.id, () => new Fault(429, "no.line"));
 
   // --- Stories and worlds -------------------------------------------------------------------------------------------------
   /** Everything that is open, by name: what is being read counts already, so that nothing is ever open twice. */
@@ -102,10 +102,10 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   /** Where somebody's own things are kept. The first administrator's are where they were when there was only one player. */
   const deskOf = (person) => (person.isFirst ? folder : join(folder, "desks", person.id));
 
-  async function readTable(person, id) {
-    const parts = id === FIRST ? ready ?? await content(world, seed) : await stories.world(id), home = await stories.homeOf(id);
-    const place = await once(worlds, home, () => World.open(home, given ?? new Painter(join(home, "portraits"), { style: parts.story.style, work: (prompt, to, from, by) => pictures.run(() => { usage.add(by, { pictures: 1 }); return paint(prompt, to, from); }) })));
-    const table = await Table.open({ id, home: stories.folderOf(id), parts, world: place, seed, stories, hasTowns, isQuiet: (await linkOf(id)).isQuiet, ask: askerFor(person), want: (one, number, isHurt) => place.painter.want(one, number, isHurt, person.id), moved: (name) => { if (telling === id) telemetry.update(table.shown.map, name); } });
+  async function readTable(person, id, fresh = null) {
+    const parts = fresh ?? (id === FIRST ? ready ?? await content(world, seed) : await stories.world(id)), home = await stories.homeOf(id);
+    const place = await once(worlds, home, () => World.open(home, given ?? new Painter(join(home, "portraits"), { style: parts.story.style, work: (prompt, to, from, by) => pictures.run(() => { usage.add(by, { pictures: 1 }); return paint(prompt, to, from); }, by) })));
+    const table = await Table.open({ id, home: stories.folderOf(id), parts, world: place, seed, stories, hasTowns, isQuiet: (await linkOf(id)).isQuiet, isShared: Boolean((await linkOf(id)).world), ask: askerFor(person), want: (one, number, isHurt) => place.painter.want(one, number, isHurt, person.id), moved: (name) => { if (telling === id) telemetry.update(table.shown.map, name); } });
     return table;
   }
   async function tableOf(person, id) {
@@ -124,7 +124,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   /** Makes a story the one somebody has open. It has a save of its own before it is, and becomes that in one stroke. */
   async function choose(person, id) {
     const table = await tableOf(person, id);
-    if (table.isNew) { await table.save(); table.isNew = false; }
+    await table.keepFirst();
     await stories.choose(id, deskOf(person)); current.set(person.id, id);
     if (person.isFirst) follow(table);
     await stories.note(id, table.about()).catch((error) => console.error(error));
@@ -153,8 +153,9 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function begin(person, worldId, basis, draft) {
     const whole = await makerFor(person).finish(draft, basis), wrong = worldFaults(whole);
     if (wrong.length) { console.error(wrong); throw new Fault(500, "no.world-broke"); }
-    const id = await stories.add(whole, { owner: person.id, world: worldId });
-    try { await choose(person, id); } catch (error) { tables.delete(id); await stories.drop(id).catch(() => {}); throw error; }
+    const id = await stories.reserve({ owner: person.id, world: worldId });
+    // Nobody can find it until its first save is written.
+    try { const table = await readTable(person, id, whole); await table.keepFirst(); await stories.publish(id, whole); tables.set(id, Promise.resolve(table)); await choose(person, id); } catch (error) { tables.delete(id); await stories.drop(id).catch(() => {}); throw error; }
     return id;
   }
 
@@ -169,7 +170,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     // Only a story in a world of its own folder has others to be heard of in.
     "/stories/quiet": async (person, { id, isQuiet }) => {
       const table = await tableOf(person, typeof id === "string" ? id : ""), link = await linkOf(id); if (!link.world || typeof isQuiet !== "boolean") throw new Fault(404, "no.story");
-      link.isQuiet = isQuiet; await stories.link(id, link); await table.keepQuiet(isQuiet); return {};
+      await stories.link(id, { ...link, isQuiet }); link.isQuiet = isQuiet; await table.keepQuiet(isQuiet); return {};
     },
     // A page says which world it is looking at, by its key: another may have been made since, in another tab.
     "/create/world": (person, { draft, key }) => alone(person, async (bench) => { await keepMaking(bench, { ...(await makerFor(person).draw(draft, bench.making && bench.making.key === key ? bench.making : null)), key: randomUUID() }); return shownMaking(bench); }),
@@ -277,19 +278,21 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (hex) { const l = land(game, `${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return json(l); }
     const one = game.personAt(+face[1]);
     // Only faces the player has met; asking for another is the same as asking for nothing.
-    if (!one || !game.S.met.includes(one.name)) throw new Fault(404, "no.thing");
-    try { return ["image/jpeg", await readFile(table.world.painter.file(game.seed, one.name, Boolean(face[2])))]; } catch { throw new Fault(404, "no.unpainted"); }
+    if (!one || !game.S.met.includes(one.name) || (face[2] && !game.S.people[one.name].hurt)) throw new Fault(404, "no.thing");
+    try { return ["image/jpeg", await readFile(table.world.painter.file(table.faces(one.name), one.name, Boolean(face[2])))]; } catch { throw new Fault(404, "no.unpainted"); }
   }
 
   const server = createServer(async (request, response) => {
-    const send = (status, type, body, headers = {}) => response.writeHead(status, { "content-type": type.startsWith("image") ? type : `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", ...headers }).end(body);
+    const send = (status, type, body, headers = {}) => response.writeHead(status, { "content-type": type.startsWith("image") ? type : `${type}; charset=utf-8`, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "SAMEORIGIN", ...headers }).end(body);
     try {
       if (!hosts.includes(request.headers.host)) throw new Fault(403, "no.stranger");
       const { pathname, searchParams } = new URL(request.url, "http://localhost"), which = searchParams.get("story") || null;
       if (request.method === "POST") { const { body, cookie: kept } = await post(request, pathname, which); return send(200, "application/json", JSON.stringify(body), kept ? { "set-cookie": kept } : {}); }
       if (request.method !== "GET") throw new Fault(405, "no.method");
       const found = await get(request, pathname, which);
-      return found.to ? send(302, "text/plain", "", { location: found.to }) : send(200, ...found);
+      // The browser's own count of the days begins again whenever a page is opened.
+      const token = accounts && found[0] === "text/html" && personOf(request) ? { "set-cookie": cookie(request, tokenOf(request)) } : {};
+      return found.to ? send(302, "text/plain", "", { location: found.to }) : send(200, ...found, token);
     } catch (error) {
       if (!(error instanceof Fault) && !(error instanceof Refusal)) console.error(error);
       const status = error.status ?? (error instanceof Refusal ? 422 : 500);

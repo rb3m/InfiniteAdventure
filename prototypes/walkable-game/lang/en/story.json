@@ -50,6 +50,7 @@
  "search.room": "the floor and walls",
  "journal.says": "{who} says: {text}",
  "journal.tale": "They tell of somebody who came before you, in or near {town}: {text}",
+ "tale.somebody": "somebody",
  "feat.example": "{name} pulled the miller's daughter out of the flooded race",
  "journal.noise-inside": "Noise from somewhere in the building: {noise}",
  "journal.noise": "Noise from the direction of {place:the}: {noise}",

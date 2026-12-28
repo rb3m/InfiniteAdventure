@@ -45,8 +45,8 @@ function deed(g, s, text, isLoud, about = null, more = {}) {
   const near = g.ground.around(s.at).buildings, b = s.building ?? (near.length ? near : g.ground.buildings).reduce((x, y) => (far(x.at, s.at) < far(y.at, s.at) ? x : y));
   record(g, { who: "you", kind: "deed", text, loud: isLoud, about, building: b.id, faction: null, ...more });
 }
-/** The same for a deed by its name, which may be told again in another story. `kind` is what was taken, if anything was. */
-function doneBy(g, s, name, words, about = null, kind = null) { deed(g, s, g.say.fill(g.story.deeds[name] ?? PICKED, { you: g.called, ...words }), true, about, retold(g, name, words, kind)); }
+/** The same for a deed by its name, which may be told again in another story. `kind` is what was taken, if anything was. What nobody saw is told nowhere else. */
+function doneBy(g, s, name, words, about = null, kind = null) { deed(g, s, g.say.fill(g.story.deeds[name] ?? PICKED, { you: g.called, ...words }), true, about, about || watchers(g, s).length ? retold(g, name, words, kind) : {}); }
 
 /** Those who are here and awake to see what the player does. */
 const watchers = (g, s) => s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3);
