@@ -136,9 +136,9 @@ export class Table {
 
   /** One move, and all of it or nothing: if it cannot be kept, the game in memory goes back too. */
   async act(name, body, zone = null) {
+    if (this.isBusy) throw new Fault(409, "no.busy");
     // A page still showing another place would do there what it means to do here.
     if (zone !== null && zone !== zoneOf(this.game.S)) throw new Fault(409, "no.moved");
-    if (this.isBusy) throw new Fault(409, "no.busy");
     this.isBusy = true; this.last = Date.now();
     const before = { game: this.game, S: this.game.S, past: this.game.past }, was = zoneOf(this.game.S);
     try {

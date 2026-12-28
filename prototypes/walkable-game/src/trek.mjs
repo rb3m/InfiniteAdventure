@@ -151,6 +151,8 @@ function arrive(g, told) { const { to, day } = g.S.trek; land(g, to); g.note("do
 /** They can go no further, and somebody or something sees to it that this is not the end: with less than they had, and wherever it happens to be. */
 export function rescue(g, told = []) {
   const { S } = g, { from, to, day } = S.trek, rng = random(S.seed, "rescue", day, S.turn), end = rng() < FOUND_THERE ? to : from, kept = S.carried.filter((k) => k === g.story.money || isKept(g, k) || rng() < 0.5), lost = S.carried.length - kept.length;
+  // A gift that is gone is no longer one: another like it may be bought and sold.
+  const count = (list, k) => list.filter((x) => x === k).length; S.given = (S.given ?? []).filter((k, i, all) => count(all.slice(0, i + 1), k) <= count(kept, k));
   S.carried = kept; S.held = null; S.coins = Math.round((S.coins ?? 0) * 0.5); S.wounds = 2; S.foe = null; S.min += DAY * rng.whole(1, 3); const { kind } = g.homeWide;
   land(g, end); g.note("done", g.say("trek.journal-lost", { name: g.homeWide.name, place: nameOf(g, end) })); g.asides.push([...told, g.say(`trek.rescue-${kind}`, { name: g.homeWide.name, place: nameOf(g, end) }), g.say(lost ? "trek.lost-some" : "trek.lost-none")].join(" "));
 }

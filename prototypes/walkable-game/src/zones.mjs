@@ -50,7 +50,7 @@ export function cross(g, to, { hours }) {
   const was = g.S, from = zoneOf(was), left = Object.fromEntries(STAYS.filter((k) => was[k] !== undefined).map((k) => [k, was[k]])), goes = Object.fromEntries(Object.entries(was).filter(([k]) => !STAYS.includes(k) && k !== "away" && k !== "zone")), min = was.min + hours * 60, purse = g.story.money;
   const away = { ...was.away, [from]: { ...left, left: was.min } }, back = away[to]; delete away[to];
   if (back) {
-    const { left: since, ...kept } = back, missed = Math.min(min - since, MOST_MISSED);
+    const { left: since, given: _, ...kept } = back, missed = Math.min(min - since, MOST_MISSED);
     g.S = { ...goes, ...structuredClone(kept), zone: to, away, coming: null, sent: null, pending: [], foe: null, isPlaying: false, min: min - missed };
     // They were at it all the while, and nobody was there to hear of it.
     const { wounds } = goes; advance(g, missed); Object.assign(g.S, { min, wounds, isPlaying: true, pending: [] });
