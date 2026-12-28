@@ -62,7 +62,7 @@ function onlyEnglish() {
   const own = new Set([...pairs.flatMap(([, v]) => words(v)), ...boxes.flatMap((b) => words(JSON.stringify([b.towns, b.houses, b.people, b.story, b.coin] ?? "")))]);
   return new Set(["the", "with", "you", "and", "from", "somebody", ...pairs.flatMap(([k]) => words(k))].filter((w) => !own.has(w)));
 }
-const kinds = [["old-country", "frontier"], ["medieval", "mesoamerica"], ["future-west", "victorian"], ["steampunk", "other-history"]];
+const kinds = [["old-country", "frontier"], ["medieval", "mesoamerica"], ["future-west", "victorian"], ["steampunk", "other-history"], ["station", "refuge"]];
 for (const pair of kinds) test(`nothing the player reads is left in English: ${pair.join(" and ")}`, async () => {
   const english = onlyEnglish();
   for (const id of pair) {

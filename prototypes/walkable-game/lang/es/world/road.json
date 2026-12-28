@@ -24,7 +24,15 @@
    "navvy": "un peón del ferrocarril",
    "gate squatter": "un ocupante de portones",
    "gentleman of the road": "un señorito de los caminos",
-   "street preacher": "un predicador callejero"
+   "street preacher": "un predicador callejero",
+   "unlicensed loader": "un cargador sin permiso",
+   "off-shift ticket runner": "un boletero fuera de turno",
+   "errand buyer": "un comprador de mandados",
+   "back-lane grabber": "un asaltante de pasillo",
+   "chain toller": "un cobrador de paso",
+   "lost wick carrier": "un repartidor de mechas perdido",
+   "upper-way seeker": "un buscador del camino de arriba",
+   "side cut rover": "un merodeador de los ramales"
   },
   "beasts": {
    "stray dog": "un perro callejero",
@@ -38,7 +46,19 @@
    "feral guard dog": "un perro guardián asilvestrado",
    "stray security drone": "un dron de seguridad extraviado",
    "loose mastiff": "un mastín suelto",
-   "escaped bullock": "un novillo escapado"
+   "escaped bullock": "un novillo escapado",
+   "galley cat": "un gato de cocina",
+   "service inspection drone": "un dron de inspección",
+   "white tunnel rat": "una rata blanca de túnel",
+   "loose saltlick buck": "un macho cabrío suelto"
+  },
+  "clothes": {
+   "{colour} canvas vest": "un chaleco de lona {colour}",
+   "{colour} jacket with a stitched number": "una chamarra con número bordado {colour}",
+   "wide-brimmed hat": "un sombrero de ala ancha",
+   "grey scarf wrapped over the hair": "una pañoleta gris en el cabello",
+   "grey cloth cap": "una gorra gris de tela",
+   "{colour} wool jacket": "una chamarra de lana {colour}"
   }
  },
  "women": {
@@ -65,7 +85,15 @@
   "navvy": "una peona del ferrocarril",
   "gate squatter": "una ocupante de portones",
   "gentleman of the road": "una señorita de los caminos",
-  "street preacher": "una predicadora callejera"
+  "street preacher": "una predicadora callejera",
+  "unlicensed loader": "una cargadora sin permiso",
+  "off-shift ticket runner": "una boletera fuera de turno",
+  "errand buyer": "una compradora de mandados",
+  "back-lane grabber": "una asaltante de pasillo",
+  "chain toller": "una cobradora de paso",
+  "lost wick carrier": "una repartidora de mechas perdida",
+  "upper-way seeker": "una buscadora del camino de arriba",
+  "side cut rover": "una merodeadora de los ramales"
  },
  "texts": {
   "road": {
@@ -104,7 +132,19 @@
    "bows from the far side of the way": "saluda con una reverencia desde el otro lado del camino",
    "preaches to a hedge": "le predica a un seto",
    "trails a broken chain along the way": "arrastra una cadena rota por el camino",
-   "stands steaming in the middle of the way": "echa vaho a mitad del camino"
+   "stands steaming in the middle of the way": "echa vaho a mitad del camino",
+   "parks an empty trolley across the yellow line": "atraviesa un carrito vacío sobre la línea amarilla",
+   "sits on a folding stool and rubs both heels": "se frota los talones en un banquillo plegable",
+   "holds a list up close to a strip lamp": "acerca una lista a una lámpara de tira",
+   "leans in a recess beside a flickering strip": "se recarga en un nicho junto a una lámpara que parpadea",
+   "puts one paw on a warm plate and draws it back": "pone una pata en una placa tibia y la quita",
+   "hovers by a pipe joint and turns its inspection lamp towards the way": "flota junto a una unión de tubos y voltea su lámpara hacia el paso",
+   "sits by a rope laid across the passage": "cuida una cuerda atravesada en el paso",
+   "tries a cold wick with fingers stained black": "prueba una mecha fría con los dedos manchados de negro",
+   "taps the joints in a wall and listens": "golpea las juntas de una pared y escucha",
+   "waits where a prop breaks the light": "espera donde un puntal corta la luz",
+   "sniffs along the paving with its tail trailing in the dust": "olfatea el piso y arrastra la cola por el polvo",
+   "strikes a hoof against the wall and lowers its horns": "golpea la pared con la pezuña y baja los cuernos"
   }
  }
 }
