@@ -1,7 +1,7 @@
 // The fixed world, from test E's builder, and questions about it. Nothing here changes during play.
 import { distance, segments, segmentsCross, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
 import { Heights } from "./heights.mjs";
-import { CHANNEL, Hollow } from "./hollow.mjs";
+import { CHANNEL, Deck, Hollow } from "./hollow.mjs";
 import { inside } from "../../walkable-tests/world/src/inside.js";
 import { World } from "../../walkable-tests/world/src/world.js";
 
@@ -44,7 +44,10 @@ export class Ground {
     this.heights = new Heights(this);
     this.byId = new Map(this.buildings.map((b) => [b.id, b]));
     this.insides = new Map(); this.surroundings = new Map();
-    if (this.closed) {
+    // Where nobody lives there is neither road nor brook, and no way on but a day at a time.
+    this.isWide = Boolean(recipe.region.isWide);
+    if (this.isWide) { this.wild.isShut = true; this.creek = []; this.streams = []; this.halls = this.ways; this.ways = []; }
+    if (this.closed?.isAfloat) { this.hollow = new Deck(); for (const h of this.hexes) h.built.scatter = []; } else if (this.closed) {
       this.wild.isShut = true; this.hollow = new Hollow(this, this.closed);
       for (const h of this.hexes) h.built.scatter = h.built.scatter.filter((x) => this.hollow.at(x.at) < -x.r - 0.8);
     }
@@ -99,13 +102,14 @@ export class Ground {
   door(b) { return worldOf(b, [b.front.x, -2.5]); }
   hexAt(p) { return this.hex(hexOf(p).join()); }
   /** There is land or water everywhere. This only keeps out what is no place at all. */
-  isInRegion(p) { return p.every((v) => Math.abs(v) < WORLD) && (!this.hollow || this.hollow.at(p) < 0); }
+  isInRegion(p) { return p.every((v) => Math.abs(v) < WORLD) && (!this.hollow || this.hollow.at(p) < 0) && (!this.isWide || this.closed || this.wild.outBy(p) < 0); }
 
   /** Everywhere indoors that something is, or could be, hidden. */
   hidingPlaces() { return this.buildings.flatMap((b) => this.rooms(b).flatMap((r) => r.hidden.map((h) => ({ room: r.id, building: b.id, ...h })))); }
 
   /** The nearest stretch of creek: how far off its edge is, and where. */
   nearestWater(p) {
+    if (this.closed?.isAfloat) return { away: Math.max(0, -this.hollow.at(p)), width: Infinity, at: p, kind: "sea" };
     const { creek, plans } = this.around(p);
     let best = null;
     for (const c of creek) {
@@ -134,6 +138,7 @@ export class Ground {
   /** Where somebody who heads for a point ends up: the nearest spot that is not in a wall or the creek. */
   settle(p) {
     if (this.isClear(p) && this.isInRegion(p)) return p;
+    if (this.closed?.isAfloat) return this.hollow.nearest(p);
     const within = this.around(p).buildings.find((x) => toBox(x, p) < 0.5);
     if (within && this.isClear(this.door(within))) return this.door(within);
     for (let r = 1; r < (this.closed ? 400 : 80); r += 1.5) for (let k = 0; k < 16; k++) {

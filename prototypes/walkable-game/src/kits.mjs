@@ -74,6 +74,7 @@ export function compose({ kit: base, mix = {}, also = [], ...own }) {
     look: { ...without(land.look, "street"), ...(houses.look.street ? { street: houses.look.street } : {}), buildings: union((k) => k.look.buildings), cloth: union((k) => k.look.cloth) }, things,
     // Who is met on the way are the houses' people and those whose clothes are worn; what is met is the land's.
     ...(houses.passage && town.some((b) => b.kind === houses.passage.at) ? { passage: { at: houses.passage.at, by: houses.passage.by } } : {}),
+    ...(houses.passage?.wide ? { wideWords: read("data/wides.json")[houses.passage.wide] } : {}),
     road: { folk: [...new Map([houses, clothes].flatMap((k) => k.road.folk).map((x) => [x.role, x])).values()], beasts: land.road.beasts },
   };
   parts.story.robbery = { ...parts.story.robbery, who: joined(...all.map((k) => k.words.robbers)) };

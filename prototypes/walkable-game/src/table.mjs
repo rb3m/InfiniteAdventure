@@ -6,6 +6,7 @@ import { wakeTowns } from "./factions.mjs";
 import { Fault } from "./fault.mjs";
 import { Game } from "./game.mjs";
 import { orNull, writeWhole } from "./stories.mjs";
+import { crossingHere } from "./trek.mjs";
 import { HOME_ZONE, passagesHere, zoneOf } from "./zones.mjs";
 import { chosen, talesOf } from "./tales.mjs";
 import { townWanted } from "./towns.mjs";
@@ -44,6 +45,10 @@ const ACTIONS = (t) => ({
   "/stats": ({ stats }) => { t.game.choose(stats); },
   "/search": async ({ piece }) => { await t.game.search(named(piece)); },
   "/board": async ({ to, how }) => { await t.ready(named(to)); await t.game.board(to, how ?? "pay"); return () => t.arrived(); },
+  "/fit": async ({ means }) => { await t.game.fitOut(means); },
+  "/stock": async ({ days }) => { await t.game.stockUp(days); },
+  "/set-out": async () => { const to = crossingHere(t.game, t.game.S.node.room ? t.game.ground.building(t.game.S.node.room) : null)?.to; if (to) await t.ready(to, true); await t.game.setOut(); return () => t.arrived(); },
+  "/trek": async ({ pace, ration, isBack }) => { await t.game.trek({ pace, ration, isBack }); return () => t.arrived(); },
   "/wait": async ({ until }) => { await t.game.wait(until); },
   "/undo": () => { t.game.undo(); },
   "/new": async ({ seed: wanted }) => {
@@ -69,6 +74,8 @@ export class Table {
     const saved = await readFile(join(home, "game.json"), "utf8").then(JSON.parse, orNull), number = saved?.S?.seed ?? parts.made?.seed ?? seed;
     // Every place the story has been to, whatever it stands in now: a move may be taken back.
     const been = new Set([saved?.S, ...(saved?.past ?? [])].filter(Boolean).flatMap((S) => [zoneOf(S), ...Object.keys(S.away ?? {})])), zones = {}; been.delete(HOME_ZONE);
+    // Whoever is on the way to one needs it there when they arrive.
+    for (const S of [saved?.S, ...(saved?.past ?? [])]) for (const id of [S?.trek?.to, S?.trek?.from]) if (id) been.add(id); been.delete(HOME_ZONE);
     for (const z of parts.passages ?? []) if (been.has(z.id)) zones[z.id] = { parts: await world.zone(z), seed: z.seed, towns: world.townsOf(z.seed) };
     const first = saved?.S?.away?.[HOME_ZONE]?.seed ?? number;
     return new Table({ ...more, id, home, first: parts, world, isNew: !saved, game: new Game(parts, first, saved, world.townsOf(first), zones) });
@@ -80,9 +87,9 @@ export class Table {
   /** The place the player is in, as it was made. */
   get parts() { return this.game.parts; }
   /** Sees to it that a place one could go to from here is there to be gone to. */
-  async ready(to) {
+  async ready(to, isAlone = false) {
     const { game } = this, z = game.zones.find((x) => x.id === to), b = game.S.node.room && game.ground.building(game.S.node.room);
-    if (!z || game.hasZone(to) || !passagesHere(game, b).some((p) => p.id === to)) return;
+    if (!z || game.hasZone(to) || !(isAlone || passagesHere(game, b).some((p) => p.id === to))) return;
     game.addZone(to, await this.world.zone(z, () => this.maker.place(z, this.first)), z.seed, this.world.townsOf(z.seed));
   }
   /** Whoever comes somewhere for the first time may hear of others there too. */

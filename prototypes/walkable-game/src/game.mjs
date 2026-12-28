@@ -15,6 +15,7 @@ import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { Routes } from "./routes.mjs";
+import { crossingHere, fit, rescue, setOut, stock, trekOn, WIDE, wideParts } from "./trek.mjs";
 import { cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
@@ -50,6 +51,9 @@ export class Game {
     /** Where one can go from here, and what the first place is called. */
     this.zones = content.passages ?? []; this.homeName = content.recipe.region.name;
     this.homeNames = content.language?.names ?? {};
+    /** The great empty stretch of this world, and the words for it. It is a place of its own, in which nobody lives. */
+    this.homeWide = content.wide ?? null; this.homeWords = content.wideWords ?? null;
+    if (this.homeWide) this.addZone(WIDE, wideParts(content), this.homeWide.seed);
     for (const [id, z] of Object.entries(zones)) this.addZone(id, z.parts, z.seed, z.towns);
     // The first place is of the land the story began on, whatever one a save stands in now.
     const first = S && zoneOf(S) !== HOME_ZONE ? S.away[HOME_ZONE] : S;
@@ -179,6 +183,13 @@ export class Game {
     if (b) this.arrive({ room: this.ground.hall(b).id }, 0);
     return S;
   }
+
+  /** Making ready for a crossing of one's own, setting out, and each day of it. Every one of them gives the name of a refusal, or nothing. */
+  #crossing(work) { return this.attempt(() => { const { S } = this; if (S.foe) throw new Refusal("no.foe-here"); if (S.wounds >= 3) throw new Refusal("no.walk-wounds"); const no = work(); if (no) throw new Refusal(no); }); }
+  fitOut(means) { return this.#crossing(() => (!crossingHere(this, this.S.node.room ? this.ground.building(this.S.node.room) : null) ? "no.trek-here" : typeof means === "string" && fit(this, means, "buy") ? "no.money-for-that" : typeof means === "string" ? null : "no.trek-here")); }
+  stockUp(days) { return this.#crossing(() => stock(this, days)); }
+  setOut() { return this.#crossing(() => setOut(this)); }
+  trek(how) { return this.#crossing(() => trekOn(this, how)); }
 
   /** Aboard, and away. The terms were settled by paying what is asked, or by what the player was last asked about. */
   board(to, how = "pay") {
@@ -637,7 +648,7 @@ export class Game {
 
   wait(until) {
     return this.attempt(() => {
-      if (this.S.foe) throw new Refusal("no.foe-here");
+      if (this.S.foe) throw new Refusal("no.foe-here"); if (this.S.trek && until !== "hour") throw new Refusal("no.trek-wait");
       const { reason } = applyAll(this, scene(this), [{ do: "wait", until }]);
       if (reason) throw new Refusal("no.wait-what");
     });
@@ -646,7 +657,7 @@ export class Game {
   /** Whether something here ought to be told without the player having to speak first. */
   hasNews() { return scene(this).news.length > 0; }
 
-  weather() { const list = this.life.weather; return list[random(this.S.seed, "weather", Math.floor(this.S.min / 360)).whole(0, list.length - 1)]; }
+  weather() { const list = this.life.weather; if (this.S.trek) return list[{ dull: 0, fair: 1, foul: 2 }[this.S.trek.sky ?? "fair"]]; return list[random(this.S.seed, "weather", Math.floor(this.S.min / 360)).whole(0, list.length - 1)]; }
 
   /**
    * One told turn. `ask` calls the game master; it is replaced in tests. Words the player reads are always
@@ -721,6 +732,8 @@ export class Game {
 
   /** The player is down. Only a robber takes anything from them: `foe` is whoever it was, if they are not fighting any more. */
   carriedHome(foe = this.S.foe) {
+    // Out in the emptiness there is no inn to wake up in.
+    if (this.S.trek) { if (foe?.isRobber) rob(this, foe.who); return rescue(this); }
     const taken = foe?.isRobber ? rob(this, foe.who) : [];
     // Whoever did this has had what they came for, and so have those who sent them.
     if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, this.say("why.beaten")); }

@@ -14,6 +14,7 @@ import { folkNear, townAt } from "./casts.mjs";
 import { makingLines } from "./making.mjs";
 import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { taleLines } from "./tales.mjs";
+import { crossingHere, trekLines } from "./trek.mjs";
 import { passagesHere, termsOf } from "./zones.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
@@ -149,8 +150,8 @@ function outScene(g, s) {
   // What a hill hides is not in sight, so nothing is said of it.
   const isSeen = (p, high) => ground.heights.sees(at, p, high);
   s.at = at; s.hex = hex; s.place = place;
-  s.about = `${ground.closed ? 'In the halls and passages of a closed place, under one roof with solid wall all round. There is no sky, sun, moon or weather here but the air and the lamps, and "outdoors" below means these halls: ' : "Outdoors, "}in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}${outlying(g, at)}`;
-  s.title = place ? g.say("place.place", { place: g.named(place.kind) }) : g.say(ground.closed ? "place.hall" : "place.open", { ground: kind.name });
+  s.about = `${ground.closed?.isAfloat ? "On a small deck with water all round, " : ground.closed ? 'In the halls and passages of a closed place, under one roof with solid wall all round. There is no sky, sun, moon or weather here but the air and the lamps, and "outdoors" below means these halls: ' : "Outdoors, "}in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}${outlying(g, at)}`;
+  s.title = place ? g.say("place.place", { place: g.named(place.kind) }) : g.say(ground.isWide ? "place.wide" : ground.closed ? "place.hall" : "place.open", { ground: kind.name });
   const near = hex.built.scatter.filter((x) => far(x.at, at) < 30), n = (k) => near.filter((x) => x.kind === k).length;
   const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${s.put("f", { cls: "fixture", kind: c === 1 ? one : many })}: ${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
   s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");
@@ -327,14 +328,23 @@ function passageLines(g, s) {
   });
 }
 
+/** What could be had for a crossing of one's own, and what the dice say of getting it without paying. */
+function crossingLines(g, s) {
+  const c = crossingHere(g, s.indoors ? s.building : null); if (!c) return [];
+  const { charm, might, guile } = s.rolls, has = s.people.length > 0, own = c.means.find((m) => m.id === c.gear.means);
+  return [`Beyond lies ${c.name}: about ${c.days} days across to ${c.place}, with nobody living there. People go with somebody who knows the way, if they are wise. The player has ${own ? own.name : "nothing to cross by"} and food for ${c.gear.food} days`,
+    ...c.means.filter((m) => !m.isBare && m.id !== c.gear.means).map((m) => { const id = s.put("v", { cls: "means", means: m.id, name: m.name }); return m.isBuilt ? `${id}: ${m.name}, which could be built here in half a day out of what lies about: ${might.normal ? "it holds (build)" : "it falls apart"}` : `${id}: ${m.name}, for ${pence(g, m.price)}. If they beg for it: ${has && charm.hard ? "somebody lets them have it (beg)" : "nobody gives one away"}. If they try to steal it: ${guile.hard ? "they could (steal)" : "they are caught at it"}`; })];
+}
+
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
-  const { S } = g, c = clock(S.min), tales = taleLines(g, s), passages = passageLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
+  const { S } = g, c = clock(S.min), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
   return [
     `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
     list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before)`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
+    ...(g.S.trek ? [list("THE CROSSING", trekLines(g), "")] : []), ...(alone.length ? [list("CROSSING ON ONE'S OWN (fit, when the player begs for one of these, steals it or builds it; buying one and setting out are done on the page)", alone, "")] : []),
     ...(passages.length ? [list("PASSAGES FROM HERE (board, when the player says that they are going; they are asked before it leaves, so tell only what is said about it, and never of leaving or arriving)", passages, "")] : []),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
     list(g.choice?.heading ?? "FACTIONS THE PLAYER KNOWS OF", s.factions, "none yet"),

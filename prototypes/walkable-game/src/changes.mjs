@@ -14,6 +14,7 @@ import { callIt, improvise, isUnnamed, make, order, skillUsed } from "./making.m
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
 import { retold } from "./tales.mjs";
+import { fit } from "./trek.mjs";
 import { passagesHere, termsOf } from "./zones.mjs";
 import { bank, buy, coinsIn, countIn, gain, limitIn, offerIn, pay, peaceOf, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
 
@@ -114,6 +115,14 @@ const RULES = {
     if (!opens) return undefined;
     addTo(S.unlocked, id);
     return t.piece ? openPiece(g, t.piece, opened) : undefined;
+  },
+  /** Something to cross by, got without paying for it. */
+  fit: ({ g, s, t, c, S }) => {
+    if (t.cls !== "means") return "fit needs the id of something to cross by that is listed here";
+    const { charm, might, guile } = s.rolls, may = { beg: s.people.length && charm.hard, steal: guile.hard, build: might.normal }; if (!Object.hasOwn(may, c.how ?? "")) return '"how" must be beg, steal or build';
+    if (!may[c.how]) return "the dice say that it does not come off";
+    const no = fit(g, t.means, c.how); if (no) return no;
+    if (c.how === "steal") for (const id of s.people) { const one = S.people[s.ids[id].name]; one.feel = clampFeel((one.feel ?? 0) - 2); recall(g, s.ids[id].name, `the player made off with ${t.name}, which was not theirs`); }
   },
   /** Going aboard is asked about, like every trip. The terms are the dice's. */
   board: ({ g, s, t, c, S }) => {
@@ -230,6 +239,7 @@ const RULES = {
   },
   travel: ({ g, s, t }) => (!t.building ? "travel needs the id of a place" : offerTrip(g, s, t.building)),
   wait: ({ g, s, c, S, isSpoken }) => {
+    if (g.S.trek && c.until !== "hour") return "out here the days are gone through on the page";
     const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
     if (!until) return "wait until hour, evening or morning";
     // Whoever has come to fight, and is saying so this very turn, will not stand by either.

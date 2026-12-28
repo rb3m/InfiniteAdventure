@@ -10,6 +10,7 @@ import { toldIn } from "./tongues.mjs";
 import { askTwice, bareOf, factionsFrom, isLine, isObject, MOST_FACTIONS, wordsOf } from "./sides.mjs";
 import { LANGUAGE } from "./master.mjs";
 import { DEFAULT, storyWords, TELLS } from "./words.mjs";
+import { wideOf } from "./trek.mjs";
 import { passagesOf } from "./zones.mjs";
 import { compose, kit, kitNames, mixFaults, nameless, PARTS } from "./kits.mjs";
 
@@ -147,6 +148,13 @@ export function youFrom(answer, parts) {
   return { called: typeof a.called === "string" && (parts.language ? /^\p{Ll}[\p{L}\p{M}' -]{2,38}$/u : /^the [\p{L}][\p{L}\p{M}' -]{1,34}$/u).test(a.called.trim()) ? a.called.trim() : null, carries: carries.length >= 2 ? carries : null, faults: carries.length >= 2 ? [] : ["carries needs 3 to 5 things out of the list, exactly as written"], money: a.money === "poor" ? 0.5 : a.money === "well off" ? 2 : 1, errand: isLine(a.errand, 180) ? a.errand.trim() : null };
 }
 
+/** Where one can go from this place: at once with others, or alone across the great empty stretch that lies between. */
+function journeys(made, d, parts, seed) {
+  if (!d.hasPassages || !parts.passage) return {};
+  const passages = passagesOf(made, seed, (name, n) => nameless(toldIn(d.language, compose({ kit: name }), { kit: name }), n).recipe.region.name), wide = wideOf(made, passages, seed, d.language);
+  return { passages, ...(wide ? { wide } : {}) };
+}
+
 /** The finished world, whole, to be written down: later changes to a kit never reach it. */
 export function finished(made, d, bare, told, you, seed) {
   const { parts } = bare, { names = {}, beyond, premise, great, people = bare.people, factions = [] } = told ?? {}, { recipe, story, life, trade } = parts, { say } = wordsOf(parts), kinds = recipe.kinds, name = (k, n) => ({ ...kinds[k], name: n ?? kinds[k].name });
@@ -160,7 +168,7 @@ export function finished(made, d, bare, told, you, seed) {
     story: { ...(d.dials.violence ? story : calm), title: names.title ?? story.title, called: you?.called ?? story.called, tone: toneOf(d), ease: HARDNESS[d.hardness], ...(great ? { great } : {}) },
     life: { ...life, player: { name: player, who, looks: d.you.looks || undefined, carries: you?.carries ?? life.player.carries, ties: d.hasTies, begins: d.begins } },
     trade: { ...trade, coin: { ...trade.coin, start: Math.round((trade.coin.start ?? 0) * (you?.money ?? 1)) } },
-    ...(d.hasPassages && parts.passage ? { passages: passagesOf(made, seed, (name, n) => nameless(toldIn(d.language, compose({ kit: name }), { kit: name }), n).recipe.region.name) } : {}),
+    ...journeys(made, d, parts, seed),
     data: { people: people.map((p) => ({ ...p, name: other(p.name) })), factions: factions.map((f) => ({ ...f, members: f.members.map(other), target: f.goal === "oust" ? other(f.target) : f.target })) }, made: { ...made, seed, draft: d },
   };
 }
@@ -193,7 +201,7 @@ export class Creation {
   /** What the player is shown before it begins: nothing of who wants what, or of what is lost. */
   preview({ draft, made, bare, told, isPlain, isAlone, seed }) {
     const { recipe, story } = finished(made, draft, bare, told, null, seed), { kinds, region } = recipe, { shown } = wordsOf(bare.parts);
-    return { title: story.title, premise: region.sentence, great: story.great ?? null, region: region.name, town: kinds.town.name, land: ["farmland", "forest", "heath"].map((k) => ({ name: kinds[k].name, look: kinds[k].look })), beyond: region.beyond, houses: kinds.town.buildings.map((b) => shown(b.kind)), language: draft.language, kits: [...new Set([made.kit, ...Object.values(made.mix)])], factions: (told?.factions ?? []).map((f) => f.name), people: bare.people.length, isPlain, isAlone, isClosed: Boolean(region.closed), goesTo: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).passages.map((z) => z.name) : [] };
+    return { title: story.title, premise: region.sentence, great: story.great ?? null, region: region.name, town: kinds.town.name, land: ["farmland", "forest", "heath"].map((k) => ({ name: kinds[k].name, look: kinds[k].look })), beyond: region.beyond, houses: kinds.town.buildings.map((b) => shown(b.kind)), language: draft.language, kits: [...new Set([made.kit, ...Object.values(made.mix)])], factions: (told?.factions ?? []).map((f) => f.name), people: bare.people.length, isPlain, isAlone, isClosed: Boolean(region.closed), goesTo: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).passages.map((z) => z.name) : [], wide: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).wide?.name ?? null : null };
   }
 
   /** The finished world, with who the player is and how they begin. */

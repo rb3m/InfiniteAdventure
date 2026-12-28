@@ -1,0 +1,531 @@
+{
+ "sea": {
+  "names": {
+   "en": [
+    "the Long Water",
+    "the Grey Reach",
+    "the Sleeping Sea",
+    "the Salt Between"
+   ],
+   "es": [
+    "el Agua Larga",
+    "el Mar Dormido",
+    "la Sal de Enmedio",
+    "el Mar Gris"
+   ]
+  },
+  "thirst": 1,
+  "sick": 10,
+  "means": [
+   {
+    "id": "boat",
+    "name": "a small sailing boat",
+    "price": 90,
+    "speed": 1,
+    "sturdy": 0.8,
+    "carries": 18
+   },
+   {
+    "id": "raft",
+    "name": "a raft of lashed timber",
+    "isBuilt": true,
+    "speed": 0.65,
+    "sturdy": 0.45,
+    "carries": 9
+   },
+   {
+    "id": "bare",
+    "name": "a plank and bare arms",
+    "isBare": true,
+    "speed": 0.3,
+    "sturdy": 0.05,
+    "carries": 2
+   }
+  ],
+  "folk": [
+   {
+    "role": "becalmed trader",
+    "wears": [
+     "{colour} canvas jacket",
+     "brown flat cap"
+    ],
+    "hat": "cap",
+    "doing": "drifts alongside and waves a coffee pot",
+    "wants": "wants news, company, and to sell something before it spoils",
+    "mettle": "weak"
+   },
+   {
+    "role": "castaway",
+    "wears": [
+     "{colour} torn shirt"
+    ],
+    "hat": null,
+    "doing": "clings to half a barrel and sings",
+    "wants": "wants to be told what day it is, and is choosy about being rescued",
+    "mettle": "weak"
+   },
+   {
+    "role": "net fisher",
+    "wears": [
+     "{colour} oiled smock",
+     "wool cap"
+    ],
+    "hat": "cap",
+    "doing": "hauls an empty net and swears at it",
+    "wants": "says that the player is scaring the fish",
+    "mettle": "able"
+   },
+   {
+    "role": "pirate",
+    "wears": [
+     "{colour} striped jersey",
+     "red head scarf"
+    ],
+    "hat": "scarf",
+    "doing": "comes alongside with one foot already on the rail",
+    "wants": "wants whatever is worth taking, and is brisk about it",
+    "mettle": "dangerous",
+    "arms": "an old short sword",
+    "takes": "all"
+   }
+  ],
+  "beasts": [
+   {
+    "name": "sea lion",
+    "doing": "has climbed aboard and will not be moved",
+    "mettle": "weak",
+    "shape": {
+     "long": 1.5,
+     "high": 0.6,
+     "thick": 0.3,
+     "colour": "#4b443d",
+     "ears": "round",
+     "tail": "short"
+    }
+   },
+   {
+    "name": "pale thing with too many teeth",
+    "doing": "looks over the side, and then keeps coming",
+    "mettle": "dangerous",
+    "shape": {
+     "long": 1.9,
+     "high": 0.8,
+     "thick": 0.28,
+     "colour": "#b9c4bd",
+     "tail": "thin"
+    }
+   }
+  ],
+  "weather": [
+   [
+    "Low cloud over an empty line of water.",
+    "The air is damp and tastes of salt."
+   ],
+   [
+    "A clean sky, and nothing under it.",
+    "The sun comes off the water twice."
+   ],
+   [
+    "Dark weather stands along the edge of the sea.",
+    "The wind has begun to pull at everything."
+   ]
+  ]
+ },
+ "desert": {
+  "names": {
+   "en": [
+    "the Empty Quarter-Mile",
+    "the Bright Waste",
+    "the Pan",
+    "the Long Thirst"
+   ],
+   "es": [
+    "el Llano Blanco",
+    "la Sed Larga",
+    "el Despoblado",
+    "la Sartén"
+   ]
+  },
+  "thirst": 1.5,
+  "sick": 99,
+  "means": [
+   {
+    "id": "mount",
+    "name": "a pack mule",
+    "price": 70,
+    "speed": 1,
+    "sturdy": 0.8,
+    "carries": 18
+   },
+   {
+    "id": "cart",
+    "name": "a hand cart with a sail",
+    "isBuilt": true,
+    "speed": 0.8,
+    "sturdy": 0.6,
+    "carries": 13
+   },
+   {
+    "id": "bare",
+    "name": "one's own two feet",
+    "isBare": true,
+    "speed": 0.7,
+    "sturdy": 0.55,
+    "carries": 8
+   }
+  ],
+  "folk": [
+   {
+    "role": "salt carrier",
+    "wears": [
+     "{colour} long robe",
+     "white head cloth"
+    ],
+    "hat": "scarf",
+    "doing": "leads nobody in particular, at a steady pace",
+    "wants": "wants to swap salt for a story",
+    "mettle": "weak"
+   },
+   {
+    "role": "lost pilgrim",
+    "wears": [
+     "{colour} dusty cloak"
+    ],
+    "hat": "hood",
+    "doing": "walks in a very large circle",
+    "wants": "is certain of the way, and wants company in it",
+    "mettle": "weak"
+   },
+   {
+    "role": "well keeper",
+    "wears": [
+     "{colour} patched coat",
+     "straw hat"
+    ],
+    "hat": "brim",
+    "doing": "sits on the lid of a well with a cup on a string",
+    "wants": "wants a coin for each cup, and gives the first one free",
+    "mettle": "able"
+   },
+   {
+    "role": "water thief",
+    "wears": [
+     "{colour} long robe",
+     "dust scarf wrapped over the hair"
+    ],
+    "hat": "scarf",
+    "doing": "walks in the player's footprints",
+    "wants": "wants the player's water, and then the rest",
+    "mettle": "dangerous",
+    "arms": "a horn-handled pocketknife",
+    "takes": "all"
+   }
+  ],
+  "beasts": [
+   {
+    "name": "yellow jackal",
+    "doing": "keeps exactly as far off as a stone can be thrown",
+    "mettle": "weak",
+    "shape": {
+     "long": 0.8,
+     "high": 0.55,
+     "thick": 0.14,
+     "colour": "#b79c6a",
+     "ears": "point",
+     "tail": "bush"
+    }
+   },
+   {
+    "name": "old maned lion",
+    "doing": "lies in the only shade there is",
+    "mettle": "dangerous",
+    "shape": {
+     "long": 1.7,
+     "high": 1,
+     "thick": 0.3,
+     "colour": "#b98e52",
+     "ears": "round",
+     "tail": "thin"
+    }
+   }
+  ],
+  "weather": [
+   [
+    "A white sky without an edge.",
+    "The heat stands still."
+   ],
+   [
+    "A hard blue sky from one side to the other.",
+    "The ground burns through the soles."
+   ],
+   [
+    "A brown wall is growing in the distance.",
+    "Sand hisses along the ground at ankle height."
+   ]
+  ]
+ },
+ "ice": {
+  "names": {
+   "en": [
+    "the White Nothing",
+    "the Still Ice",
+    "the Blue Shelf",
+    "the Far Cold"
+   ],
+   "es": [
+    "la Nada Blanca",
+    "el Hielo Quieto",
+    "la Repisa Azul",
+    "el Frío Lejano"
+   ]
+  },
+  "thirst": 0.4,
+  "sick": 99,
+  "means": [
+   {
+    "id": "sledge",
+    "name": "a sledge with three dogs",
+    "price": 80,
+    "speed": 1,
+    "sturdy": 0.8,
+    "carries": 18
+   },
+   {
+    "id": "runners",
+    "name": "a sledge of poles to pull",
+    "isBuilt": true,
+    "speed": 0.75,
+    "sturdy": 0.6,
+    "carries": 13
+   },
+   {
+    "id": "bare",
+    "name": "one's own two feet",
+    "isBare": true,
+    "speed": 0.6,
+    "sturdy": 0.45,
+    "carries": 8
+   }
+  ],
+  "folk": [
+   {
+    "role": "trapper",
+    "wears": [
+     "{colour} fur-lined coat",
+     "fur cap"
+    ],
+    "hat": "cap",
+    "doing": "mends a snowshoe on an upturned sledge",
+    "wants": "wants tobacco, or failing that an argument",
+    "mettle": "able"
+   },
+   {
+    "role": "snowblind surveyor",
+    "wears": [
+     "{colour} quilted coat",
+     "wool cap"
+    ],
+    "hat": "cap",
+    "doing": "takes careful measurements of nothing",
+    "wants": "wants the player to hold the other end of the tape",
+    "mettle": "weak"
+   },
+   {
+    "role": "ice cutter",
+    "wears": [
+     "{colour} heavy apron",
+     "wool cap"
+    ],
+    "hat": "cap",
+    "doing": "saws blocks out of the ice and stacks them on more ice",
+    "wants": "is paid by the block, and has no time",
+    "mettle": "able"
+   },
+   {
+    "role": "sledge thief",
+    "wears": [
+     "{colour} fur-lined coat"
+    ],
+    "hat": "hood",
+    "doing": "asks very kindly how heavy all that is",
+    "wants": "wants to be left with the player's belongings",
+    "mettle": "dangerous",
+    "arms": "a woodcutter's hatchet",
+    "takes": "all"
+   }
+  ],
+  "beasts": [
+   {
+    "name": "white fox",
+    "doing": "has been following the smell of food since morning",
+    "mettle": "weak",
+    "shape": {
+     "long": 0.6,
+     "high": 0.4,
+     "thick": 0.12,
+     "colour": "#e6e9ea",
+     "ears": "point",
+     "tail": "bush"
+    }
+   },
+   {
+    "name": "white bear",
+    "doing": "stands up to see better",
+    "mettle": "dangerous",
+    "shape": {
+     "long": 1.9,
+     "high": 1.1,
+     "thick": 0.42,
+     "colour": "#e9e4d6",
+     "ears": "round",
+     "tail": "short"
+    }
+   }
+  ],
+  "weather": [
+   [
+    "Grey above and grey below, with no line between.",
+    "The cold gets in at the wrists."
+   ],
+   [
+    "A small hard sun, and a ring round it.",
+    "The snow is so bright that it hurts."
+   ],
+   [
+    "The far side has gone out like a lamp.",
+    "Snow comes sideways."
+   ]
+  ]
+ },
+ "dark": {
+  "names": {
+   "en": [
+    "the Unlit Galleries",
+    "the Old Deep",
+    "the Quiet Below",
+    "the Long Dark"
+   ],
+   "es": [
+    "las Galerías Sin Luz",
+    "lo Hondo",
+    "el Silencio de Abajo",
+    "la Oscuridad Larga"
+   ]
+  },
+  "thirst": 0.8,
+  "sick": 99,
+  "means": [
+   {
+    "id": "cart",
+    "name": "a lamp cart on iron wheels",
+    "price": 70,
+    "speed": 1,
+    "sturdy": 0.8,
+    "carries": 18
+   },
+   {
+    "id": "frame",
+    "name": "a carrying frame with a lamp",
+    "isBuilt": true,
+    "speed": 0.85,
+    "sturdy": 0.65,
+    "carries": 12
+   },
+   {
+    "id": "bare",
+    "name": "one's own two feet",
+    "isBare": true,
+    "speed": 0.7,
+    "sturdy": 0.5,
+    "carries": 8
+   }
+  ],
+  "folk": [
+   {
+    "role": "gallery measurer",
+    "wears": [
+     "{colour} waxed jacket",
+     "hard leather cap"
+    ],
+    "hat": "cap",
+    "doing": "counts paces aloud and has just lost count",
+    "wants": "wants the player to walk back and count again",
+    "mettle": "weak"
+   },
+   {
+    "role": "seam smuggler",
+    "wears": [
+     "{colour} long coat"
+    ],
+    "hat": "hood",
+    "doing": "covers a lamp a moment too late",
+    "wants": "wants to know what the player has seen, and hopes that it is nothing",
+    "mettle": "able"
+   },
+   {
+    "role": "bell ringer without a bell",
+    "wears": [
+     "{colour} patched coat"
+    ],
+    "hat": null,
+    "doing": "stands listening with a mallet raised",
+    "wants": "says that something answered last week",
+    "mettle": "weak"
+   },
+   {
+    "role": "lamp robber",
+    "wears": [
+     "{colour} waxed jacket",
+     "dust scarf wrapped over the hair"
+    ],
+    "hat": "scarf",
+    "doing": "breathes very quietly just outside the light",
+    "wants": "wants the light, and whatever it falls on",
+    "mettle": "dangerous",
+    "arms": "a miner's pickaxe",
+    "takes": "all"
+   }
+  ],
+  "beasts": [
+   {
+    "name": "blind white hound",
+    "doing": "turns its head from side to side, hearing",
+    "mettle": "able",
+    "shape": {
+     "long": 1,
+     "high": 0.7,
+     "thick": 0.16,
+     "colour": "#d9d3c8",
+     "ears": "point",
+     "tail": "thin"
+    }
+   },
+   {
+    "name": "pale crawler",
+    "doing": "comes along the wall with more legs than it needs",
+    "mettle": "dangerous",
+    "shape": {
+     "long": 1.8,
+     "high": 0.45,
+     "thick": 0.26,
+     "colour": "#c9bfae",
+     "tail": "thin"
+    }
+   }
+  ],
+  "weather": [
+   [
+    "Black in front and black behind.",
+    "The air does not move."
+   ],
+   [
+    "A thread of light a very long way up.",
+    "A cool draught comes from the right side."
+   ],
+   [
+    "Dust sifts down between the arches.",
+    "The rock grumbles, and then thinks better of it."
+   ]
+  ]
+ }
+}

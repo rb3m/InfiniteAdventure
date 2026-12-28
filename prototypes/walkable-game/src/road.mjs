@@ -15,8 +15,8 @@ const OFTEN = [[1, 40 * HOUR, 12 * HOUR], [2, 20 * HOUR, 8 * HOUR], [5, 5 * HOUR
 const NIGHT = 1.6, ROAD = 0.8, WILDS = 1.25;
 /** Dice are thrown once for every so many minutes of walking. */
 const SLOT = 5;
-/** How far off somebody stands when they are first seen, by day and by night; how near is near enough for them to speak, or to come over if they mean harm. */
-const SEEN = { light: [95, 80, 65, 50], dark: [32, 26] }, SPEAKS = 12, COMES = { light: 26, dark: 14 };
+/** How far off somebody stands when they are first seen, by day, by night and between walls; how near is near enough for them to speak, or to come over if they mean harm. */
+const SEEN = { light: [95, 80, 65, 50], dark: [32, 26], halls: [45, 32, 24, 17] }, SPEAKS = 12, COMES = { light: 26, dark: 14 };
 /** How far off they are out of mind, how long they stay about, and how long after it is over they still stand there. */
 const GONE = 170, STAYS = 90, LINGERS = 12;
 const NUMBERS = 50_000_000;
@@ -71,7 +71,9 @@ export function lookAhead(g, was, before) {
 /** A clear spot in sight, more or less ahead of somebody who is going from `from` to `to`. */
 function placeFor(g, from, to) {
   const { ground } = g, head = Math.atan2(to[1] - from[1], to[0] - from[0]);
-  for (const d of SEEN[isDark(g.S.min) ? "dark" : "light"]) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
+  // There is only so much deck.
+  if (ground.closed?.isAfloat) for (let k = 0; k < 16; k++) { const q = [from[0] + Math.cos(head + k * 0.4) * 2.4, from[1] + Math.sin(head + k * 0.4) * 2.4]; if (ground.isClear(q)) return q; }
+  for (const d of ground.closed ? SEEN.halls : SEEN[isDark(g.S.min) ? "dark" : "light"]) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
     const q = [from[0] + Math.cos(head + off) * d, from[1] + Math.sin(head + off) * d];
     if (ground.isInRegion(q) && ground.isClear(q) && !ground.isCutOff(from, q) && ground.heights.sees(from, q, 1.6)) return q;
   }
@@ -80,7 +82,7 @@ function placeFor(g, from, to) {
 
 /** Who or what it is, by the seed: somebody with a trade, or a beast. */
 function madeUp(g, n) {
-  const { S, road, folk } = g, dial = dialOf(g), rng = random(S.seed, "road folk", n), hour = isDark(S.min) ? "dark" : "light", fit = (list) => list.filter((x) => !x.when || x.when === hour), isHostile = rng() < fightShare(dial);
+  const { S, road, folk } = g, dial = dialOf(g), rng = random(S.seed, "road folk", n), hour = isDark(S.min) ? "dark" : "light", fit = (list) => list.filter((x) => !x.when || x.when === hour), isHostile = rng() < fightShare(dial) && dial > 0;
   const beasts = fit(road.beasts), people = fit(road.folk).filter((x) => isHostile || x.takes !== "all"), isBeast = beasts.length && (!people.length || rng() < 0.3), one = rng.pick(isBeast ? beasts : people), no = NUMBERS + n;
   if (isBeast) return { isHostile, p: { name: g.say.form("the", g.named(one.name)), beast: one.shape, kind: one.name, role: one.name, mettle: one.mettle, doing: one.doing, sex: "man", age: "middle", wears: [], manner: "", wants: "", gait: "", isRoad: true, no } };
   const sex = rng.pick(["man", "woman"]), free = (list) => { const l = rng.shuffle(list); return l; }, colour = rng.pick(Object.keys(folk.colours)), taken = new Set([...Object.keys(S.people), S.self.name].map((x) => x.toLowerCase())), last = free(folk.surnames);

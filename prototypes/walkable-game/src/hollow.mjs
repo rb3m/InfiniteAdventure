@@ -17,7 +17,7 @@ export class Hollow {
   constructor(ground, { rough = 0 } = {}) {
     const { sketch } = ground.world, reach = Math.max(...ground.hexes.flatMap((h) => h.centre.map(Math.abs))) + 300, n = Math.ceil((reach * 2) / CELL) + 1;
     Object.assign(this, { ground, rough, reach, n, seed: hash(sketch.seed, "hollow"), field: new Float32Array(n * n).fill(SOLID), reached: new Uint8Array(n * n) });
-    for (const w of ground.ways) for (const [a, b] of segments(w.points)) this.#carve([a, b], w.width / 2 + WAYS[w.cls], (p) => toSegment(p, a, b).away);
+    for (const w of ground.halls ?? ground.ways) for (const [a, b] of segments(w.points)) this.#carve([a, b], w.width / 2 + WAYS[w.cls], (p) => toSegment(p, a, b).away);
     for (const [cls, list] of [["building", ground.buildings], ["yard", ground.yards], ["place", ground.places]]) for (const b of list) this.#carve([b.at], ROUND[cls], (p) => toBox(b, p), Math.hypot(b.w, b.d) / 2);
     for (const b of ground.buildings) { const at = ground.door(b); this.#carve([at], DOOR, (p) => Math.hypot(p[0] - at[0], p[1] - at[1])); }
     // A tunnel comes up somewhere, and that has to be a place as well.
@@ -63,7 +63,7 @@ export class Hollow {
     const spread = () => { while (open.length) { const k = open.pop(); for (const q of [k - 1, k + 1, k - n, k + n]) if (!reached[q] && isOpen(q)) { reached[q] = 1; open.push(q); } } };
     reached[k0] = 1; spread();
     // A narrow bridge may fall between the squares of the plan. A way can be walked from one end to the other, whatever they say.
-    const lines = ground.ways.map((w) => walkAlong(w.points, 1).map((x) => this.#index(x.at)));
+    const lines = (ground.halls ?? ground.ways).map((w) => walkAlong(w.points, 1).map((x) => this.#index(x.at)));
     for (let grew = true; grew;) { grew = false; for (const line of lines) if (line.some((k) => reached[k])) for (const k of line) if (!reached[k] && field[k] < -SPACE) { reached[k] = 1; open.push(k); grew = true; } spread(); }
   }
   #isFree(p) { return this.at(p) < -SPACE && this.#isDry(p) && !this.ground.buildings.some((b) => Math.abs(b.at[0] - p[0]) < 25 && Math.abs(b.at[1] - p[1]) < 25 && toBox(b, p) < 0.5); }
@@ -108,4 +108,16 @@ export class Hollow {
     return out;
   }
 }
-export const FLOOR_AT = 0, CHANNEL = LEVEL;
+export const CHANNEL = LEVEL;
+
+/** All there is to stand on at sea: a deck, eleven metres by four and a half, with water all round. It answers as a closed place does. */
+const LONG = 11, WIDTH = 4.5;
+export class Deck {
+  constructor() { Object.assign(this, { long: LONG, width: WIDTH }); }
+  at([x, y]) { return Math.max(Math.abs(x) - LONG / 2, Math.abs(y) - WIDTH / 2); }
+  isIn(p) { return this.at(p) < -SPACE + 0.05; }
+  /** The spot on deck closest to anywhere. */
+  nearest([x, y]) { const [i, j] = [LONG / 2 - SPACE - 0.1, WIDTH / 2 - SPACE - 0.1]; return [Math.max(-i, Math.min(i, x)), Math.max(-j, Math.min(j, y))]; }
+  sees() { return true; }
+  walls([cx, cy]) { const [x, y] = [LONG * 50, WIDTH * 50]; return cx || cy ? [] : [[-x, -y, x, -y], [x, -y, x, y], [x, y, -x, y], [-x, y, -x, -y]]; }
+}
