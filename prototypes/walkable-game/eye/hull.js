@@ -30,3 +30,10 @@ export function panels(tint, line) {
   });
   return new THREE.MeshStandardMaterial({ map, color: new THREE.Color(tint).multiplyScalar(1.5), roughness: 0.7, metalness: 0.1, side: THREE.DoubleSide });
 }
+
+/** Sand or snow that the wind has combed: long low ripples, and nothing growing in it. */
+export const drifts = (light) => ({ map: picture(512, 512, (g, rng) => {
+  g.fillStyle = grey(light); g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 16; i++) { const y = i * 32 + 8, bend = (x) => y + Math.sin((x / 512) * Math.PI * 2 + i) * 7 + Math.sin((x / 512) * Math.PI * 4 + i * 2) * 3; for (const [off, v, w] of [[0, light + 7, 7], [9, light - 8, 6]]) { g.strokeStyle = grey(v, 0.55); g.lineWidth = w; g.beginPath(); for (let x = -8; x <= 520; x += 8) g.lineTo(x, bend(x) + off); g.stroke(); } }
+  for (let i = 0; i < 5000; i++) { g.fillStyle = grey(light + rng.between(-14, 14), 0.5); g.fillRect(rng() * 512, rng() * 512, 1.6, 1.6); }
+}) });

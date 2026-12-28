@@ -29,7 +29,7 @@ export function wideOf(made, zones, seed, language) {
 }
 const EMPTY = { sea: { trees: 0, thickets: 0, rocks: 0 }, desert: { trees: 0.03, thickets: 0.03, rocks: 0.22 }, ice: { trees: 0, thickets: 0, rocks: 0.2 }, dark: { trees: 0, thickets: 0, rocks: 0.3 } };
 const LOOKS = {
-  sea: {}, desert: { ground: "#d9bd90", leaves: "#9b9c6b", plants: "cactus" }, ice: { ground: "#e9eff3", leaves: "#dfe7ec" },
+  sea: {}, desert: { ground: "#cfa874", leaves: "#9b9c6b", plants: "cactus", isDrifted: 62 }, ice: { ground: "#dfe9f2", leaves: "#dfe7ec", isDrifted: 104 },
   dark: { ground: "#8a8378", leaves: "#77736a", closed: { wall: "ashlar", wallTint: "#6f6a62", roof: "ashlar", roofTint: "#5d5850", floor: "cobble", floorTint: "#6f6a62", light: "#c9a878", air: "#0b0a0a", isUnlit: true, grows: "nowhere" } },
 };
 const CLOSED = { sea: { rough: 0, ceiling: 0, isAfloat: true }, dark: { rough: 2.4, ceiling: 13 } };
@@ -43,7 +43,7 @@ export function wideParts(parts) {
     recipe: { ...recipe, region: { ...recipe.region, name: wide.name, sentence: wideWords.weather[0][0], closed: CLOSED[wide.kind], isWide: true }, kinds: each(recipe.kinds, (k) => ({ ...k, ...EMPTY[wide.kind], name: wide.name, look: wideWords.weather[0][0], buildings: [], open: [] })), hidden: [] },
     life: { ...parts.life, weather: wideWords.weather.map(([sky, feel]) => ({ sky, feel })), loose: { indoors: parts.life.loose.indoors, outdoors: [] } }, story: { ...calm, sounds: [] },
     road: { folk: wideWords.folk, beasts: wideWords.beasts }, data: { people: [], factions: [] },
-    look: { ...look, ...(own.ground ? { ground: each(look.ground, () => own.ground), leaves: each(look.leaves, () => own.leaves), plants: own.plants ? each(look.ground, () => own.plants) : {} } : {}), ...(own.closed ? { closed: own.closed } : {}), stones: undefined },
+    look: { ...look, ...(own.ground ? { ground: each(look.ground, () => own.ground), leaves: each(look.leaves, () => own.leaves), plants: own.plants ? each(look.ground, () => own.plants) : {} } : {}), ...(own.closed ? { closed: own.closed } : {}), isDrifted: own.isDrifted, stones: undefined },
   };
 }
 

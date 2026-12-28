@@ -31,7 +31,7 @@ const region = await get("/words"), [look, known] = await Promise.all(["/look.js
 const own = (path) => `${path}?story=${region.tale}`;
 const speech = await load(region.language, "story"), { full, shown } = namer(region.names, speech, () => state?.named ?? {});
 look.painted = speech("paint.out");
-const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = Object.assign(new Land(out, materials, look), { closed: region.closed }), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.tale}`;
+const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = Object.assign(new Land(out, materials, look), { closed: region.closed, means: region.means, isBare: region.isWide }), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.tale}`;
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
 let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy = false, isStriding = null, target = null, focus = null, toldAt = [0, 0], leash = null, shownStory = -1, carded = "";
@@ -104,17 +104,17 @@ async function through(change) {
 
 let sky = "";
 function apply(s) {
-  // Another place has other land, other things and other names: the page is begun again there.
+  // Another place has other land, other things and other names: the page is begun again there. So is every new camp far from the last.
   if (s.zone !== region.zone) { $("#black").classList.add("on"); return void location.reload(); }
   // What has been searched, or lies in a chest, does not change how the room looks; a raised lid does.
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
   const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark));
   state = s;
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
-  if (now !== sky) { sky = now; weather.closed = region.closed && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
+  if (now !== sky) { sky = now; weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
-  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
+  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderTrek(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
   text($("#where b"), capital(s.title)); text($("#where span"), t("day.time", { ...s.clock, part: t.label("part", s.clock.part) })); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
   showBusy();
 }
@@ -432,6 +432,22 @@ function renderPassages() {
   const box = $("#passages"), list = state.passages ?? []; box.hidden = !list.length;
   box.replaceChildren(...(list.length ? [el("p", "bare", "", el("b", "", t("passage.title")))] : []), ...list.map((p) => { const b = el("button", "", t("passage.take")); b.disabled = !p.canPay; b.addEventListener("click", () => { b.blur(); act("/board", { to: p.id, how: "pay" }, { isTrip: true }); }); return el("p", "bare", "", `${told(p.words)} `, b); }));
 }
+const press = (words, work, isOff = false) => { const b = el("button", "", words); b.disabled = isOff; b.addEventListener("click", () => { b.blur(); work(); }); return b; };
+/** Making ready for a crossing of one's own, and then the days of it. How the player goes and eats is kept from one day to the next. */
+const manner = { pace: "steady", ration: "full" }; let stockOf = null;
+function renderTrek() {
+  const box = $("#trek"), { crossing: c, trek: k } = state; box.hidden = !(c || k);
+  if (k) {
+    const pick = (what, list) => { const s = el("select", ""); s.append(...list.map((x) => Object.assign(document.createElement("option"), { value: x, textContent: t(`${what}.${x}`) }))); s.value = manner[what]; s.addEventListener("change", () => { manner[what] = s.value; }); return el("label", "", `${t(`trek.${what}`)} `, s); };
+    const go = (isBack) => act("/trek", { ...manner, isBack }, { isTrip: true });
+    box.replaceChildren(el("p", "bare", "", el("b", "", t(k.isBack ? "trek.back-day" : "trek.day", { name: k.name, day: k.day, gone: k.gone, place: k.to }))), el("p", "bare", t("trek.state", { by: k.by, food: k.food, water: k.water, health: t(`health.${k.health}`) })),
+      el("p", "bare", "", pick("pace", k.paces), " ", pick("ration", k.rations), " ", press(t("trek.on"), () => go(k.isBack), Boolean(state.foe)), " ", press(t("trek.turn"), () => go(!k.isBack), Boolean(state.foe))));
+  } else if (c) {
+    const n = Object.assign(document.createElement("input"), { type: "number", min: 1, max: c.most, value: Math.max(1, Math.min(c.most, stockOf ?? c.days)) }); n.setAttribute("aria-label", t("trek.stock", { n: "", price: c.foodPrice })); const price = press("", () => act("/stock", { days: Number(n.value) }), c.most < 1), show = () => { stockOf = Number(n.value); text(price, t("trek.stock", { n: Number(n.value) || 0, price: c.foodPrice })); }; n.addEventListener("input", show); n.disabled = c.most < 1; show();
+    box.replaceChildren(el("p", "bare", "", el("b", "", t("trek.ready", { name: c.name, place: c.place, days: c.days }))), el("p", "bare", t(c.by ? "trek.has" : "trek.has-none", { by: c.by, food: c.food, room: c.room })),
+      el("p", "bare", "", ...c.means.map((m) => press(t("trek.buy", { name: m.name, price: m.price }), () => act("/fit", { means: m.id }), !m.canPay)), " ", n, " ", price, " ", press(t("trek.set-out"), () => act("/set-out", {}, { isTrip: true }))), ...(c.built.length ? [el("p", "bare", t("trek.built", { names: c.built.join(", ") }))] : []));
+  }
+}
 const isAsked = () => !$("#trip").hidden && Boolean(state.self.claim || state.trip?.canGo) && !isBusy;
 function answerTrip(isYes) {
   if (!isAsked()) return;
@@ -744,7 +760,7 @@ function frame(now) {
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;
-  lantern[isIn ? 1 : 0].intensity = isDim && state.carried.some((c) => /lantern/.test(c)) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
+  lantern[isIn ? 1 : 0].intensity = (isDim && state.carried.some((c) => /lantern/.test(c))) || (!isIn && look.closed?.isUnlit) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
   else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
   (isIn ? folk.in : folk.out).update(time, dt, camera.position);

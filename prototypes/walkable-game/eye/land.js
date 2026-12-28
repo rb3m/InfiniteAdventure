@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { Batch } from "/lib/build.js";
 import { house, marks, tint, yawOf } from "./houses.js";
-import { panels, plates } from "./hull.js";
+import { drifts, panels, plates } from "./hull.js";
 import { random } from "./random.js";
 import { stoneMaterial } from "./stones.js";
 import { thing } from "./things.js";
@@ -94,9 +94,10 @@ export class Land {
     // The textures were made for a darker place.
     for (const [name, k] of [["timber", 2.3], ["slate", 1.5], ["iron", 1.8], ["peat", 2], ["thatch", 1.25], ["ashlar", 1.15]]) materials.surface(name, 0.5, 0.5).color.setScalar(k);
     this.tiles = { grass: materials.tile("grass", 0.25, 0.25), mud: materials.tile("mud", 0.5, 0.5), cobble: materials.tile("cobble", 0.5, 0.5) };
-    if (look.closed) { const c = look.closed, floor = PAVED[c.floor] ?? c.floor; this.tiles.grass = materials.tile(floor === "timber" || floor === "iron" || floor === "ashlar" || floor === "plaster" ? floor : "cobble", 0.25, 0.25); this.hull = Object.fromEntries(["wall", "roof"].map((k) => { const m = this.surface(c[k]).clone(); m.color.multiply(new THREE.Color(c[`${k}Tint`])); m.vertexColors = false; m.side = THREE.DoubleSide; return [k, m]; })); }
+    if (look.closed && look.closed.wall) { const c = look.closed, floor = PAVED[c.floor] ?? c.floor; this.tiles.grass = materials.tile(floor === "timber" || floor === "iron" || floor === "ashlar" || floor === "plaster" ? floor : "cobble", 0.25, 0.25); this.hull = Object.fromEntries(["wall", "roof"].map((k) => { const m = this.surface(c[k]).clone(); m.color.multiply(new THREE.Color(c[`${k}Tint`])); m.vertexColors = false; m.side = THREE.DoubleSide; return [k, m]; })); }
     // What was built, and not dug, has plates and panels.
     if (look.closed?.wall === "metal") { const deck = plates(58); Object.assign(this.tiles, { grass: deck, mud: plates(74) }); this.hull.wall = panels(look.closed.wallTint, look.closed.line ?? "#a8452f"); this.isBuilt = true; }
+    if (look.isDrifted) { const bare = drifts(look.isDrifted); Object.assign(this.tiles, { grass: bare, mud: bare }); }
     if (this.isBuilt) this.tiles[look.street] = plates(88); else if (PAVED[look.street]) this.tiles[look.street] ??= materials.tile(PAVED[look.street], 0.5, 0.25);
     this.water = materials.water(); this.water.color.set("#4d5f58"); this.water.opacity = 0.8;
     this.bank = materials.surface("mud", 0.5, 0.75).clone(); this.bank.vertexColors = false; this.bank.color.set("#b8a88c"); this.bank.side = THREE.DoubleSide;
@@ -136,14 +137,14 @@ export class Land {
 
   #build(hex) {
     this.hexes.set(hex.id, hex); hex.group = new THREE.Group(); hex.keys = []; this.root.add(hex.group);
-    const ground = new THREE.Mesh(this.#turf(hex), groundMaterial(hex, this.tiles, this.look)); ground.receiveShadow = true; hex.turf = ground; hex.group.add(ground);
+    const isAfloat = this.closed?.isAfloat, ground = new THREE.Mesh(this.#turf(hex), groundMaterial(hex, this.tiles, this.look)); ground.receiveShadow = true; hex.turf = ground; if (!isAfloat) hex.group.add(ground);
     const height = (x, z) => this.height(x, z);
 
     const batch = new Batch((name) => this.surface(name));
     for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
     for (const y of hex.yards) this.#yard(batch, y);
     for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
-    if (hex.walls) this.#halls(hex, batch);
+    if (isAfloat) this.#deck(hex, batch); else if (hex.walls) this.#halls(hex, batch);
     // A bridge or a stretch of creek belongs to the hex its middle is in, whose heights are here already.
     const isOurs = (x, z) => isOnLand([hex], x, z);
     for (const w of hex.ways) for (const b of w.bridges) if (isOurs((b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2) && this.#once(hex, `bridge${b.from}`)) this.#bridge(batch, b, w.road);
@@ -153,6 +154,18 @@ export class Land {
       bed.receiveShadow = top.receiveShadow = true; hex.group.add(bed, top);
     }
   }
+  /** The open sea, and in the middle of it all there is to stand on: a small boat, or timbers lashed together. */
+  #deck(hex, batch) {
+    const [cx, cz] = hex.centre, sea = new THREE.Mesh(new THREE.CircleGeometry(ACROSS / Math.sqrt(3) + 0.2, 6, Math.PI / 6).rotateX(-Math.PI / 2).translate(cx, -0.75, cz), this.water), uv = sea.geometry.attributes.uv, at = sea.geometry.attributes.position; for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) * 0.05, at.getZ(i) * 0.05); hex.group.add(sea);
+    if (cx || cz) return;
+    const [x0, z0] = hex.walls[0].map((v) => v / 100), long = -x0 * 2, wide = -z0 * 2, wood = (shade, k = 1.2) => ({ tint: tint(shade, k) }), isRaft = this.means !== "boat"; batch.at(0, 0, 0, 0);
+    if (isRaft) { for (let z = z0 + 0.25; z < -z0; z += 0.5) batch.tube("timber", 0.24, 0.24, long + ((z * 7) % 1) * 0.6, { y: -0.24, z, rz: Math.PI / 2, sides: 9, ...wood("#a5865c") }); for (const x of [-long * 0.36, 0, long * 0.36]) batch.box("timber", 0.3, 0.14, wide + 0.3, { x, y: 0.03, ...wood("#7b6242") }); batch.tube("timber", 0.06, 0.08, 4.2, { x: -long * 0.36, y: 2.1, z: 0, ...wood("#8a6d49") }).tube("timber", 0.04, 0.05, 2.6, { x: -long * 0.36, y: 3.7, z: 0, rx: Math.PI / 2, ...wood("#8a6d49") }); this.#sail(hex, [-long * 0.36 + 0.1, 3.65, -1.2, -long * 0.36 + 0.1, 3.65, 1.2, -long * 0.36 + 0.45, 1.5, -1.1, -long * 0.36 + 0.1, 3.65, 1.2, -long * 0.36 + 0.45, 1.5, 1.1, -long * 0.36 + 0.45, 1.5, -1.1]); return; }
+    for (let z = z0 + 0.14; z < -z0; z += 0.29) batch.box("timber", long - Math.abs(z) * 0.9, 0.08, 0.27, { y: -0.04, z, ...wood("#b08f64") });
+    for (const s of [-1, 1]) { batch.box("timber", long - 1.6, 0.75, 0.12, { y: 0.1, z: s * (wide / 2 + 0.02), ...wood("#6d4f35") }).box("timber", long - 1.4, 0.09, 0.2, { y: 0.52, z: s * (wide / 2 + 0.02), ...wood("#8f6e4a") }); batch.box("timber", 0.14, 0.75, wide * 0.86, { x: s * (long / 2 - 0.35), y: 0.1, ...wood("#6d4f35") }); }
+    batch.tube("timber", 0.08, 0.13, 7.4, { x: 1, y: 3.7, ...wood("#93744e") }).tube("timber", 0.05, 0.06, 4.4, { x: -1.1, y: 1.15, rz: Math.PI / 2, ...wood("#93744e") });
+    this.#sail(hex, [0.9, 1.25, 0, -3.2, 1.25, 0.25, 0.9, 7.1, 0]);
+  }
+  #sail(hex, at) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#e4d9be", roughness: 1, side: THREE.DoubleSide })); m.castShadow = true; hex.group.add(m); }
   /** The walls of a closed place, its roof, and the lamps along its ways. */
   #halls(hex, batch) {
     const { ceiling, rough } = this.closed, top = (x, z) => ceiling + (rough ? 1.6 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17) : 0), at = [], uv = [];
@@ -166,6 +179,7 @@ export class Land {
     mesh(at, uv, this.hull.wall);
     const [cx, cz] = hex.centre, step = rough ? 5 : 50, over = [], laid = []; for (let x = cx - 300; x < cx + 300; x += step) for (let z = cz - 300; z < cz + 300; z += step) { if (!isOnLand([{ centre: [cx, cz] }], x + step / 2, z + step / 2)) continue; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const px = x + i * step, pz = z + j * step; over.push(px, top(px, pz), pz); laid.push(px * 0.25, pz * 0.25); } }
     mesh(over, laid, this.hull.roof);
+    if (this.look.closed?.isUnlit) return;
     // A strip of light every few metres along the ways, or a lamp on a chain where the roof was dug.
     for (const w of hex.ways) { let left = 0; w.points.slice(1).forEach((b, i) => { const a = w.points[i], long = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let s = left; s < long; s += w.road ? 11 : 16) { const x = a[0] + ((b[0] - a[0]) * s) / long, z = a[1] + ((b[1] - a[1]) * s) / long; if (!isOnLand([hex], x, z)) continue; batch.at(x, top(x, z), z, yaw); if (rough) batch.box("iron", 0.03, 2.2, 0.03, { y: -1.1, tint: tint("#555") }).box("lamp", 0.34, 0.42, 0.34, { y: -2.4 }); else batch.box("lamp", 3.2, 0.08, 0.36, { y: -0.1 }).box("iron", 3.5, 0.12, 0.6, { y: -0.02, tint: tint("#8a8f94") }); } left = (left + (w.road ? 11 : 16) * Math.ceil((long - left) / (w.road ? 11 : 16))) - long; if (!(left >= 0)) left = 0; }); }
   }
@@ -286,6 +300,7 @@ export class Land {
   isFree(x, z) {
     if (Math.hypot(x - this.solid.x, z - this.solid.z) > 15) this.gather(x, z);
     const s = this.solid;
+    if (this.closed?.isAfloat) return !s.hull.some(([a, b, c, d]) => this.toLine([x, z], [a, b], [c, d]) < 0.45) && Math.hypot(x, z) < 8;
     // Land that has not come yet cannot be walked on. It is never long in coming.
     if (!isOnLand(this.hexes.values(), x, z) || this.isUnder(x, z)) return false;
     if (s.boxes.some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.6 && Math.abs(j) < b.d / 2 + 0.6; })) return false;
@@ -296,6 +311,7 @@ export class Land {
   }
   /** What grows at a point: the kind of land if grass may, or null. */
   growth(x, z) {
+    if (this.closed?.isAfloat || this.isBare) return null;
     // Under a roof grass grows only where somebody lit a lamp for it.
     if (this.closed && (this.look.closed.grows ?? "farmland") !== [...this.hexes.values()].find((h) => isOnLand([h], x, z))?.kind) return null;
     const hex = [...this.hexes.values()].find((h) => Math.hypot(h.centre[0] - x, h.centre[1] - z) < 289);

@@ -555,7 +555,7 @@ export class Game {
         if (!S.been.includes(building)) throw new Refusal("no.not-been");
         this.walkTo(ground.door(ground.building(building)));
       } else {
-        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal("no.edge");
+        if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal(ground.closed && !ground.isWide ? "no.wall" : "no.edge");
         if (far(this.spot(), at) > FARTHEST) throw new Refusal("no.too-far");
         if (ground.isUnder(at)) throw new Refusal("no.deep-water");
         if (ground.isCutOff(this.spot(), at)) throw new Refusal("no.water-between");
