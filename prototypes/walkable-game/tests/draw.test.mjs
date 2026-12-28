@@ -6,7 +6,7 @@ import test from "node:test";
 // The page finds "three" by an import map, and node by this.
 const THREE_AT = new URL("../../mallard-walk/vendor/three.module.js", import.meta.url).href, LIB = (n) => new URL(`../../mallard-walk/src/${n}`, import.meta.url).href;
 registerHooks({ resolve: (name, context, next) => (name === "three" ? { url: THREE_AT, shortCircuit: true } : /^\/lib\//.test(name) ? { url: LIB(name.slice(5)), shortCircuit: true } : next(name, context)) });
-const { Batch } = await import(LIB("build.js")), { house, FORM_NAMES, EXTRA_NAMES } = await import("../eye/houses.js"), { thing, isDrawn } = await import("../eye/things.js"), { kit, kitNames } = await import("../src/kits.mjs"), { random } = await import("../../walkable-tests/world/src/geometry.js");
+const { Batch } = await import(LIB("build.js")), { house, FORM_NAMES, EXTRA_NAMES } = await import("../eye/houses.js"), { thing, isDrawn, ruleOf } = await import("../eye/things.js"), { kit, kitNames } = await import("../src/kits.mjs"), { random } = await import("../../walkable-tests/world/src/geometry.js");
 
 console.warn = () => {}; // three.js says so whenever a shape has no index already
 const SURFACES = new Set("mud peat cobble brick ashlar plaster timber thatch slate iron cloth grass copper soot rock pane daylight water-dark glow plastic lamp metal tile stucco out".split(" "));
@@ -33,4 +33,13 @@ test("every piece of furniture has a drawing of its own, or next to every one", 
     for (const f of all) for (const [w, d] of [[1.6, 0.6], [0.5, 1.4]]) built((batch) => thing(batch, f, w, d, random(f)));
     assert.ok(plain.length <= all.size * 0.1, `${name}: ${plain.length} of ${all.size} are plain crates: ${plain.join(", ")}`);
   }
+});
+
+test("a word inside another word never decides what a thing looks like", () => {
+  const same = (a, b) => assert.equal(ruleOf(a), ruleOf(b), `${a} is not drawn like ${b}`), apart = (a, b) => assert.notEqual(ruleOf(a), ruleOf(b), `${a} is drawn like ${b}`);
+  same("scrubbed elm table", "table"); apart("scrubbed elm table", "rope bed"); same("scrubbed settle", "oak settle"); same("two iron beds", "rope bed"); same("carved oak bedstead", "rope bed");
+  same("woven resting mat", "rush mat"); apart("woven basket", "brick bread oven"); same("woven basket", "willow basket"); same("pewter-topped counter", "coin counter"); same("pewter-laden sideboard", "oak dresser");
+  same("heavy oak workbench", "table"); apart("heavy oak workbench", "long oak bench"); same("bright clock workbench", "table"); same("oak bale shelving", "plank shelving"); same("curtained rope bed", "cot");
+  // Whatever any kit calls a table is one.
+  for (const name of kitNames()) for (const f of Object.values(kit(name).land.furniture).flat()) if (/\b(table|desk)s?$/.test(f)) same(f, "table");
 });

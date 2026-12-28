@@ -54,7 +54,7 @@ const KINDS = [
   [/barred/, (b, w, d) => { const isX = w >= d, long = Math.max(w, d), n = Math.max(4, Math.round(long / 0.16)); for (let i = 0; i <= n; i++) { const t = -long / 2 + (i * long) / n; b.tube("iron", 0.018, 0.018, 2.1, { x: isX ? t : 0, y: 1.05, z: isX ? 0 : t, sides: 6, tint: IRON }); } for (const y of [0.1, 1.1, 2.1]) b.box("iron", isX ? long : 0.05, 0.05, isX ? 0.05 : long, { y, tint: IRON }); }],
   [/hand pump/, (b) => b.tube("iron", 0.09, 0.12, 1.1, { y: 0.55, sides: 12, tint: IRON }).box("iron", 0.06, 0.06, 0.4, { y: 0.95, z: 0.2, tint: IRON }).box("iron", 0.05, 0.75, 0.05, { x: 0.22, y: 1.05, rz: -0.7, tint: IRON })],
   [/winding wheel/, (b, w, d) => { b.add(new THREE.TorusGeometry(0.7, 0.06, 6, 24), "timber", { y: 1, tint: PALE }); for (let i = 0; i < 4; i++) b.box("timber", 0.07, 1.35, 0.07, { y: 1, rz: (i * PI) / 4, tint: OAK }); for (const z of [-0.3, 0.3]) b.box("timber", 0.16, 1.1, 0.12, { y: 0.55, z, tint: OAK }); }],
-  [/hearth|forge|oven/, (b, w, d, rng, L, kind) => {
+  [/hearth|forge|\boven/, (b, w, d, rng, L, kind) => {
     const isOven = /oven/.test(kind), h = isOven ? 1.5 : 1.25, m = isOven || /brick/.test(kind) ? "brick" : "ashlar";
     b.box(m, w, 0.35, d, { y: 0.17 }).box(m, w, h, d * 0.25, { y: h / 2, z: -d * 0.38 });
     for (const x of [-1, 1]) b.box(m, w * 0.18, h, d, { x: x * w * 0.41, y: h / 2 });
@@ -70,7 +70,7 @@ const KINDS = [
     b.box("timber", ry ? 0.07 : long, 0.08, ry ? long : 0.07, { y: 2.1, tint: OAK });
     along(w, d, Math.max(3, Math.round(long * 4)), (x, z, i) => b.tube(colour[0], 0.055, 0.07, 0.25 + (i % 3) * 0.08, { x, y: 1.88 - (i % 3) * 0.04, z, sides: 8, tint: colour[1] }));
   }],
-  [/bed(stead)?$|bed\b|cot$|mat$|pallets|ticks|quilts/, (b, w, d, rng, L, kind) => {
+  [/\bbeds?\b|bedstead|\bcots?$|\bmats?$|pallets|ticks|quilts/, (b, w, d, rng, L, kind) => {
     const isLow = /mat|pallets|ticks|quilts/.test(kind), y = isLow ? 0.12 : 0.45, isX = w >= d, long = isX ? w : d;
     if (!isLow) { b.box("timber", w, 0.12, d, { y: 0.32, tint: OAK }); legs(b, w, d, 0.4); b.box("timber", isX ? 0.08 : w, 0.95, isX ? d : 0.08, { x: isX ? -w / 2 : 0, y: 0.48, z: isX ? 0 : -d / 2, tint: OAK }); }
     b.box("cloth", w * 0.94, 0.2, d * 0.94, { y, tint: LINEN }).box("cloth", isX ? w * 0.6 : w * 0.97, 0.22, isX ? d * 0.97 : d * 0.6, { x: isX ? w * 0.16 : 0, y: y + 0.02, z: isX ? 0 : d * 0.16, tint: tint(rng.pick(["#7a4a3a", "#5a6b52", "#6b5a72"]), 1.5) });
@@ -91,7 +91,7 @@ const KINDS = [
   [/altar|offering|kneeler|slab|sink|trough|manger|steps/, (b, w, d, rng, L, kind) => { const h = /kneeler/.test(kind) ? 0.3 : 0.88; b.box("ashlar", w, h, d, { y: h / 2 }).box("ashlar", w + 0.1, 0.1, d + 0.1, { y: h, tint: tint("#f4eedd", 1.2) }); if (/altar/.test(kind)) b.box("cloth", w * 0.5, 0.012, d + 0.14, { y: h + 0.06, tint: LINEN }).box("iron", 0.05, 0.5, 0.05, { y: h + 0.3, tint: IRON }).box("iron", 0.28, 0.05, 0.05, { y: h + 0.4, tint: IRON }); if (/sink|trough/.test(kind)) b.box("water-dark", w * 0.8, 0.02, d * 0.7, { y: h + 0.055 }); }],
   [/cross$|effigy/, (b, w, d, rng, L, kind) => (/cross/.test(kind) ? b.box("timber", 0.1, 1.3, 0.1, { y: 1.1, tint: OAK }).box("timber", 0.65, 0.1, 0.1, { y: 1.35, tint: OAK }) : b.tube("timber", 0.14, 0.22, 1, { y: 0.9, tint: PALE }).ball("timber", 0.14, { y: 1.5, detail: 2, tint: PALE }).box("ashlar", 0.5, 0.4, 0.4, { y: 0.2 }))],
   [/bell/, (b, w, d) => b.tube("copper", 0.12, 0.38, 0.6, { y: 1.2, sides: 16, tint: IRON }).box("timber", w, 0.14, 0.14, { y: 1.6, tint: OAK })],
-  [/pew|bench|settle|saw-horse|trestle$|fleshing-beam/, (b, w, d, rng, L, kind) => { const isX = w >= d; b.box("timber", w, 0.06, d * (isX ? 0.7 : 1), { y: 0.45, tint: PALE, scale: 1 }); legs(b, w, d, 0.44); if (/pew|settle/.test(kind)) b.box("timber", isX ? w : 0.06, /high/.test(kind) ? 1.3 : 0.9, isX ? 0.06 : d, { x: isX ? 0 : -w / 2, y: /high/.test(kind) ? 0.65 : 0.45, z: isX ? -d / 2 : 0, tint: OAK }); }],
+  [/\bpews?\b|(?<!work)bench|settle|saw-horse|trestle$|fleshing-beam/, (b, w, d, rng, L, kind) => { const isX = w >= d; b.box("timber", w, 0.06, d * (isX ? 0.7 : 1), { y: 0.45, tint: PALE, scale: 1 }); legs(b, w, d, 0.44); if (/\bpews?\b|settle/.test(kind)) b.box("timber", isX ? w : 0.06, /high/.test(kind) ? 1.3 : 0.9, isX ? 0.06 : d, { x: isX ? 0 : -w / 2, y: /high/.test(kind) ? 0.65 : 0.45, z: isX ? -d / 2 : 0, tint: OAK }); }],
   [/stool|chair/, (b, w, d, rng, L, kind) => { along(w, d, Math.max(1, Math.round(Math.max(w, d) / 0.7)), (x, z) => stool(b, x, z)); if (/chair/.test(kind)) b.box("timber", 0.36, 0.55, 0.04, { y: 0.75, z: -0.17, tint: OAK }); }],
   [/counter/, (b, w, d, rng) => { b.box("timber", w, 0.95, d, { y: 0.48, tint: OAK }).box("timber", w + 0.1, 0.07, d + 0.12, { y: 0.98, tint: PALE }); pots(b, w, d, 1, rng, 5, "brick"); }],
   [/dresser|sideboard|press|shelving|racks?$|niches|slabs|nesting/, (b, w, d, rng, L, kind) => { const isX = w >= d; b.box("timber", isX ? w : 0.05, 1.9, isX ? 0.05 : d, { x: isX ? 0 : -w / 2 + 0.03, y: 0.95, z: isX ? -d / 2 + 0.03 : 0, tint: OAK }); for (const y of [0.35, 0.95, 1.5]) { b.box("timber", w, 0.05, d, { y, tint: PALE, scale: 1 }); pots(b, w, d, y, rng, 4, y > 1 ? "brick" : "iron"); } }],
@@ -109,8 +109,12 @@ const KINDS = [
 
 /** Builds the thing named, at the batch's present place. Fires and candles are added to `lights`, in its own axes. */
 /** Whether something has a drawing of its own, and is not just a crate. */
-export const isDrawn = (kind) => KINDS.findIndex(([test]) => test.test(kind)) < KINDS.length - 1;
-export function thing(b, kind, w, d, rng, lights = [], isUp = false) { KINDS.find(([test]) => test.test(kind))[1](b, Math.max(0.3, w), Math.max(0.3, d), rng, lights, kind, isUp); }
+export const isDrawn = (kind) => ruleOf(kind) < KINDS.length - 1;
+/** Some last words say what a thing is, whatever comes before them: a scrubbed table is no bed, and a pewter-topped counter no pew. */
+const HEAD = /\b(tables?|desks?|workbench|bench|counter|sideboard|shelving|trays|baskets?|mats?|beds?|settle|sink|chairs?|stools?)$/;
+/** Which drawing a name gets. */
+export function ruleOf(kind) { const word = HEAD.exec(kind)?.[1] ?? kind; return KINDS.findIndex(([test]) => test.test(word)); }
+export function thing(b, kind, w, d, rng, lights = [], isUp = false) { KINDS[ruleOf(kind)][1](b, Math.max(0.3, w), Math.max(0.3, d), rng, lights, kind, isUp); }
 
 /** Something small enough to carry. */
 export function trifle(kind, materials) {
