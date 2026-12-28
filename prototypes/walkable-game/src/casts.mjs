@@ -2,6 +2,7 @@
 // other town gets its own when the player comes near, and keeps them. Everything else asks who is here, and not who there is.
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
+import { forgetBonds, rewriteBonds, settleBonds } from "./bonds.mjs";
 import { newMasks } from "./masks.mjs";
 import { isAlong } from "./party.mjs";
 import { Routes } from "./routes.mjs";
@@ -101,7 +102,7 @@ export function settle(g, id, { people: folk, factions: all = [], ...more }) {
   const { S } = g, people = named(g, id, folk), cell = g.ground.wild.cellOf(id), factions = all.filter((f) => f.goal !== "find"), { buildings } = g.ground.hex(id).built, rng = random(S.seed, "homes", id);
   const find = (kind) => rng.pick(buildings.filter((b) => b.kind === kind).concat(buildings.some((b) => b.kind === kind) ? [] : buildings)).id;
   for (const [n, p] of people.entries()) { const work = find(p.work); S.people[p.name] = { home: p.home === p.work ? work : find(p.home), work, hurt: 0, healsAt: 0, post: null, owns: null, no: numbered(cell, n) }; }
-  Object.assign(S.masks, newMasks({ people, factions }, `${S.seed}/${id}`));
+  Object.assign(S.masks, newMasks({ people, factions }, `${S.seed}/${id}`)); settleBonds(g, id, people, factions);
   for (const f of factions) S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null };
   S.casts = [...S.casts, { ...more, id, people, factions }];
 }
@@ -112,7 +113,7 @@ export function settleTowns(g) {
   if (!g.folk) return;
   const isMissing = (name) => Object.values(S.relics ?? {}).some((r) => r.who === name && !r.isBack), isTouched = (c) => c.factions.length || c.people.some((p) => isMissing(p.name)) || c.people.some((p) => S.met.includes(p.name) || S.people[p.name].hurt || S.trade[p.name] || S.purses[p.name] || S.events.some((e) => [e.who, e.about].includes(p.name)) || S.dealings.some((d) => d.who === p.name));
   const gone = S.casts.filter((c) => far(ground.plan(c.id).centre, at) > FORGOTTEN && !isTouched(c));
-  if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } forgetAnimals(g, gone); S.casts = S.casts.filter((c) => !gone.includes(c)); }
+  if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } forgetBonds(S, gone.flatMap((c) => c.people.map((p) => p.name))); forgetAnimals(g, gone); S.casts = S.casts.filter((c) => !gone.includes(c)); }
   if (ground.wild.outBy(at) < -1000) return;
   let ring = new Set([hexOf(at).join()]); for (let i = 0; i < NEAR; i++) ring = new Set([...ring].flatMap((x) => [x, ...beside(x)]));
   for (const id of ring) if (!ground.wild.isHome(id) && ground.wild.isTown(id) && ground.wild.kind(id) === "town" && !S.casts.some((c) => c.id === id)) { const people = plainFolk(g, id); if (people.length) settle(g, id, { people, isFresh: true }); }
@@ -146,6 +147,7 @@ export function writeIn(g) {
     for (const f of factions) { if (!factions.some((x) => x.name === f.enemy)) { delete f.enemy; delete f.grudge; } S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null }; }
     // Who is false hangs on who is on which side. Whoever the player knows already is as they were.
     const masks = newMasks({ people, factions }, `${S.seed}/${c.id}`); for (const [n, m] of Object.entries(masks)) if (!S.met.includes(n)) S.masks[n] = m;
+    rewriteBonds(S, people);
     // Nothing is made to have happened round somebody who has been standing in the middle of it.
     const isThere = !c.isFresh && far(g.ground.plan(c.id).centre, g.spot()) < IN_TOWN, days = random(S.seed, "town before", c.id).between(...BEFORE);
     return { ...c, people, factions, about: told.about, trouble: told.trouble, isWritten: true, isNew: true, seen: isThere ? S.min : Math.max(0, S.min - Math.round(days * 1440)) };

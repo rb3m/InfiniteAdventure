@@ -122,7 +122,7 @@ test("a town may be given factions, which act among their own and leave the firs
   settle(g, id, { people, factions: [{ name: "the Salt Wardens", goal: "hold", target: inn, members: people.slice(0, 2).map((p) => p.name), why: "It is theirs.", sign: "a knot of rope", survey: "Nothing." }] }); assert.equal(g.castOf("the Salt Wardens").id, id); assert.equal(g.factionOf(people[0].name), "the Salt Wardens");
   // Only a town the player is about in acts, so both stand in the middle of it.
   for (const x of [g, before]) { x.arrive({ at: x.ground.settle(x.ground.plan(id).hub) }, 0); quiet(x); }
-  for (const x of [g, before]) for (let i = 0; i < 40; i++) x.arrive(x.S.node, 120); const own = (x) => x.S.events.filter((e) => e.faction !== "the Salt Wardens").map((e) => e.text); assert.ok(g.S.events.some((e) => e.faction === "the Salt Wardens" && g.ground.building(e.building).town)); assert.deepEqual(own(g), own(before)); assert.deepEqual(faults(g), []);
+  for (const x of [g, before]) for (let i = 0; i < 40; i++) x.arrive(x.S.node, 120); const own = (x) => x.S.events.filter((e) => x.castOf(e.who).isHome).map((e) => e.text); assert.ok(g.S.events.some((e) => e.faction === "the Salt Wardens" && g.ground.building(e.building).town)); assert.deepEqual(own(g), own(before)); assert.deepEqual(faults(g), []);
 });
 
 test("a walk to the next town and about in it holds together, and is saved whole", async () => {

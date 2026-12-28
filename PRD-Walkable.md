@@ -276,8 +276,9 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **7. Passages and closed places** *(built 2026-12-27)* | A space station and an underground refuge first; the great ship later | Z | One a zone |
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
-| **10. The move to home-server** *(in use since 2026-12-28; copies to the second disk still wait for a permission)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
+| **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
+| **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -843,9 +844,9 @@ private business where others can hear.
 
 ### 7.4 What people are to each other
 
-*Agreed with the Commander on 2026-12-26, for later. Not built; an untested draft without the scale is on the local branch `ties-draft`.*
+*Agreed with the Commander on 2026-12-26, built on 2026-12-28 (`src/bonds.mjs`). The old draft on the local branch `ties-draft` is no longer needed.*
 
-Today people have feelings about the player and loyalties to a faction, but nothing between each other. They should: friends, rivals, families, and love, including
+People have feelings about the player and loyalties to a faction, and ties between each other: friends, rivals, families, and love, including
 the kind where C loves D, who loves E.
 
 **One number, 0 to 16,** for what one person feels about another: 0 is hate, 8 is indifference, 16 is love.
@@ -854,7 +855,7 @@ the kind where C loves D, who loves E.
   keeps the briefing short.
 - **It goes one way.** C may feel 16 for D while D feels 9 for C. A love polygon is nothing more than that.
 - **Family is kept apart from feeling:** somebody can be your daughter and still dislike you.
-- **It moves with what happens,** slowly: a kindness, an insult, a betrayal found out. The player's own standing could use the same scale, in place of today's -3 to 3.
+- **It moves with what happens,** slowly: a kindness, an insult, a betrayal found out. The player's own standing keeps its scale of -3 to 3.
 - **Settled when a story begins,** by its seed or its own data, for whatever people it has.
 
 **What it is for.** People act on it, and code decides how:
@@ -867,6 +868,20 @@ the kind where C loves D, who loves E.
 | They colour what they say | They are glad to pass on anything against somebody they cannot stand |
 
 As with liars, the game knows who feels what, the page is never sent it, and the player finds out by watching and asking.
+
+**As built:**
+
+- **Who gets what.** Everybody in every town of every kit, from the seed: some parents, couples, brothers, sisters and cousins; a chain of loves; sometimes two who love each other across
+  a quarrel; friends; and people who cannot stand each other, with a reason. Married people share a house. A world can say it all itself (`data.bonds`). Whoever speaks of a family of
+  their own in what is written about them, has taken vows or lives as a hermit gets none here.
+- **Older stories** get the feelings, but no family for anybody the player has met, since they never spoke of one, and nobody moves house.
+- **Shielding.** Plain people keep quiet about what somebody dear to them did, and it comes out only under pressure. The guarded and the liars tell it with somebody else in it.
+- **The player's own deeds.** Word of a blow, a theft or a killing, and of a wound seen to, reaches those who care about whoever it was done to, each at their own time, and moves what they feel for the
+  player. Somebody who cannot stand the victim is quietly glad. If it was bad enough, one of them comes to have it out, once: in words, or with their fists where the world is violent
+  enough and it was worse than a blow. No money settles that.
+- **Among themselves.** Somebody in love lingers, leaves a present, or is met by the other, and may be seen at it. Whoever fought somebody may have to answer to those who care for them. Both are real events, so they are news.
+- **What moves a number:** a fight, a wrong, a meeting, and the player's words, one step at a time and only if the dice allow it; telling somebody of a betrayal that is proven costs four. The reason is written down. Friends never drift into love.
+- **What the player learns** goes into the journal and onto the person's card, once somebody has said it. Love is owned to only when it is drawn out.
 
 ---
 
@@ -970,7 +985,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **O · The fight** | Do strength and weapons matter, and is a fight worth having? | In 10,000 fights played by code alone, a stronger opponent wins more often, a better weapon helps, and none is hopeless or certain; the Commander fights three, one of them started by somebody else, and says so | **Code's part passed but for one thing** (2026-12-26, no model calls): somebody strong or well armed is all but certain to beat the weak. The Commander's three fights not yet: picking one is out of character for the surveyor, and the Commander chose to go on to M |
 | **P · The party** | Do companions stay real, and are they good company? | In 1,000 journeys by code alone, no companion is lost, left inside a wall or in two places, and nobody thrown lands anywhere they could not stand or fall; the Commander travels twenty turns with one and would miss them | **The part code can answer passed on 2026-12-27.** The Commander's twenty turns are still to come |
 | **Q · The second world** | Does all this work in a world nobody tuned it for? Another genre, made from the player's answers (§4b) by three or four calls | It starts and plays 30 turns **without a line of code changed for it**; a script finds no word of Alderweir in it; the Commander wants to go on | Not run. Three or four calls to make it, then the turns |
-| **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | Not run. The Commander's own turns |
+| **R · The ties** | Do feelings between people make the story better? | In 100 stories by code alone nobody has two feelings for the same person, a family that cannot be, or an entry of 8; the numbers move only for a reason that is written down; the Commander works out a love or a family secret by playing, and says it was worth it | **The part code can answer passed on 2026-12-28.** The rest is the Commander's |
 | **S · The languages** | Does a story hold together in Spanish? | Step 1: a made-up language shows no English left in what code tells. Step 2: a new world plays 30 turns in Spanish; code finds no secret let out in either language; the Commander reads ten turns and says they sound right | **Step 1's code part passed on 2026-12-26.** Step 2 about five turns, then the Commander's ten |
 | **T · No edge** | Can one walk for ever, in any direction, and come back the same way? | Every road, creek and hill meets at every join; a place is the same whenever it is seen; no stutter; the Commander walks out and does not find the end | **Passed by the Commander** on 2026-12-27, after walking to a house past the old edge: "I like it, I think it works." |
 | **U · Somewhere to arrive** | Is a town beyond the first region worth reaching? Its own people, factions and troubles | One town is made by agy as the player nears it, once, and plays 20 turns; its story owes nothing to the first; the calls are counted | **Two towns written and three turns played in each on 2026-12-27**, one call and some 26,000 tokens a town. The twenty turns are the Commander's |

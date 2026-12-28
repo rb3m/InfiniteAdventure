@@ -51,7 +51,7 @@ function works(g) {
   });
 }
 /** Somebody is fighting the player, or stands before them to say that they mean to. */
-export const isBeset = (g) => { const { foe, coming } = g.S; return Boolean(foe) || (coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast"].includes(coming.ask.kind) && presentAt(g, g.S.node).includes(coming.who)); };
+export const isBeset = (g) => { const { foe, coming } = g.S; return Boolean(foe) || (coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast", "vengeance"].includes(coming.ask.kind) && presentAt(g, g.S.node).includes(coming.who)); };
 /** Whoever the place belongs to may be there, and mind. */
 const minder = (g, r) => (r.at && g.S.node.room ? ownersOf(g, g.ground.building(g.S.node.room)).find((n) => presentAt(g, g.S.node).includes(n) && g.S.people[n].hurt < 2 && (g.S.people[n].feel ?? 0) < 0) ?? null : null);
 

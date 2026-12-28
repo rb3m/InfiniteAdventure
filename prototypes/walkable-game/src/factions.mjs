@@ -1,5 +1,6 @@
 // What factions do when nobody is asking. Code picks a move, rolls for it, and writes down what
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
+import { aggrieved, stir } from "./bonds.mjs";
 import { isMeeting, meetBelow } from "./fame.mjs";
 import { delvedIn } from "./delve.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -82,7 +83,7 @@ function hands(g, f) {
   return f.members.filter((n) => g.S.people[n].hurt === 0 && !here.includes(n) && isAbout(g, n) && !isMeeting(g, n) && !g.spared?.has(n) && g.S.coming?.who !== n && g.S.sent?.who !== n);
 }
 
-function hurtSomebody(g, name, by) {
+export function hurtSomebody(g, name, by) {
   const one = g.S.people[name];
   one.hurt = Math.min(by, one.hurt + 1);
   one.healsAt = g.S.min + 2 * 1440; one.seenTo = false;
@@ -202,6 +203,7 @@ export function serve(g, slot) {
     send(g, d.with, { room }, 40);
     record(g, { faction: g.factionOf(d.with), who: d.with, about: null, building: b.id, room, kind: "sold", secret: true, witness: g.faction(trueSide(g, d.with)).members.find((n) => n !== d.with) ?? null, text: g.say.fill(g.story.events.sold, { x: d.with, side: trueSide(g, d.with), you: g.called, what: d.what }) });
   }
+  stir(g, slot, near, isFree);
 }
 
 /** What is in a letter, or whatever this story's errands are. It exists before anybody thinks of opening it. */
@@ -346,6 +348,11 @@ export function sendSomebody(g) {
   const robber = c || S.sent ? null : robberFor(g);
   if (robber) { const from = whereIs(g, robber); S.robbedAt = S.min; S.coming = { stage: 0, who: robber, faction: null, ask: { kind: "robbery", text: g.story.robbery.ask }, isQuiet: false, from: from ? spotOf(g, from) : null }; return; }
   if (c || S.quiet < PATIENCE || hour < 6 || hour >= 23 || !S.lastSeen || S.min - S.lastSeen.min > FRESH) return;
+  // Whoever has something of their own to settle with the player comes before anybody's errands, and only once.
+  const own = aggrieved(g, (n) => S.people[n].hurt === 0 && S.people[n].home && isAbout(g, n) && !isMeeting(g, n) && reaches(g, n, S.lastSeen.at, rangeOf(g, n, "reckoning")));
+  // Somebody who is standing there already has only to open their mouth.
+  if (own && presentAt(g, S.node).includes(own.who)) { own.turned.came = true; S.coming = { stage: 1, who: own.who, faction: null, ask: own.ask, isQuiet: false, from: null }; return; }
+  if (own) { own.turned.came = true; setOff(g, { who: own.who, faction: null, ask: own.ask, isQuiet: false }); return; }
   const rng = random(S.seed, "visit", S.turn, S.min), all = castsOf(g).all.filter((x) => x.isNear(S.lastSeen.at)).flatMap((x) => x.factions), asks = new Map(all.map((f) => [f, askOf(g, f, rng)]));
   const fit = new Map(all.map((f) => { const a = asks.get(f); return [f, a ? (a.kind === "reckoning" ? fighters(g, f) : hands(g, f)).filter((n) => reaches(g, n, S.lastSeen.at, rangeOf(g, n, a.kind))) : []]; }));
   const able = all.filter((f) => { const a = asks.get(f); return fit.get(f).length && !((QUIET.has(a.kind) || a.kind === "reckoning") && company(g, f.name).length); });

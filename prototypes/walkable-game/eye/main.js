@@ -271,7 +271,7 @@ function renderCard() {
   carded = here.map((q) => q.key).join();
   card.hidden = !p;
   if (!p) return;
-  text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role && shown(p.role), p.state && t.label("state", p.state)].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, told(p.standing), p.match && (p.arms ? t("card.arms", { match: t.label("match", p.match), arms: shown(p.arms) }) : t.label("match", p.match))].filter(Boolean).join(". "));
+  text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role && shown(p.role), p.state && t.label("state", p.state)].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, ...(p.ties ?? []).slice(-3), told(p.standing), p.match && (p.arms ? t("card.arms", { match: t.label("match", p.match), arms: shown(p.arms) }) : t.label("match", p.match))].filter(Boolean).join(". "));
   companyActs(card.querySelector(".acts"), p);
   const face = card.querySelector(".face"); face.hidden = Boolean(p.isBeast);
   if (p.isBeast) return;

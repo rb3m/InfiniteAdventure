@@ -30,6 +30,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `src/remedies.mjs`, `data/remedies.json` | What makes people well: bandages, salves, potions where magic is real; laid over every world when it is loaded |
 | `src/traps.mjs`, `data/traps.json`, `eye/traps.js` | Traps under the ground: where they lie, what jamming, setting off or treading on one does, and how each is drawn |
 | `src/hoard.mjs`, `data/hoard.json` | What there is to find there: money, goods, things somebody lost, things with powers, letters and plans |
+| `src/bonds.mjs` | What people are to each other: family, friends, rivals and love, on a scale of 0 to 16, and what they do about it |
 | `src/fame.mjs` | What people make of a dungeon: rumours, hidden entrances, the shop and the stand that live off it, and the faction that meets in it |
 | `src/dwellers.mjs`, `data/dwellers.json` | Who lives in the dungeons, held to what the player asked of the world, and what it costs to go down there |
 | `src/sky.mjs` | Whether it is dark, by the clock and by what the sun does |

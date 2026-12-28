@@ -5,8 +5,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loveTold } from "./bonds.mjs";
 import { isDouble } from "./masks.mjs";
-import { STATS } from "./fight.mjs";
+import { STATS, statWords } from "./fight.mjs";
 import { isAlong } from "./party.mjs";
 import { selfLines } from "./self.mjs";
 import { isCounted } from "./trade.mjs";
@@ -113,7 +114,7 @@ HOW TO TELL IT
 - The player walks on their own feet, on screen. If they say they are going somewhere out of doors, tell only the leave-taking and what anybody here says to it. NEVER tell of them turning away, setting off, walking, crossing or arriving. List it as travel; they are asked about it afterwards.
 - Every line under NEW, MUST BE TOLD goes into the telling, with a sense of how far off it is, in a person's words rather than in metres. Do not add any other creature, person, sound or arrival. Do not mention weather or sounds unless they are new or matter.
 - What somebody remembers of the player is listed with them, and it is true. They act on it: they never deny it, forget it, or treat the player as a stranger. What made a strong impression stays vivid however long ago it was. A FACT outranks anything they are remembered as saying. Where they HAVE BEEN WITH THE PLAYER they remember being: they never deny it, though small talk that is not listed may have grown hazy. If the player claims something else between them that is not listed, they do not remember it.
-- People stay true to what they have said, promised and wanted, as their lines show it, unless a SECRET line says they are false. Then what they say serves what they really want: they lie calmly and in character, with nothing in the telling to mark it as a lie, and only what they do gives them away. They invent no false facts beyond those listed. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
+- People stay true to what they have said, promised and wanted, as their lines show it, unless a SECRET line says they are false. What they feel for each other is listed too, and shows in how they speak of each other, never as a statement or a number. Then what they say serves what they really want: they lie calmly and in character, with nothing in the telling to mark it as a lie, and only what they do gives them away. They invent no false facts beyond those listed. Somebody who asked for quiet does not speak of it in front of others. Nobody knows of a thing before word could have reached them, and nobody expects an answer before there was time for one.
 - A blow comes out as the dice have said, however good the plan. Nobody but the player is ever the first to strike, unless A FIGHT says so, and a fight stops when somebody goes down.
 ${g.skills ? `- When what they try truly falls under one of the player's skills, as its line says what it covers, go by that skill's dice instead of the plain ones, and put its id in "skill". A skill that would have to be stretched to fit is no help: leave "skill" null. It changes no price, blow or lock beyond what their own lines say. What takes a trade to do, such as forging a blade, cannot be done well by somebody with no skill in it.
 ` : ""}- People may pass on only the news listed for them, and may state as fact only what is listed. Opinions, grumbles and guesses are free, if they sound like guesses.
@@ -132,7 +133,8 @@ take (a loose or offered thing, or one in open furniture) | drop (a carried thin
 ${remedied(s, g)}${Object.values(s.ids).some((t) => t.cls === "trap") ? 'trap (a trap, x), with "how": "jam", "far" or "step", as its line says: tell only how the player sets about it\n' : ""}reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
-${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s, g) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
+${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s, g) : ""}${s.people.length ? `bond (a person's id), with "to": the id or full name of somebody else the player knows, and "how": "better" or "worse": only when the player's own words have really changed what the first of them thinks of the second, and the normal ${statWords(g, "charm").name} die succeeds. If it fails, their words change nothing, so tell it so. Rare
+` : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
 ${g.choice ? `draw (a faction's id), with "how": "for" or "against", ${g.choice.rule}\n` : ""}${s.people.length ? `join (a person's or an animal's id), when the player has asked them outright and both sides agree that they come along from now on, on the terms listed; they are asked on the page about any money, so then tell only what is said about it
 ` : ""}${s.people.some((id) => isAlong(S, s.ids[id].name)) ? `urge (the id of somebody or some animal that goes along with the player), with "to": what the player asks of them, as their line shows. What nobody asked of them, they do not do
 ` : ""}become, with "who": one sentence on who the player is from now on, "called": what others would call them, such as "the hunter", and "name" if they take another: when the player says that they are, or have become, somebody else than described above. They are asked afterwards whether they meant it, so tell only what they say now and how it is taken
@@ -175,6 +177,7 @@ export function leaks(g, s, telling, isTold) {
     if (t.cls === "secret" && !t.gives && !isTold(id) && g.reads.HIDDEN_WAY?.test(said)) found.push(`${id} was told without being found`);
     if (t.cls === "faction" && !g.S.known.factions.includes(t.name) && !isTold(id) && said.includes(bare(t.name)) && !news.includes(low(t.name)) && !s.lines.some((l) => l.includes(`news`) && l.includes(t.name))) found.push(`${t.name} were named without tell ${id}`);
   }
+  for (const id of loveTold(g, s, telling, isTold)) found.push(`${id} gave away whom they love; they must not, unless their line allows it (then list tell)`);
   // Somebody who serves another side may be faced with it, but never lets it out unasked.
   for (const id of s.people) {
     const name = s.ids[id].name;

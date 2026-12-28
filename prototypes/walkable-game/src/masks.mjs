@@ -2,6 +2,7 @@
 // they speak for. Who they are is settled when a story begins, by its seed or by its own data. The game always
 // knows the truth, so every lie is written down as one, and what people do can give them away.
 import { random } from "../../walkable-tests/world/src/geometry.js";
+import { isDearTo, isTender, shields } from "./bonds.mjs";
 import { passes, statOf } from "./fight.mjs";
 
 const READING = 14, LIARS = 0.15, GUARDED = 0.25, KEEPS = { plain: 0.97, guarded: 0.8, false: 0.35 };
@@ -33,15 +34,16 @@ export const isDouble = (g, name) => { const { heart } = g.S.masks[name], side =
 export const hasSpyIn = (g, name, faction) => { const mine = g.factionOf(name); return Boolean(mine && mine !== faction && g.faction(faction)?.members.some((n) => g.S.masks[n].heart === mine)); };
 
 /**
- * How a liar tells what their own side did: the same deed, done by the other side. Null if they have no reason
- * to lie about it, have told this lie already, or there is nobody to blame.
+ * How a liar tells what their own side did, or how anybody who is not plain tells what somebody dear to them did: the same deed,
+ * done by the other side. Null if they have no reason to lie about it, have told this lie already, or there is nobody to blame.
  */
 export function lieAbout(g, name, e) {
-  if (g.S.masks[name].nature !== "false" || !e.faction || e.faction !== trueSide(g, name) || e.secret) return null;
+  const { nature } = g.S.masks[name], isForSide = nature === "false" && e.faction === trueSide(g, name), isForLove = nature !== "plain" && shields(g, name, e.who);
+  if (!e.faction || e.secret || !(isForSide || isForLove)) return null;
   if (g.S.lies.some((l) => l.who === name && l.event === e.n)) return null;
   // Their enemy first. Never the side that was wronged: nobody would believe that it did it to itself.
-  const mine = g.faction(e.faction), blamed = [g.faction(mine.enemy), ...g.castOf(name).factions].find((f) => f && f !== mine && f.name !== g.factionOf(e.about) && f.members.some((n) => n !== name));
-  const culprit = blamed?.members.find((n) => n !== name);
+  const mine = g.faction(e.faction), blamed = [g.faction(mine.enemy), ...g.castOf(name).factions].find((f) => f && f !== mine && f.name !== g.factionOf(e.about) && f.members.some((n) => n !== name && !isDearTo(g, name, n)));
+  const culprit = blamed?.members.find((n) => n !== name && !isDearTo(g, name, n));
   if (!culprit) return null;
   const swap = { [e.who]: culprit, [e.faction]: blamed.name, [blamed.name]: e.faction, [culprit]: e.who };
   const names = Object.keys(swap).sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -55,7 +57,7 @@ export const means = (g, name) => random(g.S.seed, "meant", name, g.S.min, g.S.d
 /** Something the player has learned that shows somebody up: a lie since put right, or a meeting that was seen. */
 export function proofAgainst(g, name) {
   const { S } = g, heard = (n) => S.events[n - 1].heard !== null;
-  return [...S.lies.filter((l) => l.who === name && heard(l.event)).map((l) => `they told the player: ${l.text}. In truth: ${S.events[l.event - 1].text}`), ...S.events.filter((e) => e.secret && e.who === name && e.heard !== null).map((e) => e.text)];
+  return [...S.lies.filter((l) => l.who === name && heard(l.event)).map((l) => `they told the player: ${l.text}. In truth: ${S.events[l.event - 1].text}`), ...S.events.filter((e) => e.secret && !isTender(e) && e.who === name && e.heard !== null).map((e) => e.text)];
 }
 
 /** What the game master must know of somebody's falseness, and never say. */

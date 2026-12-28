@@ -61,3 +61,7 @@ export const headOf = (bareName) => bareName.split(" ").at(-1);
 
 /** Words too common to bring anything back to anybody. */
 export const COMMON = new Set("the and for you your are was were what who how why when where that this with have has had not but can could would should from about into out did does all any one she her his him they them their our there here then than just like will know think see say said tell told talk talking remember some more very well been being get got let yes good now".split(" "));
+/** Words by which somebody owns to loving another, those that make it a no, and any that speak of the heart at all. */
+export const LOVES = /\bloves?\b|\bloved\b|\bin love\b|\bsweet on\b|\blost (?:my|his|her|their) heart\b/;
+export const LOVES_NOT = /\b(?:not|never|no longer|cannot|(?:do|does|did|could|would|is|are)n[’']t|i[’']m not)\s+(?:\w+\s+){0,1}(?:loved?|in love|sweet on)\b/;
+export const HEART = /\blov|heart|feel|\bdear|\bfond|marry|sweet on|think of (?:him|her)/;

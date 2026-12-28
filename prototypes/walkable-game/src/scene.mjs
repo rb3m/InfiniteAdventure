@@ -1,5 +1,6 @@
 // What is true where the player stands. The game master knows nothing except what is written here.
 // `ids` maps short names to things. `where` holds the direction words that code puts into the telling.
+import { bondLines, shields } from "./bonds.mjs";
 import { delvePlaces, fameLines, guardOf, isConcealed } from "./fame.mjs";
 import { buriedIn, paperWords, relicLines } from "./hoard.mjs";
 import { trapLines } from "./traps.mjs";
@@ -273,6 +274,7 @@ function personLines(g, s, id, faction) {
   for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}${d.done === undefined ? "" : ` (the player has done it, on ${when(d.done)}; they know only if they were told)`}`);
   for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
   if (one.feel) lines.push(FEEL[one.feel]);
+  lines.push(...bondLines(g, s, id, p.name));
   for (const e of newsFrom(g, p.name).slice(0, 2)) {
     const lie = lieAbout(g, p.name, e);
     if (lie) {
@@ -281,6 +283,7 @@ function personLines(g, s, id, faction) {
       continue;
     }
     const told = s.put("r", { cls: "news", event: e.n, by: p.name });
+    if (shields(g, p.name, e.who)) { s.keeps.push(`${id} knows this, and turns the talk or says nothing to shield ${e.who}, who is dear to them; it comes out ${s.rolls.charm.normal ? `only if the player presses them hard (then tell ${told})` : "on another day, and not this turn, whatever is said"}: ${e.text}`); continue; }
     lines.push(`has news the player has not heard (true; tell ${told} if it is passed on): ${e.text}`);
   }
   if (S.lore?.who === p.name && !S.lore.told) lines.push(`remembers, if asked about it or about old times (tell ${s.put("r", { cls: "lore" })}): ${g.thingName} used to be kept somewhere in the ${g.ground.building(S.lore.building).kind}`);
@@ -288,7 +291,7 @@ function personLines(g, s, id, faction) {
     const isOut = S.known.factions.includes(f.name) && S.known.members.includes(p.name), gid = faction(f.name), b = targetOf(g, f), state = S.factions[f.name];
     if (isOut) lines.push(`is one of ${f.name}, ${gid}, as the player knows; their quarrel with ${f.enemy ?? "nobody in particular"}: ${f.grudge ?? "none"}`);
     else if (!isDouble(g, p.name)) s.keeps.push(`${id} is one of ${f.name}, ${gid}, who want ${f.goal === "oust" ? `${f.target} gone` : f.goal === "find" ? f.target : `control of the ${b.kind}`} because: ${f.why} ${s.rolls.charm.normal ? `${id} will admit it if the player earns it or presses well (then tell ${gid})` : `${id} will not admit it this turn, whatever is said`}`);
-    const quiet = S.events.filter((e) => (e.faction === f.name || hasSpyIn(g, p.name, e.faction)) && !e.loud && !e.secret && e.heard === null && knowsOf(g, p.name, e)).slice(-1);
+    const quiet = S.events.filter((e) => (e.faction === f.name || hasSpyIn(g, p.name, e.faction)) && !e.loud && !e.secret && e.heard === null && !shields(g, p.name, e.who) && knowsOf(g, p.name, e)).slice(-1);
     for (const e of quiet) s.keeps.push(`${id} knows, and will only let slip to a friend or under real pressure (tell ${s.put("r", { cls: "news", event: e.n, by: p.name })})${e.faction === f.name ? "" : ", without saying how they come to know it"}: ${e.text}`);
     if (S.coming?.hushed && S.coming.who === p.name) s.keeps.push(`${id} wants a word with the player alone, and will not say about what while others can hear`);
     for (const l of S.letters.filter((x) => x.from === f.name)) s.keeps.push(`${id} ${g.say.fill(g.story.errand.sent, { to: l.to })}${l.delivered !== undefined && S.min >= answerDue(g, l) ? ", and has heard that it came" : ", and has not heard yet whether it came"}. It is private between them, the player and ${l.to}: never spoken of where anybody else can hear, unless what they remember shows that it is out already`);
@@ -305,6 +308,8 @@ function personLines(g, s, id, faction) {
 /** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
 function happenings(g, s) {
   const { S, ground } = g, { strongWords: strong, THREAT } = g.reads, mentions = (said, text) => { const words = [...new Set(strong(text))]; return words.filter((w) => said.includes(w.slice(0, 5))).length >= Math.min(2, words.length); }, isNamed = (said, name) => said.includes(g.reads.fold(firstName(name)).toLowerCase());
+  /** Only what is said aloud. */
+  const spoken = (said) => (said.match(/["“«][^"”»]*["”»]/g) ?? []).join(" ");
   const add = (kind, ref, text, isTold) => s.news.push({ kind, ref, text, isTold });
   for (const p of S.pending) {
     const e = S.events[p.event - 1];
@@ -324,14 +329,15 @@ function happenings(g, s) {
     const id = s.people.find((x) => s.ids[x].name === c.who), isOld = S.known.people.includes(c.who) && S.known.members.includes(c.who);
     const others = c.isQuiet ? company(g, c.faction, c.who) : [];
     // Private business is not told before others: they ask for a word apart, and it waits.
-    if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“]/.test(said));
-    else if (id && c.ask.kind === "robbery") add("visitor", c.who, `${id} steps out of the dark in front of the player. They have come ${c.ask.text}. They say so, short and low, and make plain that they will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said));
+    if (id && others.length) add("aside", c.who, `${id} arrives and speaks to the player first, but with others here will not say why they came. In a sentence or so they greet the player and ask for a word alone, when there is a moment. They name no errand, letter, sender or faction`, (said) => /["“«]/.test(said));
+    else if (id && c.ask.kind === "robbery") add("visitor", c.who, `${id} steps out of the dark in front of the player. They have come ${c.ask.text}. They say so, short and low, and make plain that they will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“«]/.test(said) && THREAT.test(said));
     else if (id && c.ask.kind === "beast") add("visitor", c.who, `${id} turns on the player: it comes close, and shows that it means to attack. Give them a moment: it does not strike this turn`, (said) => { const all = g.reads.fold(g.say.form("bare", c.who)).toLowerCase().split(" "), own = all.filter((w) => w.length > 2 && !LITTLE.has(w)); return (own.length ? own : all).some((w) => said.includes(w)); });
-    else if (id && c.ask.kind === "holdup") add("visitor", c.who, `${id} steps into the player's way and speaks first. They ${c.ask.text}. They make plain that they mean to have it, and will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said));
-    else if (id && (c.ask.kind === "caught" || c.ask.kind === "council")) add("visitor", c.who, `the player has walked in on people of ${c.faction}, who meet here, and ${id} speaks first. They ${c.ask.text}. ${c.ask.kind === "caught" ? "Nobody strikes this turn" : "They speak freely before the player"}. Never quote this line`, (said) => /["“]/.test(said));
-    else if (id && c.ask.kind === "road") add("visitor", c.who, `${id}, whom the player has come up to on the way, speaks first. They ${c.ask.text}. They come round to it in their own words, and do not say their name unasked. Never quote this line`, (said) => /["“]/.test(said));
-    else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“]/.test(said) && THREAT.test(said) && (isOld || isNamed(said, c.who)));
-    else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“]/.test(said) && (isOld || (isNamed(said, c.who) && strong(c.faction).some((w) => said.includes(w)))));
+    else if (id && c.ask.kind === "holdup") add("visitor", c.who, `${id} steps into the player's way and speaks first. They ${c.ask.text}. They make plain that they mean to have it, and will hurt the player otherwise, but give them a moment: they do not strike this turn. They do not say who they are. Never quote this line`, (said) => /["“«]/.test(said) && THREAT.test(said));
+    else if (id && (c.ask.kind === "caught" || c.ask.kind === "council")) add("visitor", c.who, `the player has walked in on people of ${c.faction}, who meet here, and ${id} speaks first. They ${c.ask.text}. ${c.ask.kind === "caught" ? "Nobody strikes this turn" : "They speak freely before the player"}. Never quote this line`, (said) => /["“«]/.test(said));
+    else if (id && c.ask.kind === "road") add("visitor", c.who, `${id}, whom the player has come up to on the way, speaks first. They ${c.ask.text}. They come round to it in their own words, and do not say their name unasked. Never quote this line`, (said) => /["“«]/.test(said));
+    else if (id && ["grievance", "vengeance"].includes(c.ask.kind)) add("visitor", c.who, `${id} arrives and speaks to the player first. Nobody sent them: they have come ${c.ask.text}. ${S.known.people.includes(c.who) ? "They and the player know each other already" : "They say who they are"}. They say what it is about, naming ${c.ask.about}, and how it has left them; ${c.ask.kind === "vengeance" ? "they make plain that they mean to fight and hurt the player for it, but give them a moment: they do not strike this turn" : "they want to hear what the player has to say for themselves, and do not strike"}. Never quote this line`, (said) => /["“«]/.test(said) && isNamed(said, c.ask.about) && (S.known.people.includes(c.who) || isNamed(spoken(said), c.who)) && (c.ask.kind === "grievance" || THREAT.test(said)));
+    else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“«]/.test(said) && THREAT.test(said) && (isOld || isNamed(said, c.who)));
+    else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“«]/.test(said) && (isOld || (isNamed(said, c.who) && strong(c.faction).some((w) => said.includes(w)))));
   }
 }
 

@@ -2,6 +2,7 @@
 // in itself, with a border of its own, and a passage takes the player from one to another at once: a shuttle, a coach, a lift.
 // While the player is away a place stays as it was left, but for what its own people did since.
 import { random } from "../../walkable-tests/world/src/geometry.js";
+import { renewBonds } from "./bonds.mjs";
 import { advance } from "./factions.mjs";
 import { DAY } from "./people.mjs";
 import { kit } from "./kits.mjs";
@@ -9,7 +10,7 @@ import { headsOf, mates, packUp, unpack } from "./party.mjs";
 
 export const HOME_ZONE = "home";
 /** Everything in the state of a story that belongs to the place the player is in, and stays there. The rest goes with the player. */
-const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung", "undelved", "dens", "dwell", "dwelt", "traps", "hoards", "buried", "council", "stands"];
+const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung", "undelved", "dens", "dwell", "dwelt", "traps", "hoards", "buried", "council", "stands", "bonds"];
 /** How long a place is brought up to date for, at most: whatever happened longer ago has settled. */
 const MOST_MISSED = 3 * DAY;
 /** How many places there are to go to, how much each way of paying asks, and how likely something happens on the way, by the violence dial. */
@@ -53,8 +54,9 @@ export function cross(g, to, { hours }) {
   const was = g.S, from = zoneOf(was), left = Object.fromEntries(STAYS.filter((k) => was[k] !== undefined).map((k) => [k, was[k]])), goes = Object.fromEntries(Object.entries(was).filter(([k]) => !STAYS.includes(k) && k !== "away" && k !== "zone")), min = was.min + hours * 60, purse = g.story.money;
   const away = { ...was.away, [from]: { ...left, left: was.min } }, back = away[to]; delete away[to];
   if (back) {
-    const { left: since, given: _, ...kept } = back, missed = Math.min(min - since, MOST_MISSED);
+    const { left: since, given: _, kinless = [], ...kept } = back, missed = Math.min(min - since, MOST_MISSED);
     g.S = { ...goes, ...structuredClone(kept), zone: to, away, coming: null, sent: null, pending: [], foe: null, isPlaying: false, min: min - missed };
+    renewBonds(g, g.S, [...g.S.met, ...g.S.known.people, ...kinless]); g.S.known.bonds ??= [];
     // They were at it all the while, and nobody was there to hear of it.
     const { wounds } = goes; advance(g, missed); Object.assign(g.S, { min, wounds, isPlaying: true, pending: [] });
   } else {

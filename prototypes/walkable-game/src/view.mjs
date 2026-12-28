@@ -90,7 +90,7 @@ function personView(g, name, isHere) {
   return {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? g.roleOf(name) : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: p.beast ? "" : `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}), ...partyView(g, name), ...(isHere && one.hurt && one.hurt < 4 ? { remedy: atHand(g, name, isBeset(g)) } : {}),
-    state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
+    state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what), ties: isKnown ? (S.known.bonds ?? []).filter((x) => x.of.includes(name)).map((x) => x.text) : [],
     ...(isHere && one.hurt < 3 && !isAlong(S, name) && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };
 }

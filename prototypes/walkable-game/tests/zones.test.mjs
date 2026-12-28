@@ -141,3 +141,11 @@ test("nothing of another place is seen before one is really there, and a page le
   // One comes home to the dock, wherever one set out from.
   a.game.S.away[HOME_ZONE].node = { at: a.game.places.get(HOME_ZONE).built.ground.hexes[3].hub }; dock(a.game); a.game.S.coins = 500; await a.act("/board", { to: HOME_ZONE }); assert.ok(docksOf(a.game).includes(a.game.ground.building(a.game.S.node.room)));
 });
+
+test("an older story with journeys in it gives nobody the player has met a family, whichever turn is gone back to", async () => {
+  const g = await full("medieval", 7), all = g.first.people.map((p) => p.name), zones = Object.fromEntries(["z1", "z2"].map((id) => { const p = g.places.get(id); return [id, { parts: { data: p.data, ...p.content }, seed: p.seed }]; })), go = async (x, to) => { dock(x); x.S.coins = 900; await x.board(to); };
+  g.S.met = []; g.S.known.people = []; await go(g, "z1"); await go(g, HOME_ZONE); g.S.met = [...all]; await go(g, "z1");
+  // As it was saved before there were any ties.
+  const saved = JSON.parse(JSON.stringify(g.toSave())); for (const S of [saved.S, ...saved.past]) for (const x of [S, ...Object.values(S.away ?? {})]) { delete x.bonds; delete x.known.bonds; }
+  const h = new Game(world("medieval", 7), 7, saved, {}, zones); while (h.past.length && !(zoneOf(h.S) === "z1" && !h.S.away[HOME_ZONE].met.length)) h.undo(); assert.equal(zoneOf(h.S), "z1"); assert.deepEqual(h.S.away[HOME_ZONE].met, []); await go(h, HOME_ZONE); assert.deepEqual(h.S.bonds.kin, []); assert.ok(Object.keys(h.S.bonds.feel).length); assert.ok(!("kinless" in h.S)); assert.deepEqual(faults(h), []);
+});

@@ -251,7 +251,7 @@ export function pay(g, name, n) {
 export const peaceOf = (g) => (g.S.foe?.isRobber ? Math.max(1, g.S.coins) : g.trade.coin.peace);
 /** Whether whoever is fighting the player is a beast, to whom money is nothing. */
 export const isBeastly = (g) => Boolean(g.S.foe && g.person(g.S.foe.who)?.beast);
-export const canPayOff = (g) => (isBeastly(g) ? false : g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
+export const canPayOff = (g) => (isBeastly(g) || g.S.foe?.isOwn ? false : g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
 
 // --- What the game master is told ---
 

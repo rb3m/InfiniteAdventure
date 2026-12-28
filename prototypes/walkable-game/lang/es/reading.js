@@ -61,3 +61,7 @@ export const HIDDEN_WAY = /\b(?:puerta|trampilla|entrada|paso|salida) (?:oculta|
 export const headOf = (bareName) => fold(bareName).split(" ")[0];
 
 export const COMMON = new Set("que los las una unos unas del por para con sin sus mis tus nos les como cuando donde quien cual pero mas muy esta este esto estos estas ese esa eso esos esas aqui ahi alla hay ser era eres soy son fue han has hay habia tiene tengo tienes algo nada todo toda todos todas bien ahora luego entonces solo tambien porque dijo dice decir digo dime hablar habla sabe saber sabes recuerda recuerdas creo ver voy vas hacer hace quiero quiere puede puedo desde hasta entre sobre otro otra cada tan ella ellos ellas usted ustedes".split(" "));
+/** Words by which somebody owns to loving another, those that make it a no, and any that speak of the heart at all. */
+export const LOVES = /\bam(?:o|a|an) a\b|\benamor|\b(?:lo|la|le) (?:amo|ama)\b|\bquier[oe] a\b/;
+export const LOVES_NOT = /\b(?:no|nunca|jamas)\s+(?:\w+\s+){0,2}(?:am[oa]\b|enamor|quier)/;
+export const HEART = /\bam(?:o|a|ar)\b|enamor|quier|corazon|\bsient|carino|casar/;

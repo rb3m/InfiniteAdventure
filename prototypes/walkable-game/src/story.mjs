@@ -1,6 +1,7 @@
 // What belongs to one story and not to the game: what the player is called, what the quarrel is about, what an errand looks like,
 // and how the things that happen are put into words. It is all in the world's own story file (see `data/alderweir.world.json`); the code knows only the gaps in it.
 
+import { bondFaults } from "./bonds.mjs";
 import { DEFAULT, storyWords } from "./words.mjs";
 import { fightFaults } from "./fight.mjs";
 import { placeFaults } from "./standing.mjs";
@@ -53,7 +54,7 @@ export function storyFaults(story, { recipe, life, data, holding } = {}) {
   if (hasChoice && !Array.isArray(story.choice?.needs)) out.push("choice.needs must be a list, empty if the player needs nothing");
   for (const [i, s] of (Array.isArray(story?.sounds) ? story.sounds : (out.push("sounds must be a list"), [])).entries()) if (typeof s?.text !== "string" || !s.text || !(s.near || s.ground) || (s.near && !(s.within > 0)) || (s.when && !WHEN.includes(s.when))) out.push(`sounds[${i}] needs a text, a near with a within or a ground, and a when out of ${WHEN.join(", ")} if any`);
   if (!Array.isArray(story?.refuges)) out.push("refuges must be a list of building kinds"); if (!Array.isArray(story?.outOfTheWay)) out.push("outOfTheWay must be a list of kinds of ground");
-  out.push(...fightFaults(story ?? {}), ...placeFaults(data));
+  out.push(...fightFaults(story ?? {}), ...placeFaults(data), ...bondFaults(data?.bonds, data?.people ?? []));
   if (!recipe || out.length) return out;
   const { factions = [], people = [] } = data ?? {};
   // Then against the rest of the world: whatever it names must be there.
