@@ -77,7 +77,7 @@ function placeFor(g, from, to) {
   if (ground.closed?.isAfloat) for (let k = 0; k < 16; k++) { const q = [from[0] + Math.cos(head + k * 0.4) * 2.4, from[1] + Math.sin(head + k * 0.4) * 2.4]; if (ground.isClear(q)) return q; }
   for (const d of ground.closed ? SEEN.halls : SEEN[isDark(g) ? "dark" : "light"]) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
     const q = [from[0] + Math.cos(head + off) * d, from[1] + Math.sin(head + off) * d];
-    if (ground.isInRegion(q) && ground.isClear(q) && !ground.isCutOff(from, q) && ground.heights.sees(from, q, 1.6)) return q;
+    if (ground.isInRegion(q) && ground.isClear(q) && !ground.isApart(from, q) && ground.heights.sees(from, q, 1.6)) return q;
   }
   return null;
 }

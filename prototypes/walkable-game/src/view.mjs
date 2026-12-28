@@ -2,6 +2,7 @@
 import { changeOf, facadeOf, fameOf, isConcealed } from "./fame.mjs";
 import { lift } from "./hoard.mjs";
 import { trapsView } from "./traps.mjs";
+import { heightView } from "./climbing.mjs";
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { isLamplit, hasLight, isDaylit } from "./delve.mjs";
@@ -36,7 +37,7 @@ export function region(g, hasTrail = true) {
   // Of a very long walk, only the nearer part is drawn.
   const walked = hasTrail ? [...g.S.wandered].sort((a, b) => far(middle(a), here) - far(middle(b), here)).slice(0, TRAIL) : [], trail = walked.map((id) => ground.plan(id)), outer = [...new Set(walked.flatMap((id) => [id, ...beside(id)]))].filter((id) => !ground.wild.isHome(id)).map((id) => ({ id, centre: middle(id), kind: ground.wild.kind(id) }));
   return {
-    language: g.say.code, zone: zoneOf(g.S), names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, closed: ground.closed, sun: sunOf(g), isWide: ground.isWide, means: g.S.trek?.means ?? null, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
+    language: g.say.code, zone: zoneOf(g.S), names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, closed: ground.closed, sun: sunOf(g), isWide: ground.isWide, hasPeaks: hasPeaks(ground), means: g.S.trek?.means ?? null, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
     hexes: [...ground.hexes, ...outer].map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: ground.kindOf(h).name })),
     creek: { name: recipe.region.creek.name, lines: [...(ground.isWide ? [] : sketch.creek), ...trail.flatMap((h) => h.creek)].map((c) => ({ width: c.width, points: line(c.points) })) },
     lakes: trail.filter((h) => h.pool).map((h) => ({ at: h.pool.at, r: h.pool.r })), roads: [...(ground.isWide ? [] : sketch.paths), ...trail.flatMap((h) => h.paths)].map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
@@ -131,7 +132,7 @@ export function view(g) {
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
-    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
+    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds], height: heightView(g),
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
@@ -145,6 +146,18 @@ export function view(g) {
 
 // --- For the 3D view ---
 
+/** The land for miles round as one coarse sheet of heights, or null where nothing in it stands high. `i` and `j` count steps of 500 m. */
+const SHEET = 500, FAR = { cell: 70, out: 66 };
+export function distant({ ground, spot }, i, j) {
+  const at = [i * SHEET, j * SHEET], { wild } = ground, { cell, out } = FAR, n = out * 2 + 1, x0 = at[0] - out * cell, z0 = at[1] - out * cell;
+  if (!hasPeaks(ground) || far(at, spot()) > LAND * 2) return null;
+  let isAny = false; for (let a = 0; a < n && !isAny; a += 6) for (let b = 0; b < n && !isAny; b += 6) isAny = wild.peaks.range([x0 + a * cell, z0 + b * cell]) > 0;
+  if (!isAny) return null;
+  const h = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) h.push(Math.round(wild.land([x0 + a * cell, z0 + b * cell])));
+  return { x0, z0, cell, n, h };
+}
+const hasPeaks = (ground) => !ground.closed && !ground.isWide && !ground.wild.peaks.isNone;
+
 const EYESHOT = 150, LAND = 900;
 
 /** One hex as it looks from outside. Nothing hidden, no insides: only what anybody passing could see. */
@@ -153,7 +166,7 @@ export function land(g, id) {
   const { ground, fame = null } = g; if ((ground.closed || ground.isWide) && !ground.wild.isHome(id)) return null;
   const hex = ground.hex(id), { built } = hex, near = (p) => far(p, hex.centre) < 330, close = ground.around(hex.centre), sheet = ground.heights.sheet(hex.centre), isWild = !ground.wild.isHome(id);
   return {
-    id, ...(changeOf(ground, fame, id) ? { rev: changeOf(ground, fame, id) } : {}), kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
+    id, ...(isWild && ground.wild.high(id).rise ? { isHigh: true } : {}), ...(changeOf(ground, fame, id) ? { rev: changeOf(ground, fame, id) } : {}), kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
     pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && !ground.closed && sheet.h.some((h) => h < 40),
     buildings: [...built.buildings, ...(built.delves ?? [])].map((b) => {
       const { isHid, hasStand } = b.isDelve ? facadeOf(b, fame) : {};

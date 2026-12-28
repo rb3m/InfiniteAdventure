@@ -3,6 +3,7 @@ import { swayFeeling, wordOf } from "./bonds.mjs";
 import { isConcealed, uncover } from "./fame.mjs";
 import { giveBack, isTreasure, paperWords, takenUp } from "./hoard.mjs";
 import { handle } from "./traps.mjs";
+import { climb } from "./climbing.mjs";
 import { heal, isDear, wouldHeal } from "./remedies.mjs";
 import { nameIn } from "../eye/bag.js";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -241,6 +242,8 @@ const RULES = {
   },
   /** What is done about a trap. The dice were thrown before anybody spoke, and code tells what comes of it. */
   trap: ({ g, s, t, c, isSpoken, isAsked, list }) => (t.cls !== "trap" ? "trap needs the id of a trap listed here" : list?.some((x) => ["strike", "shove", "hurt", "struck"].includes(x?.do)) ? "code says what a trap does to anybody: there is no blow or hurt beside it" : isSpoken && !isAsked ? "the player has done nothing about it" : handle(g, s, t.trap, c.how)),
+  /** Up a cliff or down it, as the dice had it before anybody spoke. */
+  climb: ({ g, t, isSpoken, isAsked, list }) => (t.cls !== "cliff" ? "climb needs the id of a cliff listed here" : list?.some((x) => ["hurt", "struck"].includes(x?.do)) ? "code says what a fall does: there is no hurt beside it" : isSpoken && !isAsked ? "the player is not climbing" : climb(g, t.face) ? "nobody can climb now" : undefined),
   use: ({ g, s, t, c, S, once, isSpoken, isAsked, list }) => {
     if (isSpoken && !isAsked) return "the player has not said that they use anything";
     if (list?.some((x) => ["strike", "shove", "hurt"].includes(x?.do))) return "a remedy costs the turn: the player does not strike as well";
@@ -538,7 +541,7 @@ function letterTells(g, cast) {
   return null;
 }
 
-const MOVES = ["go", "travel", "wait", "teach", "make", "craft", "trap"];
+const MOVES = ["go", "travel", "wait", "teach", "make", "craft", "trap", "climb"];
 
 /**
  * Applies a list to `g.S`. Returns the first reason not to; the caller throws the copy away.
@@ -548,7 +551,7 @@ const MOVES = ["go", "travel", "wait", "teach", "make", "craft", "trap"];
  */
 export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, words: said = "" } = {}) {
   const words = g.reads.fold(said), done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
-  if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make, craft or trap a turn" };
+  if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make, craft, trap or climb a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
     const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, isAsked, words, opened, list });

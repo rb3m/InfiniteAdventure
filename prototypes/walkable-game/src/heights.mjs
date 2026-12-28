@@ -58,11 +58,13 @@ export class Heights {
 
   /** Beside water the ground always stands above it, whatever has been levelled there. */
   bank(p) {
-    let least = -Infinity;
+    // Beside a fall it is the water right there that counts, and not what stands higher up the slope.
+    let least = -Infinity, near = Infinity; const isSteep = this.ground.isSteepCountry(p);
     for (const c of this.ground.around(p).creek) {
       if (Math.abs(c.a[0] - p[0]) > 40 || Math.abs(c.a[1] - p[1]) > 40) continue;
       const { t, away } = toSegment(p, c.a, c.b);
-      if (away < c.width / 2 + CELL * 2) least = Math.max(least, c.a[2] + (c.b[2] - c.a[2]) * t + BANK);
+      if (away >= c.width / 2 + CELL * 2 || (isSteep && away >= near)) continue;
+      const over = c.a[2] + (c.b[2] - c.a[2]) * t + BANK; near = away; least = isSteep ? over : Math.max(least, over);
     }
     return least;
   }
@@ -73,6 +75,13 @@ export class Heights {
     if (u + v <= 1) { const a = this.node(i, j); return a + (b - a) * u + (c - a) * v; }
     const d = this.node(i + 1, j + 1);
     return d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  }
+
+  /** How steep the ground is there: metres up for each metre along, the steepest way. The same on the page, triangle by triangle. */
+  slope([x, y]) {
+    const i = Math.floor(x / CELL), j = Math.floor(y / CELL), b = this.node(i + 1, j), c = this.node(i, j + 1);
+    if (x / CELL - i + y / CELL - j <= 1) { const a = this.node(i, j); return Math.hypot(b - a, c - a) / CELL; }
+    const d = this.node(i + 1, j + 1); return Math.hypot(d - c, d - b) / CELL;
   }
 
   /** Whether somebody standing at a could see something so high at b, or a hill is in the way. */

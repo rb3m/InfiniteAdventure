@@ -10,6 +10,7 @@ import { toldIn } from "./tongues.mjs";
 import { askTwice, bareOf, factionsFrom, isLine, isObject, MOST_FACTIONS, wordsOf } from "./sides.mjs";
 import { LANGUAGE } from "./master.mjs";
 import { DEFAULT, storyWords, TELLS } from "./words.mjs";
+import { RELIEFS } from "./peaks.mjs";
 import { delvesOf, USUAL } from "./delve.mjs";
 import { belowFrom, belowPrompt, belowShape, wondersOf } from "./dwellers.mjs";
 import { wideOf } from "./trek.mjs";
@@ -29,6 +30,8 @@ export const DIALS = {
 export const HARDNESS = { forgiving: 2, standard: 0, harsh: -2 }, BEGINS = ["town", "road", "nowhere"], SUNS = ["usual", "never", "always"];
 /** What a world keeps of it: nothing, where the sun does as it always has. */
 const sunny = (sun) => (sun && sun !== "usual" ? { sun } : {});
+/** The mountains a world has, if anything was said of them. */
+const hilly = (relief) => (relief ? { relief } : {});
 const MIDDLE = 5, LONG = { idea: 300, wishes: 500, wish: 300, who: 160, looks: 160, want: 160 }, NAME = /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u, GUESTS = 3;
 
 const tidy = (x, most) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, most) : "");
@@ -49,6 +52,8 @@ export function draftOf(asked = {}) {
     delves: Number.isInteger(a.delves) && a.delves >= 0 && a.delves <= 10 ? a.delves : USUAL,
     /** Whether the sun rises and sets, never rises or never sets; null is as the player's own words have it. */
     sun: SUNS.includes(a.sun) ? a.sun : null,
+    /** How many mountains there are; null is as the player's own words have it. */
+    relief: RELIEFS.includes(a.relief) ? a.relief : null,
   };
 }
 
@@ -67,10 +72,11 @@ THE KITS THERE ARE, and nothing else can be built:
 ${kitNames().map((n) => `- ${n}: ${kit(n).kit.about} In town: ${kit(n).land.kinds.town.buildings.map((b) => b.kind).join(", ")}.`).join("\n")}
 Take the kit nearest to the idea as the ground. Each of these parts may come from another kit if it fits better: land (ground, weather, plants), houses, goods (what is sold, found and made), clothes, names. "also" may name up to 4 town buildings of other kits to stand in town as well.
 Any open land can have a sun that never rises, with stars, a moon and lamps, or one that never sets. "sun" is ${d.sun ? `"${d.sun}", because the player has said so` : '"never" or "always" if the idea or the wishes ask for a world of endless night or of endless day, and "usual" otherwise'}. So darkness is no reason to choose land under a roof or under the ground: take that only for an idea that is itself about living there.
-Reply with ONLY JSON: {"kit":"","mix":{"goods":"a kit's name, and so on, only for parts that differ"},"also":[],"sun":"usual"}`;
+Any open land can have mountains. "relief" is ${d.relief ? `"${d.relief}", because the player has said so` : '"none" if the idea or the wishes ask for flat country, "many" if they ask for a mountain land, and "some" otherwise'}.
+Reply with ONLY JSON: {"kit":"","mix":{"goods":"a kit's name, and so on, only for parts that differ"},"also":[],"sun":"usual","relief":"some"}`;
 /** The kits an answer chose, or what is wrong with it. */
 export function mixFrom(answer) {
-  const made = { kit: answer?.kit, mix: isObject(answer?.mix) ? Object.fromEntries(Object.entries(answer.mix).filter(([p, k]) => PARTS.includes(p) && k)) : {}, also: Array.isArray(answer?.also) ? answer.also.slice(0, 4) : [], ...sunny(SUNS.includes(answer?.sun) ? answer.sun : null) }, faults = mixFaults(made);
+  const made = { kit: answer?.kit, mix: isObject(answer?.mix) ? Object.fromEntries(Object.entries(answer.mix).filter(([p, k]) => PARTS.includes(p) && k)) : {}, also: Array.isArray(answer?.also) ? answer.also.slice(0, 4) : [], ...sunny(SUNS.includes(answer?.sun) ? answer.sun : null), ...hilly(RELIEFS.includes(answer?.relief) ? answer.relief : null) }, faults = mixFaults(made);
   return { made, faults };
 }
 
@@ -106,6 +112,7 @@ ${other ? `THIS IS ANOTHER PLACE OF THE SAME WORLD, called ${JSON.stringify(othe
 ` : ""}${parts.recipe.region.closed ? `IT IS A CLOSED PLACE, under one roof: halls and passages, with solid wall all round and no sky, weather, sun or stars. The "farmland", "woods" and "wild ground" are parts of it, and so is the "creek". The four regions beyond are places like it that people have heard of.
 ` : parts.recipe.region.sun === "always" ? `THE SUN NEVER SETS HERE, over open land under an open sky: it is high by day and low and golden by night. It has always been so, and people live with it: they go by the clock, and shut out the light to sleep. No name, habit or wish speaks of darkness or stars as something anybody sees outdoors here.
 ` : parts.recipe.region.sun === "never" ? `IT IS ALWAYS NIGHT HERE: the sun never rises, over open land under an open sky with stars, a moon and weather. It has always been so, and people live with it: they go by the clock and by lamplight. No name, habit or wish speaks of sunlight as something anybody sees here.
+` : ""}${["some", "many"].includes(parts.recipe.region.relief) ? `HIGH MOUNTAINS stand in sight of the town, ${parts.recipe.region.relief === "many" ? "and range after range beyond them" : "some hours off on foot"}. The land round the town itself is low and gentle.
 ` : ""}THE LAND: the town, with ${stands("town")}. Round it farmland (${recipe.kinds.farmland.look}) with ${stands("farmland")}; woods (${recipe.kinds.forest.look}) with ${stands("forest")}; wild ground (${recipe.kinds.heath.look}) with ${stands("heath")}. One creek.
 THE PEOPLE, by number: ${people.map((p, i) => `${i + 1} ${p.name}, ${p.sex}, ${p.age}, ${p.role} at the ${p.work}`).join("; ")}.
 1. NAMES that fit the idea and each other: a title for the story, the region, the town, the farmland, the woods, the wild ground, the creek, and four regions beyond. Plain, short, sayable names.
@@ -192,7 +199,7 @@ export class Creation {
   /** Makes a world out of a draft, or makes the last one again with what the player wants changed. */
   async draw(asked, last = null) {
     const draft = draftOf(asked), isAlone = asked?.isPlain === true, same = (d) => JSON.stringify([d.language, d.archetypes, d.idea]), isAgain = last && same(last.draft) === same(draft), seed = isAgain ? last.seed : this.roll();
-    const chosen = isAgain ? { made: last.made, faults: [] } : draft.idea && !isAlone ? (await this.#askFor("kits", () => mixPrompt(draft), mixFrom)) : null, { sun, ...kits } = chosen?.made && !chosen.faults.length ? chosen.made : combined(draft.archetypes, seed), made = { ...kits, ...sunny(draft.sun ?? sun) };
+    const chosen = isAgain ? { made: last.made, faults: [] } : draft.idea && !isAlone ? (await this.#askFor("kits", () => mixPrompt(draft), mixFrom)) : null, { sun, relief, ...kits } = chosen?.made && !chosen.faults.length ? chosen.made : combined(draft.archetypes, seed), made = { ...kits, ...sunny(draft.sun ?? sun), ...hilly(draft.relief ?? relief ?? "some") };
     const bare = bareWorld(made, draft, seed), told = isAlone ? null : await this.#askFor("world", (complaints) => worldPrompt(draft, bare, complaints), (answer) => worldFrom(answer, bare));
     return { draft, made, bare, told, seed, isPlain: !told, isAlone };
   }
@@ -201,8 +208,8 @@ export class Creation {
    * Another place of a world there is already, whole, for whoever gets there first. `zone` says what it is made of and is called;
    * `parts` is the first place. A world made without the game master gets its other places without it as well.
    */
-  async place(zone, { made: { draft, isPlain, sun }, recipe, passage }) {
-    const made = { kit: zone.kit, mix: {}, also: [], ...sunny(sun) }, d = { ...draft, you: { name: "", who: "", looks: "", want: "" }, begins: "town", hasTies: false, hasPassages: false }, bare = bareWorld(made, d, zone.seed), other = { name: zone.name, from: recipe.region.name, by: passage.by, hours: zone.hours };
+  async place(zone, { made: { draft, isPlain, sun, relief }, recipe, passage }) {
+    const made = { kit: zone.kit, mix: {}, also: [], ...sunny(sun), ...hilly(relief) }, d = { ...draft, you: { name: "", who: "", looks: "", want: "" }, begins: "town", hasTies: false, hasPassages: false }, bare = bareWorld(made, d, zone.seed), other = { name: zone.name, from: recipe.region.name, by: passage.by, hours: zone.hours };
     const told = isPlain ? null : await this.#askFor("place", (complaints) => worldPrompt(d, bare, complaints, other), (answer) => worldFrom(answer, bare));
     if (told) { told.names = { ...told.names, region: zone.name }; delete told.great; }
     const whole = finished(made, d, bare, told, null, zone.seed); whole.recipe.region.name = zone.name; return whole;
@@ -211,7 +218,7 @@ export class Creation {
   /** What the player is shown before it begins: nothing of who wants what, or of what is lost. */
   preview({ draft, made, bare, told, isPlain, isAlone, seed }) {
     const { recipe, story } = finished(made, draft, bare, told, null, seed), { kinds, region } = recipe, { shown } = wordsOf(bare.parts);
-    return { title: story.title, premise: region.sentence, great: story.great ?? null, region: region.name, town: kinds.town.name, land: ["farmland", "forest", "heath"].map((k) => ({ name: kinds[k].name, look: kinds[k].look })), beyond: region.beyond, houses: kinds.town.buildings.map((b) => shown(b.kind)), language: draft.language, kits: [...new Set([made.kit, ...Object.values(made.mix)])], factions: (told?.factions ?? []).map((f) => f.name), people: bare.people.length, isPlain, isAlone, isClosed: Boolean(region.closed), sun: region.sun ?? null, goesTo: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).passages.map((z) => z.name) : [], wide: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).wide?.name ?? null : null };
+    return { title: story.title, premise: region.sentence, great: story.great ?? null, region: region.name, town: kinds.town.name, land: ["farmland", "forest", "heath"].map((k) => ({ name: kinds[k].name, look: kinds[k].look })), beyond: region.beyond, houses: kinds.town.buildings.map((b) => shown(b.kind)), language: draft.language, kits: [...new Set([made.kit, ...Object.values(made.mix)])], factions: (told?.factions ?? []).map((f) => f.name), people: bare.people.length, isPlain, isAlone, isClosed: Boolean(region.closed), sun: region.sun ?? null, relief: region.closed ? null : region.relief ?? null, goesTo: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).passages.map((z) => z.name) : [], wide: draft.hasPassages && bare.parts.passage ? finished(made, draft, bare, told, null, seed).wide?.name ?? null : null };
   }
 
   /** The finished world, with who the player is and how they begin. */

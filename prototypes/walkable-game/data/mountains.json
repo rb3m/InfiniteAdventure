@@ -1,0 +1,1085 @@
+{
+ "about": "What the mountains ask for, laid over every world with an open sky: warm clothes and a rope. `kits` says what is worn where the goods come from. `warm`, `ropes` and `fuel` tell such things apart by their fixed English names, whatever world they are from.",
+ "kits": {
+  "old-country": "coat",
+  "medieval": "sheepskin",
+  "refuge": "sheepskin",
+  "mesoamerica": "feather",
+  "frontier": "sheepskin",
+  "victorian": "coat",
+  "future-west": "lined",
+  "station": "lined"
+ },
+ "warm": "blanket|overcoat|greatcoat|coat|cloak|cape|fur|furs|sheepskin|poncho|serape|parka|thermal jacket|quilt|mantle|shawl",
+ "ropes": "rope|lasso|cord|grapnel|tether",
+ "fuel": "firewood|kindling|log|logs|charcoal|peat|billet|stick|sticks|pine plank",
+ "climbs": "\\b(climb|scrambl|mountaineer|escal|trepa|alpin|montañis)",
+ "words": {
+  "en": {
+   "name": "the high mountains",
+   "look": "Stony ground climbs away between grey outcrops, with thin grass where any soil has held."
+  },
+  "es": {
+   "name": "la alta montaña",
+   "look": "El suelo pedregoso sube entre peñascos grises, con hierba rala donde algo de tierra ha aguantado."
+  }
+ },
+ "skill": {
+  "en": {
+   "name": "climbing",
+   "what": "finding holds, trusting a rope and keeping calm with nothing underfoot"
+  },
+  "es": {
+   "name": "escalada",
+   "what": "encontrar de dónde agarrarse, confiar en la cuerda y no perder la calma con el vacío debajo"
+  }
+ },
+ "things": {
+  "coat": {
+   "en": "a thick wool overcoat",
+   "es": "un abrigo grueso de lana",
+   "price": 34,
+   "look": "Heavy wool that reaches the shins, with a collar made to be turned up. Whoever owned it before has mended the lining twice, in two colours.",
+   "look_es": "Lana pesada que llega hasta las espinillas, con un cuello hecho para subirse. Quien lo tuvo antes remendó el forro dos veces, de dos colores.",
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#5c5148",
+    "stain": "#3a322b",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        14,
+        -10
+       ],
+       [
+        14,
+        10
+       ],
+       [
+        -14,
+        10
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        -9.7
+       ],
+       [
+        13.6,
+        9.8
+       ],
+       [
+        -13.8,
+        9.6
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       2.4,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "colour": "#3f3831",
+      "stain": "#3a322b",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        -10.5,
+        -10
+       ],
+       [
+        -10.5,
+        9.9
+       ],
+       [
+        -14,
+        9.9
+       ]
+      ],
+      "thick": 2.7,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -10.8,
+        -9.9
+       ],
+       [
+        13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        9.7
+       ],
+       [
+        -10.8,
+        9.9
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -8,
+        7.6,
+        -6
+       ],
+       [
+        -3,
+        8.2,
+        -8
+       ],
+       [
+        3,
+        8.2,
+        -8
+       ],
+       [
+        8,
+        7.6,
+        -6
+       ]
+      ],
+      "thick": 1.5,
+      "colour": "#3f3831"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        7.5,
+        -5
+       ],
+       [
+        0,
+        7.5,
+        0
+       ],
+       [
+        0,
+        7.5,
+        7
+       ]
+      ],
+      "thick": 0.35,
+      "colour": "#3a322b"
+     }
+    ]
+   }
+  },
+  "sheepskin": {
+   "en": "a sheepskin cloak",
+   "es": "una capa de piel de borrego",
+   "price": 34,
+   "look": "A whole fleece with the wool turned in and a leather thong at the neck. It smells of the animal in wet weather, and it is worth it.",
+   "look_es": "Una piel entera con la lana hacia dentro y una correa de cuero en el cuello. Con la humedad huele a borrego, y vale la pena.",
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#b8a37c",
+    "stain": "#7d6a4a",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        14,
+        -10
+       ],
+       [
+        14,
+        10
+       ],
+       [
+        -14,
+        10
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        -9.7
+       ],
+       [
+        13.6,
+        9.8
+       ],
+       [
+        -13.8,
+        9.6
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       2.4,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "colour": "#e6dcc4",
+      "stain": "#7d6a4a",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        -10.5,
+        -10
+       ],
+       [
+        -10.5,
+        9.9
+       ],
+       [
+        -14,
+        9.9
+       ]
+      ],
+      "thick": 2.7,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -10.8,
+        -9.9
+       ],
+       [
+        13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        9.7
+       ],
+       [
+        -10.8,
+        9.9
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -8,
+        7.6,
+        -6
+       ],
+       [
+        -3,
+        8.2,
+        -8
+       ],
+       [
+        3,
+        8.2,
+        -8
+       ],
+       [
+        8,
+        7.6,
+        -6
+       ]
+      ],
+      "thick": 1.5,
+      "colour": "#e6dcc4"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        7.5,
+        -5
+       ],
+       [
+        0,
+        7.5,
+        0
+       ],
+       [
+        0,
+        7.5,
+        7
+       ]
+      ],
+      "thick": 0.35,
+      "colour": "#7d6a4a"
+     }
+    ]
+   }
+  },
+  "feather": {
+   "en": "a quilted cotton cape",
+   "es": "una capa acolchada de algodón",
+   "price": 34,
+   "look": "Two layers of cotton with raw cotton packed between, stitched in squares. It is stiff to fold and warm at once.",
+   "look_es": "Dos capas de algodón con algodón en rama entre ellas, cosidas en cuadros. Cuesta doblarla y abriga de inmediato.",
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#d9cba8",
+    "stain": "#9c7d52",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        14,
+        -10
+       ],
+       [
+        14,
+        10
+       ],
+       [
+        -14,
+        10
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        -9.7
+       ],
+       [
+        13.6,
+        9.8
+       ],
+       [
+        -13.8,
+        9.6
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       2.4,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "colour": "#a8472f",
+      "stain": "#9c7d52",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        -10.5,
+        -10
+       ],
+       [
+        -10.5,
+        9.9
+       ],
+       [
+        -14,
+        9.9
+       ]
+      ],
+      "thick": 2.7,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -10.8,
+        -9.9
+       ],
+       [
+        13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        9.7
+       ],
+       [
+        -10.8,
+        9.9
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -8,
+        7.6,
+        -6
+       ],
+       [
+        -3,
+        8.2,
+        -8
+       ],
+       [
+        3,
+        8.2,
+        -8
+       ],
+       [
+        8,
+        7.6,
+        -6
+       ]
+      ],
+      "thick": 1.5,
+      "colour": "#a8472f"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        7.5,
+        -5
+       ],
+       [
+        0,
+        7.5,
+        0
+       ],
+       [
+        0,
+        7.5,
+        7
+       ]
+      ],
+      "thick": 0.35,
+      "colour": "#9c7d52"
+     }
+    ]
+   }
+  },
+  "lined": {
+   "en": "a lined thermal jacket",
+   "es": "una chamarra térmica forrada",
+   "price": 34,
+   "look": "Quilted panels, a silver lining, and a heating strip that gave up years ago. The padding still does its work without it.",
+   "look_es": "Paneles acolchados, forro plateado y una cinta térmica que dejó de servir hace años. El relleno abriga igual sin ella.",
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#8a5a33",
+    "stain": "#4b3a2c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        14,
+        -10
+       ],
+       [
+        14,
+        10
+       ],
+       [
+        -14,
+        10
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        -9.7
+       ],
+       [
+        13.6,
+        9.8
+       ],
+       [
+        -13.8,
+        9.6
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       2.4,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "colour": "#c4c9cc",
+      "stain": "#4b3a2c",
+      "outline": [
+       [
+        -14,
+        -10
+       ],
+       [
+        -10.5,
+        -10
+       ],
+       [
+        -10.5,
+        9.9
+       ],
+       [
+        -14,
+        9.9
+       ]
+      ],
+      "thick": 2.7,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -10.8,
+        -9.9
+       ],
+       [
+        13.7,
+        -9.8
+       ],
+       [
+        13.8,
+        9.7
+       ],
+       [
+        -10.8,
+        9.9
+       ]
+      ],
+      "thick": 2.6,
+      "bevel": 1,
+      "at": [
+       0,
+       4.8,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -8,
+        7.6,
+        -6
+       ],
+       [
+        -3,
+        8.2,
+        -8
+       ],
+       [
+        3,
+        8.2,
+        -8
+       ],
+       [
+        8,
+        7.6,
+        -6
+       ]
+      ],
+      "thick": 1.5,
+      "colour": "#c4c9cc"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        7.5,
+        -5
+       ],
+       [
+        0,
+        7.5,
+        0
+       ],
+       [
+        0,
+        7.5,
+        7
+       ]
+      ],
+      "thick": 0.35,
+      "colour": "#4b3a2c"
+     }
+    ]
+   }
+  },
+  "line": {
+   "en": "a coil of climbing rope",
+   "es": "un rollo de cuerda para escalar",
+   "price": 14,
+   "look": "Thin, tight-laid and longer than it looks, with one end whipped in red thread so that it can be found in the dark.",
+   "look_es": "Delgada, de torcido apretado y más larga de lo que parece, con una punta forrada de hilo rojo para hallarla a oscuras.",
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#c2b083",
+    "stain": "#7a3b2a",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        9.0,
+        1.0,
+        0.0
+       ],
+       [
+        8.11,
+        1.13,
+        3.9
+       ],
+       [
+        5.61,
+        0.87,
+        7.04
+       ],
+       [
+        2.0,
+        1.0,
+        8.77
+       ],
+       [
+        -2.0,
+        1.13,
+        8.77
+       ],
+       [
+        -5.61,
+        0.87,
+        7.04
+       ],
+       [
+        -8.11,
+        1.01,
+        3.9
+       ],
+       [
+        -9.0,
+        1.13,
+        0.0
+       ],
+       [
+        -8.11,
+        0.87,
+        -3.9
+       ],
+       [
+        -5.61,
+        1.01,
+        -7.04
+       ],
+       [
+        -2.0,
+        1.13,
+        -8.77
+       ],
+       [
+        2.0,
+        0.87,
+        -8.77
+       ],
+       [
+        5.61,
+        1.01,
+        -7.04
+       ],
+       [
+        8.11,
+        1.12,
+        -3.9
+       ]
+      ],
+      "thick": 0.95,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        8.6,
+        2.7,
+        0.0
+       ],
+       [
+        7.75,
+        2.83,
+        3.73
+       ],
+       [
+        5.36,
+        2.57,
+        6.72
+       ],
+       [
+        1.91,
+        2.7,
+        8.38
+       ],
+       [
+        -1.91,
+        2.83,
+        8.38
+       ],
+       [
+        -5.36,
+        2.57,
+        6.72
+       ],
+       [
+        -7.75,
+        2.71,
+        3.73
+       ],
+       [
+        -8.6,
+        2.83,
+        0.0
+       ],
+       [
+        -7.75,
+        2.57,
+        -3.73
+       ],
+       [
+        -5.36,
+        2.71,
+        -6.72
+       ],
+       [
+        -1.91,
+        2.83,
+        -8.38
+       ],
+       [
+        1.91,
+        2.57,
+        -8.38
+       ],
+       [
+        5.36,
+        2.71,
+        -6.72
+       ],
+       [
+        7.75,
+        2.82,
+        -3.73
+       ]
+      ],
+      "thick": 0.95,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        9.2,
+        4.3,
+        0.0
+       ],
+       [
+        8.29,
+        4.43,
+        3.99
+       ],
+       [
+        5.74,
+        4.17,
+        7.19
+       ],
+       [
+        2.05,
+        4.3,
+        8.97
+       ],
+       [
+        -2.05,
+        4.43,
+        8.97
+       ],
+       [
+        -5.74,
+        4.17,
+        7.19
+       ],
+       [
+        -8.29,
+        4.31,
+        3.99
+       ],
+       [
+        -9.2,
+        4.43,
+        0.0
+       ],
+       [
+        -8.29,
+        4.17,
+        -3.99
+       ],
+       [
+        -5.74,
+        4.31,
+        -7.19
+       ],
+       [
+        -2.05,
+        4.43,
+        -8.97
+       ],
+       [
+        2.05,
+        4.17,
+        -8.97
+       ],
+       [
+        5.74,
+        4.31,
+        -7.19
+       ],
+       [
+        8.29,
+        4.42,
+        -3.99
+       ]
+      ],
+      "thick": 0.95,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        8.7,
+        5.9,
+        0.0
+       ],
+       [
+        7.84,
+        6.03,
+        3.77
+       ],
+       [
+        5.42,
+        5.77,
+        6.8
+       ],
+       [
+        1.94,
+        5.9,
+        8.48
+       ],
+       [
+        -1.94,
+        6.03,
+        8.48
+       ],
+       [
+        -5.42,
+        5.77,
+        6.8
+       ],
+       [
+        -7.84,
+        5.91,
+        3.77
+       ],
+       [
+        -8.7,
+        6.03,
+        0.0
+       ],
+       [
+        -7.84,
+        5.77,
+        -3.77
+       ],
+       [
+        -5.42,
+        5.91,
+        -6.8
+       ],
+       [
+        -1.94,
+        6.03,
+        -8.48
+       ],
+       [
+        1.94,
+        5.77,
+        -8.48
+       ],
+       [
+        5.42,
+        5.91,
+        -6.8
+       ],
+       [
+        7.84,
+        6.02,
+        -3.77
+       ]
+      ],
+      "thick": 0.95,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        7.4,
+        1,
+        0
+       ],
+       [
+        8,
+        4,
+        0.6
+       ],
+       [
+        9.4,
+        7.2,
+        0.8
+       ],
+       [
+        10.8,
+        4,
+        0.6
+       ],
+       [
+        10.4,
+        1,
+        0
+       ]
+      ],
+      "thick": 0.95
+     }
+    ]
+   }
+  }
+ }
+}

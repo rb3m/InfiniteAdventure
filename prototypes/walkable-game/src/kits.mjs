@@ -36,16 +36,17 @@ const workOf = (k) => ({ ...k.folk.trades, ...k.folk.outlying });
 /**
  * All the parts of a world. `world` is { kit, mix, also, ...its own }: `mix` says which part comes from which other kit, and
  * `also` names houses from elsewhere to stand in the first town and every other. Whatever a part needs from its own kit comes with it.
+ * `relief` says how many mountains there are: none, some or many. A world from before anybody asked says nothing.
  * `sun` is "never" where it never rises and "always" where it never sets, which is nothing to a place under a roof.
  */
-export function compose({ kit: base, mix = {}, also = [], sun = null, ...own }) {
+export function compose({ kit: base, mix = {}, also = [], sun = null, relief = null, ...own }) {
   const from = Object.fromEntries(PARTS.map((p) => [p, kit(mix[p] ?? base)])), { land, houses, goods, clothes, names } = from, guests = [...new Set(also)].map((kind) => [kind, kitNames().map(kit).find((k) => k.land.kinds.town.buildings.some((b) => b.kind === kind))]);
   // One of each kit in play, the houses' own first, so that where two have a word for something the houses' is the one that counts.
   const all = [...new Set([houses, ...guests.map(([, k]) => k), kit(base), land, goods, clothes, names])], union = (get) => Object.assign({}, ...[...all].reverse().map(get)), lead = [houses, ...all.filter((k) => k !== houses)];
   const town = [...houses.land.kinds.town.buildings, ...guests.filter(([kind]) => !houses.land.kinds.town.buildings.some((b) => b.kind === kind)).map(([kind, k]) => k.land.kinds.town.buildings.find((b) => b.kind === kind))];
   const recipe = {
     ...houses.land,
-    region: { ...without(houses.land.region, "closed"), ...(land.land.region.closed ? { closed: land.land.region.closed } : sun ? { sun } : {}), creek: land.land.region.creek, road: land.land.region.road, path: land.land.region.path },
+    region: { ...without(houses.land.region, "closed"), ...(land.land.region.closed ? { closed: land.land.region.closed } : { ...(sun ? { sun } : {}), ...(relief ? { relief } : {}) }), creek: land.land.region.creek, road: land.land.region.road, path: land.land.region.path },
     kinds: Object.fromEntries(Object.entries(houses.land.kinds).map(([k, v]) => { const g = land.land.kinds[k]; return [k, { ...g, buildings: k === "town" ? town : v.buildings, open: k === "town" ? v.open : g.open, look: k === "town" ? v.look : g.look }]; })),
     furniture: union((k) => k.land.furniture), hidden: goods.land.hidden,
   };

@@ -4,6 +4,7 @@ import { isDark } from "./sky.mjs";
 import { beginBonds, hearWord, namedTies, renewBonds } from "./bonds.mjs";
 import { eavesdrop, isConcealed, isMeeting, moundAt, newFame, setUpStand, uncover, walkedInOn, withOutfit } from "./fame.mjs";
 import { fill, hasPower, newHoard, withHoard } from "./hoard.mjs";
+import { chill, climb, faceAhead, highWords, makeFire, withWarmth } from "./climbing.mjs";
 import { lookOut, newTraps, trapNames } from "./traps.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, deed, delivered, seenSearching } from "./changes.mjs";
@@ -22,6 +23,8 @@ import { featFrom, hearTales } from "./tales.mjs";
 import { hasLight, delvedIn, delvesOf, isBlind } from "./delve.mjs";
 import { belowFrom, enter, facedBelow, fallBelow, limitsOf, newDens, tendDen } from "./dwellers.mjs";
 import { remediesAt, withRemedies, wouldHeal } from "./remedies.mjs";
+import { STILL } from "./peaks.mjs";
+import { centre } from "../../walkable-tests/world/src/sketch.js";
 import { beside } from "./wild.mjs";
 import { Routes } from "./routes.mjs";
 import { animalsOf, buyAnimal, helpInFight, isAlong, join, MOST, newParty, saidSo, stockTowns, tell, tendParty } from "./party.mjs";
@@ -54,6 +57,9 @@ function whereTo({ ground }, begins, inn) {
 /** An older save says nothing of dungeons. There are none in the country the player knew by then, nor beside it, and it is the same in every turn that can be taken back. */
 function spareKnown(now, one) {
   const of = (zone) => (zoneOf(now) === zone ? now : now.away?.[zone])?.wandered ?? [], known = (zone) => [...new Set(of(zone).flatMap((id) => [id, ...beside(id)]))];
+  // Whoever had gone very far before there were mountains keeps the gentle land they know.
+  const isFar = (zone) => known(zone).some((id) => far(centre(...id.split(",").map(Number)), [0, 0]) > STILL);
+  one.isFlat ??= isFar(zoneOf(one)); for (const [zone, left] of Object.entries(one.away ?? {})) left.isFlat ??= isFar(zone);
   one.undelved ??= known(zoneOf(one)); for (const [zone, left] of Object.entries(one.away ?? {})) left.undelved ??= known(zone);
 }
 
@@ -94,7 +100,7 @@ export class Game {
 
   /** The state of the story. Whichever place it stands in is the one that everything else here speaks of. */
   get S() { return this.state; }
-  set S(state) { this.state = state; if (!state) return; this.bind(zoneOf(state)); if (state.undelved) this.ground.spare(state.undelved); }
+  set S(state) { this.state = state; if (!state) return; this.bind(zoneOf(state)); if (state.isFlat) this.ground.flatten(); if (state.undelved) this.ground.spare(state.undelved); }
 
   /** Makes another place known. Its land is built when somebody first gets there. */
   addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content, seed, towns, isOld, built: null }); }
@@ -112,7 +118,7 @@ export class Game {
   }
   #build({ id, data, content: written, seed, towns, isOld }) {
     // What makes people well is laid over every world, also over those that were made before there was any of it.
-    const wonders = limitsOf(this.made?.draft), light = delvesOf(written.made ? written.made.mix?.land ?? written.made.kit : "old-country")?.light, healed = withRemedies(withOutfit(written, light), wonders), { content, names: dear } = withHoard(healed.content), { remedies } = healed, called = { ...dear, ...healed.names, ...trapNames(content.language?.code) };
+    const wonders = limitsOf(this.made?.draft), light = delvesOf(written.made ? written.made.mix?.land ?? written.made.kit : "old-country")?.light, healed = withRemedies(withOutfit(written, light), wonders), warmed = withWarmth(healed.content), { content, names: dear } = withHoard(warmed.content), { remedies } = healed, called = { ...dear, ...warmed.names, ...healed.names, ...trapNames(content.language?.code) };
     const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, ...content, parts: { data, ...content }, made: this.made };
     /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
     out.towns = towns; out.seed = seed;
@@ -133,7 +139,7 @@ export class Game {
     out.named = full; out.shown = shown;
     /** What the words of the story mean, by the rules of its language. */
     out.reads = readingOf(out.say.code);
-    out.ground = new Ground(out.recipe, seed, { ...out.wild, houses: out.folk?.houses }, isOld ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]), delves);
+    out.ground = new Ground(out.recipe, seed, { ...out.wild, ground: { mountain: highWords(content.language?.code), ...out.wild?.ground }, houses: out.folk?.houses }, isOld ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]), delves);
     /** The people and factions the world was written with: those of the first town and the land round it. If nobody wrote any, plain folk. */
     out.first = data ?? { people: out.folk ? plainFirst(out, out.ground, seed) : [], factions: [] };
     out.ground.routes = new Routes(out.ground);
@@ -194,7 +200,7 @@ export class Game {
       carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(first, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life), rules: 2, casts: [], sent: null, lastSeen: null, names: {},
       seen: { buildings: [], rooms: [], places: [] }, known: { people: first.people.map((p) => p.name).filter((n) => life.player.who.includes(n)), factions: [], wishes: [], members: [], hearts: [], bonds: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
-      events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [],
+      events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [], isFlat: false,
     };
     countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S); newTraps(this.S); newHoard(this.S); newFame(this.S); beginBonds(this);
     // The factions were at it before the player came, so there is already something to walk into.
@@ -291,6 +297,7 @@ export class Game {
     if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
     else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
+    chill(this);
     if (S.isPlaying) { tend(this); const below = delvedIn(this); if (below) fill(this, ground.building(below.id)); enter(this); if (below) { lookOut(this); eavesdrop(this); } else setUpStand(this); tendDen(this); }
   }
 
@@ -323,7 +330,7 @@ export class Game {
 
   rest(minutes) {
     const { S } = this, before = S.min;
-    advance(this, minutes, true);
+    advance(this, minutes, true); chill(this);
     tend(this);
     if (S.min - before >= 360) { S.wounds = Math.max(0, S.wounds - (hasPower(this, "mends") ? 2 : 1)); S.tended = null; }
   }
@@ -531,6 +538,17 @@ export class Game {
     });
   }
 
+  /** Up or down the cliff that lies in a direction, by hand. The dice decide, and code tells what came of it. */
+  climb(way) {
+    return this.attempt(() => {
+      const { S } = this; if (!S.node.at) throw new Refusal("no.indoors"); if (!Array.isArray(way) || way.length !== 2 || !way.every(Number.isFinite)) throw new Refusal("no.no-cliff");
+      const no = climb(this, faceAhead(this, S.node.at, way)); if (no) throw new Refusal(no); this.#tellHands();
+    });
+  }
+  fire() { return this.attempt(() => { const no = makeFire(this); if (no) throw new Refusal(no); this.#tellHands(); }); }
+  /** What came of something done by hand is told by code, and somebody may turn up meanwhile. */
+  #tellHands() { this.asides.push(...this.receipts.splice(0)); if (this.S.wounds >= 3) this.carriedHome(); sendSomebody(this); }
+
   /** Asking something of whoever goes along, or taking somebody along at the price that was asked. None of it needs a game master. */
   along(who, what, price = null) {
     return this.attempt(() => {
@@ -638,6 +656,7 @@ export class Game {
       } else {
         if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite) || !ground.isInRegion(at)) throw new Refusal(ground.closed && !ground.isWide ? "no.wall" : "no.edge");
         if (far(this.spot(), at) > FARTHEST) throw new Refusal("no.too-far");
+        if (ground.isCliff(at)) throw new Refusal("no.cliff");
         if (ground.isUnder(at)) throw new Refusal("no.deep-water");
         if (ground.isCutOff(this.spot(), at)) throw new Refusal("no.water-between");
         this.walkTo(at);
@@ -662,7 +681,7 @@ export class Game {
         const gone = far(here, at);
         if (gone > PACES) throw new Refusal("no.long-step");
         if (!ground.isInRegion(at) || !ground.isPassable(at)) throw new Refusal("no.nobody-walks");
-        S.paces = (S.paces ?? 0) + gone;
+        S.paces = (S.paces ?? 0) + gone + ground.climb(here, at);
         this.visit(at);
         here = at;
       }

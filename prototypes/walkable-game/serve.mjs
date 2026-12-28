@@ -45,7 +45,7 @@ import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 // Everything the pages may load, by name. Nothing else on disk is served.
 const FILES = {
   "/walk": "walk.html", "/stories": "stories.html", "/eye/stories.js": "eye/stories.js", "/door": "door.html", "/eye/door.js": "eye/door.js", "/house": "house.html", "/eye/house.js": "eye/house.js", "/eye/desk.js": "eye/desk.js",
-  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag", "hull", "delves", "traps"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag", "hull", "delves", "traps", "heights"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["languages.json", "words.js", "page.js", ...Object.keys(LANGUAGES).flatMap((code) => ["interface.json", "story.json", "grammar.js"].map((f) => `${code}/${f}`))].map((f) => [`/lang/${f}`, `lang/${f}`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
@@ -277,8 +277,8 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (name === "/create.json") { const bench = await benchOf(person); return json({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(bench), isMaking: bench.isMaking, tells: Object.fromEntries(TELLS.map((code) => [code, LANGUAGES[code]])) }); }
     if (name === "/telemetry") { if (!person.isFirst || !telemetry.now) throw new Fault(404, "no.thing"); return json(telemetry.snapshot()); }
 
-    const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name), face = /^\/portrait\/(\d{1,8})(-hurt)?$/.exec(name);
-    if (!hex && !face && !["/look.json", "/things.json", "/words", "/region", "/state", "/eye-state"].includes(name)) throw new Fault(404, "no.thing");
+    const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name), far = /^\/far\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name), face = /^\/portrait\/(\d{1,8})(-hurt)?$/.exec(name);
+    if (!hex && !far && !face && !["/look.json", "/things.json", "/words", "/region", "/state", "/eye-state"].includes(name)) throw new Fault(404, "no.thing");
     const table = await asked(person, which), { id, game, shown, settled, isBusy } = table;
     if (name === "/look.json") return json(settled.parts.look);
     if (name === "/things.json") return json(settled.parts.things);
@@ -287,6 +287,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     if (name === "/state") return json({ ...shown.map, tale: id, isBusy });
     if (name === "/eye-state") return json({ ...shown.eye, tale: id, isBusy });
     if (hex) { const l = table.land(`${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return json(l); }
+    if (far) return json(table.far(+far[1], +far[2]));
     const one = game.personAt(+face[1]);
     // Only faces the player has met; asking for another is the same as asking for nothing.
     if (!one || !game.S.met.includes(one.name) || (face[2] && !game.S.people[one.name].hurt)) throw new Fault(404, "no.thing");

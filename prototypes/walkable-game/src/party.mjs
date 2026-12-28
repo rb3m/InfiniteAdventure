@@ -122,7 +122,7 @@ export function stockTowns(g) {
 /** A clear spot a few steps from a front door, out of the way of whoever goes in. */
 function besideDoor({ ground }, b, rng) {
   const [x, y] = ground.door(b), turn = rng() * Math.PI * 2;
-  for (const r of [4, 5.5, 3, 7]) for (let k = 0; k < 12; k++) { const q = [x + Math.cos(turn + k * 0.52) * r, y + Math.sin(turn + k * 0.52) * r]; if (ground.isInRegion(q) && ground.isClear(q) && !ground.isCutOff([x, y], q)) return q; }
+  for (const r of [4, 5.5, 3, 7]) for (let k = 0; k < 12; k++) { const q = [x + Math.cos(turn + k * 0.52) * r, y + Math.sin(turn + k * 0.52) * r]; if (ground.isInRegion(q) && ground.isClear(q) && !ground.isApart([x, y], q)) return q; }
   return null;
 }
 /** What the player carries that an animal would come for. */

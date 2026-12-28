@@ -576,7 +576,7 @@ it advances every 15 turns or so (a guess, to tune).
 
 ### 5.7 Hills and mountains
 
-*Agreed with the Commander on 2026-12-22. Step 1 was built on 2026-12-26; step 2 is not built.*
+*Agreed with the Commander on 2026-12-22. Step 1 was built on 2026-12-26, and step 2 on 2026-12-28.*
 
 **The land always had heights; until step 1 the 3D view drew it flat.** The builder decides which way the water runs
 first and shapes the ground round it. In Alderweir, seed 10001 *(measured)*: sampled ground lies between about 10 and
@@ -599,12 +599,25 @@ falls half a metre as a rule and 1.2 m at worst.
 | Roads and paths | Go round by the gentler way, and so zigzag up a hillside |
 | Trees | Thinner with height; none on a cliff |
 | Animals | Each kind has a slope it can manage: a goat more than a cow |
-| The player | Gentle ground as now, steep ground slower, a cliff not at all |
+| The player | Gentle ground as now, steep ground slower, and a cliff only by climbing it |
 
 **What stops you must look as if it would.** The invisible barrier of 2026-12-22 came from a rule that nobody could see. The page and
 the server use one rule for slopes, and a place that can only be reached over a cliff is a broken promise.
 
-**No model calls in either step.** A recipe may one day say how hilly its kind of land is, and code does the rest.
+**No model calls in either step.**
+
+**What the Commander settled on 2026-12-28, and how it was built:**
+
+| | |
+| --- | --- |
+| **Which worlds** | New ones say how many mountains they have: none, some or many, chosen at creation or taken from the idea. One always stands in sight of the first town, which itself lies on gentle land. A world from before has them only from 30 km out, and whoever had already gone beyond 20 km keeps the land they know |
+| **How big** | About 600 m. Trees thin out from 170 m and end at 330, and snow lies from 470. They are seen from miles away, through clearer air the higher they stand |
+| **Cliffs** | Ground steeper than 1.2 m up for each along. Up or down one by E, or in words, with Might or a climbing skill: the higher the harder, and a rope makes it one step easier. A bad throw loses time, a very bad one is a fall that hurts and never kills. Whoever gets up cliffs on three different days learns to climb. A road, path or track is never a cliff |
+| **Cold** | From 260 m up, faster by night, in wet weather and higher still. First it is only felt, after some three hours it hurts, and it never does more than hurt badly. A roof or lower ground puts it right by itself, a fire at once; in warm clothes only a night or foul weather on the tops gets through |
+| **What is sold** | Every world with mountains sells something warm and a rope |
+
+A stream falls with the ground and is white where it does. Ways are cut into the slope or built up on it, all those of one hex together, so that none hangs over another.
+Test K: 1,000 mountain hexes in 100 worlds, with every door, open place and entrance walked away from without climbing.
 
 ### 5.8 Containers, trade and making
 
@@ -986,7 +999,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **H · The shapes** | Do things look like what they are, cheaply? Ten objects from Weirford, the hinge and the coal among them, each beside today's version | The Commander can name at least 8 of the 10 without a label, from at most three model calls in all | **Passed by the Commander** on 2026-12-26, with 7 of the 9 that counted: believable once named is enough, so the game names things and describes them |
 | **I · The bodies** | Do people stop looking like chess pieces? Three villagers on shared bodies, standing and walking beside today's | The Commander says so, and a full village is as smooth as before | **Shelved by the Commander** on 2026-12-27, who has grown fond of how people look. Animals follow the same style |
 | **J · The hills** | Does drawing the heights make the region better to walk in, with nothing floating, buried or out of reach? Step 1 only | Code finds no door, person, tree or bridge off the ground anywhere in 100 regions; the village is as smooth as before; the Commander prefers it to flat | **Passed** on 2026-12-26: 100 regions, no faults, and the Commander: *"The hills look great!"* No model calls |
-| **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | Not run. No model calls |
+| **K · The mountains** | Does step 2 always make sense? | 1,000 mountain regions with no broken promise, as in test E, and the Commander wants to climb one | **Code's half passed on 2026-12-28**: 1,000 mountain hexes in 100 worlds. The Commander's climb is still to come |
 | **L · The chests** | Is opening things worth doing? | In 100 regions code finds nothing lost, doubled or given away before it is opened, and no key locked in with its own lock; the Commander opens ten and wants to open more | **Passed** (2026-12-26, no model calls). The Commander, after trying it: "It works. I like it." How many they opened was not counted |
 | **M · The market** | Does trade hold together, and is haggling fun? | In 10,000 random trades no coin or thing appears or vanishes by itself; the Commander haggles five times and it feels like talking to somebody | **Code's part passed** (2026-12-26, no model calls). The Commander's five not yet |
 | **N · The workshop** | Is making things worth the trouble? | Nothing can be made and sold for endless profit; the Commander makes three things and uses one | **Built 2026-12-27; the first half holds in tests.** Passed by the Commander on 2026-12-27: "It works. I like it." |

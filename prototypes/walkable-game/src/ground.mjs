@@ -1,6 +1,7 @@
 // The fixed world, from test E's builder, and questions about it. Nothing here changes during play.
 import { distance, segments, segmentsCross, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
 import { Heights } from "./heights.mjs";
+import { CLIFF } from "./peaks.mjs";
 import { CHANNEL, Deck, Hollow } from "./hollow.mjs";
 import { inside } from "../../walkable-tests/world/src/inside.js";
 import { World } from "../../walkable-tests/world/src/world.js";
@@ -17,6 +18,8 @@ export const worldOf = (b, [x, y]) => { const [ux, uy] = b.dir, i = x - b.w / 2,
 export const PACE = 75;
 /** How near a door is near enough to have been there, or to go through it on a word. */
 export const REACH = 6;
+/** A metre up takes as long as so many along. */
+const UPHILL = 7.5;
 const WINDING = 1.25, SIXTEEN = Array.from({ length: 16 }, (_, k) => [Math.cos((k * Math.PI) / 8), Math.sin((k * Math.PI) / 8)]);
 
 /** Beyond this the numbers themselves grow coarse. It is a walk of some weeks. */
@@ -69,6 +72,8 @@ export class Ground {
   #cleared({ scatter }, b) { if (!b) return { delves: [] }; const door = this.door(b); return { delves: [b], scatter: scatter.filter((x) => toBox(b, x.at) > x.r + 2.5 && far(x.at, door) > x.r + 5) }; }
   /** Hexes in which there is no dungeon, whatever the seed says: those the player knew before there were any. */
   spare(list) { if (list.length === this.under.spared.size && list.every((x) => this.under.spared.has(x))) return; this.under.spare(list); this.delved = new Memo(KEPT); this.surroundings.clear(); this.insides.clear(); this.heights = new Heights(this); }
+  /** A world from before there were mountains goes without them, for whoever had already gone as far as they begin. */
+  flatten() { if (!this.wild.peaks.isOld || this.wild.peaks.isNone) return; this.wild.flatten(); this.under.known.map.clear(); this.delved = new Memo(KEPT); this.surroundings.clear(); this.insides.clear(); this.heights = new Heights(this); }
   /** What everybody agrees on about a hex, without building anything in it. */
   plan(id) { return this.hexes.find((h) => h.id === id) ?? this.wild.plan(id); }
   /** The hex a spot is in and the six beside it. */
@@ -86,7 +91,7 @@ export class Ground {
   }
   /** What a hex is called, and how it looks to somebody passing through. */
   kindOf(hex) {
-    const own = this.recipe.kinds[hex.kind], isHome = this.wild.isHome(hex.id), said = this.words.ground?.[hex.kind];
+    const own = this.wild.recipe.kinds[hex.kind], isHome = this.wild.isHome(hex.id), said = this.words.ground?.[hex.kind];
     if (isHome) return own;
     return { ...own, look: said?.look ?? own?.look ?? "Open water.", name: hex.kind === "town" ? this.wild.townName(hex.id) : said?.name ?? "the wild country" };
   }
@@ -138,8 +143,18 @@ export class Ground {
     return this.heights.at(p) < (pool ? pool.level : 0) + SHORE;
   }
 
+  /** Whether a spot is on the face of a cliff. There are none but in the mountains, and no bridge or building stands on one. */
+  isCliff(p) { return this.isSteepCountry(p) && this.heights.slope(p) > CLIFF && !this.isOnBridge(p) && !this.isOnWay(p); }
+  /** On a road, a path or a track. Whoever made it could walk there. */
+  isOnWay(p) { return this.around(p).ways.some((w) => w.points.some((b, i) => i && toSegment(p, w.points[i - 1], b).away <= w.width / 2)); }
+  /** Whether a cliff lies across a straight line. */
+  isWalled(a, b) { if (![a, b].some((p) => this.isSteepCountry(p))) return false; const n = Math.ceil(far(a, b) / 1.5); for (let i = 1; i < n; i++) if (this.isCliff([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n])) return true; return false; }
+
   /** Whether a lake or the sea lies across a straight line. Whoever goes round has to find the way for themselves. */
   isCutOff(a, b) { if (this.hollow) return !this.hollow.sees(a, b); const n = Math.ceil(far(a, b) / 2); for (let i = 1; i < n; i++) if (this.isUnder([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n])) return true; return false; }
+
+  /** Whether water or a cliff lies between two spots, so that nobody steps, is thrown or steals up from one to the other. */
+  isApart(a, b) { return this.isCutOff(a, b) || this.isWalled(a, b); }
 
   /** On the deck of a bridge, which is the one place to stand over water. */
   isOnBridge(p) { const near = this.around(p), decks = (near.decks ??= near.ways.flatMap((w) => w.bridges.map((b) => ({ ...b, half: Math.max(b.width, 1.4) / 2 })))); return decks.some((b) => toSegment(p, b.from, b.to).away < b.half); }
@@ -149,7 +164,7 @@ export class Ground {
    * Whether somebody who walks there step by step may be there. Under a roof that is anywhere on the open side of the walls, as
    * the page draws them: closer to one than anybody is ever put, or whoever brushes along it would be sent back.
    */
-  isPassable(p) { const { creek, buildings } = this.around(p); return (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p) && (!this.hollow || this.hollow.at(p) < 0); }
+  isPassable(p) { const { creek, buildings } = this.around(p); return !this.isCliff(p) && (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p) && (!this.hollow || this.hollow.at(p) < 0); }
 
   /** Where somebody who heads for a point ends up: the nearest spot that is not in a wall or the creek. */
   settle(p) {
@@ -167,8 +182,12 @@ export class Ground {
   /** Minutes on foot. Water in the way means going round by a bridge. */
   minutes(from, to) {
     const isAcross = [...this.creek, ...(this.wild.outBy(from) > 0 ? this.around(from).creek : [])].some((c) => segmentsCross(from, to, c.a, c.b));
-    return Math.max(1, Math.round((far(from, to) * WINDING + (isAcross ? 150 : 0)) / PACE));
+    return Math.max(1, Math.round((far(from, to) * WINDING + (isAcross ? 150 : 0) + this.climb(from, to)) / PACE));
   }
+
+  /** What going up from one spot to another costs, as metres on the level. Only in the mountains does anybody count it. */
+  climb(from, to) { return this.isSteepCountry(from) || this.isSteepCountry(to) ? Math.max(0, this.heights.at(to) - this.heights.at(from)) * UPHILL : 0; }
+  isSteepCountry(p) { return !this.closed && !this.isWide && this.wild.outBy(p) > 0 && this.wild.high(hexOf(p).join()).rise > 0; }
 
   /** Roads and paths underfoot, in the directions they really run. */
   waysOn(at) {

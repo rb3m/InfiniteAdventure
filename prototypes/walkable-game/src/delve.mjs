@@ -69,7 +69,7 @@ export class Delves {
   #near(site) {
     const { wild } = this.ground, rng = random(wild.seed, "delve", site);
     if (rng() < nearTown(this.dial)) for (const id of rng.shuffle(around(site, REACH).sort())) {
-      if (wild.isHome(id) || ring(id, site) < 2 || !["heath", "forest", "farmland"].includes(wild.kind(id)) || !wild.plan(id).paths.length) continue;
+      if (wild.isHome(id) || ring(id, site) < 2 || !["heath", "forest", "farmland", "mountain"].includes(wild.kind(id)) || wild.high(id).rise > 95 || !wild.plan(id).paths.length) continue;
       const hex = wild.hex(id), water = [...hex.creek.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width }))), ...hex.wetlands.map(({ a, b, half }) => ({ a, b, width: half * 2 }))], b = this.dig(hex, [...hex.paths, ...hex.built.tracks], water);
       if (b) return { hex: id, building: b };
     }

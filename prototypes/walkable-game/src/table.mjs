@@ -12,7 +12,7 @@ import { barred, HOME_ZONE, passagesHere, zoneOf } from "./zones.mjs";
 import { chosen, talesOf } from "./tales.mjs";
 import { townWanted } from "./towns.mjs";
 import { writeIn } from "./casts.mjs";
-import { land, look, region, view } from "./view.mjs";
+import { distant, land, look, region, view } from "./view.mjs";
 
 const MOST_WAITS = 2000, PAUSE = 100;
 const named = (x) => { if (typeof x !== "string" || !x) throw new Fault(400, "no.name"); return x; };
@@ -34,6 +34,8 @@ const ACTIONS = (t) => ({
   "/put-in": async ({ piece, kind }) => { await t.game.putIn(named(piece), named(kind)); },
   "/hold": async ({ kind }) => { await t.game.hold(kind === null ? null : named(kind)); },
   "/use": async ({ kind, who }) => { await t.game.use(named(kind), who === undefined || who === null ? null : seller(who)); },
+  "/climb": async ({ to }) => { await t.game.climb(to); },
+  "/fire": async () => { await t.game.fire(); },
   "/trap": async ({ trap, how }) => { await t.game.trap(named(trap), named(how)); },
   "/seek": async ({ building }) => { await t.game.seek(named(building)); },
   "/lay": async ({ kind }) => { await t.game.lay(named(kind)); },
@@ -106,6 +108,8 @@ export class Table {
     Object.assign(this.settled, { ground: game.ground, spot: game.spot(), fame: fameOf(game) });
   }
   /** One piece of land as the page asks for it. */
+  /** The mountains as they are seen from far off, or null where there are none. */
+  far(i, j) { const { ground, spot } = this.settled; return distant({ ground, spot: () => spot }, i, j); }
   land(hex) { const { ground, spot, fame } = this.settled; return land({ ground, spot: () => spot, fame }, hex); }
   /** Whether others may come to hear of what is done here is for its player to say, at any time. */
   async keepQuiet(isQuiet) { this.isQuiet = isQuiet; await this.world.tell(this.id, isQuiet ? [] : this.tales()); }

@@ -171,7 +171,7 @@ export function build(recipe, sk, id) {
     kinds("many").forEach((i) => { for (let n = rng.whole(8, 20); n > 0; n--) frontage(i, false); });
   } else {
     hex.only.forEach((i) => alone(i));
-    const busy = { farmland: [2, 4], forest: [0, 2], heath: [0, 1] }[hex.kind], weighted = [...kinds("few"), ...kinds("many"), ...kinds("many")];
+    const busy = { farmland: [2, 4], forest: [0, 2], heath: [0, 1], mountain: [0, 1] }[hex.kind], weighted = [...kinds("few"), ...kinds("many"), ...kinds("many")];
     for (let n = weighted.length ? rng.whole(...busy) : 0; n > 0; n--) alone(rng.pick(weighted));
     for (const i of rng.shuffle(spec.open.map((_, k) => k)).slice(0, rng.whole(1, 3))) clearing(i, 200);
   }

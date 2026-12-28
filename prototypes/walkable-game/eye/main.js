@@ -6,6 +6,7 @@ import { Materials } from "/lib/materials.js";
 import { arrange, gradeOf, isBulky, qualityOf, WAYS } from "./bag.js";
 import { isOnLand, Land } from "./land.js";
 import { Nature } from "./nature.js";
+import { Campfire, clearAir, Ranges } from "./heights.js";
 import { Folk } from "./people.js";
 import { clamp, random } from "./random.js";
 import { Room } from "./rooms.js";
@@ -32,8 +33,12 @@ const region = await get("/words"), [look, known] = await Promise.all(["/look.js
 const own = (path) => `${path}?story=${region.tale}`;
 const speech = await load(region.language, "story"), { full, shown } = namer(region.names, speech, () => state?.named ?? {});
 look.painted = speech("paint.out");
+// The mountains have the ground and the plants of the bare country, unless a world says otherwise.
+for (const of of ["ground", "leaves", "plants"]) if (look[of] && !look[of].mountain && look[of].heath) look[of].mountain = look[of].heath;
+if (region.hasPeaks) clearAir(camera);
 const materials = new Materials(renderer, 7), weather = new Weather(out, renderer), land = Object.assign(new Land(out, materials, look), { closed: region.closed, means: region.means, isBare: region.isWide }), nature = new Nature(out, materials, look), room = new Room(indoors, land, look); land.query = `?story=${region.tale}`;
 const folk = { out: new Folk(out, look.cloth, materials, (x, z) => land.height(x, z)), in: new Folk(indoors, look.cloth, materials) }, lantern = [out, indoors].map((s) => { const l = new THREE.PointLight("#ffb870", 0, 16, 1.5); s.add(l); return l; });
+const ranges = region.hasPeaks ? new Ranges(out, look.ground.mountain, `?story=${region.tale}`) : null, campfire = new Campfire(out);
 const me = { x: 0, z: 0, yaw: 0, pitch: 0, step: 0 }, keys = new Set(), lying = [];
 let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy = false, isStriding = null, target = null, focus = null, toldAt = [0, 0], leash = null, shownStory = -1, carded = "";
 
@@ -117,6 +122,8 @@ function apply(s) {
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
   land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderTrek(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
   text($("#where b"), capital(s.title)); text($("#where span"), t("day.time", { ...s.clock, part: t.label("part", s.clock.part) })); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
+  campfire.set(s.room ? null : s.height?.fire, (x, z) => land.height(x, z)); $("#menu [data-do=fire]").hidden = !s.height?.canFire || Boolean(s.room);
+  text($("#where i"), [s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }), s.height?.chill ? t(`you.${s.height.chill}`) : ""].filter(Boolean).join(" "));
   showBusy();
 }
 
@@ -698,6 +705,8 @@ const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
   camera.getWorldDirection(aim); let best = null, score = 0.8;
   for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" || (c.type === "trap" && c.run) ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
+  // A cliff is climbed by looking at it, if nothing else is nearer to hand.
+  const cliff = best ? null : cliffAhead(); if (cliff) best = { type: "cliff", words: t(cliff.isUp ? "hint.cliff-up" : "hint.cliff-down", { n: cliff.n }), run: () => act("/climb", { to: cliff.to }) };
   target = best;
   const hint = $("#hint");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
@@ -726,15 +735,27 @@ const isFree = (x, z) => { if (state.room) return room.isFree(x, z); if (state.y
 /** Water stops people, and so does land that has not come yet. Either should say so rather than be a wall nobody can see. */
 let toldWhy = -Infinity;
 function sayWhy(name) { if (performance.now() - toldWhy < 6000) return; toldWhy = performance.now(); say(t(name)); }
+/** Up a steep slope one goes slower, and down one a little. */
+function uphill(ahead, aside) {
+  if (state.room || state.yard || !land.highAt(me.x, me.z)) return 1;
+  const x = -Math.sin(me.yaw) * ahead + Math.cos(me.yaw) * aside, z = -Math.cos(me.yaw) * ahead - Math.sin(me.yaw) * aside, l = Math.hypot(x, z) || 1, rise = land.height(me.x + (x / l) * 1.5, me.z + (z / l) * 1.5) - land.height(me.x, me.z);
+  return 1 / (1 + (rise > 0 ? 1.5 : 0.35) * Math.max(0, Math.abs(rise) / 1.5 - 0.12));
+}
+/** The cliff the player is walking at, if any: which way, how high, and whether it goes up. */
+function cliffAhead() {
+  if (state.room || state.yard || !land.highAt(me.x, me.z)) return null;
+  const x = -Math.sin(me.yaw), z = -Math.cos(me.yaw), is = (d) => land.isCliff(me.x + x * d, me.z + z * d); let d = 0.3; while (d < 2.8 && !is(d)) d += 0.3; if (d >= 2.8) return null;
+  while (d < 110 && is(d)) d += 0.6; const h = land.height(me.x + x * d, me.z + z * d) - land.height(me.x, me.z); return Math.abs(h) < 1.2 ? null : { to: [x, z], n: Math.round(Math.abs(h)), isUp: h > 0 };
+}
 function move(dt) {
   const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");
   me.yaw += (has("ArrowLeft") - has("ArrowRight")) * dt * 1.9;
   if (!ahead && !aside) return;
-  const go = ((has("ShiftLeft", "ShiftRight") && !state.room ? RUN : state.room ? 2.2 : WALK) * dt) / Math.hypot(ahead, aside), dx = (-Math.sin(me.yaw) * ahead + Math.cos(me.yaw) * aside) * go, dz = (-Math.cos(me.yaw) * ahead - Math.sin(me.yaw) * aside) * go;
+  const go = ((has("ShiftLeft", "ShiftRight") && !state.room ? RUN : state.room ? 2.2 : WALK) * dt * uphill(ahead, aside)) / Math.hypot(ahead, aside), dx = (-Math.sin(me.yaw) * ahead + Math.cos(me.yaw) * aside) * go, dz = (-Math.cos(me.yaw) * ahead - Math.sin(me.yaw) * aside) * go;
   const may = (x, z) => (!leash || Math.hypot(x - leash[0], z - leash[1]) < LEASH) && (isFree(x, z) || !isFree(me.x, me.z));
   if (may(me.x + dx, me.z)) me.x += dx;
   if (may(me.x, me.z + dz)) me.z += dz;
-  if (!state.room && !state.yard) { const [x, z] = [me.x + dx * 4, me.z + dz * 4]; if (!isOnLand(land.hexes.values(), x, z)) sayWhy("no.land-yet"); else if (land.isUnder(x, z)) sayWhy("no.deep-water"); }
+  if (!state.room && !state.yard) { const [x, z] = [me.x + dx * 4, me.z + dz * 4]; if (!isOnLand(land.hexes.values(), x, z)) sayWhy("no.land-yet"); else if (land.isUnder(x, z)) sayWhy("no.deep-water"); else if (land.isCliff(x, z)) sayWhy("no.cliff"); }
   me.step += Math.hypot(dx, dz); trail();
 }
 
@@ -757,7 +778,7 @@ async function openMap() {
   await isStriding; while (crumbs.length) if (!(await sendTrail())) break;
   document.exitPointerLock?.(); keys.clear(); const f = document.createElement("iframe"); f.src = `/?story=${region.tale}&facing=${Math.round(heading())}&plan=${Math.round((((-me.yaw * 180) / PI) % 360 + 360) % 360)}`; f.title = t("page.map-title"); map.append(f); map.showModal(); }
 map.addEventListener("close", async () => { map.querySelector("iframe")?.remove(); used = null; isBusy = true; showBusy(); try { await reconcile(); } finally { isBusy = false; showBusy(); } });
-const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet, "settle-skills": settleSkills, "settle-self": settleSelf, "close-self": () => selfSheet.close() };
+const DO = { map: openMap, close: () => map.close(), undo: () => act("/undo"), fire: () => act("/fire"), go: () => answerTrip(true), stay: () => answerTrip(false), strike: strikeFoe, pay: () => act("/pay"), settle: settleSheet, "settle-skills": settleSkills, "settle-self": settleSelf, "close-self": () => selfSheet.close() };
 document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.page) { b.blur(); shownPage = b.dataset.page; written = ""; return renderSide(); } if (b.dataset.do) DO[b.dataset.do](); if (b.dataset.wait) { b.blur(); act("/wait", { until: b.dataset.wait }); } });
 $("form").addEventListener("submit", (e) => { e.preventDefault(); const words = $("textarea").value; hold(); speak(words); });
 $("textarea").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } if (e.key === "Escape") hold(); e.stopPropagation(); });
@@ -829,7 +850,7 @@ function frame(now) {
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDug = isIn && Boolean(state.room.dug), isDim = isIn ? state.room.floor === "c" || isDug || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
   lantern[isIn ? 1 : 0].intensity = (isDim && state.hasLight) || (!isIn && look.closed?.isUnlit) ? (isDug ? 9 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].decay = isDug ? 0.85 : 1.5; lantern[1].distance = isDug ? (state.hasLight ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
-  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
+  else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); campfire.flicker(time); }
   leadOn((isIn ? folk.in : folk.out).people); (isIn ? folk.in : folk.out).update(time, dt, camera.position);
   renderer.toneMappingExposure = isIn ? (isDim ? 1.5 : 1.15) : weather.exposure;
   renderer.render(scene, camera);
@@ -840,7 +861,7 @@ function frame(now) {
     // Words said back there make way for the view.
     if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;
   }
-  if (now - lastStep > 500) { lastStep = now; stride(); if (!isIn && !isLoading) { isLoading = true; land.load(state.hexes, me.x, me.z).then((added) => { if (added) { settle(); nature.at = null; pickStacks(); land.setMarks(state.marks); } }).finally(() => { isLoading = false; }); pickStacks(); } }
+  if (now - lastStep > 500) { lastStep = now; stride(); if (!isIn && ranges) { ranges.see(me.x, me.z); ranges.leaveOut(land.hexes.values()); } if (!isIn && !isLoading) { isLoading = true; land.load(state.hexes, me.x, me.z).then((added) => { if (added) { settle(); nature.at = null; pickStacks(); land.setMarks(state.marks); } }).finally(() => { isLoading = false; }); pickStacks(); } }
 }
 
 state = await get(own("/eye-state")); posted = state.at; me.x = state.at[0]; me.z = state.at[1];

@@ -44,7 +44,7 @@ export class Weather {
     for (let i = 0; i < n; i++) { const x = (Math.random() - 0.5) * 24, y = Math.random() * 11, z = (Math.random() - 0.5) * 24; at.set([x, y, z, x + 0.015, y - 0.28, z], i * 6); }
     const rain = new THREE.BufferGeometry(); rain.setAttribute("position", new THREE.BufferAttribute(at, 3));
     this.rain = new THREE.LineSegments(rain, new THREE.LineBasicMaterial({ color: "#cfd8dc", transparent: true, opacity: 0.2 })); this.rain.frustumCulled = false;
-    scene.add(this.sky, this.sun, this.sun.target, this.fill, this.rain);
+    this.sky.renderOrder = -10; scene.add(this.sky, this.sun, this.sun.target, this.fill, this.rain);
   }
 
   /** Lamps under a roof: brighter by day, turned down by night, and the dark at the end of the hall. */

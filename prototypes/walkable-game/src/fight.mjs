@@ -20,7 +20,7 @@ const WORDS = { might: ["Might", "force, endurance"], wits: ["Wits", "noticing, 
 /** One throw of a twenty-sided die. A 20 always does it and a 1 never does. */
 export const passes = (roll, bonus, need) => roll === 20 || (roll !== 1 && roll + bonus >= need);
 /** How forgiving the dice of this world are, as was chosen when it was made. */
-const easeOf = (g) => g.story?.ease ?? 0;
+export const easeOf = (g) => g.story?.ease ?? 0;
 export const chance = (bonus, need) => Math.max(1, Math.min(19, 21 - need + bonus)) / 20;
 
 /**
@@ -173,7 +173,7 @@ export function throwBack(g, name, stood = g.S.people[name].post?.node) {
   S.flung = null; return null;
 }
 /** Whether a house or a wall stands between two spots a few steps apart. */
-const isWalled = (ground, a, b) => ground.isCutOff(a, b) || [0.25, 0.5, 0.75].some((k) => { const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; return !ground.isClear(q) && !(ground.nearestWater(q).away < 1.5); });
+const isWalled = (ground, a, b) => ground.isApart(a, b) || [0.25, 0.5, 0.75].some((k) => { const q = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; return !ground.isClear(q) && !(ground.nearestWater(q).away < 1.5); });
 
 /** The player shoves, trips or throws somebody. Whoever can will not take it lying down. */
 export function shove(g, s, name, { recall, sway }) {

@@ -5,6 +5,7 @@ import { askedAfter, isKnownHere, isLocal, kenLines } from "./ken.mjs";
 import { delvePlaces, fameLines, guardOf, isConcealed } from "./fame.mjs";
 import { buriedIn, paperWords, relicLines } from "./hoard.mjs";
 import { trapLines } from "./traps.mjs";
+import { heightLines } from "./climbing.mjs";
 import { withArticle } from "../eye/bag.js";
 import { isLamplit, isBlind, isDaylit } from "./delve.mjs";
 import { dwellerLines, isHostile, livesBelow } from "./dwellers.mjs";
@@ -181,6 +182,7 @@ function outScene(g, s) {
   for (const h of place?.holds ?? []) s.things.push(`${s.put("f", { cls: "fixture", kind: h.kind, where: far(h.at, at) > 2 ? `to the ${bearing(at, h.at)}` : null })}: ${h.kind}, ${metres(far(h.at, at))} away`);
   for (const r of ground.waysOn(at)) wayLine(g, s, { cls: "way", kind: r.kind, id: `path:${r.dir}`, end: { at: r.end } }, `to the ${r.dir}`, "");
   const doors = close.buildings.filter((b) => !isConcealed(g, b)).map((b) => ({ b, gap: far(ground.door(b), at) })).filter((x) => x.gap < sight && isSeen(ground.door(x.b), 2.5)).sort((a, b) => a.gap - b.gap).slice(0, 6);
+  s.about += heightLines(g, s);
   s.building = doors[0]?.gap < 6 ? doors[0].b : null;
   for (const { b, gap } of doors) {
     const l = ground.links(b).find((x) => x.id === `${b.id}/front`), room = ground.hall(b);
