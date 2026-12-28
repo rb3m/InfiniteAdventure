@@ -25,10 +25,13 @@ export function passagesOf(made, seed, nameOf) {
 }
 export const zoneOf = (S) => S.zone ?? HOME_ZONE;
 
+/** The houses that passages leave from. If the town has none of that kind, whoever runs them sits where people gather. */
+export function docksOf(g) { const own = g.passage ? g.ground.ofKind(g.passage.at) : []; return own.length || !g.passage ? own : g.ground.ofKind(g.story.gather); }
+
 /** Where one can go from the room the player is in, and on what terms. From the first place to every other, and from those back again. */
 export function passagesHere(g, building) {
   const { zones, S } = g, own = g.passage;
-  if (!zones?.length || !own || building?.kind !== own.at || building.isWild) return [];
+  if (!zones?.length || !own || !building || !docksOf(g).includes(building) || g.S.node.room && g.ground.room(g.S.node.room).floor !== "g") return [];
   const here = zoneOf(S), home = { id: HOME_ZONE, name: g.homeName }, way = zones.find((z) => z.id === here);
   return (here === HOME_ZONE ? zones : [{ ...way, ...home }]).map((z) => ({ id: z.id, name: z.name, hours: z.hours, fare: z.fare, by: own.by, isKnown: z.id === HOME_ZONE || Boolean(S.away?.[z.id]) }));
 }
@@ -63,7 +66,7 @@ export function onTheWay(g, to, how) {
 export function passageFaults(passage, { recipe }) {
   if (passage === undefined) return [];
   const out = [], isText = (x) => typeof x === "string" && x.trim(), town = recipe.kinds.town.buildings;
-  if (!isText(passage?.at) || town.filter((b) => b.kind === passage.at && b.how_many === "one").length !== 1) out.push("passage.at must be a kind of house there is one of in town");
+  if (!isText(passage?.at) || !town.some((b) => b.kind === passage.at && b.how_many !== "many")) out.push("passage.at must be a kind of house that stands in town, and not one that anybody lives in");
   if (!isText(passage?.by)) out.push("passage.by must say what takes people there");
   return out;
 }

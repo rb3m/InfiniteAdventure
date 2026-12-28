@@ -13,7 +13,7 @@ import { prompt } from "../src/master.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { land, look, region, view } from "../src/view.mjs";
 import { World } from "../src/worlds.mjs";
-import { cross, HOME_ZONE, passagesHere, zoneOf } from "../src/zones.mjs";
+import { docksOf, HOME_ZONE, passagesHere, zoneOf } from "../src/zones.mjs";
 import { Table } from "../src/table.mjs";
 import { Stories } from "../src/stories.mjs";
 import { worldFaults } from "../serve.mjs";
@@ -23,7 +23,7 @@ const CLOSED = ["station", "refuge"], says = (changes, more = {}) => async () =>
 const world = (name, seed, asked = {}) => { const kits = { kit: name, mix: {}, also: [] }, d = draftOf({ begins: "town", you: { name: "Ana Paz" }, ...asked }); return finished(kits, d, bareWorld(kits, d, seed), null, null, seed); };
 /** A game with every other place of its world made, by code alone. */
 async function full(name, seed, asked) { const parts = world(name, seed, asked), maker = new Creation({ ask: null }), zones = {}; for (const z of parts.passages) zones[z.id] = { parts: await maker.place(z, { ...parts, made: { ...parts.made, isPlain: true } }), seed: z.seed }; const g = new Game(parts, seed, null, {}, zones); g.S.stats = { might: 5, wits: 5, charm: 5, guile: 5 }; return g; }
-const quiet = (g) => Object.assign(g.S, { coming: null, sent: null, pending: [], foe: null }), dock = (g) => { const b = g.ground.ofKind(g.passage.at)[0]; quiet(g); g.arrive({ room: g.ground.hall(b).id }, 0); return b; };
+const quiet = (g) => Object.assign(g.S, { coming: null, sent: null, pending: [], foe: null }), dock = (g) => { const [b] = docksOf(g); quiet(g); g.arrive({ room: g.ground.hall(b).id }, 0); return b; };
 /** Everything that hangs on a place, and nothing the player takes along. */
 const left = (S) => JSON.stringify([S.seed, S.open, S.loose, S.people, S.factions, S.events, S.met, S.marks, S.known, S.boxes, S.casts]);
 
@@ -65,7 +65,7 @@ test("one gets aboard by paying, or on terms the dice allow, and never without a
   await assert.rejects(g.board("z1", "hide"), /Nothing leaves/); await assert.rejects(g.board("z9")); await assert.rejects(g.board(HOME_ZONE)); await assert.rejects(g.board({ a: 1 }));
   await g.turn("I take the shuttle", says([{ do: "board", id, how: "pay" }])); assert.equal(zoneOf(g.S), HOME_ZONE, "asked first"); assert.equal(g.S.trip.passage, "z1"); assert.equal(view(g).trip.canGo, true); await g.board("z1", "pay"); assert.equal(zoneOf(g.S), "z1");
   // On other terms: only when the dice let them, and only what was last asked.
-  let free = 0, no = 0; for (let i = 0; i < 40; i++) { const h = Object.assign(Object.create(Object.getPrototypeOf(g)), g); h.S = structuredClone(g.past.at(-1)); h.past = []; h.S.min += i * 60; h.S.coins = 0; dock(h); s = scene(h, "x"); briefing(h, s, h.weather(), null); id = idOf(s, (t) => t.cls === "passage"); try { await h.turn("I offer to work", says([{ do: "board", id, how: "work" }])); } catch (e) { assert.ok(e.say); no++; continue; } assert.equal(h.S.trip.how, "work"); await assert.rejects(h.board("z1", "pay"), /money/); await assert.rejects(h.board("z1", "hide")); await h.board("z1", "work"); assert.equal(zoneOf(h.S), "z1"); assert.ok(h.S.min > h.past.at(-1).min + 60 * passagesHere(h, h.ground.building(h.S.node.room))[0].hours); free++; }
+  let free = 0, no = 0; for (let i = 0; i < 40; i++) { const h = Object.assign(Object.create(Object.getPrototypeOf(g)), g); h.S = structuredClone(g.past.at(-1)); h.past = []; h.S.turn += i; h.S.min += i * 60; h.S.coins = 0; dock(h); s = scene(h, "x"); briefing(h, s, h.weather(), null); id = idOf(s, (t) => t.cls === "passage"); try { await h.turn("I offer to work", says([{ do: "board", id, how: "work" }])); } catch (e) { assert.ok(e.say); no++; continue; } assert.equal(h.S.trip.how, "work"); await assert.rejects(h.board("z1", "pay"), /money/); await assert.rejects(h.board("z1", "hide")); await h.board("z1", "work"); assert.equal(zoneOf(h.S), "z1"); assert.ok(h.S.min > h.past.at(-1).min + 60 * passagesHere(h, h.ground.building(h.S.node.room))[0].hours); free++; }
   assert.ok(free && no, `${free} and ${no}`);
   // Nowhere else in town does anything leave, nor in a world that is one place.
   const inn = g.ground.ofKind(g.story.gather)[0]; assert.equal(passagesHere(g, inn).length, 0); const one = new Game(world("station", 4, { hasPassages: false }), 4); assert.equal(one.zones.length, 0); assert.equal(passagesHere(one, dock(one)).length, 0);

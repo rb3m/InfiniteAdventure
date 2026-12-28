@@ -15,7 +15,7 @@ import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { Routes } from "./routes.mjs";
-import { cross, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
+import { cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
@@ -173,7 +173,7 @@ export class Game {
   }
   /** Another place as somebody finds it who gets there at such a time and is expected by nobody. They come out where the passage does. */
   beginAt(min) {
-    this.begin(Math.max(0, min - START)); const { S } = this, b = this.passage && this.ground.ofKind(this.passage.at)[0];
+    this.begin(Math.max(0, min - START)); const { S } = this, [b] = docksOf(this);
     Object.assign(S, { ties: false, coming: null, sent: null, lastSeen: null, notice: null });
     for (const one of Object.values(S.people)) one.errand = null;
     if (b) this.arrive({ room: this.ground.hall(b).id }, 0);

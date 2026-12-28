@@ -149,8 +149,8 @@ function outScene(g, s) {
   // What a hill hides is not in sight, so nothing is said of it.
   const isSeen = (p, high) => ground.heights.sees(at, p, high);
   s.at = at; s.hex = hex; s.place = place;
-  s.about = `Outdoors, in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}${outlying(g, at)}`;
-  s.title = place ? g.say("place.place", { place: g.named(place.kind) }) : g.say("place.open", { ground: kind.name });
+  s.about = `${ground.closed ? 'In the halls and passages of a closed place, under one roof with solid wall all round. There is no sky, sun, moon or weather here but the air and the lamps, and "outdoors" below means these halls: ' : "Outdoors, "}in ${kind.name}${place ? `, at the ${place.kind}` : ""}. ${place ? place.look : kind.look}${outlying(g, at)}`;
+  s.title = place ? g.say("place.place", { place: g.named(place.kind) }) : g.say(ground.closed ? "place.hall" : "place.open", { ground: kind.name });
   const near = hex.built.scatter.filter((x) => far(x.at, at) < 30), n = (k) => near.filter((x) => x.kind === k).length;
   const growth = [["tree", "trees"], ["thicket", "thickets"], ["rock", "rocks"]].flatMap(([one, many]) => { const c = n(one); return c ? [`${s.put("f", { cls: "fixture", kind: c === 1 ? one : many })}: ${c === 1 ? "a" : c < 6 ? "a few" : "many"} ${c === 1 ? one : many}`] : []; });
   s.things.push(growth.length ? `within 30 m: ${growth.join(", ")}` : "no trees or rocks close by");

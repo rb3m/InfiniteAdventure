@@ -45,6 +45,7 @@
  "place.yard": "{yard:the} de {building:the}",
  "place.place": "{place:the}",
  "place.open": "campo abierto en {ground}",
+ "place.hall": "los pasillos de {ground}",
  "yard": "un patio",
  "key": "la llave de {way:the} de {building:the}",
  "search.room": "el suelo y las paredes",

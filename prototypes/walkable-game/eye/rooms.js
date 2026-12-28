@@ -19,7 +19,7 @@ export class Room {
     b.box(floor, rect.w, 0.1, rect.d, { y: -0.05, tint: tint("#ffffff", floor === "timber" ? 1.5 : 1.35) }).box(isCellar ? "ashlar" : beam, rect.w, 0.08, rect.d, { y: HIGH + 0.04, tint: tint("#d8c8ac") });
     for (const s of [-1, 1]) b.box(wall[0], rect.w + 0.3, HIGH, 0.15, { y: HIGH / 2, z: s * (rect.d / 2 + 0.075), tint: wall[1] }).box(wall[0], 0.15, HIGH, rect.d, { x: s * (rect.w / 2 + 0.075), y: HIGH / 2, tint: wall[1] });
     const isWide = rect.w >= rect.d, span = isWide ? rect.w : rect.d;
-    if (!isCellar) for (let t = -span / 2 + 0.8; t < span / 2; t += 1.5) b.box(beam, isWide ? 0.17 : rect.w, 0.17, isWide ? rect.d : 0.17, { x: isWide ? t : 0, y: HIGH - 0.09, z: isWide ? 0 : t, tint: OAK });
+    if (!isCellar) for (let t = -span / 2 + 0.8; t < span / 2; t += 1.5) b.box(beam, isWide ? 0.17 : rect.w, 0.17, isWide ? rect.d : 0.17, { x: isWide ? t : 0, y: HIGH - 0.09, z: isWide ? 0 : t, tint: beam === "metal" ? tint("#7d8488") : OAK });
     this.boxes = []; this.ways = [];
     for (const f of r.furniture) {
       const x = f.x + f.w / 2, z = f.y + f.d / 2, own = [];
