@@ -7,7 +7,7 @@ import { bearing, far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, leaks, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
 import { breakOff, callThem, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
-import { make, order, ordersFrom, skillUsed, worksHere } from "./making.mjs";
+import { isBeset, make, order, ordersFrom, skillUsed, worksHere } from "./making.mjs";
 import { newMasks } from "./masks.mjs";
 import { namer } from "../lang/words.js";
 import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
@@ -15,7 +15,8 @@ import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { delvesOf, isBlind } from "./delve.mjs";
-import { belowFrom, enter, facedBelow, fallBelow, newDens, tendDen } from "./dwellers.mjs";
+import { belowFrom, enter, facedBelow, fallBelow, limitsOf, newDens, tendDen } from "./dwellers.mjs";
+import { remediesAt, withRemedies, wouldHeal } from "./remedies.mjs";
 import { beside } from "./wild.mjs";
 import { Routes } from "./routes.mjs";
 import { animalsOf, buyAnimal, helpInFight, isAlong, join, MOST, newParty, saidSo, stockTowns, tell, tendParty } from "./party.mjs";
@@ -100,7 +101,9 @@ export class Game {
     if (!place.built) place.built = this.#build(place);
     Object.assign(this, place.built);
   }
-  #build({ id, data, content, seed, towns, isOld }) {
+  #build({ id, data, content: written, seed, towns, isOld }) {
+    // What makes people well is laid over every world, also over those that were made before there was any of it.
+    const wonders = limitsOf(this.made?.draft), { content, names: called, remedies } = withRemedies(written, wonders);
     const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, ...content, parts: { data, ...content }, made: this.made };
     /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
     out.towns = towns; out.seed = seed;
@@ -108,6 +111,7 @@ export class Game {
     out.animals = content.recipe.region.isWide ? null : animalsOf(content.made ? content.made.mix?.houses ?? content.made.kit : "old-country", content.language?.code);
     // Whatever the player brings from the first place keeps its name.
     if (out.language && id !== HOME_ZONE) out.language = { ...out.language, names: { ...this.homeNames, ...out.language.names } };
+    Object.assign(out, { wonders, remedies, goodsKit: content.made?.mix?.goods ?? content.made?.kit ?? "old-country" }); if (out.language) out.language = { ...out.language, names: { ...called, ...out.language.names } };
     const delves = delvesOf(content.made ? content.made.mix?.land ?? content.made.kit : "old-country", content.language?.code);
     if (out.language && delves) out.language = { ...out.language, names: { ...delves.names, ...out.language.names } };
     out.lantern = delves?.light ?? null; out.landKit = content.made?.mix?.land ?? content.made?.kit ?? "old-country";
@@ -242,6 +246,7 @@ export class Game {
   /** What lies about in a place before anybody has touched it. */
   lyingAt(node, key) {
     const { S, ground, life } = this, out = node.yard ? [] : random(S.seed, "loose", key).shuffle(node.room ? life.loose.indoors : life.loose.outdoors).slice(0, 2);
+    out.push(...remediesAt(this, node, key));
     // Somebody left a light at the way into every dungeon, or nobody without one could see it.
     if (node.room && ground.building(node.room).isDelve && ground.room(node.room).isLit) out.push(this.lantern);
     if (node.room) for (const l of ground.links(ground.building(node.room))) if (l.lock?.key === node.room && !S.unlocked.includes(l.id)) out.push(keyFor(this, l));
@@ -311,7 +316,7 @@ export class Game {
     const { S } = this, before = S.min;
     advance(this, minutes, true);
     tend(this);
-    if (S.min - before >= 360) S.wounds = Math.max(0, S.wounds - 1);
+    if (S.min - before >= 360) { S.wounds = Math.max(0, S.wounds - 1); S.tended = null; }
   }
 
   // --- What the player comes to know ---
@@ -513,6 +518,18 @@ export class Game {
   hold(kind) {
     return this.attempt(() => { if (kind !== null && !this.S.carried.includes(kind)) throw new Refusal("no.not-carried"); this.S.held = kind; }, true);
   }
+  /** Uses a remedy on the player, or on somebody here by their number. In a fight it costs the turn: whoever is fighting strikes meanwhile. */
+  use(kind, who = null) {
+    return this.attempt(() => {
+      const { S } = this, name = who === null ? null : this.personAt(who)?.name; if (!S.carried.includes(kind)) throw new Refusal("no.not-carried");
+      if (who !== null && !(name && presentAt(this, S.node).includes(name))) throw new Refusal("no.along-not");
+      const { no, isSlow } = wouldHeal(this, kind, name, isBeset(this)); if (no) throw new Refusal(no);
+      const s = scene(this), foe = S.foe?.who ?? null; this.byHand(s, { do: "use", id: s.carried.find((i) => s.ids[i].kind === kind), to: name ? s.people.find((i) => s.ids[i].name === name) : "you" }, "no.no-remedy");
+      this.asides.push(...this.receipts.splice(0));
+      if (foe) { this.asides.push(...strikeUnbidden(this, s, foe)); if (this.S.wounds >= 3) return this.carriedHome(); if (this.S.foe) this.asides.push(...helpInFight(this)); this.holdFoe(); } else if (isSlow) this.arrive(S.node, 10);
+      return undefined;
+    });
+  }
   /** Puts something down where the player stands. */
   lay(kind) {
     return this.attempt(() => { const s = scene(this), id = s.carried.find((i) => s.ids[i].kind === kind); if (!id) throw new Refusal("no.not-carried"); this.byHand(s, { do: "drop", id }, "no.cannot-put-down"); });
@@ -710,10 +727,10 @@ export class Game {
         if (sums.length && n < TRIES) wrong.push(`the telling speaks of ${sums.join(" and ")}, which nobody has settled`); else if (sums.length) this.told = trueSums(this, s, telling); else this.told = null;
         // Tried on a copy, so that a list with a fault in it leaves nothing behind.
         this.S = structuredClone(S); this.asides = []; this.receipts = []; this.isBlowDone = false;
-        const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, words: action });
+        const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, isAsked: !isArrival, words: action });
         // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
         if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone && s.people.some((id) => s.ids[id].name === S.foe.who)) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
-        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who) this.asides.push(...helpInFight(this));
+        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && this.S.wounds < 3) this.asides.push(...helpInFight(this));
         if (reason) wrong.push(reason);
         const used = this.skills && answer?.can !== "no" ? s.ids[answer?.skill] : null, skill = used?.cls === "skill" && used.isReady ? used.name : null;
         if (skill && !wrong.length) practise(this, skill);
@@ -777,7 +794,7 @@ export class Game {
     // Whoever did this has had what they came for, and so have those who sent them.
     if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, this.say("why.beaten")); }
     const { S, ground } = this, near = castsOf(this).all.reduce((a, b) => (far(a.centre, this.spot()) <= far(b.centre, this.spot()) ? a : b)), inn = near.inn ?? near.buildings[0];
-    S.wounds = 2;
+    S.wounds = 2; S.tended = null;
     this.arrive({ room: ground.hall(inn).id }, 600);
     const told = `${this.say.fill(this.story.waking.found, { place: this.shown(ground.nameOf(inn)) })}${taken.length ? this.say.fill(this.story.waking.poorer, { what: this.say(taken.length > 1 || !/^(1|an?) /.test(taken[0]) ? "taken.many" : "taken.one", { things: this.say.list(taken.map(this.named)) }) }) : ""}`;
     this.note("done", told); this.asides.push(`${told}.`);

@@ -1,16 +1,17 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { heal, isDear, wouldHeal } from "./remedies.mjs";
 import { nameIn } from "../eye/bag.js";
 import { message } from "./words.mjs";
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
-import { hasRoomFor, heldBy, shove, standDown, strike, struckBy } from "./fight.mjs";
+import { callThem, hasRoomFor, heldBy, shove, standDown, strike, struckBy } from "./fight.mjs";
 import { yours } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { isInReach, keyFor, shut, strangerWords } from "./scene.mjs";
 import { claim } from "./self.mjs";
-import { callIt, improvise, isUnnamed, make, order, skillUsed } from "./making.mjs";
+import { callIt, improvise, isBeset, isUnnamed, make, order, skillUsed } from "./making.mjs";
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
 import { retold } from "./tales.mjs";
@@ -227,6 +228,18 @@ const RULES = {
     drop(from, t.kind); gain(g, t.kind);
     if (S.thing && t.kind === g.thingName) S.thing.holder = "you";
   },
+  use: ({ g, s, t, c, S, once, isSpoken, isAsked, list }) => {
+    if (isSpoken && !isAsked) return "the player has not said that they use anything";
+    if (list?.some((x) => ["strike", "shove", "hurt"].includes(x?.do))) return "a remedy costs the turn: the player does not strike as well";
+    if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
+    const to = c.to === undefined || c.to === null || c.to === "you" ? null : s.ids[c.to]; if (to !== null && to?.cls !== "person") return 'use needs "to": "you", or the id of a person here';
+    if (once.has("use")) return "one remedy a turn is enough";
+    const name = to?.name ?? null, would = wouldHeal(g, t.kind, name, isBeset(g)); if (would.no) return `it does nothing for them now: see WHAT A REMEDY WOULD DO (${would.no})`;
+    once.add("use"); const told = heal(g, t.kind, name, would), who = name ? callThem(g, name) : null;
+    if (name) mended(g, name, t.kind, would);
+    // Where the player has said it in words, the game master tells of it.
+    if (!isSpoken) g.receipts.push(g.say(told, { thing: g.named(t.kind), who }));
+  },
   drop: ({ g, s, t, c, S }) => {
     if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
     const into = c.to === undefined || c.to === null || c.to === "" ? null : s.ids[c.to]?.piece;
@@ -261,6 +274,7 @@ const RULES = {
     // Money is counted, and goods are paid for.
     if (g.trade && (coinsIn(g, what) || new RegExp(`\\b(?:${g.reads.MONEY}|${Object.keys(g.trade.coin.units).join("|")})\\b`, "i").test(g.reads.fold(`${what} ${c.called ?? ""}`)))) return "money cannot be had that way";
     if (Object.keys(g.trade?.traders[g.person(t.name).role]?.sells ?? {}).some((k) => nameIn(g.things, k) === nameIn(g.things, what))) return "that is one of their wares, and has to be bought";
+    if (isDear(g, what)) return "that is worth too much to be handed over just so";
     if (once.has("receive")) return "one gift a turn";
     callIt(g, what, c.called);
     once.add("receive"); recall(g, t.name, `they gave the player ${what}`);
@@ -446,6 +460,17 @@ function regard({ g, t, once }, by) {
   if (faction) sway(g, faction, by, g.say(by > 0 ? "why.pleased" : "why.angered", { who: t.name }), t.name);
 }
 
+/** Nobody forgets who bound up their wounds, and their friends hear of it. Whoever goes along is on their feet again. */
+function mended(g, name, kind, { to, was, isVain }) {
+  const { S } = g, one = S.people[name], faction = g.factionOf(name), p = g.person(name);
+  if (isVain) { recall(g, name, `the player used ${kind} on their wounds, and it did nothing`); return; }
+  recall(g, name, `the player ${was >= 3 ? "found them senseless and brought them round" : "saw to their wounds"} with ${kind}`);
+  // For one wound they are grateful once, however often it is seen to.
+  const isFirst = !one.seenTo; one.seenTo = true; if (isFirst) one.feel = clampFeel((one.feel ?? 0) + 1);
+  const c = alongOf(S, name); if (c && was >= 3) amend(g, name, { down: undefined, waits: null });
+  if (faction && !p.beast && isFirst) sway(g, faction, 1, g.say("why.tended", { who: name }), name);
+}
+
 /** Some things matter to whoever is given them. */
 function handOver(g, s, kind, name) {
   const { S } = g, letter = letterOf(S, kind);
@@ -470,12 +495,12 @@ const MOVES = ["go", "travel", "wait", "teach", "make", "craft"];
  * nothing may be done to it from somewhere else. `isSpoken` marks what came of the player's words.
  * `opened` is what was to be seen in each piece of furniture as it was opened.
  */
-export function applyAll(g, s, changes, { isSpoken = false, words: said = "" } = {}) {
+export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, words: said = "" } = {}) {
   const words = g.reads.fold(said), done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make or craft a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
-    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, words, opened, list });
+    const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, isAsked, words, opened, list });
     if (once.has("blow")) g.isBlowDone = true;
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };
     done.push(c);

@@ -2,7 +2,7 @@
 // the player walks, what they touch and what they say.
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
-import { arrange, gradeOf, isBulky, WAYS } from "./bag.js";
+import { arrange, gradeOf, isBulky, qualityOf, WAYS } from "./bag.js";
 import { isOnLand, Land } from "./land.js";
 import { Nature } from "./nature.js";
 import { Folk } from "./people.js";
@@ -281,8 +281,9 @@ function renderCard() {
 /** What can be asked of whoever goes along by the press of a button, or what an animal costs. */
 function companyActs(box, p) {
   const { along, animal } = p, ask = (words, what, more = {}) => press(words, () => act("/along", { who: p.key, what, ...more }), isBusy);
-  box.hidden = !along && !animal;
-  box.replaceChildren(...(along ? [el("small", "", along.isDown ? t("along.down-now") : along.isWaiting ? t("along.waiting") : along.wage ? t("along.for", { sum: along.wage }) : t("along.with-you")), ...(along.isAngry ? [el("small", "", t("along.angry"))] : []), ...(along.isDown || state.trek ? [] : [along.isWaiting ? ask(t("along.come"), "come") : ask(t("along.wait"), "wait"), ...(along.isWaiting ? [] : [ask(t(along.isBeast ? "along.free" : "along.part"), "part")])])]
+  const tend = p.remedy ? [press(t("card.tend", { thing: shown(p.remedy) }), () => act("/use", { kind: p.remedy, who: p.key }), isBusy)] : [];
+  box.hidden = !along && !animal && !tend.length;
+  box.replaceChildren(...tend, ...(along ? [el("small", "", along.isDown ? t("along.down-now") : along.isWaiting ? t("along.waiting") : along.wage ? t("along.for", { sum: along.wage }) : t("along.with-you")), ...(along.isAngry ? [el("small", "", t("along.angry"))] : []), ...(along.isDown || state.trek ? [] : [along.isWaiting ? ask(t("along.come"), "come") : ask(t("along.wait"), "wait"), ...(along.isWaiting ? [] : [ask(t(along.isBeast ? "along.free" : "along.part"), "part")])])]
     : animal ? [animal.canPay ? ask(t("along.buy", { sum: animal.words }), "buy", { price: animal.price }) : el("small", "", t("along.buy", { sum: animal.words }))] : []));
 }
 /** One request at a time for each face, tried again while it is the one being shown. */
@@ -339,14 +340,14 @@ function bagged(sift, line) {
 }
 const counted = (x) => `${capital(x.words)}${x.n > 1 ? ` × ${x.n}` : ""}`;
 /** What there is to know of a thing at a glance. */
-const tags = (kind) => [state.held === kind && "bag.in-hand", ["", "bag.handy", "bag.weapon"][gradeOf(known, kind)], isBulky(known, kind) && "bag.bulky"].filter(Boolean).map((name) => t(name));
+const tags = (kind) => [state.held === kind && "bag.in-hand", entryFor(known, kind)?.heals && `bag.remedy-${clamp(entryFor(known, kind).heals + qualityOf(kind), 1, 3)}`, ["", "bag.handy", "bag.weapon"][gradeOf(known, kind)], isBulky(known, kind) && "bag.bulky"].filter(Boolean).map((name) => t(name));
 const armsFull = ({ has, limit }) => (has ? t(has >= limit ? "bag.arms-full" : "bag.arms", { has, limit }) : "");
 const pageNow = () => shownPage + [...book.children].map((l) => l.outerHTML).join("");
 /** One line, which opens to its description and stays open until it is folded again. */
 function thingLine(x) {
-  const isHeld = state.held === x.kind, does = (words, run) => { const b = button(words, run); b.className = "wait"; return b; };
+  const isHeld = state.held === x.kind, remedy = state.remedies.find((r) => r.kind === x.kind), does = (words, run) => { const b = button(words, run); b.className = "wait"; return b; };
   const line = el("details", "thing", "", el("summary", "", counted(x), ...tags(x.kind).map((w) => el("small", "", w))), ...(x.look ? [el("p", "", x.look)] : []),
-    el("div", "acts", "", does(t(isHeld ? "bag.away" : "bag.ready"), () => act("/hold", { kind: isHeld ? null : x.kind })), does(t("bag.down"), () => act("/lay", { kind: x.kind }))));
+    ...(remedy?.why && state.wounds !== "unhurt" ? [el("p", "", told(remedy.why))] : []), el("div", "acts", "", ...(remedy && !remedy.why ? [does(t("bag.use"), () => act("/use", { kind: x.kind }))] : []), does(t(isHeld ? "bag.away" : "bag.ready"), () => act("/hold", { kind: isHeld ? null : x.kind })), does(t("bag.down"), () => act("/lay", { kind: x.kind }))));
   line.open = unfolded.has(x.kind);
   line.firstChild.onclick = (e) => { if (e.detail) e.currentTarget.blur(); };
   line.ontoggle = () => { unfolded[line.open ? "add" : "delete"](x.kind); if (line.isConnected) written = pageNow(); };

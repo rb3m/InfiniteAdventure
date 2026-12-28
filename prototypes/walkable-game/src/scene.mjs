@@ -14,7 +14,8 @@ import { answerDue, wishOf, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
 import { folkNear, townAt } from "./casts.mjs";
-import { makingLines } from "./making.mjs";
+import { isBeset, makingLines } from "./making.mjs";
+import { remedyLines } from "./remedies.mjs";
 import { animalLine, isAlong, mates, partyLines } from "./party.mjs";
 import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { isDark, isLate, sunOf } from "./sky.mjs";
@@ -354,7 +355,7 @@ function crossingLines(g, s) {
 
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
-  const { S } = g, c = clock(S.min, g), sun = sunOf(g), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
+  const { S } = g, c = clock(S.min, g), sun = sunOf(g), remedies = remedyLines(g, s, isBeset(g)), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
   return [
     `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${sun === "never" ? `. The sun never rises in this world: the sky is ${s.indoors ? "dark outside" : "dark now"} as it always is, and day and night are only what the clock says${s.indoors && c.isLamplit ? ". The lamps are lit in here" : ""}` : sun === "always" ? `. The sun never sets in this world: it is ${s.indoors ? "light outside" : "light now"}, as at every hour${isLate(S.min) ? ", with the sun low and golden" : ""}, and night is only what the clock says` : c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
     list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before)`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
@@ -374,6 +375,7 @@ export function briefing(g, s, weather, sound) {
     ...(g.making ? [list("WHAT CAN BE MADE HERE (code tells how it turns out)", makingLines(g, s), "nothing on the list of known things")] : []),
     ...(s.people.length ? [list("A FIGHT", foeLines(g, s), "nobody here has come to fight the player"), list("IF IT COMES TO BLOWS, the dice have already said (tell it so, list strike, and nobody is killed by it)", blowLines(g, s), "nobody here is fit to fight")] : []),
     ...(g.skills ? [list("WHAT THE PLAYER IS SKILLED IN, with the dice already rolled for it", skillLines(g, s), "nothing beyond what anybody can do")] : []),
+    ...(remedies.length ? [list("WHAT A REMEDY WOULD DO NOW (list use; nothing else heals anybody at once, whatever is tried)", remedies, "")] : []),
     `DICE, already rolled, for anything uncertain not settled above. Take what the attempt calls for, and how hard it is; never speak of dice, numbers or these words:\n${STATS.map((k) => { const { name, what } = statWords(g, k), r = s.rolls[k]; return `- ${name} (${what}): easy ${r.easy ? "succeeds" : "fails"}, normal ${r.normal ? "succeeds" : "fails"}, hard ${r.hard ? "succeeds" : "fails"}`; }).join("\n")}`,
   ].join("\n\n");
 }

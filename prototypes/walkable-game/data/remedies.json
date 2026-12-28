@@ -1,0 +1,1880 @@
+{
+ "things": {
+  "bandage": {
+   "en": "a rolled linen bandage",
+   "es": "un rollo de venda",
+   "price": 4,
+   "look": "Clean cloth torn into one long strip and rolled tight. It smells of the iron that pressed it, and the loose end is tucked in by somebody who has done this before.",
+   "look_es": "Tela limpia rasgada en una sola tira larga y enrollada con fuerza. Huele a plancha, y alguien que ya lo ha hecho antes metió bien la punta suelta.",
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#ece4d2",
+    "stain": "#b9a98c",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.6,
+        0
+       ],
+       [
+        2.7,
+        0.3
+       ],
+       [
+        2.7,
+        5.4
+       ],
+       [
+        2.6,
+        5.7
+       ],
+       [
+        0,
+        5.7
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        2.0999999999999996,
+        -2.6
+       ],
+       [
+        7.1,
+        -2.6
+       ],
+       [
+        7.1,
+        2.6
+       ],
+       [
+        2.0999999999999996,
+        2.6
+       ]
+      ],
+      "thick": 0.18,
+      "at": [
+       0,
+       0.1,
+       0
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        5.72
+       ],
+       [
+        0.7,
+        5.72
+       ],
+       [
+        0.7,
+        5.9
+       ],
+       [
+        0,
+        5.9
+       ]
+      ],
+      "colour": "#cfc3a8"
+     }
+    ]
+   },
+   "strength": 1
+  },
+  "dressing": {
+   "en": "a sealed field dressing",
+   "es": "un vendaje sellado",
+   "price": 4,
+   "look": "A flat packet that crackles, with a pad and a strip of clinging cloth inside. An arrow shows where to tear it, and somebody has torn it a little already.",
+   "look_es": "Un paquete plano que cruje, con una gasa y una tira adhesiva adentro. Una flecha indica por dónde rasgarlo, y alguien ya lo rasgó un poco.",
+   "recipe": {
+    "stuff": "cloth",
+    "colour": "#dfe6e2",
+    "stain": "#a89c8c",
+    "wear": 0.17,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -2.4000000000000004,
+        2.4
+       ],
+       [
+        2.4000000000000004,
+        2.4
+       ],
+       [
+        2.7,
+        2.1
+       ],
+       [
+        2.7,
+        -2.1
+       ],
+       [
+        2.4000000000000004,
+        -2.4
+       ],
+       [
+        -2.4000000000000004,
+        -2.4
+       ],
+       [
+        -2.7,
+        -2.1
+       ],
+       [
+        -2.7,
+        2.1
+       ]
+      ],
+      "thick": 0.16,
+      "colour": "#dae0d8",
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "stuff": "plastic"
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -2.2,
+        2.25
+       ],
+       [
+        2.2,
+        2.25
+       ],
+       [
+        2.5,
+        1.95
+       ],
+       [
+        2.5,
+        -1.95
+       ],
+       [
+        2.2,
+        -2.25
+       ],
+       [
+        -2.2,
+        -2.25
+       ],
+       [
+        -2.5,
+        -1.95
+       ],
+       [
+        -2.5,
+        1.95
+       ]
+      ],
+      "thick": 0.18,
+      "colour": "#e7d6bc",
+      "at": [
+       0,
+       0.12,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -0.8499999999999999,
+        1.2
+       ],
+       [
+        0.8499999999999999,
+        1.2
+       ],
+       [
+        1.15,
+        0.8999999999999999
+       ],
+       [
+        1.15,
+        -0.8999999999999999
+       ],
+       [
+        0.8499999999999999,
+        -1.2
+       ],
+       [
+        -0.8499999999999999,
+        -1.2
+       ],
+       [
+        -1.15,
+        -0.8999999999999999
+       ],
+       [
+        -1.15,
+        0.8999999999999999
+       ]
+      ],
+      "thick": 0.32,
+      "colour": "#b5d5bf",
+      "at": [
+       0,
+       0.25,
+       0
+      ],
+      "stuff": "wax"
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -0.19,
+        0.6
+       ],
+       [
+        0.19,
+        0.6
+       ],
+       [
+        0.475,
+        0.315
+       ],
+       [
+        0.475,
+        -0.315
+       ],
+       [
+        0.19,
+        -0.6
+       ],
+       [
+        -0.19,
+        -0.6
+       ],
+       [
+        -0.475,
+        -0.315
+       ],
+       [
+        -0.475,
+        0.315
+       ]
+      ],
+      "thick": 0.16,
+      "colour": "#89b5ab",
+      "at": [
+       2.55,
+       0.03,
+       0
+      ],
+      "stuff": "paper"
+     }
+    ]
+   },
+   "strength": 1
+  },
+  "poultice": {
+   "en": "a leaf poultice",
+   "es": "una cataplasma de hojas",
+   "price": 4,
+   "look": "Bruised leaves folded into a damp cloth. It is cool on the hand, leaves a green stain, and smells like a ditch after rain.",
+   "look_es": "Hojas machacadas envueltas en un trapo húmedo. Se siente fresca en la mano, mancha de verde y huele a zanja después de la lluvia.",
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#7c8f5c",
+    "stain": "#3a2616",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.2,
+        0.1
+       ],
+       [
+        4.4,
+        1.6
+       ],
+       [
+        4,
+        3.6
+       ],
+       [
+        1.9,
+        5.2
+       ],
+       [
+        1.3,
+        5.8
+       ],
+       [
+        2.1,
+        7
+       ],
+       [
+        1.9,
+        7.1
+       ],
+       [
+        1,
+        5.8
+       ]
+      ],
+      "smooth": true,
+      "squash": 0.72
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.45,
+        5.75,
+        0.0
+       ],
+       [
+        1.03,
+        5.75,
+        1.03
+       ],
+       [
+        0.0,
+        5.75,
+        1.45
+       ],
+       [
+        -1.03,
+        5.75,
+        1.03
+       ],
+       [
+        -1.45,
+        5.75,
+        0.0
+       ],
+       [
+        -1.03,
+        5.75,
+        -1.03
+       ],
+       [
+        -0.0,
+        5.75,
+        -1.45
+       ],
+       [
+        1.03,
+        5.75,
+        -1.03
+       ]
+      ],
+      "thick": 0.22,
+      "closed": true,
+      "stuff": "cloth",
+      "colour": "#d8cfae"
+     }
+    ]
+   },
+   "strength": 1
+  },
+  "salve": {
+   "en": "a pot of wound salve",
+   "es": "un tarro de ungüento para heridas",
+   "price": 16,
+   "look": "A squat pot with a waxed lid. The salve inside is yellow and stiff, with green flecks, and it stings the nose before it soothes anything.",
+   "look_es": "Un tarro bajo con tapa encerada. El ungüento es amarillo y espeso, con motitas verdes, y pica en la nariz antes de aliviar nada.",
+   "recipe": {
+    "stuff": "clay",
+    "colour": "#b07a4c",
+    "stain": "#6e4527",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.8,
+        0
+       ],
+       [
+        3.6,
+        0.8
+       ],
+       [
+        3.7,
+        3.2
+       ],
+       [
+        3.1,
+        4
+       ],
+       [
+        3.2,
+        4.3
+       ],
+       [
+        2.8,
+        4.3
+       ],
+       [
+        2.7,
+        3.6
+       ],
+       [
+        0,
+        3.6
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        3.5
+       ],
+       [
+        2.75,
+        3.5
+       ],
+       [
+        2.75,
+        4.05
+       ],
+       [
+        0,
+        4.15
+       ]
+      ],
+      "stuff": "wax",
+      "colour": "#d9b65c"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.15,
+        4.1,
+        0
+       ],
+       [
+        2.2,
+        4.1,
+        2.2
+       ],
+       [
+        0,
+        4.1,
+        3.15
+       ],
+       [
+        -2.2,
+        4.1,
+        2.2
+       ],
+       [
+        -3.15,
+        4.1,
+        0
+       ],
+       [
+        -2.2,
+        4.1,
+        -2.2
+       ],
+       [
+        0,
+        4.1,
+        -3.15
+       ],
+       [
+        2.2,
+        4.1,
+        -2.2
+       ]
+      ],
+      "thick": 0.2,
+      "closed": true,
+      "stuff": "cloth",
+      "colour": "#d8cfae"
+     }
+    ]
+   },
+   "strength": 2
+  },
+  "pills": {
+   "en": "a tin of pain pills",
+   "es": "una lata de pastillas para el dolor",
+   "price": 16,
+   "look": "A flat tin that rattles. The pills are chalky and grey-white, and the label promises relief from eleven complaints, two of which are the same.",
+   "look_es": "Una lata plana que suena al moverla. Las pastillas son blancuzcas, como de gis, y la etiqueta promete alivio para once males, dos de los cuales son el mismo.",
+   "recipe": {
+    "stuff": "pewter",
+    "colour": "#c9ccce",
+    "stain": "#5d4a3a",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -3
+       ],
+       [
+        4.5,
+        -3
+       ],
+       [
+        4.5,
+        3
+       ],
+       [
+        -4.5,
+        3
+       ]
+      ],
+      "thick": 0.3,
+      "bevel": 0.1
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -3
+       ],
+       [
+        -4.5,
+        3
+       ],
+       [
+        4.5,
+        3
+       ],
+       [
+        4.5,
+        -3
+       ]
+      ],
+      "thick": 2,
+      "bevel": 0.15,
+      "holes": [
+       [
+        0,
+        0,
+        0.01
+       ]
+      ],
+      "at": [
+       0,
+       0.2,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "stuff": "cloth",
+      "colour": "#e9e6dc",
+      "stain": "#141210",
+      "wear": 0.6,
+      "size": [
+       7.2,
+       1.2,
+       4.4
+      ],
+      "cuts": 10,
+      "rough": 0.7,
+      "at": [
+       0,
+       1.6,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.5,
+        -3
+       ],
+       [
+        4.5,
+        -3
+       ],
+       [
+        4.5,
+        3
+       ],
+       [
+        -4.5,
+        3
+       ]
+      ],
+      "thick": 0.25,
+      "bevel": 0.1,
+      "turn": [
+       -38,
+       0,
+       0
+      ],
+      "at": [
+       0,
+       2.8,
+       -2.8
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -3.6,
+        2.1,
+        -3
+       ],
+       [
+        3.6,
+        2.1,
+        -3
+       ]
+      ],
+      "thick": 0.22
+     }
+    ]
+   },
+   "strength": 2
+  },
+  "firstaid": {
+   "en": "a compact first-aid kit",
+   "es": "un botiquín compacto",
+   "price": 16,
+   "look": "A white case with a red cross and a handle worn grey. Inside, everything has its own slot, and only one of the slots is empty.",
+   "look_es": "Un estuche blanco con una cruz roja y el asa gris de tanto uso. Adentro cada cosa tiene su lugar, y solo uno de los lugares está vacío.",
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#e8e6dc",
+    "stain": "#8c8a80",
+    "wear": 0.2,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -8.5,
+        -5.5
+       ],
+       [
+        8.5,
+        -5.5
+       ],
+       [
+        8.5,
+        5.5
+       ],
+       [
+        -8.5,
+        5.5
+       ]
+      ],
+      "thick": 6,
+      "bevel": 0.5,
+      "at": [
+       0,
+       0.2,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.0,
+        -0.95
+       ],
+       [
+        3.0,
+        -0.95
+       ],
+       [
+        3.0,
+        0.95
+       ],
+       [
+        -3.0,
+        0.95
+       ]
+      ],
+      "thick": 0.3,
+      "colour": "#c23a32",
+      "at": [
+       0,
+       6.25,
+       0
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -0.95,
+        -3.0
+       ],
+       [
+        0.95,
+        -3.0
+       ],
+       [
+        0.95,
+        3.0
+       ],
+       [
+        -0.95,
+        3.0
+       ]
+      ],
+      "thick": 0.3,
+      "colour": "#c23a32",
+      "at": [
+       0,
+       6.25,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -3.5,
+        3.4,
+        5.6
+       ],
+       [
+        -3.5,
+        3.4,
+        7.4
+       ],
+       [
+        3.5,
+        3.4,
+        7.4
+       ],
+       [
+        3.5,
+        3.4,
+        5.6
+       ]
+      ],
+      "thick": 0.45,
+      "colour": "#55585a"
+     }
+    ]
+   },
+   "strength": 2
+  },
+  "surgeon": {
+   "en": "a surgeon's roll",
+   "es": "un estuche de cirugía",
+   "price": 60,
+   "look": "Dark leather, rolled and tied. The needles, thread, clamp and small knife in it are very clean, and everything else about it says that they have been used a great deal.",
+   "look_es": "Cuero oscuro, enrollado y atado. Las agujas, el hilo, la pinza y el cuchillito están muy limpios, y todo lo demás dice que se han usado muchísimo.",
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#4a2f26",
+    "stain": "#33241a",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -7,
+        -4.5
+       ],
+       [
+        7,
+        -4.8
+       ],
+       [
+        7.2,
+        4.6
+       ],
+       [
+        -6.8,
+        4.4
+       ]
+      ],
+      "thick": 0.5,
+      "bevel": 0.2,
+      "bow": 0.1
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#8d9092",
+      "path": [
+       [
+        -3,
+        1,
+        6.2
+       ],
+       [
+        -3,
+        1,
+        -5.5
+       ],
+       [
+        -2.2,
+        1,
+        -6.6
+       ]
+      ],
+      "thick": [
+       0.35,
+       0.3,
+       0.22
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "steel",
+      "colour": "#8d9092",
+      "path": [
+       [
+        0,
+        1,
+        6
+       ],
+       [
+        0,
+        1,
+        -6
+       ],
+       [
+        -0.9,
+        1,
+        -6.4
+       ]
+      ],
+      "thick": [
+       0.35,
+       0.3,
+       0.22
+      ]
+     },
+     {
+      "op": "rod",
+      "stuff": "iron",
+      "colour": "#6f6a66",
+      "path": [
+       [
+        3,
+        1,
+        6.4
+       ],
+       [
+        3,
+        1,
+        -5
+       ],
+       [
+        4.4,
+        1,
+        -5.2
+       ]
+      ],
+      "thick": [
+       0.4,
+       0.38,
+       0.3
+      ]
+     }
+    ]
+   },
+   "strength": 3
+  },
+  "bundle": {
+   "en": "a healer's bundle",
+   "es": "un atado de curar",
+   "price": 60,
+   "look": "A cloth bundle tied with three knots. It holds dried roots, a bone needle, clean fibre and a small stone, and each is wrapped as if it could hear.",
+   "look_es": "Un atado de tela con tres nudos. Guarda raíces secas, una aguja de hueso, fibra limpia y una piedrita, y cada cosa va envuelta como si pudiera oír.",
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#a4553f",
+    "stain": "#3a2616",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.2,
+        0.1
+       ],
+       [
+        4.4,
+        1.6
+       ],
+       [
+        4,
+        3.6
+       ],
+       [
+        1.9,
+        5.2
+       ],
+       [
+        1.3,
+        5.8
+       ],
+       [
+        2.1,
+        7
+       ],
+       [
+        1.9,
+        7.1
+       ],
+       [
+        1,
+        5.8
+       ]
+      ],
+      "smooth": true,
+      "squash": 0.72
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.45,
+        5.75,
+        0.0
+       ],
+       [
+        1.03,
+        5.75,
+        1.03
+       ],
+       [
+        0.0,
+        5.75,
+        1.45
+       ],
+       [
+        -1.03,
+        5.75,
+        1.03
+       ],
+       [
+        -1.45,
+        5.75,
+        0.0
+       ],
+       [
+        -1.03,
+        5.75,
+        -1.03
+       ],
+       [
+        -0.0,
+        5.75,
+        -1.45
+       ],
+       [
+        1.03,
+        5.75,
+        -1.03
+       ]
+      ],
+      "thick": 0.22,
+      "closed": true,
+      "stuff": "cloth",
+      "colour": "#e4d5b4"
+     }
+    ]
+   },
+   "strength": 3
+  },
+  "injector": {
+   "en": "a trauma injector",
+   "es": "un inyector de emergencia",
+   "price": 60,
+   "look": "A thick grey tube with a red cap. The instructions are three pictures, and in the third one the person is smiling.",
+   "look_es": "Un tubo gris y grueso con tapa roja. Las instrucciones son tres dibujos, y en el tercero la persona ya sonríe.",
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#d9dcda",
+    "stain": "#7b8486",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        -7,
+        1.6,
+        0
+       ],
+       [
+        4,
+        1.6,
+        0
+       ]
+      ],
+      "thick": 1.6
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        4,
+        1.6,
+        0
+       ],
+       [
+        6.5,
+        1.6,
+        0
+       ]
+      ],
+      "thick": [
+       1.1,
+       0.7
+      ],
+      "stuff": "steel",
+      "colour": "#9aa3a8"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        6.5,
+        1.6,
+        0
+       ],
+       [
+        9,
+        1.6,
+        0
+       ]
+      ],
+      "thick": 0.14,
+      "stuff": "steel",
+      "colour": "#c9ced1"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        1.6,
+        0
+       ],
+       [
+        -7,
+        1.6,
+        0
+       ]
+      ],
+      "thick": 1.2,
+      "colour": "#c23a32"
+     }
+    ]
+   },
+   "strength": 3
+  },
+  "draught": {
+   "en": "a vial of mending draught",
+   "es": "un frasquito de poción reparadora",
+   "price": 30,
+   "look": "The liquid is the green of a pond with the sun in it, and turns slowly, though nobody has stirred it. The glass is as warm as a hand.",
+   "look_es": "El líquido es del verde de un estanque con sol, y gira despacio aunque nadie lo haya movido. El vidrio está tibio como una mano.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#d8e4e0",
+    "stain": "#b8a878",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.5,
+        0
+       ],
+       [
+        1.65,
+        0.25
+       ],
+       [
+        1.65,
+        4.8
+       ],
+       [
+        1.2,
+        5.6
+       ],
+       [
+        0.72,
+        6
+       ],
+       [
+        0.72,
+        7.3
+       ],
+       [
+        0.98,
+        7.45
+       ],
+       [
+        0.98,
+        7.75
+       ],
+       [
+        0.52,
+        7.75
+       ],
+       [
+        0.52,
+        5.9
+       ],
+       [
+        1.42,
+        4.7
+       ],
+       [
+        1.42,
+        0.3
+       ],
+       [
+        0,
+        0.3
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "wax",
+      "colour": "#5fae6a",
+      "stain": "#9c640c",
+      "wear": 0.2,
+      "profile": [
+       [
+        0,
+        0.32
+       ],
+       [
+        1.36,
+        0.32
+       ],
+       [
+        1.36,
+        3.6
+       ],
+       [
+        0,
+        3.6
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "bark",
+      "colour": "#9b7850",
+      "stain": "#644a2e",
+      "wear": 0.3,
+      "profile": [
+       [
+        0,
+        6.8
+       ],
+       [
+        0.52,
+        6.8
+       ],
+       [
+        0.66,
+        8.1
+       ],
+       [
+        0.56,
+        8.3
+       ],
+       [
+        0,
+        8.3
+       ]
+      ],
+      "smooth": true
+     }
+    ]
+   },
+   "strength": 2,
+   "isMagic": true
+  },
+  "potion": {
+   "en": "a vial of healing potion",
+   "es": "un frasquito de poción curativa",
+   "price": 80,
+   "look": "Red, and lit from somewhere inside. Held close to a scratch it brightens a little, like a cat that has heard its name.",
+   "look_es": "Rojo, y con una luz que le viene de adentro. Si se acerca a un rasguño brilla un poco más, como un gato que oyó su nombre.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#d8e4e0",
+    "stain": "#b8a878",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.5,
+        0
+       ],
+       [
+        1.65,
+        0.25
+       ],
+       [
+        1.65,
+        4.8
+       ],
+       [
+        1.2,
+        5.6
+       ],
+       [
+        0.72,
+        6
+       ],
+       [
+        0.72,
+        7.3
+       ],
+       [
+        0.98,
+        7.45
+       ],
+       [
+        0.98,
+        7.75
+       ],
+       [
+        0.52,
+        7.75
+       ],
+       [
+        0.52,
+        5.9
+       ],
+       [
+        1.42,
+        4.7
+       ],
+       [
+        1.42,
+        0.3
+       ],
+       [
+        0,
+        0.3
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "wax",
+      "colour": "#c8322f",
+      "stain": "#9c640c",
+      "wear": 0.2,
+      "profile": [
+       [
+        0,
+        0.32
+       ],
+       [
+        1.36,
+        0.32
+       ],
+       [
+        1.36,
+        3.6
+       ],
+       [
+        0,
+        3.6
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "bark",
+      "colour": "#9b7850",
+      "stain": "#644a2e",
+      "wear": 0.3,
+      "profile": [
+       [
+        0,
+        6.8
+       ],
+       [
+        0.52,
+        6.8
+       ],
+       [
+        0.66,
+        8.1
+       ],
+       [
+        0.56,
+        8.3
+       ],
+       [
+        0,
+        8.3
+       ]
+      ],
+      "smooth": true
+     }
+    ]
+   },
+   "strength": 3,
+   "isMagic": true
+  },
+  "miracle": {
+   "en": "a vial of miracle water",
+   "es": "un frasquito de agua milagrosa",
+   "price": 40,
+   "look": "Clear water with a trace of mint, in a vial with a handwritten label and a gold thread round its neck. The label says that it never fails.",
+   "look_es": "Agua clara con un dejo de menta, en un frasquito con etiqueta escrita a mano y un hilo dorado en el cuello. La etiqueta dice que nunca falla.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#d8e4e0",
+    "stain": "#b8a878",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.5,
+        0
+       ],
+       [
+        1.65,
+        0.25
+       ],
+       [
+        1.65,
+        4.8
+       ],
+       [
+        1.2,
+        5.6
+       ],
+       [
+        0.72,
+        6
+       ],
+       [
+        0.72,
+        7.3
+       ],
+       [
+        0.98,
+        7.45
+       ],
+       [
+        0.98,
+        7.75
+       ],
+       [
+        0.52,
+        7.75
+       ],
+       [
+        0.52,
+        5.9
+       ],
+       [
+        1.42,
+        4.7
+       ],
+       [
+        1.42,
+        0.3
+       ],
+       [
+        0,
+        0.3
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "wax",
+      "colour": "#cfe6ea",
+      "stain": "#9c640c",
+      "wear": 0.2,
+      "profile": [
+       [
+        0,
+        0.32
+       ],
+       [
+        1.36,
+        0.32
+       ],
+       [
+        1.36,
+        3.6
+       ],
+       [
+        0,
+        3.6
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "stuff": "bark",
+      "colour": "#9b7850",
+      "stain": "#644a2e",
+      "wear": 0.3,
+      "profile": [
+       [
+        0,
+        6.8
+       ],
+       [
+        0.52,
+        6.8
+       ],
+       [
+        0.66,
+        8.1
+       ],
+       [
+        0.56,
+        8.3
+       ],
+       [
+        0,
+        8.3
+       ]
+      ],
+      "smooth": true
+     }
+    ]
+   },
+   "strength": 3,
+   "isSham": true
+  },
+  "leaves": {
+   "en": "a bunch of healing leaves",
+   "es": "un manojo de hojas curativas",
+   "price": 2,
+   "look": "Broad, soft leaves with a silver underside, tied with a bit of string. Crushed between two fingers, they smell sharp and clean.",
+   "look_es": "Hojas anchas y suaves, plateadas por debajo, atadas con un cordel. Si se aplastan entre dos dedos, huelen fuerte y a limpio.",
+   "recipe": {
+    "stuff": "plant",
+    "colour": "#6f8f4e",
+    "stain": "#3f5230",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        -1.7999999999999998
+       ],
+       [
+        -2,
+        1,
+        -1.0499999999999998
+       ],
+       [
+        5,
+        1.3,
+        -4.5
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#6f8f4e"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        -1.2
+       ],
+       [
+        -2,
+        1,
+        -0.7
+       ],
+       [
+        5,
+        1.3,
+        -3.0
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#7fa05a"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        -0.6
+       ],
+       [
+        -2,
+        1,
+        -0.35
+       ],
+       [
+        5,
+        1.3,
+        -1.5
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#5e7d42"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        0.0
+       ],
+       [
+        -2,
+        1,
+        0.0
+       ],
+       [
+        5,
+        1.3,
+        0.0
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#6f8f4e"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        0.6
+       ],
+       [
+        -2,
+        1,
+        0.35
+       ],
+       [
+        5,
+        1.3,
+        1.5
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#7fa05a"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        1.2
+       ],
+       [
+        -2,
+        1,
+        0.7
+       ],
+       [
+        5,
+        1.3,
+        3.0
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#5e7d42"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -9,
+        0.6,
+        1.7999999999999998
+       ],
+       [
+        -2,
+        1,
+        1.0499999999999998
+       ],
+       [
+        5,
+        1.3,
+        4.5
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.2,
+       0.9
+      ],
+      "flat": 2.2,
+      "colour": "#6f8f4e"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -4,
+        0.2,
+        -1.6
+       ],
+       [
+        -4,
+        1.8,
+        0
+       ],
+       [
+        -4,
+        0.2,
+        1.6
+       ]
+      ],
+      "thick": 0.3,
+      "stuff": "cloth",
+      "colour": "#b39a68"
+     }
+    ]
+   }
+  },
+  "moss": {
+   "en": "a clump of glowing moss",
+   "es": "un puñado de musgo luminoso",
+   "price": 12,
+   "look": "Damp and springy, and it gives off a faint green light that goes out if it is squeezed, and comes back when it thinks nobody is looking.",
+   "look_es": "Húmedo y esponjoso, da una luz verde muy tenue que se apaga si se aprieta y vuelve cuando cree que nadie la ve.",
+   "recipe": {
+    "stuff": "wool",
+    "colour": "#8fe08a",
+    "stain": "#7d6e52",
+    "wear": 0.45,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       4.8,
+       2.4,
+       3.6
+      ],
+      "cuts": 12,
+      "rough": 0.85,
+      "at": [
+       0,
+       1.2,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       3.2,
+       1.8,
+       2.6
+      ],
+      "cuts": 10,
+      "rough": 0.8,
+      "at": [
+       2,
+       1,
+       0.8
+      ]
+     },
+     {
+      "op": "strands",
+      "count": 20,
+      "length": 4.2,
+      "spread": 3.4,
+      "thick": 0.14,
+      "curl": 0.75,
+      "at": [
+       -0.5,
+       1.2,
+       -0.2
+      ]
+     }
+    ]
+   },
+   "isMagic": true
+  }
+ },
+ "kits": {
+  "old-country": [
+   "bandage",
+   "salve",
+   "surgeon"
+  ],
+  "medieval": [
+   "bandage",
+   "salve",
+   "surgeon"
+  ],
+  "refuge": [
+   "bandage",
+   "salve",
+   "bundle"
+  ],
+  "mesoamerica": [
+   "bandage",
+   "salve",
+   "bundle"
+  ],
+  "frontier": [
+   "bandage",
+   "pills",
+   "surgeon"
+  ],
+  "victorian": [
+   "bandage",
+   "pills",
+   "surgeon"
+  ],
+  "future-west": [
+   "dressing",
+   "firstaid",
+   "injector"
+  ],
+  "station": [
+   "dressing",
+   "firstaid",
+   "injector"
+  ]
+ },
+ "from": {
+  "cloth": [
+   "a folded linen shirt",
+   "a folded wool blanket",
+   "a red cotton bandana",
+   "a cotton mantle",
+   "a pair of wool hose",
+   "a wickstripe blanket",
+   "a folded filter cloth",
+   "a strip of fulled wool",
+   "a folded foil blanket",
+   "a strip of field seal tape",
+   "a knitted deck cap",
+   "a cotton thread spindle"
+  ],
+  "fat": [
+   "a pot of stingless bee honey",
+   "a jar of deck honey",
+   "a cake of yellow beeswax",
+   "a cup of rendered tallow",
+   "a block of lye soap",
+   "a half-burned beeswax stub",
+   "some copal nodules",
+   "a tallow dip candle"
+  ]
+ },
+ "known": {
+  "stim patch": 2
+ }
+}

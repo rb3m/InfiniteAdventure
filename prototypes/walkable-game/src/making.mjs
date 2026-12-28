@@ -6,6 +6,7 @@ import { bodily, hasRoomFor, NEED, passes, STATS, throwDice } from "./fight.mjs"
 import { ownersOf } from "./holding.mjs";
 import { hourOf, presentAt } from "./people.mjs";
 import { ADDS, hasTools } from "./skills.mjs";
+import { isHealing } from "./remedies.mjs";
 import { coinsIn, gain, isAtWork, isKept, pence, worth } from "./trade.mjs";
 import { message } from "./words.mjs";
 
@@ -39,7 +40,7 @@ function materials(g, w) {
 }
 /** The places to work at that are in this room. */
 const placesHere = (g) => { const kinds = g.S.node.room ? g.holding.inRoom(g.S.node.room).map((p) => p.kind) : []; return Object.entries(g.making.places).filter(([, words]) => kinds.some((k) => new RegExp(words, "i").test(k))).map(([name]) => name); };
-const skillFor = (g, r) => g.S.skills.find((s) => s.name === r.skill && hasTools(g, s)) ?? null;
+const skillFor = (g, r) => g.S.skills.find((s) => (s.name === r.skill || (r.isHealing && isHealing(s))) && hasTools(g, s)) ?? null;
 
 /** Everything on the world's list, with one line for each thing carried that could be bettered. `id` is the same from one look to the next. */
 function works(g) {
@@ -50,7 +51,7 @@ function works(g) {
   });
 }
 /** Somebody is fighting the player, or stands before them to say that they mean to. */
-const isBeset = (g) => { const { foe, coming } = g.S; return Boolean(foe) || (coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast"].includes(coming.ask.kind) && presentAt(g, g.S.node).includes(coming.who)); };
+export const isBeset = (g) => { const { foe, coming } = g.S; return Boolean(foe) || (coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast"].includes(coming.ask.kind) && presentAt(g, g.S.node).includes(coming.who)); };
 /** Whoever the place belongs to may be there, and mind. */
 const minder = (g, r) => (r.at && g.S.node.room ? ownersOf(g, g.ground.building(g.S.node.room)).find((n) => presentAt(g, g.S.node).includes(n) && g.S.people[n].hurt < 2 && (g.S.people[n].feel ?? 0) < 0) ?? null : null);
 
@@ -59,7 +60,7 @@ export function worksHere(g) {
   if (!g.making) return [];
   const here = placesHere(g);
   return works(g).filter(({ r }) => !r.at || here.includes(r.at)).map((w) => {
-    const m = materials(g, w), not = isBeset(g) ? "foe" : w.r.isTrade && !skillFor(g, w.r) ? "trade" : minder(g, w.r) ? "minder" : m.lacking.length || m.tools.length ? "lacking" : null;
+    const m = materials(g, w), not = isBeset(g) ? "foe" : (w.r.isTrade || w.r.needsHealer) && !skillFor(g, w.r) ? "trade" : minder(g, w.r) ? "minder" : m.lacking.length || m.tools.length ? "lacking" : null;
     return { ...w, ...m, not };
   });
 }
@@ -181,7 +182,7 @@ export function makingLines(g, s) {
 
 // --- What the page shows ---
 
-const shownWork = (g, w) => ({ id: w.id, kind: w.kind, n: w.n, isBetter: Boolean(w.isBetter), uses: w.uses, lacking: [...w.lacking, ...w.tools], minutes: w.r.minutes, why: w.not && w.not !== "lacking" ? message(`make.not-${w.not}`, { skill: w.r.skill ?? "" }) : null });
+const shownWork = (g, w) => ({ id: w.id, kind: w.kind, n: w.n, isBetter: Boolean(w.isBetter), uses: w.uses, lacking: [...w.lacking, ...w.tools], minutes: w.r.minutes, why: w.not && w.not !== "lacking" ? message(w.not === "trade" && !w.r.skill ? "make.not-healer" : `make.not-${w.not}`, { skill: w.r.skill ?? "" }) : null });
 /** What can be made here, the ready things first, and what other places there are to work at. */
 export function makingView(g) {
   if (!g.making) return null;

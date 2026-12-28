@@ -61,7 +61,7 @@ test("a world's own live in its dungeons, the same ones for everybody, and leave
 test("whoever means no harm speaks once, and is told as what they are", async () => {
   const { g, who, den } = having((p) => p.sort === "people", "victorian", { dials: { violence: 0 } }, [PALE]); meet(g, who); assert.equal(g.S.coming?.ask.kind, "road"); const facts = told(g); assert.match(facts, /lives down here in the .*: looks for an echo/); assert.match(facts, /mean no harm/); assert.doesNotMatch(facts, /was met on the way/);
   const { who: first } = g.S.coming; await g.turn(undefined, say('"Oh," says somebody in the dark. "You did not hear that."')); assert.equal(g.S.foe, null); assert.equal(g.S.coming, null); assert.ok(den.who.includes(first)); const at = g.S.node; g.arrive({ room: g.ground.hall(g.ground.building(at.room)).id }, 1); g.arrive(at, 1); assert.equal(g.S.coming, null, "they say it all over again");
-  const v = look(g), one = v.folk.find((f) => f.isHere); assert.ok(one.words.includes("long black coat")); assert.doesNotMatch(JSON.stringify(v), /isHostile|"asks"|"why":|"den"/); assert.deepEqual(faults(g), []);
+  const v = look(g), one = v.folk.find((f) => f.isHere); assert.ok(one.words.includes("long black coat")); assert.doesNotMatch(JSON.stringify(v), /isHostile|"asks"|looks for an echo|"den"/); assert.deepEqual(faults(g), []);
 });
 
 test("whoever does mean harm says so first, and it can be fought, paid, talked down or run from", async () => {

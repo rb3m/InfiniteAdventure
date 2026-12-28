@@ -84,7 +84,7 @@ function hands(g, f) {
 function hurtSomebody(g, name, by) {
   const one = g.S.people[name];
   one.hurt = Math.min(by, one.hurt + 1);
-  one.healsAt = g.S.min + 2 * 1440;
+  one.healsAt = g.S.min + 2 * 1440; one.seenTo = false;
 }
 
 function takeStep(g, f, x, rng) {

@@ -661,6 +661,18 @@ with. What Alderweir does well is what follows: people stay hurt or dead, factio
 **A fight stays turn by turn and in words,** one model call a turn, with the dice rolled first. Fighting in real time would need animation and is
 not planned. Anything stronger than bare hands comes from the object's record, never from the game master's say-so.
 
+**Remedies** *(built 2026-12-28)*. The Commander: what hurts people had been added, and nothing that heals them but a night's sleep. Three strengths, since there are four states and no points:
+
+| Strength | Such as | What it does |
+| --- | --- | --- |
+| Simple | a bandage, a leaf poultice | One step better, in ten quiet minutes, so not in a fight; and once until one has rested, or cheap cloth would make every fight harmless |
+| Good | a salve, pills, a first-aid kit, a mending draught | One step at once, also in a fight, where it costs the turn |
+| Strong | a surgeon's roll, a trauma injector, a healing potion | Well again at once. Rare and dear |
+
+How well it was made moves it one strength up or down, and a poor bandage may do nothing. Potions are only where magic is real; where people merely believe in it, somebody sells a miracle water that is water, and the page does not say so. Healers sell all of them, and whoever keeps
+the biggest shop has the simple ones, or also the good ones where there is no healer. Anybody can roll a bandage; the better things take a healer's skill, which healers teach, or one of the player's own that amounts to it. Every dungeon has at least one, more in a harsher world, and better ones further in. They can be used on anybody
+who is hurt, and people remember it. They are laid over a world when it is loaded (`src/remedies.mjs`, `data/remedies.json`), so older worlds have them and no save is changed.
+
 ### 5.9b Skills
 
 *Agreed with the Commander and built in the prototype on 2026-12-26.* The Commander: "I don't want a rigid list of skills, but one that makes sense for the world and the character."

@@ -11,7 +11,8 @@ import { isWith, whereIs } from "./people.mjs";
 import { clock, isInReach, scene, strangerWords, WOUNDS } from "./scene.mjs";
 import { sunOf } from "./sky.mjs";
 import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trade.mjs";
-import { makingView, ordersView } from "./making.mjs";
+import { isBeset, makingView, ordersView } from "./making.mjs";
+import { atHand, remedyOf, wouldHeal } from "./remedies.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight } from "./standing.mjs";
 import { folkNear } from "./casts.mjs";
@@ -85,11 +86,14 @@ function personView(g, name, isHere) {
   const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name);
   return {
     key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? g.roleOf(name) : null,
-    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: p.beast ? "" : `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}), ...partyView(g, name),
+    faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: p.beast ? "" : `/portrait/${i}${one.hurt && isHere ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}), ...partyView(g, name), ...(isHere && one.hurt && one.hurt < 4 ? { remedy: atHand(g, name, isBeset(g)) } : {}),
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what),
     ...(isHere && one.hurt < 3 && !isAlong(S, name) && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };
 }
+
+/** Which of the things carried could heal the player now, and why not if they cannot. What is only water is not told apart. */
+const remediesView = (g) => [...new Set(g.S.carried)].filter((kind) => remedyOf(g, kind)).map((kind) => { const { no } = wouldHeal(g, kind, null, isBeset(g)); return { kind, why: no ? message(no) : null }; });
 
 /** Who the player is. Until they have shared out their points, everything is middling. */
 const sheet = (g) => ({ isChosen: Boolean(g.S.stats), points: POINTS, list: STATS.map((k) => ({ key: k, ...statWords(g, k), value: statOf(g, k), suggested: g.story.suggested?.[k] ?? POINTS / STATS.length })) });
@@ -127,7 +131,7 @@ export function view(g) {
     seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
-    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
+    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
     self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),

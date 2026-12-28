@@ -145,7 +145,7 @@ const staysUntil = (g, name, minutes) => (g.person(name).isTame || g.person(name
 /** A blow lands on somebody: hurt, or down and senseless, with whatever they held lying there. Gives { isDown, back }, the last of which tells of money that is found again. */
 export function knock(g, name, them) {
   const { S } = g, one = S.people[name], arms = armsOf(g, name);
-  one.hurt = one.hurt + them >= 2 ? 3 : 1; one.healsAt = S.min + 3 * 1440;
+  one.hurt = one.hurt + them >= 2 ? 3 : 1; one.healsAt = S.min + 3 * 1440; one.seenTo = false;
   if (one.hurt < 3) return { isDown: false, back: null };
   one.post = { node: { ...S.node }, until: staysUntil(g, name, 120) };
   if (arms) { (S.loose[S.key] ??= []).push(arms); one.disarmed = true; }

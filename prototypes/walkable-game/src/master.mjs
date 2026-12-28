@@ -1,4 +1,5 @@
 // The game master: what it is asked, how it is called, and what is wrong with an answer.
+import { nameIn } from "../eye/bag.js";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -75,12 +76,15 @@ const worldLines = ({ story: { tone, great }, life: { player } }) => `${tone ? `
 
 /** In another language than English everything is still told to the game master in English. This says what it is to write in, and what things are called there. */
 export const LANGUAGE = { es: "Spanish as it is spoken in Mexico" };
-const languageLines = (g, facts) => (g.say.code === DEFAULT ? "" : `THE STORY IS TOLD IN ${LANGUAGE[g.say.code] ?? g.say.code}. Write "telling", "gist", "why" and every "what", "who" and "called" in it, with nothing left in English; only what you "receive" or "craft" has its "what" in English, for the game's own list, and "called" beside it. The player writes in it too. Speak to the player as "tú", and never give them a gender they have not given themselves: choose words that fit anybody. People say "tú" or "usted" to each other as suits them, and "ustedes", never "vosotros". Put speech between "straight quotes", not dashes.
+const languageLines = (g, facts) => (g.say.code === DEFAULT ? "" : `THE STORY IS TOLD IN ${LANGUAGE[g.say.code] ?? g.say.code}. Write "telling", "gist", "why" and every "what", "who" and "called" in it, with nothing left in English; only what you "receive" or "craft" has its "what" in English, for the game's own list, and "called" beside it. The player writes in it too. Speak to the player as "tú", and never give them a gender they have not given themselves: choose words that fit anybody, so of their wounds say "tus heridas" or "te duele", never "herido" or "herida". People say "tú" or "usted" to each other as suits them, and "ustedes", never "vosotros". Put speech between "straight quotes", not dashes.
 A marker such as {w1} stands for words like "al noreste", "arriba" or "desde el oeste", so write "queda {w1}" and no "a", "hacia" or "desde" before it
 WHAT THINGS ARE CALLED THERE. Call them that and nothing else; bend the article as the sentence needs. That a name is on this list does not mean that it may be spoken of:
 ${glossary(g, facts).join("; ")}
 
 `);
+
+/** Told only where there is somebody to be healed and something to heal them with. */
+const remedied = (s, g) => (s.carried.some((id) => g.remedies?.[nameIn(g.things, s.ids[id].kind)]) && (g.S.wounds || s.people.some((id) => g.S.people[s.ids[id].name].hurt)) ? 'use (a carried remedy, c), with "to": "you" or a person\'s id, when the player uses it: tell what comes of it just as WHAT A REMEDY WOULD DO says\n' : "");
 
 export function prompt(g, s, facts, action, complaints) {
   const { S, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode).slice(-2).map((t) => t.telling).join(" // ");
@@ -125,7 +129,7 @@ ${g.made ? `"feat" is null, except in the rare turn, one in hundreds, in which t
 ` : ""}"changes" lists only what really changed, in order; an empty list is common. Each is one of:
 open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now |${Object.values(s.ids).some((t) => t.cls === "passage") ? ' board (a passage, v), with "how": "pay", "bargain", "work" or "hide", when the player says they are taking it |' : ""}${Object.values(s.ids).some((t) => t.cls === "means") ? ' fit (something to cross by, v), with "how": "beg", "steal" or "build" |' : ""} allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over${named(g)}
-reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
+${remedied(s, g)}reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 ${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s, g) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare

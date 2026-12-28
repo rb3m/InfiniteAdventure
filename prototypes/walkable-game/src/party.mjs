@@ -159,8 +159,8 @@ export function packUp(g) {
   const { S } = g;
   for (const c of S.along.filter((x) => x.waits)) part(g, c.name, "left");
   S.along = S.along.map((c) => {
-    const name = c.name, p = g.person(name), { hurt, healsAt, feel, disarmed } = S.people[name], isHome = c.from === g.bound;
-    return { ...c, p: c.p ?? { ...p, mettle: METTLE[mettleOf(g, name)], arms: armsOf(g, name) ?? null, seed: S.seed, isGuest: true }, one: { hurt, healsAt, feel, disarmed }, mask: isHome ? S.masks[name] : c.mask, deals: S.deals.filter((d) => d.with === name), dealings: S.dealings.filter((d) => d.who === name), skill: c.skill ?? (isHome && !c.isBeast ? tradeOf(g, name) : null),
+    const name = c.name, p = g.person(name), { hurt, healsAt, feel, disarmed, seenTo } = S.people[name], isHome = c.from === g.bound;
+    return { ...c, p: c.p ?? { ...p, mettle: METTLE[mettleOf(g, name)], arms: armsOf(g, name) ?? null, seed: S.seed, isGuest: true }, one: { hurt, healsAt, feel, disarmed, seenTo }, mask: isHome ? S.masks[name] : c.mask, deals: S.deals.filter((d) => d.with === name), dealings: S.dealings.filter((d) => d.who === name), skill: c.skill ?? (isHome && !c.isBeast ? tradeOf(g, name) : null),
       names: { ...c.names, ...Object.fromEntries([p.role, p.kind, ...p.wears].filter(Boolean).map((k) => [k, g.named(k)]).filter(([k, v]) => k !== v)) } };
   });
   // They are gone from here, until they are back.
@@ -194,8 +194,8 @@ export function part(g, name, how = "part") {
   else if (seat && c.from === g.bound) one.post = { node: { room: seat }, until: Number.MAX_SAFE_INTEGER };
   else one.post = { node, until: S.min + (how === "part" ? 10 : how === "turned" ? HOUR : 2) };
   if (c.from === g.bound || !S.away?.[c.from] || c.isBeast) return;
-  const { hurt, healsAt, feel, disarmed } = one, there = S.away[c.from], theirs = there.people[name];
-  if (theirs) S.away = { ...S.away, [c.from]: { ...there, people: { ...there.people, [name]: { ...theirs, hurt, healsAt, feel, disarmed, isAway: false, awayUntil: S.min + 2 * DAY, post: seat ? { node: { room: seat }, until: Number.MAX_SAFE_INTEGER } : null } }, dealings: [...there.dealings.filter((d) => d.who !== name), ...S.dealings.filter((d) => d.who === name)], deals: [...there.deals.filter((d) => d.with !== name), ...S.deals.filter((d) => d.with === name)] } };
+  const { hurt, healsAt, feel, disarmed, seenTo } = one, there = S.away[c.from], theirs = there.people[name];
+  if (theirs) S.away = { ...S.away, [c.from]: { ...there, people: { ...there.people, [name]: { ...theirs, hurt, healsAt, feel, disarmed, seenTo, isAway: false, awayUntil: S.min + 2 * DAY, post: seat ? { node: { room: seat }, until: Number.MAX_SAFE_INTEGER } : null } }, dealings: [...there.dealings.filter((d) => d.who !== name), ...S.dealings.filter((d) => d.who === name)], deals: [...there.deals.filter((d) => d.with !== name), ...S.deals.filter((d) => d.with === name)] } };
 }
 
 // --- What they put up with ---
@@ -286,7 +286,7 @@ export function shieldOf(g, dice) { const list = helpers(g); return list.length 
 export const mortal = (g) => (g.S.trek ? 0 : Math.max(0, (g.made?.draft?.dials?.violence ?? 0) - 4) * 0.05);
 /** One of them is hit. It takes two to put them down, and only where the world is as harsh as that could it be the end of them. */
 export function strikeMate(g, name) {
-  const { S } = g, one = S.people[name]; one.healsAt = S.min + HEALS;
+  const { S } = g, one = S.people[name]; one.healsAt = S.min + HEALS; one.seenTo = false;
   if (!one.hurt) { one.hurt = 1; return g.say("along.hurt", { who: name }); }
   if (random(S.seed, "last blow", name, S.turn)() < mortal(g)) { one.hurt = 4; part(g, name, "dead"); g.note("done", g.say("along.died", { who: name })); return g.say("along.dies", { who: name }); }
   one.hurt = 3; amend(g, name, { down: S.min, waits: S.trek ? null : { node: structuredClone(S.node), until: S.min + DAY } }); return g.say("along.down", { who: name });
