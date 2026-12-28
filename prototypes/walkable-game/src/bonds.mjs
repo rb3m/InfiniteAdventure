@@ -8,6 +8,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { hurtSomebody, record } from "./factions.mjs";
 import { mettleOf } from "./fight.mjs";
 import { far } from "./ground.mjs";
+import { isNamedIn } from "./words.mjs";
 import { DAY, firstName, hourOf, knowsOf, presentAt, send, whereIs } from "./people.mjs";
 
 export const NOTHING = 8, HATE = 0, LOVE = 16;
@@ -125,7 +126,7 @@ export function bondLines(g, s, id, name) {
       continue;
     }
     if (out.length >= 4 || !(kin || n >= 11 || n <= SOUR)) continue;
-    if (one.hurt === 4) { if (n >= DEAR && heard) out.push(`mourns ${to}, ${word ? `their ${word}` : "who was dear to them"}, who is dead`); continue; }
+    if (one.hurt === 4) { if (n >= DEAR && knowsDead(g, name, to)) out.push(`mourns ${to}, ${word ? `their ${word}` : "who was dear to them"}, who is dead`); continue; }
     const say = tell(saying(g, name, to)), ill = n >= DEAR && one.hurt && heard ? `, and is worried about them: they are ${one.hurt >= 3 ? "lying senseless" : "hurt"}` : "";
     out.push(kin ? `${to} is their ${word}; they ${how(n)}${surname(to) !== surname(name) && kin.kind !== "betrothed" ? " (they go by another surname, which is only spoken of if the player asks)" : ""}${ill}${say}` : n >= 11 ? `is a good friend of ${to}${ill}${say}` : `cannot stand ${to} (${whyOf(g, name, to)}), and is glad to pass on anything true against them${say}`);
   }
@@ -134,6 +135,10 @@ export function bondLines(g, s, id, name) {
 }
 /** What the player did, with the name of whom it was done to. */
 const did = ({ what, about }) => what.replace("{who}", about);
+/** Whether word of somebody's death has reached another. */
+export const knowsDead = (g, name, other) => g.S.events.some((e) => e.about === other && (e.isDeath || isKilling(g, e)) && knowsOf(g, name, e));
+/** An older story did not mark a death, but its words for one are always the same. */
+const isKilling = (g, e) => e.who === "you" && e.kind === "deed" && Boolean(g.story.deeds?.killed) && e.text.includes(g.say.fill(g.story.deeds.killed, { you: "", who: e.about }).trim());
 const relation = (g, name, to) => { const word = isTheir(g, name, to); return word ? `their ${word}` : "dear to them"; };
 
 // --- What moves it ---
@@ -234,7 +239,7 @@ export const isTender = (e) => e.kind === "courting";
 /** The sentences of a telling, in small letters and without accents, each with the mark it ends in. */
 const sentences = (g, telling) => g.reads.fold(telling).toLowerCase().match(/[^.!?;"“”«»]+[.!?;"“”«»]?/g) ?? [];
 /** Whether somebody is spoken of by their first name, as a whole word. */
-const isNamed = (g, text, name) => new RegExp(`(?<!\\p{L})${g.reads.fold(firstName(name)).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "\\$&")}(?!\\p{L})`, "u").test(text);
+const isNamed = (g, text, name) => isNamedIn(text, g.reads.fold(firstName(name)).toLowerCase());
 /** A tie is only written down if the telling really spoke of it: it names the other, and a love is told as one. */
 export function namedTies(g, s, changes, telling) {
   if (!Array.isArray(changes)) return changes;

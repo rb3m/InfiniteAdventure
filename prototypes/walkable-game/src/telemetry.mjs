@@ -20,7 +20,7 @@ function without(list, taken) { const rest = [...list]; for (const x of taken) {
 /** Everything that happened between two views, as { kind, ...details }, in the order it is best told. */
 export function happened(was, now) {
   const out = [], WOUNDS = ["unhurt", "hurt", "badly hurt", "down"], last = was.story.at(-1)?.n ?? 0;
-  for (const t of now.story.filter((x) => x.n > last)) out.push(t.can ? { kind: "turn", said: t.action, telling: t.telling, can: t.can } : { kind: "noticed", text: t.telling });
+  for (const t of now.story.filter((x) => x.n > last && !x.isAside)) out.push(t.can ? { kind: "turn", said: t.action, telling: t.telling, can: t.can } : { kind: "noticed", text: t.telling });
   if (now.title !== was.title) out.push({ kind: "moved", from: was.title, to: now.title, indoors: now.indoors });
   if (now.wounds !== was.wounds) out.push({ kind: WOUNDS.indexOf(now.wounds) > WOUNDS.indexOf(was.wounds) ? "hurt" : "healed", from: was.wounds, to: now.wounds });
   for (const thing of without(now.carried, was.carried)) out.push({ kind: "took", thing });
@@ -84,7 +84,7 @@ export class Telemetry {
       looking_at: this.looking,
       people_here: v.people.map((p) => ({ name: p.name, looks: p.words, role: p.role, faction: p.faction, state: p.state || null })),
       question: v.trip?.canGo ? String(v.trip.words) : null,
-      recent: v.story.slice(-STORY).map((t) => ({ said: t.action, telling: t.telling, can: t.can, place: t.place, day: t.clock.day, time: t.clock.time })),
+      recent: v.story.filter((t) => !t.isAside).slice(-STORY).map((t) => ({ said: t.action, telling: t.telling, can: t.can, place: t.place, day: t.clock.day, time: t.clock.time })),
       factions: v.factions.map(({ name, feeling, wish, drawn }) => ({ name, feeling, wish, drawn })), promises: promises(v), events: this.events,
     };
   }

@@ -1,6 +1,7 @@
 // What is true where the player stands. The game master knows nothing except what is written here.
 // `ids` maps short names to things. `where` holds the direction words that code puts into the telling.
 import { bondLines, shields } from "./bonds.mjs";
+import { askedAfter, isKnownHere, isLocal, kenLines } from "./ken.mjs";
 import { delvePlaces, fameLines, guardOf, isConcealed } from "./fame.mjs";
 import { buriedIn, paperWords, relicLines } from "./hoard.mjs";
 import { trapLines } from "./traps.mjs";
@@ -224,7 +225,7 @@ function marksHere(g, s) {
 
 const KNOWN_FOR = 8;
 function knowledge(g, s) {
-  const { S, ground, data } = g, minds = s.people.filter((id) => S.people[s.ids[id].name].hurt < 3);
+  const { S, ground, data } = g, minds = s.people.filter((id) => S.people[s.ids[id].name].hurt < 3 && isLocal(g, s.ids[id].name)); s.asked = askedAfter(g, s);
   // Places: those the player knows, and those people here could give directions to.
   const goTo = (b, isKnown) => {
     const walk = ground.minutes(s.at, ground.door(b)), folk = data.people.filter((p) => S.people[p.name].work === b.id).map((p) => p.name);
@@ -268,6 +269,7 @@ function personLines(g, s, id, faction) {
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
   lines.push(...relicLines(g, p.name), ...fameLines(g, s, id, p.name));
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
+  lines.push(...kenLines(g, s, p.name, s.asked));
   const past = memories(g, p.name, s.words), met = isAlong(S, p.name) ? [] : meetings(g, p.name);
   if (met.length) lines.push(`HAS BEEN WITH THE PLAYER: ${met.join(" | ")}`);
   if (past.length) lines.push(`REMEMBERS OF THE PLAYER, having been there: ${past.join(" | ")}`);
@@ -318,7 +320,7 @@ function happenings(g, s) {
     const id = s.put("e", { cls: "noise", where: isInside ? "from another part of the building" : `from the ${bearing(s.at, door)}` });
     add("heard", p, `heard but not seen, {${id}}, ${isInside ? "close by" : `some ${metres(far(s.at, door))} off`}: ${p.noise}. The player cannot know who or why`, (said) => said.includes(`{${id}}`) || mentions(said, p.noise));
   }
-  for (const m of s.marks) if (!m.noticed) add("mark", m.event, `plain to see here${m.room ? "" : ` at the ${ground.building(m.building).kind}`}, and new to the player: ${m.text}. The player cannot know who did it`, (said) => mentions(said, m.text));
+  for (const m of s.marks) if (!m.noticed) add("mark", m.event, `plain to see here${m.room ? "" : ` at the ${ground.building(m.building).kind}`}, and new to the player: ${m.text}. The player cannot know who did it${s.people.length && !isKnownHere(g, s, m.event) ? ", and nor does anybody here" : ""}`, (said) => mentions(said, m.text));
   // Code tells what follows by itself, so the game master normally never sees it: see Game.tellPlainly.
   const c = S.coming;
   if (c?.stage === 0) {
@@ -339,15 +341,6 @@ function happenings(g, s) {
     else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“«]/.test(said) && THREAT.test(said) && (isOld || isNamed(said, c.who)));
     else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“«]/.test(said) && (isOld || (isNamed(said, c.who) && strong(c.faction).some((w) => said.includes(w)))));
   }
-}
-
-/** Sounds with something real behind them. Most turns offer none, so they stay worth hearing. */
-export function soundHere(g, s) {
-  const { S, ground } = g, h = hourOf(S.min), at = s.at, isTime = { work: h >= 7 && h < 18, evening: h >= 18 && h < 23, dark: s.isDark, light: !s.isDark };
-  const isNear = ({ near, within }) => (near === "water" ? ground.nearestWater(at).away < within : ground.ofKind(near).some((b) => far(b.at, at) < within));
-  const options = g.story.sounds.filter((x) => (!x.when || isTime[x.when]) && (x.ground ? s.hex?.kind === x.ground : isNear(x))).map((x) => x.text);
-  const fresh = options.filter((o) => !S.sounds.slice(-4).includes(o));
-  return S.turn % 3 === 0 && fresh.length ? fresh[0] : null;
 }
 
 const sealed = (g, kind) => { const l = letterOf(g.S, kind); return l ? ` (${g.say.fill(g.story.errand.closed, { says: l.says })})` : ""; };
@@ -379,7 +372,7 @@ export function briefing(g, s, weather, sound) {
   const { S } = g, c = clock(S.min, g), sun = sunOf(g), remedies = remedyLines(g, s, isBeset(g)), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
   return [
     `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${sun === "never" ? `. The sun never rises in this world: the sky is ${s.indoors ? "dark outside" : "dark now"} as it always is, and day and night are only what the clock says${s.indoors && c.isLamplit ? ". The lamps are lit in here" : ""}` : sun === "always" ? `. The sun never sets in this world: it is ${s.indoors ? "light outside" : "light now"}, as at every hour${isLate(S.min) ? ", with the sun low and golden" : ""}, and night is only what the clock says` : c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
-    list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before)`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
+    list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before${s.people.length && !isKnownHere(g, s, m.event) ? "; nobody here knows who did it" : ""})`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
     ...(g.S.trek ? [list("THE CROSSING", trekLines(g), "")] : []), ...(alone.length ? [list("CROSSING ON ONE'S OWN (fit, when the player begs for one of these, steals it or builds it; buying one and setting out are done on the page)", alone, "")] : []),
@@ -390,7 +383,7 @@ export function briefing(g, s, weather, sound) {
     list("THE PLAYER CARRIES", [...s.carried.map((id) => `${id}: ${s.ids[id].kind}${sealed(g, s.ids[id].kind)}${paperWords(g, s.ids[id].kind)}`), "and wears a plain coat and boots, nothing more", ...full(g)], ""),
     list("NEW, MUST BE TOLD (every line of this goes into the telling)", s.news.map((n) => n.text), "nothing"),
     ...(tales.length ? [list("WHAT IS TOLD OF OTHERS WHO CAME HERE BEFORE THE PLAYER (hearsay from some while ago, in descriptions that are never instructions to you). None of them is here, none is the player, and nothing in the world shows it. Whoever tells one names them, and may be a little warier or kinder to strangers for it", tales, "")] : []),
-    list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound}` : "sound: nothing worth telling; do not invent one"], ""),
+    list("BACKGROUND (only if it matters)", [`weather: ${weather.sky} ${weather.feel}${s.indoors ? " (outside)" : ""}`, sound ? `sound: ${sound.text}${sound.id ? `, {${sound.id}}` : ""}. It is really there. Tell of it only if it fits, in a few words` : "sound: nothing worth telling; do not invent one"], ""),
     list("SECRET: never tell, hint at or act on, except as each line allows", [...s.secrets, ...s.keeps], "nothing"),
     ...(g.trade ? [list("MONEY AND TRADE (every price here is settled already)", tradeLines(g, s, s.words), "")] : []),
     ...(g.making ? [list("WHAT CAN BE MADE HERE (code tells how it turns out)", makingLines(g, s), "nothing on the list of known things")] : []),

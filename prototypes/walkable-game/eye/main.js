@@ -258,7 +258,7 @@ function renderStory(isForced = false) {
   box.replaceChildren(...list.flatMap((x) => [x.action && line("said", x.action), line(x.action || x.can ? "" : "plain", x.telling), x.skill && line("plain", t("talk.skill", { skill: x.skill }))].filter(Boolean)));
   shownStory = last?.n ?? -1; toldAt = [me.x, me.z]; box.hidden = false; box.scrollTop = 0;
   const names = new Set(state.folk.filter((p) => p.isHere).map((p) => p.key));
-  for (const f of [folk.out, folk.in]) for (const [key, o] of f.people) o.isTalking = names.has(key) && /["“]/.test(last?.telling ?? "");
+  for (const f of [folk.out, folk.in]) for (const [key, o] of f.people) o.isTalking = !last?.isAside && names.has(key) && /["“]/.test(last?.telling ?? "");
 }
 const line = (cls, words) => Object.assign(document.createElement("p"), { className: cls, textContent: words });
 let hush;

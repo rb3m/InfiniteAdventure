@@ -65,3 +65,5 @@ export const COMMON = new Set("the and for you your are was were what who how wh
 export const LOVES = /\bloves?\b|\bloved\b|\bin love\b|\bsweet on\b|\blost (?:my|his|her|their) heart\b/;
 export const LOVES_NOT = /\b(?:not|never|no longer|cannot|(?:do|does|did|could|would|is|are)n[’']t|i[’']m not)\s+(?:\w+\s+){0,1}(?:loved?|in love|sweet on)\b/;
 export const HEART = /\blov|heart|feel|\bdear|\bfond|marry|sweet on|think of (?:him|her)/;
+/** The player speaks to the game master, and to nobody in the story. */
+export const TO_MASTER = /^\s*(?:(?:hey|dear|ok|okay|hi|hello)\b[, ]*)?(?:(?:game ?master|gm)\b(?! of\b)|(?:dm|dungeon master|narrator|storyteller)\b(?:\s*(?:[,:;.!?-]|$)|.*\?\s*$))/i;

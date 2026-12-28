@@ -446,7 +446,7 @@ const RULES = {
     if (g.person(t.name).beast) return;
     minds(g, "killing", "the player killed somebody who lay there senseless");
     if (faction) sway(g, faction, -2, yours(g, "killed", { who: t.name }), t.name);
-    const n = doneBy(g, s, "killed", { who: t.name }, t.name); if (n) wordOf(g, t.name, 4, "killed {who}", n);
+    const n = doneBy(g, s, "killed", { who: t.name }, t.name); if (n) S.events[n - 1].isDeath = true; if (n) wordOf(g, t.name, 4, "killed {who}", n);
   },
   calm: ({ g, s, t, S }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they are not fighting the player";

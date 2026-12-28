@@ -127,7 +127,7 @@ test("whoever hurts one of the town may answer to those who care for them", () =
 });
 
 test("somebody mourns the dead and worries for the hurt; and a world may say who is who", () => {
-  const g = tied([[BRAM, TAMSIN, 15]], [{ a: BRAM, b: TAMSIN, kind: "spouse" }]); among(g, BRAM); g.S.events.push({ n: g.S.events.length + 1, min: g.S.min - 600, who: "you", about: TAMSIN, kind: "deed", loud: true, faction: null, heard: null, building: g.ground.buildings[0].id, text: "x" }); g.S.people[TAMSIN].hurt = 1; assert.match(told(g), /is worried about them: they are hurt/); g.S.people[TAMSIN].hurt = 4; assert.match(told(g), /mourns Tamsin Reed, their wife, who is dead/);
+  const g = tied([[BRAM, TAMSIN, 15]], [{ a: BRAM, b: TAMSIN, kind: "spouse" }]); among(g, BRAM); g.S.events.push({ n: g.S.events.length + 1, min: g.S.min - 600, who: "you", about: TAMSIN, kind: "deed", loud: true, faction: null, heard: null, building: g.ground.buildings[0].id, isDeath: true, text: "x" }); g.S.people[TAMSIN].hurt = 1; assert.match(told(g), /is worried about them: they are hurt/); g.S.people[TAMSIN].hurt = 4; assert.match(told(g), /mourns Tamsin Reed, their wife, who is dead/);
   assert.deepEqual(bondFaults({ kin: [{ a: BRAM, b: TAMSIN, kind: "spouse" }], feel: [[BRAM, TAMSIN, 15]] }, content.data.people), []); assert.equal(bondFaults({ kin: [{ a: BRAM, b: BRAM, kind: "spouse" }], feel: [[BRAM, TAMSIN, 17], [BRAM, "Nobody", 3]] }, content.data.people).length, 3); assert.ok(presentAt(g, g.S.node).includes(BRAM)); assert.ok(whereIs(g, BRAM));
 });
 

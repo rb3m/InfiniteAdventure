@@ -792,8 +792,16 @@ happenings properly and gave away no secret *(measured)*. What makes that work:
 4. **Code judges every change.** One rewrite is allowed. If it is still wrong, the scene stands and the
    world does not change.
 
-Still to do: sounds chosen from what is really near, people who know what they would know, and
-refusals that do not all sound alike.
+**Built on 2026-12-28** (`src/telling.mjs`, `src/ken.mjs`):
+
+- **Sounds have something real behind them.** A workplace is heard only while somebody is at work in it, and an inn only while there is company. In a house one hears whoever else is
+  really there, and in the dark whoever goes by. Each says where it comes from, and none comes twice in a short while.
+- **People know what they would know.** Whoever is asked after somebody says what they can see from there, where they would look at this hour by that person's habits, or that they do not know them. They may be
+  wrong. Nobody is told where anybody really is.
+- **A no follows from why.** There are ways of saying it for a thing that is missing, a door that holds, a claim that is not so, a feat beyond anybody and people who will not have it. They go round, and the game master is
+  shown how the last ones began.
+- **The player may ask the game master itself something,** by beginning with "Game master" or "GM" ("máster" or "narrador" in Spanish). It is told only what the player knows, so it can let nothing out. No time
+  passes, nobody in the story hears it, and it is not remembered.
 
 ---
 

@@ -9,7 +9,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, deed, delivered, seenSearching } from "./changes.mjs";
 import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { bearing, far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
-import { ask as askMaster, finish, leaks, prompt, untold } from "./master.mjs";
+import { ask as askMaster, finish, languageLines, leaks, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
 import { breakOff, callThem, heldBy, isClear, sheetFault, squareUp, standDown, strikeUnbidden } from "./fight.mjs";
 import { isBeset, make, order, ordersFrom, skillUsed, worksHere } from "./making.mjs";
@@ -33,7 +33,9 @@ import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
 import { bank, buy, canPayOff, isBeastly, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
-import { briefing, isInReach, keyFor, scene, shut, soundHere, strangerWords } from "./scene.mjs";
+import { briefing, isInReach, keyFor, scene, shut, strangerWords } from "./scene.mjs";
+import { asidePrompt, isToMaster, soundHere } from "./telling.mjs";
+import { view } from "./view.mjs";
 
 /** What the player is told when there is no deal, by the reason the rules give. */
 const NO_DEAL = { [NO_MONEY]: "no.money-for-that", [NOT_SOLD]: "no.not-for-sale", [ARMS_FULL]: "no.arms-full", [NOT_BOUGHT]: "no.do-not-buy", [NO_TILL]: "no.no-till" };
@@ -406,7 +408,7 @@ export class Game {
     if (!S.known.people.includes(c.who)) S.known.people.push(c.who);
     this.note("told", this.say("journal.came", { who: c.who, faction: c.faction, text: c.ask.text }));
     if (c.ask.kind === "thanks") for (const l of S.letters) if (l.from === c.faction && l.to === c.ask.to) l.thanked = true;
-    if (c.ask.kind === "letter") { const item = this.say.fill(this.story.errand.item, { to: c.ask.to }); (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min }); }
+    if (c.ask.kind === "letter") { const item = this.say.fill(this.story.errand.item, { to: c.ask.to }); (S.offers[c.who] ??= []).push(item); S.letters.push({ item, to: c.ask.to, from: c.faction, says: c.ask.says, min: S.min, by: c.who }); }
     S.coming = null;
     if (c.ask.kind === "reckoning") squareUp(this, c.who);
   }
@@ -745,6 +747,7 @@ export class Game {
    */
   turn(words, ask = askMaster) {
     const isArrival = !words, action = isArrival ? "(They have just come here, and look about. Tell only what is new, and who is here.)" : String(words).trim().slice(0, WORDS);
+    if (!isArrival && isToMaster(this, action)) return this.answer(action, ask);
     return this.attempt(async () => {
       const { S } = this, s = scene(this, isArrival ? "" : action), sound = soundHere(this, s), facts = briefing(this, s, this.weather(), sound), tries = [];
       for (let n = 1; n <= TRIES; n++) {
@@ -775,6 +778,21 @@ export class Game {
     });
   }
 
+  /**
+   * The player asks the game master something. It is told only what they know already, no time passes, and nobody in the story hears
+   * of it. Nothing else changes either, not even the next dice, so it does not go through `attempt`. It can be taken back like a turn.
+   */
+  async answer(question, ask = askMaster) {
+    const before = this.S, text = asidePrompt(this, view(this), languageLines(this, ""), question);
+    for (let n = 1; n <= TRIES; n++) {
+      const { answer } = await ask(text), telling = String(answer?.telling ?? "").trim(); if (!telling) continue;
+      // Between the last turn and the next one, so that it has a number of its own and takes none from them.
+      const one = { n: (before.story.at(-1)?.n ?? 0) + 0.000001, min: before.min, action: question, telling, can: null, gist: "", place: scene(this).title, people: [], isAside: true };
+      this.S = { ...before, story: [...before.story, one] }; this.past = [...this.past, before].slice(-UNDOS); return one;
+    }
+    throw new Refusal("no.muddle");
+  }
+
   /** What there is to see in whatever has just been opened. The game master never knows it beforehand, so it cannot let it out. */
   sawInside(opened) { return opened.map(({ kind, things }) => this.say(things.length ? "told.contents" : "told.empty", { piece: this.named(kind), things: things.map(this.named).join(", ") })); }
 
@@ -784,7 +802,7 @@ export class Game {
     const { S } = this;
     this.settleNews(s, news);
     if ((answer.changes ?? []).some((c) => c.do === "tell")) S.quiet = 0;
-    if (sound) S.sounds.push(sound);
+    if (sound) S.sounds.push(sound.text);
     S.met = [...new Set([...S.met, ...names])];
     // Whoever talks with one of them again may be asked again.
     if (!isArrival) for (const n of names) { const f = this.factionOf(n); if (f) S.factions[f].missed = 0; }

@@ -55,7 +55,7 @@ export function sheetFault(stats) {
 export function throwDice(g) {
   const rng = random(g.S.seed, "dice", g.S.turn), dice = Object.fromEntries([...STATS, "blow", "dodge"].map((k) => [k, rng.whole(1, 20)]));
   const rolls = Object.fromEntries(STATS.map((k) => [k, Object.fromEntries(Object.entries(NEED).map(([tier, need]) => [tier, passes(dice[k], bodily(g, k), need - easeOf(g))]))]));
-  return { dice, rolls, refusal: rng.whole(0, 4) };
+  return { dice, rolls };
 }
 
 /** What the player holds ready, if they still have it. */

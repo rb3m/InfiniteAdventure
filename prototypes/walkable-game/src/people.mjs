@@ -28,7 +28,7 @@ export function settlePeople(data, ground, seed) {
 }
 
 /** Where the clock wants somebody at a given minute, leaving out the walk there. */
-function placeAt(g, name, min) {
+export function placeAt(g, name, min) {
   const { S, ground } = g, one = S.people[name], hour = hourOf(min);
   const inside = (id) => ({ room: ground.hall(ground.building(id)).id });
   const keeps = Object.entries(S.holders).find(([, h]) => h.keeper === name)?.[0];

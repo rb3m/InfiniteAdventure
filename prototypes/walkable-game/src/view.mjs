@@ -139,7 +139,7 @@ export function view(g) {
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip, (n) => g.numberOf(n)), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
-    story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, ...(t.skill ? { skill: t.skill } : {}), clock: clock(t.min, g) })),
+    story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, ...(t.isAside ? { isAside: true } : {}), ...(t.skill ? { skill: t.skill } : {}), clock: clock(t.min, g) })),
   };
 }
 

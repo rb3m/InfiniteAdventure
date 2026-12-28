@@ -18,6 +18,8 @@ export function languageFaults(language) {
   if (typeof code !== "string" || !Object.hasOwn(kept.story, code)) return [`language.code must be one of ${Object.keys(kept.story).join(", ")}`];
   return names && typeof names === "object" && !Array.isArray(names) && Object.values(names).every((v) => typeof v === "string" && v.trim()) ? [] : ["language.names must give a name for each thing, in words"];
 }
+/** Whether some words name somebody or something, as a whole word. Both are folded by the caller. Names may have a hyphen or an apostrophe. */
+export const isNamedIn = (words, name) => new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(?!\\p{L})`, "u").test(words);
 /** What code tells in a story, in the language of that story. */
 export const storyWords = (code) => kept.story[code];
 /** How the words of a story are read: sums, promises, threats and slips, by the rules of its language. */

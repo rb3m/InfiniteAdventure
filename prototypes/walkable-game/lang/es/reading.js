@@ -65,3 +65,5 @@ export const COMMON = new Set("que los las una unos unas del por para con sin su
 export const LOVES = /\bam(?:o|a|an) a\b|\benamor|\b(?:lo|la|le) (?:amo|ama)\b|\bquier[oe] a\b/;
 export const LOVES_NOT = /\b(?:no|nunca|jamas)\s+(?:\w+\s+){0,2}(?:am[oa]\b|enamor|quier)/;
 export const HEART = /\bam(?:o|a|ar)\b|enamor|quier|corazon|\bsient|carino|casar/;
+/** The player speaks to the game master, and to nobody in the story. */
+export const TO_MASTER = /^\s*¿?(?:(?:oye|ok|a ver|hola)\b[, ]*)?¿?(?:(?:game ?master|gm|master)\b(?! d(?:e|el)\b)|(?:dm|narradora?|director(?:a)? de juego)\b(?:\s*(?:[,:;.!?-]|$)|.*\?\s*$))/i;
