@@ -182,8 +182,8 @@ export class Game {
 
   /** Aboard, and away. The terms were settled by paying what is asked, or by what the player was last asked about. */
   board(to, how = "pay") {
-    if (typeof to !== "string" || typeof how !== "string") throw new Refusal("no.passage");
     return this.attempt(() => {
+      if (typeof to !== "string" || typeof how !== "string") throw new Refusal("no.passage");
       const { asked } = this, { S } = this, s = scene(this), p = passagesHere(this, s.indoors ? s.building : null).find((x) => x.id === to);
       if (!p) throw new Refusal("no.passage");
       if (S.foe) throw new Refusal("no.foe-here"); if (S.wounds >= 3) throw new Refusal("no.walk-wounds");

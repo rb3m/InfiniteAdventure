@@ -5,7 +5,7 @@ import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
 import { letterOf } from "./changes.mjs";
 import { meetings, memories } from "./memory.mjs";
-import { tradeLines } from "./trade.mjs";
+import { tradeLines, pence } from "./trade.mjs";
 import { armful, blowLines, foeLines, STATS, statWords, throwDice } from "./fight.mjs";
 import { answerDue, wishOf, company, STEPS, targetOf } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
@@ -14,6 +14,7 @@ import { folkNear, townAt } from "./casts.mjs";
 import { makingLines } from "./making.mjs";
 import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { taleLines } from "./tales.mjs";
+import { passagesHere, termsOf } from "./zones.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2 };
@@ -318,14 +319,23 @@ const closely = (g, kind) => { const look = entryFor(g.things, kind)?.look; retu
 /** Said only when it matters: both arms are full. */
 function full(g) { const { has, limit } = armful(g); return has >= limit && has ? ["their arms are full: they can take nothing more that is big or heavy until they put something down"] : []; }
 
+/** What leaves from the room the player is in, and what the dice say of getting aboard for less. */
+function passageLines(g, s) {
+  return passagesHere(g, s.indoors ? s.building : null).map((p) => {
+    const id = s.put("v", { cls: "passage", to: p.id, name: p.name }), { charm, might, guile } = s.rolls, bargain = termsOf(p, "bargain");
+    return `${id}: ${p.by} to ${p.name}, about ${p.hours} hours, for ${pence(g, p.fare)}, which is asked of everybody (pay). If they bargain over it: ${charm.normal ? `it comes down to ${pence(g, bargain.fare)} and no lower (bargain)` : "nobody comes down"}. If they offer to work for it: ${might.normal ? "they may, for nothing, and it takes longer (work)" : "there is no work for them"}. If they try to hide aboard: ${guile.hard ? "they could (hide)" : "they are seen, and turned back"}`;
+  });
+}
+
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
-  const { S } = g, c = clock(S.min), tales = taleLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
+  const { S } = g, c = clock(S.min), tales = taleLines(g, s), passages = passageLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
   return [
     `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
     list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before)`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
+    ...(passages.length ? [list("PASSAGES FROM HERE (board, when the player says that they are going; they are asked before it leaves, so tell only what is said about it, and never of leaving or arriving)", passages, "")] : []),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),
     list(g.choice?.heading ?? "FACTIONS THE PLAYER KNOWS OF", s.factions, "none yet"),
     list("LOOSE THINGS THAT CAN BE TAKEN", [...s.loose.map((id) => `${id}: ${s.ids[id].kind}${closely(g, s.ids[id].kind)}`), ...s.stored.map((id) => `${id}: ${s.ids[id].kind}, in ${s.ids[id].in}${closely(g, s.ids[id].kind)}`), ...s.offered.map((id) => `${id}: ${s.ids[id].kind}, held out by ${s.ids[id].by}`)], "none"),

@@ -6,6 +6,7 @@ import { wakeTowns } from "./factions.mjs";
 import { Fault } from "./fault.mjs";
 import { Game } from "./game.mjs";
 import { orNull, writeWhole } from "./stories.mjs";
+import { HOME_ZONE, passagesHere, zoneOf } from "./zones.mjs";
 import { chosen, talesOf } from "./tales.mjs";
 import { townWanted } from "./towns.mjs";
 import { writeIn } from "./casts.mjs";
@@ -42,12 +43,13 @@ const ACTIONS = (t) => ({
   "/skills": ({ skills }) => { t.game.chooseSkills(skills); },
   "/stats": ({ stats }) => { t.game.choose(stats); },
   "/search": async ({ piece }) => { await t.game.search(named(piece)); },
+  "/board": async ({ to, how }) => { await t.ready(named(to)); await t.game.board(to, how ?? "pay"); return () => t.arrived(); },
   "/wait": async ({ until }) => { await t.game.wait(until); },
   "/undo": () => { t.game.undo(); },
   "/new": async ({ seed: wanted }) => {
-    const n = wanted === undefined ? t.game.seed : wanted;
+    const n = wanted === undefined ? t.game.places.get(HOME_ZONE).seed : wanted;
     if (!Number.isInteger(n) || n < 1 || n > 999_999) throw new Fault(400, "no.seed");
-    const next = new Game(t.parts, n, null, t.world.townsOf(n));
+    const next = new Game(t.first, n, null, t.world.townsOf(n));
     // The old story is kept beside the new one, never thrown away.
     await mkdir(t.home, { recursive: true });
     await writeFile(join(t.home, `game-${t.game.seed}-${Date.now()}.json`), JSON.stringify(t.game.toSave()));
@@ -65,23 +67,39 @@ export class Table {
   /** Reads a story from the shelf, all of it, before anybody is told that it is open. */
   static async open({ id, home, parts, world, seed, ...more }) {
     const saved = await readFile(join(home, "game.json"), "utf8").then(JSON.parse, orNull), number = saved?.S?.seed ?? parts.made?.seed ?? seed;
-    return new Table({ ...more, id, home, parts, world, isNew: !saved, game: new Game(parts, number, saved, world.townsOf(number)) });
+    // Every place the story has been to, whatever it stands in now: a move may be taken back.
+    const been = new Set([saved?.S, ...(saved?.past ?? [])].filter(Boolean).flatMap((S) => [zoneOf(S), ...Object.keys(S.away ?? {})])), zones = {}; been.delete(HOME_ZONE);
+    for (const z of parts.passages ?? []) if (been.has(z.id)) zones[z.id] = { parts: await world.zone(z), seed: z.seed, towns: world.townsOf(z.seed) };
+    const first = saved?.S?.away?.[HOME_ZONE]?.seed ?? number;
+    return new Table({ ...more, id, home, first: parts, world, isNew: !saved, game: new Game(parts, first, saved, world.townsOf(first), zones) });
   }
 
   #show() { return { map: view(this.game), eye: look(this.game) }; }
   /** A new story begins with what others are remembered for, and that does not change under its player's feet. */
   begin() { if (this.game.made) this.game.S.tales = chosen(this.world.heardBy(this.id), this.game); }
+  /** The place the player is in, as it was made. */
+  get parts() { return this.game.parts; }
+  /** Sees to it that a place one could go to from here is there to be gone to. */
+  async ready(to) {
+    const { game } = this, z = game.zones.find((x) => x.id === to), b = game.S.node.room && game.ground.building(game.S.node.room);
+    if (!z || game.hasZone(to) || !passagesHere(game, b).some((p) => p.id === to)) return;
+    game.addZone(to, await this.world.zone(z, () => this.maker.place(z, this.first)), z.seed, this.world.townsOf(z.seed));
+  }
+  /** Whoever comes somewhere for the first time may hear of others there too. */
+  arrived() { const { S } = this.game; if (!S.tales) this.begin(); }
   /** Whether others may come to hear of what is done here is for its player to say, at any time. */
-  async keepQuiet(isQuiet) { this.isQuiet = isQuiet; await this.world.tell(this.id, isQuiet ? [] : talesOf(this.game)); }
+  async keepQuiet(isQuiet) { this.isQuiet = isQuiet; await this.world.tell(this.id, isQuiet ? [] : this.tales()); }
+  /** Those of the place the player is in, and of the others as they were left. */
+  tales() { const { S } = this.game, left = new Set(Object.values(S.away ?? {}).map((z) => z.seed)); return [...talesOf(this.game), ...this.world.toldBy(this.id).filter((t) => t.seed !== S.seed && left.has(t.seed)).map(({ told, ...t }) => t)]; }
   /** What the list of stories says of this one. */
-  about() { const { S, story } = this.game; return { title: story.title, who: S.self.name, what: S.self.who, town: this.parts.recipe.kinds.town.name, day: Math.floor(S.min / 1440), turn: S.turn, last: Date.now() }; }
+  about() { const { S } = this.game, { story } = this.first; return { title: story.title, who: S.self.name, what: S.self.who, town: this.parts.recipe.kinds.town.name, day: Math.floor(S.min / 1440), turn: S.turn, last: Date.now() }; }
 
   async save() {
     await mkdir(this.home, { recursive: true });
     await writeWhole(join(this.home, "game.json"), JSON.stringify(this.game.toSave()));
     // The list can do without its few words; a move cannot be lost for them.
     await this.stories.note(this.id, this.about()).catch((error) => console.error(error));
-    try { await this.world.tell(this.id, this.isQuiet ? [] : talesOf(this.game)); } catch (error) { console.error(error); }
+    try { await this.world.tell(this.id, this.isQuiet ? [] : this.tales()); } catch (error) { console.error(error); }
   }
   /** What the game master was told and answered, one line a turn, for finding out why something was said. */
   async #keepLog() {
@@ -125,11 +143,11 @@ export class Table {
    */
   async writeNear() {
     if (this.isWriting || !this.hasTowns) return;
-    const g = this.game, { seed } = g.S, hex = townWanted(g, this.world.givenUp(seed));
+    const g = this.game, { seed } = g.S, hex = g.ground.closed ? null : townWanted(g, this.world.givenUp(seed));
     if (!hex) return;
     this.isWriting = true;
     try {
-      if (!(await this.world.write(this.parts, seed, hex, this.ask)) || this.isGone || this.world.isClosed || !(await this.#quiet())) return;
+      if (!(await this.world.write(this.parts, seed, hex, this.ask, zoneOf(g.S) === HOME_ZONE)) || this.isGone || this.world.isClosed || !(await this.#quiet())) return;
       const before = g.S;
       try { if (this.game !== g) return; g.S = structuredClone(before); writeIn(g); wakeTowns(g); const next = this.#show(); await this.save(); this.shown = next; } catch (error) { g.S = before; throw error; } finally { this.isBusy = false; }
     } catch (error) { this.world.givenUp(seed).add(hex); console.error(error); } finally { this.isWriting = false; }

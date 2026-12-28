@@ -122,7 +122,7 @@ Reply with ONLY JSON:
 "strong" lists the ids of the people who will not forget this turn as long as they live near the player: a promise, a quarrel, a kindness, an insult, a flirtation, a secret shared, a fright. Not for small talk or business; usually empty.
 ${g.made ? `"feat" is null, except in the rare turn, one in hundreds, in which the player really did something so far out of the ordinary that strangers would still tell of it in years, and somebody saw it: then it is what they did in under 15 words${g.say.code === DEFAULT ? "" : " and in the language of the story"}, with {name} for the player and nobody else named, such as "${g.say("feat.example", { name: "{name}" })}". Never for a fight, a theft, a killing or a broken lock, which code keeps by itself.
 ` : ""}"changes" lists only what really changed, in order; an empty list is common. Each is one of:
-open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now | allow (a guarded way), with "how": "talk" or "trick"
+open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now |${Object.values(s.ids).some((t) => t.cls === "passage") ? ' board (a passage, v), with "how": "pay", "bargain", "work" or "hide", when the player says they are taking it |' : ""} allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over${named(g)}
 reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
@@ -141,7 +141,7 @@ export function finish(g, s, answer) {
   // A place may have a direction in its name.
   const { region, kinds } = g.recipe, places = [region.name, ...(region.beyond ?? []), region.creek?.name, ...Object.values(kinds).map((k) => k.name)].filter(Boolean);
   if (g.reads.COMPASS.test(g.reads.fold(places.reduce((t, name) => t.replaceAll(name, "…"), raw)))) wrong.push("a compass direction was written out instead of a marker");
-  if (/\b[wpftcsegkrobqlmh]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
+  if (/\b[wpftcsegkrobqlmhv]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');
   if (changes !== undefined && !Array.isArray(changes)) wrong.push('"changes" must be a list');
   if (!Array.isArray(answer?.needs)) return { telling, wrong: [...wrong, '"needs" is missing'] };

@@ -15,6 +15,7 @@ import { factionsView, inBrief, insight } from "./standing.mjs";
 import { folkNear } from "./casts.mjs";
 import { selfView } from "./self.mjs";
 import { message } from "./words.mjs";
+import { passagesHere, zoneOf } from "./zones.mjs";
 
 const AROUND = 260;
 const round = (p) => p.map((v) => Math.round(v * 10) / 10);
@@ -27,7 +28,7 @@ export function region(g, hasTrail = true) {
   // Of a very long walk, only the nearer part is drawn.
   const walked = hasTrail ? [...g.S.wandered].sort((a, b) => far(middle(a), here) - far(middle(b), here)).slice(0, TRAIL) : [], trail = walked.map((id) => ground.plan(id)), outer = [...new Set(walked.flatMap((id) => [id, ...beside(id)]))].filter((id) => !ground.wild.isHome(id)).map((id) => ({ id, centre: middle(id), kind: ground.wild.kind(id) }));
   return {
-    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, closed: ground.closed, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
+    language: g.say.code, zone: zoneOf(g.S), names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, closed: ground.closed, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
     hexes: [...ground.hexes, ...outer].map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: ground.kindOf(h).name })),
     creek: { name: recipe.region.creek.name, lines: [...sketch.creek, ...trail.flatMap((h) => h.creek)].map((c) => ({ width: c.width, points: line(c.points) })) },
     lakes: trail.filter((h) => h.pool).map((h) => ({ at: h.pool.at, r: h.pool.r })), roads: [...sketch.paths, ...trail.flatMap((h) => h.paths)].map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
@@ -94,14 +95,14 @@ function plainWay(g, { note }, t) { const { of, place, gap } = note ?? {}; retur
 const waiting = (S) => (S.coming && !S.coming.hushed ? S.coming.who : null);
 
 /** Where the player spoke of going, as a question or a no. A story saved before there were languages has it in plain words. */
-const tripView = (trip) => (trip ? { building: trip.building, canGo: trip.canGo, words: trip.line ? message(...trip.line) : trip.words } : null);
+const tripView = (trip) => (trip ? { building: trip.building, ...(trip.passage ? { passage: trip.passage, how: trip.how } : {}), canGo: trip.canGo, words: trip.line ? message(...trip.line) : trip.words } : null);
 
 export function view(g) {
   const { S } = g, s = scene(g), w = g.weather();
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
-    seed: S.seed, wandered: S.wandered.length, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
+    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,

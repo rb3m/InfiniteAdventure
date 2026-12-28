@@ -14,6 +14,7 @@ import { callIt, improvise, isUnnamed, make, order, skillUsed } from "./making.m
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
 import { retold } from "./tales.mjs";
+import { passagesHere, termsOf } from "./zones.mjs";
 import { bank, buy, coinsIn, countIn, gain, limitIn, offerIn, pay, peaceOf, pence, priceOf, sell, settleTerms, sumsIn } from "./trade.mjs";
 
 const clampFeel = (n) => Math.max(-3, Math.min(3, n));
@@ -113,6 +114,14 @@ const RULES = {
     if (!opens) return undefined;
     addTo(S.unlocked, id);
     return t.piece ? openPiece(g, t.piece, opened) : undefined;
+  },
+  /** Going aboard is asked about, like every trip. The terms are the dice's. */
+  board: ({ g, s, t, c, S }) => {
+    if (t.cls !== "passage") return "board needs the id of a passage listed here";
+    const p = passagesHere(g, s.building).find((x) => x.id === t.to), how = c.how ?? "pay", { charm, might, guile } = s.rolls;
+    if (!p || !["pay", "bargain", "work", "hide"].includes(how)) return '"how" must be pay, bargain, work or hide';
+    if ((how === "bargain" && !charm.normal) || (how === "work" && !might.normal) || (how === "hide" && !guile.hard)) return "the dice say that nobody lets them aboard like that";
+    const terms = termsOf(p, how); S.trip = { passage: p.id, how, canGo: true, line: [`trip.${how}`, { by: g.shown(p.by), place: p.name, sum: pence(g, terms.fare), n: terms.hours }] };
   },
   teach: ({ g, t, c, words, list, once }) => {
     if (t.cls !== "lesson") return "teach needs the id of a lesson listed here";

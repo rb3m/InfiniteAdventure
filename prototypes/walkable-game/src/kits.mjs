@@ -6,7 +6,7 @@ import { DEFAULT, storyWords } from "./words.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 
 const HERE = new URL("../", import.meta.url), read = (path) => JSON.parse(readFileSync(new URL(path, HERE), "utf8"));
-const PIECES = ["kit", "land", "life", "words", "holding", "trade", "skills", "making", "wild", "folk", "look", "road"];
+const PIECES = ["kit", "land", "life", "words", "holding", "trade", "skills", "making", "wild", "folk", "look", "road", "passage"];
 /** What may come from a kit of its own: the ground and the weather, the houses with those who work in them, what is bought, found and made, what people wear, and what they and their towns are called. */
 export const PARTS = ["land", "houses", "goods", "clothes", "names"];
 export const kitNames = () => readdirSync(new URL("kits/", HERE), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
@@ -73,6 +73,7 @@ export function compose({ kit: base, mix = {}, also = [], ...own }) {
     wild: { ...land.wild, towns: names.wild.towns, ground: { ...land.wild.ground, town: houses.wild.ground.town } }, folk,
     look: { ...without(land.look, "street"), ...(houses.look.street ? { street: houses.look.street } : {}), buildings: union((k) => k.look.buildings), cloth: union((k) => k.look.cloth) }, things,
     // Who is met on the way are the houses' people and those whose clothes are worn; what is met is the land's.
+    ...(houses.passage && town.some((b) => b.kind === houses.passage.at) ? { passage: { at: houses.passage.at, by: houses.passage.by } } : {}),
     road: { folk: [...new Map([houses, clothes].flatMap((k) => k.road.folk).map((x) => [x.role, x])).values()], beasts: land.road.beasts },
   };
   parts.story.robbery = { ...parts.story.robbery, who: joined(...all.map((k) => k.words.robbers)) };

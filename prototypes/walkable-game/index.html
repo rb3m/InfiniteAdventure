@@ -1522,6 +1522,8 @@
       }
 
       function applyState(nextState, { scrollStory = true } = {}) {
+        // Another place has a map of its own.
+        if (regionData && nextState.zone !== regionData.zone) return void location.reload();
         const hasWandered = gameState && gameState.seed === nextState.seed && gameState.wandered !== nextState.wandered;
         gameState = nextState;
         // The map grows as the player walks into new land.
@@ -1566,7 +1568,7 @@
           arrivalPending = false;
           applyState(next, { scrollStory: true });
           if (next.self?.claim && window.confirm(t("self.ask", next.self.claim))) applyState(await apiPost("/become", next.self.claim));
-          else if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words));
+          else if (next.trip?.canGo) askToGo(next.trip.building, told(next.trip.words), next.trip.passage ? { to: next.trip.passage, how: next.trip.how } : null);
           else if (next.trip) showError(told(next.trip.words));
           retryPendingPortraits();
           if (!document.querySelector("dialog[open]")) {
@@ -1593,15 +1595,16 @@
       document.getElementById("language").parentElement.hidden = isMapOnly;
       const goDialog = document.getElementById("go-dialog");
       let goingTo = null;
-      function askToGo(building, words) {
-        goingTo = building;
+      let boarding = null;
+      function askToGo(building, words, passage = null) {
+        goingTo = building; boarding = passage;
         document.getElementById("go-words").textContent = words;
         goDialog.showModal();
       }
       document.getElementById("go-no").addEventListener("click", () => goDialog.close());
       document.getElementById("go-yes").addEventListener("click", () => {
         goDialog.close();
-        runMoveOrWait("/walk", { building: goingTo }, true);
+        if (boarding) runMoveOrWait("/board", boarding, true); else runMoveOrWait("/walk", { building: goingTo }, true);
       });
 
       /** Being taken somewhere needs a yes, and only works for places the player has been. */
@@ -1724,6 +1727,13 @@
             }
             btn.disabled = busy;
             btn.addEventListener("click", () => runMoveOrWait("/walk", { way: w.id }));
+            el.waysRow.append(btn);
+          }
+          for (const p of gameState.passages ?? []) {
+            const btn = make("button", "way-btn", told(p.words));
+            btn.type = "button";
+            btn.disabled = busy || !p.canPay;
+            btn.addEventListener("click", () => askToGo(null, told(p.words), { to: p.id, how: "pay" }));
             el.waysRow.append(btn);
           }
         }

@@ -27,7 +27,7 @@ export function toldIn(code, parts, made, left = null) {
   const texts = Object.assign({}, ...all.flatMap((b) => Object.values(b.texts ?? {}))), tell = (line) => texts[line] ?? (left?.add(line), line), list = (lines) => lines.map(tell);
   const patterns = Object.fromEntries(all.flatMap((b) => b.secret ?? []).map((s) => [s.name, s.words])), skill = (s) => { const name = tell(s.name); return { ...s, name, what: tell(s.what), ...(s.words ? { words: patterns[name] ?? s.words } : {}) }; };
   const { recipe, life, story, skills, making, wild, folk, trade, things } = parts;
-  const names = { ...common.names }, women = Object.assign({}, ...all.map((b) => b.women)), used = wordsIn([recipe, life, story, parts.holding, making, trade, folk, skills, parts.road, Object.keys(things.things)]);
+  const names = { ...common.names }, women = Object.assign({}, ...all.map((b) => b.women)), used = wordsIn([recipe, life, story, parts.holding, making, trade, folk, skills, parts.road, parts.passage, Object.keys(things.things)]);
   for (const b of all) for (const [group, words] of Object.entries(b.names ?? {})) {
     if (group === "colours" || b === common) continue;
     // Clothes come in every colour these people wear, and each is a name of its own.
@@ -49,9 +49,10 @@ export function toldIn(code, parts, made, left = null) {
 const drawnAs = (was, now) => ({ ...now, moves: Object.fromEntries(Object.entries(now.moves).map(([goal, steps]) => [goal, steps.map((s, i) => (was.moves[goal][i].mark ? { ...s, markAs: was.moves[goal][i].mark.replace(/\{\w+\}/g, "a sign") } : s))])), events: { ...now.events, brawlMarkAs: was.events.brawlMark } });
 const colourIn = (boxes, colour) => boxes.map((b) => b.names?.colours?.[colour]).find(Boolean);
 /** Every fixed name a world has that somebody may read. */
-export function namesOf({ road, recipe: r, life, story, holding, making, trade, folk, skills, things }) {
+export function namesOf({ road, passage, recipe: r, life, story, holding, making, trade, folk, skills, things }) {
   const kinds = Object.values(r.kinds), work = Object.values({ ...folk.trades, ...folk.outlying }), flat = (x) => [x ?? []].flat(3);
   return new Set([
+    ...(passage ? [passage.by] : []),
     ...(road ? [...road.folk.flatMap((x) => [x.role, ...x.wears, ...flat(x.arms)]), ...road.beasts.map((x) => x.name)] : []),
     ...["road", "path", "bridge", "footbridge"].map((k) => r.region[k].kind), ...kinds.flatMap((k) => [...k.buildings.flatMap((b) => [b.kind, ...b.rooms, ...flat(b.upper)]), ...k.open.flatMap((o) => [o.kind, ...o.holds])]), ...Object.keys(r.furniture), ...flat(Object.values(r.furniture)),
     ...r.cellar_rooms.flatMap((c) => [c.kind, ...c.furniture]), ...r.stairs, ...r.cellar_stairs, ...flat(Object.values(r.doors)), r.tunnel.kind, ...r.tunnel.mouth, ...r.hidden.map((h) => h.kind),

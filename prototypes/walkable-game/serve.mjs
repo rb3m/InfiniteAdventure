@@ -25,6 +25,7 @@ import { FIRST, readJson, Stories, writeWhole } from "./src/stories.mjs";
 import { MOVES, Table } from "./src/table.mjs";
 import { Usage } from "./src/usage.mjs";
 import { World } from "./src/worlds.mjs";
+import { passageFaults } from "./src/zones.mjs";
 import { roadFaults } from "./src/road.mjs";
 import { lookFaults, mixFaults, worldOf } from "./src/kits.mjs";
 import { folkFaults } from "./src/casts.mjs";
@@ -62,7 +63,7 @@ export function worldFaults(parts) {
   if (parts?.data !== undefined && !(isObject(parts.data) && [parts.data.people, parts.data.factions].every((l) => Array.isArray(l) && l.every((x) => isObject(x) && typeof x.name === "string")))) shapeless.push("data needs a list of people and a list of factions, each with a name; either list may be empty");
   if (shapeless.length) return shapeless;
   // Whatever else is out of shape is still said, and not thrown at whoever asked.
-  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...roadFaults(parts.road, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
+  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...passageFaults(parts.passage, parts), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...roadFaults(parts.road, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
 }
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD, seed = SEED) {
@@ -105,7 +106,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   async function readTable(person, id, fresh = null) {
     const parts = fresh ?? (id === FIRST ? ready ?? await content(world, seed) : await stories.world(id)), home = await stories.homeOf(id);
     const place = await once(worlds, home, () => World.open(home, given ?? new Painter(join(home, "portraits"), { style: parts.story.style, work: (prompt, to, from, by) => pictures.run(() => { usage.add(by, { pictures: 1 }); return paint(prompt, to, from); }, by) })));
-    const table = await Table.open({ id, home: stories.folderOf(id), parts, world: place, seed, stories, hasTowns, isQuiet: (await linkOf(id)).isQuiet, isShared: Boolean((await linkOf(id)).world), ask: askerFor(person), want: (one, number, isHurt) => place.painter.want(one, number, isHurt, person.id), moved: (name) => { if (telling === id) telemetry.update(table.shown.map, name); } });
+    const table = await Table.open({ id, home: stories.folderOf(id), parts, world: place, seed, stories, hasTowns, isQuiet: (await linkOf(id)).isQuiet, isShared: Boolean((await linkOf(id)).world), ask: askerFor(person), maker: makerFor(person), want: (one, number, isHurt) => place.painter.want(one, number, isHurt, person.id), moved: (name) => { if (telling === id) { telemetry.region = region(table.game); telemetry.update(table.shown.map, name); } } });
     return table;
   }
   async function tableOf(person, id) {
@@ -133,7 +134,6 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   // A companion program is told of the first administrator's story, and of nobody else's.
   const telemetry = new Telemetry(join(folder, "telemetry.json"), {}); let telling = null;
   function follow(table) { const isOther = telling !== null && telling !== table.id; telling = table.id; telemetry.region = region(table.game); telemetry.update(table.shown.map, isOther ? "/new" : null); }
-  const first = accounts ? accounts.first : ALONE; if (first) { const id = await currentOf(first); if (id) follow(await tableOf(first, id)); }
 
   const sweep = setInterval(async () => {
     for (const [id, coming] of tables) { const table = await coming.catch(() => null); if (table && id !== telling && table.isIdle(Date.now() - LEFT)) { table.isGone = true; tables.delete(id); } }
@@ -158,6 +158,9 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     try { const table = await readTable(person, id, whole); await table.keepFirst(); await stories.publish(id, whole); tables.set(id, Promise.resolve(table)); await choose(person, id); } catch (error) { tables.delete(id); await stories.drop(id).catch(() => {}); throw error; }
     return id;
   }
+
+  // Whatever the first administrator had open is open again.
+  const first = accounts ? accounts.first : ALONE; if (first) { const id = await currentOf(first); if (id) follow(await tableOf(first, id)); }
 
   /** What everybody may know of a shared world, and its maker of their own: never who hides what, or what was asked for. */
   const shownWorld = (person, { id, maker: by, isShared, made, ...seen }) => ({ ...seen, id, made, isShared: Boolean(isShared), isMine: by === person.id, by: accounts?.person(by)?.name ?? null });

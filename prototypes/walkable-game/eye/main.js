@@ -104,6 +104,8 @@ async function through(change) {
 
 let sky = "";
 function apply(s) {
+  // Another place has other land, other things and other names: the page is begun again there.
+  if (s.zone !== region.zone) { $("#black").classList.add("on"); return void location.reload(); }
   // What has been searched, or lies in a chest, does not change how the room looks; a raised lid does.
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
   const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark));
@@ -112,7 +114,7 @@ function apply(s) {
   if (now !== sky) { sky = now; weather.closed = region.closed && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
-  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
+  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
   text($("#where b"), capital(s.title)); text($("#where span"), t("day.time", { ...s.clock, part: t.label("part", s.clock.part) })); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
   showBusy();
 }
@@ -425,12 +427,18 @@ function renderTrip() {
   text(box.querySelector("p"), isClaim ? t("self.ask", claim) : told(trip?.words));
   for (const b of box.querySelectorAll("button")) { b.hidden = !isClaim && !trip?.canGo; text(b, t(isClaim ? (b.dataset.do === "go" ? "self.yes" : "self.no") : b.dataset.do === "go" ? "trip.yes" : "trip.no")); }
 }
+/** What leaves from the room the player is in. Paying is a button; for any other terms they have to talk. */
+function renderPassages() {
+  const box = $("#passages"), list = state.passages ?? []; box.hidden = !list.length;
+  box.replaceChildren(...(list.length ? [el("p", "bare", "", el("b", "", t("passage.title")))] : []), ...list.map((p) => { const b = el("button", "", t("passage.take")); b.disabled = !p.canPay; b.addEventListener("click", () => { b.blur(); act("/board", { to: p.id, how: "pay" }, { isTrip: true }); }); return el("p", "bare", "", `${told(p.words)} `, b); }));
+}
 const isAsked = () => !$("#trip").hidden && Boolean(state.self.claim || state.trip?.canGo) && !isBusy;
 function answerTrip(isYes) {
   if (!isAsked()) return;
   const { trip, self: { claim } } = state; answered = state.turn; renderTrip();
   if (claim) { if (isYes) act("/become", claim); return; }
-  const { building } = trip;
+  const { building, passage, how } = trip;
+  if (isYes && passage) return void act("/board", { to: passage, how }, { isTrip: true });
   if (isYes) act("/walk", { building }, { isTrip: true });
 }
 
