@@ -225,10 +225,12 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   };
   /** What the administrator is told when somebody has used a great deal. */
   const noticeFor = (person) => { const n = person.isAdmin && accounts ? usage.notice() : null; return n && { day: n.day, who: n.who.map((w) => ({ name: accounts.person(w.id)?.name ?? "?", calls: w.calls })) }; };
+  /** When everything was last copied, where that is done, and whether it got to the second disk: { at, isLate, second }. See ops/backup.mjs. */
+  async function lastCopy() { const kept = await readJson(join(dirname(folder), "backup.json")).catch(() => null), at = Date.parse(kept?.at); return Number.isFinite(at) ? { at, isLate: Date.now() - at > 2 * 86_400_000, second: kept.second === true } : null; }
   /** Everybody, with their stories by title and what they used: never a word of what is told in them. */
   async function household() {
     const all = await stories.all(), hasFirst = await stories.hasFirst();
-    return { most: usage.most, people: accounts.people.map((p) => ({ id: p.id, name: p.name, isFirst: p.isFirst, isShut: p.isShut, used: usage.of(p.id), stories: all.filter((s) => (s.id !== FIRST || hasFirst) && (s.owner ?? firstId()) === p.id).map(({ title, last }) => ({ title: title ?? null, last: last ?? null })) })) };
+    return { most: usage.most, backup: await lastCopy(), people: accounts.people.map((p) => ({ id: p.id, name: p.name, isFirst: p.isFirst, isShut: p.isShut, used: usage.of(p.id), stories: all.filter((s) => (s.id !== FIRST || hasFirst) && (s.owner ?? firstId()) === p.id).map(({ title, last }) => ({ title: title ?? null, last: last ?? null })) })) };
   }
 
   // --- Requests -----------------------------------------------------------------------------------------------------------

@@ -7,6 +7,8 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { symlinkSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { Accounts } from "../src/accounts.mjs";
+import { makeServer } from "../serve.mjs";
 import { backUp as here, copies, restore, sendAbroad, wrongWith } from "../ops/backup.mjs";
 
 /** Both copies, as the daily one makes them, but in one program. */
@@ -50,4 +52,17 @@ test("a copy is put back from either disk, and what was there is kept", async ()
     x.put("stories/s1/game.json", { S: { turn: 60 } }); rmSync(join(x.root, "backups", name), { recursive: true }); await assert.rejects(restore(x.saves, name, { second: x.second, now: at(3), isFree: async () => false }), /running/); assert.equal(x.turn(), 60); await restore(x.saves, name, { second: x.second, now: at(3) }); assert.equal(x.turn(), 7); assert.ok(!existsSync(join(x.saves, "first-door.txt")) && !existsSync(join(x.saves, "sessions.json")), "no way in is left lying on the other disk"); assert.equal(statSync(join(x.saves, "accounts.json")).mode & 0o077, 0); assert.equal(readdirSync(x.root).filter((n) => /before/.test(n)).length, 2);
     for (const bad of ["20270109-0430Z", "../saves", "", "mine"]) await assert.rejects(restore(x.saves, bad, { second: x.second })); assert.equal(x.turn(), 7);
   } finally { x.end(); }
+});
+
+test("an empty server has a door and nothing else, says that it is up, tells its administrator of the last copy, and ends when it is told to", async () => {
+  const root = mkdtempSync(join(tmpdir(), "server-")), folder = join(root, "saves"); mkdirSync(folder); try {
+    const port = 6896, s = await makeServer({ folder, port, hosts: ["game.example.test:8445"], accounts: await Accounts.open(folder), ask: async () => { throw new Error("nothing asks here"); }, painter: { want() {}, file: () => "/nowhere" } }); await new Promise((done) => { s.listen(port, "127.0.0.1", done); });
+    const at = `http://localhost:${port}`, link = readFileSync(join(folder, "first-door.txt"), "utf8").trim(); assert.match(link, /^https:\/\/game\.example\.test:8445\/door#join=/, "the link is one that works from outside"); assert.deepEqual(await (await fetch(`${at}/health`)).json(), { ok: true });
+    for (const p of ["/stories.json", "/house.json", "/state"]) assert.equal((await fetch(at + p)).status, 401);
+    const joined = await fetch(`${at}/door/join`, { method: "POST", headers: { origin: at, "content-type": "application/json" }, body: JSON.stringify({ token: link.split("=").at(-1), name: "Tester", password: "only for this test" }) }), headers = { cookie: joined.headers.get("set-cookie").split(";")[0] }, get = async (p) => (await fetch(at + p, { headers })).json();
+    assert.deepEqual(await get("/stories.json"), []); assert.deepEqual(await get("/worlds.json"), []); assert.equal((await get("/house.json")).backup, null);
+    const note = async (days, second) => { writeFileSync(join(root, "backup.json"), JSON.stringify({ name: "x", at: new Date(Date.now() - days * 86_400_000).toISOString(), second, why: "/Volumes/Secret" })); const { backup } = await get("/house.json"); assert.deepEqual(Object.keys(backup), ["at", "isLate", "second"]); return [backup.isLate, backup.second]; };
+    assert.deepEqual([await note(0, true), await note(1, false), await note(3, true)], [[false, true], [false, false], [true, true]]);
+    await s.finish(); await assert.rejects(fetch(`${at}/health`));
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

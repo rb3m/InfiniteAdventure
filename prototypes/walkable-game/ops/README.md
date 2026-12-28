@@ -29,6 +29,11 @@ Then open the link in `saves/first-door.txt` there, which makes the administrato
 | Logs | `~/Library/Logs/WalkableGame/{game,backup}.log` |
 | Agents | `com.example.walkablegame` and `com.example.walkablegame.backup`, which runs at 04:30 by the server's clock |
 
+## The second disk needs a yes, once
+
+macOS asks on the Mac's own screen before a program may use another disk, and until somebody answers, copies stay on the server's disk alone. **The Players page says so.** While looking at
+its screen (Screen Sharing will do), run the second command below and choose **Allow**. A new version of `node` is a new program to macOS, so it may ask again after one.
+
 ## Copies, and putting one back
 
 On the server, with `G=~/Applications/WalkableGame/current/prototypes/walkable-game/ops` and `L=com.example.walkablegame`:

@@ -22,6 +22,7 @@ form { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
 <div class="note" id="link" hidden style="margin-top:16px"><span id="link-how"></span><input id="link-words" readonly><button id="copy" data-t="house.copy"></button></div>
 <div class="wide"><table><thead><tr><th data-t="house.person"></th><th data-t="house.today"></th><th data-t="house.week"></th><th data-t="house.all"></th><th data-t="house.stories"></th><th></th></tr></thead><tbody id="people"></tbody></table></div>
 <p class="how" data-t="house.calls-how"></p>
+<p id="backup" class="how" hidden></p>
 <form id="limit"><label for="most" data-t="house.most"></label><input id="most" type="number" min="1" max="100000" required><button data-t="house.keep"></button></form>
 </main>
 <script type="module" src="/eye/house.js"></script>

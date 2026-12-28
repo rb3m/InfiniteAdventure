@@ -11,8 +11,9 @@ function give(link, how) { $("#link-how").textContent = how; $("#link-words").va
 const when = (ms) => new Intl.DateTimeFormat(language(), { dateStyle: "medium" }).format(ms), used = (u) => el("td", { textContent: t("house.used", { calls: u.calls, pictures: u.pictures }) });
 
 async function show() {
-  const { people, most } = await ask("/house.json"), notice = noticed((await ask("/me.json")).notice);
+  const { people, most, backup } = await ask("/house.json"), notice = noticed((await ask("/me.json")).notice);
   $("#notice").hidden = !notice; $("#notice-words").textContent = notice ?? ""; $("#most").value = most;
+  $("#backup").hidden = !backup; if (backup) { $("#backup").textContent = t(backup.isLate ? "house.backup-late" : backup.second ? "house.backup-both" : "house.backup-one", { when: when(backup.at) }); $("#backup").className = backup.isLate || !backup.second ? "note" : "how"; }
   $("#people").replaceChildren(...people.map((p) => el("tr", {}, el("th", { textContent: p.isShut ? `${p.name} ${t("house.is-shut")}` : p.name }), used(p.used.today), used(p.used.week), used(p.used.all),
     el("td", {}, p.stories.length ? el("ul", {}, ...p.stories.map((s) => el("li", { textContent: s.last ? t("house.played", { title: s.title ?? t("tales.first"), when: when(s.last) }) : s.title ?? t("tales.first") }))) : t("house.none")),
     el("td", {}, button("house.reset", async () => { const { link } = await ask("/house/reset", { id: p.id }); give(link, t("house.reset-how", { name: p.name })); }), !p.isFirst && button(p.isShut ? "house.unshut" : "house.shut", async () => { await ask("/house/shut", { id: p.id, isShut: !p.isShut }); await show(); })))));
