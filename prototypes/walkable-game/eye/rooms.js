@@ -11,7 +11,8 @@ const FLAME = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.05, 0.
 export class Room {
   constructor(scene, land, look) { Object.assign(this, { scene, land, look, group: null }); this.lamps = Array.from({ length: SLOTS }, () => { const l = new THREE.PointLight("#ffc890", 0, 12, 1.6); l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.004; scene.add(l); return l; }); this.fill = new THREE.HemisphereLight("#fff", "#7a6248", 1); scene.add(this.fill); }
 
-  build(r, isDark) {
+  /** Where the sun never rises, lamps are lit in every room for as long as people are up, and the game master is told so. */
+  build(r, isDark, isLamplit = false) {
     this.clear(); this.isPlain = this.look.buildings[r.building]?.door === "plain";
     const { rect } = r, style = this.look.buildings[r.building], isCellar = r.floor === "c", b = new Batch((n) => this.land.surface(n)), wall = isCellar ? ["ashlar", tint("#8f897c", 1.1)] : [style.wall, tint(style.wallTint, 1.3)], rng = random(r.id), cx = rect.x + rect.w / 2, cz = rect.y + rect.d / 2, lights = [];
     b.at(cx, 0, cz);
@@ -36,7 +37,7 @@ export class Room {
     this.fires = lights; this.isLit = !isDark && !isCellar;
     lights.forEach((l) => { const f = new THREE.Mesh(new THREE.ConeGeometry(l.power > 4 ? 0.13 : 0.025, l.power > 4 ? 0.38 : 0.08, 7), FLAME); f.position.set(l.x, l.y, l.z); this.group.add(f); l.fire = f; });
     this.lamps.forEach((l, i) => { const f = lights[i]; l.userData.power = f ? f.power * 1.05 : 0; if (f) l.position.set(f.x, f.y + 0.25, f.z + 0.12); });
-    this.fill.intensity = this.isLit ? 2.6 : 0.55; this.fill.color.set(this.isLit ? "#e4e8e6" : "#8090b0");
+    const isLampy = isLamplit && !isCellar; this.fill.intensity = this.isLit ? 2.6 : isLampy ? 1.7 : 0.55; this.fill.color.set(this.isLit ? "#e4e8e6" : isLampy ? "#ffd9a4" : "#8090b0");
     this.rect = rect;
   }
 

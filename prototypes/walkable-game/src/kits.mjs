@@ -36,15 +36,16 @@ const workOf = (k) => ({ ...k.folk.trades, ...k.folk.outlying });
 /**
  * All the parts of a world. `world` is { kit, mix, also, ...its own }: `mix` says which part comes from which other kit, and
  * `also` names houses from elsewhere to stand in the first town and every other. Whatever a part needs from its own kit comes with it.
+ * With `isDark` the sun never rises, which is nothing to a place under a roof.
  */
-export function compose({ kit: base, mix = {}, also = [], ...own }) {
+export function compose({ kit: base, mix = {}, also = [], isDark = false, ...own }) {
   const from = Object.fromEntries(PARTS.map((p) => [p, kit(mix[p] ?? base)])), { land, houses, goods, clothes, names } = from, guests = [...new Set(also)].map((kind) => [kind, kitNames().map(kit).find((k) => k.land.kinds.town.buildings.some((b) => b.kind === kind))]);
   // One of each kit in play, the houses' own first, so that where two have a word for something the houses' is the one that counts.
   const all = [...new Set([houses, ...guests.map(([, k]) => k), kit(base), land, goods, clothes, names])], union = (get) => Object.assign({}, ...[...all].reverse().map(get)), lead = [houses, ...all.filter((k) => k !== houses)];
   const town = [...houses.land.kinds.town.buildings, ...guests.filter(([kind]) => !houses.land.kinds.town.buildings.some((b) => b.kind === kind)).map(([kind, k]) => k.land.kinds.town.buildings.find((b) => b.kind === kind))];
   const recipe = {
     ...houses.land,
-    region: { ...without(houses.land.region, "closed"), ...(land.land.region.closed ? { closed: land.land.region.closed } : {}), creek: land.land.region.creek, road: land.land.region.road, path: land.land.region.path },
+    region: { ...without(houses.land.region, "closed"), ...(land.land.region.closed ? { closed: land.land.region.closed } : isDark ? { isDark: true } : {}), creek: land.land.region.creek, road: land.land.region.road, path: land.land.region.path },
     kinds: Object.fromEntries(Object.entries(houses.land.kinds).map(([k, v]) => { const g = land.land.kinds[k]; return [k, { ...g, buildings: k === "town" ? town : v.buildings, open: k === "town" ? v.open : g.open, look: k === "town" ? v.look : g.look }]; })),
     furniture: union((k) => k.land.furniture), hidden: goods.land.hidden,
   };
@@ -60,9 +61,9 @@ export function compose({ kit: base, mix = {}, also = [], ...own }) {
   const firstOf = new Map(lead.flatMap((k) => [...Object.values(k.skills.taught), ...k.skills.secret]).reverse().map((s) => [s.name, s])), taught = Object.fromEntries(Object.entries(union((k) => k.skills.taught)).filter(([role]) => roles.has(role)).map(([role, s]) => [role, firstOf.get(s.name)]));
   const secret = houses.skills.secret, learned = new Set([...Object.values(taught), ...secret].map((s) => s.name)), places = union((k) => k.making.places), furnished = Object.values(recipe.furniture).flat(), hasPlace = (at) => !at || furnishedHas(recipe, places[at], furnished);
   const recipes = goods.making.recipes.filter((r) => hasPlace(r.at)).flatMap((r) => (!r.skill || learned.has(r.skill) ? [r] : r.isTrade ? [] : [without(r, "skill")]));
-  const things = library();
+  const things = library(), night = isDark && !land.land.region.closed ? read("data/night.json") : null, wide = houses.passage?.wide;
   const parts = {
-    recipe, life: { loose: { indoors: goods.life.loose.indoors, outdoors: land.life.loose.outdoors }, weather: land.life.weather, player: {} },
+    recipe, life: { loose: { indoors: goods.life.loose.indoors, outdoors: land.life.loose.outdoors }, weather: night?.weather ?? land.life.weather, player: {} },
     story: {
       ...read("kits/words.json"), ...without(houses.words, "robbers"), home: houses.words.home, money: goods.words.money, style: kit(base).words.style, stats: kit(base).words.stats,
       folk: { strong: joined(...all.map((k) => k.words.folk.strong)), frail: joined(...all.map((k) => k.words.folk.frail)) || undefined, roving: joined(...all.map((k) => k.words.folk.roving)), arms: only(union((k) => k.words.folk.arms), roles), sent: goods.words.folk.sent },
@@ -74,7 +75,7 @@ export function compose({ kit: base, mix = {}, also = [], ...own }) {
     look: { ...without(land.look, "street"), ...(houses.look.street ? { street: houses.look.street } : {}), buildings: union((k) => k.look.buildings), cloth: union((k) => k.look.cloth) }, things,
     // Who is met on the way are the houses' people and those whose clothes are worn; what is met is the land's.
     ...(houses.passage && town.some((b) => b.kind === houses.passage.at) ? { passage: { at: houses.passage.at, by: houses.passage.by } } : {}),
-    ...(houses.passage?.wide ? { wideWords: read("data/wides.json")[houses.passage.wide] } : {}),
+    ...(wide ? { wideWords: { ...read("data/wides.json")[wide], ...(night && wide !== "dark" ? { weather: night.crossing } : {}) } } : {}),
     road: { folk: [...new Map([houses, clothes].flatMap((k) => k.road.folk).map((x) => [x.role, x])).values()], beasts: land.road.beasts },
   };
   parts.story.robbery = { ...parts.story.robbery, who: joined(...all.map((k) => k.words.robbers)) };

@@ -1,0 +1,14 @@
+{
+ "weather": [
+  { "sky": "The sky is black and clear, and full of stars.", "feel": "The cold comes straight down, and every sound carries." },
+  { "sky": "A pale moon stands behind thin cloud, with a ring round it.", "feel": "The air is still, and breath hangs in it." },
+  { "sky": "Low cloud hides the stars, and takes a dull glow from whatever is lit below.", "feel": "Damp settles on every sleeve." },
+  { "sky": "The moon comes and goes between torn clouds.", "feel": "A restless wind tries every shutter and goes on." },
+  { "sky": "Fog lies over everything, and each light has a ring of its own.", "feel": "It is cold and wet on the face, and sounds come from the wrong side." }
+ ],
+ "crossing": [
+  ["Low cloud, and no telling it from the land.", "The dark is the same on every side."],
+  ["More stars than there is room for.", "The air is clean and cold, and one can see a good way by them."],
+  ["The stars go out from one side to the other.", "The wind gets up, and what it brings can be heard and not seen."]
+ ]
+}

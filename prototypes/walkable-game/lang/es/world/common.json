@@ -1,4 +1,22 @@
 {
+ "texts": { "night": {
+  "The sky is black and clear, and full of stars.": "El cielo está negro y despejado, lleno de estrellas.",
+  "The cold comes straight down, and every sound carries.": "El frío cae a plomo y cualquier ruido llega lejos.",
+  "A pale moon stands behind thin cloud, with a ring round it.": "Una luna pálida asoma tras una nube delgada, con un cerco alrededor.",
+  "The air is still, and breath hangs in it.": "No se mueve el aire y el aliento se queda flotando.",
+  "Low cloud hides the stars, and takes a dull glow from whatever is lit below.": "Las nubes bajas tapan las estrellas y toman un brillo opaco de lo que hay encendido abajo.",
+  "Damp settles on every sleeve.": "La humedad se asienta en las mangas.",
+  "The moon comes and goes between torn clouds.": "La luna aparece y desaparece entre nubes rotas.",
+  "A restless wind tries every shutter and goes on.": "Un viento inquieto prueba cada postigo y sigue de largo.",
+  "Fog lies over everything, and each light has a ring of its own.": "La niebla lo cubre todo y cada luz tiene su propio cerco.",
+  "It is cold and wet on the face, and sounds come from the wrong side.": "Se siente fría y mojada en la cara, y los ruidos llegan del lado equivocado.",
+  "Low cloud, and no telling it from the land.": "Nubes bajas que no se distinguen de la tierra.",
+  "The dark is the same on every side.": "La oscuridad es igual por todos lados.",
+  "More stars than there is room for.": "Más estrellas de las que caben.",
+  "The air is clean and cold, and one can see a good way by them.": "El aire es limpio y frío, y con su luz se alcanza a ver lejos.",
+  "The stars go out from one side to the other.": "Las estrellas se apagan de un lado al otro.",
+  "The wind gets up, and what it brings can be heard and not seen.": "Se levanta el viento, y lo que trae se oye pero no se ve."
+ } },
  "names": {
   "tree": "un árbol", "trees": "unos árboles", "thicket": "un matorral", "thickets": "unos matorrales", "rock": "una roca", "rocks": "unas rocas",
   "walled yard": "un patio con muros", "door key": "una llave de puerta", "sealed letter": "una carta sellada", "a sealed letter for {to}": "una carta sellada para {to}",

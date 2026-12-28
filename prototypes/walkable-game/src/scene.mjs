@@ -25,11 +25,16 @@ const HURT = ["", "has a bandaged head from a recent blow", "badly hurt and in b
 export const WOUNDS = ["unhurt", "hurt", "badly hurt", "down"];
 const FEEL = { "-3": "hates the player", "-2": "is hostile to the player", "-1": "is cool towards the player", 0: "has no opinion of the player", 1: "is friendly to the player", 2: "trusts the player", 3: "would do a lot for the player" };
 
-export const isDark = (min) => { const h = hourOf(min); return h < 6.5 || h >= 19.5; };
-export function clock(min) {
+/** The hours of the night, when most people sleep, whatever the sky is like. */
+export const isLate = (min) => { const h = hourOf(min); return h < 6.5 || h >= 19.5; };
+/** Whether the sun never rises where the player is. It makes no difference under a roof. */
+export const isEverDark = ({ recipe: { region }, ground }) => Boolean(region.isDark) && (!ground.closed || Boolean(ground.closed.isAfloat));
+export const isDark = (g, min = g.S.min) => isLate(min) || isEverDark(g);
+/** The time of day. Where it is always dark, lamps are lit indoors for as long as people are up. */
+export function clock(min, g = null) {
   const h = Math.floor(hourOf(min)), m = Math.floor(min % 60);
   const part = h < 5 ? "night" : h < 8 ? "early morning" : h < 12 ? "morning" : h < 14 ? "midday" : h < 18 ? "afternoon" : h < 22 ? "evening" : "night";
-  return { day: Math.floor(min / DAY), time: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, part, dark: isDark(min) };
+  return { day: Math.floor(min / DAY), time: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, part, dark: g ? isDark(g, min) : isLate(min), ...(g && isEverDark(g) ? { isLamplit: !isLate(min) } : {}) };
 }
 /** What anybody can see of a stranger. */
 export const strangerWords = (g, p) => (p.beast ? g.named(p.kind) === p.kind ? withArticle(p.kind) : g.named(p.kind) : g.say(`stranger.${p.sex}.${p.age}`, { coat: g.named(p.wears[0]) }));
@@ -55,7 +60,7 @@ export function scene(g, words = "") {
   const { S } = g;
   const s = {
     words, ids: {}, where: {}, about: "", title: "", things: [], ways: [], people: [], loose: [], stored: [], carried: [], offered: [], news: [], secrets: [], keeps: [], known: [], lines: [], factions: [],
-    water: null, indoors: Boolean(S.node.room), isDark: isDark(S.min), ...throwDice(g),
+    water: null, indoors: Boolean(S.node.room), isDark: isDark(g), ...throwDice(g),
   };
   s.put = (letter, thing) => { let n = 1; while (s.ids[letter + n]) n++; const id = letter + n; s.ids[id] = thing; if (thing.where) s.where[id] = thing.where; return id; };
   for (const name of presentAt(g, S.node)) s.people.push(s.put("p", { cls: "person", name }));
@@ -344,9 +349,9 @@ function crossingLines(g, s) {
 
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
-  const { S } = g, c = clock(S.min), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
+  const { S } = g, c = clock(S.min, g), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
   return [
-    `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
+    `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${isEverDark(g) ? `. The sun never rises in this world: the sky is ${s.indoors ? "dark outside" : "dark now"} as it always is, and day and night are only what the clock says${s.indoors && c.isLamplit ? ". The lamps are lit in here" : ""}` : c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
     list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before)`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),

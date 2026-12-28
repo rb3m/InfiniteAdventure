@@ -164,6 +164,8 @@ magic, the game asks once: *is it real, for you alone, or is it only what you sa
 
 Code holds to what is real, and the people in the world to what they believe. The same goes for ghosts, gods, curses and machines that think.
 
+**A world may be always dark** *(built 2026-12-28)*. Asked for eternal night, the model used to choose land under the ground, the only dark land there was. Now any open land can have no sunrise: by the player's choice, or because their idea says so. There are stars and a moon, lamps burn, and weather of its own replaces the land's, which speaks of the sun. The clock goes on as before, so people still work by day and robbers still wait for the night. Indoors the lamps are lit for as long as people are up, and the game master is told all of it. It makes no difference under a roof.
+
 **As built (2026-12-27):** six steps on a page of their own, `/stories`. The language of a new story is English for now, and the setting is open land, so neither is asked. The 20 points and the skills
 are chosen when the story opens, as before. The game master is asked once for the world, once more for its kits if the idea is in the player's own words, and once for the player if they said who they are; each is
 asked again once if the answer will not do. **Without the game master** there is a world too: plain folk and no quarrels. What is lost, who wants what and who belongs to whom is never shown beforehand.

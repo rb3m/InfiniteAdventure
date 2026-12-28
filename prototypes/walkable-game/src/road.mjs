@@ -6,7 +6,7 @@ import { castsOf, IN_TOWN } from "./casts.mjs";
 import { squareUp } from "./fight.mjs";
 import { far, PACE } from "./ground.mjs";
 import { isAlong, mates } from "./party.mjs";
-import { isDark, strangerWords } from "./scene.mjs";
+import { isDark, isLate, strangerWords } from "./scene.mjs";
 import { presentAt, whereIs } from "./people.mjs";
 
 const HOUR = 60;
@@ -38,7 +38,7 @@ function riskAt(g, at) {
   const { ground } = g;
   if (ground.hexAt(at).kind === "town" || castsOf(g).all.some((c) => far(c.centre, at) < IN_TOWN) || ground.around(at).buildings.some((b) => far(b.at, at) < 40)) return 0;
   const isOnRoad = ground.waysOn(at).length > 0;
-  return (isOnRoad ? ROAD : WILDS) * (isDark(g.S.min) ? NIGHT : 1);
+  return (isOnRoad ? ROAD : WILDS) * (isLate(g.S.min) ? NIGHT : 1);
 }
 const isBusy = ({ foe, coming, sent, road, wounds }) => Boolean(foe || (coming && !coming.hushed) || sent || road?.now || wounds >= 2);
 
@@ -74,7 +74,7 @@ function placeFor(g, from, to) {
   const { ground } = g, head = Math.atan2(to[1] - from[1], to[0] - from[0]);
   // There is only so much deck.
   if (ground.closed?.isAfloat) for (let k = 0; k < 16; k++) { const q = [from[0] + Math.cos(head + k * 0.4) * 2.4, from[1] + Math.sin(head + k * 0.4) * 2.4]; if (ground.isClear(q)) return q; }
-  for (const d of ground.closed ? SEEN.halls : SEEN[isDark(g.S.min) ? "dark" : "light"]) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
+  for (const d of ground.closed ? SEEN.halls : SEEN[isDark(g) ? "dark" : "light"]) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
     const q = [from[0] + Math.cos(head + off) * d, from[1] + Math.sin(head + off) * d];
     if (ground.isInRegion(q) && ground.isClear(q) && !ground.isCutOff(from, q) && ground.heights.sees(from, q, 1.6)) return q;
   }
@@ -83,7 +83,7 @@ function placeFor(g, from, to) {
 
 /** Who or what it is, by the seed: somebody with a trade, or a beast. */
 function madeUp(g, n) {
-  const { S, road, folk } = g, dial = dialOf(g), rng = random(S.seed, "road folk", n), hour = isDark(S.min) ? "dark" : "light", fit = (list) => list.filter((x) => !x.when || x.when === hour), isHostile = rng() < fightShare(dial) && dial > 0;
+  const { S, road, folk } = g, dial = dialOf(g), rng = random(S.seed, "road folk", n), hour = isDark(g) ? "dark" : "light", fit = (list) => list.filter((x) => !x.when || x.when === hour), isHostile = rng() < fightShare(dial) && dial > 0;
   const beasts = fit(road.beasts), people = fit(road.folk).filter((x) => isHostile || x.takes !== "all"), isBeast = beasts.length && (!people.length || rng() < 0.3), one = rng.pick(isBeast ? beasts : people), no = NUMBERS + n;
   if (isBeast) return { isHostile, p: { name: g.say.form("the", g.named(one.name)), beast: one.shape, kind: one.name, role: one.name, mettle: one.mettle, doing: one.doing, sex: "man", age: "middle", wears: [], manner: "", wants: "", gait: "", isRoad: true, no } };
   const sex = rng.pick(["man", "woman"]), free = (list) => { const l = rng.shuffle(list); return l; }, colour = rng.pick(Object.keys(folk.colours)), taken = new Set([...Object.keys(S.people), S.self.name].map((x) => x.toLowerCase())), last = free(folk.surnames);
@@ -124,7 +124,7 @@ export function tend(g) {
   if (!w || one.hurt >= 3 || gap > GONE || (isOver && (isAlong(S, now.who) || gap > SPEAKS * 2 || !presentAt(g, S.node).includes(now.who)))) { end(g); return; }
   if (now.isMet || !S.node.at || S.foe || S.coming) return;
   const isBeast = Boolean(g.person(now.who).beast);
-  if (gap > (now.isHostile ? COMES[isDark(S.min) ? "dark" : "light"] : SPEAKS) || !g.ground.heights.sees(at, w.at, 1.6)) return;
+  if (gap > (now.isHostile ? COMES[isDark(g) ? "dark" : "light"] : SPEAKS) || !g.ground.heights.sees(at, w.at, 1.6)) return;
   // Whoever means harm comes the rest of the way. A beast that means none is let be, or not, as the player likes.
   const near = now.isHostile && gap > 3 ? g.ground.settle([at[0] + ((w.at[0] - at[0]) / gap) * 2.5, at[1] + ((w.at[1] - at[1]) / gap) * 2.5]) : w.at;
   one.post = { node: { at: near }, until: S.min + HOUR };

@@ -108,11 +108,11 @@ function apply(s) {
   if (s.zone !== region.zone) { $("#black").classList.add("on"); return void location.reload(); }
   // What has been searched, or lies in a chest, does not change how the room looks; a raised lid does.
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
-  const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark));
+  const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark || s.clock.isLamplit !== state.clock.isLamplit));
   state = s;
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
-  if (now !== sky) { sky = now; weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
-  if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark); else room.clear(); }
+  if (now !== sky) { sky = now; weather.isEver = Boolean(region.isDark); weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
+  if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark, s.clock.isLamplit); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
   land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderTrek(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
   text($("#where b"), capital(s.title)); text($("#where span"), t("day.time", { ...s.clock, part: t.label("part", s.clock.part) })); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
@@ -812,7 +812,7 @@ function frame(now) {
   if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open && !selfSheet.open) move(dt);
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
-  const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || state.clock.dark : weather.isDark;
+  const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
   lantern[isIn ? 1 : 0].intensity = (isDim && state.carried.some((c) => /lantern/.test(c))) || (!isIn && look.closed?.isUnlit) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
   else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }

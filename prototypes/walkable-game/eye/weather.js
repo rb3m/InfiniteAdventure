@@ -10,19 +10,24 @@ const HOURS = [
   [20, "#3c3d50", "#1a2032", "#8c98c4", 0.4, 0.42, 0.016, 1.4], [24, "#141a26", "#070a12", "#7f95c0", 0.3, 0.32, 0.016, 1.5],
 ];
 
+// Where the sun never rises. The moon is high by day and low by night, which is all the difference there is.
+const NIGHTS = [[0, "#141a26", "#070a12", "#7f95c0", 0.3, 0.32, 0.014, 1.5], [12, "#26304a", "#0d1322", "#a3b6e0", 0.75, 0.55, 0.011, 1.5], [24, "#141a26", "#070a12", "#7f95c0", 0.3, 0.32, 0.014, 1.5]];
+
 export class Weather {
   constructor(scene, renderer) {
     Object.assign(this, { scene, renderer });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { low: { value: new THREE.Color() }, high: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, way: { value: new THREE.Vector3() }, t: { value: 0 } },
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { low: { value: new THREE.Color() }, high: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, way: { value: new THREE.Vector3() }, t: { value: 0 }, stars: { value: 0 } },
       vertexShader: "varying vec3 d; void main() { d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `varying vec3 d; uniform vec3 low, high, sun, way; uniform float t;
+      fragmentShader: `varying vec3 d; uniform vec3 low, high, sun, way; uniform float t, stars;
         float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main() { vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 c = mix(low, high, smoothstep(0.02, 0.6, up));
           vec2 p = v.xz / (up + 0.22) * 1.6 + t * 0.004; float cloud = n(p) * 0.5 + n(p * 2.1) * 0.3 + n(p * 4.3) * 0.2;
           c = mix(c, mix(low * 0.72, low * 1.12, n(p * 1.7 + 3.0)), smoothstep(0.38, 0.75, cloud) * smoothstep(0.03, 0.3, up) * 0.75);
-          c += sun * pow(max(dot(v, way), 0.0), 9.0) * 0.16; gl_FragColor = vec4(c, 1.0);
+          c += sun * pow(max(dot(v, way), 0.0), 9.0) * 0.16;
+          if (stars > 0.0) { vec2 s = v.xz / (1.0 + up) * 90.0, at = fract(s) - 0.5; float one = h(floor(s)); c += vec3(0.8, 0.88, 1.0) * stars * step(0.93, one) * smoothstep(0.16, 0.02, length(at)) * (0.35 + 0.65 * fract(one * 91.0)) * smoothstep(0.08, 0.3, up) * (1.0 - smoothstep(0.35, 0.6, cloud)); c += vec3(0.9, 0.93, 1.0) * stars * smoothstep(0.99935, 0.9995, dot(v, way)); }
+          gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -50,17 +55,17 @@ export class Weather {
 
   set(hour, words) {
     if (this.closed) return this.#lamps(hour, this.closed);
-    const i = HOURS.findIndex((h) => h[0] > hour), b = HOURS[i < 0 ? HOURS.length - 1 : i], a = HOURS[(i < 0 ? HOURS.length - 1 : i) - 1], t = (hour - a[0]) / (b[0] - a[0]), num = (k) => a[k] + (b[k] - a[k]) * t;
-    const isWet = /drizzle|rain|mist/i.test(words), isFoggy = /fog/i.test(words), low = mix(a[1], b[1], t), dull = isFoggy || isWet ? 0.62 : 1;
+    const hours = this.isEver ? NIGHTS : HOURS, i = hours.findIndex((h) => h[0] > hour), b = hours[i < 0 ? hours.length - 1 : i], a = hours[(i < 0 ? hours.length - 1 : i) - 1], t = (hour - a[0]) / (b[0] - a[0]), num = (k) => a[k] + (b[k] - a[k]) * t;
+    const isWet = /drizzle|rain|mist|llovizna|lluvia|neblina/i.test(words), isFoggy = /fog|niebla/i.test(words), low = mix(a[1], b[1], t), dull = isFoggy || isWet ? 0.62 : 1;
     this.hour = hour; this.exposure = num(7);
-    const u = this.sky.material.uniforms; u.low.value.copy(low); u.high.value.copy(mix(a[2], b[2], t)).lerp(low, isFoggy ? 0.8 : 0.25); u.sun.value.copy(mix(a[3], b[3], t)).multiplyScalar(isFoggy ? 0.3 : 1);
+    const u = this.sky.material.uniforms; u.low.value.copy(low); u.high.value.copy(mix(a[2], b[2], t)).lerp(low, isFoggy ? 0.8 : 0.25); u.sun.value.copy(mix(a[3], b[3], t)).multiplyScalar(isFoggy ? 0.3 : 1); u.stars.value = this.isEver && !isFoggy ? 1 : 0;
     this.sun.color.copy(mix(a[3], b[3], t)); this.sun.intensity = num(4) * dull;
     this.fill.color.copy(mix(a[2], b[2], t)).lerp(new THREE.Color("#ffffff"), 0.45); this.fill.groundColor.set("#565742"); this.fill.intensity = num(5) * 1.7;
     this.scene.fog.color.copy(low); this.scene.fog.density = num(6) * (isFoggy ? 2.2 : 1);
     this.rain.visible = isWet;
-    const swing = clamp((hour - 6) / 12.5, 0.06, 0.94) * Math.PI; // by night the moon takes the evening's place
+    const swing = (this.isEver ? 0.06 + (0.88 * hour) / 24 : clamp((hour - 6) / 12.5, 0.06, 0.94)) * Math.PI; // by night the moon takes the evening's place
     this.way = new THREE.Vector3(Math.cos(swing), Math.sin(swing) * 0.72 + 0.2, 0.55).normalize(); u.way.value.copy(this.way);
-    this.isDark = hour < 6.5 || hour >= 19.5;
+    this.isDark = this.isEver || hour < 6.5 || hour >= 19.5;
   }
 
   update(eye, time, dt) {
