@@ -1,0 +1,2956 @@
+{
+ "things": {
+  "coins": {
+   "en": "a stack of old coins",
+   "es": "un montoncito de monedas viejas",
+   "price": 0,
+   "look": "Coins stuck together by damp. The faces on them have been rubbed down to noses.",
+   "look_es": "Monedas pegadas por la humedad. De las caras ya casi solo queda la nariz.",
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#b98a4a",
+    "stain": "#5a4a2c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.0
+       ],
+       [
+        1.2,
+        0.0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       -0.12,
+       0,
+       -0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.24
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        1.2,
+        0.48
+       ],
+       [
+        0,
+        0.48
+       ]
+      ],
+      "at": [
+       0.0,
+       0,
+       0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.48
+       ],
+       [
+        1.2,
+        0.48
+       ],
+       [
+        1.2,
+        0.72
+       ],
+       [
+        0,
+        0.72
+       ]
+      ],
+      "at": [
+       0.12,
+       0,
+       0.0
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.72
+       ],
+       [
+        1.2,
+        0.72
+       ],
+       [
+        1.2,
+        0.96
+       ],
+       [
+        0,
+        0.96
+       ]
+      ],
+      "at": [
+       -0.12,
+       0,
+       -0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.96
+       ],
+       [
+        1.2,
+        0.96
+       ],
+       [
+        1.2,
+        1.2
+       ],
+       [
+        0,
+        1.2
+       ]
+      ],
+      "at": [
+       0.0,
+       0,
+       0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.2
+       ],
+       [
+        1.2,
+        1.2
+       ],
+       [
+        1.2,
+        1.44
+       ],
+       [
+        0,
+        1.44
+       ]
+      ],
+      "at": [
+       0.12,
+       0,
+       0.0
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       2.7,
+       0,
+       0.6
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       -1.7,
+       0,
+       2.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       1.2,
+       0,
+       -2.6
+      ]
+     }
+    ]
+   },
+   "coins": 9
+  },
+  "hoardbag": {
+   "en": "a bag of hidden money",
+   "es": "una bolsa de dinero escondido",
+   "price": 0,
+   "look": "Small, heavy, and tied with a knot that somebody meant to undo again soon.",
+   "look_es": "Chica, pesada y cerrada con un nudo que alguien pensaba deshacer pronto.",
+   "recipe": {
+    "stuff": "leather",
+    "colour": "#6a4a34",
+    "stain": "#3a2616",
+    "wear": 0.35,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.2,
+        0.1
+       ],
+       [
+        4.4,
+        1.6
+       ],
+       [
+        4,
+        3.6
+       ],
+       [
+        1.9,
+        5.2
+       ],
+       [
+        1.3,
+        5.8
+       ],
+       [
+        2.1,
+        7
+       ],
+       [
+        1.9,
+        7.1
+       ],
+       [
+        1,
+        5.8
+       ]
+      ],
+      "smooth": true,
+      "squash": 0.72
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.45,
+        5.75,
+        0.0
+       ],
+       [
+        1.03,
+        5.75,
+        1.03
+       ],
+       [
+        0.0,
+        5.75,
+        1.45
+       ],
+       [
+        -1.03,
+        5.75,
+        1.03
+       ],
+       [
+        -1.45,
+        5.75,
+        0.0
+       ],
+       [
+        -1.03,
+        5.75,
+        -1.03
+       ],
+       [
+        -0.0,
+        5.75,
+        -1.45
+       ],
+       [
+        1.03,
+        5.75,
+        -1.03
+       ]
+      ],
+      "thick": 0.22,
+      "closed": true,
+      "stuff": "cloth",
+      "colour": "#c9b184"
+     }
+    ]
+   },
+   "coins": 22
+  },
+  "gold": {
+   "en": "a fold of gold coins",
+   "es": "un doblez con monedas de oro",
+   "price": 0,
+   "look": "Bright as the day they were wrapped up. Gold does not mind the damp, or who owns it.",
+   "look_es": "Brillan como el día en que las envolvieron. Al oro no le importan ni la humedad ni el dueño.",
+   "recipe": {
+    "stuff": "gold",
+    "colour": "#d9b04a",
+    "stain": "#5a4a2c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.0
+       ],
+       [
+        1.2,
+        0.0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       -0.12,
+       0,
+       -0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.24
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        1.2,
+        0.48
+       ],
+       [
+        0,
+        0.48
+       ]
+      ],
+      "at": [
+       0.0,
+       0,
+       0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.48
+       ],
+       [
+        1.2,
+        0.48
+       ],
+       [
+        1.2,
+        0.72
+       ],
+       [
+        0,
+        0.72
+       ]
+      ],
+      "at": [
+       0.12,
+       0,
+       0.0
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.72
+       ],
+       [
+        1.2,
+        0.72
+       ],
+       [
+        1.2,
+        0.96
+       ],
+       [
+        0,
+        0.96
+       ]
+      ],
+      "at": [
+       -0.12,
+       0,
+       -0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.96
+       ],
+       [
+        1.2,
+        0.96
+       ],
+       [
+        1.2,
+        1.2
+       ],
+       [
+        0,
+        1.2
+       ]
+      ],
+      "at": [
+       0.0,
+       0,
+       0.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.2
+       ],
+       [
+        1.2,
+        1.2
+       ],
+       [
+        1.2,
+        1.44
+       ],
+       [
+        0,
+        1.44
+       ]
+      ],
+      "at": [
+       0.12,
+       0,
+       0.0
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       2.7,
+       0,
+       0.6
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       -1.7,
+       0,
+       2.1
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0
+       ],
+       [
+        1.2,
+        0.24
+       ],
+       [
+        0,
+        0.24
+       ]
+      ],
+      "at": [
+       1.2,
+       0,
+       -2.6
+      ]
+     }
+    ]
+   },
+   "coins": 45
+  },
+  "cup": {
+   "en": "a dented silver goblet",
+   "es": "una copa de plata abollada",
+   "price": 32,
+   "look": "A good goblet that has been dropped once, from a height. There is still a dark ring of wine at the bottom.",
+   "look_es": "Una buena copa que se cayó una vez, y desde alto. En el fondo queda un aro oscuro de vino.",
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#c4c7ca",
+    "stain": "#4a4238",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.4,
+        0
+       ],
+       [
+        2.3,
+        0.4
+       ],
+       [
+        0.6,
+        0.9
+       ],
+       [
+        0.5,
+        3
+       ],
+       [
+        1,
+        3.6
+       ],
+       [
+        2.7,
+        4.4
+       ],
+       [
+        3,
+        7.4
+       ],
+       [
+        2.75,
+        7.4
+       ],
+       [
+        2.4,
+        4.8
+       ],
+       [
+        0,
+        4.4
+       ]
+      ],
+      "smooth": true
+     }
+    ]
+   }
+  },
+  "greenring": {
+   "en": "a gold ring with a green stone",
+   "es": "un anillo de oro con una piedra verde",
+   "price": 44,
+   "look": "A thin band and a small stone, green as bottle glass and a good deal harder.",
+   "look_es": "Un aro delgado y una piedra chica, verde como vidrio de botella y bastante más dura.",
+   "recipe": {
+    "stuff": "gold",
+    "colour": "#d9b04a",
+    "stain": "#5a4420",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.1,
+        0.35,
+        0.0
+       ],
+       [
+        0.95,
+        0.35,
+        0.55
+       ],
+       [
+        0.55,
+        0.35,
+        0.95
+       ],
+       [
+        0.0,
+        0.35,
+        1.1
+       ],
+       [
+        -0.55,
+        0.35,
+        0.95
+       ],
+       [
+        -0.95,
+        0.35,
+        0.55
+       ],
+       [
+        -1.1,
+        0.35,
+        0.0
+       ],
+       [
+        -0.95,
+        0.35,
+        -0.55
+       ],
+       [
+        -0.55,
+        0.35,
+        -0.95
+       ],
+       [
+        -0.0,
+        0.35,
+        -1.1
+       ],
+       [
+        0.55,
+        0.35,
+        -0.95
+       ],
+       [
+        0.95,
+        0.35,
+        -0.55
+       ]
+      ],
+      "thick": 0.32,
+      "closed": true
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.5,
+        0.2
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        0,
+        1.1
+       ]
+      ],
+      "at": [
+       1.25,
+       0.1,
+       0
+      ],
+      "stuff": "glass",
+      "colour": "#2f8a5a"
+     }
+    ]
+   }
+  },
+  "bar": {
+   "en": "a stamped silver ingot",
+   "es": "un lingote de plata con sello",
+   "price": 50,
+   "look": "It fits the palm and weighs more than it should. Half of the stamp has been filed off.",
+   "look_es": "Cabe en la palma y pesa más de lo que parece. Alguien limó la mitad del sello.",
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#c9ccd0",
+    "stain": "#4a4a4a",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.4,
+        -1.3
+       ],
+       [
+        3.4,
+        -1.3
+       ],
+       [
+        3.4,
+        1.3
+       ],
+       [
+        -3.4,
+        1.3
+       ]
+      ],
+      "thick": 1.3,
+      "bevel": 0.25
+     }
+    ]
+   }
+  },
+  "amber": {
+   "en": "a lump of clear amber",
+   "es": "un trozo de ámbar claro",
+   "price": 22,
+   "look": "Honey that has turned to stone, with a gnat in it that was only passing.",
+   "look_es": "Miel vuelta piedra, con un mosquito adentro que nada más iba de paso.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#d98a2a",
+    "stain": "#7a4a14",
+    "wear": 0.1,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       3.4,
+       2.2,
+       2.6
+      ]
+     }
+    ]
+   }
+  },
+  "idol": {
+   "en": "a small gold idol",
+   "es": "un pequeño ídolo de oro",
+   "price": 60,
+   "look": "It sits with its hands on its belly, as somebody does who has eaten well and forgives everybody.",
+   "look_es": "Está sentado con las manos en la barriga, como quien comió bien y perdona a todo el mundo.",
+   "recipe": {
+    "stuff": "gold",
+    "colour": "#d9a93a",
+    "stain": "#6a4a1c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        0.7
+       ],
+       [
+        1.3,
+        1
+       ],
+       [
+        1.6,
+        3.2
+       ],
+       [
+        1.1,
+        4.2
+       ],
+       [
+        0.9,
+        4.4
+       ],
+       [
+        1.4,
+        5.3
+       ],
+       [
+        1.2,
+        6.6
+       ],
+       [
+        0,
+        7
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.5,
+        3,
+        0
+       ],
+       [
+        -2.2,
+        1.8,
+        0.9
+       ],
+       [
+        -0.6,
+        1.7,
+        1.5
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.5,
+        3,
+        0
+       ],
+       [
+        2.2,
+        1.8,
+        0.9
+       ],
+       [
+        0.6,
+        1.7,
+        1.5
+       ]
+      ],
+      "thick": 0.35
+     }
+    ]
+   }
+  },
+  "mask": {
+   "en": "a jade mosaic disc",
+   "es": "un disco de mosaico de jade",
+   "price": 46,
+   "look": "Dozens of green chips fitted so close that a hair would not go between them. Two have fallen out.",
+   "look_es": "Decenas de pedacitos verdes tan bien ajustados que no cabe un cabello entre ellos. Faltan dos.",
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#4f9a72",
+    "stain": "#24503c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        3.6,
+        0
+       ],
+       [
+        3.7,
+        0.5
+       ],
+       [
+        3.2,
+        0.75
+       ],
+       [
+        0,
+        0.8
+       ]
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.8
+       ],
+       [
+        1.4,
+        0.8
+       ],
+       [
+        1.2,
+        1.1
+       ],
+       [
+        0,
+        1.15
+       ]
+      ],
+      "colour": "#e2dcc8"
+     }
+    ]
+   }
+  },
+  "nugget": {
+   "en": "a chunk of silver ore",
+   "es": "un pedazo de mineral de plata",
+   "price": 24,
+   "look": "Grey rock with a bright seam running through it like a road seen from very far up.",
+   "look_es": "Roca gris con una veta brillante que la cruza como un camino visto desde muy arriba.",
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#8f959b",
+    "stain": "#4a4a50",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       4.4,
+       3,
+       3.4
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       1.6,
+       1.2,
+       3.5
+      ],
+      "at": [
+       0.8,
+       1.4,
+       0
+      ],
+      "stuff": "silver",
+      "colour": "#d9dde0"
+     }
+    ]
+   }
+  },
+  "goldwatch": {
+   "en": "a gold repeater watch",
+   "es": "un reloj de repetición de oro",
+   "price": 54,
+   "look": "It stopped at ten past four. A press on the side and it still chimes the hour, in a very small voice.",
+   "look_es": "Se detuvo a las cuatro y diez. Si se le aprieta un lado, todavía da la hora con una vocecita.",
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#d9b04a",
+    "stain": "#5e4517",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "round": 2.5,
+      "thick": 1.1,
+      "bevel": 0.35
+     },
+     {
+      "op": "plate",
+      "round": 2.05,
+      "thick": 0.1,
+      "at": [
+       0,
+       1.05,
+       0
+      ],
+      "stuff": "glaze",
+      "colour": "#f0ead8"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        2.4,
+        0.6,
+        0
+       ],
+       [
+        3.3,
+        0.6,
+        0
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        3.2,
+        0.6,
+        0
+       ],
+       [
+        4.1,
+        0.6,
+        0.8
+       ],
+       [
+        4.8,
+        0.6,
+        0
+       ],
+       [
+        4.1,
+        0.6,
+        -0.8
+       ]
+      ],
+      "thick": 0.14,
+      "closed": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        1.2,
+        0
+       ],
+       [
+        0.2,
+        1.2,
+        -1.4
+       ]
+      ],
+      "thick": 0.07,
+      "stuff": "iron",
+      "colour": "#2a2a2a"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        1.2,
+        0
+       ],
+       [
+        1,
+        1.2,
+        0.3
+       ]
+      ],
+      "thick": 0.07,
+      "stuff": "iron",
+      "colour": "#2a2a2a"
+     }
+    ]
+   }
+  },
+  "core": {
+   "en": "a rare earth core",
+   "es": "un núcleo de tierras raras",
+   "price": 50,
+   "look": "A grey cylinder in a clear sleeve. The sleeve says who may handle it, and it is a short list.",
+   "look_es": "Un cilindro gris en una funda transparente. La funda dice quién puede tocarlo, y la lista es corta.",
+   "recipe": {
+    "stuff": "steel",
+    "colour": "#8a9298",
+    "stain": "#3f474c",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.5,
+        0
+       ],
+       [
+        1.5,
+        5
+       ],
+       [
+        0,
+        5
+       ]
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        2.1
+       ],
+       [
+        1.62,
+        2.1
+       ],
+       [
+        1.62,
+        2.9
+       ],
+       [
+        0,
+        2.9
+       ]
+      ],
+      "colour": "#3fb0c4"
+     }
+    ]
+   }
+  },
+  "chip": {
+   "en": "a sealed data wafer",
+   "es": "una oblea de datos sellada",
+   "price": 34,
+   "look": "Thin as a fingernail, in a seal that nobody has broken. Whatever is on it, somebody paid for the good box.",
+   "look_es": "Delgada como una uña, con un sello que nadie ha roto. Tenga lo que tenga, alguien pagó por la caja buena.",
+   "recipe": {
+    "stuff": "plastic",
+    "colour": "#2f3a44",
+    "stain": "#1c2228",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -2,
+        -1.6
+       ],
+       [
+        2,
+        -1.6
+       ],
+       [
+        2,
+        1.6
+       ],
+       [
+        -2,
+        1.6
+       ]
+      ],
+      "thick": 0.3
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -1.2,
+        -0.9
+       ],
+       [
+        1.2,
+        -0.9
+       ],
+       [
+        1.2,
+        0.9
+       ],
+       [
+        -1.2,
+        0.9
+       ]
+      ],
+      "thick": 0.12,
+      "at": [
+       0,
+       0.3,
+       0
+      ],
+      "stuff": "gold",
+      "colour": "#d9b04a"
+     }
+    ]
+   }
+  },
+  "locket": {
+   "en": "a silver locket with a dark curl",
+   "es": "un relicario de plata con un rizo oscuro",
+   "price": 36,
+   "look": "It opens with a thumbnail. Inside is a curl of dark hair, tied with red thread, and a name scratched very small.",
+   "look_es": "Se abre con la uña. Adentro hay un rizo de cabello oscuro atado con hilo rojo, y un nombre rayado muy chiquito.",
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#c9ccd0",
+    "stain": "#4d4a48",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.4,
+        0.1
+       ],
+       [
+        1.7,
+        0.45
+       ],
+       [
+        1.4,
+        0.8
+       ],
+       [
+        0,
+        0.95
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.6,
+        0.4,
+        0
+       ],
+       [
+        3.5,
+        0.2,
+        1.6
+       ],
+       [
+        5,
+        0.2,
+        0.2
+       ],
+       [
+        4.4,
+        0.2,
+        -2
+       ],
+       [
+        2.6,
+        0.2,
+        -2.2
+       ],
+       [
+        1.6,
+        0.4,
+        -0.3
+       ]
+      ],
+      "thick": 0.14
+     }
+    ]
+   },
+   "isRelic": true
+  },
+  "flute": {
+   "en": "a bone flute with seven holes",
+   "es": "una flauta de hueso con siete agujeros",
+   "price": 30,
+   "look": "Yellow with handling, and one hole has been moved a little to the left, for somebody's short finger. A name is cut into the end.",
+   "look_es": "Amarilla de tanto uso, y con un agujero un poco corrido a la izquierda, para algún dedo corto. En la punta tiene un nombre grabado.",
+   "recipe": {
+    "stuff": "bone",
+    "colour": "#e2d3ac",
+    "stain": "#8a744e",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        -6,
+        0.7,
+        0
+       ],
+       [
+        6,
+        0.7,
+        0
+       ]
+      ],
+      "thick": 0.7
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       -3.4,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       -2.25,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       -1.1,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       0.04999999999999982,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       1.1999999999999997,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       2.35,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        1.32
+       ],
+       [
+        0.24,
+        1.32
+       ],
+       [
+        0.24,
+        1.4200000000000002
+       ],
+       [
+        0,
+        1.4200000000000002
+       ]
+      ],
+      "at": [
+       3.4999999999999996,
+       0,
+       0
+      ],
+      "colour": "#3a2c1c"
+     }
+    ]
+   },
+   "isRelic": true
+  },
+  "spoon": {
+   "en": "a christening spoon",
+   "es": "una cuchara de bautizo",
+   "price": 28,
+   "look": "A small spoon with an apostle on the handle, who looks as if he had been told to hold still. There is a name on the back.",
+   "look_es": "Una cuchara chica con un apóstol en el mango, que parece que le pidieron que no se moviera. Atrás tiene un nombre.",
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#c9ccd0",
+    "stain": "#4d4a48",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        -5,
+        0.4,
+        0
+       ],
+       [
+        1.5,
+        0.5,
+        0
+       ]
+      ],
+      "thick": [
+       0.3,
+       0.2
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       3,
+       0.6,
+       2
+      ],
+      "at": [
+       2.8,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       1,
+       0.9,
+       0.8
+      ],
+      "at": [
+       -5.3,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "isRelic": true
+  },
+  "medal": {
+   "en": "a medal on a faded ribbon",
+   "es": "una medalla con listón descolorido",
+   "price": 26,
+   "look": "The ribbon was blue once. On the front is a bird, on the back a name, and round the edge a word that has been scratched out.",
+   "look_es": "El listón fue azul. Por delante tiene un pájaro, por detrás un nombre, y en la orilla una palabra que alguien tachó a rayones.",
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#b9783f",
+    "stain": "#4a3420",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        1.7,
+        0
+       ],
+       [
+        1.7,
+        0.3
+       ],
+       [
+        0,
+        0.3
+       ]
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -0.8,
+        1.6
+       ],
+       [
+        0.8,
+        1.6
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        -1,
+        6
+       ]
+      ],
+      "thick": 0.1,
+      "at": [
+       0,
+       0.05,
+       0
+      ],
+      "stuff": "cloth",
+      "colour": "#6f86a8"
+     }
+    ]
+   },
+   "isRelic": true
+  },
+  "horse": {
+   "en": "a wooden horse with one ear",
+   "es": "un caballito de madera de una oreja",
+   "price": 18,
+   "look": "Carved by somebody who had seen horses, for somebody who had not. The saddle has a name burned into it.",
+   "look_es": "Lo talló alguien que conocía los caballos, para alguien que no. En la silla tiene un nombre quemado.",
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#a5784a",
+    "stain": "#5a3a20",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       5,
+       2.4,
+       1.8
+      ],
+      "at": [
+       0,
+       2.6,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       1.6,
+       3,
+       1.3
+      ],
+      "at": [
+       2.4,
+       4,
+       0
+      ]
+     },
+     {
+      "op": "lump",
+      "size": [
+       2.2,
+       1.2,
+       1.1
+      ],
+      "at": [
+       3.2,
+       6,
+       0
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.8,
+        0,
+        -0.6
+       ],
+       [
+        -1.8,
+        3,
+        -0.6
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.8,
+        0,
+        0.6
+       ],
+       [
+        -1.8,
+        3,
+        0.6
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.8,
+        0,
+        -0.6
+       ],
+       [
+        1.8,
+        3,
+        -0.6
+       ]
+      ],
+      "thick": 0.35
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.8,
+        0,
+        0.6
+       ],
+       [
+        1.8,
+        3,
+        0.6
+       ]
+      ],
+      "thick": 0.35
+     }
+    ]
+   },
+   "isRelic": true
+  },
+  "mirror": {
+   "en": "a hand mirror with a cracked face",
+   "es": "un espejo de mano con la luna rajada",
+   "price": 30,
+   "look": "The crack runs corner to corner, so that whoever looks in it is two people. A name is painted on the handle.",
+   "look_es": "La rajadura va de lado a lado, así que quien se mira es dos personas. En el mango tiene un nombre pintado.",
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#b9bcc0",
+    "stain": "#4d4a48",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.6,
+        0
+       ],
+       [
+        2.6,
+        0.4
+       ],
+       [
+        0,
+        0.4
+       ]
+      ]
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0.4
+       ],
+       [
+        2.2,
+        0.4
+       ],
+       [
+        2.2,
+        0.48000000000000004
+       ],
+       [
+        0,
+        0.48000000000000004
+       ]
+      ],
+      "stuff": "glass",
+      "colour": "#dfe9ee"
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        2.4,
+        0.2,
+        0
+       ],
+       [
+        7,
+        0.2,
+        0
+       ]
+      ],
+      "thick": 0.42
+     }
+    ]
+   },
+   "isRelic": true
+  },
+  "warmring": {
+   "en": "an iron ring that is always warm",
+   "es": "un anillo de hierro siempre tibio",
+   "price": 80,
+   "look": "Plain black iron, warm as if somebody had just taken it off. Whoever wears it finds that jars open.",
+   "look_es": "Hierro negro y sencillo, tibio como si alguien se lo acabara de quitar. A quien lo trae se le abren los frascos.",
+   "recipe": {
+    "stuff": "iron",
+    "colour": "#3f3f44",
+    "stain": "#5a4420",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        1.1,
+        0.35,
+        0.0
+       ],
+       [
+        0.95,
+        0.35,
+        0.55
+       ],
+       [
+        0.55,
+        0.35,
+        0.95
+       ],
+       [
+        0.0,
+        0.35,
+        1.1
+       ],
+       [
+        -0.55,
+        0.35,
+        0.95
+       ],
+       [
+        -0.95,
+        0.35,
+        0.55
+       ],
+       [
+        -1.1,
+        0.35,
+        0.0
+       ],
+       [
+        -0.95,
+        0.35,
+        -0.55
+       ],
+       [
+        -0.55,
+        0.35,
+        -0.95
+       ],
+       [
+        -0.0,
+        0.35,
+        -1.1
+       ],
+       [
+        0.55,
+        0.35,
+        -0.95
+       ],
+       [
+        0.95,
+        0.35,
+        -0.55
+       ]
+      ],
+      "thick": 0.32,
+      "closed": true
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.5,
+        0.2
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        0,
+        1.1
+       ]
+      ],
+      "at": [
+       1.25,
+       0.1,
+       0
+      ],
+      "stuff": "glass",
+      "colour": "#8a2f2c"
+     }
+    ]
+   },
+   "power": {
+    "stat": "might"
+   },
+   "feel": "Your hands feel stronger than they did a moment ago.",
+   "feel_es": "Sientes más fuerza en las manos que hace un momento."
+  },
+  "glasseye": {
+   "en": "a glass eye that never mists",
+   "es": "un ojo de vidrio que nunca se empaña",
+   "price": 80,
+   "look": "It is blue, and it is looking at whatever is most worth looking at. That is seldom the person who holds it.",
+   "look_es": "Es azul y mira siempre lo que más vale la pena mirar. Casi nunca es quien lo tiene en la mano.",
+   "recipe": {
+    "stuff": "glass",
+    "colour": "#dfe9ee",
+    "stain": "#7a8a92",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        0.9,
+        0.2
+       ],
+       [
+        1.5,
+        0.9
+       ],
+       [
+        1.6,
+        1.6
+       ],
+       [
+        1.5,
+        2.3
+       ],
+       [
+        0.9,
+        3
+       ],
+       [
+        0,
+        3.2
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        2.6
+       ],
+       [
+        0.75,
+        2.75
+       ],
+       [
+        0.6,
+        3.15
+       ],
+       [
+        0,
+        3.3
+       ]
+      ],
+      "colour": "#3f6f8f"
+     }
+    ]
+   },
+   "power": {
+    "stat": "wits"
+   },
+   "feel": "Small things stand out that you would have passed by.",
+   "feel_es": "De pronto notas cosas chicas que antes habrías pasado por alto."
+  },
+  "bell": {
+   "en": "a silver bell with no clapper",
+   "es": "una campanita de plata sin badajo",
+   "price": 80,
+   "look": "It makes no sound at all. People stop and listen to it all the same, and then to whoever is holding it.",
+   "look_es": "No hace ningún ruido. La gente se detiene a oírla de todos modos, y luego escucha a quien la trae.",
+   "recipe": {
+    "stuff": "silver",
+    "colour": "#c6c9cc",
+    "stain": "#4d4a48",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        2.4,
+        0
+       ],
+       [
+        2.2,
+        0.4
+       ],
+       [
+        1.5,
+        1.6
+       ],
+       [
+        1.3,
+        3
+       ],
+       [
+        0.6,
+        3.7
+       ],
+       [
+        0,
+        3.8
+       ]
+      ],
+      "smooth": true
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        0.6,
+        4.2,
+        0
+       ],
+       [
+        0.52,
+        4.5,
+        0
+       ],
+       [
+        0.3,
+        4.72,
+        0
+       ],
+       [
+        0.0,
+        4.8,
+        0
+       ],
+       [
+        -0.3,
+        4.72,
+        0
+       ],
+       [
+        -0.52,
+        4.5,
+        0
+       ],
+       [
+        -0.6,
+        4.2,
+        0
+       ],
+       [
+        -0.52,
+        3.9,
+        0
+       ],
+       [
+        -0.3,
+        3.68,
+        0
+       ],
+       [
+        -0.0,
+        3.6,
+        0
+       ],
+       [
+        0.3,
+        3.68,
+        0
+       ],
+       [
+        0.52,
+        3.9,
+        0
+       ]
+      ],
+      "thick": 0.2,
+      "closed": true
+     }
+    ]
+   },
+   "power": {
+    "stat": "charm"
+   },
+   "feel": "Your own voice sounds better to you than it has in years.",
+   "feel_es": "Tu propia voz te suena mejor que en muchos años."
+  },
+  "feather": {
+   "en": "a grey feather that casts no shadow",
+   "es": "una pluma gris que no hace sombra",
+   "price": 80,
+   "look": "Held up to a lamp, it leaves the wall behind it bare. It is hard to remember where one has put it.",
+   "look_es": "Frente a una lámpara, deja vacía la pared de atrás. Cuesta trabajo acordarse de dónde la puso uno.",
+   "recipe": {
+    "stuff": "feather",
+    "colour": "#9aa0a6",
+    "stain": "#363b47",
+    "wear": 0.18,
+    "parts": [
+     {
+      "op": "rod",
+      "colour": "#25262e",
+      "path": [
+       [
+        -9.5,
+        0.2,
+        -0.3
+       ],
+       [
+        -4.5,
+        0.4,
+        0
+       ],
+       [
+        1.5,
+        0.65,
+        0.2
+       ],
+       [
+        7.5,
+        0.8,
+        0.1
+       ],
+       [
+        11.5,
+        0.6,
+        -0.1
+       ]
+      ],
+      "thick": [
+       0.22,
+       0.18,
+       0.13,
+       0.08,
+       0.03
+      ]
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4.8,
+        0
+       ],
+       [
+        -2.5,
+        1
+       ],
+       [
+        1.5,
+        1.8
+       ],
+       [
+        6,
+        1.9
+       ],
+       [
+        9.5,
+        1.3
+       ],
+       [
+        11.4,
+        0.1
+       ],
+       [
+        10,
+        -0.7
+       ],
+       [
+        6,
+        -1.1
+       ],
+       [
+        1.5,
+        -1
+       ],
+       [
+        -2.5,
+        -0.6
+       ]
+      ],
+      "smooth": true,
+      "thick": 0.07,
+      "bow": 0.45,
+      "at": [
+       0,
+       0.35,
+       0
+      ]
+     }
+    ]
+   },
+   "power": {
+    "stat": "guile"
+   },
+   "feel": "Your steps make less noise than they ought to.",
+   "feel_es": "Tus pasos hacen menos ruido del que deberían."
+  },
+  "needle": {
+   "en": "a brass compass that points at danger",
+   "es": "una brújula de latón que señala el peligro",
+   "price": 80,
+   "look": "It has no use for the north. The red needle lies still for hours, and then it does not.",
+   "look_es": "El norte no le interesa. La aguja roja se queda quieta por horas, hasta que deja de estarlo.",
+   "recipe": {
+    "stuff": "brass",
+    "colour": "#c99b4a",
+    "stain": "#5a4420",
+    "wear": 0.25,
+    "parts": [
+     {
+      "op": "turned",
+      "profile": [
+       [
+        0,
+        0
+       ],
+       [
+        2.6,
+        0
+       ],
+       [
+        2.7,
+        0.9
+       ],
+       [
+        2.3,
+        0.9
+       ],
+       [
+        2.2,
+        0.5
+       ],
+       [
+        0,
+        0.5
+       ]
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        -1.9,
+        0.8,
+        0.5
+       ],
+       [
+        1.9,
+        0.8,
+        -0.5
+       ]
+      ],
+      "thick": [
+       0.08,
+       0.3
+      ],
+      "stuff": "steel",
+      "colour": "#c23a32"
+     }
+    ]
+   },
+   "power": {
+    "warns": true
+   },
+   "feel": "The needle swings once round the room, and settles.",
+   "feel_es": "La aguja le da una vuelta al cuarto y se queda quieta."
+  },
+  "heartstone": {
+   "en": "a smooth stone with a slow heartbeat",
+   "es": "una piedra lisa que late despacio",
+   "price": 80,
+   "look": "One beat, and then a long wait, and then another. Kept near while one sleeps, it seems to do some of the work.",
+   "look_es": "Un latido, luego una espera larga, y luego otro. Si uno duerme con ella cerca, parece que hace parte del trabajo.",
+   "recipe": {
+    "stuff": "stone",
+    "colour": "#6f7f9a",
+    "stain": "#3a3a40",
+    "wear": 0.15,
+    "parts": [
+     {
+      "op": "lump",
+      "size": [
+       4.2,
+       2.4,
+       3.2
+      ]
+     }
+    ]
+   },
+   "power": {
+    "mends": true
+   },
+   "feel": "Your breath slows to keep time with it.",
+   "feel_es": "Tu respiración se hace más lenta, a su ritmo."
+  },
+  "plan": {
+   "en": "a hand-drawn plan",
+   "es": "un plano dibujado a mano",
+   "price": 0,
+   "look": "Rooms and passages in brown ink, not to any scale. Somebody has drawn a small skull in one corner, and then crossed it out.",
+   "look_es": "Cuartos y pasillos en tinta café, sin escala. Alguien dibujó una calaverita en una esquina y luego la tachó.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#d9c79a",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "plan"
+  },
+  "letter": {
+   "en": "a water-stained letter",
+   "es": "una carta manchada de agua",
+   "price": 0,
+   "look": "It was folded small and kept close to somebody. The ink has run, but most of it can be read.",
+   "look_es": "La doblaron muy chica y alguien la llevaba pegada al cuerpo. La tinta se corrió, pero casi todo se lee.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#e2d6b8",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "letter"
+  },
+  "page": {
+   "en": "a page torn from a notebook",
+   "es": "una hoja arrancada de un cuaderno",
+   "price": 0,
+   "look": "Torn out in a hurry, and written on both sides in a hand that did not want to be recognised.",
+   "look_es": "La arrancaron de prisa, y está escrita por los dos lados con una letra que no quería ser reconocida.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#ece4d2",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "letter"
+  },
+  "note": {
+   "en": "a note sealed with candle wax",
+   "es": "una nota sellada con cera de vela",
+   "price": 0,
+   "look": "The seal is only a thumb pressed into candle wax. It has been opened before, and shut again by somebody with a bigger thumb.",
+   "look_es": "El sello es nada más un pulgar en cera de vela. Ya la habían abierto antes, y la cerró alguien con el pulgar más grande.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#d8cca8",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "letter"
+  },
+  "unsent": {
+   "en": "a letter that was never sent",
+   "es": "una carta que nunca se mandó",
+   "price": 0,
+   "look": "It has an address and no stamp of any kind. The last line has been begun four times.",
+   "look_es": "Tiene dirección y ningún sello de correo. La última línea está empezada cuatro veces.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#efe6cc",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "letter"
+  },
+  "margin": {
+   "en": "an almanac leaf full of writing",
+   "es": "una hoja de almanaque llena de letra",
+   "price": 0,
+   "look": "A page of moons and tides, with another matter altogether written small in the margins.",
+   "look_es": "Una página de lunas y mareas, con otro asunto muy distinto escrito chiquito en los márgenes.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#cfc09a",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "letter"
+  },
+  "hide": {
+   "en": "a plan scratched on leather",
+   "es": "un plano rayado en cuero",
+   "price": 0,
+   "look": "Lines cut into a scrap of leather with the point of a knife, by somebody who wanted to find the way out again.",
+   "look_es": "Líneas cortadas en un retazo de cuero con la punta de un cuchillo, por alguien que quería volver a hallar la salida.",
+   "recipe": {
+    "stuff": "paper",
+    "colour": "#8a5f3c",
+    "stain": "#8a744e",
+    "wear": 0.5,
+    "parts": [
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -4,
+        -3
+       ],
+       [
+        3.6,
+        -3.1
+       ],
+       [
+        4,
+        2.6
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        -3.8,
+        2.9
+       ]
+      ],
+      "thick": 0.08
+     },
+     {
+      "op": "plate",
+      "outline": [
+       [
+        -3.7,
+        -2.7
+       ],
+       [
+        0,
+        -2.8
+       ],
+       [
+        0.2,
+        2.7
+       ],
+       [
+        -3.6,
+        2.6
+       ]
+      ],
+      "thick": 0.08,
+      "at": [
+       0,
+       0.16,
+       0
+      ]
+     }
+    ]
+   },
+   "paper": "plan"
+  }
+ },
+ "kits": {
+  "old-country": [
+   "amber",
+   "cup",
+   "greenring"
+  ],
+  "medieval": [
+   "amber",
+   "cup",
+   "greenring"
+  ],
+  "refuge": [
+   "amber",
+   "cup",
+   "greenring"
+  ],
+  "mesoamerica": [
+   "amber",
+   "mask",
+   "idol"
+  ],
+  "frontier": [
+   "nugget",
+   "bar",
+   "greenring"
+  ],
+  "victorian": [
+   "cup",
+   "bar",
+   "goldwatch"
+  ],
+  "future-west": [
+   "chip",
+   "core",
+   "bar"
+  ],
+  "station": [
+   "chip",
+   "core",
+   "bar"
+  ]
+ },
+ "why": [
+  "it was made for somebody they loved, who went down there and did not come back",
+  "it was taken from their family in a bad winter, and they never learned by whom",
+  "they lost it as a child, and were blamed for it",
+  "somebody in their family pawned it, and it was the beginning of a quarrel that has not ended"
+ ]
+}

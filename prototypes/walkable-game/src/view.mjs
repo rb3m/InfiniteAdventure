@@ -1,4 +1,6 @@
 // What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
+import { lift } from "./hoard.mjs";
+import { trapsView } from "./traps.mjs";
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { hasLight, isDaylit } from "./delve.mjs";
@@ -96,7 +98,7 @@ function personView(g, name, isHere) {
 const remediesView = (g) => [...new Set(g.S.carried)].filter((kind) => remedyOf(g, kind)).map((kind) => { const { no } = wouldHeal(g, kind, null, isBeset(g)); return { kind, why: no ? message(no) : null }; });
 
 /** Who the player is. Until they have shared out their points, everything is middling. */
-const sheet = (g) => ({ isChosen: Boolean(g.S.stats), points: POINTS, list: STATS.map((k) => ({ key: k, ...statWords(g, k), value: statOf(g, k), suggested: g.story.suggested?.[k] ?? POINTS / STATS.length })) });
+const sheet = (g) => ({ isChosen: Boolean(g.S.stats), points: POINTS, list: STATS.map((k) => ({ key: k, ...statWords(g, k), value: statOf(g, k), lift: lift(g, k), suggested: g.story.suggested?.[k] ?? POINTS / STATS.length })) });
 /** Whoever is fighting the player, and whether money would settle it. */
 function foeView(g) {
   const { S } = g;
@@ -192,6 +194,7 @@ function room(g, s) {
   return {
     id: r.id, kind: r.kind, building: b.kind, floor: r.floor, ...(r.isDug ? { dug: { ...b.sort.walls, isLit: isDaylit(g, r), isMouth: r.isLit, isGreat: r.isGreat } } : {}), rect: r.rect, w: b.w, d: b.d, dir: b.dir,
     furniture: g.holding.inRoom(r.id).map((p, i) => { const { kind, x, y, w, d } = r.furniture[i]; return { kind, x, y, w, d, piece: p.id, look: g.looking(p.id), ...(p.rule ? { box: { ...boxView(g, p), ...(isLocked(g, p) && canPick(g, s, p.id) ? { canPick: true } : {}) } } : {}) }; }),
+    ...(r.isDug ? { traps: trapsView(g) } : {}),
     base: { piece: `${r.id}#${FLOOR}`, look: g.looking(`${r.id}#${FLOOR}`) },
     ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, ...(t.link.isGap ? { isGap: true } : {}), ...(t.state === "locked" && canPick(g, s, t.link.id) ? { canPick: true } : {}), where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
   };

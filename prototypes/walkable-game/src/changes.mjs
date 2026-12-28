@@ -1,13 +1,16 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { giveBack, isTreasure, paperWords, takenUp } from "./hoard.mjs";
+import { handle } from "./traps.mjs";
 import { heal, isDear, wouldHeal } from "./remedies.mjs";
 import { nameIn } from "../eye/bag.js";
+import { random } from "../../walkable-tests/world/src/geometry.js";
 import { message } from "./words.mjs";
 import { bearing, far, REACH } from "./ground.mjs";
 import { record } from "./factions.mjs";
 import { callThem, hasRoomFor, heldBy, shove, standDown, strike, struckBy } from "./fight.mjs";
 import { yours } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
-import { means } from "./masks.mjs";
+import { isDouble, means } from "./masks.mjs";
 import { DAY } from "./people.mjs";
 import { isInReach, keyFor, shut, strangerWords } from "./scene.mjs";
 import { claim } from "./self.mjs";
@@ -221,13 +224,16 @@ const RULES = {
       drop(box.things, t.kind); gain(g, t.kind);
       if (t.isTheirs) { steal(g, s, t.piece, t.kind); (box.gone ??= []).push(t.kind); } else drop(box.mine, t.kind);
       if (S.thing && t.kind === g.thingName) S.thing.holder = "you";
-      return undefined;
+      return void takenUp(g, t.kind, (cast) => letterTells(g, cast));
     }
     const from = t.cls === "loose" ? S.loose[S.key] : t.cls === "offered" ? S.offers[t.by] : null;
     if (!from?.includes(t.kind)) return "only a loose or offered thing listed here can be taken";
     drop(from, t.kind); gain(g, t.kind);
     if (S.thing && t.kind === g.thingName) S.thing.holder = "you";
+    takenUp(g, t.kind, (cast) => letterTells(g, cast));
   },
+  /** What is done about a trap. The dice were thrown before anybody spoke, and code tells what comes of it. */
+  trap: ({ g, s, t, c, isSpoken, isAsked, list }) => (t.cls !== "trap" ? "trap needs the id of a trap listed here" : list?.some((x) => ["strike", "shove", "hurt", "struck"].includes(x?.do)) ? "code says what a trap does to anybody: there is no blow or hurt beside it" : isSpoken && !isAsked ? "the player has done nothing about it" : handle(g, s, t.trap, c.how)),
   use: ({ g, s, t, c, S, once, isSpoken, isAsked, list }) => {
     if (isSpoken && !isAsked) return "the player has not said that they use anything";
     if (list?.some((x) => ["strike", "shove", "hurt"].includes(x?.do))) return "a remedy costs the turn: the player does not strike as well";
@@ -260,7 +266,7 @@ const RULES = {
     if (to?.cls !== "person") return "there is nobody of that id to give it to";
     if (g.person(to.name).beast && isTreat(g, t.kind) && !g.person(to.name).isMachine) return void feed(g, to.name, t.kind);
     drop(S.carried, t.kind);
-    if (!S.letters.some((l) => l.item === t.kind && l.to === to.name)) recall(g, to.name, `the player gave them ${t.kind}`);
+    if (!S.letters.some((l) => l.item === t.kind && l.to === to.name)) recall(g, to.name, `the player gave them ${t.kind}${paperWords(g, t.kind)}`);
     handOver(g, s, t.kind, to.name);
   },
   receive: ({ g, t, c, S, once }) => {
@@ -274,7 +280,7 @@ const RULES = {
     // Money is counted, and goods are paid for.
     if (g.trade && (coinsIn(g, what) || new RegExp(`\\b(?:${g.reads.MONEY}|${Object.keys(g.trade.coin.units).join("|")})\\b`, "i").test(g.reads.fold(`${what} ${c.called ?? ""}`)))) return "money cannot be had that way";
     if (Object.keys(g.trade?.traders[g.person(t.name).role]?.sells ?? {}).some((k) => nameIn(g.things, k) === nameIn(g.things, what))) return "that is one of their wares, and has to be bought";
-    if (isDear(g, what)) return "that is worth too much to be handed over just so";
+    if (isDear(g, what) || isTreasure(g, what)) return "that is worth too much to be handed over just so";
     if (once.has("receive")) return "one gift a turn";
     callIt(g, what, c.called);
     once.add("receive"); recall(g, t.name, `they gave the player ${what}`);
@@ -475,6 +481,13 @@ function mended(g, name, kind, { to, was, isVain }) {
 function handOver(g, s, kind, name) {
   const { S } = g, letter = letterOf(S, kind);
   if (S.foe?.who === name && !S.foe.isMine && !g.person(name).beast && kind === g.story.money) { settle(g); return; }
+  const thanks = giveBack(g, kind, name);
+  if (thanks) {
+    const one = S.people[name], side = g.factionOf(name); one.feel = clampFeel((one.feel ?? 0) + 2); S.coins += thanks.sum;
+    recall(g, name, `the player brought back ${kind}, which they had thought lost for ever`); if (side) sway(g, side, 1, g.say("why.relic", { who: name }), name);
+    deed(g, s, g.say("hoard.deed", { you: g.called, who: name }), true, name); g.note("done", g.say("hoard.back", { thing: g.named(kind), who: name }));
+    g.receipts.push(g.say(thanks.sum ? "hoard.thanks" : "hoard.thanks-plain", { thing: g.named(kind), who: callThem(g, name), sum: thanks.sum ? pence(g, thanks.sum) : "" })); return;
+  }
   const seeker = g.data.factions.find((f) => f.goal === "find");
   if (kind === g.thingName) {
     S.thing.holder = name;
@@ -487,7 +500,21 @@ function handOver(g, s, kind, name) {
   }
 }
 
-const MOVES = ["go", "travel", "wait", "teach", "make", "craft"];
+/**
+ * What a letter found below gives away: something true that the player has not heard, and that somebody would sooner have kept
+ * quiet. The gravest comes first. Null if there is nothing left to know.
+ */
+function letterTells(g, cast) {
+  const { S } = g, sides = (cast?.factions ?? []).map((f) => f.name), isOurs = (e) => sides.includes(e.faction), rng = random(S.seed, "letter", S.turn);
+  const secrets = S.events.filter((e) => e.secret && e.heard === null && isOurs(e)), doubles = (cast?.people ?? []).map((p) => p.name).filter((n) => S.masks[n] && isDouble(g, n) && !S.known.hearts.includes(n) && S.people[n].hurt < 4), quiet = S.events.filter((e) => !e.loud && !e.secret && e.heard === null && isOurs(e)), wishes = sides.filter((n) => !S.known.wishes.includes(n));
+  if (secrets.length) { const e = secrets.at(-1); g.hear(e, "seen"); return e.text; }
+  if (doubles.length) { const who = rng.pick(doubles), text = g.say("hoard.double", { who, faction: g.factionOf(who), heart: S.masks[who].heart }); S.known.hearts.push(who); g.note("seen", text); return text; }
+  if (quiet.length) { const e = quiet.at(-1); g.hear(e, "seen"); return e.text; }
+  if (wishes.length) { g.learnFaction(rng.pick(wishes)); return S.journal.findLast((j) => j.how === "faction")?.text ?? null; }
+  return null;
+}
+
+const MOVES = ["go", "travel", "wait", "teach", "make", "craft", "trap"];
 
 /**
  * Applies a list to `g.S`. Returns the first reason not to; the caller throws the copy away.
@@ -497,7 +524,7 @@ const MOVES = ["go", "travel", "wait", "teach", "make", "craft"];
  */
 export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, words: said = "" } = {}) {
   const words = g.reads.fold(said), done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
-  if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make or craft a turn" };
+  if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make, craft or trap a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
     const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, isAsked, words, opened, list });

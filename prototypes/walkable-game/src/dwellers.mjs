@@ -171,6 +171,13 @@ export function tendDen(g) {
   const p = g.person(who); S.people[who].faced = den.visit; for (const x of up) S.people[x].isMet = true;
   S.coming = { stage: 1, who, faction: null, ask: { kind: !hostile ? "road" : p.beast ? "beast" : "holdup", text: p.asks }, isQuiet: false, from: null, isDen: true };
 }
+/** A great noise brings those who live there to the room the player is in: at most two of them. Whether anybody comes. */
+export function rouse(g) {
+  const { S } = g, r = delvedIn(g), den = r && S.dens?.[g.ground.building(r.id).id]; if (!den) return false;
+  const here = presentAt(g, S.node), up = den.who.filter((x) => !isGone(S, x) && S.people[x].hurt < 3 && !here.includes(x)).slice(0, 2);
+  for (const x of up) { S.people[x].post = { node: { room: r.id }, until: FOREVER }; S.people[x].faced = null; }
+  return up.length > 0;
+}
 /** Whoever has been beaten, paid or talked round does not begin again. */
 export const isHostile = (g, name) => { const p = dweller(g, name); return Boolean(p && (p.isHostile || g.S.loot[name])) && !g.S.people[name].isCowed; };
 /** They have shown what they mean to do, and now do it. */

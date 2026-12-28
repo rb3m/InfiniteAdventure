@@ -1,0 +1,134 @@
+{
+ "traps": {
+  "slab": {
+   "en": "a loose floor slab",
+   "es": "una losa suelta",
+   "form": "plate",
+   "effect": "hurt",
+   "look": "It stands a finger higher than the rest, and there is no dust on it.",
+   "look_es": "Sobresale un dedo de las demás, y no tiene polvo.",
+   "hit": "The slab sinks under your foot, and something heavy swings out of the dark at you.",
+   "hit_es": "La losa se hunde bajo tu pie, y algo pesado sale de lo oscuro hacia ti."
+  },
+  "wire": {
+   "en": "a thin tripwire",
+   "es": "un alambre tendido",
+   "form": "wire",
+   "effect": "hurt",
+   "look": "It runs across the floor at the height of an ankle, and up the wall to a load of stones.",
+   "look_es": "Cruza el piso a la altura del tobillo y sube por la pared hasta un montón de piedras.",
+   "hit": "The wire twangs, and a load of stones comes down.",
+   "hit_es": "El alambre suena, y se viene abajo un montón de piedras."
+  },
+  "holes": {
+   "en": "a row of small holes",
+   "es": "una hilera de agujeritos",
+   "form": "holes",
+   "effect": "hurt",
+   "look": "They are as round as reeds and all look the same way, at a floor plate worn by nobody.",
+   "look_es": "Son redondos como carrizos y todos apuntan al mismo lado, hacia una placa que nadie ha pisado.",
+   "hit": "Something clicks, and the holes in the floor spit out darts.",
+   "hit_es": "Algo hace clic, y los agujeritos escupen dardos."
+  },
+  "boards": {
+   "en": "a patch of rotten boards",
+   "es": "un tramo de tablas podridas",
+   "form": "pit",
+   "effect": "pit",
+   "look": "They are laid over nothing, by the sound of a pebble dropped between them.",
+   "look_es": "Debajo no hay nada, por cómo suena una piedrita al caer entre ellas.",
+   "hit": "The boards give way, and you go down with them. It takes a while to climb out.",
+   "hit_es": "Las tablas ceden y te vas con ellas. Te toma un buen rato salir."
+  },
+  "cans": {
+   "en": "a string of tin cans",
+   "es": "una cuerda con latas",
+   "form": "cans",
+   "effect": "alarm",
+   "look": "Somebody has strung them at shin height. It is not to keep anybody out, only to hear them come in.",
+   "look_es": "Alguien las colgó a la altura de la espinilla. No es para detener a nadie, solo para oírlo llegar.",
+   "hit": "The cans go off like a kitchen falling downstairs.",
+   "hit_es": "Las latas suenan como una cocina que rueda por la escalera."
+  },
+  "snare": {
+   "en": "a rope snare",
+   "es": "un lazo en el piso",
+   "form": "loop",
+   "effect": "held",
+   "look": "A loop lies on the floor, and the rope from it goes up into the dark, very tight.",
+   "look_es": "Hay un lazo en el piso, y la cuerda sube hacia lo oscuro, muy tensa.",
+   "hit": "The loop closes round your ankle and pulls you off your feet. It takes a while to get loose.",
+   "hit_es": "El lazo se cierra en tu tobillo y te levanta del piso. Te toma un buen rato soltarte."
+  },
+  "vent": {
+   "en": "a hissing steam valve",
+   "es": "una válvula que silba",
+   "form": "vent",
+   "effect": "hurt",
+   "look": "A pipe ends here, at the height of a knee. The valve shivers whenever anybody comes near.",
+   "look_es": "Aquí termina un tubo, a la altura de la rodilla. La válvula tiembla cuando alguien se acerca.",
+   "hit": "The valve lets go, and scalding steam catches you.",
+   "hit_es": "La válvula se suelta, y te alcanza el vapor hirviendo."
+  },
+  "beam": {
+   "en": "a thin red beam",
+   "es": "un rayo rojo muy fino",
+   "form": "beam",
+   "effect": "hurt",
+   "look": "It crosses the passage from one small lens to another, and dust sparkles in it.",
+   "look_es": "Va de una lente chica a otra, y el polvo brilla cuando lo cruza.",
+   "hit": "The beam blinks, and a charge knocks you flat.",
+   "hit_es": "El rayo parpadea, y una descarga te tira al suelo."
+  },
+  "circle": {
+   "en": "a chalk circle that glows",
+   "es": "un círculo de tiza que brilla",
+   "form": "glyph",
+   "effect": "fling",
+   "look": "The chalk is fresh, though the dust round it is not. The signs in it move when they are not looked at.",
+   "look_es": "La tiza está fresca, aunque el polvo de alrededor no. Los signos se mueven cuando nadie los mira.",
+   "hit": "The circle flares, the floor is not there, and then a different floor is.",
+   "hit_es": "El círculo se enciende, el piso desaparece, y luego hay otro piso.",
+   "isMagic": true
+  }
+ },
+ "anywhere": [
+  "wire",
+  "boards",
+  "cans",
+  "snare",
+  "circle"
+ ],
+ "kits": {
+  "old-country": [
+   "slab"
+  ],
+  "medieval": [
+   "slab",
+   "holes"
+  ],
+  "refuge": [
+   "slab"
+  ],
+  "mesoamerica": [
+   "slab",
+   "holes"
+  ],
+  "frontier": [
+   "boards",
+   "wire"
+  ],
+  "victorian": [
+   "vent",
+   "slab"
+  ],
+  "future-west": [
+   "vent",
+   "beam"
+  ],
+  "station": [
+   "vent",
+   "beam"
+  ]
+ }
+}

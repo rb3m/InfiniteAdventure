@@ -277,7 +277,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
 | **10. The move to home-server** *(in use since 2026-12-28; copies to the second disk still wait for a permission)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
-| **11. Dungeons** *(11a and 11b built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
+| **11. Dungeons** *(11a, 11b and 11c built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -328,13 +328,20 @@ Code makes the rooms, dwellers, traps and treasure. **The game master is not ask
 question more. Code holds them to the settings: no creature where nothing of the kind is real, nobody who means harm at violence 0, nobody dangerous up to 2. From the Commander's idea of vampires who are only pale teenagers fond of sad music it made a band that rehearses in the old waterworks and wants nobody told, and
 a poet in need of a rhyme. A world that says nothing has those of its kit (`data/dwellers.json`). What is noticed at the way in is a fair hint of who is there. One dungeon in five is empty. Each group stays as it was left; three to six weeks after the last of them is gone, others may have come.
 
+**Traps lie on the floor in plain sight** (`src/traps.mjs`, `data/traps.json`): never in the way in, nor before a door, and always with room to walk round. High wits give a warning on coming in; in the dark there is none, and nothing is shown. By hand or in words one may jam a trap, which takes ten minutes and quiet
+hands and goes off if they slip; set it off with a stone from a safe distance, which whoever lives there will hear and come to; or tread on it. Some hurt one step, some only hold one fast or make a noise, and at violence 0 none of them hurts. Where magic is real, a circle may put one back at the way in. How many there are goes by the violence dial.
+
+**Treasure is put into a dungeon when the player first comes in** (`src/hoard.mjs`, `data/hoard.json`), in chests or hidden by the furniture, the best of it deep down: money and goods that the bigger shops buy; one thing in two dungeons out of three that belonged to somebody in the nearest town, with their name on it,
+who tells of it when asked and gives more for it than any shop, and thanks besides; where magic is real, now and then one of six things with a power, such as a ring that makes one a little stronger, for as long as it is carried; and papers. A plan shows every room. A letter gives away something true that the player has not heard: a secret meeting, somebody who serves
+another faction than they say, what a faction wants, or else where something is hidden. Whoever is shown it can be told what it says.
+
 **Each kit says what its dungeons are,** as data: mines for the frontier, a buried temple for Mesoamerica, crypts for the medieval kit, sewers for the Victorian one, a wrecked ship under the sand for the Future West. No kit is known to the code by name.
 
 | Part | What | Playable? |
 | --- | --- | --- |
 | **11a. The way down** *(built)* | The dial, entrances in the land, the builder, light, the map, going in and out, companions along. The place is empty but for loose things | Yes: exploring |
 | **11b. Who lives there** *(built)* | Dwellers by the world's settings, fights and talk, what happens to whoever falls, moving in afterwards | Yes: danger |
-| **11c. What is there** | Traps, treasure, one-of-a-kind things, powers, secrets that can be used above | Yes: reasons to go |
+| **11c. What is there** *(built)* | Traps, treasure, one-of-a-kind things, powers, secrets that can be used above | Yes: reasons to go |
 | **11d. What people make of it** | Rumours and directions, the town that lives off it, the stand, hidden entrances, factions that guard one and meet in it | Yes: the whole |
 
 **The dial needs a measure, and a day's walk is a poor one.** The Commander asked that at 10 one cannot walk more than a day without coming across one. A day on foot is some 36 km, which takes a player an hour and a half of running without a stop.

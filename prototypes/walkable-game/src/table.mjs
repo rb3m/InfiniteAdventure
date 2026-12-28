@@ -33,6 +33,7 @@ const ACTIONS = (t) => ({
   "/put-in": async ({ piece, kind }) => { await t.game.putIn(named(piece), named(kind)); },
   "/hold": async ({ kind }) => { await t.game.hold(kind === null ? null : named(kind)); },
   "/use": async ({ kind, who }) => { await t.game.use(named(kind), who === undefined || who === null ? null : seller(who)); },
+  "/trap": async ({ trap, how }) => { await t.game.trap(named(trap), named(how)); },
   "/lay": async ({ kind }) => { await t.game.lay(named(kind)); },
   "/pay": async () => { await t.game.pay(); },
   "/buy": async ({ who, kind, price }) => { await t.game.deal(seller(who), named(kind), false, sum(price)); },

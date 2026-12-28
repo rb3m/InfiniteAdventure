@@ -16,7 +16,7 @@ button { font:inherit; font-size:15px; color:var(--ink); background:var(--paper)
 :root.reading #compass { top:94px }
 @media (min-width:1920px) { :root.reading #compass { top:56px } }
 #aim { position:fixed; left:calc(50% - var(--side) / 2); top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:#fff9; box-shadow:0 0 3px #000 }
-#hint { position:fixed; left:calc(50% - var(--side) / 2); top:56%; transform:translateX(-50%); color:#fff; text-shadow:0 1px 4px #000,0 0 12px #000; text-align:center; font-size:16px; pointer-events:none; max-width:80vw } #hint kbd { font:inherit; background:#000a; border:1px solid #fff8; border-radius:4px; padding:0 7px }
+#hint { position:fixed; left:calc(50% - var(--side) / 2); top:56%; transform:translateX(-50%); color:#fff; text-shadow:0 1px 4px #000,0 0 12px #000; text-align:center; font-size:16px; pointer-events:none; max-width:80vw } #hint small { display:block; font-style:italic; opacity:.85; max-width:44ch; margin:2px auto 0 } #hint kbd { font:inherit; background:#000a; border:1px solid #fff8; border-radius:4px; padding:0 7px }
 #foot { position:fixed; left:12px; right:calc(12px + var(--side)); bottom:12px; display:flex; justify-content:center; align-items:flex-end; gap:12px; pointer-events:none } #foot>* { pointer-events:auto }
 #talk { width:min(760px,100%); display:flex; flex-direction:column; min-width:0 }
 #story { padding:11px 17px 9px; max-height:34vh; overflow:auto; scrollbar-color:var(--line) transparent; border-bottom:1px solid var(--line) } #story p { margin:0 0 7px; overflow-wrap:anywhere } #story .said { font-style:italic; color:#6b5236 } #story .plain { color:#5b4e3c } #story:empty,#story[hidden] { display:none }

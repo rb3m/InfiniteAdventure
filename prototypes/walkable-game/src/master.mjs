@@ -129,7 +129,7 @@ ${g.made ? `"feat" is null, except in the rare turn, one in hundreds, in which t
 ` : ""}"changes" lists only what really changed, in order; an empty list is common. Each is one of:
 open, close, unlock, force (a way, or furniture listed as shut, locked or open) | go (through a door or way that is not too far off) | travel (a place, k), when the player says they are going there now |${Object.values(s.ids).some((t) => t.cls === "passage") ? ' board (a passage, v), with "how": "pay", "bargain", "work" or "hide", when the player says they are taking it |' : ""}${Object.values(s.ids).some((t) => t.cls === "means") ? ' fit (something to cross by, v), with "how": "beg", "steal" or "build" |' : ""} allow (a guarded way), with "how": "talk" or "trick"
 take (a loose or offered thing, or one in open furniture) | drop (a carried thing), with "to" an open piece of furniture's id to put it in there | give, with "to" a person's id | receive (the person's id), with "what" for some small everyday thing they hand over${named(g)}
-${remedied(s, g)}reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
+${remedied(s, g)}${Object.values(s.ids).some((t) => t.cls === "trap") ? 'trap (a trap, x), with "how": "jam", "far" or "step", as its line says: tell only how the player sets about it\n' : ""}reveal (a secret found by searching) | wait, with "until": "hour", "evening" or "morning"
 tell (r, g or k) when somebody passes on that news, admits to it, or names who knows a thing, admits to that faction, or gives directions to that place
 deal (a person's id), with "what": a promise or bargain both sides agreed to, under 15 words
 ${isCounted(g) ? MONEY(s) : ""}${g.skills ? SKILLS(s) : ""}${g.making ? MAKING(s, g) : ""}favour or cross (a person's or faction's id), when the player really pleased or angered them; rare
@@ -170,6 +170,8 @@ export function leaks(g, s, telling, isTold) {
   const low = (x) => g.reads.fold(x).toLowerCase(), bare = (x) => low(g.say.form("bare", x)), said = low(telling), found = [], news = low(s.news.map((n) => n.text).join(" "));
   for (const [id, t] of Object.entries(s.ids)) {
     if (t.cls === "secret" && !isTold(id) && t.gives && said.includes(bare(g.named(t.gives))) && !news.includes(low(t.gives)) && !news.includes(low(g.named(t.gives)))) found.push(`${id} was told without being found`);
+    // A trap nobody has pointed out is not spoken of, unless the player does.
+    if (t.cls === "trap" && t.isUnseen && !isTold(id) && said.includes(bare(g.named(t.kind))) && !low(s.words ?? "").includes(bare(g.named(t.kind)))) found.push(`${id} was told of, and the player has not noticed it`);
     if (t.cls === "secret" && !t.gives && !isTold(id) && g.reads.HIDDEN_WAY?.test(said)) found.push(`${id} was told without being found`);
     if (t.cls === "faction" && !g.S.known.factions.includes(t.name) && !isTold(id) && said.includes(bare(t.name)) && !news.includes(low(t.name)) && !s.lines.some((l) => l.includes(`news`) && l.includes(t.name))) found.push(`${t.name} were named without tell ${id}`);
   }

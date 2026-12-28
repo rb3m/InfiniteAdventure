@@ -1,5 +1,6 @@
 // The world through the player's eyes. The server owns what is true; this page shows it, and says where
 // the player walks, what they touch and what they say.
+import { isLive, isOn } from "./traps.js";
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
 import { arrange, gradeOf, isBulky, qualityOf, WAYS } from "./bag.js";
@@ -401,7 +402,7 @@ const write = {
   },
   story: ({ story }) => [...older.filter((x) => x.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((x) => [el("p", "note", "", el("small", "", t("day.place", { ...x.clock, place: x.place })), ...(x.action ? [el("i", "", x.action)] : []), x.telling, ...(x.skill ? [el("i", "", t("talk.skill", { skill: x.skill }))] : []))]),
   belongings: ({ carried, wounds, stats, bulk, purse, bank, skills }) => [...(purse ? [el("h2", "", t("bag.purse")), el("p", "note", bank?.n ? t("bag.money-safe", { sum: purse.words, kept: bank.words, place: shown(bank.what) }) : t("bag.money", { sum: purse.words }))] : []), el("h2", "", carried.length > 1 ? t("bag.carry-n", { n: carried.length }) : t("bag.carry")), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", t("bag.are")), el("p", "note", "", el("b", "", state.self.name), state.self.who), button(t("self.change"), openSelf), el("p", "note", capital(t.label("wounds", wounds))),
-    el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", t.label("stat", s.name)), el("span", "", String(s.value)), el("i", "", t.label("stat-what", s.what))])), ...(stats.isChosen ? [] : [button(t("bag.share"), openSheet)]), ...(skills ? skillLines(skills) : [])],
+    el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", t.label("stat", s.name)), el("span", "", s.lift ? `${s.value - s.lift} +${s.lift}` : String(s.value)), el("i", "", t.label("stat-what", s.what))])), ...(stats.isChosen ? [] : [button(t("bag.share"), openSheet)]), ...(skills ? skillLines(skills) : [])],
 };
 function renderSide() {
   if (shownPage === "story") fetchOlder();
@@ -648,6 +649,7 @@ function candidates() {
     const isNear = f.box && isStillBy(f), opening = f.box?.state === "open" ? "hint.look-into" : f.box?.state !== "locked" ? "hint.open" : f.box.hasKey ? "hint.open-key" : "hint.open-locked", isPicked = f.box?.canPick && !f.box.hasKey;
     list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: isPicked && isNear ? t("hint.pick-lock", { thing: shown(f.kind) }) : f.box && isNear ? t(opening, { thing: shown(f.kind) }) : capital(shown(f.kind)), run: isNear ? () => (isPicked ? pickChest(f.piece) : openChest(f.piece)) : null });
   }
+  if (state.room) for (const x of state.room.traps ?? []) if (!x.isHid) { const isLively = isLive(x), thing = shown(x.kind); list.push({ type: "trap", at: ahead(x.rect), y: 0.05, reach: 3.2, look: x.look, words: t(isLively ? "hint.trap-jam" : x.state === "jammed" ? "hint.trap-jammed" : "hint.trap-sprung", { thing }), run: isLively ? () => act("/trap", { trap: x.id, how: "jam" }) : null, far: isLively ? () => act("/trap", { trap: x.id, how: "far" }) : null }); }
   // A step sent first can change what each way out is called, so it is looked up again by its link.
   const now = (link) => [...(state.room?.ways ?? []), ...(state.yard?.ways ?? []), ...state.gates, ...state.mouths].find((x) => x.link === link)?.id;
   const pick = (w) => () => act("/pick", () => { const way = now(w.link); return way ? { way } : null; });
@@ -694,20 +696,21 @@ const floor = (x, z) => (state.room ? 0 : land.height(x, z));
 const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
   camera.getWorldDirection(aim); let best = null, score = 0.8;
-  for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
+  for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" || (c.type === "trap" && c.run) ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
   target = best;
   const hint = $("#hint");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
   if (chest || seller || isMaking || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` ${t("hint.search-room", { time: minutes(state.room.base.look) })}`) : text(hint, "");
-  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []), ...(state.making?.spots.includes(best.piece) ? [document.createElement("br"), key("C"), ` ${t("hint.make")}`] : []));
+  hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.far ? [document.createElement("br"), key("F"), ` ${t("hint.trap-far")}`] : []), ...(best.look ? [el("small", "", best.look)] : []), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []), ...(state.making?.spots.includes(best.piece) ? [document.createElement("br"), key("C"), ` ${t("hint.make")}`] : []));
 }
 /** What the player would say to look closer at something, or nothing if it is a door. */
 const closer = (x) => (x?.type === "person" ? speech("say.look-person", { who: x.info.name ?? x.info.words }) : x?.kind ? speech("say.look", { thing: full(x.kind) }) : null);
 /** Writes the words and leaves the sending to the player, since an answer takes a turn. */
 function lookCloser() {
   if (isBusy) return;
+  if (target?.far) return target.far();
   if (target?.piece) return SEARCH(pieceOf(target.piece));
   if (state.room && !target) return SEARCH(state.room.base);
   const words = closer(target), look = target?.type !== "person" && target?.kind && entryFor(known, target.kind)?.look;
@@ -732,6 +735,14 @@ function move(dt) {
   if (may(me.x, me.z + dz)) me.z += dz;
   if (!state.room && !state.yard) { const [x, z] = [me.x + dx * 4, me.z + dz * 4]; if (!isOnLand(land.hexes.values(), x, z)) sayWhy("no.land-yet"); else if (land.isUnder(x, z)) sayWhy("no.deep-water"); }
   me.step += Math.hypot(dx, dz); trail();
+}
+
+/** Whoever treads on a trap sets it off, once for each time they step onto it: taking it back does not throw them onto it again. */
+let trodden = null, owed = null;
+function tread() {
+  const traps = state.room?.traps ?? [], on = traps.find((x) => isOn(x, me.x, me.z)); if (!on) trodden = null; else if (trodden !== on.id) { trodden = on.id; owed = on.id; }
+  // One that was crossed while something else was being asked goes off as soon as that is answered.
+  if (!owed || isBusy) return; const id = owed; owed = null; if (traps.some((x) => x.id === id && isLive(x))) act("/trap", { trap: id, how: "step" });
 }
 
 // --- Hands ---
@@ -811,7 +822,7 @@ function resize() { const { clientWidth: w, clientHeight: h } = renderer.domElem
 addEventListener("resize", resize); resize();
 function frame(now) {
   const real = now - last, dt = Math.min(0.05, real / 1000), time = now / 1000; last = now; frames.push(real); if (frames.length > 300) frames.shift();
-  if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open && !selfSheet.open) move(dt);
+  if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open && !selfSheet.open) { move(dt); tread(); }
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDug = isIn && Boolean(state.room.dug), isDim = isIn ? state.room.floor === "c" || isDug || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;

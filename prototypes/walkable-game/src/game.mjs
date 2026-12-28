@@ -1,5 +1,7 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
+import { fill, hasPower, newHoard, withHoard } from "./hoard.mjs";
+import { lookOut, newTraps, trapNames } from "./traps.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { applyAll, ARMS_FULL, deed, delivered, seenSearching } from "./changes.mjs";
 import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
@@ -14,7 +16,7 @@ import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
 import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
-import { delvesOf, isBlind } from "./delve.mjs";
+import { delvedIn, delvesOf, isBlind } from "./delve.mjs";
 import { belowFrom, enter, facedBelow, fallBelow, limitsOf, newDens, tendDen } from "./dwellers.mjs";
 import { remediesAt, withRemedies, wouldHeal } from "./remedies.mjs";
 import { beside } from "./wild.mjs";
@@ -103,7 +105,7 @@ export class Game {
   }
   #build({ id, data, content: written, seed, towns, isOld }) {
     // What makes people well is laid over every world, also over those that were made before there was any of it.
-    const wonders = limitsOf(this.made?.draft), { content, names: called, remedies } = withRemedies(written, wonders);
+    const wonders = limitsOf(this.made?.draft), healed = withRemedies(written, wonders), { content, names: dear } = withHoard(healed.content), { remedies } = healed, called = { ...dear, ...healed.names, ...trapNames(content.language?.code) };
     const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, ...content, parts: { data, ...content }, made: this.made };
     /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
     out.towns = towns; out.seed = seed;
@@ -152,7 +154,7 @@ export class Game {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= []; S.self ??= newSelf(this.life, this.story); S.isDone ??= false; S.ties ??= true; S.casts ??= []; S.sent ??= null; S.lastSeen ??= null; S.names ??= {};
-    countUp(this, S); newSkills(S); newParty(S); newDens(S);
+    countUp(this, S); newSkills(S); newParty(S); newDens(S); newTraps(S); newHoard(S);
     S.masks ??= newMasks(this.first, S.seed); for (const p of [...(S.road?.people ?? []), ...S.tame, ...S.dwell]) S.masks[p.name] ??= { nature: "plain", heart: null }; S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data, say: this.say, reads: this.reads }, text); }
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
@@ -187,7 +189,7 @@ export class Game {
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [],
     };
-    countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S);
+    countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S); newTraps(this.S); newHoard(this.S);
     // The factions were at it before the player came, so there is already something to walk into.
     advance(this, START);
     Object.assign(this.S, { isPlaying: true, pending: [] });
@@ -282,7 +284,7 @@ export class Game {
     if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
     else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
-    if (S.isPlaying) { tend(this); enter(this); tendDen(this); }
+    if (S.isPlaying) { tend(this); const below = delvedIn(this); if (below) fill(this, ground.building(below.id)); enter(this); if (below) lookOut(this); tendDen(this); }
   }
 
   /** Somebody who has stood at a door has been to the place. */
@@ -316,7 +318,7 @@ export class Game {
     const { S } = this, before = S.min;
     advance(this, minutes, true);
     tend(this);
-    if (S.min - before >= 360) { S.wounds = Math.max(0, S.wounds - 1); S.tended = null; }
+    if (S.min - before >= 360) { S.wounds = Math.max(0, S.wounds - (hasPower(this, "mends") ? 2 : 1)); S.tended = null; }
   }
 
   // --- What the player comes to know ---
@@ -498,6 +500,16 @@ export class Game {
       S.notice = [this.say(isOpen ? "lock.opens" : "lock.holds", { thing: this.named(kind) }), ...this.receipts.splice(0)].join(" ");
       this.arrive(S.node, PICKING);
       sendSomebody(this);
+    });
+  }
+
+  /** Jams a trap, sets it off from a safe distance, or treads on it: `how` is jam, far or step. */
+  trap(id, how) {
+    return this.attempt(() => {
+      const { S } = this, s = scene(this), x = Object.keys(s.ids).find((i) => s.ids[i].cls === "trap" && s.ids[i].trap === id); if (!x) throw new Refusal("no.no-trap");
+      if (how !== "step" && S.foe) throw new Refusal("no.foe-here"); if (how !== "step" && s.isBlind) throw new Refusal("no.too-dark");
+      this.byHand(s, { do: "trap", id: x, how }, "no.no-trap"); this.asides.push(...this.receipts.splice(0));
+      if (this.S.wounds >= 3) this.carriedHome(); sendSomebody(this);
     });
   }
 

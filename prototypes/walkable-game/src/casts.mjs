@@ -110,7 +110,7 @@ export function settle(g, id, { people: folk, factions: all = [], ...more }) {
 export function settleTowns(g) {
   const { S, ground } = g, at = g.spot();
   if (!g.folk) return;
-  const isTouched = (c) => c.factions.length || c.people.some((p) => S.met.includes(p.name) || S.people[p.name].hurt || S.trade[p.name] || S.purses[p.name] || S.events.some((e) => [e.who, e.about].includes(p.name)) || S.dealings.some((d) => d.who === p.name));
+  const isMissing = (name) => Object.values(S.relics ?? {}).some((r) => r.who === name && !r.isBack), isTouched = (c) => c.factions.length || c.people.some((p) => isMissing(p.name)) || c.people.some((p) => S.met.includes(p.name) || S.people[p.name].hurt || S.trade[p.name] || S.purses[p.name] || S.events.some((e) => [e.who, e.about].includes(p.name)) || S.dealings.some((d) => d.who === p.name));
   const gone = S.casts.filter((c) => far(ground.plan(c.id).centre, at) > FORGOTTEN && !isTouched(c));
   if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } forgetAnimals(g, gone); S.casts = S.casts.filter((c) => !gone.includes(c)); }
   if (ground.wild.outBy(at) < -1000) return;

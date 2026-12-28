@@ -1,4 +1,5 @@
 // The room the player is in. Drawn by itself, in the building's own axes: x along the front, z inwards.
+import { trap } from "./traps.js";
 import * as THREE from "three";
 import { Batch } from "/lib/build.js";
 import { pillars, props, rough } from "./delves.js";
@@ -32,8 +33,9 @@ export class Room {
       for (const l of own) lights.push({ ...l, x: x + l.x * Math.cos(ry) + l.z * Math.sin(ry), z: z - l.x * Math.sin(ry) + l.z * Math.cos(ry) });
       if (!/hanging|rope|floorboards|rack/.test(f.kind)) this.boxes.push([f.x - 0.2, f.y - 0.2, f.x + f.w + 0.2, f.y + f.d + 0.2]);
     }
+    for (const t of r.traps ?? []) if (!t.isHid) trap(b, t);
     for (const w of r.ways) this.#way(b, w, rect, rng);
-    if (dug?.isGreat && !dug.isRough) { b.at(0, 0, 0); this.boxes.push(...pillars(b, r, high)); }
+    if (dug?.isGreat && !dug.isRough) { b.at(0, 0, 0); this.boxes.push(...pillars(b, { ...r, furniture: [...r.furniture, ...(r.traps ?? []).map((t) => t.rect)] }, high)); }
     if (!isCellar && !dug && style.windows !== "none") this.#windows(b, r, rect);
     this.group = new THREE.Group(); this.group.add(...b.meshes()); this.scene.add(this.group);
     // No candle is added to a dark room: the game master would not know of it. The player has a lantern.

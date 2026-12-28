@@ -1,5 +1,6 @@
 // Stats, dice and blows. Every die is thrown before the game master is asked, so it reads what comes of a thing
 // and never decides it. The game master says that somebody struck; what the blow did is worked out here.
+import { lift } from "./hoard.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky, qualityOf } from "../eye/bag.js";
 import { far } from "./ground.mjs";
@@ -38,7 +39,7 @@ export function blow(roll, bonus, need) {
 
 /** What a stat is called in this story, and what it is for. */
 export const statWords = (g, key) => { const own = g.story.stats?.[key]; return { name: own?.name ?? WORDS[key][0], what: own?.what ?? WORDS[key][1] }; };
-export const statOf = (g, key) => g.S.stats?.[key] ?? PLAIN;
+export const statOf = (g, key) => (g.S.stats?.[key] ?? PLAIN) + lift(g, key);
 /** Wounds tell on the body, not on the tongue or the head. */
 export const bodily = (g, key) => statOf(g, key) - (key === "might" || key === "guile" ? g.S.wounds : 0);
 
