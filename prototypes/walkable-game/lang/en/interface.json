@@ -590,6 +590,7 @@
  "hint.minutes": "{n} {n#minute|minutes}",
  "hint.beast": "{who}",
  "hint.talk": "{who}: talk",
+ "hint.beast-comes": "{who}: see what it means to do",
  "hint.listen": "{who}: hear what they want",
  "hint.pick-up": "Pick up {thing}",
  "hint.pick-lock": "Pick the lock of the {thing} (10 minutes)",

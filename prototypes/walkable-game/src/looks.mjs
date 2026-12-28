@@ -25,9 +25,9 @@ export function figureOf(p, seed) {
   if (p.beast) return { beast: p.beast };
   const words = looksOf(p, seed).join("; "), nth = (list) => list.findIndex((w) => words.includes(w)), beard = p.sex === "man" ? nth(BEARDS) : 0;
   return {
-    sex: p.sex, age: p.age, build: ["thin", "sturdy", "stout"][nth(BUILDS)], skin: SKIN[nth(SKINS)], hair: p.age === "old" ? "#c4c1ba" : HAIR[HAIRS.findIndex((h) => words.includes(`${h} hair`))],
+    sex: p.sex, age: p.age, build: ["thin", "sturdy", "stout"][nth(BUILDS)], skin: p.drawn?.skin ?? SKIN[nth(SKINS)], ...(p.drawn?.isStrange ? { isStrange: true } : {}), hair: p.age === "old" ? "#c4c1ba" : HAIR[HAIRS.findIndex((h) => words.includes(`${h} hair`))],
     cut: { woman: ["bun", "plait", "short"], man: ["short", "long", "bald"] }[p.sex][nth(CUTS[p.sex])], beard: [null, "full", "moustache"][beard], nose: ["long", "round", "broken"][nth(NOSES)],
-    mark: ["scar", "mole", "freckles", "notch"][nth(MARKS)], coat: p.coat, wears: p.wears, hat: p.hat,
+    mark: ["scar", "mole", "freckles", "notch"][nth(MARKS)], coat: p.coat, wears: p.drawn?.wears ?? p.wears, hat: p.hat,
   };
 }
 
@@ -35,5 +35,5 @@ export function figureOf(p, seed) {
 export const SHADE = { sex: "man", age: "middle", build: "sturdy", skin: SKIN[1], hair: HAIR[0], cut: "short", beard: null, nose: "long", mark: null, coat: "a long dark cloak", wears: ["a long dark cloak"], hat: "a dark hood" };
 
 /** `style` is the story's own way of drawing people. */
-export const portrait = (p, seed, style) => `${style} Portrait of an adult, a ${p.role}. Looks, all of which must be right: ${looksOf(p, seed).join("; ")}. Wearing: ${p.wears.join("; ")}. Show nothing else about them. ${FIXED}`;
+export const portrait = (p, seed, style) => `${style} Portrait of an adult, a ${p.role}. Looks, all of which must be right: ${looksOf(p, seed).join("; ")}. Wearing: ${p.wears.join("; ")}.${p.drawn?.isStrange ? ` They are no ordinary person but ${p.role}, and it shows: skin of the colour ${p.drawn.skin}, and eyes with a faint light in them.` : ""} Show nothing else about them. ${FIXED}`;
 export const bandaged = (style) => `${style} Paint the character in the attached reference picture again, in the same style. It must be recognisably the same individual: same face shape, features, age, colouring, hair and marks. One change, which overrides the reference: a clean linen bandage around the brow, and a bruise under one eye. Everything the change does not mention stays as it is in the reference. ${FIXED}`;

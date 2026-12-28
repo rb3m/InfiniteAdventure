@@ -277,7 +277,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
 | **10. The move to home-server** *(in use since 2026-12-28; copies to the second disk still wait for a permission)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
-| **11. Dungeons** *(11a built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
+| **11. Dungeons** *(11a and 11b built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -310,7 +310,7 @@ in another teenagers who have found the one place where they can play sad music 
 | **What grows round a famous one** | Where the dial is high, the nearest town lives off it: somebody who sells lanterns and rope, somebody who buys what comes out, people who have been down and talk. Where humour is high as well, there may be a stand with souvenirs at the entrance |
 | **Size** | Mostly 6 to 10 rooms on one level; now and then two or three levels |
 | **Who is there** | By the world's own settings. Real monsters only where magic is real or strange things are common. Elsewhere people, animals and nobody at all, and a rumour of a monster has a plain cause that can be found. The player's idea and wishes count |
-| **Danger** | As the violence dial says, for the player and for companions. In a gentle world one wakes outside, hurt and poorer |
+| **Danger** | As the violence dial says. The player never dies of it, in any world (the Commander, 2026-12-28): they wake outside, hurt and poorer. In a harsh one it may cost everything they had on them, by the same chance as a companion has of dying there: none up to 4, and three in ten at 10. All of it can be got back: the things lie where they fell, and the money is with whoever took it. Above ground nothing changes |
 | **Traps** | Drawn, so that whoever looks can see them. High wits give a warning. They can be walked round, jammed or set off on purpose |
 | **Treasure** | Money and goods; things there is only one of, with a name and a history that people above may know or want back; things with powers, only where such things are real; and secrets: letters, maps, proof of what somebody did |
 | **Meetings** | A faction that uses a dungeon really meets there, on some nights, and says what it really means to do. One can listen, be caught, or be let in |
@@ -324,12 +324,16 @@ hold there as they do in a house. It is kept apart from the houses, so nobody li
 Everything comes from the seed of the hex the entrance stands in, so it costs nothing until somebody walks in, and it is the same for everybody in a shared world.
 Code makes the rooms, dwellers, traps and treasure. **The game master is not asked to write a dungeon,** only to tell what happens in it, as anywhere.
 
+**Who lives below belongs to the world.** The game master already writes a world's names, people and factions in one answer; the same answer now also says who may live under it, three sorts out of the player's own idea, each with what they wear, do, want and why they are there. It costs no
+question more. Code holds them to the settings: no creature where nothing of the kind is real, nobody who means harm at violence 0, nobody dangerous up to 2. From the Commander's idea of vampires who are only pale teenagers fond of sad music it made a band that rehearses in the old waterworks and wants nobody told, and
+a poet in need of a rhyme. A world that says nothing has those of its kit (`data/dwellers.json`). What is noticed at the way in is a fair hint of who is there. One dungeon in five is empty. Each group stays as it was left; three to six weeks after the last of them is gone, others may have come.
+
 **Each kit says what its dungeons are,** as data: mines for the frontier, a buried temple for Mesoamerica, crypts for the medieval kit, sewers for the Victorian one, a wrecked ship under the sand for the Future West. No kit is known to the code by name.
 
 | Part | What | Playable? |
 | --- | --- | --- |
 | **11a. The way down** *(built)* | The dial, entrances in the land, the builder, light, the map, going in and out, companions along. The place is empty but for loose things | Yes: exploring |
-| **11b. Who lives there** | Dwellers by the world's settings, fights and talk, what happens to whoever falls, moving in afterwards | Yes: danger |
+| **11b. Who lives there** *(built)* | Dwellers by the world's settings, fights and talk, what happens to whoever falls, moving in afterwards | Yes: danger |
 | **11c. What is there** | Traps, treasure, one-of-a-kind things, powers, secrets that can be used above | Yes: reasons to go |
 | **11d. What people make of it** | Rumours and directions, the town that lives off it, the stand, hidden entrances, factions that guard one and meet in it | Yes: the whole |
 

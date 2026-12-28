@@ -27,6 +27,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `kits/<name>/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
 | `src/creation.mjs`, `data/archetypes.json` | Making a world: what the player asks for, what agy is asked (three things at most), and the checks on its answers |
 | `src/delve.mjs`, `data/delves.json`, `eye/delves.js` | Dungeons: where they are, the maze inside, what sorts each kit has, and how they look |
+| `src/dwellers.mjs`, `data/dwellers.json` | Who lives in the dungeons, held to what the player asked of the world, and what it costs to go down there |
 | `src/sky.mjs` | Whether it is dark, by the clock and by what the sun does |
 | `data/night.json` | The weather of a world where the sun never rises (`sun` in a world's region: "never", or "always" where it never sets) |
 | `src/stories.mjs` | Several stories side by side. The first is in `saves/`, and each made in the game in `saves/stories/<id>/`; the worlds they are played in are in `saves/worlds/<id>/` |

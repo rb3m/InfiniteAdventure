@@ -121,7 +121,7 @@ export function foeLines(g, s) {
   if (!id) return [];
   const purse = s.carried.find((c) => s.ids[c].kind === g.story.money), isBeast = Boolean(g.person(S.foe.who).beast), helper = shieldOf(g, s.dice), shield = helper && (s.people.find((x) => s.ids[x].name === helper) ?? helper), peace = !isBeast && g.trade && (!S.foe.isRobber || S.coins) ? peaceOf(g) : null;
   return [
-    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : g.person(S.foe.who).beast ? "has turned on the player, as a beast does: it says nothing and wants nothing they could give it" : S.foe.isRoad ? "has stopped the player on the way, and will fight over it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
+    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : g.person(S.foe.who).beast ? "has turned on the player, as a beast does: it says nothing and wants nothing they could give it" : S.foe.isDen ? "will not have the player down here, and has begun to fight over it" : S.foe.isRoad ? "has stopped the player on the way, and will fight over it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
     `if the player tries to ${g.person(S.foe.who).beast ? `calm ${id}, back off slowly or scare it away` : `talk ${id} out of it`}: ${s.rolls.charm.normal ? `it works (calm ${id})` : `it does not work this turn, and ${id} strikes, as below`}`,
     ...(peace && !S.foe.isMine ? [S.foe.isRobber ? `${id} wants all the money the player carries, ${pence(g, peace)}. If the player hands it over, ${id} takes it and goes (pay ${id}); less than that does not settle it. If the player goes down, ${id} takes it all, and perhaps something worth having` : canPayOff(g) ? `if the player gives them ${pence(g, peace)} or more, ${id} takes it and goes (pay ${id}); less than that does not settle it` : `${id} would go for ${pence(g, peace)}, which the player has not got`] : []),
     ...(purse && !isBeast && !S.foe.isMine ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
@@ -140,7 +140,7 @@ const swing = (g, name, isMine, isRobber = false) => { const { S } = g; S.foe = 
 export const squareUp = (g, name, isRobber = false) => { if (isUp(g, name)) swing(g, name, false, isRobber); };
 
 /** Until when somebody is where they have been put. An animal of the place is there for good. */
-const staysUntil = (g, name, minutes) => (g.person(name).isTame ? Number.MAX_SAFE_INTEGER : g.S.min + minutes);
+const staysUntil = (g, name, minutes) => (g.person(name).isTame || g.person(name).isDweller ? Number.MAX_SAFE_INTEGER : g.S.min + minutes);
 
 /** A blow lands on somebody: hurt, or down and senseless, with whatever they held lying there. Gives { isDown, back }, the last of which tells of money that is found again. */
 export function knock(g, name, them) {
@@ -185,6 +185,8 @@ export function shove(g, s, name, { recall, sway }) {
 /** They are done with it, and go about their business. */
 export function standDown(g) {
   const { S } = g, one = S.people[S.foe.who];
+  // Whoever lives under the ground and has settled it with the player lets them be from then on, unless the player ran from it.
+  if (g.person(S.foe.who).isDweller && !isClear(g)) one.isCowed = true;
   if (one.post && one.hurt < 3) one.post = { node: { ...S.foe.at }, until: staysUntil(g, S.foe.who, one.roams ? LINGERS : 0) };
   S.foe = null;
 }

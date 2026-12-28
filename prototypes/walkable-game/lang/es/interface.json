@@ -590,6 +590,7 @@
  "hint.minutes": "{n} {n#minuto|minutos}",
  "hint.beast": "{who}",
  "hint.talk": "{who}: hablar",
+ "hint.beast-comes": "{who}: ver qué pretende",
  "hint.listen": "{who}: oír qué quiere",
  "hint.pick-up": "Recoger {thing}",
  "hint.pick-lock": "Intentar abrir con ganzúa (10 minutos): {thing}",

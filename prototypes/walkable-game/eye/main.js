@@ -640,7 +640,7 @@ const REACH = { person: 4.2, door: 3, thing: 2.3, chest: 1.9, shop: 5 }, LABEL =
 const ahead = (f) => { const d = Math.max(0.5, Math.hypot(f.x + f.w / 2 - me.x, f.y + f.d / 2 - me.z)); return { x: clamp(me.x + aim.x * d, f.x, f.x + f.w), z: clamp(me.z + aim.z * d, f.y, f.y + f.d) }; };
 function candidates() {
   const list = [], people = state.room ? folk.in : folk.out;
-  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: t(o.info.isComing ? "hint.listen" : o.info.isBeast && !o.info.along && !o.info.animal ? "hint.beast" : "hint.talk", { who: o.info.name ?? capital(o.info.words) }), run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
+  for (const o of people.people.values()) list.push({ type: "person", info: o.info, at: o.body.position, y: 1.4, reach: REACH.person, words: t(o.info.isComing ? (o.info.isBeast ? "hint.beast-comes" : "hint.listen") : o.info.isBeast && !o.info.along && !o.info.animal ? "hint.beast" : "hint.talk", { who: o.info.name ?? capital(o.info.words) }), run: () => { focus = o.info.key; renderCard(); if (o.info.isComing) return listen(); type(); } });
   for (const l of lying) { const isNear = Math.hypot(l.mesh.position.x - me.x, l.mesh.position.z - me.z) < REACH.thing; list.push({ type: "thing", kind: l.kind, at: l.mesh.position, y: 0.1, reach: LABEL, words: isNear ? t("hint.pick-up", { thing: shown(l.kind) }) : capital(shown(l.kind)), run: isNear ? () => act("/take", { kind: l.kind }) : null }); }
   // Anything else within reach comes before the furniture.
   if (state.room) for (const f of state.room.furniture) {
@@ -814,7 +814,7 @@ function frame(now) {
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDug = isIn && Boolean(state.room.dug), isDim = isIn ? state.room.floor === "c" || isDug || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
-  lantern[isIn ? 1 : 0].intensity = (isDim && state.hasLight) || (!isIn && look.closed?.isUnlit) ? (isDug ? 26 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].distance = isDug ? (state.hasLight ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
+  lantern[isIn ? 1 : 0].intensity = (isDim && state.hasLight) || (!isIn && look.closed?.isUnlit) ? (isDug ? 9 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].decay = isDug ? 0.85 : 1.5; lantern[1].distance = isDug ? (state.hasLight ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
   else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
   leadOn((isIn ? folk.in : folk.out).people); (isIn ? folk.in : folk.out).update(time, dt, camera.position);

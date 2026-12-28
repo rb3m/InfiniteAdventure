@@ -63,7 +63,7 @@ export function wouldCome(g, s, name) {
   if (p.beast || isAlong(S, name)) return { why: "goes along already" };
   if (S.along.filter((c) => !c.isBeast).length >= MOST) return { why: "would not make a crowd: the player has two people along already" };
   if (one.hurt) return { why: "is in no state to go anywhere" };
-  if (S.trek || S.foe || S.coming?.who === name || S.road?.now?.who === name && S.road.now.isHostile) return { why: "has other things in mind now" };
+  if (S.trek || S.foe || S.coming?.who === name || S.road?.now?.who === name && S.road.now.isHostile || (p.isDweller && p.isHostile)) return { why: "has other things in mind now" };
   if (feel < 0) return { why: "wants nothing to do with the player" };
   if (side && S.factions[side].feel < 0) return { why: `will not be seen with somebody ${side} have something against` };
   const rival = S.along.find((c) => { const theirs = g.factionOf(c.name); return side && theirs && (g.faction(side).enemy === theirs || g.faction(theirs).enemy === side); });
@@ -185,13 +185,17 @@ export function unpack(g) {
 /** Somebody goes their own way. From another place it takes them two days to be home again. An animal stays wherever it is let go. */
 export function part(g, name, how = "part") {
   const { S } = g, c = alongOf(S, name), one = S.people[name]; if (!c) return;
+  // Their room is theirs only in the land it is in.
+  const own = g.person(name) ?? c.p, land = c.from === g.bound ? S : S.away?.[c.from], seat = own?.seat && land?.dens?.[own.den]?.who.includes(name) ? own.seat : null;
   const node = structuredClone(c.waits?.node ?? S.node); S.along = S.along.filter((x) => x !== c);
   S.dealings.push({ who: name, min: S.min, text: { part: "they and the player parted ways", left: "the player went off and left them waiting", had: "they had enough of the player, and left", turned: "they turned on the player", dead: "" }[how] || "they and the player parted ways" });
   if (c.isBeast) { const b = node.at ? null : g.ground.building(node.room ?? node.yard); one.post = { node: node.at ? node : { at: g.ground.settle(b ? g.ground.door(b) : g.spot()) }, until: Number.MAX_SAFE_INTEGER }; } // It comes out by itself, where it was, and not where the player is.
+  // Whoever lived under the ground goes back to where they were found.
+  else if (seat && c.from === g.bound) one.post = { node: { room: seat }, until: Number.MAX_SAFE_INTEGER };
   else one.post = { node, until: S.min + (how === "part" ? 10 : how === "turned" ? HOUR : 2) };
   if (c.from === g.bound || !S.away?.[c.from] || c.isBeast) return;
   const { hurt, healsAt, feel, disarmed } = one, there = S.away[c.from], theirs = there.people[name];
-  if (theirs) S.away = { ...S.away, [c.from]: { ...there, people: { ...there.people, [name]: { ...theirs, hurt, healsAt, feel, disarmed, isAway: false, awayUntil: S.min + 2 * DAY, post: null } }, dealings: [...there.dealings.filter((d) => d.who !== name), ...S.dealings.filter((d) => d.who === name)], deals: [...there.deals.filter((d) => d.with !== name), ...S.deals.filter((d) => d.with === name)] } };
+  if (theirs) S.away = { ...S.away, [c.from]: { ...there, people: { ...there.people, [name]: { ...theirs, hurt, healsAt, feel, disarmed, isAway: false, awayUntil: S.min + 2 * DAY, post: seat ? { node: { room: seat }, until: Number.MAX_SAFE_INTEGER } : null } }, dealings: [...there.dealings.filter((d) => d.who !== name), ...S.dealings.filter((d) => d.who === name)], deals: [...there.deals.filter((d) => d.with !== name), ...S.deals.filter((d) => d.with === name)] } };
 }
 
 // --- What they put up with ---

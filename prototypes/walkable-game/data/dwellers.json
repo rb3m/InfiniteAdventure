@@ -1,0 +1,616 @@
+{
+ "anywhere": [
+  {
+   "sort": "beast",
+   "like": "bear",
+   "temper": "touchy",
+   "strength": "dangerous",
+   "colour": "#4a382c",
+   "size": "medium",
+   "en": {
+    "name": "cave bear",
+    "wears": "",
+    "doing": "turns its head slowly",
+    "wants": "wants to be left alone",
+    "why": "sleeps here whenever there is nothing better to do",
+    "sign": "a deep breath, and a long while after it another"
+   },
+   "es": {
+    "name": "un oso de las cavernas",
+    "wears": "",
+    "doing": "voltea la cabeza despacio",
+    "wants": "quiere que lo dejen en paz",
+    "why": "duerme aquí cuando no hay nada mejor que hacer",
+    "sign": "una respiración honda, y mucho después otra"
+   }
+  },
+  {
+   "sort": "beast",
+   "like": "rat",
+   "temper": "touchy",
+   "strength": "weak",
+   "colour": "#6b625a",
+   "size": "medium",
+   "en": {
+    "name": "rat as big as a cat",
+    "wears": "",
+    "doing": "sits up on its hind legs",
+    "wants": "wants whatever smells of food",
+    "why": "has had the place to itself for generations",
+    "sign": "a scratching that stops when you do"
+   },
+   "es": {
+    "name": "una rata del tamaño de un gato",
+    "wears": "",
+    "doing": "se para en las patas de atrás",
+    "wants": "quiere lo que huela a comida",
+    "why": "tiene el lugar para sí desde hace generaciones",
+    "sign": "unos rasguños que se detienen cuando tú te detienes"
+   }
+  },
+  {
+   "sort": "beast",
+   "like": "lizard",
+   "temper": "friendly",
+   "strength": "weak",
+   "colour": "#d9c6bd",
+   "size": "small",
+   "en": {
+    "name": "blind white salamander",
+    "wears": "",
+    "doing": "lifts its head as if it were listening",
+    "wants": "wants nothing, and is curious about warmth",
+    "why": "has never seen anything, and does not miss it",
+    "sign": "something soft going into water"
+   },
+   "es": {
+    "name": "una salamandra ciega y blanca",
+    "wears": "",
+    "doing": "levanta la cabeza como si escuchara",
+    "wants": "no quiere nada, y le da curiosidad el calor",
+    "why": "nunca ha visto nada, y no le hace falta",
+    "sign": "algo blando que entra al agua"
+   }
+  },
+  {
+   "sort": "creature",
+   "like": "spider",
+   "temper": "fierce",
+   "strength": "able",
+   "colour": "#3a3433",
+   "size": "large",
+   "en": {
+    "name": "spider the size of a calf",
+    "wears": "",
+    "doing": "takes one step, and then seven more",
+    "wants": "wants something larger than bats for once",
+    "why": "has spun across half the passages down here",
+    "sign": "a fine dry ticking, like needles on stone"
+   },
+   "es": {
+    "name": "una araña del tamaño de un becerro",
+    "wears": "",
+    "doing": "da un paso, y luego otros siete",
+    "wants": "quiere por una vez algo más grande que un murciélago",
+    "why": "ha tejido la mitad de los pasillos de aquí abajo",
+    "sign": "un tictac fino y seco, como agujas sobre la piedra"
+   }
+  },
+  {
+   "sort": "creature",
+   "like": "blob",
+   "temper": "touchy",
+   "strength": "weak",
+   "colour": "#7fa05a",
+   "size": "medium",
+   "en": {
+    "name": "cellar slime",
+    "wears": "",
+    "doing": "rises a little in the middle",
+    "wants": "wants to find out what you are made of",
+    "why": "came up through a drain, a long time ago",
+    "sign": "a slow wet sound, like somebody kneading bread"
+   },
+   "es": {
+    "name": "una baba de sótano",
+    "wears": "",
+    "doing": "se levanta un poco por en medio",
+    "wants": "quiere averiguar de qué estás hecho por dentro",
+    "why": "subió por un desagüe hace mucho tiempo",
+    "sign": "un ruido lento y mojado, como de alguien que amasa pan"
+   }
+  },
+  {
+   "sort": "creature",
+   "like": "wisp",
+   "temper": "friendly",
+   "strength": "weak",
+   "colour": "#ffd98a",
+   "size": "small",
+   "en": {
+    "name": "wandering light",
+    "wears": "",
+    "doing": "drifts closer, and dims politely",
+    "wants": "wants company, and to be followed a little way",
+    "why": "has forgotten whose lamp it was",
+    "sign": "a glow that was not there before"
+   },
+   "es": {
+    "name": "una luz errante",
+    "wears": "",
+    "doing": "se acerca flotando y baja la llama con cortesía",
+    "wants": "quiere compañía, y que la sigan un trecho",
+    "why": "ya olvidó de quién era la lámpara",
+    "sign": "un resplandor que antes no estaba"
+   }
+  }
+ ],
+ "kits": {
+  "old-country": [
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "friendly",
+    "strength": "weak",
+    "colour": "#6f6d42",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "runaway apprentice",
+     "wears": "patched coat several sizes too large",
+     "doing": "hides a loaf behind their back",
+     "wants": "wants to know whether anybody is still looking for them",
+     "why": "ran from a master who counted the candles",
+     "sign": "whispering, and somebody saying hush"
+    },
+    "es": {
+     "name": "un aprendiz fugitivo",
+     "wears": "un abrigo remendado que le queda enorme",
+     "doing": "esconde un pan tras la espalda",
+     "wants": "quiere saber si todavía hay quien le busque",
+     "why": "huyó de un maestro que contaba las velas",
+     "sign": "unos susurros, y alguien que pide silencio"
+    }
+   },
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "able",
+    "colour": "#3d4650",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "smuggler",
+     "wears": "tarred coat with the collar up",
+     "doing": "stops counting",
+     "wants": "wants nobody to have seen this place, and will settle for the player's money and silence",
+     "why": "has barrels here that no customs man has tasted",
+     "sign": "wood rolling over stone, and a low count of numbers"
+    },
+    "es": {
+     "name": "una persona contrabandista",
+     "wears": "un abrigo alquitranado con el cuello levantado",
+     "doing": "deja de contar",
+     "wants": "quiere que nadie haya visto este lugar, y se conforma con el dinero y el silencio de quien llegue",
+     "why": "tiene aquí barriles que ningún aduanero ha probado",
+     "sign": "madera que rueda sobre piedra, y una cuenta en voz baja"
+    }
+   },
+   {
+    "sort": "creature",
+    "like": "person",
+    "temper": "touchy",
+    "strength": "able",
+    "colour": "#4f6a6a",
+    "size": "medium",
+    "cut": "coat",
+    "skin": "#8fb0a8",
+    "en": {
+     "name": "drowned sailor",
+     "wears": "coat that never dries",
+     "doing": "wrings out a sleeve, which does not help",
+     "wants": "wants to know which way the tide is running, and takes a wrong answer badly",
+     "why": "was brought in with the last cargo and never collected",
+     "sign": "dripping, in step with somebody walking"
+    },
+    "es": {
+     "name": "un alma ahogada",
+     "wears": "un abrigo que nunca se seca",
+     "doing": "exprime una manga, sin ningún resultado",
+     "wants": "quiere saber para dónde va la marea, y se toma mal una respuesta equivocada",
+     "why": "llegó con el último cargamento y nadie pasó a recogerla",
+     "sign": "un goteo que lleva el paso de alguien que camina"
+    }
+   }
+  ],
+  "medieval": [
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "friendly",
+    "strength": "weak",
+    "colour": "#8a7a5c",
+    "size": "medium",
+    "cut": "robe",
+    "en": {
+     "name": "hermit",
+     "wears": "undyed wool robe",
+     "doing": "holds up one hand, and goes on praying",
+     "wants": "wants quiet, and would not mind some bread",
+     "why": "came down for a week of silence, nine winters ago",
+     "sign": "one voice singing a psalm, and stopping for breath in the wrong places"
+    },
+    "es": {
+     "name": "una persona ermitaña",
+     "wears": "un hábito de lana cruda",
+     "doing": "levanta una mano y sigue rezando",
+     "wants": "quiere silencio, y no le caería mal un pan",
+     "why": "bajó por una semana de silencio, hace nueve inviernos",
+     "sign": "una sola voz que canta un salmo y respira donde no debe"
+    }
+   },
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "able",
+    "colour": "#5c4636",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "grave robber",
+     "wears": "short coat stiff with clay",
+     "doing": "leans on a spade as if it were nothing",
+     "wants": "wants the player gone or paid up, whichever is quicker",
+     "why": "knows what was buried here, and with whom",
+     "sign": "iron on stone, and a curse, and iron again"
+    },
+    "es": {
+     "name": "una persona saqueadora de tumbas",
+     "wears": "un abrigo corto tieso de barro",
+     "doing": "se apoya en una pala como si nada",
+     "wants": "quiere que quien llegue se vaya o pague, lo que sea más rápido",
+     "why": "sabe qué enterraron aquí, y con quién",
+     "sign": "hierro contra piedra, una maldición, y otra vez hierro"
+    }
+   },
+   {
+    "sort": "creature",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "dangerous",
+    "colour": "#6a6f74",
+    "size": "medium",
+    "cut": "robe",
+    "skin": "#a9b3b0",
+    "en": {
+     "name": "barrow wight",
+     "wears": "burial robe gone the colour of ash",
+     "doing": "rises from the slab without bending",
+     "wants": "wants the peace it was promised, and will make it",
+     "why": "was laid here with an oath, and somebody broke it",
+     "sign": "a stone lid, moved by somebody in no hurry"
+    },
+    "es": {
+     "name": "un espectro de túmulo",
+     "wears": "una túnica de entierro del color de la ceniza",
+     "doing": "se levanta de la losa sin doblarse",
+     "wants": "quiere la paz que le prometieron, y está dispuesto a hacerla",
+     "why": "quedó aquí bajo un juramento que alguien rompió",
+     "sign": "una tapa de piedra, movida por alguien sin prisa"
+    }
+   }
+  ],
+  "frontier": [
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "touchy",
+    "strength": "able",
+    "colour": "#9a4a2f",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "miner whose claim ran out",
+     "wears": "dust-caked canvas coat",
+     "doing": "taps the wall and listens to it",
+     "wants": "wants it understood that this vein is theirs, and was before the paper said otherwise",
+     "why": "is one good day away from being rich, as on every day for eleven years",
+     "sign": "a pick, patient as a clock"
+    },
+    "es": {
+     "name": "una persona minera sin concesión",
+     "wears": "un abrigo de lona lleno de polvo",
+     "doing": "golpea la pared y la escucha",
+     "wants": "quiere que quede claro que esta veta es suya, y lo era antes de que dijera otra cosa un papel",
+     "why": "está a un buen día de hacerse rica, como todos los días desde hace once años",
+     "sign": "un pico, paciente como un reloj"
+    }
+   },
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "able",
+    "colour": "#2b2928",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "gang member lying low",
+     "wears": "long black coat",
+     "doing": "puts the cards down, face down",
+     "wants": "wants to know who sent the player, and what they have on them",
+     "why": "is waiting for a poster to be rained on",
+     "sign": "cards being shuffled, and a laugh cut short"
+    },
+    "es": {
+     "name": "una persona de la banda, a escondidas",
+     "wears": "un abrigo negro y largo",
+     "doing": "pone las cartas boca abajo",
+     "wants": "quiere saber quién manda a quien llega, y qué trae encima",
+     "why": "espera a que la lluvia borre un cartel",
+     "sign": "una baraja que se mezcla, y una risa cortada de golpe"
+    }
+   },
+   {
+    "sort": "creature",
+    "like": "person",
+    "temper": "friendly",
+    "strength": "weak",
+    "colour": "#7f7a72",
+    "size": "medium",
+    "cut": "coat",
+    "skin": "#c9d3d6",
+    "en": {
+     "name": "miner who never came up",
+     "wears": "shirt and braces of another time",
+     "doing": "tips a hat that is not there",
+     "wants": "wants to hear whether the shift is over",
+     "why": "did not notice the roof come down",
+     "sign": "whistling, from a gallery that is closed"
+    },
+    "es": {
+     "name": "un alma minera que nunca salió",
+     "wears": "una camisa con tirantes de otra época",
+     "doing": "saluda con un sombrero que no está",
+     "wants": "quiere saber si ya terminó el turno",
+     "why": "no se dio cuenta de que se cayó el techo",
+     "sign": "un silbido, desde una galería que está cerrada"
+    }
+   }
+  ],
+  "mesoamerica": [
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "friendly",
+    "strength": "weak",
+    "colour": "#ae4c54",
+    "size": "medium",
+    "cut": "cloak",
+    "en": {
+     "name": "keeper of the old count",
+     "wears": "long cotton cloak with a worn painted hem",
+     "doing": "goes on moving pebbles from one bowl to another",
+     "wants": "wants somebody to check a sum that has been running for forty years",
+     "why": "keeps a calendar that nobody above has asked for",
+     "sign": "pebbles, dropped one by one into clay"
+    },
+    "es": {
+     "name": "una persona que lleva la cuenta antigua",
+     "wears": "un manto largo de algodón con la orilla pintada y gastada",
+     "doing": "sigue pasando piedritas de un cuenco a otro",
+     "wants": "quiere que alguien revise una suma que lleva cuarenta años",
+     "why": "lleva un calendario que nadie de arriba ha pedido",
+     "sign": "piedritas que caen una por una en el barro"
+    }
+   },
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "able",
+    "colour": "#4b647d",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "looter of tombs",
+     "wears": "short quilted jacket",
+     "doing": "wraps something small in a cloth, fast",
+     "wants": "wants what is here, and now also what the player has",
+     "why": "has buyers on the coast who ask no questions",
+     "sign": "a wall being tapped, and something small breaking"
+    },
+    "es": {
+     "name": "una persona saqueadora",
+     "wears": "una chaqueta corta acolchada",
+     "doing": "envuelve algo pequeño en un trapo, de prisa",
+     "wants": "quiere lo que hay aquí, y ahora también lo que traiga quien llegue",
+     "why": "tiene compradores en la costa que no preguntan",
+     "sign": "golpecitos en un muro, y algo pequeño que se rompe"
+    }
+   },
+   {
+    "sort": "creature",
+    "like": "person",
+    "temper": "touchy",
+    "strength": "dangerous",
+    "colour": "#69876b",
+    "size": "medium",
+    "cut": "cloak",
+    "skin": "#b8a888",
+    "en": {
+     "name": "owl-faced guardian",
+     "wears": "cloak of grey feathers",
+     "doing": "turns its face all the way round, and then the rest of it",
+     "wants": "wants a reason for the visit, and has heard most of them",
+     "why": "was set here to ask one question of everybody",
+     "sign": "wings, in a place too small for them"
+    },
+    "es": {
+     "name": "un guardián con cara de búho",
+     "wears": "una capa de plumas grises",
+     "doing": "gira la cara por completo, y luego lo demás",
+     "wants": "quiere una razón para la visita, y ya ha oído casi todas",
+     "why": "está aquí para hacerle a todo el mundo una sola pregunta",
+     "sign": "unas alas, en un lugar donde no caben"
+    }
+   }
+  ],
+  "victorian": [
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "friendly",
+    "strength": "weak",
+    "colour": "#6a506a",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "member of a sketching society",
+     "wears": "damp tweed coat with ink on the cuffs",
+     "doing": "holds a pencil at arm's length and closes one eye",
+     "wants": "wants the player to stand just there, if it is no trouble",
+     "why": "says that the light down here is honest",
+     "sign": "polite conversation, and a teacup set down"
+    },
+    "es": {
+     "name": "una persona de la sociedad de dibujo",
+     "wears": "un abrigo de paño húmedo con tinta en los puños",
+     "doing": "sostiene un lápiz con el brazo estirado y cierra un ojo",
+     "wants": "quiere que quien llegue se quede justo ahí, si no es molestia",
+     "why": "dice que la luz de aquí abajo es honesta",
+     "sign": "una conversación educada, y una taza que se posa"
+    }
+   },
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "able",
+    "colour": "#302d30",
+    "size": "medium",
+    "cut": "apron",
+    "en": {
+     "name": "coin forger",
+     "wears": "leather apron over a black waistcoat",
+     "doing": "throws a cloth over the press",
+     "wants": "wants no witnesses, but will take a contribution",
+     "why": "turns out money that is a little better than the real thing",
+     "sign": "a press coming down, regular as a heart"
+    },
+    "es": {
+     "name": "una persona falsificadora",
+     "wears": "un delantal de cuero sobre un chaleco negro",
+     "doing": "tapa la prensa con un trapo",
+     "wants": "no quiere testigos, pero acepta una contribución",
+     "why": "hace dinero un poco mejor que el verdadero",
+     "sign": "una prensa que baja, pareja como un corazón"
+    }
+   },
+   {
+    "sort": "creature",
+    "like": "person",
+    "temper": "touchy",
+    "strength": "dangerous",
+    "colour": "#465f50",
+    "size": "medium",
+    "cut": "coat",
+    "skin": "#c9a45c",
+    "en": {
+     "name": "clockwork attendant",
+     "wears": "brass-buttoned uniform with moth in it",
+     "doing": "says good evening, and then says it again",
+     "wants": "wants to see a ticket, and none has been sold for thirty years",
+     "why": "was never told that the works had closed",
+     "sign": "ticking, and a step at every fourth tick"
+    },
+    "es": {
+     "name": "un asistente de relojería",
+     "wears": "un uniforme con botones de latón y polilla",
+     "doing": "da las buenas noches, y luego las vuelve a dar",
+     "wants": "quiere ver un boleto, y no se vende ninguno desde hace treinta años",
+     "why": "nunca le avisaron que cerraron la obra",
+     "sign": "un tictac, y un paso a cada cuarto golpe"
+    }
+   }
+  ],
+  "future-west": [
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "touchy",
+    "strength": "able",
+    "colour": "#a15d47",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "scrap diver",
+     "wears": "patched pressure jacket",
+     "doing": "cuts the torch, but keeps it in hand",
+     "wants": "wants it agreed that this wreck is taken, and might trade for news",
+     "why": "sells the ship back to the company a piece at a time",
+     "sign": "a cutting torch, and somebody singing badly over it"
+    },
+    "es": {
+     "name": "una persona chatarrera",
+     "wears": "una chaqueta presurizada llena de parches",
+     "doing": "apaga el soplete, pero no lo suelta",
+     "wants": "quiere que se acepte que este carguero ya tiene dueño, y quizá cambie algo por noticias",
+     "why": "le vende la nave a la compañía otra vez, pieza por pieza",
+     "sign": "un soplete, y alguien que canta mal encima"
+    }
+   },
+   {
+    "sort": "people",
+    "like": "person",
+    "temper": "fierce",
+    "strength": "dangerous",
+    "colour": "#424f69",
+    "size": "medium",
+    "cut": "coat",
+    "en": {
+     "name": "stranded pirate",
+     "wears": "navy coat with the badges cut off",
+     "doing": "sits up in the captain's chair",
+     "wants": "wants whatever the player came with, including the way out",
+     "why": "missed the last ship by one argument",
+     "sign": "a radio, asking for somebody who does not answer"
+    },
+    "es": {
+     "name": "una persona pirata varada",
+     "wears": "un abrigo azul marino con las insignias arrancadas",
+     "doing": "se endereza en la silla del capitán",
+     "wants": "quiere todo lo que traiga quien llegue, incluida la salida",
+     "why": "perdió la última nave por una discusión",
+     "sign": "una radio que llama a alguien que no contesta"
+    }
+   },
+   {
+    "sort": "beast",
+    "like": "drone",
+    "temper": "touchy",
+    "strength": "able",
+    "colour": "#8f9aa3",
+    "size": "medium",
+    "en": {
+     "name": "cargo drone still on duty",
+     "wears": "",
+     "doing": "weighs the player from a distance",
+     "wants": "wants an item number",
+     "why": "has gone on sorting the same nine boxes since the crash",
+     "sign": "something heavy, put down with great care"
+    },
+    "es": {
+     "name": "un dron de carga en servicio",
+     "wears": "",
+     "doing": "pesa a quien llega desde lejos",
+     "wants": "quiere un número de artículo",
+     "why": "sigue acomodando las mismas nueve cajas desde el choque",
+     "sign": "algo pesado que se posa con mucho cuidado"
+    }
+   }
+  ]
+ }
+}

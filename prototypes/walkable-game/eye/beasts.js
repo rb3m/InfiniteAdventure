@@ -14,6 +14,33 @@ export function beast(f, materials) {
     for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { add(head, new THREE.CylinderGeometry(0.02, 0.02, long * 0.45, 6), metal, x * long * 0.22, 0.03, z * long * 0.22).rotation.set(0, Math.atan2(x, z), PI / 2, "YXZ"); add(head, new THREE.TorusGeometry(long * 0.17, 0.014, 6, 20), dark, x * long * 0.38, 0.05, z * long * 0.38).rotation.x = PI / 2; }
     return Object.assign(g, { legs, arms, head, isBeast: true });
   }
+  if (f.isWisp) {
+    // A flame with nothing under it. What it lights is what can be seen of it.
+    const core = new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(3) }), veil = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }); head.position.y = high; g.add(head);
+    for (const [r, m, y] of [[thick * 0.5, core, 0], [thick, veil, 0.03], [thick * 1.7, veil, 0.06]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), m); o.position.y = y; o.scale.y = 1.35; head.add(o); }
+    const lamp = new THREE.PointLight(colour, 3.2, 7, 1.7); head.add(lamp); return Object.assign(g, { legs, arms, head, isBeast: true });
+  }
+  if (f.isBlob) {
+    // It has no legs, and no side that is the front, but something floats in it that may be an eye.
+    const jelly = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.12, transparent: true, opacity: 0.72 }), w = long / 2; for (const [r, x, y, z, sy] of [[w, 0, high * 0.32, 0, 0.62], [w * 0.62, w * 0.6, high * 0.18, w * 0.3, 0.5], [w * 0.55, -w * 0.62, high * 0.16, -w * 0.24, 0.5], [w * 0.5, w * 0.1, high * 0.15, -w * 0.75, 0.45]]) add(g, new THREE.SphereGeometry(r, 22, 16), jelly, x, y, z, 1, sy, 1);
+    head.position.set(0, high * 0.52, w * 0.3); g.add(head); add(head, new THREE.SphereGeometry(w * 0.4, 18, 14), jelly, 0, 0, 0, 1, 0.8, 1); add(head, new THREE.SphereGeometry(w * 0.13, 12, 10), plain("#f3f0df", 0.3), 0, w * 0.05, w * 0.24); add(head, new THREE.SphereGeometry(w * 0.06, 8, 6), black, 0, w * 0.05, w * 0.35);
+    return Object.assign(g, { legs, arms, head, isBeast: true });
+  }
+  if (f.isSpider) {
+    const body = high * 0.62; add(g, new THREE.SphereGeometry(thick, 20, 16), hide, 0, body + thick * 0.25, -long * 0.24, 1, 0.9, 1.25); add(g, new THREE.SphereGeometry(thick * 0.62, 16, 12), dark, 0, body, long * 0.1, 1, 0.75, 1.1); head.position.set(0, body, long * 0.27); g.add(head); add(head, new THREE.SphereGeometry(thick * 0.36, 14, 10), dark);
+    const eye = plain("#c8322a", 0.2); for (const s of [1, -1]) { for (const [x, y, r] of [[0.14, 0.16, 0.075], [0.26, 0.08, 0.05], [0.09, 0.02, 0.045]]) add(head, new THREE.SphereGeometry(thick * r, 8, 6), eye, s * thick * x, thick * y, thick * 0.31); add(head, new THREE.ConeGeometry(thick * 0.06, thick * 0.32, 6), pale, s * thick * 0.12, -thick * 0.3, thick * 0.24).rotation.x = PI; }
+    for (const l of legs) l.position.y = body;
+    // Eight legs in two sets, so that it walks as other things do: every second one together.
+    for (const s of [1, -1]) for (let i = 0; i < 4; i++) { const leg = new THREE.Group(), out = 0.55 - i * 0.37; leg.position.set(s * thick * 0.4, 0, long * (0.16 - i * 0.07)); leg.rotation.y = -s * out; const up = add(leg, new THREE.CylinderGeometry(thick * 0.075, thick * 0.055, high * 0.85, 7), hide, s * high * 0.33, high * 0.2, 0); up.rotation.z = -s * 1.05; const down = add(leg, new THREE.CylinderGeometry(thick * 0.055, thick * 0.02, high * 1.12, 7), dark, s * high * 0.83, -body + high * 0.5, 0); down.rotation.z = s * 0.26; legs[(i + (s > 0 ? 0 : 1)) % 2].add(leg); }
+    return Object.assign(g, { legs, arms, head, isBeast: true });
+  }
+  if (f.isLizard) {
+    const low = high * 0.5; add(g, new THREE.CapsuleGeometry(thick, long * 0.4, 8, 16), hide, 0, low, 0, 1.15, 1, 0.72).rotation.x = PI / 2; for (let i = 0; i < 7; i++) add(g, new THREE.SphereGeometry(thick * (0.72 - i * 0.09), 12, 10), i % 2 ? hide : dark, Math.sin(i * 0.7) * thick * 0.5, low * (0.95 - i * 0.08), -long * 0.26 - i * long * 0.065, 1, 0.75, 1.3);
+    head.position.set(0, low * 1.12, long * 0.34); g.add(head); add(head, new THREE.SphereGeometry(thick * 0.85, 16, 12), hide, 0, 0, 0, 1.05, 0.62, 1.35); for (const s of [1, -1]) add(head, new THREE.SphereGeometry(thick * 0.09, 8, 6), black, s * thick * 0.5, thick * 0.3, thick * 0.6);
+    for (const l of legs) l.position.y = low;
+    [[1, 1, 0], [-1, -1, 0], [-1, 1, 1], [1, -1, 1]].forEach(([x, z, pair]) => { const leg = new THREE.Group(); leg.position.set(x * thick * 0.8, 0, z * long * 0.19); add(leg, new THREE.CapsuleGeometry(thick * 0.18, thick * 0.9, 4, 8), hide, x * thick * 0.5, 0, 0).rotation.z = PI / 2; add(leg, new THREE.CapsuleGeometry(thick * 0.15, low * 0.6, 4, 8), dark, x * thick * 1.05, -low * 0.5, thick * 0.1); legs[pair].add(leg); });
+    return Object.assign(g, { legs, arms, head, isBeast: true });
+  }
   if (f.isBird) {
     // Two legs under a round body, a bare neck, and a tail that stands up like a fan.
     const reach = high * 0.42, red = plain("#a8322a", 0.7), y = reach + thick * 0.8;

@@ -1,7 +1,7 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
 import { random } from "../../walkable-tests/world/src/geometry.js";
-import { applyAll, ARMS_FULL, delivered, seenSearching } from "./changes.mjs";
+import { applyAll, ARMS_FULL, deed, delivered, seenSearching } from "./changes.mjs";
 import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
 import { bearing, far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, leaks, prompt, untold } from "./master.mjs";
@@ -15,6 +15,7 @@ import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { delvesOf, isBlind } from "./delve.mjs";
+import { belowFrom, enter, facedBelow, fallBelow, newDens, tendDen } from "./dwellers.mjs";
 import { beside } from "./wild.mjs";
 import { Routes } from "./routes.mjs";
 import { animalsOf, buyAnimal, helpInFight, isAlong, join, MOST, newParty, saidSo, stockTowns, tell, tendParty } from "./party.mjs";
@@ -109,7 +110,9 @@ export class Game {
     if (out.language && id !== HOME_ZONE) out.language = { ...out.language, names: { ...this.homeNames, ...out.language.names } };
     const delves = delvesOf(content.made ? content.made.mix?.land ?? content.made.kit : "old-country", content.language?.code);
     if (out.language && delves) out.language = { ...out.language, names: { ...delves.names, ...out.language.names } };
-    out.lantern = delves?.light ?? null;
+    out.lantern = delves?.light ?? null; out.landKit = content.made?.mix?.land ?? content.made?.kit ?? "old-country";
+    // Whoever wrote this world, what it says of those below is held to what was asked of it.
+    out.below = content.below && this.made?.draft ? belowFrom(content.below, this.made.draft, () => {}) : undefined;
     /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
     out.say = storyWords(out.language?.code ?? DEFAULT);
     /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
@@ -145,8 +148,8 @@ export class Game {
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= []; S.self ??= newSelf(this.life, this.story); S.isDone ??= false; S.ties ??= true; S.casts ??= []; S.sent ??= null; S.lastSeen ??= null; S.names ??= {};
-    countUp(this, S); newSkills(S); newParty(S);
-    S.masks ??= newMasks(this.first, S.seed); for (const p of [...(S.road?.people ?? []), ...S.tame]) S.masks[p.name] ??= { nature: "plain", heart: null }; S.lies ??= []; S.known.hearts ??= [];
+    countUp(this, S); newSkills(S); newParty(S); newDens(S);
+    S.masks ??= newMasks(this.first, S.seed); for (const p of [...(S.road?.people ?? []), ...S.tame, ...S.dwell]) S.masks[p.name] ??= { nature: "plain", heart: null }; S.lies ??= []; S.known.hearts ??= [];
     if (!S.known.quarrels) { S.known.quarrels = []; for (const text of [...S.story.map((t) => t.telling), ...S.journal.map((j) => j.text)]) hearQuarrels({ S, data: this.data, say: this.say, reads: this.reads }, text); }
     // When each faction last came, and about what, is all in the journal. Only saves of the first story are that old, so its words are the ones to look for.
     const KINDS = { "to put the case": "survey", "to hear whether": "press", "to ask the player to carry": "letter", "to thank": "thanks", "to ask, on": "help", "to warn": "warning", because: "demand" };
@@ -180,7 +183,7 @@ export class Game {
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [],
     };
-    countUp(this, this.S); newSkills(this.S); newParty(this.S);
+    countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S);
     // The factions were at it before the player came, so there is already something to walk into.
     advance(this, START);
     Object.assign(this.S, { isPlaying: true, pending: [] });
@@ -274,7 +277,7 @@ export class Game {
     if (S.foe && isClear(this)) { const { foe } = S; this.asides.push(breakOff(this)); if (S.wounds >= 3) this.carriedHome(foe); }
     // Whoever has gone their way in the meantime is not fighting anybody.
     else if (S.foe && (S.min > S.foe.until || !presentAt(this, S.node).includes(S.foe.who))) standDown(this);
-    if (S.isPlaying) tend(this);
+    if (S.isPlaying) { tend(this); enter(this); tendDen(this); }
   }
 
   /** Somebody who has stood at a door has been to the place. */
@@ -380,7 +383,7 @@ export class Game {
   /** Somebody who came to find the player has now said their piece. */
   welcome() {
     const { S } = this, c = S.coming;
-    if (["road", "holdup", "beast"].includes(c.ask.kind)) { if (c.ask.kind === "holdup") this.note("seen", this.say("journal.stopped", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; faced(this, c); return; }
+    if (["road", "holdup", "beast"].includes(c.ask.kind)) { if (c.ask.kind === "holdup") this.note("seen", this.say("journal.stopped", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; if (c.isDen) facedBelow(this, c); else faced(this, c); return; }
     if (c.ask.kind === "robbery") { this.note("seen", this.say("journal.robber", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; squareUp(this, c.who, true); return; }
     S.factions[c.faction].asked++; S.factions[c.faction].missed = 0;
     (S.factions[c.faction].came ??= {})[c.ask.kind] = S.min;
@@ -404,7 +407,7 @@ export class Game {
     const before = this.S;
     this.S = structuredClone(before); this.asked = before.trip; this.S.flung = null;
     Object.assign(this.S, { trip: null, claim: null, notice: null }); this.asides = []; this.receipts = []; this.isBlowDone = false;
-    try { const out = await work(); tendParty(this, before); const isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+    try { const out = await work(); tendParty(this, before); tendDen(this); const isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }
 
   /** Code tells of a blow, or of getting away from one, in a line of its own. */
@@ -754,7 +757,7 @@ export class Game {
   }
 
   /** People the player is talking to do not walk off in the middle of it. */
-  keepCompany() { for (const name of presentAt(this, this.S.node)) if (!isAlong(this.S, name) && !this.person(name).isTame && this.S.people[name].hurt < 3 && this.S.flung?.name !== name) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
+  keepCompany() { for (const name of presentAt(this, this.S.node)) if (!isAlong(this.S, name) && !this.person(name).isTame && !this.person(name).isDweller && this.S.people[name].hurt < 3 && this.S.flung?.name !== name) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
 
   /** Whoever is fighting the player moves with them, and does not stand there for ever. */
   holdFoe() {
@@ -767,6 +770,9 @@ export class Game {
   carriedHome(foe = this.S.foe) {
     // Out in the emptiness there is no inn to wake up in.
     if (this.S.trek) { if (foe?.isRobber) rob(this, foe.who); return rescue(this); }
+    // Where the fight was is what counts, whichever way the player ran.
+    const below = foe?.at ? foe.at.room : this.S.node.room;
+    if (below && this.ground.building(below)?.isDelve) return fallBelow(this, foe, below, (text, b) => deed(this, { at: b.at, building: b }, text, true));
     const taken = foe?.isRobber ? rob(this, foe.who) : [];
     // Whoever did this has had what they came for, and so have those who sent them.
     if (this.S.foe) { const { faction, isMine } = this.S.foe; standDown(this); if (faction && !isMine && this.S.factions[faction].feel < -1) shift(this, faction, -1 - this.S.factions[faction].feel, this.say("why.beaten")); }

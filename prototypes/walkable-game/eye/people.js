@@ -21,7 +21,7 @@ function face(f, key) {
   for (const s of [-1, 1]) {
     const x = 256 + s * 56, y = 236;
     wash(x, y + 4, 40, "#3a2014", 0.32);
-    g.fillStyle = "#f3ead8"; g.beginPath(); g.ellipse(x, y, 23, 12, s * 0.06, 0, 7); g.fill(); g.fillStyle = rng.pick(["#4a3420", "#3f5260", "#4c5a36"]); g.beginPath(); g.arc(x, y - 1, 10.5, 0, 7); g.fill(); g.fillStyle = "#120c08"; g.beginPath(); g.arc(x, y - 1, 5.5, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 4, y - 5, 2.6, 0, 7); g.fill();
+    g.fillStyle = f.isStrange ? "#eafff6" : "#f3ead8"; g.beginPath(); g.ellipse(x, y, 23, 12, s * 0.06, 0, 7); g.fill(); g.fillStyle = rng.pick(["#4a3420", "#3f5260", "#4c5a36"]); g.beginPath(); g.arc(x, y - 1, 10.5, 0, 7); g.fill(); g.fillStyle = "#120c08"; g.beginPath(); g.arc(x, y - 1, 5.5, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 4, y - 5, 2.6, 0, 7); g.fill();
     line(6, [[x - 26, y + 1], [x, y - 20], [x + 26, y + 1]]); line(2.5, [[x - 20, y + 11], [x, y + 18], [x + 20, y + 10]]);
     line(11, [[x - 30, y - 30 + s * 5], [x, y - 45], [x + 30, y - 30 - s * 5]], brow);
     if (tired) { line(2, [[x - 22, y + 24], [x, y + 33], [x + 20, y + 23]]); for (let i = 0; i < 3; i++) line(2, [[x + s * 32, y - 4 + i * 8], [x + s * 50, y - 12 + i * 15]], `rgba(46,33,24,${0.6 * tired})`); }
@@ -70,6 +70,8 @@ function build(f, key, cloth, materials) {
   for (let i = 0; i < at.count; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i); uv.setXY(i, z > 0 ? clamp(0.5 + x * 3.3, 0.03, 0.97) : 0.03, z > 0 ? clamp(0.5 + y * 3.3, 0.03, 0.97) : 0.5); if (y < -0.03 && z > 0) at.setZ(i, z * 1.06); if (y < -0.05) at.setX(i, x * 0.88); }
   skull.computeVertexNormals();
   const shape = f.build === "thin" ? 0.9 : f.build === "stout" ? 1.1 : 1; add(head, skull, new THREE.MeshStandardMaterial({ map: face(f, key), roughness: 0.85 }), 0, 0, 0, shape, 1.18, 1.02);
+  // The eyes of what is no ordinary person can be seen in the dark.
+  if (f.isStrange) for (const s of [-1, 1]) add(head, new THREE.SphereGeometry(0.0105, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.2, 1.9) }), s * 0.041 * shape, 0.0215, 0.1205, 1, 0.75, 0.5);
   const nose = f.nose === "round" ? add(head, new THREE.SphereGeometry(0.029, 12, 10), skin, 0, -0.012, 0.13, 1, 0.9, 0.9) : add(head, new THREE.ConeGeometry(0.02, f.nose === "long" ? 0.1 : 0.075, 7), skin, 0, -0.002, 0.128, 1, 1, 1.2); if (f.nose === "broken") nose.rotation.z = 0.28; if (f.nose !== "round") nose.rotation.x = -0.2;
   for (const s of [-1, 1]) add(head, new THREE.SphereGeometry(0.03, 10, 8), skin, s * 0.121 * shape, -0.005, -0.005, 0.45, f.mark === "notch" && s > 0 ? 0.75 : 1.1, 0.8);
   const hair = plain(f.hair, 0.95), cap = (t, r = 0.131) => new THREE.SphereGeometry(r, 24, 14, 0, PI * 2, 0, t);
