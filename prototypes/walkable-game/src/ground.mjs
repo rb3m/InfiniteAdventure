@@ -133,7 +133,12 @@ export class Ground {
   /** On the deck of a bridge, which is the one place to stand over water. */
   isOnBridge(p) { const near = this.around(p), decks = (near.decks ??= near.ways.flatMap((w) => w.bridges.map((b) => ({ ...b, half: Math.max(b.width, 1.4) / 2 })))); return decks.some((b) => toSegment(p, b.from, b.to).away < b.half); }
 
-  isClear(p) { const { creek, buildings } = this.around(p); return (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p) && (!this.hollow || this.hollow.isIn(p)); }
+  isClear(p) { return this.isPassable(p) && (!this.hollow || this.hollow.isIn(p)); }
+  /**
+   * Whether somebody who walks there step by step may be there. Under a roof that is anywhere on the open side of the walls, as
+   * the page draws them: closer to one than anybody is ever put, or whoever brushes along it would be sent back.
+   */
+  isPassable(p) { const { creek, buildings } = this.around(p); return (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p) && (!this.hollow || this.hollow.at(p) < 0); }
 
   /** Where somebody who heads for a point ends up: the nearest spot that is not in a wall or the creek. */
   settle(p) {

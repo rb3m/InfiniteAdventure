@@ -2,7 +2,8 @@
 // hall, a house or its yard is solid. So whatever holds of a region holds of it as well, and its walls are real: nothing lies
 // beyond them, and there is no other way out than a passage.
 import { hash, noise, segments, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
-import { insideHex } from "../../walkable-tests/world/src/sketch.js";
+import { centre as middle, insideHex } from "../../walkable-tests/world/src/sketch.js";
+import { beside } from "./wild.mjs";
 
 /** Metres to a square of the plan, how near a wall one may stand, and how much solid there is at the outer edge. */
 const CELL = 1.5, SPACE = 0.55, HULL = 4, SOLID = 9;
@@ -48,12 +49,15 @@ export class Hollow {
   /** The rough of the rock, and the outer hull. */
   #shape() {
     const { field, n, seed, rough } = this, { wild } = this.ground;
+    // Only where the last hex ends is there a hull. Between two hexes of the place there is nothing: a way goes straight on.
+    const beyond = [...new Set(this.ground.hexes.flatMap((h) => beside(h.id)))].filter((id) => !wild.isHome(id)).map((id) => middle(...id.split(",").map(Number)));
+    const outBy = (p) => { const out = wild.outBy(p); return out > 0 ? out : Math.max(...beyond.map((c) => insideHex(c, p))); };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const k = j * n + i; if (field[k] >= SOLID) continue;
       const p = this.#place(i, j);
       // Only ever wider, so that nothing is walled up by it.
       if (rough) field[k] -= rough * noise(seed, p[0] / 7, p[1] / 7) + rough * 0.8 * noise(seed + 1, p[0] / 23, p[1] / 23);
-      field[k] = Math.max(field[k], wild.outBy(p) + HULL);
+      field[k] = Math.max(field[k], outBy(p) + HULL);
     }
   }
   /** Everything one can walk to from the town. */

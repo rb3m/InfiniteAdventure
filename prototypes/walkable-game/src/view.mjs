@@ -34,7 +34,7 @@ export function region(g, hasTrail = true) {
     hexes: [...ground.hexes, ...outer].map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: ground.kindOf(h).name })),
     creek: { name: recipe.region.creek.name, lines: [...(ground.isWide ? [] : sketch.creek), ...trail.flatMap((h) => h.creek)].map((c) => ({ width: c.width, points: line(c.points) })) },
     lakes: trail.filter((h) => h.pool).map((h) => ({ at: h.pool.at, r: h.pool.r })), roads: [...(ground.isWide ? [] : sketch.paths), ...trail.flatMap((h) => h.paths)].map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
-    exits: (ground.isWide ? [] : sketch.exits).map((e) => ({ at: round(e.at), to: e.to })), towns: trail.filter((h) => h.kind === "town").map((h) => ({ at: round(h.hub ?? h.centre), name: ground.kindOf(h).name })), town: { at: round(ground.hexes.find((h) => h.kind === "town").hub), name: recipe.kinds.town.name },
+    exits: (ground.isWide || ground.closed ? [] : sketch.exits).map((e) => ({ at: round(e.at), to: e.to })), towns: trail.filter((h) => h.kind === "town").map((h) => ({ at: round(h.hub ?? h.centre), name: ground.kindOf(h).name })), town: { at: round(ground.hexes.find((h) => h.kind === "town").hub), name: recipe.kinds.town.name },
   };
 }
 

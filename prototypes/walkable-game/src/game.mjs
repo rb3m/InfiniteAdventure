@@ -597,7 +597,7 @@ export class Game {
         // Asked before anything about the spot itself, or a wild guess would have land made for it.
         const gone = far(here, at);
         if (gone > PACES) throw new Refusal("no.long-step");
-        if (!ground.isInRegion(at) || !ground.isClear(at)) throw new Refusal("no.nobody-walks");
+        if (!ground.isInRegion(at) || !ground.isPassable(at)) throw new Refusal("no.nobody-walks");
         S.paces = (S.paces ?? 0) + gone;
         this.visit(at);
         here = at;

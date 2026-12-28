@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { random } from "../../walkable-tests/world/src/geometry.js";
+import { distance as far, random, segmentsCross, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
+import { insideHex } from "../../walkable-tests/world/src/sketch.js";
 import { bareWorld, combined, Creation, draftOf, finished } from "../src/creation.mjs";
 import { Game } from "../src/game.mjs";
 import { Ground } from "../src/ground.mjs";
@@ -12,6 +13,7 @@ import { compose, kit, kitNames, nameless } from "../src/kits.mjs";
 import { prompt } from "../src/master.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { land, look, region, view } from "../src/view.mjs";
+import { hexOf } from "../src/wild.mjs";
 import { World } from "../src/worlds.mjs";
 import { docksOf, HOME_ZONE, passagesHere, zoneOf } from "../src/zones.mjs";
 import { Table } from "../src/table.mjs";
@@ -36,6 +38,42 @@ for (let part = 0; part < 2; part++) test(`every closed place holds together, wi
     assert.ok(!g.isInRegion([5000, 0])); assert.ok(!g.isClear([5000, 0])); assert.equal(g.hexesAround([1200, 0]).filter((h) => !g.wild.isHome(h.id)).length, 0); const rng = random(seed, "out"); for (let i = 0; i < 300; i++) { const p = [rng.between(-1500, 1500), rng.between(-1500, 1500)]; if (g.isClear(p)) assert.ok(hollow.at(p) < 0 && g.heights.at(p) === 0); }
     // Every wall the page draws has the open on one side and the solid on the other.
     const [h] = g.hexes, walls = hollow.walls(h.centre); assert.ok(walls.length > 20); for (const [a, b, c, d] of walls) { const m = [(a + c) / 200, (b + d) / 200]; assert.ok(Math.abs(hollow.at(m)) < 1.2, `${seed}: a wall stands in the open`); }
+  }
+});
+
+/** Whether the page lets somebody stand at a spot, by the walls, houses and water it was sent. As `isFree` in eye/land.js. */
+const byPage = (sheet, p) => !sheet.walls.some(([a, b, c, d]) => toSegment(p, [a / 100, b / 100], [c / 100, d / 100]).away < 0.45) && !sheet.buildings.some((b) => toBox(b, p) < 0.6)
+  && (!sheet.creek.some((c) => c.points.slice(1).some((b, i) => toSegment(p, c.points[i], b).away - c.width / 2 <= 1.1)) || sheet.ways.some((w) => w.bridges.some((b) => toSegment(p, b.from, b.to).away < Math.max(b.width, 1.4) / 2 - 0.1)));
+
+for (let part = 0; part < 2; part++) test(`no way in a closed place is walled up on its way from one hex to the next (${CLOSED[part]})`, () => {
+  const parts = nameless(compose({ kit: CLOSED[part] }), 1); let crossed = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const g = new Ground(parts.recipe, seed, parts.wild), ends = g.world.sketch.exits.map((e) => e.at);
+    for (const w of g.ways) { let last = null; for (const { at } of walkAlong(w.points, 1)) {
+      // Only where a road would leave the place altogether is there a wall across it.
+      if (ends.some((e) => far(e, at) < 14)) continue;
+      assert.ok(g.isInRegion(at) && g.isPassable(at), `${seed}: ${w.cls} at ${at}`); const id = hexOf(at).join(); if (last && last !== id) crossed++; last = id;
+    } }
+  }
+  assert.ok(crossed > 300, String(crossed));
+});
+
+test("whoever brushes along a wall is never sent back from where the page let them go", () => {
+  for (const name of CLOSED) { const parts = nameless(compose({ kit: name }), 1); let close = 0;
+    for (const seed of [2, 9]) {
+      const g = new Ground(parts.recipe, seed, parts.wild), rng = random(seed, "brush");
+      for (const h of g.hexes.slice(0, 7)) {
+        const sheet = land({ ground: g, spot: () => h.centre }, h.id);
+        for (let i = 0; i < 260; i++) {
+          // Close beside a wall, on its open side, with no other wall in between, and well inside the hex, whose own walls are all there is to go by.
+          const [a, b, c, d] = rng.pick(sheet.walls).map((v) => v / 100), long = Math.hypot(c - a, d - b); if (long < 0.05) continue;
+          const beside = (t, off) => [a + (c - a) * t - ((d - b) / long) * off, b + (d - b) * t + ((c - a) / long) * off], open = g.hollow.at(beside(0.5, 0.3)) < g.hollow.at(beside(0.5, -0.3)) ? 1 : -1, t = rng(), p = beside(t, open * rng.between(0.45, 1.2)), from = beside(t, open * 0.02);
+          if (insideHex(h.centre, p) < 4 || !byPage(sheet, p) || sheet.walls.some(([x0, y0, x1, y1]) => segmentsCross(from, p, [x0 / 100, y0 / 100], [x1 / 100, y1 / 100]))) continue;
+          close++; assert.ok(g.isInRegion(p) && g.isPassable(p), `${name} ${seed}: ${p}, ${g.hollow.at(p)} from the wall`);
+        }
+      }
+    }
+    assert.ok(close > 300, `${name}: ${close}`);
   }
 });
 
