@@ -164,7 +164,7 @@ magic, the game asks once: *is it real, for you alone, or is it only what you sa
 
 Code holds to what is real, and the people in the world to what they believe. The same goes for ghosts, gods, curses and machines that think.
 
-**A world may be always dark** *(built 2026-12-28)*. Asked for eternal night, the model used to choose land under the ground, the only dark land there was. Now any open land can have no sunrise: by the player's choice, or because their idea says so. There are stars and a moon, lamps burn, and weather of its own replaces the land's, which speaks of the sun. The clock goes on as before, so people still work by day and robbers still wait for the night. Indoors the lamps are lit for as long as people are up, and the game master is told all of it. It makes no difference under a roof.
+**The sun may never rise, or never set** *(built 2026-12-28)*. Asked for eternal night, the model used to choose land under the ground, the only dark land there was. Now any open land can have endless night or endless day: by the player's choice, or because their idea says so. In endless night there are stars and a moon, and weather of its own replaces the land's, which speaks of the sun; lamps are lit indoors for as long as people are up. In endless day the sun goes round, high at noon and low and golden by night. The clock goes on as before in both, and people live by it. Robbers wait for the hours when others sleep, and where it is never dark there are none. The game master is told all of it. It makes no difference under a roof.
 
 **As built (2026-12-27):** six steps on a page of their own, `/stories`. The language of a new story is English for now, and the setting is open land, so neither is asked. The 20 points and the skills
 are chosen when the story opens, as before. The game master is asked once for the world, once more for its kits if the idea is in the player's own words, and once for the player if they said who they are; each is
@@ -276,7 +276,8 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **7. Passages and closed places** *(built 2026-12-27)* | A space station and an underground refuge first; the great ship later | Z | One a zone |
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
-| **10. The move to home-server** *(installed and running 2026-12-27; the Commander still has to switch Tailscale on for it and make the administrator)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
+| **10. The move to home-server** *(in use since 2026-12-28; copies to the second disk still wait for a permission)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
+| **11. Dungeons** *(planned 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -296,6 +297,44 @@ desert and the ice are others. They share one set of rules, and each has its own
 
 **As built:** which crossing a world has comes from its kit: the sea for the old country, medieval and Mesoamerica; a desert for the frontier and the Future West; ice for Victorian; unlit galleries under the ground. A station has none. It leads to one
 of the places that a passage goes to as well, begins where journeys leave from, at a road's end or by the sea, and costs no call to agy unless the player speaks to somebody on the way.
+
+### Dungeons
+
+Settled with the Commander on 2026-12-28. **A dungeon is a place of its own behind a door in the land.** What is inside need not fit the map above it. Who lives there depends on the world: monsters in one, and
+in another teenagers who have found the one place where they can play sad music as loud as they like.
+
+| | |
+| --- | --- |
+| **How many** | A dial of its own, 0 to 10. At 0 there are none; left alone it stands at 3 |
+| **The way in** | A cave, a mine, a ruined temple, a cellar wall. Some are famous: anybody can see them, and people say where they are. Others are secret: a few know, or one faction uses it and guards it, though most factions have none. Any of them can be found by looking |
+| **What grows round a famous one** | Where the dial is high, the nearest town lives off it: somebody who sells lanterns and rope, somebody who buys what comes out, people who have been down and talk. Where humour is high as well, there may be a stand with souvenirs at the entrance |
+| **Size** | Mostly 6 to 10 rooms on one level; now and then two or three levels |
+| **Who is there** | By the world's own settings. Real monsters only where magic is real or strange things are common. Elsewhere people, animals and nobody at all, and a rumour of a monster has a plain cause that can be found. The player's idea and wishes count |
+| **Danger** | As the violence dial says, for the player and for companions. In a gentle world one wakes outside, hurt and poorer |
+| **Traps** | Drawn, so that whoever looks can see them. High wits give a warning. They can be walked round, jammed or set off on purpose |
+| **Treasure** | Money and goods; things there is only one of, with a name and a history that people above may know or want back; things with powers, only where such things are real; and secrets: letters, maps, proof of what somebody did |
+| **Meetings** | A faction that uses a dungeon really meets there, on some nights, and says what it really means to do. One can listen, be caught, or be let in |
+| **Light** | Without a lantern, a torch or a candle one sees a few steps. A light never burns out. Where people live there are lamps |
+| **The map** | It draws itself where one has been. A map that is found or bought fills in the rest |
+| **Afterwards** | What was taken, opened or killed stays so. After some weeks somebody or something new may have moved in, with things of their own |
+| **Worlds there are already** | Nothing changes in a story's first land, nor in closed places. New country may have them, as if the dial stood at 3 |
+
+**How it is built.** Two things that exist already carry most of it. A passage takes the player to a place with a map of its own and keeps the one left behind (`zones.mjs`), so a dungeon is such a place, entered by a door, at once and for nothing.
+Under a roof all that is not a way or a hall is solid (`hollow.mjs`), so its walls are walls. New are a builder of rooms, corridors and stairs down; the look of each sort; traps; things of one kind; and dwellers that keep to their rooms.
+Everything comes from the seed of the hex the entrance stands in, so it costs nothing until somebody walks in, and it is the same for everybody in a shared world.
+Code makes the rooms, dwellers, traps and treasure. **The game master is not asked to write a dungeon,** only to tell what happens in it, as anywhere.
+
+**Each kit says what its dungeons are,** as data: mines for the frontier, a buried temple for Mesoamerica, crypts for the medieval kit, sewers for the Victorian one, a wrecked ship under the sand for the Future West. No kit is known to the code by name.
+
+| Part | What | Playable? |
+| --- | --- | --- |
+| **11a. The way down** | The dial, entrances in the land, the builder, light, the map, going in and out, companions along. The place is empty but for loose things | Yes: exploring |
+| **11b. Who lives there** | Dwellers by the world's settings, fights and talk, what happens to whoever falls, moving in afterwards | Yes: danger |
+| **11c. What is there** | Traps, treasure, one-of-a-kind things, powers, secrets that can be used above | Yes: reasons to go |
+| **11d. What people make of it** | Rumours and directions, the town that lives off it, the stand, hidden entrances, factions that guard one and meet in it | Yes: the whole |
+
+**The dial needs a measure, and a day's walk is a poor one.** The Commander asked that at 10 one cannot walk more than a day without coming across one. A day on foot is some 36 km, which takes a player an hour and a half of running without a stop.
+*Proposed instead:* at 10, one near every town, which lie about 5 km apart, a quarter of an hour of running; at 5, near one town in three; at 3, near one in six, and an even chance of one in the first land. That keeps the Commander's promise many times over.
 
 ---
 
@@ -915,6 +954,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **AB · The door** | Does an account keep others out? | Code tries every page and request with no session, an ended one and somebody else's, and gets nothing; used and old tokens fail; no password or token is in any file or log; the count of calls is right for each person | **Passed by code on 2026-12-27** |
 | **AC · The same first day** | Is a shared world really as first made? | A story begun after its maker has played 200 turns is the same as one begun before, tales apart, and no page gives away a secret | **Passed by code on 2026-12-27** |
 | **AD · The tales** | Are they worth hearing, and do they harm nothing? | In 1,000 worlds no tale kills one of the world's people, lets out a secret or carries a player's own words, and small deeds leave none; with tales or without, the world is the same; the Commander meets one and likes it | **The part code can answer passed on 2026-12-27.** Whether they are worth hearing is the Commander's |
+| **AE · The way down** | Is a dungeon worth going into, and does it keep its promises? | In 1,000 dungeons by code alone every room is reached, no way out is lost and no trap bars the only way; nothing real is there that the world's settings deny; at violence 0 nobody dies; the first lands of older stories are the same as before. The Commander goes into three, in different worlds, and wants to go into a fourth |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
