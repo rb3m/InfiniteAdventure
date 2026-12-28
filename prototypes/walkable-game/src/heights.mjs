@@ -38,6 +38,7 @@ export class Heights {
 
   /** The height at a crossing of the grid. */
   node(i, j) {
+    if (this.ground.closed) return 0;
     const key = i * 4_000_037 + j, known = this.grid.get(key);
     if (known !== undefined) return known;
     if (this.grid.size > MOST) this.grid.clear();
@@ -76,6 +77,7 @@ export class Heights {
 
   /** Whether somebody standing at a could see something so high at b, or a hill is in the way. */
   sees(a, b, high) {
+    if (this.ground.hollow && !this.ground.hollow.sees(a, b)) return false;
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(long / CELL), from = this.at(a) + EYE, to = this.at(b) + high;
     for (let k = 1; k < n; k++) { const t = k / n; if (this.at([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) > from + (to - from) * t) return false; }
     return true;

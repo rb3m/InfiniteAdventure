@@ -74,6 +74,11 @@ export class Nature {
     const plain = new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide }), frond = (a, k, long) => { const c = Math.cos(a), s = Math.sin(a); return arm([[0, 0, 0], [c * long * 0.4, k, s * long * 0.4], [c * long * 0.8, k * 0.5, s * long * 0.8], [c * long, k * 0.5 - 0.9, s * long]], 0.13).scale(1, 0.6, 1).translate(0.35, 5.7, 0); };
     pool("palmwood", limb([0, -0.2, 0], [0.35, 5.8, 0], 0.2, 0.12, 9), bark, 700); pool("palmleaf", merge(Array.from({ length: 11 }, (_, i) => frond(i * 0.571 * 2, 0.5 + (i % 3) * 0.35, 2 + (i % 2) * 0.4))), plain, 700);
     pool("agave", merge(Array.from({ length: 17 }, (_, i) => { const up = 0.35 + (i / 17) * 1.05, g = new THREE.ConeGeometry(0.1, 1.05, 5).translate(0, 0.52, 0).scale(1, 1, 0.45); return g.rotateX(PI / 2 - up).rotateY(i * 2.4); })), plain, 900);
+    // Under a roof: pillars that hold it up, mushrooms as high as a house, and cargo where others have rocks.
+    pool("column", merge([new THREE.CylinderGeometry(0.42, 0.42, 1, 12, 1, true).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.62, 0.7, 0.05, 12).translate(0, 0.025, 0), new THREE.CylinderGeometry(0.7, 0.62, 0.05, 12).translate(0, 0.975, 0)]), new THREE.MeshStandardMaterial({ roughness: 0.6 }), 700);
+    pool("stalk", merge([limb([0, -0.2, 0], [0.12, 2, 0], 0.34, 0.24, 10), limb([0.12, 2, 0], [0.05, 4.2, 0], 0.24, 0.3, 10)]), new THREE.MeshStandardMaterial({ roughness: 0.9, color: "#cfc4ae" }), 700);
+    pool("cap", merge([new THREE.SphereGeometry(1.7, 18, 8, 0, PI * 2, 0, PI / 2).scale(1, 0.62, 1).translate(0.05, 4.1, 0), new THREE.CylinderGeometry(1.7, 0.3, 0.28, 18, 1, true).translate(0.05, 3.97, 0)]), plain, 700);
+    pool("crate", merge([new THREE.BoxGeometry(1.5, 1, 1.1).translate(0, 0.5, 0), ...[-0.55, 0.55].map((dx) => new THREE.BoxGeometry(0.1, 1.06, 1.16).translate(dx, 0.51, 0))]), new THREE.MeshStandardMaterial({ roughness: 0.75 }), 400);
     pool("bush", crown(rng, [[0, 0.5, 0, 0.8], [0.5, 0.4, 0.3, 0.6], [-0.5, 0.4, -0.2, 0.6]], 16, 1), leaves, 900);
     const stones = random("stones"), stone = stoneMaterial(stones);
     for (let k = 0; k < ROCKS; k++) pool(`rock${k}`, boulder(stones), stone, 400);
@@ -95,6 +100,9 @@ export class Nature {
       const plant = this.look.plants?.[h.kind];
       if (kind === 0 && plant === "cactus") { put("cactus", px, pz, 0, turn, 0.85 + r * 0.5, 0.7 + v * 0.7, leaf, 0.75 + ((v * 17) % 1) * 0.35); continue; }
       if (kind === 0 && plant === "palm") { const size = 0.8 + v * 0.45; put("palmwood", px, pz, 0, turn, size, size); put("palmleaf", px, pz, 0, turn, size, size, leaf, 0.85 + ((v * 17) % 1) * 0.35); continue; }
+      if (kind === 0 && plant === "column") { put("column", px, pz, 0, turn, 1, this.ceiling ?? 8, leaf, 1); continue; }
+      if (kind === 0 && plant === "fungus") { const size = 0.7 + v * 0.75; put("stalk", px, pz, 0, turn, size, size); put("cap", px, pz, 0, turn, size, size, leaf, 0.9 + ((v * 17) % 1) * 0.5); continue; }
+      if (kind === 2 && this.look.stones === "crate") { put("crate", px, pz, 0, turn, r * 0.8, r * (0.7 + ((v * 7) % 1) * 0.5), leaf, 0.8 + ((v * 11) % 1) * 0.6); continue; }
       if (kind === 0 && plant === "agave") { put("agave", px, pz, 0, turn, 1 + r * 0.6, 1 + v * 0.7, leaf, 0.9 + ((v * 17) % 1) * 0.4); continue; }
       if (kind === 0) { const k = Math.floor(v * 3), size = 0.85 + r * 0.6 + ((v * 7) % 1) * 0.5, tall = size * (0.9 + ((v * 13) % 1) * 0.35), pre = gap < NEAR ? "" : "far"; const [wood, crowned] = plant === "pine" ? ["pinewood", "pineleaf"] : [`wood${k}`, `leaf${k}`]; put(`${pre}${wood}`, px, pz, 0, turn, size, tall); put(`${pre}${crowned}`, px, pz, 0, turn, size, tall, leaf, 1.5 + ((v * 17) % 1) * 0.9); }
       if (kind === 1) put("bush", px, pz, 0, turn, r * 1.15, r * (0.9 + v * 0.7), leaf, 1.3 + v * 0.8);

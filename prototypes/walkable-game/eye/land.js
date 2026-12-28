@@ -93,6 +93,7 @@ export class Land {
     // The textures were made for a darker place.
     for (const [name, k] of [["timber", 2.3], ["slate", 1.5], ["iron", 1.8], ["peat", 2], ["thatch", 1.25], ["ashlar", 1.15]]) materials.surface(name, 0.5, 0.5).color.setScalar(k);
     this.tiles = { grass: materials.tile("grass", 0.25, 0.25), mud: materials.tile("mud", 0.5, 0.5), cobble: materials.tile("cobble", 0.5, 0.5) };
+    if (look.closed) { const c = look.closed, floor = PAVED[c.floor] ?? c.floor; this.tiles.grass = materials.tile(floor === "timber" || floor === "iron" || floor === "ashlar" || floor === "plaster" ? floor : "cobble", 0.25, 0.25); this.hull = Object.fromEntries(["wall", "roof"].map((k) => { const m = this.surface(c[k]).clone(); m.color.multiply(new THREE.Color(c[`${k}Tint`])); m.vertexColors = false; m.side = THREE.DoubleSide; return [k, m]; })); }
     if (PAVED[look.street]) this.tiles[look.street] ??= materials.tile(PAVED[look.street], 0.5, 0.25);
     this.water = materials.water(); this.water.color.set("#4d5f58"); this.water.opacity = 0.8;
     this.bank = materials.surface("mud", 0.5, 0.75).clone(); this.bank.vertexColors = false; this.bank.color.set("#b8a88c"); this.bank.side = THREE.DoubleSide;
@@ -139,6 +140,7 @@ export class Land {
     for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
     for (const y of hex.yards) this.#yard(batch, y);
     for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
+    if (hex.walls) this.#halls(hex, batch);
     // A bridge or a stretch of creek belongs to the hex its middle is in, whose heights are here already.
     const isOurs = (x, z) => isOnLand([hex], x, z);
     for (const w of hex.ways) for (const b of w.bridges) if (isOurs((b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2) && this.#once(hex, `bridge${b.from}`)) this.#bridge(batch, b, w.road);
@@ -147,6 +149,20 @@ export class Land {
       const half = c.width / 2, bed = new THREE.Mesh(strip(points, [[-half - 1.2, -0.12, "ground"], [-half - 0.38, -0.03, "ground"], [-half + 0.05, 0.03, "water"], [-half + 0.6, BED, "water"], [half - 0.6, BED, "water"], [half - 0.05, 0.03, "water"], [half + 0.38, -0.03, "ground"], [half + 1.2, -0.12, "ground"]], height), this.bank), top = new THREE.Mesh(strip(points, [[-half - 0.15, 0, "water"], [half + 0.15, 0, "water"]], height, 0.16), this.water);
       bed.receiveShadow = top.receiveShadow = true; hex.group.add(bed, top);
     }
+  }
+  /** The walls of a closed place, its roof, and the lamps along its ways. */
+  #halls(hex, batch) {
+    const { ceiling, rough } = this.closed, top = (x, z) => ceiling + (rough ? 1.6 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) * Math.cos(z * 0.17) : 0), at = [], uv = [];
+    let run = 0; for (const [a, b, c, d] of hex.walls) {
+      const [x0, z0, x1, z1] = [a / 100, b / 100, c / 100, d / 100], long = Math.hypot(x1 - x0, z1 - z0), h0 = top(x0, z0) + 0.3, h1 = top(x1, z1) + 0.3, u0 = (x0 + z0) * 0.25, u1 = u0 + long * 0.25; run += long;
+      at.push(x0, -0.6, z0, x1, -0.6, z1, x1, h1, z1, x0, -0.6, z0, x1, h1, z1, x0, h0, z0); uv.push(u0, 0, u1, 0, u1, h1 * 0.25, u0, 0, u1, h1 * 0.25, u0, h0 * 0.25);
+    }
+    const mesh = (at, uv, material) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); const m = new THREE.Mesh(g, material); hex.group.add(m); return m; };
+    mesh(at, uv, this.hull.wall);
+    const [cx, cz] = hex.centre, step = rough ? 5 : 50, over = [], laid = []; for (let x = cx - 300; x < cx + 300; x += step) for (let z = cz - 300; z < cz + 300; z += step) { if (!isOnLand([{ centre: [cx, cz] }], x + step / 2, z + step / 2)) continue; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const px = x + i * step, pz = z + j * step; over.push(px, top(px, pz), pz); laid.push(px * 0.25, pz * 0.25); } }
+    mesh(over, laid, this.hull.roof);
+    // A strip of light every few metres along the ways, or a lamp on a chain where the roof was dug.
+    for (const w of hex.ways) { let left = 0; w.points.slice(1).forEach((b, i) => { const a = w.points[i], long = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let s = left; s < long; s += w.road ? 11 : 16) { const x = a[0] + ((b[0] - a[0]) * s) / long, z = a[1] + ((b[1] - a[1]) * s) / long; if (!isOnLand([hex], x, z)) continue; batch.at(x, top(x, z), z, yaw); if (rough) batch.box("iron", 0.03, 2.2, 0.03, { y: -1.1, tint: tint("#555") }).box("lamp", 0.34, 0.42, 0.34, { y: -2.4 }); else batch.box("lamp", 3.2, 0.08, 0.36, { y: -0.1 }).box("iron", 3.5, 0.12, 0.6, { y: -0.02, tint: tint("#8a8f94") }); } left = (left + (w.road ? 11 : 16) * Math.ceil((long - left) / (w.road ? 11 : 16))) - long; if (!(left >= 0)) left = 0; }); }
   }
   /** A lake lies as flat as the sea, and the ground dips under both. */
   #stillWater(hex) {
@@ -246,7 +262,8 @@ export class Land {
   /** The solid things and water close to a point, gathered once so that every step need not search the region. */
   gather(x, z) {
     const near = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r, hexes = [...this.hexes.values()], seen = new Set();
-    this.solid = { x, z, boxes: hexes.flatMap((h) => h.buildings).filter((b) => near(b.at, 60)), round: [], walls: hexes.flatMap((h) => h.yards).filter((y) => near(y.at, 60)), creek: [], bridges: [] };
+    const hull = hexes.flatMap((h) => h.walls ?? []).filter(([a, b]) => Math.abs(a / 100 - x) < 30 && Math.abs(b / 100 - z) < 30).map((w) => w.map((v) => v / 100));
+    this.solid = { x, z, hull, boxes: hexes.flatMap((h) => h.buildings).filter((b) => near(b.at, 60)), round: [], walls: hexes.flatMap((h) => h.yards).filter((y) => near(y.at, 60)), creek: [], bridges: [] };
     for (const h of hexes) {
       for (const [kind, px, pz, r] of h.scatter) if (kind !== 1 && near([px, pz], 35)) this.solid.round.push([px, pz, kind === 0 ? 0.3 : r * 0.9, kind === 0 ? "tree" : "rock"]);
       for (const p of h.places) for (const o of p.holds) if (near(o.at, 35)) this.solid.round.push([...o.at, o.r * 0.7]);
@@ -268,11 +285,14 @@ export class Land {
     if (!isOnLand(this.hexes.values(), x, z) || this.isUnder(x, z)) return false;
     if (s.boxes.some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.6 && Math.abs(j) < b.d / 2 + 0.6; })) return false;
     if (s.walls.some((y) => { const [i, j] = this.local(y, x, z); return Math.abs(i) < y.w / 2 + 0.4 && Math.abs(j) < y.d / 2 + 0.4; })) return false;
+    if (s.hull.some(([a, b, c, d]) => this.toLine([x, z], [a, b], [c, d]) < 0.45)) return false;
     if (s.round.some(([px, pz, r]) => Math.hypot(px - x, pz - z) < r + 0.25)) return false;
     return this.shore(x, z) > 1.1 || this.isOnBridge(x, z);
   }
   /** What grows at a point: the kind of land if grass may, or null. */
   growth(x, z) {
+    // Under a roof grass grows only where somebody lit a lamp for it.
+    if (this.closed && (this.look.closed.grows ?? "farmland") !== [...this.hexes.values()].find((h) => isOnLand([h], x, z))?.kind) return null;
     const hex = [...this.hexes.values()].find((h) => Math.hypot(h.centre[0] - x, h.centre[1] - z) < 289);
     if (!hex || this.shore(x, z) < 0.7 || (hex.isShore && this.height(x, z) < 1.4) || (hex.pool && this.isUnder(x, z))) return null;
     if (this.solid.boxes.some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.7 && Math.abs(j) < b.d / 2 + 0.7; })) return null;

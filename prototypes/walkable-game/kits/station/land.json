@@ -1,0 +1,917 @@
+{
+ "region": {
+  "closed": {
+   "rough": 0,
+   "ceiling": 8
+  },
+  "creek": {
+   "look": "Grey-green coolant runs between straight steel lips. A white crust clings to the bolts at the waterline.",
+   "width": [
+    4,
+    6
+   ]
+  },
+  "road": {
+   "kind": "main deckway",
+   "look": "Wide joined plates with a painted centre line. Ribbed bulkheads and strip lamps follow the curve."
+  },
+  "path": {
+   "kind": "service passage",
+   "look": "A narrow strip of worn tread plate between cable runs and scuffed bulkheads."
+  },
+  "bridge": {
+   "kind": "steel channel span",
+   "look": "Bolted deck plates over the coolant, with a yellow rail and a hollow ring underfoot."
+  },
+  "footbridge": {
+   "kind": "mesh catwalk",
+   "look": "Narrow steel mesh with a handrail polished by gloves."
+  }
+ },
+ "kinds": {
+  "town": {
+   "look": "The main concourse bends past the market. Strip lamps hum above painted arrows, and steam from the galley smells of bread.",
+   "trees": 0,
+   "thickets": 0,
+   "rocks": 0.05,
+   "buildings": [
+    {
+     "kind": "gasket bar",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "An amber strip over the hatch, rubbed paint at elbow height and the smell of strong tea.",
+     "rooms": [
+      "gasket tap hall",
+      "back shuffle booth"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "quartermaster's hatch",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Stacked spares behind wire mesh, with the price of everything painted on the same board.",
+     "rooms": [
+      "issue hatch room",
+      "spares cage"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "lathe shop",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "A steel floor gritty with filings and a belt that slaps once every turn.",
+     "rooms": [
+      "lathe bay",
+      "panel fitting bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "roll galley",
+     "how_many": "few",
+     "size": [
+      11,
+      8
+     ],
+     "look": "A warm hatch with flour on the sill and a tray of little round loaves.",
+     "rooms": [
+      "roll service bay",
+      "dough bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "patch medbay",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Scuffed white panels, soap at the sink, and a thin red stripe across every cupboard.",
+     "rooms": [
+      "patch intake",
+      "clean dressing bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "watch hatch",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "A wired pane, a patch of clean floor by the hatch and a rack for found property.",
+     "rooms": [
+      "watch duty bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "chit window",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "A slot in thick glass and a ledge just wide enough to count out a handful of chits.",
+     "rooms": [
+      "credit booth"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "still room chapel",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Felt on the inside of the hatch takes the pump noise down to a low murmur.",
+     "rooms": [
+      "still room aisle"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "seam booth",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Lengths of cloth hang across a hatch wide enough to turn in with both arms out.",
+     "rooms": [
+      "seam floor"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "docking office",
+     "how_many": "one",
+     "size": [
+      14,
+      10
+     ],
+     "look": "ARROWS TO SHUTTLES in white paint. A low chime calls passengers to the boarding hatch.",
+     "rooms": [
+      "shuttle ticket bay",
+      "shuttle boarding bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "shift bunkhouse",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "A wash of warm air under the hatch and a row of numbers painted above the bunks.",
+     "rooms": [
+      "shift sleeping bay",
+      "shift wash bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "crew cabin",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "A tin number plate and two coats of paint showing where the handle brushes the wall.",
+     "rooms": [
+      "crew berth alcove"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    }
+   ],
+   "open": [
+    {
+     "kind": "main concourse market",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Folding tables, a patchwork of price boards and room for a queue along the painted line.",
+     "holds": [
+      "folding sales counter",
+      "plastic market shelving",
+      "long queue bench"
+     ]
+    },
+    {
+     "kind": "lift apron",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Strip lamps reflect in scuffed plates, which tremble when the goods lift starts.",
+     "holds": [
+      "lift console",
+      "yellow cargo truck"
+     ]
+    },
+    {
+     "kind": "shift board recess",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Every strip of tape peels up at the same corner on the painted shift board.",
+     "holds": [
+      "shift terminal",
+      "bolt-down bench"
+     ]
+    },
+    {
+     "kind": "pipe bend tables",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Tea rings on the tables and handprints on the warm bend in the pipe.",
+     "holds": [
+      "stained tea table",
+      "worn vinyl bench",
+      "warm pipework"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "look": "Real trees spread under the grow lamps. Bean vines climb the racks and the fish tanks make a soft plopping sound.",
+   "trees": 0.47,
+   "thickets": 0.23,
+   "rocks": 0.02,
+   "buildings": [
+    {
+     "kind": "root nursery",
+     "how_many": "few",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Amber light spills through panels filmed with condensation. It smells of damp soil and bruised leaves.",
+     "rooms": [
+      "root sorting bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "bean rack shed",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "The vines twist round lengths of twine. Dry pods rattle when they brush against the plates.",
+     "rooms": [
+      "bean picking aisle"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "fish tank bay",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "Bubbles rise in low tanks along both walls. A pump ticks and the air smells faintly of fish feed.",
+     "rooms": [
+      "tank tending floor"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "apiary booth",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "A mesh flap and the smell of warm wax. A soft buzz comes from the shelves.",
+     "rooms": [
+      "mesh hive bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    }
+   ],
+   "open": [
+    {
+     "kind": "lamp orchard",
+     "size": [
+      20,
+      18
+     ],
+     "look": "Little fruit trees stand in squared beds with their leaves turned towards the bright tubes.",
+     "holds": [
+      "drip trough",
+      "low resting bench"
+     ]
+    },
+    {
+     "kind": "bean walk",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Shiny green pods hang from wire guides. Labels stick out above the damp grit.",
+     "holds": [
+      "bean guide racks",
+      "squat water jar"
+     ]
+    },
+    {
+     "kind": "feed mixing apron",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Fine meal dust lies in the grooves where the little trucks turn.",
+     "holds": [
+      "feed hopper",
+      "low feed truck"
+     ]
+    },
+    {
+     "kind": "washdown gap",
+     "size": [
+      14,
+      12
+     ],
+     "look": "The drain lip is slick and the air smells of cut roots.",
+     "holds": [
+      "rinsing trough",
+      "steel hand pump"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "look": "Steel columns run up to the ribs overhead. Crates stack three deep between them, with narrow lanes marked in yellow.",
+   "trees": 0.62,
+   "thickets": 0,
+   "rocks": 0.69,
+   "buildings": [
+    {
+     "kind": "inventory hut",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Numbers in white chalk above a dented hatch. The tally terminal makes a soft click for each entry.",
+     "rooms": [
+      "cargo tally bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "salvage den",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Wire ends and strips of rubber on a sorting table. Anything with a good thread goes in the green bin.",
+     "rooms": [
+      "salvage sorting bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "packing bay",
+     "how_many": "few",
+     "size": [
+      12,
+      8
+     ],
+     "look": "A scuffed loading strip and the dry snap of tape coming off a roll.",
+     "rooms": [
+      "packing aisle"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    }
+   ],
+   "open": [
+    {
+     "kind": "cargo marshalling pad",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Three rectangles in yellow paint, with one number showing through from an older set.",
+     "holds": [
+      "flat cargo truck",
+      "hanging hoist"
+     ]
+    },
+    {
+     "kind": "strap return strip",
+     "size": [
+      14,
+      12
+     ],
+     "look": "The floor is clear apart from a curl of packing tape that keeps lifting in the vent draught.",
+     "holds": [
+      "strap shelving",
+      "low return bin"
+     ]
+    },
+    {
+     "kind": "empty pallet run",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Long scrape marks end at the same wall. Every sound comes back twice.",
+     "holds": [
+      "steel loading bench",
+      "parked cargo truck"
+     ]
+    },
+    {
+     "kind": "oversize recess",
+     "size": [
+      16,
+      14
+     ],
+     "look": "A clear patch between the columns, with yellow chevrons and a smell of greased rope.",
+     "holds": [
+      "chain hoist",
+      "numbered cargo racks"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "look": "Bare plate under the boots, painted pipework at shoulder height, and the low thud of machinery through the deck.",
+   "trees": 0,
+   "thickets": 0,
+   "rocks": 0.18,
+   "buildings": [
+    {
+     "kind": "reactor watch",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Even the hatch is warm. A green trace creeps across the display to a low, steady hum.",
+     "rooms": [
+      "reactor watch floor"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "air plant",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Lint catches along the seams. Behind the hatch, the fan belts keep time with each other.",
+     "rooms": [
+      "air balancing bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    },
+    {
+     "kind": "water recycler",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "A sour smell, a shiver in the pipes, and steel plates beaded with water.",
+     "rooms": [
+      "reclaim pipe bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15,
+     "near_water": true
+    },
+    {
+     "kind": "shuttered observation lounge",
+     "how_many": "one",
+     "size": [
+      13,
+      9
+     ],
+     "look": "The shutters are down and the sofas face them anyway. There is still a little heat in the carpet.",
+     "rooms": [
+      "shutter lounge deck"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.15
+    }
+   ],
+   "open": [
+    {
+     "kind": "expansion joint landing",
+     "size": [
+      14,
+      12
+     ],
+     "look": "The silver seam clicks whenever the plates cool. A white stripe runs up either side.",
+     "holds": [
+      "low service bench",
+      "pressure pipework"
+     ]
+    },
+    {
+     "kind": "filter change apron",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Square scuffs mark the places where the filter frames stand. The air tastes faintly of chalk.",
+     "holds": [
+      "filter racks",
+      "low filter truck"
+     ]
+    },
+    {
+     "kind": "coolant crossing bay",
+     "size": [
+      15,
+      13
+     ],
+     "look": "Grey-green coolant runs below one rail. The plates on this side are always damp.",
+     "holds": [
+      "sample pipework",
+      "low hand pump"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "isolator recess",
+     "size": [
+      14,
+      12
+     ],
+     "look": "A pale rectangle on the wall where a safety notice used to be. The controls are warm to the touch.",
+     "holds": [
+      "isolator console",
+      "yellow service locker"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "gasket tap hall": [
+   "brass-edged counter",
+   "red bench",
+   "round game table",
+   "amber jukebox"
+  ],
+  "back shuffle booth": [
+   "low card table",
+   "padded chairs",
+   "dented tin locker"
+  ],
+  "issue hatch room": [
+   "wire-fronted counter",
+   "stock terminal",
+   "grey issue locker",
+   "numbered shelving"
+  ],
+  "spares cage": [
+   "barred frame",
+   "yellow parts bin",
+   "steel shelving"
+  ],
+  "lathe bay": [
+   "lathe workbench",
+   "drive engine",
+   "green parts bin",
+   "steel tool locker"
+  ],
+  "panel fitting bay": [
+   "panel workbench",
+   "steel vice",
+   "steel tool locker",
+   "metal offcut bin"
+  ],
+  "roll service bay": [
+   "bread counter",
+   "folding bench",
+   "wire cooling racks"
+  ],
+  "dough bay": [
+   "electric galley stove",
+   "dough table",
+   "dry mix bin",
+   "deep sink"
+  ],
+  "patch intake": [
+   "triage desk",
+   "pulse monitor",
+   "vinyl bench"
+  ],
+  "clean dressing bay": [
+   "treatment cot",
+   "white clinic locker",
+   "steel sink",
+   "rubber-topped table"
+  ],
+  "watch duty bay": [
+   "duty console",
+   "bolted chair",
+   "blue watch locker",
+   "property shelving"
+  ],
+  "credit booth": [
+   "chit counter",
+   "tally terminal",
+   "flush credit strongbox",
+   "bolted stool"
+  ],
+  "still room aisle": [
+   "low pew",
+   "plain hanging banner",
+   "worn kneeler",
+   "small bookcase"
+  ],
+  "seam floor": [
+   "treadle sewing machine",
+   "grey fabric locker",
+   "pattern table",
+   "fitting stool"
+  ],
+  "shuttle ticket bay": [
+   "ticket counter",
+   "departure terminal",
+   "bolt-down bench",
+   "standing clock"
+  ],
+  "shuttle boarding bay": [
+   "boarding console",
+   "canvas-backed bench",
+   "dispatch locker"
+  ],
+  "shift sleeping bay": [
+   "two-tier sleeping pod",
+   "brown cabin locker",
+   "folding chair"
+  ],
+  "shift wash bay": [
+   "steel sink",
+   "enamel bathtub",
+   "clean linen shelving"
+  ],
+  "crew berth alcove": [
+   "narrow sleeping pod",
+   "painted cabin locker",
+   "small reading desk",
+   "folding chair"
+  ],
+  "root sorting bay": [
+   "seedling trays",
+   "nursery table",
+   "drip trough",
+   "green garden locker"
+  ],
+  "bean picking aisle": [
+   "tall bean racks",
+   "picking basket",
+   "blue feed bin",
+   "sorting table"
+  ],
+  "tank tending floor": [
+   "wide enamel tub",
+   "circulation pipework",
+   "feed hopper",
+   "tank monitor"
+  ],
+  "mesh hive bay": [
+   "boxed hive shelving",
+   "uncapping table",
+   "yellow garden locker",
+   "deep sink"
+  ],
+  "cargo tally bay": [
+   "cargo terminal",
+   "tally counter",
+   "grey issue locker"
+  ],
+  "salvage sorting bay": [
+   "salvage workbench",
+   "green parts bin",
+   "wire mesh shelving",
+   "high stool"
+  ],
+  "packing aisle": [
+   "box loading truck",
+   "packing table",
+   "strap shelving",
+   "hanging hoist"
+  ],
+  "reactor watch floor": [
+   "shielded reactor",
+   "load console",
+   "bolted bench",
+   "steel tool locker"
+  ],
+  "air balancing bay": [
+   "belt drive turbine",
+   "filter pipework",
+   "airflow monitor",
+   "steel tool locker"
+  ],
+  "reclaim pipe bay": [
+   "reclaim pipework",
+   "sample sink",
+   "reclaim console",
+   "green parts bin"
+  ],
+  "shutter lounge deck": [
+   "padded settle",
+   "tea table",
+   "dull vending machine",
+   "faded banner"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "isolated cable pocket",
+   "furniture": [
+    "junction pipework",
+    "grey service locker",
+    "rubber-topped bench"
+   ]
+  },
+  {
+   "kind": "sealed plate recess",
+   "furniture": [
+    "spare plate racks",
+    "painted cabin locker",
+    "folding stool"
+   ]
+  }
+ ],
+ "stairs": [
+  "folded steel stair",
+  "rubber-tread ladder"
+ ],
+ "cellar_stairs": [
+  "steel hatch steps",
+  "short service ladder"
+ ],
+ "doors": {
+  "front": [
+   "rolled steel hatch",
+   "sliding panel door",
+   "painted bulkhead door"
+  ],
+  "inside": [
+   "cream sliding door",
+   "steel flush door",
+   "quilted privacy curtain"
+  ],
+  "back": [
+   "recessed service hatch",
+   "ribbed panel door"
+  ],
+  "gate": [
+   "hinged mesh gate",
+   "yellow steel gate"
+  ],
+  "no_lock": [
+   "quilted privacy curtain"
+  ]
+ },
+ "tunnel": {
+  "kind": "cable chase",
+  "look": "Low steel ribs and bundled cables under amber service lamps. The deck clicks under each step.",
+  "mouth": [
+   "flush cable hatch",
+   "sliding service grille"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "brass tally chit",
+   "where": "room"
+  },
+  {
+   "kind": "packet of hydroponic seeds",
+   "where": "room"
+  },
+  {
+   "kind": "folded filter cloth",
+   "where": "room"
+  },
+  {
+   "kind": "pocket harmonica",
+   "where": "room"
+  },
+  {
+   "kind": "resin-insulated probe",
+   "where": "room"
+  },
+  {
+   "kind": "copper wire coil",
+   "where": "outdoors"
+  },
+  {
+   "kind": "red gasket ring",
+   "where": "outdoors"
+  },
+  {
+   "kind": "scratched metal coupon",
+   "where": "outdoors"
+  },
+  {
+   "kind": "fibre tie strip",
+   "where": "outdoors"
+  },
+  {
+   "kind": "clear weld visor",
+   "where": "outdoors"
+  }
+ ]
+}

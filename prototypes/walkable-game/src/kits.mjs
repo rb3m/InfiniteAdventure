@@ -44,7 +44,7 @@ export function compose({ kit: base, mix = {}, also = [], ...own }) {
   const town = [...houses.land.kinds.town.buildings, ...guests.filter(([kind]) => !houses.land.kinds.town.buildings.some((b) => b.kind === kind)).map(([kind, k]) => k.land.kinds.town.buildings.find((b) => b.kind === kind))];
   const recipe = {
     ...houses.land,
-    region: { ...houses.land.region, creek: land.land.region.creek, road: land.land.region.road, path: land.land.region.path },
+    region: { ...without(houses.land.region, "closed"), ...(land.land.region.closed ? { closed: land.land.region.closed } : {}), creek: land.land.region.creek, road: land.land.region.road, path: land.land.region.path },
     kinds: Object.fromEntries(Object.entries(houses.land.kinds).map(([k, v]) => { const g = land.land.kinds[k]; return [k, { ...g, buildings: k === "town" ? town : v.buildings, open: k === "town" ? v.open : g.open, look: k === "town" ? v.look : g.look }]; })),
     furniture: union((k) => k.land.furniture), hidden: goods.land.hidden,
   };

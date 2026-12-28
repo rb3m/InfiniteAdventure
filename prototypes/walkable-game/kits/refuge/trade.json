@@ -1,0 +1,207 @@
+{
+ "coin": {
+  "one": "seam",
+  "many": "seams",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "seams?": 1
+  },
+  "things": {
+   "ridged brass seam": 1
+  }
+ },
+ "bank": {
+  "role": "coin weigher",
+  "what": "stamp vault"
+ },
+ "prices": {
+  "ridged brass seam": 1,
+  "rolled oilcloth purse": 8,
+  "tallow dip candle": 3,
+  "flask of clear lamp oil": 6,
+  "loaf of capmeal bread": 2,
+  "goat curd wedge": 3,
+  "coil of stalk rope": 14,
+  "short seam pick": 20,
+  "bone gill flute": 10,
+  "squared chalk stick": 1,
+  "deep violet wool skein": 7,
+  "green cut crystal": 26,
+  "seam miner's hammer": 24,
+  "short gallery crossbow": 90,
+  "knotted stalk cudgel": 8,
+  "thick cap gill": 2,
+  "pale lamp fat": 3,
+  "plaited wick cord": 2,
+  "bag of capmeal flour": 3,
+  "handful of white salt": 1,
+  "salted blindfish": 3,
+  "jug of cap ale": 4,
+  "dried stalk billet": 3,
+  "cake of stalk charcoal": 3,
+  "pot of inkcap dye": 5,
+  "dull crystal point": 8,
+  "iron prop wedge": 4,
+  "wrap of slim lockpicks": 18,
+  "wickstripe blanket": 22,
+  "split goat horn": 3,
+  "horn scale knife": 20,
+  "pale bed turnip": 1,
+  "hook oil lantern": 24,
+  "deck of worn cards": 4,
+  "stoneware cup": 3,
+  "pewter spoon": 5,
+  "small leather pouch": 8,
+  "tin box of dry tinder": 3,
+  "ball of twine": 3,
+  "stub of graphite": 1,
+  "carved bone needle-case": 5,
+  "bent iron nail": 1,
+  "damp lump of charcoal": 1,
+  "pale river pebble": 1,
+  "green glass bottle shard": 1,
+  "wooden scoop": 3,
+  "chipped stoneware jug": 5,
+  "block of lye soap": 2,
+  "small inkhorn": 7,
+  "folded linen map": 5,
+  "bar of wrought iron": 9,
+  "leather awl": 5,
+  "grey whetstone": 8,
+  "piece of tanned hide": 6,
+  "ball of grey yarn": 3,
+  "bleached rib bone": 1,
+  "tin canteen": 8
+ },
+ "traders": {
+  "tapster": {
+   "sells": {
+    "a jug of cap ale": 5,
+    "a loaf of capmeal bread": 4,
+    "a goat curd wedge": 3,
+    "a deck of worn cards": 2,
+    "a bone gill flute": 1
+   },
+   "buys": "ale|bread|cheese|curd|flute|cards|fish",
+   "till": 48
+  },
+  "wick seller": {
+   "sells": {
+    "a tallow dip candle": 7,
+    "a flask of clear lamp oil": 5,
+    "a hook oil lantern": 2,
+    "a plaited wick cord": 5,
+    "a pale lamp fat": 3,
+    "a tin box of dry tinder": 3,
+    "a tin canteen": 2,
+    "a block of lye soap": 3
+   },
+   "buys": "wax|fat|candle|oil|wick|lantern|tinder|soap|canteen",
+   "till": 68
+  },
+  "forge smith": {
+   "sells": {
+    "a short seam pick": 2,
+    "a seam miner's hammer": 2,
+    "a short gallery crossbow": 1,
+    "a horn scale knife": 2,
+    "a bar of wrought iron": 5,
+    "an iron prop wedge": 5,
+    "a grey whetstone": 2,
+    "a leather awl": 2
+   },
+   "buys": "iron|steel|pick|hammer|wedge|knife|awl|whetstone|crossbow",
+   "till": 72
+  },
+  "capmeal baker": {
+   "sells": {
+    "a loaf of capmeal bread": 8,
+    "a bag of capmeal flour": 4,
+    "a handful of white salt": 3
+   },
+   "buys": "bread|flour|gill|salt|turnip",
+   "till": 34
+  },
+  "shuttle weaver": {
+   "sells": {
+    "a deep violet wool skein": 3,
+    "a ball of grey yarn": 4,
+    "a wickstripe blanket": 2,
+    "a ball of twine": 4
+   },
+   "buys": "yarn|wool|blanket|dye|twine",
+   "till": 44
+  },
+  "cap grower": {
+   "sells": {
+    "a thick cap gill": 6,
+    "a bag of capmeal flour": 2
+   },
+   "buys": "gill|flour|scoop|salt|charcoal",
+   "till": 26
+  },
+  "curd keeper": {
+   "sells": {
+    "a goat curd wedge": 5,
+    "a pale lamp fat": 3,
+    "a split goat horn": 2,
+    "a piece of tanned hide": 3,
+    "a bleached rib bone": 3
+   },
+   "buys": "curd|horn|salt|hide|turnip|rope",
+   "till": 32
+  },
+  "pond keeper": {
+   "sells": {
+    "a salted blindfish": 6,
+    "a handful of white salt": 4
+   },
+   "buys": "fish|blindfish|salt|rope|knife|chalk",
+   "till": 25
+  },
+  "mirror gardener": {
+   "sells": {
+    "a pale bed turnip": 6,
+    "a squared chalk stick": 4
+   },
+   "buys": "turnip|meal|chalk|oil|candle",
+   "till": 22
+  },
+  "prop wright": {
+   "sells": {
+    "a coil of stalk rope": 3,
+    "a knotted stalk cudgel": 2,
+    "a dried stalk billet": 5,
+    "a rolled oilcloth purse": 2
+   },
+   "buys": "stalk|rope|wedge|iron|hide|purse|cord",
+   "till": 40
+  },
+  "stalk burner": {
+   "sells": {
+    "a cake of stalk charcoal": 6,
+    "a dried stalk billet": 3
+   },
+   "buys": "stalk|charcoal|rope|pick",
+   "till": 27
+  },
+  "gill dyer": {
+   "sells": {
+    "a pot of inkcap dye": 4,
+    "a deep violet wool skein": 2
+   },
+   "buys": "dye|wool|yarn|gill|charcoal",
+   "till": 35
+  },
+  "facet cutter": {
+   "sells": {
+    "a green cut crystal": 2,
+    "a dull crystal point": 3,
+    "a squared chalk stick": 4
+   },
+   "buys": "crystal|point|whetstone|hammer|chalk",
+   "till": 56
+  }
+ }
+}

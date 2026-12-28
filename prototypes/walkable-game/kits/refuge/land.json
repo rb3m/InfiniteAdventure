@@ -1,0 +1,1021 @@
+{
+ "region": {
+  "closed": {
+   "rough": 1.6,
+   "ceiling": 10
+  },
+  "creek": {
+   "name": "the Black River",
+   "look": "Slow black water carrying narrow ribbons of lamplight along a lip of slick stone.",
+   "width": [
+    4,
+    7
+   ]
+  },
+  "road": {
+   "kind": "arched gallery",
+   "look": "A broad way of dressed stone under brick arches, with lamp hooks between the piers."
+  },
+  "path": {
+   "kind": "cut passage",
+   "look": "A narrow cut with pick marks at shoulder height and a damp groove down one side."
+  },
+  "bridge": {
+   "kind": "low ashlar bridge",
+   "look": "A shallow stone arch over the black water, with iron rings set in its low parapets."
+  },
+  "footbridge": {
+   "kind": "cleated footbridge",
+   "look": "Two cleated planks on stone ledges, with a taut handrope on one side."
+  }
+ },
+ "kinds": {
+  "town": {
+   "look": "The great cavern smells of hot oil and bread. Brick arches carry the ways between ranks of lamp hooks, and cobbles gleam beneath them.",
+   "trees": 0.06,
+   "thickets": 0.05,
+   "rocks": 0.16,
+   "buildings": [
+    {
+     "kind": "hooklight taproom",
+     "how_many": "one",
+     "size": [
+      15,
+      11
+     ],
+     "look": "A copper lamp hangs in each arch. The wall behind the counter is warm enough to lean on.",
+     "rooms": [
+      "hooklight bar",
+      "jug recess"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0.2,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "wick shop",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Wicks hang in white loops over brown oil jars. Wax has dried in the joints of the counter.",
+     "rooms": [
+      "wick counter room",
+      "wax dipping bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "bellows smithy",
+     "how_many": "one",
+     "size": [
+      12,
+      9
+     ],
+     "look": "Iron scale crunches on the flags. Broad leather bellows breathe beside a red brick throat.",
+     "rooms": [
+      "red throat bay",
+      "pick fitting bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "capmeal bakehouse",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "The hot door smells of toasted mushroom flour. Flat loaves cool on racks in the arch.",
+     "rooms": [
+      "capmeal oven room",
+      "meal grinding bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "splint room house",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "A thin smell of soap and warm water slips from a narrow white door.",
+     "rooms": [
+      "splint ward",
+      "salve bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "archwarden lodge",
+     "how_many": "one",
+     "size": [
+      11,
+      8
+     ],
+     "look": "A row of pegs holds the spare keys. The door has a worn handle on both sides.",
+     "rooms": [
+      "archwarden bench room",
+      "archwarden hold"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "weighers’ room",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "A slate shelf keeps the coins in little stacks. A low grille divides the desks from the queue.",
+     "rooms": [
+      "scale wicket",
+      "stamp vault"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "shrine of the first cut",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "A rough cut face stands behind smooth brick. Wax runs into the first grooves in the rock.",
+     "rooms": [
+      "first cut alcove",
+      "votive recess"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "shuttle court",
+     "how_many": "few",
+     "size": [
+      10,
+      8
+     ],
+     "look": "The doorway is hung with dyed wool. The shuttle knocks like a small loose stone.",
+     "rooms": [
+      "shuttle bay",
+      "wool folding bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "lift house",
+     "how_many": "one",
+     "size": [
+      13,
+      10
+     ],
+     "look": "The crank lift hangs in a stone throat. The long gallery leaves beside the lift, through a brick arch.",
+     "rooms": [
+      "lift crank bay",
+      "gallery wicket"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "quilt hall",
+     "how_many": "few",
+     "size": [
+      14,
+      10
+     ],
+     "look": "Low brick arches divide the beds. Quilts muffle the turning of feet on the flags.",
+     "rooms": [
+      "quilt rows",
+      "quilt hall wash bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "cutstone dwelling",
+     "how_many": "many",
+     "size": [
+      8,
+      6
+     ],
+     "look": "A low door sits flush with the cut face. A wool curtain keeps the draught out of the bed.",
+     "rooms": [
+      "cutstone sitting bay",
+      "cutstone bed nook"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.4
+    }
+   ],
+   "open": [
+    {
+     "kind": "great arch court",
+     "size": [
+      18,
+      16
+     ],
+     "look": "Cobbles spread beneath a knot of arches. Hooks hold lamps low over the places where people wait.",
+     "holds": [
+      "tall street lamp",
+      "long ash bench",
+      "carved stela"
+     ]
+    },
+    {
+     "kind": "black river stairs",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Broad steps go down to black water. The lowest dry tread is worn hollow.",
+     "holds": [
+      "broad landing steps",
+      "short mooring posts",
+      "long handrope"
+     ],
+     "near_water": true
+    },
+    {
+     "kind": "mortar court",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Grey mortar and red brick dust lie in separate heaps beside a run of patched wall.",
+     "holds": [
+      "bricklayer’s cart",
+      "flat mixing trough",
+      "stacked stone"
+     ]
+    },
+    {
+     "kind": "quiet slab court",
+     "size": [
+      13,
+      12
+     ],
+     "look": "Low smooth slabs take the lamplight at their edges. Voices drop to a murmur here.",
+     "holds": [
+      "smooth carved stela",
+      "low candle stand",
+      "ashlar bench"
+     ]
+    }
+   ]
+  },
+  "farmland": {
+   "look": "Mushroom terraces climb in low steps. Polished mirrors turn lamp light onto pale leaves, and blind fish mouth the edges of stone ponds.",
+   "trees": 0.08,
+   "thickets": 0.08,
+   "rocks": 0.16,
+   "buildings": [
+    {
+     "kind": "cap terrace shed",
+     "how_many": "few",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Shallow frames of dark compost sit in tiers. Pale caps crowd the edges, soft as damp felt.",
+     "rooms": [
+      "cap sorting bay",
+      "spawn mixing bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.75
+    },
+    {
+     "kind": "mirror bed lodge",
+     "how_many": "one",
+     "size": [
+      10,
+      7
+     ],
+     "look": "Tin-backed mirrors guide the light of deep oil lamps onto pale turnip leaves.",
+     "rooms": [
+      "mirror tending bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.7
+    },
+    {
+     "kind": "blindfish house",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Milk-white fish bunch beneath the feeding lip. A narrow race carries used pond water into the river.",
+     "rooms": [
+      "fish race bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35,
+     "near_water": true
+    },
+    {
+     "kind": "saltlick byre",
+     "how_many": "few",
+     "size": [
+      13,
+      9
+     ],
+     "look": "The goats nose the rails when a footstep sounds. Wet limestone smells sharp beneath them.",
+     "rooms": [
+      "saltlick stalls",
+      "curd cooling bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.8
+    }
+   ],
+   "open": [
+    {
+     "kind": "lower cap steps",
+     "size": [
+      16,
+      14
+     ],
+     "look": "Dark beds rise in shallow steps. The caps at the edges have been picked close.",
+     "holds": [
+      "broad terrace steps",
+      "wide picking basket",
+      "low peat block"
+     ]
+    },
+    {
+     "kind": "whiteleaf beds",
+     "size": [
+      18,
+      14
+     ],
+     "look": "Pale leaves lean towards the lamp brackets. Bright splinters of reflection move along damp stone.",
+     "holds": [
+      "low watering trough",
+      "tall street lamp",
+      "stone bed wall"
+     ]
+    },
+    {
+     "kind": "milkfish pond",
+     "size": [
+      13,
+      11
+     ],
+     "look": "The pond lies behind a lip of stone. Blind white fish turn beneath a thin skin of feed.",
+     "holds": [
+      "low pond wall",
+      "shallow feeding trough",
+      "short netting"
+     ]
+    },
+    {
+     "kind": "goat rubbing pen",
+     "size": [
+      15,
+      13
+     ],
+     "look": "The corners of the rough pen are polished at goat height. Salt dust lies under the rails.",
+     "holds": [
+      "worn rubbing post",
+      "low feed manger",
+      "white salt block"
+     ]
+    }
+   ]
+  },
+  "forest": {
+   "look": "Pale mushrooms taller than a man crowd the fungus wood. The caps hold the drip until it falls in heavy, scattered drops.",
+   "trees": 0.84,
+   "thickets": 0.24,
+   "rocks": 0.25,
+   "buildings": [
+    {
+     "kind": "stalk clamp lodge",
+     "how_many": "few",
+     "size": [
+      9,
+      7
+     ],
+     "look": "Dry hard stalks smoulder in a clay clamp. Soot has settled thickly around the draught slit.",
+     "rooms": [
+      "clamp raking bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "gill dye shed",
+     "how_many": "few",
+     "size": [
+      11,
+      7
+     ],
+     "look": "Bruised gills stain the stone purple. Scoured wool hangs in heavy wet loops.",
+     "rooms": [
+      "gill steeping bay",
+      "dye sorting nook"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "drip hermitage",
+     "how_many": "one",
+     "size": [
+      7,
+      6
+     ],
+     "look": "A squat clay dome sits beneath the caps. Its door fits tightly enough to quiet the drip.",
+     "rooms": [
+      "drip hermit nook"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    }
+   ],
+   "open": [
+    {
+     "kind": "split cap aisle",
+     "size": [
+      16,
+      14
+     ],
+     "look": "A wide cap hangs in two halves. Drops strike its skirts with a dry ticking sound.",
+     "holds": [
+      "pale boulder",
+      "stalk-cutting bench",
+      "tilted lamp post"
+     ]
+    },
+    {
+     "kind": "stalk stacks",
+     "size": [
+      14,
+      12
+     ],
+     "look": "Cut stalks lie in dry piles, light enough to shift with a boot. Their ends smell of meal.",
+     "holds": [
+      "stacked stalk logs",
+      "wooden barrow",
+      "low stone slab"
+     ]
+    },
+    {
+     "kind": "purple sorting hollow",
+     "size": [
+      13,
+      12
+     ],
+     "look": "Crushed gills spread purple through the joints in the stone. A dry shelf holds the whole ones.",
+     "holds": [
+      "wide sorting trays",
+      "stained dye tub",
+      "low stone bench"
+     ]
+    },
+    {
+     "kind": "drop bowl",
+     "size": [
+      12,
+      11
+     ],
+     "look": "Drops hit a bowl worn in the rock, each one with the same high note.",
+     "holds": [
+      "hollowed stone trough",
+      "crusted water jar"
+     ]
+    }
+   ]
+  },
+  "heath": {
+   "look": "The old diggings are all broken stone and propped galleries. A cold draught comes through the joints in the brickwork.",
+   "trees": 0.03,
+   "thickets": 0.07,
+   "rocks": 0.65,
+   "buildings": [
+    {
+     "kind": "prop end mine",
+     "how_many": "few",
+     "size": [
+      11,
+      8
+     ],
+     "look": "Fresh wedges are driven above the worn props. A low cut carries on into the seam.",
+     "rooms": [
+      "prop wedging bay",
+      "seam dressing bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "sump pump house",
+     "how_many": "one",
+     "size": [
+      10,
+      8
+     ],
+     "look": "Two handles rise and fall over a sump. Water leaves through a pipe set low in the stone.",
+     "rooms": [
+      "sump stroke bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "facet stall",
+     "how_many": "few",
+     "size": [
+      8,
+      6
+     ],
+     "look": "The light at the bench is kept close and steady. Pale grit lies in every crack.",
+     "rooms": [
+      "facet polishing bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    },
+    {
+     "kind": "sealed arch watch",
+     "how_many": "one",
+     "size": [
+      9,
+      7
+     ],
+     "look": "A low watch room faces a gallery filled to the crown with brick. The mortar is rubbed smooth at eye level.",
+     "rooms": [
+      "sealed arch bench bay"
+     ],
+     "upper": [],
+     "upper_chance": 0,
+     "cellar_chance": 0,
+     "yard_chance": 0.35
+    }
+   ],
+   "open": [
+    {
+     "kind": "spent face",
+     "size": [
+      16,
+      13
+     ],
+     "look": "Pick marks end cleanly at a band of hard grey rock. Splinters fill the grooves underfoot.",
+     "holds": [
+      "low ore cart",
+      "split rock",
+      "braced timber posts"
+     ]
+    },
+    {
+     "kind": "wedge heap",
+     "size": [
+      13,
+      12
+     ],
+     "look": "Small wooden wedges stick out of a mound of old iron and crushed chalk.",
+     "holds": [
+      "rusted tool chest",
+      "squared balks",
+      "heap of stone"
+     ]
+    },
+    {
+     "kind": "white seam yard",
+     "size": [
+      14,
+      12
+     ],
+     "look": "A pale vein crosses the floor in a jagged line. The grit squeaks under boots.",
+     "holds": [
+      "flat polishing slab",
+      "short marker post",
+      "ore barrow"
+     ]
+    },
+    {
+     "kind": "blind arch court",
+     "size": [
+      14,
+      13
+     ],
+     "look": "Brick fills the old arch. There is a bright place on the bench directly opposite it.",
+     "holds": [
+      "brick screen wall",
+      "low watch bench",
+      "hook lantern"
+     ]
+    }
+   ]
+  }
+ },
+ "furniture": {
+  "hooklight bar": [
+   "curved copper counter",
+   "trestle table",
+   "low backed benches",
+   "tapped cask",
+   "hanging hook lantern"
+  ],
+  "jug recess": [
+   "unglazed crock shelving",
+   "scrubbed table",
+   "brick hearth",
+   "oak sideboard"
+  ],
+  "wick counter room": [
+   "brass-edged counter",
+   "oil-jar shelving",
+   "copper scales",
+   "stoppered water jar"
+  ],
+  "wax dipping bay": [
+   "wax kettle",
+   "wick drying racks",
+   "copper workbench",
+   "wick chest"
+  ],
+  "red throat bay": [
+   "brick hearth forge",
+   "square iron anvil",
+   "leather bellows",
+   "iron quenching tub"
+  ],
+  "pick fitting bay": [
+   "iron-jawed workbench",
+   "pick racks",
+   "iron tool chest",
+   "long grinding wheel"
+  ],
+  "capmeal oven room": [
+   "brick bread oven",
+   "deep kneading trough",
+   "ash bread peel",
+   "loaf cooling racks"
+  ],
+  "meal grinding bay": [
+   "broad metate",
+   "low flour bin",
+   "sieve workbench",
+   "meal trays"
+  ],
+  "splint ward": [
+   "rope-strung bed",
+   "white linen chest",
+   "steaming washbasin",
+   "low stool"
+  ],
+  "salve bay": [
+   "glazed mixing table",
+   "salve crock",
+   "brass candle stand",
+   "medicine shelving"
+  ],
+  "archwarden bench room": [
+   "long backed settle",
+   "key-hung racks",
+   "round watch desk",
+   "iron watch chest"
+  ],
+  "archwarden hold": [
+   "barred partition",
+   "bolted bench",
+   "glazed water jar"
+  ],
+  "scale wicket": [
+   "grilled counter",
+   "small brass scales",
+   "hard waiting bench",
+   "copper candle stick"
+  ],
+  "stamp vault": [
+   "iron stamp strongbox",
+   "ruled weighing desk",
+   "stamp trays",
+   "iron locker"
+  ],
+  "first cut alcove": [
+   "rough stone altar",
+   "three squat candlesticks",
+   "carved stone stela",
+   "low kneeler"
+  ],
+  "votive recess": [
+   "votive niches",
+   "flat oak coffer",
+   "clay censer",
+   "short backed bench"
+  ],
+  "shuttle bay": [
+   "wide oak loom",
+   "low spinning wheel",
+   "bobbin basket",
+   "dye-striped tapestry"
+  ],
+  "wool folding bay": [
+   "long folding table",
+   "painted linen press",
+   "finished cloth shelving"
+  ],
+  "lift crank bay": [
+   "iron winding wheel",
+   "greased hoist chain",
+   "iron handrail posts",
+   "lift rope chest"
+  ],
+  "gallery wicket": [
+   "lift tally desk",
+   "standing clock",
+   "low queue bench",
+   "brass hook lantern"
+  ],
+  "quilt rows": [
+   "low rope beds",
+   "wide blanket box",
+   "short shoe bench",
+   "small candle lantern"
+  ],
+  "quilt hall wash bay": [
+   "tin bathtub",
+   "scrubbed settle",
+   "glazed water jar",
+   "folded linen shelving"
+  ],
+  "cutstone sitting bay": [
+   "short plank table",
+   "peg-backed bench",
+   "small iron stove",
+   "plank sideboard"
+  ],
+  "cutstone bed nook": [
+   "short box bed",
+   "carved clothes chest",
+   "hook lantern",
+   "three-legged stool"
+  ],
+  "cap sorting bay": [
+   "slatted cap trays",
+   "deep compost bin",
+   "wick lantern",
+   "low sorting table"
+  ],
+  "spawn mixing bay": [
+   "wide mixing trough",
+   "clay water jar",
+   "lidded seed chest"
+  ],
+  "mirror tending bay": [
+   "broad lamp shelving",
+   "low planting trays",
+   "polished iron workbench",
+   "watering trough"
+  ],
+  "fish race bay": [
+   "iron sluice wheel",
+   "deep stone trough",
+   "folded netting",
+   "low sorting bench"
+  ],
+  "saltlick stalls": [
+   "low feed manger",
+   "tethering posts",
+   "shallow milking stools",
+   "slatted feed bin"
+  ],
+  "curd cooling bay": [
+   "cheese draining racks",
+   "wide mixing pan",
+   "brine crock",
+   "scrubbed curd table"
+  ],
+  "clamp raking bay": [
+   "low brick hearth",
+   "ash rake",
+   "blackened fuel bin",
+   "short iron workbench"
+  ],
+  "gill steeping bay": [
+   "broad dye kettle",
+   "rinsing trough",
+   "hanging dyed hanks",
+   "stirring poles"
+  ],
+  "dye sorting nook": [
+   "stained sorting table",
+   "dye crock",
+   "wooden cooling racks"
+  ],
+  "drip hermit nook": [
+   "low woven mat",
+   "crooked candle stand",
+   "carved stool",
+   "small bookcase"
+  ],
+  "prop wedging bay": [
+   "short ore cart",
+   "squared prop beams",
+   "steel pick racks",
+   "battered tool chest"
+  ],
+  "seam dressing bay": [
+   "ore sorting table",
+   "shallow stone trays",
+   "iron workbench"
+  ],
+  "sump stroke bay": [
+   "double iron hand pump",
+   "low copper pipework",
+   "bolted workbench",
+   "tool locker"
+  ],
+  "facet polishing bay": [
+   "stone grinding wheel",
+   "sloped workbench",
+   "brass weighing scales",
+   "shallow sorting trays"
+  ],
+  "sealed arch bench bay": [
+   "thick backed bench",
+   "notched watch desk",
+   "low hook lantern",
+   "iron watch locker"
+  ]
+ },
+ "cellar_rooms": [
+  {
+   "kind": "cold wick vault",
+   "furniture": [
+    "sealed oil casks",
+    "low wick chest",
+    "brass candle lantern"
+   ]
+  },
+  {
+   "kind": "river-cooled underbay",
+   "furniture": [
+    "stoneware crocks",
+    "low plank shelving",
+    "lidded meal bin"
+   ]
+  },
+  {
+   "kind": "prop foot recess",
+   "furniture": [
+    "squared timber balks",
+    "old tool chest",
+    "short stone bench"
+   ]
+  },
+  {
+   "kind": "spare seal nook",
+   "furniture": [
+    "iron locker",
+    "brick sorting table",
+    "copper lantern"
+   ]
+  }
+ ],
+ "stairs": [
+  "short cutstone stair",
+  "narrow brick stair",
+  "pegged timber stair"
+ ],
+ "cellar_stairs": [
+  "worn ashlar steps",
+  "short stone descent",
+  "steep plank trap-ladder"
+ ],
+ "doors": {
+  "front": [
+   "low brick-arched plank door",
+   "iron-strapped slab door",
+   "thick batten door",
+   "plank door with a copper ring"
+  ],
+  "inside": [
+   "wool curtain on a bar",
+   "narrow plank door",
+   "braced low door",
+   "split timber door"
+  ],
+  "back": [
+   "iron-latched yard door",
+   "low delivery door",
+   "barred plank door"
+  ],
+  "gate": [
+   "clipped iron gate",
+   "low goat gate",
+   "hinged timber grille"
+  ],
+  "no_lock": [
+   "wool curtain on a bar"
+  ]
+ },
+ "tunnel": {
+  "kind": "propped side cut",
+  "look": "Wet brick gives way to squared props. A chalk line runs along one deep joint.",
+  "mouth": [
+   "iron grate in a low arch",
+   "stone hatch with a ring",
+   "half-bricked side cut"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "ridged brass seam",
+   "where": "room"
+  },
+  {
+   "kind": "green cut crystal",
+   "where": "room"
+  },
+  {
+   "kind": "plaited wick cord",
+   "where": "room"
+  },
+  {
+   "kind": "wrap of slim lockpicks",
+   "where": "room"
+  },
+  {
+   "kind": "rolled oilcloth purse",
+   "where": "cellar"
+  },
+  {
+   "kind": "pale lamp fat",
+   "where": "cellar"
+  },
+  {
+   "kind": "dull crystal point",
+   "where": "outdoors"
+  },
+  {
+   "kind": "squared chalk stick",
+   "where": "outdoors"
+  },
+  {
+   "kind": "thick cap gill",
+   "where": "outdoors"
+  },
+  {
+   "kind": "iron prop wedge",
+   "where": "outdoors"
+  }
+ ]
+}

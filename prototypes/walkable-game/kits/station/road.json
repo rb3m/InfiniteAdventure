@@ -1,0 +1,80 @@
+{
+ "folk": [
+  {
+   "role": "unlicensed loader",
+   "wears": [
+    "{colour} canvas vest",
+    "grey hard helmet"
+   ],
+   "hat": "helmet",
+   "doing": "parks an empty trolley across the yellow line",
+   "wants": "asks for a few chits to let anyone past the trolley",
+   "arms": "a ratchet cutter",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "off-shift ticket runner",
+   "wears": [
+    "{colour} quilted jacket",
+    "peaked cloth cap"
+   ],
+   "hat": "cap",
+   "doing": "sits on a folding stool and rubs both heels",
+   "wants": "needs to know whether the last shuttle has boarded",
+   "mettle": "able"
+  },
+  {
+   "role": "errand buyer",
+   "wears": [
+    "{colour} jacket with a stitched number",
+    "wide-brimmed hat"
+   ],
+   "hat": "brim",
+   "doing": "holds a list up close to a strip lamp",
+   "wants": "offers to trade errands because there are too many on the list",
+   "arms": "a socket driver",
+   "mettle": "able"
+  },
+  {
+   "role": "back-lane grabber",
+   "wears": [
+    "{colour} canvas jacket",
+    "grey scarf wrapped over the hair"
+   ],
+   "hat": "scarf",
+   "doing": "leans in a recess beside a flickering strip",
+   "wants": "demands everything in reach before the next trolley gets round the bend",
+   "arms": "a stun baton",
+   "mettle": "dangerous",
+   "takes": "all"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "galley cat",
+   "doing": "puts one paw on a warm plate and draws it back",
+   "mettle": "weak",
+   "shape": {
+    "long": 0.52,
+    "high": 0.29,
+    "thick": 0.14,
+    "colour": "#a1795c",
+    "ears": "point",
+    "tail": "thin"
+   }
+  },
+  {
+   "name": "service inspection drone",
+   "doing": "hovers by a pipe joint and turns its inspection lamp towards the way",
+   "mettle": "able",
+   "shape": {
+    "long": 0.48,
+    "high": 1.25,
+    "thick": 0.24,
+    "colour": "#a4aca4",
+    "isDrone": true
+   }
+  }
+ ]
+}

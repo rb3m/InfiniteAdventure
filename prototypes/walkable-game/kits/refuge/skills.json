@@ -1,0 +1,113 @@
+{
+ "fee": 10,
+ "taught": {
+  "tapster": {
+   "name": "drawing ale",
+   "stat": "charm",
+   "what": "pouring without froth and hearing a low voice over a full room",
+   "fee": 6
+  },
+  "wick seller": {
+   "name": "tending wicks",
+   "stat": "wits",
+   "what": "trimming wicks, keeping oil clear and making a small flame last",
+   "fee": 8
+  },
+  "forge smith": {
+   "name": "working gallery iron",
+   "stat": "might",
+   "what": "drawing and hardening iron, setting a point and hearing a crack in the ring",
+   "fee": 16
+  },
+  "capmeal baker": {
+   "name": "baking capmeal",
+   "stat": "wits",
+   "what": "sifting meal, judging oven heat and keeping a thin crust on a flat loaf",
+   "fee": 6
+  },
+  "splint healer": {
+   "name": "setting splints",
+   "stat": "wits",
+   "what": "feeling for a break, padding a splint and binding it without pinching",
+   "fee": 12
+  },
+  "archwarden": {
+   "name": "keeping a passage clear",
+   "stat": "charm",
+   "what": "clearing a jam at a narrow arch and hearing both ends of a quarrel",
+   "fee": 10
+  },
+  "coin weigher": {
+   "name": "weighing seams",
+   "stat": "wits",
+   "what": "balancing a beam, checking an edge and keeping columns of small sums",
+   "fee": 14
+  },
+  "wick tender": {
+   "name": "keeping vigil",
+   "stat": "charm",
+   "what": "sitting with grief, speaking quietly and keeping a lamp through the night",
+   "fee": 6
+  },
+  "shuttle weaver": {
+   "name": "weaving lamp wool",
+   "stat": "wits",
+   "what": "setting a warp, counting threads and mending a cut without raising a ridge",
+   "fee": 10
+  },
+  "lift keeper": {
+   "name": "working a crank lift",
+   "stat": "might",
+   "what": "balancing a load and feeling a rough place in the chain through the handle",
+   "fee": 10
+  },
+  "hall minder": {
+   "name": "laying a quiet hall",
+   "stat": "guile",
+   "what": "crossing a room without a footfall and finding the loose places in a floor",
+   "fee": 8
+  },
+  "prop wright": {
+   "name": "fitting props",
+   "stat": "might",
+   "what": "hearing strain in a beam, shaping wedges and binding dry stalk",
+   "fee": 12
+  },
+  "cap grower": {
+   "name": "raising cap beds",
+   "stat": "wits",
+   "what": "mixing compost, feeling the right damp and cutting rot from a bed",
+   "fee": 8
+  },
+  "curd keeper": {
+   "name": "setting curds",
+   "stat": "wits",
+   "what": "judging milk by touch and keeping a firm, salt rind",
+   "fee": 8
+  },
+  "gill dyer": {
+   "name": "steeping gill dye",
+   "stat": "wits",
+   "what": "judging a dye by its smell and taking the same shade on two separate hanks",
+   "fee": 10
+  },
+  "facet cutter": {
+   "name": "cutting crystal",
+   "stat": "wits",
+   "what": "finding the clear face, taking off a corner and rubbing out a scratch",
+   "fee": 12
+  }
+ },
+ "secret": [
+  {
+   "name": "feeling wards",
+   "stat": "guile",
+   "what": "feeling the shape of a lock by touch and moving its wards quietly",
+   "fee": 18,
+   "opensLocks": true,
+   "tools": "lockpicks?",
+   "gives": "a wrap of slim lockpicks",
+   "words": "lock|ward|burgl|thie[fv]|safe"
+  }
+ ]
+}

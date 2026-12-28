@@ -1,0 +1,68 @@
+{
+ "ground": {
+  "town": {
+   "look": "Closely set stone fronts, cobbles under arches and lamps where the ways meet."
+  },
+  "farmland": {
+   "name": "the lamp beds",
+   "look": "Stone ledges hold packed beds. Lamps stand low over pale curls of leaf."
+  },
+  "forest": {
+   "name": "the fungus wood",
+   "look": "Thick stalks crowd a damp hall. Pale caps shed drops long after the passage dries."
+  },
+  "heath": {
+   "name": "the old diggings",
+   "look": "Rough cuts with short props and sharp loose chips. Some passages end in fresh brick."
+  },
+  "sea": {
+   "name": "the drowned halls",
+   "look": "Stagnant black water fills the passage to the crown of the arch."
+  }
+ },
+ "water": {
+  "creek": "the Black River",
+  "lake": "a still sump",
+  "sea": "the drowned halls"
+ },
+ "towns": {
+  "starts": [
+   "Ashwick",
+   "Bellcut",
+   "Brindle",
+   "Cleft",
+   "Dovelin",
+   "Dross",
+   "Flint",
+   "Gallow",
+   "Gimlet",
+   "Hathern",
+   "Keldrin",
+   "Lanth",
+   "Malken",
+   "Marn",
+   "Nettle",
+   "Ollen",
+   "Parget",
+   "Rendle",
+   "Sarn",
+   "Tallow",
+   "Vell",
+   "Winder"
+  ],
+  "ends": [
+   " Arch",
+   " Basin",
+   " Brace",
+   " Cut",
+   " Gate",
+   " Hall",
+   " Hollow",
+   " Kiln",
+   " Landing",
+   " Reach",
+   " Room",
+   " Vault"
+  ]
+ }
+}

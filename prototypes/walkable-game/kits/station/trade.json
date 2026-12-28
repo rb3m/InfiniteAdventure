@@ -1,0 +1,178 @@
+{
+ "coin": {
+  "one": "chit",
+  "many": "chits",
+  "start": 60,
+  "peace": 15,
+  "units": {
+   "tally chits?": 8,
+   "chits?": 1
+  },
+  "things": {
+   "brass tally chit": 8
+  }
+ },
+ "bank": {
+  "role": "credit keeper",
+  "what": "flush strongbox"
+ },
+ "prices": {
+  "zip purse of chits": 60,
+  "brass tally chit": 8,
+  "tea bulb": 2,
+  "ration bar": 2,
+  "wrapped oat roll": 2,
+  "deck of worn cards": 4,
+  "pocket harmonica": 9,
+  "enamelled tin cup": 3,
+  "folded filter cloth": 3,
+  "small tube of sealant": 5,
+  "block of lye soap": 2,
+  "deck tally card": 1,
+  "fibre tie strip": 1,
+  "tin canteen": 8,
+  "scratched metal coupon": 1,
+  "red gasket ring": 2,
+  "copper wire coil": 4,
+  "sprung clip": 1,
+  "bent iron nail": 1,
+  "finger torch": 14,
+  "clear weld visor": 16,
+  "stub of graphite": 1,
+  "packet of hydroponic seeds": 3,
+  "resin-insulated probe": 12,
+  "stun baton": 57,
+  "ratchet cutter": 34,
+  "socket driver": 20,
+  "roll of shim picks": 18,
+  "bag of bean flour": 3,
+  "dried bean pods": 2,
+  "bowl of bean broth": 4,
+  "jar of deck honey": 7,
+  "pot of seedlings": 3,
+  "smoked tank fish": 5,
+  "shuttle stub": 1,
+  "knitted deck cap": 14,
+  "folded wool blanket": 22,
+  "mended pressure seal": 9,
+  "pair of magnet boots": 38,
+  "loaf of brown bread": 2
+ },
+ "traders": {
+  "tea steward": {
+   "sells": {
+    "a tea bulb": 8,
+    "a bowl of bean broth": 4,
+    "a deck of worn cards": 2,
+    "a pocket harmonica": 1
+   },
+   "buys": "tea|honey|cards|harmonica|bread|fish",
+   "till": 56
+  },
+  "ring quartermaster": {
+   "sells": {
+    "a ration bar": 8,
+    "a tin canteen": 3,
+    "a finger torch": 2,
+    "a fibre tie strip": 8,
+    "a small tube of sealant": 4,
+    "an enamelled tin cup": 3,
+    "a folded wool blanket": 1,
+    "a pair of magnet boots": 1
+   },
+   "buys": "ration|canteen|torch|sealant|cup|blanket|boots|visor|coil|gasket|clip",
+   "till": 76
+  },
+  "bench machinist": {
+   "sells": {
+    "a socket driver": 2,
+    "a ratchet cutter": 1,
+    "a sprung clip": 6,
+    "a red gasket ring": 6,
+    "a resin-insulated probe": 1
+   },
+   "buys": "clip|gasket|coil|driver|cutter|coupon|nail|probe|seal",
+   "till": 82
+  },
+  "galley baker": {
+   "sells": {
+    "a wrapped oat roll": 8,
+    "a loaf of brown bread": 4,
+    "a bag of bean flour": 4,
+    "a bowl of bean broth": 4
+   },
+   "buys": "flour|bean|honey|roll|fish|bread",
+   "till": 42
+  },
+  "deck medic": {
+   "sells": {
+    "a block of lye soap": 4,
+    "a folded filter cloth": 4,
+    "a jar of deck honey": 2,
+    "a folded wool blanket": 1
+   },
+   "buys": "soap|filter|honey|blanket|sealant",
+   "till": 38
+  },
+  "seam fitter": {
+   "sells": {
+    "a knitted deck cap": 3,
+    "a folded wool blanket": 2,
+    "a folded filter cloth": 3
+   },
+   "buys": "cap|blanket|cloth|fibre|boots",
+   "till": 40
+  },
+  "docking clerk": {
+   "sells": {
+    "a shuttle stub": 6,
+    "a deck tally card": 4,
+    "a stub of graphite": 3
+   },
+   "buys": "stub|tally card|graphite",
+   "till": 34
+  },
+  "root grower": {
+   "sells": {
+    "a pot of seedlings": 5,
+    "a packet of hydroponic seeds": 6,
+    "some dried bean pods": 4
+   },
+   "buys": "seeds|seedlings|bean|cloth",
+   "till": 32
+  },
+  "tank tender": {
+   "sells": {
+    "a smoked tank fish": 4
+   },
+   "buys": "fish|filter|bean",
+   "till": 28
+  },
+  "deck beekeeper": {
+   "sells": {
+    "a jar of deck honey": 3
+   },
+   "buys": "honey|seeds|cup",
+   "till": 28
+  },
+  "scrap sorter": {
+   "sells": {
+    "a copper wire coil": 4,
+    "a scratched metal coupon": 5,
+    "a clear weld visor": 1,
+    "a sprung clip": 4
+   },
+   "buys": "coil|coupon|clip|gasket|nail|visor|torch|cutter|driver",
+   "till": 46
+  },
+  "panel fitter": {
+   "sells": {
+    "a clear weld visor": 1,
+    "a small tube of sealant": 3,
+    "a mended pressure seal": 2
+   },
+   "buys": "sealant|visor|seal|gasket|cutter",
+   "till": 48
+  }
+ }
+}

@@ -39,7 +39,17 @@ export class Weather {
     scene.add(this.sky, this.sun, this.sun.target, this.fill, this.rain);
   }
 
+  /** Lamps under a roof: brighter by day, turned down by night, and the dark at the end of the hall. */
+  #lamps(hour, { light, air }) {
+    const t = clamp((Math.min(hour - 5.5, 21 - hour)) / 1.5, 0, 1), dark = new THREE.Color(air), lamp = new THREE.Color(light), u = this.sky.material.uniforms;
+    Object.assign(this, { hour, exposure: 1.25 - 0.15 * t, isDark: t < 0.3, way: new THREE.Vector3(0.22, 1, 0.16).normalize() });
+    for (const k of ["low", "high"]) u[k].value.copy(dark); u.sun.value.set(0); u.way.value.copy(this.way);
+    this.sun.color.copy(lamp); this.sun.intensity = 0.35 + 0.95 * t; this.fill.color.copy(lamp).lerp(new THREE.Color("#ffffff"), 0.4); this.fill.groundColor.copy(lamp).multiplyScalar(0.4); this.fill.intensity = 0.7 + 1.35 * t;
+    this.scene.fog.color.copy(dark); this.scene.fog.density = 0.013 + 0.006 * (1 - t); this.rain.visible = false;
+  }
+
   set(hour, words) {
+    if (this.closed) return this.#lamps(hour, this.closed);
     const i = HOURS.findIndex((h) => h[0] > hour), b = HOURS[i < 0 ? HOURS.length - 1 : i], a = HOURS[(i < 0 ? HOURS.length - 1 : i) - 1], t = (hour - a[0]) / (b[0] - a[0]), num = (k) => a[k] + (b[k] - a[k]) * t;
     const isWet = /drizzle|rain|mist/i.test(words), isFoggy = /fog/i.test(words), low = mix(a[1], b[1], t), dull = isFoggy || isWet ? 0.62 : 1;
     this.hour = hour; this.exposure = num(7);

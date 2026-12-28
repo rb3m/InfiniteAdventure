@@ -1,0 +1,66 @@
+{
+ "ground": {
+  "town": {
+   "look": "A concourse with painted arrows, stalls fitted along the ribs and a queue by the shuttle hatch."
+  },
+  "farmland": {
+   "name": "the lamp gardens",
+   "look": "Real leaves reach across the aisles under warm white strips. Water clicks through the drip lines."
+  },
+  "forest": {
+   "name": "the storage stacks",
+   "look": "Steel uprights and layered cargo, with yellow lines running round every stack."
+  },
+  "heath": {
+   "name": "the service decks",
+   "look": "Unpainted deck plates, low machines and pipe runs that warm the hand."
+  },
+  "sea": {
+   "name": "the sealed bulkhead",
+   "look": "Welded steel beyond the yellow rail. The last numbered rib carries a blank panel."
+  }
+ },
+ "water": {
+  "creek": "the coolant channel",
+  "lake": "a settling tank",
+  "sea": "the sealed bulkhead"
+ },
+ "towns": {
+  "starts": [
+   "Anvil",
+   "Barley",
+   "Bellows",
+   "Braidwork",
+   "Caliper",
+   "Cobalt",
+   "Dogleg",
+   "Fennel",
+   "Gauge",
+   "Gimbal",
+   "Hinge",
+   "Jig",
+   "Kettle",
+   "Loom",
+   "Nickel",
+   "Pulley",
+   "Quill",
+   "Saffron",
+   "Thimble",
+   "Vernier"
+  ],
+  "ends": [
+   " Annexe",
+   " Array",
+   " Bay",
+   " Cylinder",
+   " Dock",
+   " Hub",
+   " Junction",
+   " Module",
+   " Ring",
+   " Section",
+   " Station",
+   " Terminal"
+  ]
+ }
+}

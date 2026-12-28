@@ -1,0 +1,197 @@
+{
+ "places": {
+  "a metate": "metate",
+  "an oven": "bread oven",
+  "a wax kettle": "wax kettle",
+  "a workbench": "workbench",
+  "a forge": "forge",
+  "a dye kettle": "dye kettle",
+  "a loom": "loom",
+  "a grinding wheel": "grinding wheel"
+ },
+ "recipes": [
+  {
+   "gives": "a bag of capmeal flour",
+   "from": [
+    "a thick cap gill",
+    "a thick cap gill"
+   ],
+   "at": "a metate",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 45
+  },
+  {
+   "gives": "a loaf of capmeal bread",
+   "from": [
+    "a bag of capmeal flour"
+   ],
+   "n": 2,
+   "at": "an oven",
+   "skill": "baking capmeal",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 85
+  },
+  {
+   "gives": "a tallow dip candle",
+   "from": [
+    "a pale lamp fat",
+    "a plaited wick cord"
+   ],
+   "n": 2,
+   "at": "a wax kettle",
+   "skill": "tending wicks",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 45
+  },
+  {
+   "gives": "a coil of stalk rope",
+   "from": [
+    "a dried stalk billet",
+    "a dried stalk billet"
+   ],
+   "at": "a workbench",
+   "tools": [
+    "a horn scale knife"
+   ],
+   "skill": "fitting props",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 80
+  },
+  {
+   "gives": "a knotted stalk cudgel",
+   "from": [
+    "a dried stalk billet"
+   ],
+   "tools": [
+    "a horn scale knife"
+   ],
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 40
+  },
+  {
+   "gives": "a bone gill flute",
+   "from": [
+    "a bleached rib bone"
+   ],
+   "at": "a workbench",
+   "tools": [
+    "a leather awl",
+    "a horn scale knife"
+   ],
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 70
+  },
+  {
+   "gives": "an iron prop wedge",
+   "from": [
+    "a bar of wrought iron"
+   ],
+   "n": 2,
+   "at": "a forge",
+   "tools": [
+    "a seam miner's hammer"
+   ],
+   "skill": "working gallery iron",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 55
+  },
+  {
+   "gives": "a short seam pick",
+   "from": [
+    "a bar of wrought iron",
+    "a dried stalk billet"
+   ],
+   "at": "a forge",
+   "tools": [
+    "a seam miner's hammer"
+   ],
+   "skill": "working gallery iron",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 125
+  },
+  {
+   "gives": "a horn scale knife",
+   "from": [
+    "a bar of wrought iron",
+    "a split goat horn"
+   ],
+   "at": "a forge",
+   "tools": [
+    "a seam miner's hammer"
+   ],
+   "skill": "working gallery iron",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 115
+  },
+  {
+   "gives": "a pot of inkcap dye",
+   "from": [
+    "a thick cap gill",
+    "a handful of white salt"
+   ],
+   "at": "a dye kettle",
+   "skill": "steeping gill dye",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 65
+  },
+  {
+   "gives": "a deep violet wool skein",
+   "from": [
+    "a ball of grey yarn",
+    "a pot of inkcap dye"
+   ],
+   "at": "a dye kettle",
+   "skill": "steeping gill dye",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 55
+  },
+  {
+   "gives": "a wickstripe blanket",
+   "from": [
+    "a deep violet wool skein",
+    "a deep violet wool skein",
+    "a ball of grey yarn"
+   ],
+   "at": "a loom",
+   "skill": "weaving lamp wool",
+   "isTrade": true,
+   "hard": "normal",
+   "minutes": 150
+  },
+  {
+   "gives": "a green cut crystal",
+   "from": [
+    "a dull crystal point"
+   ],
+   "at": "a grinding wheel",
+   "skill": "cutting crystal",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 80
+  },
+  {
+   "improves": [
+    "a horn scale knife",
+    "a short seam pick"
+   ],
+   "tools": [
+    "a grey whetstone"
+   ],
+   "skill": "working gallery iron",
+   "stat": "might",
+   "hard": "normal",
+   "minutes": 45
+  }
+ ]
+}

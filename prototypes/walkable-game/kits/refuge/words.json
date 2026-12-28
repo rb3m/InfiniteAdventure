@@ -1,0 +1,104 @@
+{
+ "stats": {
+  "might": {
+   "name": "Strength",
+   "what": "force, endurance"
+  },
+  "wits": {
+   "name": "Wits",
+   "what": "noticing, knowing, working out"
+  },
+  "charm": {
+   "name": "Charm",
+   "what": "persuading, being liked"
+  },
+  "guile": {
+   "name": "Guile",
+   "what": "sneaking, tricking, quick hands, dodging"
+  }
+ },
+ "folk": {
+  "strong": "forge smith|archwarden|prop wright|seam miner|sump hand",
+  "frail": "coin weigher|drip hermit",
+  "arms": {
+   "tapster": "a knotted stalk cudgel",
+   "forge smith": "a seam miner's hammer",
+   "archwarden": "a short gallery crossbow",
+   "prop wright": "a knotted stalk cudgel",
+   "seam miner": "a short seam pick",
+   "seal watcher": "a short gallery crossbow"
+  },
+  "sent": "a horn scale knife",
+  "roving": "cap grower|pond keeper|prop wright|gill dyer|seam miner|archwarden|seal watcher"
+ },
+ "home": "reach",
+ "money": "a rolled oilcloth purse",
+ "gather": "hooklight taproom",
+ "refuges": [
+  "drip hermitage",
+  "sealed arch watch",
+  "prop end mine"
+ ],
+ "outOfTheWay": [
+  "heath",
+  "forest"
+ ],
+ "style": "Dry ink on warm grey paper, with squat arches, hard white cuts in the stone and soft amber pools of lamplight. Let the deeper colours be plum, soot and worn brick.",
+ "sounds": [
+  {
+   "near": "bellows smithy",
+   "within": 62,
+   "when": "work",
+   "text": "a long breath of bellows, then iron ringing"
+  },
+  {
+   "near": "hooklight taproom",
+   "within": 48,
+   "when": "evening",
+   "text": "a bone flute caught halfway through a tune"
+  },
+  {
+   "near": "lift house",
+   "within": 55,
+   "when": "work",
+   "text": "the click of the lift crank and a rattle of chain"
+  },
+  {
+   "near": "water",
+   "within": 25,
+   "text": "slow water sucking at the stones"
+  },
+  {
+   "near": "sump pump house",
+   "within": 68,
+   "when": "work",
+   "text": "the paired knock of pump handles"
+  },
+  {
+   "near": "quilt hall",
+   "within": 33,
+   "when": "evening",
+   "text": "bare heels on the flags and a cough behind a quilt"
+  },
+  {
+   "ground": "forest",
+   "text": "a heavy drop striking a hollow cap"
+  },
+  {
+   "ground": "heath",
+   "when": "dark",
+   "text": "a drip beyond a bricked arch"
+  },
+  {
+   "ground": "heath",
+   "when": "light",
+   "text": "the small crack of a wedge settling"
+  },
+  {
+   "ground": "farmland",
+   "when": "light",
+   "text": "a goat scraping its horns on a rail"
+  }
+ ],
+ "robbers": "seam miner|stalk burner|gill dyer|prop wright"
+}

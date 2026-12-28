@@ -1,0 +1,94 @@
+{
+ "stats": {
+  "might": {
+   "name": "Grit",
+   "what": "lifting, hauling, keeping at it"
+  },
+  "wits": {
+   "name": "Wits",
+   "what": "noticing, knowing, working things out"
+  },
+  "charm": {
+   "name": "Charm",
+   "what": "getting people to listen and trust you"
+  },
+  "guile": {
+   "name": "Guile",
+   "what": "quiet steps, quick hands and a straight face"
+  }
+ },
+ "folk": {
+  "strong": "bench machinist|deck porter|panel fitter|reactor minder|watch constable",
+  "frail": "credit keeper|stack tallyer",
+  "arms": {
+   "watch constable": "a stun baton",
+   "bench machinist": "a ratchet cutter",
+   "panel fitter": "a socket driver",
+   "scrap sorter": "a ratchet cutter"
+  },
+  "sent": "a ratchet cutter",
+  "roving": "deck porter|watch constable|scrap sorter|panel fitter|vent fitter"
+ },
+ "home": "station ring",
+ "money": "a zip purse of chits",
+ "gather": "gasket bar",
+ "refuges": [
+  "shuttered observation lounge",
+  "salvage den",
+  "packing bay"
+ ],
+ "outOfTheWay": [
+  "heath",
+  "forest"
+ ],
+ "style": "An ink and gouache drawing on buff paper, with warm strips of light, flat blocks of old paint and fine lines where the deck plates meet.",
+ "sounds": [
+  {
+   "near": "gasket bar",
+   "within": 55,
+   "when": "evening",
+   "text": "a laugh and the slap of cards on a table"
+  },
+  {
+   "near": "lathe shop",
+   "within": 45,
+   "when": "work",
+   "text": "a drive belt slapping once a turn"
+  },
+  {
+   "near": "roll galley",
+   "within": 40,
+   "when": "work",
+   "text": "the rattle of baking trays"
+  },
+  {
+   "near": "docking office",
+   "within": 58,
+   "text": "a low chime and a call for boarding"
+  },
+  {
+   "near": "water",
+   "within": 26,
+   "text": "liquid chuckling through a steel channel"
+  },
+  {
+   "ground": "forest",
+   "text": "a distant knock of cargo against a steel upright"
+  },
+  {
+   "ground": "heath",
+   "when": "dark",
+   "text": "a pump that stops for a breath and then starts again"
+  },
+  {
+   "ground": "farmland",
+   "text": "water ticking from the feed lines into trays"
+  },
+  {
+   "ground": "town",
+   "when": "light",
+   "text": "the clink of chits on a counter and the squeak of a lift trolley"
+  }
+ ],
+ "robbers": "scrap sorter|deck porter|panel fitter|vent fitter"
+}

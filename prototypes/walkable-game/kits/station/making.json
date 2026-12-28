@@ -1,0 +1,165 @@
+{
+ "places": {
+  "a galley stove": "galley stove",
+  "a workbench": "workbench",
+  "a sewing machine": "sewing machine",
+  "a nursery table": "nursery table"
+ },
+ "recipes": [
+  {
+   "gives": "a wrapped oat roll",
+   "from": [
+    "a bag of bean flour"
+   ],
+   "n": 3,
+   "at": "a galley stove",
+   "skill": "zero-waste cooking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 40
+  },
+  {
+   "gives": "a bowl of bean broth",
+   "from": [
+    "some dried bean pods",
+    "a smoked tank fish"
+   ],
+   "at": "a galley stove",
+   "skill": "zero-waste cooking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 25
+  },
+  {
+   "gives": "a ration bar",
+   "from": [
+    "a bag of bean flour",
+    "a jar of deck honey"
+   ],
+   "n": 4,
+   "at": "a galley stove",
+   "skill": "zero-waste cooking",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 35
+  },
+  {
+   "gives": "a bag of bean flour",
+   "from": [
+    "some dried bean pods"
+   ],
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 20
+  },
+  {
+   "gives": "a red gasket ring",
+   "from": [
+    "a small tube of sealant"
+   ],
+   "n": 2,
+   "at": "a workbench",
+   "skill": "turning metal",
+   "stat": "might",
+   "hard": "easy",
+   "minutes": 18
+  },
+  {
+   "gives": "a mended pressure seal",
+   "from": [
+    "a red gasket ring",
+    "a small tube of sealant"
+   ],
+   "at": "a workbench",
+   "skill": "suit stitching",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 25
+  },
+  {
+   "gives": "a socket driver",
+   "from": [
+    "a scratched metal coupon",
+    "a sprung clip"
+   ],
+   "at": "a workbench",
+   "skill": "turning metal",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 60
+  },
+  {
+   "gives": "a ratchet cutter",
+   "from": [
+    "a socket driver",
+    "a scratched metal coupon",
+    "a sprung clip"
+   ],
+   "at": "a workbench",
+   "skill": "turning metal",
+   "isTrade": true,
+   "hard": "hard",
+   "minutes": 90
+  },
+  {
+   "gives": "a sprung clip",
+   "from": [
+    "a copper wire coil"
+   ],
+   "n": 3,
+   "at": "a workbench",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 12
+  },
+  {
+   "gives": "a finger torch",
+   "from": [
+    "a copper wire coil",
+    "a red gasket ring",
+    "a scratched metal coupon"
+   ],
+   "at": "a workbench",
+   "stat": "wits",
+   "hard": "hard",
+   "minutes": 50
+  },
+  {
+   "gives": "a knitted deck cap",
+   "from": [
+    "a folded wool blanket"
+   ],
+   "n": 2,
+   "at": "a sewing machine",
+   "skill": "suit stitching",
+   "stat": "wits",
+   "hard": "normal",
+   "minutes": 55
+  },
+  {
+   "gives": "a folded filter cloth",
+   "from": [
+    "a fibre tie strip",
+    "a knitted deck cap"
+   ],
+   "n": 2,
+   "at": "a sewing machine",
+   "skill": "suit stitching",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 20
+  },
+  {
+   "gives": "a pot of seedlings",
+   "from": [
+    "a packet of hydroponic seeds",
+    "an enamelled tin cup"
+   ],
+   "at": "a nursery table",
+   "skill": "growing under lamps",
+   "stat": "wits",
+   "hard": "easy",
+   "minutes": 20
+  }
+ ]
+}

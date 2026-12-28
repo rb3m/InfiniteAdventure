@@ -27,7 +27,7 @@ export function region(g, hasTrail = true) {
   // Of a very long walk, only the nearer part is drawn.
   const walked = hasTrail ? [...g.S.wandered].sort((a, b) => far(middle(a), here) - far(middle(b), here)).slice(0, TRAIL) : [], trail = walked.map((id) => ground.plan(id)), outer = [...new Set(walked.flatMap((id) => [id, ...beside(id)]))].filter((id) => !ground.wild.isHome(id)).map((id) => ({ id, centre: middle(id), kind: ground.wild.kind(id) }));
   return {
-    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
+    language: g.say.code, names: g.language?.names ?? {}, name: recipe.region.name, sentence: recipe.region.sentence, title: g.story.title, closed: ground.closed, coin: g.trade ? { one: g.trade.coin.one, many: g.trade.coin.many } : null, choice: g.choice?.page ?? null,
     hexes: [...ground.hexes, ...outer].map((h) => ({ id: h.id, centre: round(h.centre), kind: h.kind, name: ground.kindOf(h).name })),
     creek: { name: recipe.region.creek.name, lines: [...sketch.creek, ...trail.flatMap((h) => h.creek)].map((c) => ({ width: c.width, points: line(c.points) })) },
     lakes: trail.filter((h) => h.pool).map((h) => ({ at: h.pool.at, r: h.pool.r })), roads: [...sketch.paths, ...trail.flatMap((h) => h.paths)].map((p) => ({ kind: p.cls, width: p.width, points: line(p.points), bridges: p.bridges.map((b) => ({ from: round(b.from), to: round(b.to), width: b.width })) })),
@@ -123,13 +123,13 @@ export function land(g, id) {
   const { ground } = g, hex = ground.hex(id), { built } = hex, near = (p) => far(p, hex.centre) < 330, close = ground.around(hex.centre), sheet = ground.heights.sheet(hex.centre), isWild = !ground.wild.isHome(id);
   return {
     id, kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
-    pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && sheet.h.some((h) => h < 40),
+    pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && !ground.closed && sheet.h.some((h) => h < 40),
     buildings: built.buildings.map((b) => ({ id: b.id, kind: b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: b.front.kind }, back: b.back ? { x: b.back.x } : null })),
     yards: built.yards.map(({ at, dir, w, d, gate }) => ({ at, dir, w, d, gate })),
     places: built.places.map((p) => ({ kind: p.kind, at: p.at, dir: p.dir, w: p.w, d: p.d, holds: p.holds.map(({ kind, at, r }) => ({ kind, at, r })) })),
     scatter: built.scatter.map((x) => [x.kind[0] === "t" && x.kind[1] === "r" ? 0 : x.kind[0] === "t" ? 1 : 2, ...round(x.at), x.r]),
     ways: close.ways.filter((w) => w.points.some(near)).map((w) => ({ road: w.cls === "road", width: w.width, points: line(w.points), bridges: w.bridges.map((b) => ({ from: b.from, to: b.to, width: b.width })) })),
-    ground: sheet,
+    ground: sheet, ...(ground.hollow ? { walls: ground.hollow.walls(hex.centre) } : {}),
     creek: close.streams.filter((c) => c.points.some(near)).map((c) => ({ width: c.width, points: line(c.points) })),
   };
 }
@@ -188,7 +188,7 @@ function dealers(g, s) {
 const canPick = (g, s, id, way = null) => Boolean(g.skills) && (!way || isInReach(g, way)) && lockLook(g, s.dice, id).can;
 
 /** The hexes the page may want next: the one the player is in and two rings round it. */
-const nearHexes = (g) => { const id = hexOf(g.spot()).join(), ids = new Set([id, ...beside(id)]); for (const x of [...ids]) for (const y of beside(x)) ids.add(y); return [...ids].map((x) => ({ id: x, centre: round(centre(...x.split(",").map(Number))) })); };
+const nearHexes = (g) => { const id = hexOf(g.spot()).join(), ids = new Set([id, ...beside(id)]); for (const x of [...ids]) for (const y of beside(x)) ids.add(y); return [...ids].filter((x) => !g.ground.closed || g.ground.wild.isHome(x)).map((x) => ({ id: x, centre: round(centre(...x.split(",").map(Number))) })); };
 
 /** Everything the 3D page needs after a move, without the flat map. */
 export function look(g) {

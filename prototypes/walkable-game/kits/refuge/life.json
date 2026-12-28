@@ -1,0 +1,48 @@
+{
+ "loose": {
+  "indoors": [
+   "a deck of worn cards",
+   "a stoneware cup",
+   "a pewter spoon",
+   "a plaited wick cord",
+   "a tallow dip candle",
+   "a squared chalk stick",
+   "a small leather pouch",
+   "a tin box of dry tinder",
+   "a bone gill flute",
+   "a ball of twine",
+   "a stub of graphite",
+   "a carved bone needle-case"
+  ],
+  "outdoors": [
+   "a thick cap gill",
+   "a dull crystal point",
+   "a squared chalk stick",
+   "an iron prop wedge",
+   "a bent iron nail",
+   "a damp lump of charcoal",
+   "a pale river pebble",
+   "a green glass bottle shard",
+   "a split goat horn",
+   "a dried stalk billet"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "The lamps are turned up for the day. Their light runs along the low arches.",
+   "feel": "Warm air smells of hot wicks and scrubbed stone."
+  },
+  {
+   "sky": "Drops tick against the lamp hoods and leave bright pins on the paving.",
+   "feel": "The air is cool and tastes faintly of iron."
+  },
+  {
+   "sky": "The lamps burn low for the night. Beyond each hook the next arch is barely visible.",
+   "feel": "A draught brings the smell of wet wool from the fungus wood."
+  },
+  {
+   "sky": "The lamps lean in their hooks. Light quivers on the brick joints.",
+   "feel": "The pump handles knock in pairs, and the air is warm enough to loosen a collar."
+  }
+ ]
+}

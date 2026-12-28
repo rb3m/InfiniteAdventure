@@ -1,0 +1,392 @@
+{
+ "women": [
+  "Adra",
+  "Annet",
+  "Arla",
+  "Bessa",
+  "Brela",
+  "Cenna",
+  "Dela",
+  "Dova",
+  "Edra",
+  "Ellet",
+  "Emla",
+  "Ferna",
+  "Hessa",
+  "Iva",
+  "Jessa",
+  "Kella",
+  "Lessa",
+  "Mave",
+  "Nella",
+  "Ossa",
+  "Pella",
+  "Rilla",
+  "Sella",
+  "Tessa",
+  "Torra",
+  "Vessa"
+ ],
+ "men": [
+  "Ader",
+  "Ansel",
+  "Arn",
+  "Baret",
+  "Berren",
+  "Calder",
+  "Cerran",
+  "Danel",
+  "Doran",
+  "Edden",
+  "Elvar",
+  "Fenn",
+  "Garren",
+  "Harl",
+  "Hedd",
+  "Iven",
+  "Joren",
+  "Kell",
+  "Lorn",
+  "Meren",
+  "Noll",
+  "Orren",
+  "Parren",
+  "Rell",
+  "Sarn",
+  "Tavin",
+  "Torven",
+  "Venn"
+ ],
+ "surnames": [
+  "Arl",
+  "Beld",
+  "Benn",
+  "Carden",
+  "Cask",
+  "Cerd",
+  "Corth",
+  "Darn",
+  "Dever",
+  "Drel",
+  "Elleth",
+  "Ender",
+  "Falden",
+  "Fask",
+  "Fennel",
+  "Gask",
+  "Gell",
+  "Hesk",
+  "Hest",
+  "Ivern",
+  "Keld",
+  "Kess",
+  "Lardel",
+  "Leth",
+  "Mardel",
+  "Merren",
+  "Narn",
+  "Neth",
+  "Osk",
+  "Peld",
+  "Quern",
+  "Rask",
+  "Reld",
+  "Seld",
+  "Tern",
+  "Tress",
+  "Varl",
+  "Veskel"
+ ],
+ "trades": {
+  "hooklight taproom": {
+   "role": "tapster",
+   "calling": "host",
+   "wears": [
+    "{colour} wool waistcoat",
+    "black cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "wick shop": {
+   "role": "wick seller",
+   "calling": "store",
+   "wears": [
+    "{colour} waxed apron",
+    "cream headscarf"
+   ],
+   "hat": "scarf"
+  },
+  "bellows smithy": {
+   "role": "forge smith",
+   "calling": "smith",
+   "wears": [
+    "{colour} leather apron",
+    "grey wool sleeves"
+   ],
+   "hat": null
+  },
+  "capmeal bakehouse": {
+   "role": "capmeal baker",
+   "calling": "baker",
+   "wears": [
+    "{colour} linen apron",
+    "cream linen cap"
+   ],
+   "hat": "cap"
+  },
+  "splint room house": {
+   "role": "splint healer",
+   "calling": "healer",
+   "wears": [
+    "{colour} linen gown",
+    "white headscarf"
+   ],
+   "hat": "scarf"
+  },
+  "archwarden lodge": {
+   "role": "archwarden",
+   "calling": "law",
+   "wears": [
+    "{colour} padded coat",
+    "iron helmet"
+   ],
+   "hat": "helmet"
+  },
+  "weighers’ room": {
+   "role": "coin weigher",
+   "calling": "money",
+   "wears": [
+    "{colour} wool jacket",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "shrine of the first cut": {
+   "role": "wick tender",
+   "calling": "faith",
+   "wears": [
+    "{colour} wool robe",
+    "ochre hood"
+   ],
+   "hat": "hood"
+  },
+  "shuttle court": {
+   "role": "shuttle weaver",
+   "calling": "cloth",
+   "wears": [
+    "{colour} wool overshirt",
+    "red headscarf"
+   ],
+   "hat": "scarf"
+  },
+  "lift house": {
+   "role": "lift keeper",
+   "calling": "office",
+   "wears": [
+    "{colour} canvas jacket",
+    "black peaked cap"
+   ],
+   "hat": "cap"
+  },
+  "quilt hall": {
+   "role": "hall minder",
+   "calling": "hand",
+   "wears": [
+    "{colour} quilted vest",
+    "cream wool sleeves"
+   ],
+   "hat": null
+  },
+  "cutstone dwelling": {
+   "role": "prop wright",
+   "calling": "wright",
+   "wears": [
+    "{colour} canvas shirt",
+    "brown leather cap"
+   ],
+   "hat": "cap"
+  }
+ },
+ "outlying": {
+  "cap terrace shed": {
+   "role": "cap grower",
+   "calling": "farmer",
+   "wears": [
+    "{colour} canvas smock",
+    "brown cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "mirror bed lodge": {
+   "role": "mirror gardener",
+   "calling": "herder",
+   "wears": [
+    "{colour} patched smock",
+    "white headscarf"
+   ],
+   "hat": "scarf"
+  },
+  "blindfish house": {
+   "role": "pond keeper",
+   "calling": "fishkeeper",
+   "wears": [
+    "{colour} waxed coat",
+    "grey hood"
+   ],
+   "hat": "hood"
+  },
+  "saltlick byre": {
+   "role": "curd keeper",
+   "calling": "dairy",
+   "wears": [
+    "{colour} wool jerkin",
+    "cream knitted cap"
+   ],
+   "hat": "cap"
+  },
+  "stalk clamp lodge": {
+   "role": "stalk burner",
+   "calling": "burner",
+   "wears": [
+    "{colour} wool coat",
+    "black hood"
+   ],
+   "hat": "hood"
+  },
+  "gill dye shed": {
+   "role": "gill dyer",
+   "calling": "wood",
+   "wears": [
+    "{colour} waxed apron",
+    "red headscarf"
+   ],
+   "hat": "scarf"
+  },
+  "drip hermitage": {
+   "role": "drip hermit",
+   "calling": "hermit",
+   "wears": [
+    "{colour} wool robe",
+    "brown hood"
+   ],
+   "hat": "hood"
+  },
+  "prop end mine": {
+   "role": "seam miner",
+   "calling": "miner",
+   "wears": [
+    "{colour} leather jerkin",
+    "brown leather cap"
+   ],
+   "hat": "cap"
+  },
+  "sump pump house": {
+   "role": "sump hand",
+   "calling": "mechanic",
+   "wears": [
+    "{colour} waxed apron",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "facet stall": {
+   "role": "facet cutter",
+   "calling": "digger",
+   "wears": [
+    "{colour} linen apron",
+    "grey wool sleeves"
+   ],
+   "hat": null
+  },
+  "sealed arch watch": {
+   "role": "seal watcher",
+   "calling": "seal watch",
+   "wears": [
+    "{colour} padded coat",
+    "iron helmet"
+   ],
+   "hat": "helmet"
+  }
+ },
+ "colours": {
+  "ochre": "#ad8146",
+  "red": "#984a4d",
+  "brown": "#805f49",
+  "plum": "#795068",
+  "sage": "#747e65",
+  "rust": "#ad6c4f",
+  "grey": "#8a8883"
+ },
+ "manners": [
+  "runs a thumb along the nearest joint in the stone",
+  "counts off on the knuckles",
+  "touches the lamp hook before passing",
+  "stops to listen when the pump falls quiet",
+  "speaks low and waits for the echo",
+  "sits down as soon as there is a bench",
+  "brushes grit from each sleeve in turn",
+  "says the price twice, the second time more softly",
+  "folds a corner of cloth over every sharp edge",
+  "turns a cup until its handle points towards the guest"
+ ],
+ "wants": [
+  "A quiet bed by a warm wall.",
+  "A full jar of good oil.",
+  "To know what is left above.",
+  "To leave the upper ways shut.",
+  "A cap crop without black rot.",
+  "A whole day with the pump quiet.",
+  "A new handrope at the river steps.",
+  "A coat that dries before work.",
+  "To hear a tune all the way through.",
+  "A loose tooth out at last."
+ ],
+ "gaits": [
+  "a slow heel on stone, then a light one",
+  "a scuff and a soft clink from a belt",
+  "quick steps made louder by the arch",
+  "a soft tread and a brush of wool",
+  "boots that pause at every drip",
+  "a firm tread close to the wall"
+ ],
+ "houses": {
+  "starts": [
+   "Alder",
+   "Bracken",
+   "Caul",
+   "Chalk",
+   "Cradle",
+   "Dovetail",
+   "Ember",
+   "Foil",
+   "Gauge",
+   "Gilt",
+   "Groat",
+   "Hinge",
+   "Hook",
+   "Kettle",
+   "Mantle",
+   "Mica",
+   "Moth",
+   "Pearl",
+   "Peg",
+   "Reed",
+   "Wick",
+   "Whet"
+  ],
+  "ends": [
+   " Bay",
+   " Bench",
+   " Cut",
+   " Fold",
+   " Hook",
+   " Ledge",
+   " Nook",
+   " Rest",
+   " Row",
+   " Seat",
+   " Step",
+   " Wicket"
+  ]
+ }
+}

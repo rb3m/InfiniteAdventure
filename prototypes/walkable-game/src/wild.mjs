@@ -170,7 +170,7 @@ export class Wild {
     return `${HOUSES_BY[Math.min(n, HOUSES_BY.length - 1)]}${unique(this.houses, parse(id))[0]}`;
   }
   cellOf(id) { const [q, r] = parse(id); return [Math.round(q / CELL), Math.round(r / CELL)]; }
-  isTown(id) { return this.site(...this.cellOf(id)) === id; }
+  isTown(id) { return !this.isShut && this.site(...this.cellOf(id)) === id; }
   kind(id) {
     if (this.isSea(id)) return "sea";
     if (this.isTown(id)) return "town";

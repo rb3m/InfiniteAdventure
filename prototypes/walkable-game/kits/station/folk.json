@@ -1,0 +1,384 @@
+{
+ "trades": {
+  "gasket bar": {
+   "role": "tea steward",
+   "calling": "host",
+   "wears": [
+    "quilted {colour} vest",
+    "rolled white sleeves"
+   ],
+   "hat": null
+  },
+  "quartermaster's hatch": {
+   "role": "ring quartermaster",
+   "calling": "store",
+   "wears": [
+    "{colour} work jacket",
+    "peaked grey cap"
+   ],
+   "hat": "cap"
+  },
+  "lathe shop": {
+   "role": "bench machinist",
+   "calling": "smith",
+   "wears": [
+    "{colour} canvas apron",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "roll galley": {
+   "role": "galley baker",
+   "calling": "baker",
+   "wears": [
+    "{colour} apron powdered with flour",
+    "white cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "patch medbay": {
+   "role": "deck medic",
+   "calling": "healer",
+   "wears": [
+    "{colour} smock",
+    "white sleeves"
+   ],
+   "hat": null
+  },
+  "watch hatch": {
+   "role": "watch constable",
+   "calling": "law",
+   "wears": [
+    "{colour} uniform with a stitched number",
+    "black peaked cap"
+   ],
+   "hat": "cap"
+  },
+  "chit window": {
+   "role": "credit keeper",
+   "calling": "money",
+   "wears": [
+    "{colour} twill waistcoat",
+    "white shirt buttoned to the neck"
+   ],
+   "hat": null
+  },
+  "still room chapel": {
+   "role": "quiet room keeper",
+   "calling": "faith",
+   "wears": [
+    "{colour} wool cardigan",
+    "soft grey scarf"
+   ],
+   "hat": "scarf"
+  },
+  "seam booth": {
+   "role": "seam fitter",
+   "calling": "tailor",
+   "wears": [
+    "{colour} sleeveless smock",
+    "orange cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "docking office": {
+   "role": "docking clerk",
+   "calling": "office",
+   "wears": [
+    "{colour} jacket with a stitched stripe",
+    "white peaked cap"
+   ],
+   "hat": "cap"
+  },
+  "shift bunkhouse": {
+   "role": "berth keeper",
+   "calling": "cloth",
+   "wears": [
+    "{colour} quilted jacket",
+    "white shirt with elbow patches"
+   ],
+   "hat": null
+  },
+  "crew cabin": {
+   "role": "deck porter",
+   "calling": "hand",
+   "wears": [
+    "{colour} work overalls",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  }
+ },
+ "outlying": {
+  "root nursery": {
+   "role": "root grower",
+   "calling": "farmer",
+   "wears": [
+    "{colour} work apron",
+    "grey cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "bean rack shed": {
+   "role": "row tender",
+   "calling": "herder",
+   "wears": [
+    "{colour} cotton overalls",
+    "white head scarf"
+   ],
+   "hat": "scarf"
+  },
+  "fish tank bay": {
+   "role": "tank tender",
+   "calling": "dairy",
+   "wears": [
+    "{colour} waterproof apron",
+    "grey waterproof hood"
+   ],
+   "hat": "hood"
+  },
+  "apiary booth": {
+   "role": "deck beekeeper",
+   "calling": "birds",
+   "wears": [
+    "{colour} canvas suit",
+    "white mesh hood"
+   ],
+   "hat": "hood"
+  },
+  "inventory hut": {
+   "role": "stack tallyer",
+   "calling": "miller",
+   "wears": [
+    "{colour} waistcoat with deep pockets",
+    "grey knitted cap"
+   ],
+   "hat": "cap"
+  },
+  "salvage den": {
+   "role": "scrap sorter",
+   "calling": "digger",
+   "wears": [
+    "{colour} canvas coat",
+    "orange cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "packing bay": {
+   "role": "panel fitter",
+   "calling": "wright",
+   "wears": [
+    "{colour} work jacket with double cuffs",
+    "grey padded helmet"
+   ],
+   "hat": "helmet"
+  },
+  "reactor watch": {
+   "role": "reactor minder",
+   "calling": "burner",
+   "wears": [
+    "{colour} coveralls",
+    "white padded helmet"
+   ],
+   "hat": "helmet"
+  },
+  "air plant": {
+   "role": "vent fitter",
+   "calling": "mechanic",
+   "wears": [
+    "{colour} coveralls with a stitched collar",
+    "black cloth cap"
+   ],
+   "hat": "cap"
+  },
+  "water recycler": {
+   "role": "reclaim operator",
+   "calling": "miner",
+   "wears": [
+    "{colour} waterproof jacket",
+    "grey waterproof hood"
+   ],
+   "hat": "hood"
+  }
+ },
+ "colours": {
+  "ochre": "#ac803c",
+  "brick-red": "#aa5341",
+  "petrol-blue": "#486e7b",
+  "olive": "#6e7652",
+  "cream": "#ded0af",
+  "mauve": "#927b8d",
+  "graphite": "#575b60",
+  "grey": "#858780"
+ },
+ "women": [
+  "Aisha",
+  "Amihan",
+  "Ananya",
+  "Beatriz",
+  "Chioma",
+  "Dalia",
+  "Eleni",
+  "Estelle",
+  "Farah",
+  "Hana",
+  "Inez",
+  "Ji-won",
+  "Kamala",
+  "Leila",
+  "Luz",
+  "Mahuya",
+  "Mariam",
+  "Mélanie",
+  "Nadira",
+  "Nandi",
+  "Oksana",
+  "Paloma",
+  "Rani",
+  "Sade",
+  "Siti",
+  "Yuko"
+ ],
+ "men": [
+  "Adil",
+  "Akio",
+  "Andrés",
+  "Bartosz",
+  "Bayo",
+  "Binh",
+  "Daoud",
+  "Diego",
+  "Emre",
+  "Gabriel",
+  "Goran",
+  "Harun",
+  "Ilya",
+  "Jin-su",
+  "Kamal",
+  "Kofi",
+  "Lars",
+  "Lê Minh",
+  "Luan",
+  "Malik",
+  "Niko",
+  "Omar",
+  "Pema",
+  "Rafael",
+  "Santiago",
+  "Tariq"
+ ],
+ "surnames": [
+  "Abebe",
+  "Almeida",
+  "Anwar",
+  "Arias",
+  "Banda",
+  "Benali",
+  "Bùi",
+  "Cardoso",
+  "Chand",
+  "Chaudhry",
+  "Dembélé",
+  "Diallo",
+  "Domingo",
+  "El-Sayed",
+  "Ferraro",
+  "Gómez",
+  "Gutiérrez",
+  "Haddad",
+  "Hayashi",
+  "Ishikawa",
+  "Jørgensen",
+  "Khan",
+  "Kim",
+  "Kowalski",
+  "Kwak",
+  "Leclerc",
+  "Liang",
+  "Mensah",
+  "Mishra",
+  "Morita",
+  "Mwangi",
+  "Nasser",
+  "Nguyễn",
+  "Novak",
+  "Okafor",
+  "Ortiz",
+  "Petrova",
+  "Rahman",
+  "Sato",
+  "Simonsen",
+  "Tran",
+  "Yılmaz"
+ ],
+ "manners": [
+  "taps a hatch twice before opening it",
+  "gives directions by counting bulkhead ribs",
+  "rubs a thumb over the seam of a sleeve",
+  "counts out a handful of chits on the heel of one hand",
+  "checks the shift board out of habit",
+  "says they have never stood on a planet",
+  "tucks both hands under a warm pipe",
+  "slips a mug straight into an apron pocket",
+  "waits for the fan to cycle before speaking",
+  "straightens the nearest chair with a boot"
+ ],
+ "wants": [
+  "A whole shift without a call from the air plant.",
+  "Enough chits for a seat on the next shuttle.",
+  "A bean plant that will take in a mug.",
+  "To stand on a planet once.",
+  "A berth away from the lift.",
+  "A clean gasket of the right size.",
+  "To hear a song all the way through without a shift bell.",
+  "A second chair that folds.",
+  "A roll from the first batch.",
+  "A game of cards with the full deck."
+ ],
+ "gaits": [
+  "a hollow double tap on the deck",
+  "soft heels over a rattling plate",
+  "a slow scuff and the rustle of canvas",
+  "a quick tread that changes at each seam",
+  "a measured shuffle with a click from each heel",
+  "a steady step under the hum of the fans"
+ ],
+ "houses": {
+  "starts": [
+   "Alloy",
+   "Anchor",
+   "Bakelite",
+   "Braid",
+   "Bulb",
+   "Clasp",
+   "Coil",
+   "Ferrite",
+   "Fuse",
+   "Gasket",
+   "Helix",
+   "Latch",
+   "Mica",
+   "Pinion",
+   "Rivet",
+   "Socket",
+   "Solder",
+   "Splice",
+   "Spool",
+   "Toggle"
+  ],
+  "ends": [
+   " Berths",
+   " Booth",
+   " Deck",
+   " Hatch",
+   " Landing",
+   " Lock",
+   " Pocket",
+   " Recess",
+   " Row",
+   " Slip",
+   " Walk",
+   " Way"
+  ]
+ }
+}

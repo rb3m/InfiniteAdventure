@@ -1,0 +1,330 @@
+{
+ "street": "cobble",
+ "closed": {
+  "wall": "ashlar",
+  "wallTint": "#96918a",
+  "roof": "ashlar",
+  "roofTint": "#847e75",
+  "floor": "cobble",
+  "floorTint": "#a69a8a",
+  "light": "#f7c98c",
+  "air": "#27232a"
+ },
+ "ground": {
+  "sea": "#57565a",
+  "town": "#9c8a7b",
+  "farmland": "#7d7363",
+  "forest": "#675e56",
+  "heath": "#7e7976"
+ },
+ "leaves": {
+  "town": "#a69883",
+  "farmland": "#c5c4a0",
+  "forest": "#d8c7ad",
+  "heath": "#a9a19b"
+ },
+ "plants": {
+  "town": "column",
+  "farmland": "fungus",
+  "forest": "fungus",
+  "heath": "column"
+ },
+ "buildings": {
+  "hooklight taproom": {
+   "wall": "brick",
+   "wallTint": "#bf8773",
+   "roof": "ashlar",
+   "roofTint": "#a5988a",
+   "floor": "cobble",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": [
+    "lamp",
+    "sign"
+   ]
+  },
+  "wick shop": {
+   "wall": "plaster",
+   "wallTint": "#d8b894",
+   "roof": "brick",
+   "roofTint": "#b4836f",
+   "floor": "tile",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "lamp"
+  },
+  "bellows smithy": {
+   "wall": "brick",
+   "wallTint": "#ac7f72",
+   "roof": "brick",
+   "roofTint": "#ad8271",
+   "floor": "ashlar",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "anvil"
+  },
+  "capmeal bakehouse": {
+   "wall": "brick",
+   "wallTint": "#ba8e74",
+   "roof": "tile",
+   "roofTint": "#b68572",
+   "floor": "tile",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "awning"
+  },
+  "splint room house": {
+   "wall": "plaster",
+   "wallTint": "#ddd2b8",
+   "roof": "ashlar",
+   "roofTint": "#aaa295",
+   "floor": "plaster",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "lamp"
+  },
+  "archwarden lodge": {
+   "wall": "ashlar",
+   "wallTint": "#afa592",
+   "roof": "iron",
+   "roofTint": "#949394",
+   "floor": "ashlar",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "banner"
+  },
+  "weighers’ room": {
+   "wall": "ashlar",
+   "wallTint": "#b5a999",
+   "roof": "tile",
+   "roofTint": "#9f8375",
+   "floor": "ashlar",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone"
+  },
+  "shrine of the first cut": {
+   "wall": "brick",
+   "wallTint": "#ba967f",
+   "roof": "ashlar",
+   "roofTint": "#b2a08e",
+   "floor": "tile",
+   "shape": "dome",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": [
+    "lamp",
+    "buttress"
+   ]
+  },
+  "shuttle court": {
+   "wall": "plaster",
+   "wallTint": "#d4b7a6",
+   "roof": "tile",
+   "roofTint": "#b19285",
+   "floor": "timber",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "awning"
+  },
+  "lift house": {
+   "wall": "ashlar",
+   "wallTint": "#b8a999",
+   "roof": "iron",
+   "roofTint": "#9a9688",
+   "floor": "cobble",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": [
+    "lamp",
+    "buttress"
+   ]
+  },
+  "quilt hall": {
+   "wall": "brick",
+   "wallTint": "#c09a87",
+   "roof": "tile",
+   "roofTint": "#a68b7d",
+   "floor": "ashlar",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone"
+  },
+  "cutstone dwelling": {
+   "wall": "ashlar",
+   "wallTint": "#b3a590",
+   "roof": "ashlar",
+   "roofTint": "#a39483",
+   "floor": "cobble",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone"
+  },
+  "cap terrace shed": {
+   "wall": "ashlar",
+   "wallTint": "#b7a48a",
+   "roof": "brick",
+   "roofTint": "#aa8573",
+   "floor": "tile",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "garden"
+  },
+  "mirror bed lodge": {
+   "wall": "plaster",
+   "wallTint": "#d3c6a1",
+   "roof": "tile",
+   "roofTint": "#ada180",
+   "floor": "tile",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": [
+    "garden",
+    "lamp"
+   ]
+  },
+  "blindfish house": {
+   "wall": "ashlar",
+   "wallTint": "#a5b0a4",
+   "roof": "tile",
+   "roofTint": "#919f96",
+   "floor": "cobble",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "pipes"
+  },
+  "saltlick byre": {
+   "wall": "ashlar",
+   "wallTint": "#b4a591",
+   "roof": "timber",
+   "roofTint": "#a5947c",
+   "floor": "cobble",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "jars"
+  },
+  "stalk clamp lodge": {
+   "wall": "brick",
+   "wallTint": "#a88573",
+   "roof": "brick",
+   "roofTint": "#a17f6e",
+   "floor": "ashlar",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "buttress"
+  },
+  "gill dye shed": {
+   "wall": "brick",
+   "wallTint": "#ad8491",
+   "roof": "tile",
+   "roofTint": "#9d8090",
+   "floor": "cobble",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "jars"
+  },
+  "drip hermitage": {
+   "wall": "plaster",
+   "wallTint": "#cabbad",
+   "roof": "tile",
+   "roofTint": "#9d9082",
+   "floor": "mud",
+   "shape": "dome",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone"
+  },
+  "prop end mine": {
+   "wall": "ashlar",
+   "wallTint": "#9fa4a4",
+   "roof": "timber",
+   "roofTint": "#9b8974",
+   "floor": "cobble",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "logs"
+  },
+  "sump pump house": {
+   "wall": "brick",
+   "wallTint": "#ac8e81",
+   "roof": "iron",
+   "roofTint": "#929a98",
+   "floor": "ashlar",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "pipes"
+  },
+  "facet stall": {
+   "wall": "plaster",
+   "wallTint": "#d4c8b3",
+   "roof": "tile",
+   "roofTint": "#a4968b",
+   "floor": "tile",
+   "shape": "vault",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "lamp"
+  },
+  "sealed arch watch": {
+   "wall": "brick",
+   "wallTint": "#b18e83",
+   "roof": "ashlar",
+   "roofTint": "#a39b91",
+   "floor": "cobble",
+   "shape": "flat",
+   "chimneys": 0,
+   "windows": "none",
+   "trim": "stone",
+   "extra": "lamp"
+  }
+ },
+ "cloth": {
+  "ochre": "#ad8146",
+  "red": "#984a4d",
+  "cream": "#e1d1ad",
+  "white": "#ded9cc",
+  "black": "#343131",
+  "grey": "#8a8883",
+  "brown": "#805f49",
+  "plum": "#795068",
+  "sage": "#747e65",
+  "rust": "#ad6c4f"
+ }
+}

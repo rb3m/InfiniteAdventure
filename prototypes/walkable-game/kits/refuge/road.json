@@ -1,0 +1,82 @@
+{
+ "folk": [
+  {
+   "role": "chain toller",
+   "wears": [
+    "{colour} waxed coat",
+    "grey cloth cap"
+   ],
+   "hat": "cap",
+   "doing": "sits by a rope laid across the passage",
+   "wants": "wants a seam to lift the rope and has a different reason for each traveller",
+   "arms": "a knotted stalk cudgel",
+   "mettle": "able",
+   "takes": "toll"
+  },
+  {
+   "role": "lost wick carrier",
+   "wears": [
+    "{colour} canvas smock",
+    "cream headscarf"
+   ],
+   "hat": "scarf",
+   "doing": "tries a cold wick with fingers stained black",
+   "wants": "wants a flame and directions to the next lamp hook",
+   "mettle": "weak"
+  },
+  {
+   "role": "upper-way seeker",
+   "wears": [
+    "{colour} padded coat",
+    "brown leather cap"
+   ],
+   "hat": "cap",
+   "doing": "taps the joints in a wall and listens",
+   "wants": "wants a witness that there is a draught through the stone",
+   "arms": "a short seam pick",
+   "mettle": "able"
+  },
+  {
+   "role": "side cut rover",
+   "wears": [
+    "{colour} wool jacket",
+    "black hood"
+   ],
+   "hat": "hood",
+   "doing": "waits where a prop breaks the light",
+   "wants": "wants the goods and coin on the player without waking the watch",
+   "arms": "a short gallery crossbow",
+   "mettle": "dangerous",
+   "takes": "all"
+  }
+ ],
+ "beasts": [
+  {
+   "name": "white tunnel rat",
+   "doing": "sniffs along the paving with its tail trailing in the dust",
+   "mettle": "weak",
+   "shape": {
+    "long": 0.28,
+    "high": 0.11,
+    "thick": 0.095,
+    "colour": "#d3c7bb",
+    "ears": "round",
+    "tail": "thin"
+   }
+  },
+  {
+   "name": "loose saltlick buck",
+   "doing": "strikes a hoof against the wall and lowers its horns",
+   "mettle": "dangerous",
+   "shape": {
+    "long": 1.15,
+    "high": 0.8,
+    "thick": 0.33,
+    "colour": "#a69a8b",
+    "ears": "point",
+    "tail": "thin",
+    "horns": 0.27
+   }
+  }
+ ]
+}

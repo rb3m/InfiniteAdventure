@@ -1,0 +1,94 @@
+{
+ "fee": 10,
+ "taught": {
+  "tea steward": {
+   "name": "keeping a tap hall",
+   "stat": "charm",
+   "what": "steadying a loud table, remembering who drinks what, and ending an evening kindly",
+   "fee": 8
+  },
+  "ring quartermaster": {
+   "name": "judging stores",
+   "stat": "wits",
+   "what": "telling sound stock from tired stock and guessing how long it will last",
+   "fee": 10
+  },
+  "bench machinist": {
+   "name": "turning metal",
+   "stat": "might",
+   "what": "holding a cut true, setting a lathe and hearing when it is wrong",
+   "fee": 16
+  },
+  "galley baker": {
+   "name": "zero-waste cooking",
+   "stat": "wits",
+   "what": "rolls, broth and a good meal out of what is left",
+   "fee": 6
+  },
+  "deck medic": {
+   "name": "deck first aid",
+   "stat": "wits",
+   "what": "cleaning a wound, binding it, and seeing who is worse than they say",
+   "fee": 12
+  },
+  "watch constable": {
+   "name": "reading a corridor",
+   "stat": "wits",
+   "what": "noticing who does not belong, and what has been moved",
+   "fee": 14
+  },
+  "credit keeper": {
+   "name": "balancing a ledger",
+   "stat": "wits",
+   "what": "sums, fees and spotting the entry that does not fit",
+   "fee": 12
+  },
+  "quiet room keeper": {
+   "name": "listening",
+   "stat": "charm",
+   "what": "letting a silence work, and hearing what is not said",
+   "fee": 6
+  },
+  "seam fitter": {
+   "name": "suit stitching",
+   "stat": "wits",
+   "what": "patching cloth and seals so that they hold",
+   "fee": 10
+  },
+  "docking clerk": {
+   "name": "handling a queue",
+   "stat": "charm",
+   "what": "calming travellers, reading a manifest and finding one more seat",
+   "fee": 9
+  },
+  "root grower": {
+   "name": "growing under lamps",
+   "stat": "wits",
+   "what": "light, water and feed, and knowing a sick leaf early",
+   "fee": 8
+  },
+  "panel fitter": {
+   "name": "fitting panels",
+   "stat": "might",
+   "what": "lifting safely, lining up bolts and sealing an edge",
+   "fee": 12
+  },
+  "vent fitter": {
+   "name": "crawling the ducts",
+   "stat": "guile",
+   "what": "moving without a sound in tight places",
+   "fee": 12
+  }
+ },
+ "secret": [
+  {
+   "name": "shimming locks",
+   "stat": "guile",
+   "what": "opening a lock with thin strips and patience",
+   "opensLocks": true,
+   "tools": "shim picks?",
+   "gives": "a roll of shim picks",
+   "fee": 22
+  }
+ ]
+}

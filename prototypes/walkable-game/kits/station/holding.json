@@ -1,0 +1,111 @@
+{
+ "holds": [
+  {
+   "words": "credit strongbox",
+   "store": "money",
+   "hasLid": true,
+   "locks": 0.85
+  },
+  {
+   "words": "dry mix bin|feed bin|offcut bin",
+   "store": "bin",
+   "hasLid": true,
+   "locks": 0
+  },
+  {
+   "words": "parts bin|tool locker|issue locker|dispatch locker",
+   "store": "chest",
+   "hasLid": true,
+   "locks": 0.4
+  },
+  {
+   "words": "cabin locker|watch locker|fabric locker|tin locker",
+   "store": "chest",
+   "hasLid": true,
+   "locks": 0.35
+  },
+  {
+   "words": "clinic locker|garden locker",
+   "store": "cupboard",
+   "hasLid": true,
+   "locks": 0.15
+  },
+  {
+   "words": "reading desk|triage desk",
+   "store": "desk",
+   "hasLid": true,
+   "locks": 0.25
+  },
+  {
+   "words": "picking basket",
+   "store": "basket",
+   "hasLid": false,
+   "locks": 0
+  }
+ ],
+ "stores": {
+  "money": [
+   "a brass tally chit",
+   "a shuttle stub",
+   "a deck tally card"
+  ],
+  "bin": [
+   "a ration bar",
+   "a wrapped oat roll",
+   "a bag of bean flour",
+   "some dried bean pods"
+  ],
+  "chest": [
+   "a red gasket ring",
+   "a copper wire coil",
+   "a sprung clip",
+   "a socket driver",
+   "a resin-insulated probe",
+   "a finger torch",
+   "a fibre tie strip",
+   "a deck of worn cards",
+   "a pocket harmonica",
+   "a tin canteen",
+   "a knitted deck cap"
+  ],
+  "cupboard": [
+   "a small tube of sealant",
+   "a block of lye soap",
+   "a packet of hydroponic seeds",
+   "a jar of deck honey",
+   "a folded filter cloth"
+  ],
+  "desk": [
+   "a deck tally card",
+   "a shuttle stub",
+   "a stub of graphite",
+   "a brass tally chit"
+  ],
+  "basket": [
+   "some dried bean pods",
+   "a packet of hydroponic seeds",
+   "a pot of seedlings"
+  ]
+ },
+ "how_many": [
+  0,
+  1,
+  1,
+  2,
+  2,
+  3
+ ],
+ "looking": [
+  1,
+  5,
+  15
+ ],
+ "arms": {
+  "chance": 0.26,
+  "things": [
+   "a stun baton",
+   "a ratchet cutter",
+   "a socket driver"
+  ]
+ }
+}

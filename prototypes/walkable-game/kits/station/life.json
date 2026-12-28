@@ -1,0 +1,48 @@
+{
+ "loose": {
+  "indoors": [
+   "a tea bulb",
+   "a ration bar",
+   "a deck of worn cards",
+   "a pocket harmonica",
+   "an enamelled tin cup",
+   "a wrapped oat roll",
+   "a folded filter cloth",
+   "a small tube of sealant",
+   "a block of lye soap",
+   "a deck tally card",
+   "a fibre tie strip",
+   "a tin canteen"
+  ],
+  "outdoors": [
+   "a scratched metal coupon",
+   "a fibre tie strip",
+   "a red gasket ring",
+   "a copper wire coil",
+   "a brass tally chit",
+   "a sprung clip",
+   "a bent iron nail",
+   "a finger torch",
+   "a clear weld visor",
+   "a stub of graphite"
+  ]
+ },
+ "weather": [
+  {
+   "sky": "At day setting the strip lamps throw white bars across the ribs. At night setting they glow a soft amber.",
+   "feel": "The air smells of warm paint and bread from the galley."
+  },
+  {
+   "sky": "A strip lamp flickers twice before it settles. The lamps run lower at night.",
+   "feel": "A cool draught along the deck finds every gap above the boot."
+  },
+  {
+   "sky": "The lamps pick out a chain of drops on the pipe joints.",
+   "feel": "The fans hum low and the handrails feel damp."
+  },
+  {
+   "sky": "The white day strips are bright along the middle of the way. At night only the amber strips stay on.",
+   "feel": "The air has a dry warmth, with a faint smell of hot dust."
+  }
+ ]
+}

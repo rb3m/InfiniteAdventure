@@ -1,6 +1,7 @@
 // The fixed world, from test E's builder, and questions about it. Nothing here changes during play.
 import { distance, segments, segmentsCross, toBox, toSegment, walkAlong } from "../../walkable-tests/world/src/geometry.js";
 import { Heights } from "./heights.mjs";
+import { CHANNEL, Hollow } from "./hollow.mjs";
 import { inside } from "../../walkable-tests/world/src/inside.js";
 import { World } from "../../walkable-tests/world/src/world.js";
 
@@ -25,6 +26,10 @@ export class Ground {
   constructor(recipe, seed, words = {}, spared = null) {
     this.recipe = recipe;
     this.world = new World(recipe, seed);
+    /** What a closed place is like, or nothing for open land: { rough, ceiling, ... }. */
+    this.closed = recipe.region.closed ?? null;
+    // Under a roof the floor is level, and water runs in a channel in it.
+    if (this.closed) for (const c of this.world.sketch.creek) for (const p of c.points) p[2] = CHANNEL;
     this.hexes = this.world.sketch.hexes.map((h) => ({ ...h, built: this.world.hex(h.id) }));
     const all = (what) => this.hexes.flatMap((h) => h.built[what]);
     this.buildings = all("buildings");
@@ -39,6 +44,10 @@ export class Ground {
     this.heights = new Heights(this);
     this.byId = new Map(this.buildings.map((b) => [b.id, b]));
     this.insides = new Map(); this.surroundings = new Map();
+    if (this.closed) {
+      this.wild.isShut = true; this.hollow = new Hollow(this, this.closed);
+      for (const h of this.hexes) h.built.scatter = h.built.scatter.filter((x) => this.hollow.at(x.at) < -x.r - 0.8);
+    }
   }
 
   // `buildings`, `ways` and the rest are the first region's, where the story begins and its people live. The land has no end,
@@ -49,12 +58,12 @@ export class Ground {
   /** What everybody agrees on about a hex, without building anything in it. */
   plan(id) { return this.hexes.find((h) => h.id === id) ?? this.wild.plan(id); }
   /** The hex a spot is in and the six beside it. */
-  hexesAround(p) { const id = hexOf(p).join(); return [id, ...beside(id)].map((x) => this.hex(x)); }
+  hexesAround(p) { const id = hexOf(p).join(); return [id, ...beside(id)].filter((x) => !this.closed || this.wild.isHome(x)).map((x) => this.hex(x)); }
   /** Everything near a spot. Well inside the first region that is simply all there is in it. */
   around(p) {
     const id = hexOf(p).join(), known = this.surroundings.get(id);
     if (known) return known;
-    const ids = [id, ...beside(id)], out = ids.filter((x) => !this.wild.isHome(x)), isMixed = out.length < ids.length, hexes = out.map((x) => this.wild.hex(x));
+    const ids = this.closed ? [] : [id, ...beside(id)], out = ids.filter((x) => !this.wild.isHome(x)), isMixed = out.length < ids.length, hexes = out.map((x) => this.wild.hex(x));
     const all = (what) => [...(isMixed ? this[what] : []), ...hexes.flatMap((h) => h.built[what])], streams = [...(isMixed ? this.streams : []), ...hexes.flatMap((h) => h.creek)];
     const made = !out.length ? { ...this, plans: [] } : { buildings: all("buildings"), places: all("places"), yards: all("yards"), tunnels: all("tunnels"), ways: [...(isMixed ? this.ways : []), ...hexes.flatMap((h) => [...h.paths, ...h.built.tracks])], streams, creek: streams.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width }))), plans: hexes };
     this.surroundings.set(id, made);
@@ -90,7 +99,7 @@ export class Ground {
   door(b) { return worldOf(b, [b.front.x, -2.5]); }
   hexAt(p) { return this.hex(hexOf(p).join()); }
   /** There is land or water everywhere. This only keeps out what is no place at all. */
-  isInRegion(p) { return p.every((v) => Math.abs(v) < WORLD); }
+  isInRegion(p) { return p.every((v) => Math.abs(v) < WORLD) && (!this.hollow || this.hollow.at(p) < 0); }
 
   /** Everywhere indoors that something is, or could be, hidden. */
   hidingPlaces() { return this.buildings.flatMap((b) => this.rooms(b).flatMap((r) => r.hidden.map((h) => ({ room: r.id, building: b.id, ...h })))); }
@@ -109,25 +118,25 @@ export class Ground {
   }
   /** Whether a spot lies under a lake or the sea. */
   isUnder(p) {
-    if (this.wild.outBy(p) <= 0) return false;
+    if (this.closed || this.wild.outBy(p) <= 0) return false;
     const pool = this.around(p).plans.map((h) => h.pool).find((l) => l && far(p, l.at) < reachOf(l));
     return this.heights.at(p) < (pool ? pool.level : 0) + SHORE;
   }
 
   /** Whether a lake or the sea lies across a straight line. Whoever goes round has to find the way for themselves. */
-  isCutOff(a, b) { const n = Math.ceil(far(a, b) / 2); for (let i = 1; i < n; i++) if (this.isUnder([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n])) return true; return false; }
+  isCutOff(a, b) { if (this.hollow) return !this.hollow.sees(a, b); const n = Math.ceil(far(a, b) / 2); for (let i = 1; i < n; i++) if (this.isUnder([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n])) return true; return false; }
 
   /** On the deck of a bridge, which is the one place to stand over water. */
   isOnBridge(p) { const near = this.around(p), decks = (near.decks ??= near.ways.flatMap((w) => w.bridges.map((b) => ({ ...b, half: Math.max(b.width, 1.4) / 2 })))); return decks.some((b) => toSegment(p, b.from, b.to).away < b.half); }
 
-  isClear(p) { const { creek, buildings } = this.around(p); return (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p); }
+  isClear(p) { const { creek, buildings } = this.around(p); return (!creek.some((c) => toSegment(p, c.a, c.b).away - c.width / 2 <= 1) || this.isOnBridge(p)) && !buildings.some((x) => toBox(x, p) < 0.5) && !this.isUnder(p) && (!this.hollow || this.hollow.isIn(p)); }
 
   /** Where somebody who heads for a point ends up: the nearest spot that is not in a wall or the creek. */
   settle(p) {
     if (this.isClear(p) && this.isInRegion(p)) return p;
     const within = this.around(p).buildings.find((x) => toBox(x, p) < 0.5);
     if (within && this.isClear(this.door(within))) return this.door(within);
-    for (let r = 1; r < 80; r += 1.5) for (let k = 0; k < 16; k++) {
+    for (let r = 1; r < (this.closed ? 400 : 80); r += 1.5) for (let k = 0; k < 16; k++) {
       const q = [p[0] + r * Math.cos((k * Math.PI) / 8), p[1] + r * Math.sin((k * Math.PI) / 8)];
       if (this.isClear(q) && this.isInRegion(q)) return q;
     }
