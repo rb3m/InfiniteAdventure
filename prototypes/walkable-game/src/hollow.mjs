@@ -5,7 +5,7 @@ import { hash, noise, segments, toBox, toSegment, walkAlong } from "../../walkab
 import { insideHex } from "../../walkable-tests/world/src/sketch.js";
 
 /** Metres to a square of the plan, how near a wall one may stand, and how much solid there is at the outer edge. */
-const CELL = 1.5, SPACE = 0.55, HULL = 8, SOLID = 9;
+const CELL = 1.5, SPACE = 0.55, HULL = 4, SOLID = 9;
 /** Half the width of each kind of way beyond the way itself, and how far a house, a yard and an open place clear the ground round them. */
 const WAYS = { road: 3.4, path: 1.9, track: 1.4 }, ROUND = { building: 2.2, yard: 1.6, place: 3 }, DOOR = 3.2;
 /** The hall in the middle of each kind of ground, in metres across its half. */

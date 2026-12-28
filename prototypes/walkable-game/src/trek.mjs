@@ -88,7 +88,8 @@ const larder = (g) => g.S.carried.filter((k) => sortOf(g.things, k) === WANTED);
 export function setOut(g) {
   const { S } = g, here = crossingHere(g, S.node.room ? g.ground.building(S.node.room) : null); if (!here) return "no.trek-here";
   const means = meansOf(g, here.gear.means) ?? g.homeWords.means.find((m) => m.isBare), from = zoneOf(S), trek = { from, to: here.to, means: means.id, days: here.days, day: 0, gone: 0, food: Math.min(here.gear.food, means.carries), water: means.carries, health: WELL, dry: 0, lines: [], isBack: false };
-  cross(g, WIDE, { hours: 0 }); Object.assign(g.S, { trek, gear: null, tales: null });
+  cross(g, WIDE, { hours: 0 }); // Whoever is met on one crossing is not who was met on the last.
+  Object.assign(g.S, { trek, gear: null, tales: null, road: { last: g.S.min, now: null, people: [], n: g.S.turn * 20 } });
   camp(g); g.note("done", g.say("trek.journal-out", { name: g.homeWide.name })); g.asides.push(g.say(`trek.out-${g.homeWide.kind}`, { name: g.homeWide.name, by: g.named(means.name), place: nameOf(g, here.to) }));
   return null;
 }
