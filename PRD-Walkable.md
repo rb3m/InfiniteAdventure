@@ -274,7 +274,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **7. Passages and closed places** *(built 2026-12-27)* | A space station and an underground refuge first; the great ship later | Z | One a zone |
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
-| **10. The move to home-server** | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
+| **10. The move to home-server** *(installed and running 2026-12-27; the Commander still has to switch Tailscale on for it and make the administrator)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 

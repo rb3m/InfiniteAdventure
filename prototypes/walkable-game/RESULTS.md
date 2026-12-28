@@ -429,3 +429,10 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Codex** found eight blocking faults, among them that a companion left in another place could stop the clock, that an animal let go there was in two places, and that food bought for one fed three. All are mended, with tests.
 - **Tables drawn as beds:** a "scrubbed" table ends in "bed". In the same way woven mats were ovens, and pewter-topped counters pews. The last word now decides, in every kit.
 - **Not tried:** a long journey with anybody.
+
+## The move to home-server (2026-12-27, about 3 agy calls and 3 pictures)
+- **It runs there, empty,** beside the text game, and only the server itself can hear it until Tailscale is switched on for it. Killed, it was back within seconds; a second release went on, the first was put back, and the second again. Nothing else there was touched.
+- **agy and Codex work when the system starts them.** Codex had no picture tool on its very first call and did on the next; the game asks twice.
+- **The second disk is not in use yet:** macOS waits for a yes on the server's own screen. Copies are made on its own disk meanwhile, and the Players page says so.
+- **Codex** found eight blocking faults in the scripts before they were ever run, one of which would have kept the game from starting without a word.
+- **Not tried there:** playing, and putting a copy back, which is only tested here.
