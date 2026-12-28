@@ -1,0 +1,13 @@
+{
+ "at": "livery stable",
+ "by": "a stagecoach",
+ "to": [
+  "frontier",
+  "refuge"
+ ],
+ "hours": [
+  16,
+  50
+ ],
+ "fare": 30
+}

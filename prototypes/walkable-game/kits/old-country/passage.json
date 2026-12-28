@@ -1,0 +1,14 @@
+{
+ "at": "inn",
+ "by": "a carrier's cart",
+ "to": [
+  "old-country",
+  "refuge",
+  "medieval"
+ ],
+ "hours": [
+  14,
+  40
+ ],
+ "fare": 26
+}

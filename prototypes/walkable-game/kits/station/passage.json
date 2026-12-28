@@ -1,0 +1,13 @@
+{
+ "at": "docking office",
+ "by": "a shuttle",
+ "to": [
+  "future-west",
+  "station"
+ ],
+ "hours": [
+  20,
+  70
+ ],
+ "fare": 36
+}

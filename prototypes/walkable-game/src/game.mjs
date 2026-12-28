@@ -15,6 +15,7 @@ import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { Routes } from "./routes.mjs";
+import { cross, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
@@ -38,38 +39,71 @@ function whereTo({ ground }, begins, inn) {
 }
 
 export class Game {
-  /** `content` is { recipe, life, data }. `saved` is what `toSave` gave, or nothing for a new game. */
-  constructor({ data, ...content }, seed, saved = null, towns = {}) {
+  /**
+   * `content` is { recipe, life, data }. `saved` is what `toSave` gave, or nothing for a new game. `zones` are the other places of
+   * this world that have been made so far, by their names: { parts, seed, towns }.
+   */
+  constructor(content, seed, saved = null, towns = {}, zones = {}) {
     if (saved && !saved.S) throw new Error("that is not a saved game");
     const S = saved?.S ?? null;
-    Object.assign(this, content);
-    /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
-    this.towns = towns;
-    this.seed = S?.seed ?? seed;
-    /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
-    this.say = storyWords(this.language?.code ?? DEFAULT);
-    /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
-    const { full, shown } = namer(this.language?.names, this.say, () => this.S?.names ?? {});
-    this.named = full; this.shown = shown;
-    /** What the words of the story mean, by the rules of its language. */
-    this.reads = readingOf(this.say.code);
-    this.ground = new Ground(this.recipe, this.seed, { ...this.wild, houses: this.folk?.houses }, S && !S.rules ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]));
-    /** The people and factions the world was written with: those of the first town and the land round it. If nobody wrote any, plain folk. */
-    this.first = data ?? { people: this.folk ? plainFirst(this, this.ground, this.seed) : [], factions: [] };
-    this.ground.routes = new Routes(this.ground);
-    this.holding = new Holding(this.ground, content.holding, this.seed);
-    // None of these has to be there: a world may ask nothing of the player, have lost nothing, and have no factions at all.
-    this.thingName = this.first.factions.find((f) => f.goal === "find")?.target ?? null;
+    this.places = new Map(); this.made = content.made;
+    /** Where one can go from here, and what the first place is called. */
+    this.zones = content.passages ?? []; this.homeName = content.recipe.region.name;
+    this.homeNames = content.language?.names ?? {};
+    for (const [id, z] of Object.entries(zones)) this.addZone(id, z.parts, z.seed, z.towns);
+    // The first place is of the land the story began on, whatever one a save stands in now.
+    const first = S && zoneOf(S) !== HOME_ZONE ? S.away[HOME_ZONE] : S;
+    this.addZone(HOME_ZONE, content, first?.seed ?? seed, towns, Boolean(first && !first.rules));
     this.past = saved?.past ?? [];
     this.log = [];
     /** What code has to tell of a fight, until it is written down. */
     this.asides = [];
     /** What was paid and taken this turn, in words. */
     this.receipts = [];
-    for (const one of [S, ...this.past]) if (one) this.renew(one);
+    this.bind(HOME_ZONE);
+    for (const one of [S, ...this.past]) if (one) { this.bind(zoneOf(one)); this.renew(one); }
     this.S = S ?? this.begin();
     // An older save may stand just past the edge of the land.
     if (this.S.node.at && !this.ground.isInRegion(this.S.node.at)) this.S.node.at = this.ground.settle(this.S.node.at);
+  }
+
+  /** The state of the story. Whichever place it stands in is the one that everything else here speaks of. */
+  get S() { return this.state; }
+  set S(state) { this.state = state; if (state) this.bind(zoneOf(state)); }
+
+  /** Makes another place known. Its land is built when somebody first gets there. */
+  addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content, seed, towns, isOld, built: null }); }
+  hasZone(id) { return this.places.has(id); }
+  bind(id) {
+    if (this.bound === id) return;
+    const place = this.places.get(id); if (!place) throw new Error(`there is no place called ${id}`);
+    // What was worked out of the one that is left is kept with it.
+    if (this.bound) this.places.get(this.bound).casted = this.casted;
+    this.bound = id; this.casted = place.casted;
+    if (!place.built) place.built = this.#build(place);
+    Object.assign(this, place.built);
+  }
+  #build({ id, data, content, seed, towns, isOld }) {
+    const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, ...content, parts: { data, ...content }, made: this.made };
+    /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
+    out.towns = towns; out.seed = seed;
+    // Whatever the player brings from the first place keeps its name.
+    if (out.language && id !== HOME_ZONE) out.language = { ...out.language, names: { ...this.homeNames, ...out.language.names } };
+    /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
+    out.say = storyWords(out.language?.code ?? DEFAULT);
+    /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
+    const { full, shown } = namer(out.language?.names, out.say, () => this.S?.names ?? {});
+    out.named = full; out.shown = shown;
+    /** What the words of the story mean, by the rules of its language. */
+    out.reads = readingOf(out.say.code);
+    out.ground = new Ground(out.recipe, seed, { ...out.wild, houses: out.folk?.houses }, isOld ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]));
+    /** The people and factions the world was written with: those of the first town and the land round it. If nobody wrote any, plain folk. */
+    out.first = data ?? { people: out.folk ? plainFirst(out, out.ground, seed) : [], factions: [] };
+    out.ground.routes = new Routes(out.ground);
+    out.holding = new Holding(out.ground, content.holding, seed);
+    // None of these has to be there: a world may ask nothing of the player, have lost nothing, and have no factions at all.
+    out.thingName = out.first.factions.find((f) => f.goal === "find")?.target ?? null;
+    return out;
   }
 
   /** Everybody there is, and every faction, whatever town they belong to. Ask `folkNear` for those who might be met. */
@@ -115,10 +149,11 @@ export class Game {
 
   toSave() { return { S: this.S, past: this.past }; }
 
-  begin() {
+  /** A story in this place from `base` on, in minutes. The hours before the player comes are always the same. */
+  begin(base = 0) {
     const { first, ground, seed, life, story } = this, inn = ground.ofKind(story.gather)[0], start = { at: whereTo(this, life.player.begins, inn) };
     this.S = {
-      seed, turn: 1, min: 0, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
+      ...(this.bound === HOME_ZONE ? {} : { zone: this.bound }), seed, turn: 1, min: base, isPlaying: false, node: { at: ground.settle(start.at) }, key: "", open: [], unlocked: [], found: [], allowed: [],
       carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(first, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life), rules: 2, casts: [], sent: null, lastSeen: null, names: {},
       seen: { buildings: [], rooms: [], places: [] }, known: { people: first.people.map((p) => p.name).filter((n) => life.player.who.includes(n)), factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
@@ -135,6 +170,32 @@ export class Game {
     this.meetAtOnce();
     this.tellPlainly();
     return this.S;
+  }
+  /** Another place as somebody finds it who gets there at such a time and is expected by nobody. They come out where the passage does. */
+  beginAt(min) {
+    this.begin(Math.max(0, min - START)); const { S } = this, b = this.passage && this.ground.ofKind(this.passage.at)[0];
+    Object.assign(S, { ties: false, coming: null, sent: null, lastSeen: null, notice: null });
+    for (const one of Object.values(S.people)) one.errand = null;
+    if (b) this.arrive({ room: this.ground.hall(b).id }, 0);
+    return S;
+  }
+
+  /** Aboard, and away. The terms were settled by paying what is asked, or by what the player was last asked about. */
+  board(to, how = "pay") {
+    if (typeof to !== "string" || typeof how !== "string") throw new Refusal("no.passage");
+    return this.attempt(() => {
+      const { asked } = this, { S } = this, s = scene(this), p = passagesHere(this, s.indoors ? s.building : null).find((x) => x.id === to);
+      if (!p) throw new Refusal("no.passage");
+      if (S.foe) throw new Refusal("no.foe-here"); if (S.wounds >= 3) throw new Refusal("no.walk-wounds");
+      if (how !== "pay" && !(asked?.passage === to && asked.how === how)) throw new Refusal("no.passage");
+      if (!this.hasZone(to)) throw new Refusal("no.passage-yet");
+      const terms = termsOf(p, how); if ((S.coins ?? 0) < terms.fare) throw new Refusal("no.money-for-that");
+      if (this.trade) S.coins -= terms.fare;
+      cross(this, to, terms);
+      const now = this.S, { line, wound, lost } = onTheWay(this, to, how); now.wounds = Math.min(2, now.wounds + wound); if (lost) now.coins -= lost;
+      const time = { n: Math.round(terms.hours / 24), hours: terms.hours }, told = [this.say(terms.hours >= 36 ? "passage.days" : "passage.hours", { by: this.named(p.by), place: p.name, ...time }), this.say(line, { sum: lost ? pence(this, lost) : "" })].join(" ");
+      this.note("done", this.say("journal.passage", { by: this.named(p.by), place: p.name })); this.asides.push(told);
+    });
   }
 
   /** At the very beginning whoever is sent has walked already. */
@@ -312,7 +373,7 @@ export class Game {
    */
   async attempt(work, isStep = false) {
     const before = this.S;
-    this.S = structuredClone(before);
+    this.S = structuredClone(before); this.asked = before.trip;
     Object.assign(this.S, { trip: null, claim: null, notice: null }); this.asides = []; this.receipts = []; this.isBlowDone = false;
     try { const out = await work(), isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }

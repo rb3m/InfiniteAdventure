@@ -1,0 +1,14 @@
+{
+ "at": "merchants' guildhall",
+ "by": "a merchants' train",
+ "to": [
+  "medieval",
+  "refuge",
+  "old-country"
+ ],
+ "hours": [
+  30,
+  80
+ ],
+ "fare": 28
+}
