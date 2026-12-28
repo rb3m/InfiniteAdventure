@@ -399,3 +399,24 @@ What somebody says, what they mean and what they do can be three things, and onl
 - **Three meetings were played with agy:** a holdup in Spanish that ended in paying, a boar felled with a stoneware cup, and a card player who only wanted his luck back.
 - **Worlds with no dial have none,** Weirford among them.
 - **Codex** found twelve faults, among them a crash on a long trip over water and one when a robber was sought while a traveller stood about, then five smaller ones in the mending. All that matter are mended, with tests, but it has not seen the last round. Left: a greeting that happens to mention a coin may be taken for the start of a holdup.
+
+## Several people, shared worlds and tales (2026-12-27, about 5 agy calls)
+- **Nobody plays without an account.** An invitation works once, passwords are kept as slow salted hashes, and what is another's is as good as not there: every page and every move was tried with no session, a made-up one and somebody else's.
+- **Several stories are open at once.** Three people playing at the same moment left the same saves, to the letter, as when each played alone.
+- **A shared world is found as on its first day,** whatever its maker has done in it. Distant towns are written from that first day too, once for everybody.
+- **Tales:** in some 1,000 made-up histories none killed anybody of the world, named a side or changed anything. Told by agy in both languages: *"Others, like Tomas Finch, when he came through, beat the woman pouring it senseless and think themselves clever for it."*
+- **Weirford is unchanged:** agy would be told the same, word for word, and a copy of the live save opened for a new administrator as it was left.
+- **Codex** found nine blocking faults, then four in the mending: among them sessions that could outlive a new password, one person keeping everybody waiting, and a wounded face shown from another's story.
+
+## Closed places and passages (2026-12-27, about 5 agy calls)
+- **1,002 stations and refuges by code alone,** every door, hall and open place reached, and nowhere to stand outside. The space station and the underground refuge are kits like the others, with 62 new objects and all their words in Spanish.
+- **A closed place is a region with everything else filled in,** so people, trade, sides and danger work there as anywhere.
+- **There and back:** both ends are found as they were left, and taking it back works across the passage.
+- **One place was written by agy,** a hub called *Jig Hub* with three sides: one call, 25,000 tokens.
+
+## Great empty crossings (2026-12-27, about 2 agy calls)
+- **Some 5,200 crossings by code alone,** over sea, desert, ice and unlit galleries. All ended, and none in death. With good means and enough food, 92 to 100 in 100 reached the far side; with nothing, most were found or washed ashore.
+- **Played with agy at sea, in Spanish:** a pale thing with too many teeth looked over the side, and was offered dinner.
+- **Codex** found five blocking faults in this and the passages, among them that learning a stranger's name could stop the next day from coming. All are mended, with tests.
+- **Left:** if agy answers in English for a place in a Spanish story, nothing notices. It has not happened yet.
+- **Not tried:** any of this in long play.
