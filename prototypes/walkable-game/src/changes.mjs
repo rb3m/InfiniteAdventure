@@ -44,6 +44,8 @@ const recall = (g, who, text) => { g.S.dealings.push({ who, text, min: g.S.min }
 
 /** Other people hear what the player does, so it goes down as an event like any other. */
 function deed(g, s, text, isLoud, about = null, more = {}) {
+  // Where there is no house for days, there is nobody to hear of it either.
+  if (!g.ground.buildings.length) return;
   const near = g.ground.around(s.at).buildings, b = s.building ?? (near.length ? near : g.ground.buildings).reduce((x, y) => (far(x.at, s.at) < far(y.at, s.at) ? x : y));
   record(g, { who: "you", kind: "deed", text, loud: isLoud, about, building: b.id, faction: null, ...more });
 }

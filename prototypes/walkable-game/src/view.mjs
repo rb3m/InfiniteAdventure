@@ -128,7 +128,8 @@ const EYESHOT = 150, LAND = 900;
 /** One hex as it looks from outside. Nothing hidden, no insides: only what anybody passing could see. */
 export function land(g, id) {
   if (!isHexName(id) || far(centre(...id.split(",").map(Number)), g.spot()) > LAND) return null;
-  const { ground } = g, hex = ground.hex(id), { built } = hex, near = (p) => far(p, hex.centre) < 330, close = ground.around(hex.centre), sheet = ground.heights.sheet(hex.centre), isWild = !ground.wild.isHome(id);
+  const { ground } = g; if ((ground.closed || ground.isWide) && !ground.wild.isHome(id)) return null;
+  const hex = ground.hex(id), { built } = hex, near = (p) => far(p, hex.centre) < 330, close = ground.around(hex.centre), sheet = ground.heights.sheet(hex.centre), isWild = !ground.wild.isHome(id);
   return {
     id, kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
     pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && !ground.closed && sheet.h.some((h) => h < 40),

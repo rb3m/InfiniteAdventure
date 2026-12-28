@@ -40,7 +40,7 @@ let isTelling = false, state, posted = [0, 0], crumbs = [], used = null, isBusy 
 
 /** `isRefusal` marks a plain no, after which nothing has changed. Anything else may or may not have happened. */
 async function post(path, body = {}) {
-  const r = await fetch(own(path), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, eye: true }) }), answer = await r.json();
+  const r = await fetch(`${own(path)}&zone=${region.zone}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, eye: true }) }), answer = await r.json(); if (answer.say?.[0] === "no.moved") location.reload();
   if (r.status === 401) location.href = "/door";
   if (!r.ok) throw Object.assign(new Error(told(answer.say ? answer : answer.error)), { isRefusal: r.status < 500 });
   return answer;

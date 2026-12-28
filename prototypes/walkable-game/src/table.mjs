@@ -7,11 +7,11 @@ import { Fault } from "./fault.mjs";
 import { Game } from "./game.mjs";
 import { orNull, writeWhole } from "./stories.mjs";
 import { crossingHere } from "./trek.mjs";
-import { HOME_ZONE, passagesHere, zoneOf } from "./zones.mjs";
+import { barred, HOME_ZONE, passagesHere, zoneOf } from "./zones.mjs";
 import { chosen, talesOf } from "./tales.mjs";
 import { townWanted } from "./towns.mjs";
 import { writeIn } from "./casts.mjs";
-import { look, view } from "./view.mjs";
+import { land, look, region, view } from "./view.mjs";
 
 const MOST_WAITS = 2000, PAUSE = 100;
 const named = (x) => { if (typeof x !== "string" || !x) throw new Fault(400, "no.name"); return x; };
@@ -44,11 +44,11 @@ const ACTIONS = (t) => ({
   "/skills": ({ skills }) => { t.game.chooseSkills(skills); },
   "/stats": ({ stats }) => { t.game.choose(stats); },
   "/search": async ({ piece }) => { await t.game.search(named(piece)); },
-  "/board": async ({ to, how }) => { await t.ready(named(to)); await t.game.board(to, how ?? "pay"); return () => t.arrived(); },
+  "/board": async ({ to, how }) => { const { S } = t.game; if (!barred(t.game, S.node.room ? t.game.ground.building(S.node.room) : null, named(to), how ?? "pay", S.trip)) await t.ready(to); await t.game.board(to, how ?? "pay"); },
   "/fit": async ({ means }) => { await t.game.fitOut(means); },
   "/stock": async ({ days }) => { await t.game.stockUp(days); },
-  "/set-out": async () => { const to = crossingHere(t.game, t.game.S.node.room ? t.game.ground.building(t.game.S.node.room) : null)?.to; if (to) await t.ready(to, true); await t.game.setOut(); return () => t.arrived(); },
-  "/trek": async ({ pace, ration, isBack }) => { await t.game.trek({ pace, ration, isBack }); return () => t.arrived(); },
+  "/set-out": async () => { const to = crossingHere(t.game, t.game.S.node.room ? t.game.ground.building(t.game.S.node.room) : null)?.to; if (to) await t.ready(to, true); await t.game.setOut(); },
+  "/trek": async ({ pace, ration, isBack }) => { await t.game.trek({ pace, ration, isBack }); },
   "/wait": async ({ until }) => { await t.game.wait(until); },
   "/undo": () => { t.game.undo(); },
   "/new": async ({ seed: wanted }) => {
@@ -67,7 +67,7 @@ export const MOVES = new Set(Object.keys(ACTIONS({})));
 
 export class Table {
   /** `ask` and `want` go through whoever plays here, so that what they use is counted as theirs. `stories` keeps the note for the list. */
-  constructor(all) { Object.assign(this, { isBusy: false, isWriting: false, isGone: false, last: Date.now(), ...all }); this.actions = ACTIONS(this); if (this.isNew) this.begin(); this.shown = this.#show(); }
+  constructor(all) { Object.assign(this, { isBusy: false, isWriting: false, isGone: false, last: Date.now(), ...all }); this.actions = ACTIONS(this); if (this.isNew) this.begin(); this.shown = this.#show(); this.#settle(); }
 
   /** Reads a story from the shelf, all of it, before anybody is told that it is open. */
   static async open({ id, home, parts, world, seed, ...more }) {
@@ -93,7 +93,15 @@ export class Table {
     game.addZone(to, await this.world.zone(z, () => this.maker.place(z, this.first)), z.seed, this.world.townsOf(z.seed));
   }
   /** Whoever comes somewhere for the first time may hear of others there too. */
-  arrived() { const { S } = this.game; if (!S.tales) this.begin(); }
+  #arrived(zone) { const { S } = this.game; if (zoneOf(S) !== zone && !S.tales) this.begin(); }
+  /** What a page needs to know of the place itself, as it was when the last move was safely kept: a move under way may yet fail. */
+  #settle() {
+    const { game } = this, { S } = game, key = `${zoneOf(S)}/${S.seed}/${S.wandered.length}/${S.trek?.means ?? ""}`;
+    if (this.settled?.key !== key) this.settled = { key, parts: game.parts, region: region(game), words: region(game, false) };
+    Object.assign(this.settled, { ground: game.ground, spot: game.spot() });
+  }
+  /** One piece of land as the page asks for it. */
+  land(hex) { const { ground, spot } = this.settled; return land({ ground, spot: () => spot }, hex); }
   /** Whether others may come to hear of what is done here is for its player to say, at any time. */
   async keepQuiet(isQuiet) { this.isQuiet = isQuiet; await this.world.tell(this.id, isQuiet ? [] : this.tales()); }
   /** Those of the place the player is in, and of the others as they were left. */
@@ -127,14 +135,16 @@ export class Table {
   async #quiet() { for (let n = 0; this.isBusy; n++) { if (n > MOST_WAITS) return false; await new Promise((done) => setTimeout(done, PAUSE)); } return (this.isBusy = true); }
 
   /** One move, and all of it or nothing: if it cannot be kept, the game in memory goes back too. */
-  async act(name, body) {
+  async act(name, body, zone = null) {
+    // A page still showing another place would do there what it means to do here.
+    if (zone !== null && zone !== zoneOf(this.game.S)) throw new Fault(409, "no.moved");
     if (this.isBusy) throw new Fault(409, "no.busy");
     this.isBusy = true; this.last = Date.now();
-    const before = { game: this.game, S: this.game.S, past: this.game.past };
+    const before = { game: this.game, S: this.game.S, past: this.game.past }, was = zoneOf(this.game.S);
     try {
-      const after = await this.actions[name](body), next = this.#show();
+      const after = await this.actions[name](body); this.#arrived(was); const next = this.#show();
       await this.save();
-      this.shown = next;
+      this.shown = next; this.#settle();
       // Past this point the turn has happened, so nothing may fail it.
       try { after?.(); this.moved?.(name); this.writeNear(); } catch (error) { console.error(error); }
       return next[body.eye ? "eye" : "map"];

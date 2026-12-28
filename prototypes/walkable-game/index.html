@@ -1503,12 +1503,13 @@
       /** Which story this page shows. Every request says so, so that two pages may show two stories. */
       let storyId = new URLSearchParams(location.search).get("story");
       async function apiPost(path, body) {
-        const res = await fetch(`${path}?story=${storyId ?? ""}`, {
+        const res = await fetch(`${path}?story=${storyId ?? ""}${regionData?.zone ? `&zone=${regionData.zone}` : ""}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body ?? {})
         });
         if (res.status === 401) location.href = "/door";
+        if (res.status === 409 && (await res.clone().json().catch(() => null))?.say?.[0] === "no.moved") location.reload();
         let data = null;
         try {
           data = await res.json();

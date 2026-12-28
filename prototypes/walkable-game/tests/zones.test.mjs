@@ -92,3 +92,14 @@ test("another place is made once for its world, by whoever gets there first, and
   // Read again from what was written down.
   const kept = readFileSync(join(folder, "zones", "z1.json"), "utf8"); assert.ok(JSON.parse(kept).recipe.region.name === spec.name); const again = await Table.open({ id: a.id, home: a.home, parts, world: await World.open(folder, null), seed: 3, stories, hasTowns: false, ask, maker, want: () => {} }); assert.equal(zoneOf(again.game.S), "z1"); assert.deepEqual(again.shown.map.title, a.shown.map.title); await again.act("/undo", {}); assert.equal(zoneOf(again.game.S), HOME_ZONE); assert.ok(combined);
 });
+
+test("nothing of another place is seen before one is really there, and a page left behind does nothing", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "walkable-commit-")); t.after(() => rmSync(folder, { recursive: true, force: true })); const asked = [], ask = async (x) => { asked.push(x); throw new Error("nobody"); }, parts = world("station", 3), stories = new Stories(folder), id = await stories.reserve({}), a = await Table.open({ id, home: stories.folderOf(id), parts, world: await World.open(folder, null), seed: 3, stories, hasTowns: false, ask, maker: new Creation({ ask }), want: () => {} }); t.mock.method(console, "error", () => {});
+  dock(a.game); a.game.S.coins = 0; await assert.rejects(a.act("/board", { to: "z1" }), /money/); assert.equal(asked.length, 0, "whoever cannot go has nothing made for them"); a.game.S.coins = 500;
+  // While it is being written down, and if it cannot be, everything asked for is still of the place one is in.
+  const { save } = a; let seen; a.save = async () => { seen = [a.settled.region.name, a.settled.words.zone, a.shown.map.zone]; throw new Error("disk full"); }; await assert.rejects(a.act("/board", { to: "z1" })); assert.deepEqual(seen, [parts.recipe.region.name, HOME_ZONE, HOME_ZONE]); assert.equal(zoneOf(a.game.S), HOME_ZONE); a.save = save;
+  assert.equal(a.land("40,40"), null); const inside = a.game.ground.hexes.map((h) => h.id); assert.ok(inside.some((h) => a.land(h))); assert.equal(a.land("-3,0"), null);
+  await a.act("/board", { to: "z1" }, HOME_ZONE); assert.equal(a.settled.region.zone, "z1"); assert.ok(JSON.parse(readFileSync(join(a.home, "game.json"), "utf8")).S.tales, "what is told there is kept at once"); await assert.rejects(a.act("/wait", { until: "hour" }, HOME_ZONE), /somewhere else/); await a.act("/wait", { until: "hour" }, "z1");
+  // One comes home to the dock, wherever one set out from.
+  a.game.S.away[HOME_ZONE].node = { at: a.game.places.get(HOME_ZONE).built.ground.hexes[3].hub }; dock(a.game); a.game.S.coins = 500; await a.act("/board", { to: HOME_ZONE }); assert.ok(docksOf(a.game).includes(a.game.ground.building(a.game.S.node.room)));
+});

@@ -37,7 +37,7 @@ import { holdingFaults } from "./src/holding.mjs";
 import { sortFaults } from "./eye/bag.js";
 import { entryFor } from "./eye/shapes.js";
 import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
-import { land, region } from "./src/view.mjs";
+import { region } from "./src/view.mjs";
 import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 
 // Everything the pages may load, by name. Nothing else on disk is served.
@@ -230,7 +230,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   }
 
   // --- Requests -----------------------------------------------------------------------------------------------------------
-  async function post(request, name, which) {
+  async function post(request, name, which, zone) {
     // Any web page can send a request to localhost, and this one starts an agent. Only our own page may.
     if (!origins.includes(request.headers.origin)) throw new Fault(403, "no.stranger");
     if (!request.headers["content-type"]?.startsWith("application/json")) throw new Fault(415, "no.json-only");
@@ -247,7 +247,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     // Saying one is still there is not a move, so it may come at any time.
     if (name === "/here") { const id = which ?? await currentOf(person); if (person.isFirst && id !== null && id === telling) telemetry.here(body); return { body: {} }; }
     if (!MOVES.has(name)) throw new Fault(404, "no.thing");
-    return { body: await (await asked(person, which)).act(name, body) };
+    return { body: await (await asked(person, which)).act(name, body, zone) };
   }
 
   const json = (x) => ["application/json", JSON.stringify(x)];
@@ -272,14 +272,14 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
 
     const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name), face = /^\/portrait\/(\d{1,8})(-hurt)?$/.exec(name);
     if (!hex && !face && !["/look.json", "/things.json", "/words", "/region", "/state", "/eye-state"].includes(name)) throw new Fault(404, "no.thing");
-    const table = await asked(person, which), { id, game, parts, shown, isBusy } = table;
-    if (name === "/look.json") return json(parts.look);
-    if (name === "/things.json") return json(parts.things);
-    if (name === "/words") return json({ ...region(game, false), tale: id });
-    if (name === "/region") return json({ ...region(game), tale: id });
+    const table = await asked(person, which), { id, game, shown, settled, isBusy } = table;
+    if (name === "/look.json") return json(settled.parts.look);
+    if (name === "/things.json") return json(settled.parts.things);
+    if (name === "/words") return json({ ...settled.words, tale: id });
+    if (name === "/region") return json({ ...settled.region, tale: id });
     if (name === "/state") return json({ ...shown.map, tale: id, isBusy });
     if (name === "/eye-state") return json({ ...shown.eye, tale: id, isBusy });
-    if (hex) { const l = land(game, `${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return json(l); }
+    if (hex) { const l = table.land(`${hex[1]},${hex[2]}`); if (!l) throw new Fault(404, "no.far"); return json(l); }
     const one = game.personAt(+face[1]);
     // Only faces the player has met; asking for another is the same as asking for nothing.
     if (!one || !game.S.met.includes(one.name) || (face[2] && !game.S.people[one.name].hurt)) throw new Fault(404, "no.thing");
@@ -291,7 +291,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     try {
       if (!hosts.includes(request.headers.host)) throw new Fault(403, "no.stranger");
       const { pathname, searchParams } = new URL(request.url, "http://localhost"), which = searchParams.get("story") || null;
-      if (request.method === "POST") { const { body, cookie: kept } = await post(request, pathname, which); return send(200, "application/json", JSON.stringify(body), kept ? { "set-cookie": kept } : {}); }
+      if (request.method === "POST") { const { body, cookie: kept } = await post(request, pathname, which, searchParams.get("zone")); return send(200, "application/json", JSON.stringify(body), kept ? { "set-cookie": kept } : {}); }
       if (request.method !== "GET") throw new Fault(405, "no.method");
       const found = await get(request, pathname, which);
       // The browser's own count of the days begins again whenever a page is opened.

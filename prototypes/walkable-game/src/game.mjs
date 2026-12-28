@@ -16,7 +16,7 @@ import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { Routes } from "./routes.mjs";
 import { crossingHere, fit, rescue, setOut, stock, trekOn, WIDE, wideParts } from "./trek.mjs";
-import { cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
+import { barred, cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
@@ -77,6 +77,8 @@ export class Game {
 
   /** Makes another place known. Its land is built when somebody first gets there. */
   addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content, seed, towns, isOld, built: null }); }
+  /** Whatever is lost and sought in any place of this world: there is one of each. */
+  get treasures() { return [...this.places.values()].map((p) => p.data?.factions.find((f) => f.goal === "find")?.target).filter(Boolean); }
   hasZone(id) { return this.places.has(id); }
   bind(id) {
     if (this.bound === id) return;
@@ -194,15 +196,14 @@ export class Game {
   /** Aboard, and away. The terms were settled by paying what is asked, or by what the player was last asked about. */
   board(to, how = "pay") {
     return this.attempt(() => {
-      if (typeof to !== "string" || typeof how !== "string") throw new Refusal("no.passage");
-      const { asked } = this, { S } = this, s = scene(this), p = passagesHere(this, s.indoors ? s.building : null).find((x) => x.id === to);
-      if (!p) throw new Refusal("no.passage");
-      if (S.foe) throw new Refusal("no.foe-here"); if (S.wounds >= 3) throw new Refusal("no.walk-wounds");
-      if (how !== "pay" && !(asked?.passage === to && asked.how === how)) throw new Refusal("no.passage");
+      const { S } = this, building = S.node.room ? this.ground.building(S.node.room) : null, no = barred(this, building, to, how, this.asked); if (no) throw new Refusal(no);
+      const p = passagesHere(this, building).find((x) => x.id === to);
       if (!this.hasZone(to)) throw new Refusal("no.passage-yet");
-      const terms = termsOf(p, how); if ((S.coins ?? 0) < terms.fare) throw new Refusal("no.money-for-that");
+      const terms = termsOf(p, how);
       if (this.trade) S.coins -= terms.fare;
       cross(this, to, terms);
+      // One comes out where the passage does, wherever one stood when this place was left.
+      const [b] = docksOf(this); if (b) this.arrive({ room: this.ground.hall(b).id }, 0);
       const now = this.S, { line, wound, lost } = onTheWay(this, to, how); now.wounds = Math.min(2, now.wounds + wound); if (lost) now.coins -= lost;
       const time = { n: Math.round(terms.hours / 24), hours: terms.hours }, told = [this.say(terms.hours >= 36 ? "passage.days" : "passage.hours", { by: this.named(p.by), place: p.name, ...time }), this.say(line, { sum: lost ? pence(this, lost) : "" })].join(" ");
       this.note("done", this.say("journal.passage", { by: this.named(p.by), place: p.name })); this.asides.push(told);

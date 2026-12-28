@@ -8,7 +8,7 @@ import { kit } from "./kits.mjs";
 
 export const HOME_ZONE = "home";
 /** Everything in the state of a story that belongs to the place the player is in, and stays there. The rest goes with the player. */
-const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "given", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces"];
+const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces"];
 /** How long a place is brought up to date for, at most: whatever happened longer ago has settled. */
 const MOST_MISSED = 3 * DAY;
 /** How many places there are to go to, how much each way of paying asks, and how likely something happens on the way, by the violence dial. */
@@ -37,6 +37,13 @@ export function passagesHere(g, building) {
 }
 /** What one of the ways of paying costs: { fare, hours }. */
 export const termsOf = (p, how) => ({ fare: how === "pay" ? p.fare : how === "bargain" ? Math.max(1, Math.round(p.fare * BARGAIN)) : 0, hours: how === "work" ? Math.round(p.hours * WORK) : p.hours });
+
+/** Why somebody may not go there from here on such terms, by the name of a refusal, or null. `asked` is what they were last asked about. */
+export function barred(g, building, to, how, asked) {
+  const p = typeof to === "string" && typeof how === "string" ? passagesHere(g, building).find((x) => x.id === to) : null, { S } = g;
+  if (!p || !["pay", "bargain", "work", "hide"].includes(how) || (how !== "pay" && !(asked?.passage === to && asked.how === how))) return "no.passage";
+  return S.foe ? "no.foe-here" : S.wounds >= 3 ? "no.walk-wounds" : (S.coins ?? 0) < termsOf(p, how).fare ? "no.money-for-that" : null;
+}
 
 /** Takes the player to another place. `g` is bound to it by the state, so its people, land and goods are those of the new one from here on. */
 export function cross(g, to, { hours }) {

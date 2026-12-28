@@ -11,6 +11,7 @@ import { sortOf } from "../eye/bag.js";
 import { DAY } from "./people.mjs";
 import { kit } from "./kits.mjs";
 import { appear } from "./road.mjs";
+import { isKept } from "./trade.mjs";
 import { cross, docksOf, HOME_ZONE, zoneOf } from "./zones.mjs";
 
 export const WIDES = JSON.parse(readFileSync(new URL("../data/wides.json", import.meta.url), "utf8"));
@@ -82,7 +83,7 @@ export function stock(g, days) {
 }
 
 /** Things to eat among what is carried: each is a day's food when nothing else is left. */
-const larder = (g) => g.S.carried.filter((k) => sortOf(g.things, k) === WANTED);
+const larder = (g) => g.S.carried.filter((k) => sortOf(g.things, k) === WANTED && !isKept(g, k));
 
 /** The first morning out. */
 export function setOut(g) {
@@ -99,7 +100,8 @@ function camp(g) {
   const { S, ground } = g, rng = random(S.seed, "camp", S.trek.day, S.turn); S.min = Math.floor(S.min / DAY) * DAY + MORNING + (S.trek.day ? 0 : S.min % DAY > MORNING ? DAY : 0);
   const [x, y] = ground.closed?.isAfloat ? [0, 0] : ground.closed ? rng.pick(ground.hexes).hub : [rng.between(-700, 700), rng.between(-700, 700)];
   Object.assign(S, { loose: {}, foe: null, coming: null, road: { ...(S.road ?? { last: S.min, people: [], n: 0 }), now: null, people: [] } });
-  for (const n of Object.keys(S.people)) { delete S.people[n]; delete S.masks[n]; } S.met = [];
+  // Nobody met out here is met again, and nothing that passed with them hangs on anything.
+  Object.assign(S, { people: {}, masks: {}, met: [], events: [], marks: [], deals: [], dealings: [], lies: [], loot: {}, purses: {}, trade: {}, letters: [], offers: {}, sent: null, pending: [], known: { ...S.known, people: [], members: [], hearts: [], quarrels: [] } });
   g.arrive({ at: ground.settle([x, y]) }, 0);
 }
 
@@ -148,7 +150,7 @@ function land(g, to) {
 function arrive(g, told) { const { to, day } = g.S.trek; land(g, to); g.note("done", g.say("trek.journal-in", { name: g.homeWide.name, n: day, place: nameOf(g, to) })); g.asides.push([...told, g.say("trek.arrived", { name: g.homeWide.name, n: day, place: nameOf(g, to) })].join(" ")); }
 /** They can go no further, and somebody or something sees to it that this is not the end: with less than they had, and wherever it happens to be. */
 export function rescue(g, told = []) {
-  const { S } = g, { from, to, day } = S.trek, rng = random(S.seed, "rescue", day, S.turn), end = rng() < FOUND_THERE ? to : from, kept = S.carried.filter((k) => k === g.story.money || rng() < 0.5), lost = S.carried.length - kept.length;
+  const { S } = g, { from, to, day } = S.trek, rng = random(S.seed, "rescue", day, S.turn), end = rng() < FOUND_THERE ? to : from, kept = S.carried.filter((k) => k === g.story.money || isKept(g, k) || rng() < 0.5), lost = S.carried.length - kept.length;
   S.carried = kept; S.held = null; S.coins = Math.round((S.coins ?? 0) * 0.5); S.wounds = 2; S.foe = null; S.min += DAY * rng.whole(1, 3); const { kind } = g.homeWide;
   land(g, end); g.note("done", g.say("trek.journal-lost", { name: g.homeWide.name, place: nameOf(g, end) })); g.asides.push([...told, g.say(`trek.rescue-${kind}`, { name: g.homeWide.name, place: nameOf(g, end) }), g.say(lost ? "trek.lost-some" : "trek.lost-none")].join(" "));
 }

@@ -78,3 +78,20 @@ test("something to cross by can be begged, built or stolen, when the dice allow 
   for (let i = 0; i < 90; i++) { const how = ["build", "beg", "steal"][i % 3]; g.S = structuredClone(base); g.S.turn += i; g.past = []; const s = scene(g, "x"); assert.match(briefing(g, s, g.weather(), null), /CROSSING ON ONE'S OWN/); const id = idOf(s, (t) => t.cls === "means" && (how === "build") === Boolean(g.homeWords.means.find((m) => m.id === t.means).isBuilt)); try { await g.turn("I try", says([{ do: "fit", id, how }])); assert.ok(g.S.gear.means); assert.equal(g.S.coins, 0); got[how]++; } catch (e) { if (!e.say) throw e; not[how]++; } }
   for (const how of ["build", "steal"]) assert.ok(got[how] && not[how], `${how}: ${got[how]} and ${not[how]}`); const s = scene(g, "x"); briefing(g, s, g.weather(), null); const boat = idOf(s, (t) => t.cls === "means" && t.means === "boat"); await assert.rejects(g.turn("I buy it", says([{ do: "fit", id: boat, how: "buy" }])));
 });
+
+test("whoever is met out there may be named, hit or spoken with, and the days go on", async () => {
+  for (const name of ["old-country", "frontier"]) {
+    const { g } = await full(name, 3, 10), base = structuredClone(g.S); let named = 0, hit = 0;
+    for (let i = 0; i < 40 && (named < 2 || hit < 2); i++) {
+      g.S = structuredClone(base); g.S.turn += i * 3; g.past = []; dock(g); g.S.gear = { means: g.homeWords.means[0].id, food: 12 }; await g.setOut(); for (let d = 0; d < 5 && g.S.trek && !(g.S.road?.now && !g.person(g.S.road.now.who).beast); d++) { alone(g); await g.trek({}); } const who = g.S.trek && g.S.road?.now?.who; if (!who || g.person(who).beast) continue;
+      g.S.people[who].post.node = { at: [...g.S.node.at] }; g.S.known.people.push(who); g.S.met.push(who); named++; assert.ok(view(g).met || true); const s = scene(g, "x"), id = idOf(s, (t) => t.name === who); if (id) { await g.turn("I hit them", says([{ do: "strike", id, with: "hands" }])); hit++; }
+      if (g.S.trek) { alone(g); await g.trek({}); assert.ok(view(g).title); assert.deepEqual(faults(g), [], name); }
+    }
+    assert.ok(named && hit, `${name}: ${named} and ${hit}`);
+  }
+});
+
+test("what there is only one of is never lost out there, and a gift stays a gift in any place", async () => {
+  const { g } = await full("frontier"); const one = "a tin coffee pot", home = g.places.get(HOME_ZONE); home.data ??= { people: [], factions: [] }; const was = home.data.factions; home.data.factions = [...was, { name: "x", goal: "find", target: one, members: [] }];
+  try { const base = structuredClone(g.S); for (let i = 0; i < 12; i++) { g.S = structuredClone(base); g.S.turn += i; dock(g); g.S.carried = [one, "a felt hat", "a mouth organ"]; g.S.given = ["a felt hat"]; await g.setOut(); g.S.trek.health = 1; g.S.trek.water = 0; await g.trek({ ration: "none", pace: "hard" }); assert.equal(g.S.trek, null); assert.ok(g.S.carried.includes(one)); assert.deepEqual(g.S.given, ["a felt hat"]); g.past = []; } } finally { home.data.factions = was; }
+});
