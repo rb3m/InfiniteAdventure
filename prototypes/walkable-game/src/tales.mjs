@@ -33,7 +33,7 @@ export function retold(g, name, words, kind = null) { return GREAT[name] && !(na
  */
 export function featFrom(g, s, text, action, isLeak) {
   if (typeof text !== "string") return null;
-  const said = text.replace(/\s+/g, " ").trim().replace(/\.$/, ""), others = s.people.map((id) => s.ids[id].name), bare = said.replace("{name}", "");
+  const said = text.replace(/\s+/g, " ").trim().replace(/\.$/, ""), others = s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3 && !g.person(n).beast), bare = said.replace("{name}", "");
   if (said.length > LONGEST || said.split("{name}").length !== 2 || /[{}<>"`\n]|\b[a-z]\d+\b|https?:/i.test(bare)) return null;
   if (!others.length) return null;
   const low = (x) => g.reads.fold(x).toLowerCase(), told = low(bare), typed = low(action).match(/[\p{L}\d]+/gu) ?? [], RUN = 3;
@@ -48,12 +48,12 @@ export function featFrom(g, s, text, action, isLeak) {
 export function talesOf(g) {
   const { S, story, say } = g;
   if (!g.made) return [];
-  const deeds = S.events.filter((e) => e.who === "you" && e.retold && e.loud).map((e) => {
+  const deeds = S.events.filter((e) => e.who === "you" && e.retold?.who && e.loud).map((e) => {
     // Somebody of this world who was killed is alive in every other story, so they are said to have lived through it.
     const isHere = e.about && !g.person(e.about)?.isRoad, name = e.retold.name === "killed" && isHere ? "beaten" : e.retold.name, at = g.ground.door(g.ground.building(e.building));
     return { key: `${name}/${e.about ?? e.building}`, weight: GREAT[e.retold.name], min: e.min, text: say.fill(story.deeds[name] ?? e.text, { ...e.retold.words, you: e.retold.who }), about: isHere ? e.about : null, at, town: townNear(g, at), name: e.retold.who };
   });
-  const feats = (S.feats ?? []).map((f) => ({ key: `feat/${f.min}`, weight: GREAT.feat, min: f.min, text: f.text.replace("{name}", f.who), about: null, at: f.at, town: f.town, name: f.who }));
+  const feats = (S.feats ?? []).filter((f) => f.who).map((f) => ({ key: `feat/${f.min}`, weight: GREAT.feat, min: f.min, text: f.text.replace("{name}", f.who), about: null, at: f.at, town: f.town, name: f.who }));
   // One of each kind for each person or house, and only the greatest of all.
   const all = [...deeds, ...feats].sort((a, b) => b.weight - a.weight || b.min - a.min);
   return all.filter((t, i) => all.findIndex((x) => x.key === t.key) === i).slice(0, KEPT).map((t) => ({ ...t, seed: S.seed }));
@@ -63,7 +63,7 @@ export function talesOf(g) {
 export function chosen(tales, g) {
   const out = [], mine = g.S.self.name.toLowerCase(), names = new Set(g.first.people.map((p) => p.name.toLowerCase()));
   // Nobody hears a tale about somebody of their own name, or of the name of somebody who lives here.
-  for (const t of tales.filter((x) => x.seed === g.S.seed && x.name.toLowerCase() !== mine && !names.has(x.name.toLowerCase())).sort((a, b) => b.weight - a.weight || b.told - a.told || (a.text < b.text ? -1 : 1))) {
+  for (const t of tales.filter((x) => x.name && x.seed === g.S.seed && x.name.toLowerCase() !== mine && !names.has(x.name.toLowerCase())).sort((a, b) => b.weight - a.weight || b.told - a.told || (a.text < b.text ? -1 : 1))) {
     if (out.length >= MOST) break;
     if (out.some((x) => x.key === t.key || x.text === t.text) || out.filter((x) => x.story === t.story).length >= OF_ONE) continue;
     out.push(t);

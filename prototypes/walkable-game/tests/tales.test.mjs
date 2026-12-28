@@ -88,6 +88,8 @@ test("a world keeps the tales of each story, and forgets them when their player 
   const folder = mkdtempSync(join(tmpdir(), "walkable-tales-")); t.after(() => rmSync(folder, { recursive: true, force: true })); const w = await World.open(folder, null), g = begin(made(3), 3), [a] = folk(g);
   did(g, "beaten", { who: a }, a); await w.tell("s1", talesOf(g)); assert.equal(w.heardBy("s2").length, 1); assert.equal(w.heardBy("s1").length, 0, "nobody hears of themselves"); const [{ told }] = w.heardBy("s2");
   did(g, "forced", { place: "inn" }); await w.tell("s1", talesOf(g)); assert.equal(w.heardBy("s2").find((x) => x.about === a).told, told); assert.deepEqual((await World.open(folder, null)).heardBy("s2"), w.heardBy("s2"));
+  // Withdrawn while it is still being written, it is gone all the same.
+  const [, last] = [w.tell("s9", talesOf(g)), w.tell("s9", [])]; await last; assert.ok(!w.heardBy("s2").some((x) => x.story === "s9")); assert.ok(!(await World.open(folder, null)).heardBy("s2").some((x) => x.story === "s9"));
   // If it cannot be written, it is not forgotten either, and the next try does it.
   const { folder: kept } = w; w.folder = "/dev/null/no"; await assert.rejects(w.tell("s1", [])); w.folder = kept; assert.ok(w.heardBy("s2").length); await w.tell("s1", []); assert.deepEqual((await World.open(folder, null)).heardBy("s2"), []);
 });

@@ -22,10 +22,10 @@ export class World {
    * if its player keeps out of it.
    */
   tell(story, tales) {
-    const old = this.tales[story] ?? [], next = tales.map((t) => ({ ...t, told: old.find((o) => o.key === t.key && o.text === t.text)?.told ?? Date.now() }));
-    if (JSON.stringify(old) === JSON.stringify(next)) return Promise.resolve();
-    // What is in memory changes once it is on disk, so that whatever could not be written is tried again.
+    // Compared only when its turn has come, with whatever was written before it. What is in memory changes once it is on disk, so that whatever could not be written is tried again.
     return this.#inTurn(async () => {
+      const old = this.tales[story] ?? [], next = tales.map((t) => ({ ...t, told: old.find((o) => o.key === t.key && o.text === t.text)?.told ?? Date.now() }));
+      if (JSON.stringify(old) === JSON.stringify(next)) return;
       const all = { ...this.tales }; if (next.length) all[story] = next; else delete all[story];
       await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "tales.json"), JSON.stringify(all)); this.tales = all;
     });
@@ -80,6 +80,6 @@ export class World {
       if (!told) { this.givenUp(seed).add(hex); return false; }
       await this.#inTurn(async () => { await mkdir(this.folder, { recursive: true }); await writeWhole(join(this.folder, "towns.json"), JSON.stringify({ ...this.towns, [seed]: { ...towns, [hex]: told } })); towns[hex] = told; });
       return true;
-    } catch (error) { this.givenUp(seed).add(hex); console.error(error); return false; }
+    } catch (error) { if (error?.status === 429) return false; this.givenUp(seed).add(hex); console.error(error); return false; }
   }
 }

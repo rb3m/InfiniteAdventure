@@ -1401,7 +1401,7 @@
         const record = {
           img,
           wait,
-          baseUrl: url,
+          baseUrl: `${url}?story=${storyId ?? ""}`,
           timer: null,
           retryNow() {
             if (!img.isConnected) {
@@ -1442,7 +1442,7 @@
           failedPortraits.add(record);
           record.timer = window.setTimeout(() => record.retryNow(), 15000);
         } else {
-          img.src = url;
+          img.src = record.baseUrl;
         }
         frame.append(img, wait);
         return frame;

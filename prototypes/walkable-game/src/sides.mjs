@@ -39,12 +39,12 @@ export function factionsFrom(list, { parts, folk, single, lost = [], taken = [] 
   return { factions, busy };
 }
 
-/** Asks, and asks once more if something is wrong with the answer. Gives the better of the two, or null if there was none. */
+/** Asks, and asks once more if something is wrong with the answer. Gives the better of the two, or null if there was none. If there is only no room in the line, it was not really asked, and that is thrown on. */
 export async function askTwice(ask, log, what, promptOf, read) {
   let best = null;
   for (const n of [1, 2]) {
     let one;
-    try { const { answer, tokens, seconds } = await ask(promptOf(best?.faults ?? []), { tries: 1 }); one = read(answer); log({ what, n, at: new Date().toISOString(), tokens, seconds, faults: one.faults, answer }); } catch (error) { log({ what, n, at: new Date().toISOString(), error: String(error?.message) }); continue; }
+    try { const { answer, tokens, seconds } = await ask(promptOf(best?.faults ?? []), { tries: 1 }); one = read(answer); log({ what, n, at: new Date().toISOString(), tokens, seconds, faults: one.faults, answer }); } catch (error) { log({ what, n, at: new Date().toISOString(), error: String(error?.message) }); if (error?.status === 429) throw error; continue; }
     if (!best || one.faults.length < best.faults.length) best = one;
     if (!best.faults.length) break;
   }
