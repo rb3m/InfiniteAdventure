@@ -277,7 +277,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **8. Great empty crossings, by one's own means** *(built 2026-12-27)* | The sea, and any wide stretch with almost nobody in it: desert, ice | W | None |
 | **9. Companions and animals** *(built 2026-12-27)* | §5.10: two people and one animal at most, with minds of their own, and blows that throw somebody | P | A few turns to try it |
 | **10. The move to home-server** *(in use since 2026-12-28; copies to the second disk still wait for a permission)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
-| **11. Dungeons** *(planned 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
+| **11. Dungeons** *(11a built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -314,13 +314,13 @@ in another teenagers who have found the one place where they can play sad music 
 | **Traps** | Drawn, so that whoever looks can see them. High wits give a warning. They can be walked round, jammed or set off on purpose |
 | **Treasure** | Money and goods; things there is only one of, with a name and a history that people above may know or want back; things with powers, only where such things are real; and secrets: letters, maps, proof of what somebody did |
 | **Meetings** | A faction that uses a dungeon really meets there, on some nights, and says what it really means to do. One can listen, be caught, or be let in |
-| **Light** | Without a lantern, a torch or a candle one sees a few steps. A light never burns out. Where people live there are lamps |
+| **Light** | Without a lantern, a torch or a candle one sees a few steps, and finds nothing by searching. Somebody left a light at every way in. A light never burns out. Where people live there are lamps |
 | **The map** | It draws itself where one has been. A map that is found or bought fills in the rest |
 | **Afterwards** | What was taken, opened or killed stays so. After some weeks somebody or something new may have moved in, with things of their own |
 | **Worlds there are already** | Nothing changes in a story's first land, nor in closed places. New country may have them, as if the dial stood at 3 |
 
-**How it is built.** Two things that exist already carry most of it. A passage takes the player to a place with a map of its own and keeps the one left behind (`zones.mjs`), so a dungeon is such a place, entered by a door, at once and for nothing.
-Under a roof all that is not a way or a hall is solid (`hollow.mjs`), so its walls are walls. New are a builder of rooms, corridors and stairs down; the look of each sort; traps; things of one kind; and dwellers that keep to their rooms.
+**How it is built.** To the rest of the game a dungeon is a building whose inside is a maze of its own (`src/delve.mjs`): it has a front door, rooms, links, furniture and locks, so doors, stairs, chests, searching, companions and the map that draws itself
+hold there as they do in a house. It is kept apart from the houses, so nobody lives or works in one or quarrels over it. The first plan was to make each a place of its own, reached by a passage; this turned out simpler, and one can go in and out at once.
 Everything comes from the seed of the hex the entrance stands in, so it costs nothing until somebody walks in, and it is the same for everybody in a shared world.
 Code makes the rooms, dwellers, traps and treasure. **The game master is not asked to write a dungeon,** only to tell what happens in it, as anywhere.
 
@@ -328,13 +328,13 @@ Code makes the rooms, dwellers, traps and treasure. **The game master is not ask
 
 | Part | What | Playable? |
 | --- | --- | --- |
-| **11a. The way down** | The dial, entrances in the land, the builder, light, the map, going in and out, companions along. The place is empty but for loose things | Yes: exploring |
+| **11a. The way down** *(built)* | The dial, entrances in the land, the builder, light, the map, going in and out, companions along. The place is empty but for loose things | Yes: exploring |
 | **11b. Who lives there** | Dwellers by the world's settings, fights and talk, what happens to whoever falls, moving in afterwards | Yes: danger |
 | **11c. What is there** | Traps, treasure, one-of-a-kind things, powers, secrets that can be used above | Yes: reasons to go |
 | **11d. What people make of it** | Rumours and directions, the town that lives off it, the stand, hidden entrances, factions that guard one and meet in it | Yes: the whole |
 
 **The dial needs a measure, and a day's walk is a poor one.** The Commander asked that at 10 one cannot walk more than a day without coming across one. A day on foot is some 36 km, which takes a player an hour and a half of running without a stop.
-*Proposed instead:* at 10, one near every town, which lie about 5 km apart, a quarter of an hour of running; at 5, near one town in three; at 3, near one in six, and an even chance of one in the first land. That keeps the Commander's promise many times over.
+So it is measured by towns, which lie about 5 km apart, a quarter of an hour of running: at 10 there is one near every town, at 5 near one in three, at 3 near one in six, with an even chance of one in the first land. That keeps the Commander's promise many times over.
 
 ---
 

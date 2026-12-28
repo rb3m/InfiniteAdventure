@@ -5,7 +5,8 @@ import { bareWorld, Creation, draftOf, finished, mixFrom, mixPrompt, worldPrompt
 import { Game } from "../src/game.mjs";
 import { compose, kit, kitNames } from "../src/kits.mjs";
 import { DAY } from "../src/people.mjs";
-import { briefing, clock, isDark, scene } from "../src/scene.mjs";
+import { briefing, clock, scene } from "../src/scene.mjs";
+import { isDark } from "../src/sky.mjs";
 import { toldIn } from "../src/tongues.mjs";
 import { wideParts } from "../src/trek.mjs";
 import { region, view } from "../src/view.mjs";

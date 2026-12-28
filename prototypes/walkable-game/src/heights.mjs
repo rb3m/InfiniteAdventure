@@ -11,7 +11,7 @@ export class Heights {
   constructor(ground) {
     Object.assign(this, { ground, grid: new Map() });
     const sk = ground.world.sketch;
-    this.pads = this.level(ground.buildings, ground.yards, ground.ways, (p) => groundAt(sk, p));
+    this.pads = this.level([...ground.buildings, ...ground.delves], ground.yards, ground.ways, (p) => groundAt(sk, p));
     this.outer = new WeakMap();
   }
 
@@ -32,7 +32,7 @@ export class Heights {
     const { ground } = this, { wild } = ground;
     if (wild.outBy(p) <= 0) return { natural: groundAt(ground.world.sketch, p), pads: this.pads };
     const near = ground.around(p), natural = (q) => wild.height(q, near.plans);
-    const of = (hex) => { if (!this.outer.has(hex)) { const plans = ground.around(hex.centre).plans; this.outer.set(hex, this.level(hex.built.buildings, hex.built.yards, [...hex.paths, ...hex.built.tracks], (q) => wild.height(q, plans))); } return this.outer.get(hex); };
+    const of = (hex) => { if (!this.outer.has(hex)) { const plans = ground.around(hex.centre).plans; this.outer.set(hex, this.level([...hex.built.buildings, ...(hex.built.delves ?? [])], hex.built.yards, [...hex.paths, ...hex.built.tracks], (q) => wild.height(q, plans))); } return this.outer.get(hex); };
     return { natural: natural(p), pads: near.plans.flatMap(of) };
   }
 

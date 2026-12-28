@@ -4,8 +4,8 @@ import { cm, random } from "./geometry.js";
 
 const LEAST = 2.5, CELL = 0.25;              // the narrowest room; the grid furniture is tried on
 const right = (r) => r.x + r.w, top = (r) => r.y + r.d;
-const overlap = (a, b, gap = 0) => a.x < right(b) + gap && right(a) > b.x - gap && a.y < top(b) + gap && top(a) > b.y - gap;
-const within = (a, b, gap = 0) => a.x >= b.x + gap - 1e-9 && right(a) <= right(b) - gap + 1e-9 && a.y >= b.y + gap - 1e-9 && top(a) <= top(b) - gap + 1e-9;
+export const overlap = (a, b, gap = 0) => a.x < right(b) + gap && right(a) > b.x - gap && a.y < top(b) + gap && top(a) > b.y - gap;
+export const within = (a, b, gap = 0) => a.x >= b.x + gap - 1e-9 && right(a) <= right(b) - gap + 1e-9 && a.y >= b.y + gap - 1e-9 && top(a) <= top(b) - gap + 1e-9;
 
 /** Cuts a floor into rooms. `clearOf` are places on the outer walls a new wall must not meet. */
 function rooms(rng, floor, wanted, clearOf) {
@@ -26,7 +26,7 @@ function rooms(rng, floor, wanted, clearOf) {
 }
 
 /** The wall two rooms share, if a door fits in it. */
-function sharedWall(a, b) {
+export function sharedWall(a, b) {
   const upright = right(a) === b.x || right(b) === a.x, level = top(a) === b.y || top(b) === a.y;
   if (upright) {
     const low = Math.max(a.y, b.y), high = Math.min(top(a), top(b));
@@ -40,7 +40,7 @@ function sharedWall(a, b) {
 }
 
 /** The floor a door needs clear on both sides. */
-const swing = (d) => (d.upright ? { x: d.x - 1, y: d.y - 0.5, w: 2, d: 1 } : { x: d.x - 0.5, y: d.y - 1, w: 1, d: 2 });
+export const swing = (d) => (d.upright ? { x: d.x - 1, y: d.y - 0.5, w: 2, d: 1 } : { x: d.x - 0.5, y: d.y - 1, w: 1, d: 2 });
 
 /** Doors joining every room on a floor: enough for one way round, and sometimes one more. */
 function doors(rng, list, taken) {
@@ -90,7 +90,7 @@ function stair(rng, below, above, taken) {
 }
 
 /** Whether somebody half a metre wide can get from every target to every other. */
-function passable(room, solids, targets, touch = [], arm = 0.1) {
+export function passable(room, solids, targets, touch = [], arm = 0.1) {
   const nx = Math.round(room.w / CELL), ny = Math.round(room.d / CELL), shut = new Uint8Array(nx * ny);
   for (const s of solids) {
     const i1 = Math.min(nx, Math.ceil((right(s) - room.x) / CELL)), j1 = Math.min(ny, Math.ceil((top(s) - room.y) / CELL));
@@ -119,13 +119,13 @@ function passable(room, solids, targets, touch = [], arm = 0.1) {
 }
 
 /** The floor kept free at one of a stair's short ends. */
-const foot = (s, end) => (s.w > s.d ? { x: end ? right(s) : s.x - 0.75, y: s.y, w: 0.75, d: 1 } : { x: s.x, y: end ? top(s) : s.y - 0.75, w: 1, d: 0.75 });
+export const foot = (s, end) => (s.w > s.d ? { x: end ? right(s) : s.x - 0.75, y: s.y, w: 0.75, d: 1 } : { x: s.x, y: end ? top(s) : s.y - 0.75, w: 1, d: 0.75 });
 
 /** Where you stand to go through a door (both sides of it), or to take a stair. */
-const step = (d) => ({ x: d.x - 0.5, y: d.y - 0.5, w: 1, d: 1 });
-const ends = (s) => (s.w > s.d ? [{ x: s.x - 0.5, y: s.y, w: 0.5, d: 1 }, { x: right(s), y: s.y, w: 0.5, d: 1 }] : [{ x: s.x, y: s.y - 0.5, w: 1, d: 0.5 }, { x: s.x, y: top(s), w: 1, d: 0.5 }]);
+export const step = (d) => ({ x: d.x - 0.5, y: d.y - 0.5, w: 1, d: 1 });
+export const ends = (s) => (s.w > s.d ? [{ x: s.x - 0.5, y: s.y, w: 0.5, d: 1 }, { x: right(s), y: s.y, w: 0.5, d: 1 }] : [{ x: s.x, y: s.y - 0.5, w: 1, d: 0.5 }, { x: s.x, y: top(s), w: 1, d: 0.5 }]);
 
-function furnish(rng, room, names, taken, targets) {
+export function furnish(rng, room, names, taken, targets) {
   const solids = [];
   for (const name of names) {
     for (let tries = 0; tries < 12; tries++) {
@@ -215,7 +215,7 @@ function attempt(recipe, seed, b, salt) {
   return out;
 }
 
-const clip = (a, r) => {
+export const clip = (a, r) => {
   const x = Math.max(a.x, r.x), y = Math.max(a.y, r.y);
   return { x, y, w: Math.min(right(a), right(r)) - x, d: Math.min(top(a), top(r)) - y };
 };
@@ -235,7 +235,7 @@ function spot(rng, room, out, reach, by, otherwise) {
 }
 
 /** Locks some doors, and puts each key where you can get without passing any lock at all. */
-function lock(rng, out, b, reach, never) {
+export function lock(rng, out, b, reach, never) {
   const shut = out.links.filter((l) => l.cls === "door" && !never.includes(l.kind) && rng() < (l.outside ? 0.15 : 0.2));
   if (!shut.length) return;
   const open = new Set([b.front.to]);

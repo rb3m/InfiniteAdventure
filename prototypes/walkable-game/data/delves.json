@@ -1,0 +1,921 @@
+{
+ "anywhere": [
+  {
+   "kind": "deep cave",
+   "form": "cave",
+   "look": "A dark mouth in a heap of grey rock, with cold air coming out of it.",
+   "front": "cave mouth",
+   "isOpen": true,
+   "walls": {
+    "wall": "rock",
+    "wallTint": "#b5aea2",
+    "floor": "rock",
+    "floorTint": "#a89c8a",
+    "roof": "rock",
+    "roofTint": "#9a948a",
+    "high": 3.6,
+    "isRough": true
+   },
+   "doors": [],
+   "gap": "gap in the rock",
+   "stairs": [
+    "steep scramble",
+    "notched log ladder"
+   ],
+   "mouth": {
+    "kind": "cave entrance",
+    "furniture": [
+     "flat boulder",
+     "driftwood log"
+    ]
+   },
+   "way": {
+    "kind": "narrow cleft",
+    "furniture": []
+   },
+   "rooms": [
+    {
+     "kind": "dripping chamber",
+     "furniture": [
+      "wet boulder",
+      "standing stone"
+     ],
+     "isBig": true
+    },
+    {
+     "kind": "dry hollow",
+     "furniture": [
+      "old bedroll sack",
+      "flat boulder",
+      "blackened hearthstone"
+     ]
+    },
+    {
+     "kind": "bone chamber",
+     "furniture": [
+      "heap of stones",
+      "cracked grain-chest",
+      "flat boulder"
+     ]
+    },
+    {
+     "kind": "pillared cavern",
+     "furniture": [
+      "standing stone",
+      "wet boulder",
+      "heap of stones"
+     ],
+     "isBig": true
+    },
+    {
+     "kind": "low grotto",
+     "furniture": [
+      "flat boulder",
+      "iron-bound chest"
+     ]
+    },
+    {
+     "kind": "echoing chamber",
+     "furniture": [
+      "standing stone",
+      "flat boulder",
+      "driftwood log"
+     ],
+     "isBig": true
+    }
+   ]
+  }
+ ],
+ "kits": {
+  "old-country": {
+   "light": "a tin tallow lantern",
+   "sorts": [
+    {
+     "kind": "smugglers' vaults",
+     "form": "crypt",
+     "look": "A low stone front let into a bank, half hidden by brambles, with a worn step.",
+     "front": "tarred plank door",
+     "walls": {
+      "wall": "ashlar",
+      "wallTint": "#a39a88",
+      "floor": "cobble",
+      "floorTint": "#9b9486",
+      "roof": "brick",
+      "roofTint": "#8a7a6c",
+      "high": 3
+     },
+     "doors": [
+      "tarred oak door",
+      "iron-barred door"
+     ],
+     "gap": "open archway",
+     "stairs": [
+      "worn stone stair",
+      "slippery steps"
+     ],
+     "mouth": {
+      "kind": "vault entry",
+      "furniture": [
+       "stone bench",
+       "row of barrels"
+      ]
+     },
+     "way": {
+      "kind": "vaulted passage",
+      "furniture": [
+       "small keg"
+      ]
+     },
+     "rooms": [
+      {
+       "kind": "barrel vault",
+       "furniture": [
+        "row of barrels",
+        "stacked kegs",
+        "ledger desk"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "counting cell",
+       "furniture": [
+        "ledger desk",
+        "three-legged stool",
+        "iron strongbox"
+       ]
+      },
+      {
+       "kind": "sleeping vault",
+       "furniture": [
+        "straw mat",
+        "blanket box",
+        "three-legged stool"
+       ]
+      },
+      {
+       "kind": "rope store",
+       "furniture": [
+        "coil of rope",
+        "sea chest",
+        "pile of sacks"
+       ]
+      },
+      {
+       "kind": "walled-up chapel",
+       "furniture": [
+        "bare stone altar",
+        "stone bench",
+        "standing cross"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "cold store",
+       "furniture": [
+        "meat trough",
+        "pile of sacks",
+        "salt barrel"
+       ]
+      },
+      {
+       "kind": "landing cellar",
+       "furniture": [
+        "mooring post",
+        "small handcart",
+        "sea chest"
+       ],
+       "isBig": true
+      }
+     ]
+    }
+   ]
+  },
+  "medieval": {
+   "light": "a tin tallow lantern",
+   "sorts": [
+    {
+     "kind": "forgotten crypt",
+     "form": "crypt",
+     "look": "A squat stone porch sunk in the turf, its carving worn to faces without features.",
+     "front": "iron-nailed crypt door",
+     "walls": {
+      "wall": "ashlar",
+      "wallTint": "#a8a294",
+      "floor": "ashlar",
+      "floorTint": "#8f897c",
+      "roof": "ashlar",
+      "roofTint": "#7f796d",
+      "high": 3.4
+     },
+     "doors": [
+      "iron-nailed oak door",
+      "rusted grille door"
+     ],
+     "gap": "pointed archway",
+     "stairs": [
+      "winding stone stair",
+      "worn stone stair"
+     ],
+     "mouth": {
+      "kind": "crypt porch",
+      "furniture": [
+       "stone bench",
+       "holy water trough"
+      ]
+     },
+     "way": {
+      "kind": "burial passage",
+      "furniture": [
+       "stone slab"
+      ]
+     },
+     "rooms": [
+      {
+       "kind": "hall of tombs",
+       "furniture": [
+        "carved stone slab",
+        "carved stone slab",
+        "knight's effigy",
+        "carved stone slab"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "bone chapel",
+       "furniture": [
+        "bare stone altar",
+        "stone bench",
+        "heap of bones basket"
+       ]
+      },
+      {
+       "kind": "relic cell",
+       "furniture": [
+        "vestment coffer",
+        "bare stone altar"
+       ]
+      },
+      {
+       "kind": "embalming room",
+       "furniture": [
+        "stone slab",
+        "washing trough",
+        "shelving"
+       ]
+      },
+      {
+       "kind": "scribe's cell",
+       "furniture": [
+        "parchment desk",
+        "three-legged stool",
+        "oak coffer"
+       ]
+      },
+      {
+       "kind": "treasury",
+       "furniture": [
+        "treasury coffer",
+        "oak coffer",
+        "stone bench"
+       ]
+      },
+      {
+       "kind": "pillared undercroft",
+       "furniture": [
+        "stone slab",
+        "standing stone",
+        "row of barrels"
+       ],
+       "isBig": true
+      }
+     ]
+    }
+   ]
+  },
+  "frontier": {
+   "light": "a tin tallow lantern",
+   "sorts": [
+    {
+     "kind": "abandoned silver mine",
+     "form": "adit",
+     "look": "A square timbered hole in the hillside, with rails that run in and stop being shiny.",
+     "front": "boarded mine door",
+     "walls": {
+      "wall": "rock",
+      "wallTint": "#c0a88c",
+      "floor": "rock",
+      "floorTint": "#b29c80",
+      "roof": "timber",
+      "roofTint": "#8a7460",
+      "high": 2.7,
+      "isRough": true,
+      "hasProps": true
+     },
+     "doors": [
+      "boarded powder door",
+      "rough plank door"
+     ],
+     "gap": "timbered opening",
+     "stairs": [
+      "mine ladder",
+      "steep plank stair"
+     ],
+     "mouth": {
+      "kind": "mine head",
+      "furniture": [
+       "ore cart",
+       "pile of shovels"
+      ]
+     },
+     "way": {
+      "kind": "timbered drift",
+      "furniture": [
+       "pit-prop beam"
+      ]
+     },
+     "rooms": [
+      {
+       "kind": "ore chamber",
+       "furniture": [
+        "ore cart",
+        "heap of stones",
+        "heap of stones"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "powder room",
+       "furniture": [
+        "powder barrel",
+        "tool chest"
+       ]
+      },
+      {
+       "kind": "bunk hollow",
+       "furniture": [
+        "camp cot",
+        "camp cot",
+        "blanket box"
+       ]
+      },
+      {
+       "kind": "paymaster's hole",
+       "furniture": [
+        "cash strongbox",
+        "ledger desk",
+        "three-legged stool"
+       ]
+      },
+      {
+       "kind": "flooded stope",
+       "furniture": [
+        "wet boulder",
+        "broken ladder",
+        "heap of stones"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "tool cut",
+       "furniture": [
+        "pile of shovels",
+        "tool chest",
+        "grinding wheel"
+       ]
+      },
+      {
+       "kind": "mess cavern",
+       "furniture": [
+        "long plank table",
+        "long bench",
+        "iron cookpot"
+       ],
+       "isBig": true
+      }
+     ]
+    }
+   ]
+  },
+  "mesoamerica": {
+   "light": "a pitch-pine torch",
+   "sorts": [
+    {
+     "kind": "buried temple",
+     "form": "temple",
+     "look": "The top of a stepped temple, with trees rooted in its stairs and a black doorway between two carved posts.",
+     "front": "reed-hung doorway",
+     "isOpen": true,
+     "walls": {
+      "wall": "plaster",
+      "wallTint": "#c79a78",
+      "floor": "plaster",
+      "floorTint": "#b59c84",
+      "roof": "ashlar",
+      "roofTint": "#8d7c6c",
+      "high": 3.6
+     },
+     "doors": [
+      "cedar door with a copper pin",
+      "stone slab door"
+     ],
+     "gap": "stepped doorway",
+     "stairs": [
+      "steep temple stair",
+      "narrow stone stair"
+     ],
+     "mouth": {
+      "kind": "painted porch",
+      "furniture": [
+       "stone bench",
+       "clay censer"
+      ]
+     },
+     "way": {
+      "kind": "painted corridor",
+      "furniture": [
+       "cracked clay censer"
+      ]
+     },
+     "rooms": [
+      {
+       "kind": "hall of the jaguar",
+       "furniture": [
+        "offering slab",
+        "carved standing stone",
+        "stone bench"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "offering room",
+       "furniture": [
+        "offering slab",
+        "honey crock",
+        "cedar chest"
+       ]
+      },
+      {
+       "kind": "priest's cell",
+       "furniture": [
+        "reed mat",
+        "cedar chest",
+        "codex desk"
+       ]
+      },
+      {
+       "kind": "star chamber",
+       "furniture": [
+        "carved standing stone",
+        "stone bench",
+        "codex desk"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "jar room",
+       "furniture": [
+        "salt crock",
+        "resin crock",
+        "seed basket"
+       ]
+      },
+      {
+       "kind": "tribute room",
+       "furniture": [
+        "tally chest",
+        "cedar chest",
+        "seed basket"
+       ]
+      },
+      {
+       "kind": "dry cistern",
+       "furniture": [
+        "heap of stones",
+        "wellhead"
+       ],
+       "isBig": true
+      }
+     ]
+    }
+   ]
+  },
+  "victorian": {
+   "light": "a tin tallow lantern",
+   "sorts": [
+    {
+     "kind": "disused waterworks",
+     "form": "crypt",
+     "look": "A small brick front in a grassed bank, with a date over the door and no handle on it.",
+     "front": "riveted iron door",
+     "walls": {
+      "wall": "brick",
+      "wallTint": "#a3796a",
+      "floor": "brick",
+      "floorTint": "#8f7467",
+      "roof": "brick",
+      "roofTint": "#84665a",
+      "high": 3.3
+     },
+     "doors": [
+      "riveted iron door",
+      "ribbed iron grating"
+     ],
+     "gap": "brick archway",
+     "stairs": [
+      "iron ladder",
+      "iron spiral stair"
+     ],
+     "mouth": {
+      "kind": "valve lobby",
+      "furniture": [
+       "iron bench",
+       "tool chest"
+      ]
+     },
+     "way": {
+      "kind": "brick culvert",
+      "furniture": [
+       "iron pipe bench"
+      ]
+     },
+     "rooms": [
+      {
+       "kind": "pump hall",
+       "furniture": [
+        "great iron pump",
+        "tool chest",
+        "coal bunker"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "settling tank",
+       "furniture": [
+        "brick trough",
+        "iron bench",
+        "heap of stones"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "engineer's office",
+       "furniture": [
+        "chart desk",
+        "three-legged stool",
+        "bottle shelving"
+       ]
+      },
+      {
+       "kind": "filter gallery",
+       "furniture": [
+        "brick trough",
+        "brick trough",
+        "sand barrel"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "night watch room",
+       "furniture": [
+        "camp bed",
+        "blanket box",
+        "small table"
+       ]
+      },
+      {
+       "kind": "deed room",
+       "furniture": [
+        "deed strongbox",
+        "chart desk"
+       ]
+      },
+      {
+       "kind": "coal hole",
+       "furniture": [
+        "coal bunker",
+        "pile of shovels"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "future-west": {
+   "light": "a pocket work lamp",
+   "sorts": [
+    {
+     "kind": "wrecked freighter",
+     "form": "wreck",
+     "look": "A ship's hull the size of a street, nose down in the ground, with one hatch at walking height.",
+     "front": "buckled cargo hatch",
+     "walls": {
+      "wall": "metal",
+      "wallTint": "#8d979c",
+      "floor": "metal",
+      "floorTint": "#6d7478",
+      "roof": "metal",
+      "roofTint": "#5f666b",
+      "high": 3
+     },
+     "doors": [
+      "bulkhead door",
+      "jammed cargo shutter"
+     ],
+     "gap": "open bulkhead",
+     "stairs": [
+      "deck ladder",
+      "tilted crew stair"
+     ],
+     "mouth": {
+      "kind": "crushed airlock",
+      "furniture": [
+       "tool locker",
+       "long bench"
+      ]
+     },
+     "way": {
+      "kind": "crew corridor",
+      "furniture": [
+       "cable crate"
+      ]
+     },
+     "rooms": [
+      {
+       "kind": "cargo hold",
+       "furniture": [
+        "payload chest",
+        "cargo crate",
+        "cargo crate",
+        "salvage chest"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "crew bunks",
+       "furniture": [
+        "bunk bed",
+        "bunk bed",
+        "crew locker"
+       ]
+      },
+      {
+       "kind": "dead bridge",
+       "furniture": [
+        "inspection desk",
+        "pilot's chair",
+        "pilot's chair"
+       ]
+      },
+      {
+       "kind": "galley",
+       "furniture": [
+        "long table",
+        "long bench",
+        "lidded dry bin"
+       ]
+      },
+      {
+       "kind": "engine deck",
+       "furniture": [
+        "cold engine block",
+        "tool locker",
+        "heap of cable crates"
+       ],
+       "isBig": true
+      },
+      {
+       "kind": "purser's cabin",
+       "furniture": [
+        "credit strongbox",
+        "audit desk"
+       ]
+      },
+      {
+       "kind": "medical bay",
+       "furniture": [
+        "folding cot",
+        "sealed supply chest",
+        "steel sink"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "es": {
+  "names": {
+   "deep cave": "una cueva profunda",
+   "cave mouth": "una boca de cueva",
+   "gap in the rock": "un hueco en la roca",
+   "steep scramble": "una bajada escarpada",
+   "notched log ladder": "un tronco con muescas",
+   "cave entrance": "una entrada de cueva",
+   "narrow cleft": "una grieta estrecha",
+   "dripping chamber": "una cámara goteante",
+   "dry hollow": "un hueco seco",
+   "bone chamber": "una cámara de huesos",
+   "pillared cavern": "una caverna de columnas",
+   "low grotto": "una gruta baja",
+   "echoing chamber": "una cámara con eco",
+   "flat boulder": "una roca plana",
+   "driftwood log": "un tronco seco",
+   "wet boulder": "una roca húmeda",
+   "standing stone": "una piedra parada",
+   "old bedroll sack": "un petate viejo",
+   "blackened hearthstone": "una piedra de fogón ennegrecida",
+   "heap of stones": "un montón de piedras",
+   "cracked grain-chest": "un arcón de grano agrietado",
+   "iron-bound chest": "un cofre con herrajes",
+   "smugglers' vaults": "unas bóvedas de contrabandistas",
+   "tarred plank door": "una puerta de tablas alquitranadas",
+   "tarred oak door": "una puerta de roble alquitranado",
+   "iron-barred door": "una puerta con barras de hierro",
+   "open archway": "un arco abierto",
+   "worn stone stair": "una escalera de piedra gastada",
+   "slippery steps": "unos escalones resbalosos",
+   "vault entry": "una entrada de las bóvedas",
+   "vaulted passage": "un pasadizo abovedado",
+   "barrel vault": "una bóveda de barriles",
+   "counting cell": "una celda de cuentas",
+   "sleeping vault": "una bóveda para dormir",
+   "rope store": "un cuarto de cuerdas",
+   "walled-up chapel": "una capilla tapiada",
+   "cold store": "una despensa fría",
+   "landing cellar": "un sótano de desembarco",
+   "stone bench": "una banca de piedra",
+   "row of barrels": "una hilera de barriles",
+   "small keg": "un barrilito",
+   "stacked kegs": "unos barrilitos apilados",
+   "ledger desk": "un escritorio de cuentas",
+   "three-legged stool": "un banquito de tres patas",
+   "iron strongbox": "una caja fuerte de hierro",
+   "straw mat": "un petate de paja",
+   "blanket box": "un baúl de cobijas",
+   "coil of rope": "un rollo de cuerda",
+   "sea chest": "un baúl de marinero",
+   "pile of sacks": "una pila de costales",
+   "bare stone altar": "un altar de piedra desnudo",
+   "standing cross": "una cruz de pie",
+   "meat trough": "una artesa para carne",
+   "salt barrel": "un barril de sal",
+   "mooring post": "un poste de amarre",
+   "small handcart": "una carretilla pequeña",
+   "forgotten crypt": "una cripta olvidada",
+   "iron-nailed crypt door": "una puerta de cripta con clavos de hierro",
+   "iron-nailed oak door": "una puerta de roble con clavos de hierro",
+   "rusted grille door": "una reja oxidada",
+   "pointed archway": "un arco en punta",
+   "winding stone stair": "una escalera de caracol de piedra",
+   "crypt porch": "un pórtico de la cripta",
+   "burial passage": "un pasillo de entierros",
+   "hall of tombs": "una sala de tumbas",
+   "bone chapel": "una capilla de huesos",
+   "relic cell": "una celda de reliquias",
+   "embalming room": "un cuarto de embalsamar",
+   "scribe's cell": "una celda de escribano",
+   "treasury": "una cámara del tesoro",
+   "pillared undercroft": "una bóveda de columnas",
+   "holy water trough": "una pila de agua bendita",
+   "stone slab": "una losa de piedra",
+   "carved stone slab": "una losa de piedra labrada",
+   "knight's effigy": "una efigie de caballero",
+   "heap of bones basket": "una canasta de huesos",
+   "vestment coffer": "un arcón de vestiduras",
+   "washing trough": "una artesa para lavar",
+   "shelving": "unas repisas",
+   "parchment desk": "un escritorio de pergaminos",
+   "oak coffer": "un arcón de roble",
+   "treasury coffer": "un arcón del tesoro",
+   "abandoned silver mine": "una mina de plata abandonada",
+   "boarded mine door": "una puerta de mina entablada",
+   "boarded powder door": "una puerta entablada del polvorín",
+   "rough plank door": "una puerta de tablas toscas",
+   "timbered opening": "un paso apuntalado",
+   "mine ladder": "una escalera de mina",
+   "steep plank stair": "una escalera empinada de tablas",
+   "mine head": "una bocamina",
+   "timbered drift": "una galería apuntalada",
+   "ore chamber": "una cámara de mineral",
+   "powder room": "un polvorín",
+   "bunk hollow": "un hueco con catres",
+   "paymaster's hole": "un escondrijo del pagador",
+   "flooded stope": "un tajo inundado",
+   "tool cut": "un cuarto de herramientas",
+   "mess cavern": "una caverna comedor",
+   "ore cart": "un carro de mineral",
+   "pile of shovels": "una pila de palas",
+   "pit-prop beam": "una viga de puntal",
+   "powder barrel": "un barril de pólvora",
+   "tool chest": "un baúl de herramientas",
+   "camp cot": "un catre de campaña",
+   "cash strongbox": "una caja fuerte de dinero",
+   "broken ladder": "una escalera rota",
+   "grinding wheel": "una piedra de afilar",
+   "long plank table": "una mesa larga de tablas",
+   "long bench": "una banca larga",
+   "iron cookpot": "una olla de hierro",
+   "buried temple": "un templo enterrado",
+   "reed-hung doorway": "una entrada con carrizos colgantes",
+   "cedar door with a copper pin": "una puerta de cedro con perno de cobre",
+   "stone slab door": "una puerta de losa de piedra",
+   "stepped doorway": "un vano escalonado",
+   "steep temple stair": "una escalinata empinada",
+   "narrow stone stair": "una escalera angosta de piedra",
+   "painted porch": "un pórtico pintado",
+   "painted corridor": "un corredor pintado",
+   "hall of the jaguar": "una sala del jaguar",
+   "offering room": "un cuarto de ofrendas",
+   "priest's cell": "una celda de sacerdote",
+   "star chamber": "una cámara de las estrellas",
+   "jar room": "un cuarto de tinajas",
+   "tribute room": "un cuarto del tributo",
+   "dry cistern": "una cisterna seca",
+   "clay censer": "un sahumerio de barro",
+   "cracked clay censer": "un sahumerio de barro agrietado",
+   "offering slab": "una losa de ofrendas",
+   "carved standing stone": "una estela labrada",
+   "honey crock": "una olla de miel",
+   "cedar chest": "un cofre de cedro",
+   "reed mat": "un petate de tule",
+   "codex desk": "una mesa de códices",
+   "salt crock": "una olla de sal",
+   "resin crock": "una olla de resina",
+   "seed basket": "una canasta de semillas",
+   "tally chest": "un cofre de cuentas",
+   "wellhead": "un brocal de pozo",
+   "disused waterworks": "unas obras de agua en desuso",
+   "riveted iron door": "una puerta de hierro remachado",
+   "ribbed iron grating": "una rejilla de hierro",
+   "brick archway": "un arco de ladrillo",
+   "iron ladder": "una escalera de hierro",
+   "iron spiral stair": "una escalera de caracol de hierro",
+   "valve lobby": "un vestíbulo de válvulas",
+   "brick culvert": "una alcantarilla de ladrillo",
+   "pump hall": "una sala de bombas",
+   "settling tank": "un tanque de asentamiento",
+   "engineer's office": "una oficina del ingeniero",
+   "filter gallery": "una galería de filtros",
+   "night watch room": "un cuarto del velador",
+   "deed room": "un cuarto de escrituras",
+   "coal hole": "una carbonera",
+   "iron bench": "una banca de hierro",
+   "iron pipe bench": "una banca de tubos de hierro",
+   "great iron pump": "una gran bomba de hierro",
+   "coal bunker": "un depósito de carbón",
+   "brick trough": "una pileta de ladrillo",
+   "chart desk": "una mesa de planos",
+   "bottle shelving": "unas repisas de botellas",
+   "sand barrel": "un barril de arena",
+   "camp bed": "un catre",
+   "small table": "una mesita",
+   "deed strongbox": "una caja fuerte de escrituras",
+   "wrecked freighter": "un carguero estrellado",
+   "buckled cargo hatch": "una escotilla de carga abollada",
+   "bulkhead door": "una puerta de mamparo",
+   "jammed cargo shutter": "una cortina de carga atascada",
+   "open bulkhead": "un mamparo abierto",
+   "deck ladder": "una escala de cubierta",
+   "tilted crew stair": "una escalera inclinada de la tripulación",
+   "crushed airlock": "una esclusa aplastada",
+   "crew corridor": "un pasillo de la tripulación",
+   "cargo hold": "una bodega de carga",
+   "crew bunks": "un dormitorio de la tripulación",
+   "dead bridge": "un puente de mando muerto",
+   "galley": "una cocina de a bordo",
+   "engine deck": "una cubierta de motores",
+   "purser's cabin": "un camarote del contador",
+   "medical bay": "una enfermería",
+   "tool locker": "un casillero de herramientas",
+   "cable crate": "una caja de cables",
+   "payload chest": "un cofre de carga",
+   "cargo crate": "una caja de carga",
+   "salvage chest": "un cofre de rescate",
+   "bunk bed": "una litera",
+   "crew locker": "un casillero de la tripulación",
+   "inspection desk": "un escritorio de inspección",
+   "pilot's chair": "una silla de piloto",
+   "long table": "una mesa larga",
+   "lidded dry bin": "un bote seco con tapa",
+   "cold engine block": "un bloque de motor frío",
+   "heap of cable crates": "un montón de cajas de cables",
+   "credit strongbox": "una caja fuerte de créditos",
+   "audit desk": "un escritorio de auditoría",
+   "folding cot": "un catre plegable",
+   "sealed supply chest": "un cofre sellado de suministros",
+   "steel sink": "un fregadero de acero",
+   "tin tallow lantern": "un farol de sebo",
+   "pitch-pine torch": "una antorcha de ocote",
+   "pocket work lamp": "una lámpara de trabajo de bolsillo"
+  },
+  "texts": {
+   "A dark mouth in a heap of grey rock, with cold air coming out of it.": "Una boca oscura en un montón de roca gris, de la que sale aire frío.",
+   "A low stone front let into a bank, half hidden by brambles, with a worn step.": "Una fachada baja de piedra metida en un terraplén, medio tapada por las zarzas, con un escalón gastado.",
+   "A squat stone porch sunk in the turf, its carving worn to faces without features.": "Un pórtico bajo de piedra hundido en el pasto, con caras labradas a las que ya no les quedan rasgos.",
+   "A square timbered hole in the hillside, with rails that run in and stop being shiny.": "Un hueco cuadrado y apuntalado en la ladera, con unos rieles que entran y dejan de brillar.",
+   "The top of a stepped temple, with trees rooted in its stairs and a black doorway between two carved posts.": "La punta de un templo escalonado, con árboles enraizados en la escalinata y una entrada negra entre dos postes labrados.",
+   "A small brick front in a grassed bank, with a date over the door and no handle on it.": "Una fachadita de ladrillo en un terraplén con pasto, con una fecha sobre la puerta y ninguna manija.",
+   "A ship's hull the size of a street, nose down in the ground, with one hatch at walking height.": "El casco de una nave del tamaño de una calle, clavado de punta en el suelo, con una escotilla a la altura de quien camina."
+  }
+ }
+}

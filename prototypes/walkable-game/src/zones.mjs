@@ -9,7 +9,7 @@ import { headsOf, mates, packUp, unpack } from "./party.mjs";
 
 export const HOME_ZONE = "home";
 /** Everything in the state of a story that belongs to the place the player is in, and stays there. The rest goes with the player. */
-const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung"];
+const STAYS = ["seed", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung", "undelved"];
 /** How long a place is brought up to date for, at most: whatever happened longer ago has settled. */
 const MOST_MISSED = 3 * DAY;
 /** How many places there are to go to, how much each way of paying asks, and how likely something happens on the way, by the violence dial. */

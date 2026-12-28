@@ -1,5 +1,7 @@
 {
- "texts": { "night": {
+ "texts": { "things": {
+  "A split of pine as long as a forearm, its thick end black and sticky with pitch. It smells of smoke and sap, and gives more light than its size would suggest.": "Una raja de pino del largo de un antebrazo, con la punta gruesa negra y pegajosa de brea. Huele a humo y a savia, y alumbra más de lo que uno pensaría por su tamaño."
+ }, "night": {
   "The sky is black and clear, and full of stars.": "El cielo está negro y despejado, lleno de estrellas.",
   "The cold comes straight down, and every sound carries.": "El frío cae a plomo y cualquier ruido llega lejos.",
   "A pale moon stands behind thin cloud, with a ring round it.": "Una luna pálida asoma tras una nube delgada, con un cerco alrededor.",
@@ -18,6 +20,7 @@
   "The wind gets up, and what it brings can be heard and not seen.": "Se levanta el viento, y lo que trae se oye pero no se ve."
  } },
  "names": {
+  "pitch-pine torch": "una antorcha de ocote",
   "tree": "un árbol", "trees": "unos árboles", "thicket": "un matorral", "thickets": "unos matorrales", "rock": "una roca", "rocks": "unas rocas",
   "walled yard": "un patio con muros", "door key": "una llave de puerta", "sealed letter": "una carta sellada", "a sealed letter for {to}": "una carta sellada para {to}",
   "the concealed mouth of a tunnel": "una boca de túnel oculta", "a concealed door, behind which runs a {way}": "una puerta oculta que da a {way}",

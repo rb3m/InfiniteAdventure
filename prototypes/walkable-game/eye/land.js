@@ -1,6 +1,7 @@
 // The ground, creek, roads and buildings, one hex at a time as the player comes near.
 import * as THREE from "three";
 import { Batch } from "/lib/build.js";
+import { entrance } from "./delves.js";
 import { house, marks, tint, yawOf } from "./houses.js";
 import { drifts, panels, plates } from "./hull.js";
 import { random } from "./random.js";
@@ -141,7 +142,7 @@ export class Land {
     const height = (x, z) => this.height(x, z);
 
     const batch = new Batch((name) => this.surface(name));
-    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
+    for (const b of hex.buildings) { batch.at(b.at[0], height(...b.at), b.at[1], yawOf(b.dir)); if (b.form) { entrance(batch, b, random(b.id)); continue; } house(batch, b, this.look.buildings[b.kind] ?? Object.values(this.look.buildings)[0], random(b.id)); if ((this.look.buildings[b.kind]?.chimneys ?? 0) > 0) this.smoke.push(b); }
     for (const y of hex.yards) this.#yard(batch, y);
     for (const p of hex.places) for (const h of p.holds) { batch.at(h.at[0], height(...h.at), h.at[1], random(h.kind, h.at[0]).between(0, 3)); thing(batch, h.kind, h.r * 2, h.r * 1.6, random(h.kind, h.at[1])); }
     if (isAfloat) this.#deck(hex, batch); else if (hex.walls) this.#halls(hex, batch);

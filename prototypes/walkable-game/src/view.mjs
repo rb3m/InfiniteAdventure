@@ -1,13 +1,15 @@
 // What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
+import { hasLight, isDaylit } from "./delve.mjs";
 import { far, worldOf } from "./ground.mjs";
 import { centre } from "../../walkable-tests/world/src/sketch.js";
 import { beside, hexOf, isHexName, reachOf } from "./wild.mjs";
 import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } from "./fight.mjs";
 import { figureOf, SHADE } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
-import { clock, isInReach, scene, strangerWords, sunOf, WOUNDS } from "./scene.mjs";
+import { clock, isInReach, scene, strangerWords, WOUNDS } from "./scene.mjs";
+import { sunOf } from "./sky.mjs";
 import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trade.mjs";
 import { makingView, ordersView } from "./making.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
@@ -41,11 +43,11 @@ export function region(g, hasTrail = true) {
 function around(g) {
   const { S, ground } = g, at = g.spot(), isNear = (p) => far(p, at) < AROUND, near = ground.around(at), hexes = ground.hexesAround(at);
   // Houses far from the first region are only on the map while they are near, or once the player has been to them.
-  const wild = new Map([...near.buildings.filter((b) => b.isWild), ...S.been.filter((id) => !ground.byId.has(id)).map((id) => ground.building(id))].map((b) => [b.id, b])), all = [...ground.buildings, ...wild.values()];
+  const wild = new Map([...near.buildings.filter((b) => b.isWild), ...ground.delves, ...S.been.filter((id) => !ground.byId.has(id)).map((id) => ground.building(id))].map((b) => [b.id, b])), all = [...ground.buildings, ...wild.values()];
   return {
     buildings: all.filter((b) => S.seen.buildings.includes(b.id) || S.known.places.includes(b.id)).map((b) => {
       const noticed = S.marks.filter((m) => m.building === b.id && !m.room && m.noticed).map((m) => m.text);
-      return { id: b.id, kind: ground.nameOf(b), isNotable: (b.isWild ? Boolean(b.town) && S.been.includes(b.id) : ground.ofKind(b.kind).length === 1) || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
+      return { id: b.id, kind: ground.nameOf(b), isNotable: (b.isDelve ? S.been.includes(b.id) : b.isWild ? Boolean(b.town) && S.been.includes(b.id) : ground.ofKind(b.kind).length === 1) || noticed.length > 0, corners: corners(b).map(round), door: round(worldOf(b, [b.front.x, 0])), at: round(b.at), marks: noticed, isVisited: S.been.includes(b.id), minutes: ground.minutes(at, ground.door(b)) };
     }),
     places: near.places.filter((p) => S.seen.places.includes(p.id)).map((p) => ({ kind: p.kind, corners: corners(p).map(round), at: round(p.at), holds: p.holds.map((h) => ({ kind: h.kind, at: round(h.at), r: h.r })) })),
     yards: near.yards.filter((y) => S.seen.buildings.includes(y.id.split("/")[0])).map((y) => ({ corners: corners(y).map(round) })),
@@ -59,11 +61,23 @@ function inside(g) {
   const { S, ground } = g;
   if (!S.node.room) return null;
   const b = ground.building(S.node.room), here = ground.room(S.node.room), rooms = ground.rooms(b).filter((r) => r.floor === here.floor && S.seen.rooms.includes(r.id)), ids = rooms.map((r) => r.id);
+  if (here.isDug) return mazeOf(g, b, here, rooms, ids);
   return {
     kind: b.kind, w: b.w, d: b.d, floor: { g: "Ground floor", u: "Upstairs", c: "Cellar" }[here.floor],
     rooms: rooms.map((r) => ({ kind: r.kind, isHere: r.id === here.id, rect: r.rect, furniture: r.furniture.map(({ kind, x, y, w, d }) => ({ kind, x, y, w, d })) })),
     doors: ground.links(b).filter((l) => l.at && l.floor === here.floor && l.ends.some((e) => ids.includes(e)) && (l.cls !== "concealed door" || S.found.includes(l.id))).map((l) => ({ kind: l.kind, at: l.at, upright: Boolean(l.upright) })),
     stairs: ground.links(b).filter((l) => l.cls === "stair" && l.ends.some((e) => ids.includes(e))).map((l) => ({ kind: l.kind, rect: l.rect })),
+  };
+}
+
+/** One level of a dungeon as far as it is known, measured from the corner of what has been seen of it. */
+function mazeOf({ ground, S }, b, here, rooms, ids) {
+  const x0 = Math.min(...rooms.map((r) => r.rect.x)), y0 = Math.min(...rooms.map((r) => r.rect.y)), moved = (r) => ({ ...r, x: r.x - x0, y: r.y - y0 }), links = ground.links(b), sum = (list) => Math.max(...list);
+  return {
+    kind: b.kind, w: sum(rooms.map((r) => r.rect.x + r.rect.w)) - x0, d: sum(rooms.map((r) => r.rect.y + r.rect.d)) - y0, floor: `Level ${here.level}`,
+    rooms: rooms.map((r) => ({ kind: r.kind, isHere: r.id === here.id, rect: moved(r.rect), furniture: r.furniture.map(({ kind, x, y, w, d }) => moved({ kind, x, y, w, d })) })),
+    doors: links.filter((l) => l.at && l.floor === here.floor && l.ends.some((e) => ids.includes(e))).map((l) => ({ kind: l.kind, at: [l.at[0] - x0, l.at[1] - y0], upright: Boolean(l.upright) })),
+    stairs: links.filter((l) => l.cls === "stair" && l.ends.some((e) => ids.includes(e))).map((l) => ({ kind: l.kind, rect: moved(l.rect) })),
   };
 }
 
@@ -113,7 +127,7 @@ export function view(g) {
     seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds],
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
-    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
+    things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
     self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g),
@@ -134,7 +148,7 @@ export function land(g, id) {
   return {
     id, kind: hex.kind, centre: hex.centre, neighbours: beside(id).map((x) => ground.plan(x)).map((h) => ({ centre: h.centre, kind: h.kind })),
     pool: hex.pool ? { at: hex.pool.at, level: hex.pool.level, reach: reachOf(hex.pool) } : null, isShore: isWild && !ground.closed && sheet.h.some((h) => h < 40),
-    buildings: built.buildings.map((b) => ({ id: b.id, kind: b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: b.front.kind }, back: b.back ? { x: b.back.x } : null })),
+    buildings: [...built.buildings, ...(built.delves ?? [])].map((b) => ({ ...(b.isDelve ? { form: b.form, walls: b.sort.walls, isOpen: Boolean(b.sort.isOpen) } : {}), id: b.id, kind: b.kind, at: b.at, dir: b.dir, w: b.w, d: b.d, upper: Boolean(b.upper), front: { x: b.front.x, kind: b.front.kind }, back: b.back ? { x: b.back.x } : null })),
     yards: built.yards.map(({ at, dir, w, d, gate }) => ({ at, dir, w, d, gate })),
     places: built.places.map((p) => ({ kind: p.kind, at: p.at, dir: p.dir, w: p.w, d: p.d, holds: p.holds.map(({ kind, at, r }) => ({ kind, at, r })) })),
     scatter: built.scatter.map((x) => [x.kind[0] === "t" && x.kind[1] === "r" ? 0 : x.kind[0] === "t" ? 1 : 2, ...round(x.at), x.r]),
@@ -172,10 +186,10 @@ function room(g, s) {
   if (!s.room) return null;
   const { room: r, building: b } = s, links = g.ground.links(b);
   return {
-    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, rect: r.rect, w: b.w, d: b.d, dir: b.dir,
+    id: r.id, kind: r.kind, building: b.kind, floor: r.floor, ...(r.isDug ? { dug: { ...b.sort.walls, isLit: isDaylit(g, r), isMouth: r.isLit, isGreat: r.isGreat } } : {}), rect: r.rect, w: b.w, d: b.d, dir: b.dir,
     furniture: g.holding.inRoom(r.id).map((p, i) => { const { kind, x, y, w, d } = r.furniture[i]; return { kind, x, y, w, d, piece: p.id, look: g.looking(p.id), ...(p.rule ? { box: { ...boxView(g, p), ...(isLocked(g, p) && canPick(g, s, p.id) ? { canPick: true } : {}) } } : {}) }; }),
     base: { piece: `${r.id}#${FLOOR}`, look: g.looking(`${r.id}#${FLOOR}`) },
-    ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, ...(t.state === "locked" && canPick(g, s, t.link.id) ? { canPick: true } : {}), where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
+    ways: s.ways.map((x) => { const t = s.ids[x.id], l = links.find((q) => q.id === t.link.id); return { id: x.id, link: t.link.id, kind: t.kind, cls: t.link.cls, state: t.state, ...(t.link.isGap ? { isGap: true } : {}), ...(t.state === "locked" && canPick(g, s, t.link.id) ? { canPick: true } : {}), where: t.where, to: l.ends.some((e) => e.startsWith("ground:")) ? "outside" : null, isFront: l.id.endsWith("/front"), at: l.at ?? null, upright: Boolean(l.upright), rect: l.rect ?? null }; }),
   };
 }
 

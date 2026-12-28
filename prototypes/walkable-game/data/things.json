@@ -6391,6 +6391,68 @@
    },
    "look": "Squat and thick, with a salt glaze as pitted as orange peel. It sits well in the hand and keeps its cold a long time, and the foot is left bare, rough and pale where it stood in the kiln."
   },
+  "pitch-pine torch": {
+   "recipe": {
+    "stuff": "wood",
+    "colour": "#8a5f38",
+    "stain": "#2a1c12",
+    "wear": 0.4,
+    "parts": [
+     {
+      "op": "rod",
+      "path": [
+       [
+        0,
+        1.4,
+        0
+       ],
+       [
+        14,
+        1.4,
+        0
+       ],
+       [
+        30,
+        1.4,
+        0
+       ]
+      ],
+      "thick": [
+       1,
+       1.1,
+       1.4
+      ]
+     },
+     {
+      "op": "rod",
+      "path": [
+       [
+        28,
+        1.4,
+        0
+       ],
+       [
+        34,
+        1.4,
+        0
+       ],
+       [
+        39,
+        1.4,
+        0
+       ]
+      ],
+      "thick": [
+       2,
+       2.4,
+       1.6
+      ],
+      "colour": "#3a2416"
+     }
+    ]
+   },
+   "look": "A split of pine as long as a forearm, its thick end black and sticky with pitch. It smells of smoke and sap, and gives more light than its size would suggest."
+  },
   "beeswax candle": {
    "recipe": {
     "stuff": "wax",

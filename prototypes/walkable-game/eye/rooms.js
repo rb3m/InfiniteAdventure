@@ -1,6 +1,7 @@
 // The room the player is in. Drawn by itself, in the building's own axes: x along the front, z inwards.
 import * as THREE from "three";
 import { Batch } from "/lib/build.js";
+import { pillars, props, rough } from "./delves.js";
 import { tint } from "./houses.js";
 import { random } from "./random.js";
 import { thing } from "./things.js";
@@ -13,14 +14,15 @@ export class Room {
 
   /** Where the sun never rises, lamps are lit in every room for as long as people are up, and the game master is told so. */
   build(r, isDark, isLamplit = false) {
-    this.clear(); this.isPlain = this.look.buildings[r.building]?.door === "plain";
-    const { rect } = r, style = this.look.buildings[r.building], isCellar = r.floor === "c", b = new Batch((n) => this.land.surface(n)), wall = isCellar ? ["ashlar", tint("#8f897c", 1.1)] : [style.wall, tint(style.wallTint, 1.3)], rng = random(r.id), cx = rect.x + rect.w / 2, cz = rect.y + rect.d / 2, lights = [];
+    this.clear(); this.isRough = Boolean(r.dug?.isRough && !r.dug.hasProps); this.isPlain = this.look.buildings[r.building]?.door === "plain";
+    const { rect, dug } = r, style = dug ?? this.look.buildings[r.building], isCellar = r.floor === "c", high = dug?.high ?? HIGH, b = new Batch((n) => this.land.surface(n)), wall = isCellar ? ["ashlar", tint("#8f897c", 1.1)] : [style.wall, tint(style.wallTint, 1.3)], rng = random(r.id), cx = rect.x + rect.w / 2, cz = rect.y + rect.d / 2, lights = [];
     b.at(cx, 0, cz);
-    const beam = /metal|plastic|iron/.test(style.wall) ? "metal" : "timber", floor = isCellar ? "cobble" : r.floor === "u" ? beam : style.floor;
-    b.box(floor, rect.w, 0.1, rect.d, { y: -0.05, tint: tint("#ffffff", floor === "timber" ? 1.5 : 1.35) }).box(isCellar ? "ashlar" : beam, rect.w, 0.08, rect.d, { y: HIGH + 0.04, tint: tint("#d8c8ac") });
-    for (const s of [-1, 1]) b.box(wall[0], rect.w + 0.3, HIGH, 0.15, { y: HIGH / 2, z: s * (rect.d / 2 + 0.075), tint: wall[1] }).box(wall[0], 0.15, HIGH, rect.d, { x: s * (rect.w / 2 + 0.075), y: HIGH / 2, tint: wall[1] });
+    const beam = /metal|plastic|iron/.test(style.wall) ? "metal" : "timber", floor = isCellar ? "cobble" : r.floor === "u" ? beam : style.floor, pave = dug ? tint(dug.floorTint, 1.2) : tint("#ffffff", floor === "timber" ? 1.5 : 1.35);
+    b.box(floor, rect.w, 0.1, rect.d, { y: -0.05, tint: pave }).box(dug ? dug.roof : isCellar ? "ashlar" : beam, rect.w, 0.08, rect.d, { y: high + 0.04, tint: dug ? tint(dug.roofTint, 1.1) : tint("#d8c8ac") });
+    for (const s of [-1, 1]) b.box(wall[0], rect.w + 0.3, high, 0.15, { y: high / 2, z: s * (rect.d / 2 + 0.075), tint: wall[1] }).box(wall[0], 0.15, high, rect.d, { x: s * (rect.w / 2 + 0.075), y: high / 2, tint: wall[1] });
     const isWide = rect.w >= rect.d, span = isWide ? rect.w : rect.d;
-    if (!isCellar) for (let t = -span / 2 + 0.8; t < span / 2; t += 1.5) b.box(beam, isWide ? 0.17 : rect.w, 0.17, isWide ? rect.d : 0.17, { x: isWide ? t : 0, y: HIGH - 0.09, z: isWide ? 0 : t, tint: beam === "metal" ? tint("#7d8488") : OAK });
+    if (dug) { b.at(0, 0, 0); if (dug.isRough) rough(b, r, high, rng); if (dug.hasProps) props(b, r, high); b.at(cx, 0, cz); }
+    if (!isCellar && !dug) for (let t = -span / 2 + 0.8; t < span / 2; t += 1.5) b.box(beam, isWide ? 0.17 : rect.w, 0.17, isWide ? rect.d : 0.17, { x: isWide ? t : 0, y: HIGH - 0.09, z: isWide ? 0 : t, tint: beam === "metal" ? tint("#7d8488") : OAK });
     this.boxes = []; this.ways = [];
     for (const f of r.furniture) {
       const x = f.x + f.w / 2, z = f.y + f.d / 2, own = [];
@@ -31,13 +33,16 @@ export class Room {
       if (!/hanging|rope|floorboards|rack/.test(f.kind)) this.boxes.push([f.x - 0.2, f.y - 0.2, f.x + f.w + 0.2, f.y + f.d + 0.2]);
     }
     for (const w of r.ways) this.#way(b, w, rect, rng);
-    if (!isCellar && style.windows !== "none") this.#windows(b, r, rect);
+    if (dug?.isGreat && !dug.isRough) { b.at(0, 0, 0); this.boxes.push(...pillars(b, r, high)); }
+    if (!isCellar && !dug && style.windows !== "none") this.#windows(b, r, rect);
     this.group = new THREE.Group(); this.group.add(...b.meshes()); this.scene.add(this.group);
     // No candle is added to a dark room: the game master would not know of it. The player has a lantern.
-    this.fires = lights; this.isLit = !isDark && !isCellar;
+    this.fires = lights; this.isLit = !isDark && !isCellar && !dug;
     lights.forEach((l) => { const f = new THREE.Mesh(new THREE.ConeGeometry(l.power > 4 ? 0.13 : 0.025, l.power > 4 ? 0.38 : 0.08, 7), FLAME); f.position.set(l.x, l.y, l.z); this.group.add(f); l.fire = f; });
     this.lamps.forEach((l, i) => { const f = lights[i]; l.userData.power = f ? f.power * 1.05 : 0; if (f) l.position.set(f.x, f.y + 0.25, f.z + 0.12); });
     const isLampy = isLamplit && !isCellar; this.fill.intensity = this.isLit ? 2.6 : isLampy ? 1.7 : 0.55; this.fill.color.set(this.isLit ? "#e4e8e6" : isLampy ? "#ffd9a4" : "#8090b0");
+    // Under the ground there is only what comes in by the entrance.
+    if (dug) { this.fill.intensity = dug.isLit ? 1.5 : dug.isMouth ? 0.35 : 0.14; this.fill.color.set(dug.isLit ? "#d5dde0" : "#8090b0"); }
     this.rect = rect;
   }
 
@@ -47,13 +52,13 @@ export class Room {
     b.at(x, 0, z, ry);
     if (/curtain/.test(w.kind)) for (let i = 0; i < 9; i++) b.tube("cloth", 0.07, 0.08, 1.95, { x: -0.44 + i * 0.11, y: 0.98, z: 0.07, sides: 8, tint: tint("#7a4038", 1.5) });
     else {
-      b.box("soot", 0.98, 1.95, 0.02, { y: 0.98, z: 0.012 });
-      if (isOpen) b.box("timber", 0.06, 1.93, 0.92, { x: -0.48, y: 0.97, z: 0.46, tint: tint("#a07a50", 1.25) });
+      b.box(w.isGap && w.isFront ? "daylight" : "soot", w.isGap ? 1.3 : 0.98, w.isGap ? 2.15 : 1.95, 0.02, { y: w.isGap ? 1.08 : 0.98, z: 0.012 });
+      if (w.isGap) { this.ways.push({ ...w, x: x + inX * 0.1, z: z + inZ * 0.1, stand: [x + inX * 0.95, z + inZ * 0.95], yaw: ry + PI }); if (this.isRough) return; } else if (isOpen) b.box("timber", 0.06, 1.93, 0.92, { x: -0.48, y: 0.97, z: 0.46, tint: tint("#a07a50", 1.25) });
       else { b.box("timber", 0.98, 1.95, 0.07, { y: 0.98, z: 0.045, tint: tint(w.cls === "tunnel" ? "#6b6458" : "#a07a50", 1.25) }); if (!this.isPlain) for (const y of [0.42, 1.52]) b.box("iron", 0.8, 0.07, 0.09, { y, z: 0.05, tint: tint("#fff", 1.4) }); if (!this.isPlain) b.ball("iron", 0.04, { x: 0.36, y: 1, z: 0.12, tint: tint("#fff", 1.4) }); if (w.state === "locked") b.box(this.isPlain ? "copper" : "iron", 0.16, 0.2, 0.05, { x: 0.36, y: 0.88, z: 0.1, tint: tint("#d8b060", 1.6) }); }
     }
     for (const dx of [-0.57, 0.57]) b.box("timber", 0.15, 2.05, 0.13, { x: dx, y: 1.02, z: 0.05, tint: OAK });
     b.box("timber", 1.3, 0.16, 0.13, { y: 2.08, z: 0.05, tint: OAK });
-    this.ways.push({ ...w, x: x + inX * 0.1, z: z + inZ * 0.1, stand: [x + inX * 0.95, z + inZ * 0.95], yaw: ry + PI });
+    if (!w.isGap) this.ways.push({ ...w, x: x + inX * 0.1, z: z + inZ * 0.1, stand: [x + inX * 0.95, z + inZ * 0.95], yaw: ry + PI });
   }
 
   #stair(b, w, rect) {

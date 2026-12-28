@@ -10,6 +10,7 @@ import { toldIn } from "./tongues.mjs";
 import { askTwice, bareOf, factionsFrom, isLine, isObject, MOST_FACTIONS, wordsOf } from "./sides.mjs";
 import { LANGUAGE } from "./master.mjs";
 import { DEFAULT, storyWords, TELLS } from "./words.mjs";
+import { USUAL } from "./delve.mjs";
 import { wideOf } from "./trek.mjs";
 import { passagesOf } from "./zones.mjs";
 import { compose, kit, kitNames, mixFaults, nameless, PARTS } from "./kits.mjs";
@@ -43,6 +44,8 @@ export function draftOf(asked = {}) {
     begins: BEGINS.includes(a.begins) ? a.begins : "road", hasTies: a.hasTies === true,
     /** Whether there are passages to other places, or this one is the whole world. */
     hasPassages: a.hasPassages !== false,
+    /** How many dungeons there are, from none to one by every town. */
+    delves: Number.isInteger(a.delves) && a.delves >= 0 && a.delves <= 10 ? a.delves : USUAL,
     /** Whether the sun rises and sets, never rises or never sets; null is as the player's own words have it. */
     sun: SUNS.includes(a.sun) ? a.sun : null,
   };
@@ -171,7 +174,7 @@ export function finished(made, d, bare, told, you, seed) {
   const taken = new Set(people.map((p) => p.name.toLowerCase())), spares = [1, 2, 3, 4, 5].map((n) => say(`self.spare-${n}`, { name: player })), spare = spares.find((n) => !taken.has(n.toLowerCase())) ?? spares.at(-1), other = (n) => (n.toLowerCase() === player.toLowerCase() ? spare : n);
   return {
     // There is only one of whatever is lost, so nobody comes upon another.
-    ...parts, recipe: { ...recipe, hidden: recipe.hidden.filter((h) => bareOf(h.kind) !== lost), region: { ...recipe.region, name: names.region ?? recipe.region.name, sentence: premise ?? recipe.region.sentence, creek: { ...recipe.region.creek, name: names.creek ?? recipe.region.creek.name }, beyond: beyond ?? recipe.region.beyond }, kinds: { ...kinds, town: name("town", names.town), farmland: name("farmland", names.farmland), forest: name("forest", names.woods), heath: name("heath", names.wild) } },
+    ...parts, recipe: { ...recipe, hidden: recipe.hidden.filter((h) => bareOf(h.kind) !== lost), region: { ...recipe.region, ...(recipe.region.closed ? {} : { delves: d.delves }), name: names.region ?? recipe.region.name, sentence: premise ?? recipe.region.sentence, creek: { ...recipe.region.creek, name: names.creek ?? recipe.region.creek.name }, beyond: beyond ?? recipe.region.beyond }, kinds: { ...kinds, town: name("town", names.town), farmland: name("farmland", names.farmland), forest: name("forest", names.woods), heath: name("heath", names.wild) } },
     story: { ...(d.dials.violence ? story : calm), title: names.title ?? story.title, called: you?.called ?? story.called, tone: toneOf(d), ease: HARDNESS[d.hardness], ...(great ? { great } : {}) },
     life: { ...life, player: { name: player, who, looks: d.you.looks || undefined, carries: you?.carries ?? life.player.carries, ties: d.hasTies, begins: d.begins } },
     trade: { ...trade, coin: { ...trade.coin, start: Math.round((trade.coin.start ?? 0) * (you?.money ?? 1)) } },

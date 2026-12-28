@@ -187,7 +187,7 @@ export function part(g, name, how = "part") {
   const { S } = g, c = alongOf(S, name), one = S.people[name]; if (!c) return;
   const node = structuredClone(c.waits?.node ?? S.node); S.along = S.along.filter((x) => x !== c);
   S.dealings.push({ who: name, min: S.min, text: { part: "they and the player parted ways", left: "the player went off and left them waiting", had: "they had enough of the player, and left", turned: "they turned on the player", dead: "" }[how] || "they and the player parted ways" });
-  if (c.isBeast) one.post = { node: node.at ? node : { at: g.ground.settle(g.spot()) }, until: Number.MAX_SAFE_INTEGER };
+  if (c.isBeast) { const b = node.at ? null : g.ground.building(node.room ?? node.yard); one.post = { node: node.at ? node : { at: g.ground.settle(b ? g.ground.door(b) : g.spot()) }, until: Number.MAX_SAFE_INTEGER }; } // It comes out by itself, where it was, and not where the player is.
   else one.post = { node, until: S.min + (how === "part" ? 10 : how === "turned" ? HOUR : 2) };
   if (c.from === g.bound || !S.away?.[c.from] || c.isBeast) return;
   const { hurt, healsAt, feel, disarmed } = one, there = S.away[c.from], theirs = there.people[name];

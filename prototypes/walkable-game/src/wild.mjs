@@ -38,7 +38,7 @@ export function unique(list, [i, j], n = 1) {
 }
 
 /** Keeps the last few things worked out, by name. Whatever is dropped comes out the same when it is asked for again. */
-class Memo {
+export class Memo {
   constructor(most) { Object.assign(this, { most, map: new Map() }); }
   get(key, make) {
     if (this.map.has(key)) return this.map.get(key);

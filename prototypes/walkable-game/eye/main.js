@@ -97,7 +97,7 @@ async function act(path, body = {}, { isTold = false, link = null, isTrip = fals
 const placeOf = (s) => s.room?.id ?? (s.yard ? `yard${s.yard.at}` : "out");
 async function through(change) {
   $("#black").classList.add("on"); await new Promise((d) => setTimeout(d, 230));
-  try { crumbs = []; await change(); toldAt = [me.x, me.z]; await land.load(state.hexes, me.x, me.z); settle(); } finally { $("#black").classList.remove("on"); }
+  try { crumbs = []; await change(); toldAt = [me.x, me.z]; if (!state.room) { await land.load(state.hexes, me.x, me.z); settle(); } } finally { $("#black").classList.remove("on"); }
 }
 
 // --- Showing what the server says ---
@@ -221,7 +221,8 @@ function layOut() {
 }
 
 /** Things lying about may have been put down before the ground under them had come. */
-function settle() { if (!state.room) for (const { mesh } of lying) mesh.position.y = land.height(mesh.position.x, mesh.position.z) + 0.01; }
+/** Once land has come, what lies on it is put on it, and what stands in the way is known. */
+function settle() { if (!state.room) land.gather(me.x, me.z); if (!state.room) for (const { mesh } of lying) mesh.position.y = land.height(mesh.position.x, mesh.position.z) + 0.01; }
 
 /** Puts the player where the server says, just inside the way they came by. */
 function arrive(isFromInside = false) { settleHere(isFromInside); wake = []; isFreshHere = true; }
@@ -812,8 +813,8 @@ function frame(now) {
   if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open && !selfSheet.open) move(dt);
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
-  const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDim = isIn ? state.room.floor === "c" || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
-  lantern[isIn ? 1 : 0].intensity = (isDim && state.carried.some((c) => /lantern/.test(c))) || (!isIn && look.closed?.isUnlit) ? 6 * (0.92 + 0.08 * Math.sin(time * 11)) : 0; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
+  const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDug = isIn && Boolean(state.room.dug), isDim = isIn ? state.room.floor === "c" || isDug || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
+  lantern[isIn ? 1 : 0].intensity = (isDim && state.hasLight) || (!isIn && look.closed?.isUnlit) ? (isDug ? 26 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].distance = isDug ? (state.hasLight ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
   else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); }
   leadOn((isIn ? folk.in : folk.out).people); (isIn ? folk.in : folk.out).update(time, dt, camera.position);

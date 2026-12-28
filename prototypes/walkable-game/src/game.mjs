@@ -14,6 +14,8 @@ import { DEFAULT, Message, message, readingOf, storyWords } from "./words.mjs";
 import { faced, lookAhead, stopOnTheWay, tend, appear } from "./road.mjs";
 import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
+import { delvesOf, isBlind } from "./delve.mjs";
+import { beside } from "./wild.mjs";
 import { Routes } from "./routes.mjs";
 import { animalsOf, buyAnimal, helpInFight, isAlong, join, MOST, newParty, saidSo, stockTowns, tell, tendParty } from "./party.mjs";
 import { crossingHere, fit, rescue, setOut, stock, trekOn, WIDE, wideParts } from "./trek.mjs";
@@ -38,6 +40,12 @@ function whereTo({ ground }, begins, inn) {
   if (begins !== "nowhere") return ground.world.sketch.start.at;
   const gap = (h) => Math.min(...ground.buildings.map((b) => far(b.at, h.centre)));
   return ground.hexes.filter((h) => h.kind !== "town").reduce((a, b) => (gap(b) > gap(a) ? b : a)).centre;
+}
+
+/** An older save says nothing of dungeons. There are none in the country the player knew by then, nor beside it, and it is the same in every turn that can be taken back. */
+function spareKnown(now, one) {
+  const of = (zone) => (zoneOf(now) === zone ? now : now.away?.[zone])?.wandered ?? [], known = (zone) => [...new Set(of(zone).flatMap((id) => [id, ...beside(id)]))];
+  one.undelved ??= known(zoneOf(one)); for (const [zone, left] of Object.entries(one.away ?? {})) left.undelved ??= known(zone);
 }
 
 export class Game {
@@ -66,6 +74,7 @@ export class Game {
     /** What was paid and taken this turn, in words. */
     this.receipts = [];
     this.bind(HOME_ZONE);
+    if (S) for (const one of [S, ...this.past]) spareKnown(S, one);
     for (const one of [S, ...this.past]) if (one) { this.bind(zoneOf(one)); this.renew(one); }
     this.S = S ?? this.begin();
     // An older save may stand just past the edge of the land.
@@ -74,7 +83,7 @@ export class Game {
 
   /** The state of the story. Whichever place it stands in is the one that everything else here speaks of. */
   get S() { return this.state; }
-  set S(state) { this.state = state; if (state) this.bind(zoneOf(state)); }
+  set S(state) { this.state = state; if (!state) return; this.bind(zoneOf(state)); if (state.undelved) this.ground.spare(state.undelved); }
 
   /** Makes another place known. Its land is built when somebody first gets there. */
   addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content, seed, towns, isOld, built: null }); }
@@ -98,6 +107,9 @@ export class Game {
     out.animals = content.recipe.region.isWide ? null : animalsOf(content.made ? content.made.mix?.houses ?? content.made.kit : "old-country", content.language?.code);
     // Whatever the player brings from the first place keeps its name.
     if (out.language && id !== HOME_ZONE) out.language = { ...out.language, names: { ...this.homeNames, ...out.language.names } };
+    const delves = delvesOf(content.made ? content.made.mix?.land ?? content.made.kit : "old-country", content.language?.code);
+    if (out.language && delves) out.language = { ...out.language, names: { ...delves.names, ...out.language.names } };
+    out.lantern = delves?.light ?? null;
     /** What code tells in the story, in the language the world was made in. It never changes; the language of the page is another matter. */
     out.say = storyWords(out.language?.code ?? DEFAULT);
     /** Things go by fixed English names. These give what they are called in the story: with an article to be bent, or as it is shown. */
@@ -105,7 +117,7 @@ export class Game {
     out.named = full; out.shown = shown;
     /** What the words of the story mean, by the rules of its language. */
     out.reads = readingOf(out.say.code);
-    out.ground = new Ground(out.recipe, seed, { ...out.wild, houses: out.folk?.houses }, isOld ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]));
+    out.ground = new Ground(out.recipe, seed, { ...out.wild, houses: out.folk?.houses }, isOld ? null : new Set([...(data?.people.flatMap((p) => [p.home, p.work]) ?? []), ...(data?.factions.map((f) => f.target) ?? [])]), delves);
     /** The people and factions the world was written with: those of the first town and the land round it. If nobody wrote any, plain folk. */
     out.first = data ?? { people: out.folk ? plainFirst(out, out.ground, seed) : [], factions: [] };
     out.ground.routes = new Routes(out.ground);
@@ -166,7 +178,7 @@ export class Game {
       carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(first, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life), rules: 2, casts: [], sent: null, lastSeen: null, names: {},
       seen: { buildings: [], rooms: [], places: [] }, known: { people: first.people.map((p) => p.name).filter((n) => life.player.who.includes(n)), factions: [], wishes: [], members: [], hearts: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
-      events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [],
+      events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [],
     };
     countUp(this, this.S); newSkills(this.S); newParty(this.S);
     // The factions were at it before the player came, so there is already something to walk into.
@@ -227,6 +239,8 @@ export class Game {
   /** What lies about in a place before anybody has touched it. */
   lyingAt(node, key) {
     const { S, ground, life } = this, out = node.yard ? [] : random(S.seed, "loose", key).shuffle(node.room ? life.loose.indoors : life.loose.outdoors).slice(0, 2);
+    // Somebody left a light at the way into every dungeon, or nobody without one could see it.
+    if (node.room && ground.building(node.room).isDelve && ground.room(node.room).isLit) out.push(this.lantern);
     if (node.room) for (const l of ground.links(ground.building(node.room))) if (l.lock?.key === node.room && !S.unlocked.includes(l.id)) out.push(keyFor(this, l));
     return out;
   }
@@ -650,6 +664,7 @@ export class Game {
       const { S } = this, room = S.node.room, minutes = this.looking(piece), known = room && (piece === `${room}#${FLOOR}` ? this.say("search.room") : this.holding.inRoom(room).find((p) => p.id === piece)?.kind);
       if (!known) throw new Refusal(room ? "no.not-here" : "no.search-outdoors");
       if (minutes === null) throw new Refusal("no.searched-out");
+      if (isBlind(this)) throw new Refusal("no.too-dark");
       const name = piece.endsWith(FLOOR) ? known : this.say.form("the", this.named(known)), looks = S.searched[piece] = (S.searched[piece] ?? 0) + 1, s = scene(this), hits = Object.keys(s.ids).filter((i) => s.ids[i].cls === "secret" && s.ids[i].at === piece && s.ids[i].hard <= looks);
       seenSearching(this, s, name);
       for (const id of hits) { s.ids[id].isFound = true; this.byHand(s, { do: "reveal", id }, "no.out-of-step"); }

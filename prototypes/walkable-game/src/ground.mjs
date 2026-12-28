@@ -5,7 +5,8 @@ import { CHANNEL, Deck, Hollow } from "./hollow.mjs";
 import { inside } from "../../walkable-tests/world/src/inside.js";
 import { World } from "../../walkable-tests/world/src/world.js";
 
-import { beside, hexOf, isHexName, reachOf, Wild } from "./wild.mjs";
+import { delveInside, Delves } from "./delve.mjs";
+import { beside, hexOf, isHexName, Memo, reachOf, Wild } from "./wild.mjs";
 
 const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
 export const bearing = ([x0, y0], [x1, y1]) => COMPASS[(Math.round(Math.atan2(y1 - y0, x1 - x0) / (Math.PI / 4)) + 8) % 8];
@@ -19,11 +20,11 @@ export const REACH = 6;
 const WINDING = 1.25, SIXTEEN = Array.from({ length: 16 }, (_, k) => [Math.cos((k * Math.PI) / 8), Math.sin((k * Math.PI) / 8)]);
 
 /** Beyond this the numbers themselves grow coarse. It is a walk of some weeks. */
-const WORLD = 2_000_000, NEARBY = 60, SHORE = 0.12;
+const WORLD = 2_000_000, KEPT = 90, NEARBY = 60, SHORE = 0.12;
 
 export class Ground {
-  /** `words` is what the world calls the land beyond its first region. */
-  constructor(recipe, seed, words = {}, spared = null) {
+  /** `words` is what the world calls the land beyond its first region, and `delves` what dungeons there are in such a land, if any. */
+  constructor(recipe, seed, words = {}, spared = null, delves = null) {
     this.recipe = recipe;
     this.world = new World(recipe, seed);
     /** What a closed place is like, or nothing for open land: { rough, ceiling, ... }. */
@@ -41,8 +42,12 @@ export class Ground {
     this.streams = this.world.sketch.creek;
     this.words = words;
     this.wild = new Wild(recipe, this.world.sketch, words, spared);
+    /** Dungeons, which are entered like houses but are none: whoever asks for `buildings` does not get them. */
+    this.under = new Delves(this, this.closed || recipe.region.isWide ? null : delves);
+    this.delves = this.under.home(); for (const b of this.delves) { const { built } = this.hexes.find((h) => h.id === b.id.split(":")[1]); Object.assign(built, this.#cleared(built, b)); }
+    this.delved = new Memo(KEPT);
     this.heights = new Heights(this);
-    this.byId = new Map(this.buildings.map((b) => [b.id, b]));
+    this.byId = new Map([...this.buildings, ...this.delves].map((b) => [b.id, b]));
     this.insides = new Map(); this.surroundings = new Map();
     // Where nobody lives there is neither road nor brook, and no way on but a day at a time.
     this.isWide = Boolean(recipe.region.isWide);
@@ -57,7 +62,13 @@ export class Ground {
   // so whatever is asked about a spot is asked of the hex it is in and those beside it, which are made when they are needed.
 
   /** One hex, by its name, wherever it is. */
-  hex(id) { return this.hexes.find((h) => h.id === id) ?? (isHexName(id) ? this.wild.hex(id) : null); }
+  hex(id) { return this.hexes.find((h) => h.id === id) ?? (isHexName(id) ? this.#wildHex(id) : null); }
+  /** A hex out there with its dungeon, if it has one, laid over what the wild makes of it. */
+  #wildHex(id) { return this.delved.get(id, () => { const hex = this.wild.hex(id), b = this.under.at(id); return { ...hex, built: { ...hex.built, ...this.#cleared(hex.built, b) } }; }); }
+  /** Nothing grows where an entrance is, or in the way to it. */
+  #cleared({ scatter }, b) { if (!b) return { delves: [] }; const door = this.door(b); return { delves: [b], scatter: scatter.filter((x) => toBox(b, x.at) > x.r + 2.5 && far(x.at, door) > x.r + 5) }; }
+  /** Hexes in which there is no dungeon, whatever the seed says: those the player knew before there were any. */
+  spare(list) { if (list.length === this.under.spared.size && list.every((x) => this.under.spared.has(x))) return; this.under.spare(list); this.delved = new Memo(KEPT); this.surroundings.clear(); this.insides.clear(); this.heights = new Heights(this); }
   /** What everybody agrees on about a hex, without building anything in it. */
   plan(id) { return this.hexes.find((h) => h.id === id) ?? this.wild.plan(id); }
   /** The hex a spot is in and the six beside it. */
@@ -66,9 +77,9 @@ export class Ground {
   around(p) {
     const id = hexOf(p).join(), known = this.surroundings.get(id);
     if (known) return known;
-    const ids = this.closed ? [] : [id, ...beside(id)], out = ids.filter((x) => !this.wild.isHome(x)), isMixed = out.length < ids.length, hexes = out.map((x) => this.wild.hex(x));
+    const ids = this.closed ? [] : [id, ...beside(id)], out = ids.filter((x) => !this.wild.isHome(x)), isMixed = out.length < ids.length, hexes = out.map((x) => this.#wildHex(x));
     const all = (what) => [...(isMixed ? this[what] : []), ...hexes.flatMap((h) => h.built[what])], streams = [...(isMixed ? this.streams : []), ...hexes.flatMap((h) => h.creek)];
-    const made = !out.length ? { ...this, plans: [] } : { buildings: all("buildings"), places: all("places"), yards: all("yards"), tunnels: all("tunnels"), ways: [...(isMixed ? this.ways : []), ...hexes.flatMap((h) => [...h.paths, ...h.built.tracks])], streams, creek: streams.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width }))), plans: hexes };
+    const made = !out.length ? { ...this, buildings: this.delves.length ? [...this.buildings, ...this.delves] : this.buildings, plans: [] } : { buildings: [...all("buildings"), ...all("delves")], places: all("places"), yards: all("yards"), tunnels: all("tunnels"), ways: [...(isMixed ? this.ways : []), ...hexes.flatMap((h) => [...h.paths, ...h.built.tracks])], streams, creek: streams.flatMap((c) => segments(c.points).map(([a, b]) => ({ a, b, width: c.width }))), plans: hexes };
     this.surroundings.set(id, made);
     if (this.surroundings.size > NEARBY) this.surroundings.delete(this.surroundings.keys().next().value);
     return made;
@@ -80,11 +91,11 @@ export class Ground {
     return { ...own, look: said?.look ?? own?.look ?? "Open water.", name: hex.kind === "town" ? this.wild.townName(hex.id) : said?.name ?? "the wild country" };
   }
 
-  building(id) { const own = id.split("/")[0], home = this.byId.get(own); if (home) return home; const at = own.split(":")[1] ?? ""; return isHexName(at) && !this.wild.isHome(at) ? this.wild.hex(at).built.buildings.find((b) => b.id === own) : undefined; }
+  building(id) { const own = id.split("/")[0], home = this.byId.get(own); if (home) return home; const at = own.split(":")[1] ?? ""; return isHexName(at) && !this.wild.isHome(at) ? [...this.#wildHex(at).built.buildings, ...this.#wildHex(at).built.delves].find((b) => b.id === own) : undefined; }
   /** Rooms and doors. Out in the wild they are worked out from the house itself, and the last few are kept. */
   insideOf(b) {
-    if (!b.isWild) return this.world.inside(b.id);
-    if (!this.insides.has(b.id)) { this.insides.set(b.id, inside(this.recipe, b.seed, b)); if (this.insides.size > NEARBY) this.insides.delete(this.insides.keys().next().value); }
+    if (!b.isWild && !b.isDelve) return this.world.inside(b.id);
+    if (!this.insides.has(b.id)) { this.insides.set(b.id, b.isDelve ? delveInside(b) : inside(this.recipe, b.seed, b)); if (this.insides.size > NEARBY) this.insides.delete(this.insides.keys().next().value); }
     return this.insides.get(b.id);
   }
   links(b) { return this.insideOf(b).links; }

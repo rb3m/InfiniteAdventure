@@ -6,7 +6,8 @@ import { castsOf, IN_TOWN } from "./casts.mjs";
 import { squareUp } from "./fight.mjs";
 import { far, PACE } from "./ground.mjs";
 import { isAlong, mates } from "./party.mjs";
-import { isDark, isLate, strangerWords } from "./scene.mjs";
+import { strangerWords } from "./scene.mjs";
+import { isDark, isLate } from "./sky.mjs";
 import { presentAt, whereIs } from "./people.mjs";
 
 const HOUR = 60;

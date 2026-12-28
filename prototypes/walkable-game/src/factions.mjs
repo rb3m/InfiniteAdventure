@@ -1,12 +1,13 @@
 // What factions do when nobody is asking. Code picks a move, rolls for it, and writes down what
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
+import { delvedIn } from "./delve.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
 import { mettleOf } from "./fight.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
 import { castsOf, folkNear } from "./casts.mjs";
 import { isAlong } from "./party.mjs";
-import { isDark, isLate } from "./scene.mjs";
+import { isDark, isLate } from "./sky.mjs";
 import { DAY, firstName, hourOf, presentAt, send, setOut, spotOf, stopThere, whereIs } from "./people.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
@@ -336,6 +337,8 @@ export function sendSomebody(g) {
   if (S.foe) return;
   // A visitor the player walked away from gives up.
   if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) passBy(g);
+  // Nobody goes looking for the player under the ground.
+  if (delvedIn(g)) return;
   const c = S.coming;
   if (c?.hushed) return followUp(g, c);
   if (!c && S.sent && onTheWay(g)) return;
