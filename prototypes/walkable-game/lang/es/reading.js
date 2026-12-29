@@ -67,3 +67,5 @@ export const LOVES_NOT = /\b(?:no|nunca|jamas)\s+(?:\w+\s+){0,2}(?:am[oa]\b|enam
 export const HEART = /\bam(?:o|a|ar)\b|enamor|quier|corazon|\bsient|carino|casar/;
 /** The player speaks to the game master, and to nobody in the story. */
 export const TO_MASTER = /^\s*¿?(?:(?:oye|ok|a ver|hola)\b[, ]*)?¿?(?:(?:game ?master|gm|master)\b(?! d(?:e|el)\b)|(?:dm|narradora?|director(?:a)? de juego)\b(?:\s*(?:[,:;.!?-]|$)|.*\?\s*$))/i;
+/** The player means to go up or down a cliff by hand. */
+export const CLIMBING = /\bescal|\btrep|\b(?:sub|baj)\w* (?:(?:por|a|al|el|la|ese|esa|este|esta|del?) ){1,2}(?:risco|roca|pared|acantilado|pena|penasco|barranco)|\bme descuelgo|\bdescolgarme|\brapel/;

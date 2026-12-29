@@ -40,7 +40,7 @@ export class Routes {
 
   find(a, b) {
     const measured = (points) => ({ points, long: points.slice(1).reduce((n, p, i) => n + far(points[i], p), 0) });
-    if (far(a, b) < JOIN || (far(a, b) < 60 && this.isOpen(a, b))) return measured([a, b]);
+    if ((far(a, b) < JOIN && !this.ground.isWalled(a, b)) || (far(a, b) < 60 && this.isOpen(a, b))) return measured([a, b]);
     const { nodes, links } = this.web, best = new Map(), from = new Map(), ends = new Map(this.near(b)), open = this.near(a).map(([i, d]) => [d, i]), done = new Set();
     for (const [d, i] of open) best.set(i, d);
     let last = null, total = Infinity;

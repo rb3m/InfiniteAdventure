@@ -220,6 +220,9 @@ export const MARKS = [
   [/scuffed|blood/, (b, x, z, rng) => { for (let i = 0; i < 7; i++) b.tube("cloth", rng.between(0.05, 0.16), 0.1, 0.012, { x: x + rng.between(-1, 1), y: 0.02, z: z - rng.between(0.7, 2), sides: 9, tint: tint("#5c1410") }); }],
   [/charges/, (b, x, z) => b.box("timber", 0.12, 1.7, 0.12, { x: x + 1.6, y: 0.85, z: z - 0.9 }).box("timber", 0.9, 0.7, 0.06, { x: x + 1.6, y: 1.5, z: z - 0.98, tint: tint("#efe0b8", 1.5) })],
   [/strange chest|cleared out/, (b, x, z) => b.box("timber", 0.85, 0.45, 0.45, { x: x - 1.3, y: 0.23, z: z - 0.5, tint: OAK })],
+  // What an army, a fire or something enormous leaves of a front, and how high the water stood.
+  [/burnt out/, (b, x, z, rng) => { for (let i = 0; i < 9; i++) b.box("timber", rng.between(1.2, 2.8), 0.16, 0.18, { x: x + rng.between(-2.6, 2.6), y: rng.between(0.12, 1.3), z: z - rng.between(0.35, 1.5), ry: rng.between(-0.9, 0.9), rz: rng.between(-0.7, 0.7), tint: tint("#1f1a17", 0.9) }); for (const dx of [-2.1, 2]) b.box("soot", 1.5, 2.4, 0.03, { x: x + dx, y: 1.3, z: z - 0.02 }); for (let i = 0; i < 12; i++) b.box("ashlar", rng.between(0.2, 0.55), 0.24, 0.3, { x: x + rng.between(-3, 3), y: 0.1, z: z - rng.between(0.6, 2.4), ry: rng() * 3, tint: tint("#57524c") }); }],
+  [/flooded/, (b, x, z, rng) => { b.box("mud", 5.4, 0.75, 0.03, { x, y: 0.4, z: z - 0.015, tint: tint("#7d6a50") }); for (let i = 0; i < 16; i++) b.box("timber", rng.between(0.2, 0.7), 0.03, 0.05, { x: x + rng.between(-2.6, 2.6), y: 0.78, z: z - 0.05, ry: rng.between(-0.2, 0.2), tint: tint("#8f7c5d") }); }],
   [/hangs|hasp|kept/, (b, x, z) => b.box("cloth", 0.09, 0.3, 0.06, { x, y: 1.55, z: z - 0.1, tint: tint("#e2c04c", 1.6) })],
 ];
 export function marks(b, h, texts, rng) { for (const text of texts) MARKS.find(([test]) => test.test(text))?.[1](b, h.front.x - h.w / 2, -h.d / 2, rng); }

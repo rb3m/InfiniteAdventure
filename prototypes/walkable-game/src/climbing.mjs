@@ -6,6 +6,7 @@ import { bodily, easeOf, NEED, passes } from "./fight.mjs";
 import { bearing, far } from "./ground.mjs";
 import { COLD, SNOW, TREES } from "./peaks.mjs";
 import { ADDS, practise } from "./skills.mjs";
+import { isWithYou } from "./party.mjs";
 import { isDark } from "./sky.mjs";
 import { DEFAULT } from "./words.mjs";
 
@@ -58,11 +59,11 @@ export function climbLook(g, face) {
 }
 
 /** Climbs a face, or tries to. Gives a reason why not, or null. Whoever slips without falling has only lost time. */
-export function climb(g, face) {
+export function climb(g, face, known = null) {
   const { S } = g; if (!face) return "no.no-cliff"; if (S.foe) return "no.foe-here"; if (S.wounds >= 3) return "no.walk-wounds";
-  const { works, margin, skill } = climbLook(g, face), minutes = 4 + Math.ceil(face.height / 3), words = { n: face.height };
+  const { works, margin, skill } = known ?? climbLook(g, face), minutes = 4 + Math.ceil(face.height / 3), words = { n: face.height };
   if (skill) practise(g, skill.name); else if (works) learn(g);
-  if (works) { g.asides.push(g.say(face.isUp ? "climb.up" : "climb.down", words)); g.arrive({ at: face.to }, minutes); return null; }
+  if (works) { g.asides.push(g.say(face.isUp ? "climb.up" : "climb.down", words)); if (S.along.some((c) => isWithYou(S, c))) g.asides.push(g.say("climb.others")); g.arrive({ at: face.to }, minutes); return null; }
   if (margin >= SLIPS || face.height < 4) { g.asides.push(g.say("climb.no-hold", words)); g.arrive(S.node, 8); return null; }
   // Whoever falls lands at the foot of it, whichever end they set out from.
   S.wounds = Math.min(3, S.wounds + (margin < BAD && face.height > TALL[1] ? 2 : 1)); g.asides.push(g.say(S.wounds >= 3 ? "climb.felled" : "climb.fell", words));
@@ -93,8 +94,10 @@ export function coldness(g) {
 }
 /** Reckons up the time since it was last asked. It never brings anybody down, however long they stay. */
 export function chill(g) {
-  const { S } = g, gone = S.min - (S.chillAt ?? S.min), was = S.chill ?? 0; S.chillAt = S.min; if (gone <= 0) { S.chill = was; return; }
-  const by = coldness(g); if (!by) { S.chill = Math.max(0, was - gone * THAW); return; }
+  const { S } = g, was = S.chill ?? 0; let gone = S.min - (S.chillAt ?? S.min); S.chillAt = S.min; if (gone <= 0) { S.chill = was; return; }
+  // The cold on the way there counts half, and that of the place they are in now the other half. A fire warmed them for as long as it burned.
+  const here = coldness(g), before = S.chillBy ?? here, by = (here + before) / 2; S.chillBy = here; if (S.fire && S.node.at && S.fire.until < S.min && S.fire.until > S.min - gone && far(S.fire.at, S.node.at) < FIRE.near) gone = S.min - S.fire.until;
+  if (!by) { S.chill = Math.max(0, was - gone * THAW); return; }
   const now = was + gone * by; S.chill = Math.min(now, FROZEN + AGAIN * 2);
   if (was < CHILLY && now >= CHILLY) g.asides.push(g.say("cold.felt"));
   const bites = (n) => (n < FROZEN ? 0 : 1 + Math.floor((n - FROZEN) / AGAIN)), more = Math.min(bites(now) - bites(was), 2 - S.wounds);
@@ -125,8 +128,10 @@ export function heightLines(g, s) {
   if ((S.chill ?? 0) >= CHILLY) out.push(`They are ${S.chill >= FROZEN ? "chilled to the bone" : "cold"}; code counts what it does to them.`);
   if (byFire(g)) out.push("A fire they made burns here.");
   const face = faceNear(g, at); if (face) {
-    const id = s.put("k", { cls: "cliff", kind: "cliff", face });
-    s.things.push(`${id}: a cliff to the ${bearing(at, face.to)}, about ${face.height} m ${face.isUp ? "high, with firm ground at the top" : "down to firm ground"}. One can walk round it. If the player tries to climb ${face.isUp ? "up" : "down"} it: ${climbLook(g, face).works ? "they get there" : "they do not"} (climb, either way; code tells what comes of it)`);
+    // What is said here of how it goes is how it will go, whatever else is done first.
+    const look = climbLook(g, face);
+    const id = s.put("k", { cls: "cliff", kind: "cliff", face, look });
+    s.things.push(`${id}: a cliff to the ${bearing(at, face.to)}, about ${face.height} m ${face.isUp ? "high, with firm ground at the top" : "down to firm ground"}. One can walk round it. If the player tries to climb ${face.isUp ? "up" : "down"} it: ${look.works ? "they get there" : "they do not"} (climb, either way; code tells what comes of it)`);
   }
   return out.length ? ` ${out.join(" ")}` : "";
 }

@@ -3,6 +3,7 @@
 import { aggrieved, stir } from "./bonds.mjs";
 import { isMeeting, meetBelow } from "./fame.mjs";
 import { delvedIn } from "./delve.mjs";
+import { greatOn } from "./great.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
 import { mettleOf } from "./fight.mjs";
@@ -388,7 +389,7 @@ export function advance(g, minutes, stopsForNews = false) {
   };
   for (let next = (Math.floor(S.min / SLOT) + 1) * SLOT; next <= end; next += SLOT) {
     if (isMetBy(next)) return;
-    S.min = next; let isHeard = false;
+    S.min = next; let isHeard = false; greatOn(g);
     for (const one of Object.values(S.people)) if (one.hurt && one.hurt < 4 && one.healsAt <= S.min) one.hurt = 0;
     move(g, next / SLOT);
     if (S.isPlaying) { serve(g, next / SLOT); isHeard = meetBelow(g); }
@@ -398,5 +399,5 @@ export function advance(g, minutes, stopsForNews = false) {
     if (isHeard || S.pending.length || (S.coming && !S.coming.hushed)) return;
   }
   if (isMetBy(end)) return;
-  S.min = end;
+  S.min = end; greatOn(g);
 }

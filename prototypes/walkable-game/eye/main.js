@@ -398,7 +398,11 @@ const write = {
     el("h2", "", t("journal.title")), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", t("day.hour", { day: j.day, time: `${String(j.hour).padStart(2, "0")}:00`, how: t.label("how", j.how) })), j.text)) : [el("p", "none", t("journal.nothing"))]),
     ...(promises.length ? [el("h2", "", t("journal.promises")), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
   ],
-  factions: ({ factions, insight }) => {
+  factions: ({ factions, insight, great }) => {
+    const all = great ? [el("h2", "", t(great.isOver ? "faction.great-over" : "faction.great")), el("p", "note", "", el("b", "", great.where), great.what), ...(great.isOver ? [] : [el("p", "none", t(`great.level-${great.level}`))]), ...great.news.map((n) => el("p", "note", "", el("small", "", t("great.day", { day: n.day })), `${n.text}.`)), ...(great.deeds.length ? [el("p", "note", "", el("b", "", t("great.deeds")), ...great.deeds.map((x) => el("i", "", x)))] : [])] : [];
+    return [...all, ...write.sides({ factions, insight })];
+  },
+  sides: ({ factions, insight }) => {
     const here = factions.filter((f) => f.isHere), away = factions.filter((f) => !f.isHere), places = [...new Set(away.map((f) => f.place))];
     if (!factions.length) return [el("h2", "", t("tab.factions")), el("p", "none", t("faction.none"))];
     return [
@@ -744,8 +748,9 @@ function uphill(ahead, aside) {
 /** The cliff the player is walking at, if any: which way, how high, and whether it goes up. */
 function cliffAhead() {
   if (state.room || state.yard || !land.highAt(me.x, me.z)) return null;
-  const x = -Math.sin(me.yaw), z = -Math.cos(me.yaw), is = (d) => land.isCliff(me.x + x * d, me.z + z * d); let d = 0.3; while (d < 2.8 && !is(d)) d += 0.3; if (d >= 2.8) return null;
-  while (d < 110 && is(d)) d += 0.6; const h = land.height(me.x + x * d, me.z + z * d) - land.height(me.x, me.z); return Math.abs(h) < 1.2 ? null : { to: [x, z], n: Math.round(Math.abs(h)), isUp: h > 0 };
+  const x = -Math.sin(me.yaw), z = -Math.cos(me.yaw), at = (d) => [me.x + x * d, me.z + z * d], is = (d) => land.isCliff(...at(d)); let d = 0; while (d < 5 && !is(d)) d += 0.6; if (d >= 2.8) return null;
+  // The first firm ground beyond it, found just as the game finds it, or a climb would be offered that comes to nothing.
+  const foot = d; while (d < foot + 110 && (is(d) || !land.isDry(...at(d)) || is(d + 0.6))) d += 0.6; if (d >= foot + 110) return null; const h = land.height(me.x + x * d, me.z + z * d) - land.height(me.x, me.z); return Math.abs(h) < 1.2 ? null : { to: [x, z], n: Math.round(Math.abs(h)), isUp: h > 0 };
 }
 function move(dt) {
   const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");

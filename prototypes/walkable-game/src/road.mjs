@@ -5,6 +5,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { castsOf, IN_TOWN } from "./casts.mjs";
 import { squareUp } from "./fight.mjs";
 import { far, PACE } from "./ground.mjs";
+import { onItsRoad } from "./great.mjs";
 import { isAlong, mates } from "./party.mjs";
 import { strangerWords } from "./scene.mjs";
 import { isDark, isLate } from "./sky.mjs";
@@ -85,11 +86,12 @@ function placeFor(g, from, to) {
 /** Who or what it is, by the seed: somebody with a trade, or a beast. */
 function madeUp(g, n) {
   const { S, road, folk } = g, dial = dialOf(g), rng = random(S.seed, "road folk", n), hour = isDark(g) ? "dark" : "light", fit = (list) => list.filter((x) => !x.when || x.when === hour), isHostile = rng() < fightShare(dial) && dial > 0;
-  const beasts = fit(road.beasts), people = fit(road.folk).filter((x) => isHostile || x.takes !== "all"), isBeast = beasts.length && (!people.length || rng() < 0.3), one = rng.pick(isBeast ? beasts : people), no = NUMBERS + n;
-  if (isBeast) return { isHostile, p: { name: g.say.form("the", g.named(one.name)), beast: one.shape, kind: one.name, role: one.name, mettle: one.mettle, doing: one.doing, sex: "man", age: "middle", wears: [], manner: "", wants: "", gait: "", isRoad: true, no } };
+  const beasts = fit(road.beasts), people = fit(road.folk).filter((x) => isHostile || x.takes !== "all"), isBeast = beasts.length && (!people.length || rng() < 0.3), own = rng.pick(isBeast ? beasts : people), no = NUMBERS + n, great = onItsRoad(g, random(S.seed, "road great", n)), one = great ? { ...rng.pick(road.folk.filter((x) => x.takes !== "all")), takes: undefined, arms: undefined, ...great } : own;
+  if (isBeast && !great) return { isHostile, p: { name: g.say.form("the", g.named(one.name)), beast: one.shape, kind: one.name, role: one.name, mettle: one.mettle, doing: one.doing, sex: "man", age: "middle", wears: [], manner: "", wants: "", gait: "", isRoad: true, no } };
   const sex = rng.pick(["man", "woman"]), free = (list) => { const l = rng.shuffle(list); return l; }, colour = rng.pick(Object.keys(folk.colours)), taken = new Set([...Object.keys(S.people), S.self.name].map((x) => x.toLowerCase())), last = free(folk.surnames);
   const name = free(folk[sex === "woman" ? "women" : "men"]).flatMap((a) => last.slice(0, 6).map((b) => `${a} ${b}`)).find((x) => !taken.has(x.toLowerCase()));
-  return { isHostile, takes: one.takes ?? null, p: { name, sex, age: rng.pick(["young", "middle", "middle", "old"]), role: one.role, mettle: one.mettle, arms: one.arms ?? null, doing: one.doing, asks: one.wants, wears: one.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: one.hat ?? null, manner: rng.pick(folk.manners), wants: rng.pick(folk.wants), gait: rng.pick(folk.gaits), isRoad: true, no } };
+  // Of those who are out because of something great, only its own people may mean harm.
+  return { isHostile: isHostile && (!great || great.isIts), takes: one.takes ?? null, p: { ...(great?.isIts ? { isIts: true } : {}), name, sex, age: rng.pick(["young", "middle", "middle", "old"]), role: one.role, mettle: one.mettle, arms: one.arms ?? null, doing: one.doing, asks: one.wants, wears: one.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: one.hat ?? null, manner: rng.pick(folk.manners), wants: rng.pick(folk.wants), gait: rng.pick(folk.gaits), isRoad: true, no } };
 }
 
 /** Beasts have no names to be remembered by: once one is out of sight, there may be another like it. */

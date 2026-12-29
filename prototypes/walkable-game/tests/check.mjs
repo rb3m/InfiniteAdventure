@@ -12,6 +12,7 @@ import { coinsIn, shopsHere, shopView } from "../src/trade.mjs";
 import { bankHere } from "../src/trade.mjs";
 import { worldNamed } from "../src/kits.mjs";
 import { look, view } from "../src/view.mjs";
+import { greatFaults } from "../src/great.mjs";
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 export const content = worldNamed("alderweir");
@@ -50,7 +51,7 @@ export function faults(g) {
   say(new Set(S.skills.map((x) => x.name)).size === S.skills.length && S.skills.every((x) => x.level >= 1 && x.level <= 3), "the player's skills are impossible");
   say(S.carried.concat(Object.values(S.loose).flat()).every((k) => !/made (finely|poorly) made/.test(k)), "a thing was made twice over");
   if (S.trip?.canGo && !S.trip.join && !S.been.includes(S.trip.building)) out.push("the player was offered a trip to a place they have not been");
-  return [...out, ...partyFaults(g), ...pageLeaks(g), ...eyeLeaks(g)];
+  return [...out, ...greatFaults(g), ...partyFaults(g), ...pageLeaks(g), ...eyeLeaks(g)];
 }
 
 /** Whoever goes along is in one place and one only: with the player, or where they were told to wait. */

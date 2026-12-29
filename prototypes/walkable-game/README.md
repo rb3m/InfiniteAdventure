@@ -32,6 +32,8 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `src/hoard.mjs`, `data/hoard.json` | What there is to find there: money, goods, things somebody lost, things with powers, letters and plans |
 | `src/telling.mjs` | How things are told: sounds with something real behind them, ways of saying no, and questions to the game master |
 | `src/ken.mjs` | What people would say of where somebody is |
+| `src/peaks.mjs`, `src/climbing.mjs` | Mountains over the gentle land, cliffs climbed by dice, and the cold of the heights. `node tests/peaks.mjs 1 6` surveys the mountains of six worlds |
+| `src/great.mjs`, `data/great.json` | Great events: twelve kinds, how each moves by the day, what it costs, and how the player's deeds turn it |
 | `src/bonds.mjs` | What people are to each other: family, friends, rivals and love, on a scale of 0 to 16, and what they do about it |
 | `src/fame.mjs` | What people make of a dungeon: rumours, hidden entrances, the shop and the stand that live off it, and the faction that meets in it |
 | `src/dwellers.mjs`, `data/dwellers.json` | Who lives in the dungeons, held to what the player asked of the world, and what it costs to go down there |

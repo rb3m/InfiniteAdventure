@@ -3,6 +3,7 @@ import { changeOf, facadeOf, fameOf, isConcealed } from "./fame.mjs";
 import { lift } from "./hoard.mjs";
 import { trapsView } from "./traps.mjs";
 import { heightView } from "./climbing.mjs";
+import { greatView } from "./great.mjs";
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
 import { isLamplit, hasLight, isDaylit } from "./delve.mjs";
@@ -132,7 +133,7 @@ export function view(g) {
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
-    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds], height: heightView(g),
+    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds], height: heightView(g), great: greatView(g),
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
@@ -151,6 +152,11 @@ const SHEET = 500, FAR = { cell: 70, out: 66 };
 export function distant({ ground, spot }, i, j) {
   const at = [i * SHEET, j * SHEET], { wild } = ground, { cell, out } = FAR, n = out * 2 + 1, x0 = at[0] - out * cell, z0 = at[1] - out * cell;
   if (!hasPeaks(ground) || far(at, spot()) > LAND * 2) return null;
+  // It never changes, and two people in one place ask for the same.
+  const kept = (ground.sheets ??= new Map()), key = `${i},${j}`; if (kept.has(key)) return kept.get(key);
+  const made = sheetOf(wild, x0, z0, cell, n); kept.set(key, made); if (kept.size > 6) kept.delete(kept.keys().next().value); return made;
+}
+function sheetOf(wild, x0, z0, cell, n) {
   let isAny = false; for (let a = 0; a < n && !isAny; a += 6) for (let b = 0; b < n && !isAny; b += 6) isAny = wild.peaks.range([x0 + a * cell, z0 + b * cell]) > 0;
   if (!isAny) return null;
   const h = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) h.push(Math.round(wild.land([x0 + a * cell, z0 + b * cell])));

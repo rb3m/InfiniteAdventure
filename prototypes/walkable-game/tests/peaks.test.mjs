@@ -6,7 +6,8 @@ import { bareWorld, Creation, draftOf, finished, mixFrom } from "../src/creation
 import { worldFaults } from "../serve.mjs";
 import { byFire, CHILLY, chill, climb, climbLook, faceAhead, FROZEN, fuelHere, makeFire } from "../src/climbing.mjs";
 import { Game } from "../src/game.mjs";
-import { Ground } from "../src/ground.mjs";
+import { far, Ground } from "../src/ground.mjs";
+import { scene } from "../src/scene.mjs";
 import { compose, nameless } from "../src/kits.mjs";
 import { CLIFF, FAR_OFF, SNOW, TREES } from "../src/peaks.mjs";
 import { distant, land, look } from "../src/view.mjs";
@@ -79,6 +80,18 @@ test("a cliff is climbed or fallen from as the dice have it, and nobody ever die
   await assert.rejects(g.climb([0, 0]), /nothing to climb/); await assert.rejects(g.climb("up"), /nothing to climb/);
   // Whoever is at the end of their strength and falls is found, and not dead.
   let isFound = false; for (let k = 0; k < 200 && !isFound; k++) { put(g, at); g.S.wounds = 2; g.S.min += 11; g.S.chillAt = g.S.min; const look = climbLook(g, face); if (look.works || look.margin >= -5) continue; await g.climb(way); isFound = true; assert.ok(g.S.node.room); assert.equal(g.S.wounds, 2); } assert.ok(isFound);
+});
+
+test("nobody walks over a cliff by way of the map, and words climb only when they say so", async () => {
+  const g = begun("medieval", 3), { at, face } = cliffIn(g, true, 6); put(g, at); assert.ok(g.ground.isWalled(at, face.to)); await assert.rejects(g.walk({ at: face.to }), /cliff between/i); assert.deepEqual(g.S.node.at, at);
+  const ask = (changes) => async () => ({ answer: { needs: [], can: "yes", why: "", telling: "You set about it.", gist: "The player looked about.", changes } }), k = () => { const s = scene(g); return Object.keys(s.ids).find((i) => s.ids[i].cls === "cliff"); }; assert.ok(k()); g.S.story.push({ n: 0, min: g.S.min, action: null, telling: "x", can: null, gist: "", place: "", people: [] });
+  await assert.rejects(g.turn("I look at the sky", ask([{ do: "climb", id: k() }]))); assert.deepEqual(g.S.node.at, at);
+  // What was said of it beforehand is what comes of it, even if the rope is dropped first.
+  g.S.carried.push("a coil of climbing rope"); let isTold = 0; for (let n = 0; n < 40 && isTold < 6; n++) { put(g, at); g.S.wounds = 0; g.S.min += 13; g.S.chillAt = g.S.min; if (!g.S.carried.includes("a coil of climbing rope")) g.S.carried.push("a coil of climbing rope"); const s = scene(g), id = k(), { look, face: f } = s.ids[id], rope = s.carried.find((i) => s.ids[i].kind === "a coil of climbing rope"); await g.turn("I climb up the cliff", ask([{ do: "drop", id: rope }, { do: "climb", id }])); isTold++; if (look.works) assert.deepEqual(g.S.node.at, f.to); else assert.ok(far(g.S.node.at, f.to) > 0.5); } assert.equal(isTold, 6);
+});
+
+test("a fire that goes out leaves only the time after it cold", () => {
+  const g = begun("medieval", 3), top = topOf(g); g.S.carried = g.S.carried.filter((k) => !/blanket|wool|cloak/.test(k)); put(g, top); g.S.chill = 0; g.S.fire = { at: [...top], until: g.S.min + 299 }; g.arrive(g.S.node, 300); assert.ok(g.S.chill < 5, `${g.S.chill}`); assert.equal(g.S.wounds, 0);
 });
 
 test("a rope and practice help, and whoever climbs on three days learns it", () => {

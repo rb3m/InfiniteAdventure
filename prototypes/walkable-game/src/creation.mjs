@@ -10,6 +10,7 @@ import { toldIn } from "./tongues.mjs";
 import { askTwice, bareOf, factionsFrom, isLine, isObject, MOST_FACTIONS, wordsOf } from "./sides.mjs";
 import { LANGUAGE } from "./master.mjs";
 import { DEFAULT, storyWords, TELLS } from "./words.mjs";
+import { GREAT, GREATS, kindIn, plainGreat, surpriseOf } from "./great.mjs";
 import { RELIEFS } from "./peaks.mjs";
 import { delvesOf, USUAL } from "./delve.mjs";
 import { belowFrom, belowPrompt, belowShape, wondersOf } from "./dwellers.mjs";
@@ -32,7 +33,7 @@ export const HARDNESS = { forgiving: 2, standard: 0, harsh: -2 }, BEGINS = ["tow
 const sunny = (sun) => (sun && sun !== "usual" ? { sun } : {});
 /** The mountains a world has, if anything was said of them. */
 const hilly = (relief) => (relief ? { relief } : {});
-const MIDDLE = 5, LONG = { idea: 300, wishes: 500, wish: 300, who: 160, looks: 160, want: 160 }, NAME = /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u, GUESTS = 3;
+const MIDDLE = 5, LONG = { great: 200, idea: 300, wishes: 500, wish: 300, who: 160, looks: 160, want: 160 }, NAME = /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u, GUESTS = 3;
 
 const tidy = (x, most) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, most) : "");
 
@@ -54,6 +55,8 @@ export function draftOf(asked = {}) {
     sun: SUNS.includes(a.sun) ? a.sun : null,
     /** How many mountains there are; null is as the player's own words have it. */
     relief: RELIEFS.includes(a.relief) ? a.relief : null,
+    /** Whether something great goes on: none, a surprise, or as the player puts it. Null is nothing, unless their wishes ask for it. */
+    great: GREATS.includes(a.great) && (a.great !== "own" || tidy(a.greatWords, LONG.great)) ? a.great : null, greatWords: a.great === "own" ? tidy(a.greatWords, LONG.great) : "",
   };
 }
 
@@ -98,11 +101,20 @@ const lone = (parts) => Object.values(parts.recipe.kinds).flatMap((k) => k.build
 /** The world as code has it before anybody is asked: its kits, its plain folk and the names out of its lists. */
 export function bareWorld(made, d, seed) {
   const whole = nameless(toldIn(d.language, compose(made), made), seed), g = new Game(whole, seed);
-  return { parts: whole, people: g.first.people, landKit: made.mix?.land ?? made.kit, draft: d };
+  return { parts: whole, people: g.first.people, landKit: made.mix?.land ?? made.kit, draft: d, seed };
+}
+
+/** What kind of surprise the player gets, if they asked for one. The same world always gives the same. */
+const surprise = (d, parts, seed) => surpriseOf(d.dials, Boolean(parts.recipe.region.closed), seed);
+/** The great thing that goes on, as it was told, or in plain words if nobody told of one that was asked for. Null for none. */
+function greatFor(d, great, parts, seed, beyond) {
+  if (d.great === "none") return null; const kind = d.great === "surprise" ? surprise(d, parts, seed) : great?.kind ?? kindIn(`${great?.what ?? ""} ${d.greatWords}`);
+  if (great) return { ...great, ...(kind ? { kind } : {}) }; if (!d.great) return null;
+  const where = beyond[seed % beyond.length]; return d.great === "own" ? { ...(kind ? plainGreat(kind, where, d.language) : { where, felt: d.greatWords }), what: d.greatWords } : plainGreat(kind, where, d.language);
 }
 
 /** `other` is given for another place of a world there is already: { name, from, by, hours }. */
-export function worldPrompt(d, { parts, people, landKit: kitOfLand }, complaints = [], other = null) {
+export function worldPrompt(d, { parts, people, landKit: kitOfLand, seed }, complaints = [], other = null) {
   const { recipe } = parts, { full, say } = wordsOf(parts), isTold = say.code !== DEFAULT, both = (k) => (isTold ? `${k} (${full(k)})` : k), stands = (g) => recipe.kinds[g].buildings.map((b) => both(b.kind)).join(", "), lost = lostThings(parts), under = d.delves && !recipe.region.closed ? delvesOf(parts.made?.mix?.land ?? parts.made?.kit ?? kitOfLand, DEFAULT) : null;
   return `You fill in the names and people of a world for an adventure the player walks through. Do not use any tools. Code has built the land and the houses already: invent no buildings and no places beyond the names asked for.
 ${isTold ? `THE STORY IS TOLD IN ${LANGUAGE[say.code]}. Everything you write is read in it: every name, title, premise, habit, wish, why, grudge and sign, with nothing left in English. Never give the player a gender. A target alone is given as the lists have it, in English and without what stands in brackets.
@@ -117,12 +129,12 @@ ${other ? `THIS IS ANOTHER PLACE OF THE SAME WORLD, called ${JSON.stringify(othe
 THE PEOPLE, by number: ${people.map((p, i) => `${i + 1} ${p.name}, ${p.sex}, ${p.age}, ${p.role} at the ${p.work}`).join("; ")}.
 1. NAMES that fit the idea and each other: a title for the story, the region, the town, the farmland, the woods, the wild ground, the creek, and four regions beyond. Plain, short, sayable names.
 2. The premise in one or two sentences of under 45 words in all: what sort of place this is and what is in the air. Name no person, no faction and nothing that anybody wants: it is shown before the story begins. No prophecy, no chosen one, and no job for the player: they may be anybody, and may walk away from all of it.
-3. If the player asked for something great that is going on (an army, a plague, a war), say what, in which of the four regions beyond, and how it is felt here, each under 20 words. Otherwise null.
+3. ${other || d.great === "none" ? '"great" is null.' : `${d.great === "own" ? `SOMETHING GREAT GOES ON, in the player's words: ${JSON.stringify(d.greatWords)}. Say` : d.great === "surprise" ? `SOMETHING GREAT GOES ON, of this kind: ${surprise(d, parts, seed)}. Say` : "If the player asked for something great that is going on (an army, a plague, a war), say"} what, in which of the four regions beyond, and how it is felt here, each under 20 words${d.great === "surprise" ? "" : `, and which of these kinds comes nearest to how it moves: ${GREAT.join(", ")}`}.${d.great ? "" : " Otherwise null."}`}
 4. EVERY PERSON: a habit one could see, and one everyday wish of their own, each under 15 words, no two alike. Change a name only if it does not fit this world.
 5. UP TO ${MOST_FACTIONS} FACTIONS, or none if the tone or the wishes speak against quarrels. Small, human, with reasons one could sympathise with. Each has 2 or 3 members by number, nobody is in two, and at least half the people are in none. Each wants exactly one thing:
 hold (control of one building) or grow (to earn from one building), with a target out of: ${lone(parts).map(both).join(", ")}; oust (one person gone), with that person's number, who is no member of it; ${lost.length ? `find (one lost thing), at most one faction, with a target out of: ${lost.map(both).join(", ")}` : "never find"}. All targets differ.
 ${under ? belowPrompt(d, [...new Set(under.sorts.map((x) => x.kind))], isTold) : ""}Reply with ONLY JSON:
-{"title":"","region":"","town":"","farmland":"","woods":"","wild":"","creek":"","beyond":["","","",""],"premise":"","great":null or {"what":"","where":"one of the four","felt":""},
+{"title":"","region":"","town":"","farmland":"","woods":"","wild":"","creek":"","beyond":["","","",""],"premise":"","great":null or {"what":"","where":"one of the four","felt":""${d.great === "surprise" ? "" : ',"kind":""'}},
 "people":[{"n":1,"name":"only if changed","habit":"${isTold ? "in the third person and lower case, such as 'se rasca una oreja'" : ""}","wish":""}],
 "factions":[{"name":"${isTold ? "a plural, with 'los' or 'las', such as 'los del Molino'" : "with 'the'"}","goal":"hold|grow|oust|find","target":"","members":[1,2],"why":"under 20 words","enemy":"another faction's name or null","grudge":"why they dislike them, under 15 words, or null","sign":"a small mark they leave at a door"}]${under ? belowShape : ""}}${complaints.length ? `\nYOUR LAST ANSWER WAS REFUSED: ${complaints.join("; ")}. Put that right and send all of it again.` : ""}`;
 }
@@ -132,7 +144,7 @@ export function worldFrom(answer, { parts, people, draft }) {
   const a = isObject(answer) ? answer : {}, { full, say } = wordsOf(parts), faults = [], no = (why) => { faults.push(why); return undefined; }, called = (k, x) => (typeof x === "string" && /^[\p{L}\d][\p{L}\p{M}\d' .,-]{1,39}$/u.test(x.trim()) ? x.trim() : no(`${k} needs a name of 2 to 40 letters`));
   const names = Object.fromEntries(["title", "region", "town", "farmland", "woods", "wild", "creek"].map((k) => [k, called(k, a[k])])), beyond = Array.isArray(a.beyond) && new Set(a.beyond).size === 4 && a.beyond.every((x) => called("beyond", x)) ? a.beyond.map((x) => x.trim()) : no("beyond needs four different names");
   const premise = isLine(a.premise, 420) ? a.premise.trim() : no("the premise is missing or too long");
-  const great = isObject(a.great) && isLine(a.great.what) && isLine(a.great.felt) && (beyond ?? []).includes(a.great.where) ? { what: a.great.what, where: a.great.where, felt: a.great.felt } : a.great ? no("great needs what, felt, and where as one of the four regions beyond") : undefined;
+  const great = isObject(a.great) && isLine(a.great.what) && isLine(a.great.felt) && (beyond ?? []).includes(a.great.where) ? { what: a.great.what, where: a.great.where, felt: a.great.felt, ...(GREAT.includes(a.great.kind) ? { kind: a.great.kind } : {}) } : a.great ? no("great needs what, felt, and where as one of the four regions beyond") : undefined;
   const told = new Map((Array.isArray(a.people) ? a.people : []).filter(isObject).map((p) => [p.n, p])), taken = new Set(people.map((p) => p.name.toLowerCase())), folk = people.map((p, i) => {
     const t = told.get(i + 1) ?? {}, wants = isLine(t.name, 40) && NAME.test(t.name.trim()) && t.name.trim().split(" ").length > 1 && !taken.has(t.name.trim().toLowerCase()) ? t.name.trim() : p.name; taken.add(wants.toLowerCase());
     return { ...p, name: wants, manner: isLine(t.habit, 140) ? t.habit.trim().replace(/\.$/, "") : p.manner, wants: isLine(t.wish, 140) ? t.wish.trim() : p.wants };
@@ -182,7 +194,7 @@ export function finished(made, d, bare, told, you, seed) {
   return {
     // There is only one of whatever is lost, so nobody comes upon another.
     ...parts, recipe: { ...recipe, hidden: recipe.hidden.filter((h) => bareOf(h.kind) !== lost), region: { ...recipe.region, ...(recipe.region.closed ? {} : { delves: d.delves }), name: names.region ?? recipe.region.name, sentence: premise ?? recipe.region.sentence, creek: { ...recipe.region.creek, name: names.creek ?? recipe.region.creek.name }, beyond: beyond ?? recipe.region.beyond }, kinds: { ...kinds, town: name("town", names.town), farmland: name("farmland", names.farmland), forest: name("forest", names.woods), heath: name("heath", names.wild) } },
-    story: { ...(d.dials.violence ? story : calm), title: names.title ?? story.title, called: you?.called ?? story.called, tone: toneOf(d), ease: HARDNESS[d.hardness], ...(great ? { great } : {}) },
+    story: { ...(d.dials.violence ? story : calm), title: names.title ?? story.title, called: you?.called ?? story.called, tone: toneOf(d), ease: HARDNESS[d.hardness], ...(greatFor(d, great, parts, seed, beyond ?? recipe.region.beyond) ? { great: greatFor(d, great, parts, seed, beyond ?? recipe.region.beyond) } : {}) },
     life: { ...life, player: { name: player, who, looks: d.you.looks || undefined, carries: you?.carries ?? life.player.carries, ties: d.hasTies, begins: d.begins } },
     trade: { ...trade, coin: { ...trade.coin, start: Math.round((trade.coin.start ?? 0) * (you?.money ?? 1)) } },
     ...journeys(made, d, parts, seed), ...(told?.below ? { below: told.below } : {}),
@@ -209,7 +221,7 @@ export class Creation {
    * `parts` is the first place. A world made without the game master gets its other places without it as well.
    */
   async place(zone, { made: { draft, isPlain, sun, relief }, recipe, passage }) {
-    const made = { kit: zone.kit, mix: {}, also: [], ...sunny(sun), ...hilly(relief) }, d = { ...draft, you: { name: "", who: "", looks: "", want: "" }, begins: "town", hasTies: false, hasPassages: false }, bare = bareWorld(made, d, zone.seed), other = { name: zone.name, from: recipe.region.name, by: passage.by, hours: zone.hours };
+    const made = { kit: zone.kit, mix: {}, also: [], ...sunny(sun), ...hilly(relief) }, d = { ...draft, you: { name: "", who: "", looks: "", want: "" }, begins: "town", hasTies: false, hasPassages: false, great: null, greatWords: "" }, bare = bareWorld(made, d, zone.seed), other = { name: zone.name, from: recipe.region.name, by: passage.by, hours: zone.hours };
     const told = isPlain ? null : await this.#askFor("place", (complaints) => worldPrompt(d, bare, complaints, other), (answer) => worldFrom(answer, bare));
     if (told) { told.names = { ...told.names, region: zone.name }; delete told.great; }
     const whole = finished(made, d, bare, told, null, zone.seed); whole.recipe.region.name = zone.name; return whole;

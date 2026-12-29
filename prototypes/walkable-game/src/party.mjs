@@ -236,7 +236,7 @@ export function tendParty(g, before) {
   if (before && S.min - before.min >= 6 * HOUR && !S.trek) nightThief(g);
   layDown(g);
 }
-const isWithYou = (S, c) => { const a = c.waits?.node, b = S.node; return !a || (a.room ? a.room === b.room : a.yard ? a.yard === b.yard : Boolean(b.at) && far(a.at, b.at) < 30); };
+export const isWithYou = (S, c) => { const a = c.waits?.node, b = S.node; return !a || (a.room ? a.room === b.room : a.yard ? a.yard === b.yard : Boolean(b.at) && far(a.at, b.at) < 30); };
 export function amend(g, name, more) { g.S.along = g.S.along.map((c) => (c.name === name ? { ...c, ...more } : c)); }
 
 /** Whoever has had it out with the player does not begin on it again. What they think of it stays with them. */

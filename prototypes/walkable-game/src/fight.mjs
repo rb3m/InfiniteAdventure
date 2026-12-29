@@ -4,6 +4,7 @@ import { lift } from "./hoard.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky, qualityOf } from "../eye/bag.js";
 import { far } from "./ground.mjs";
+import { greatDeed } from "./great.mjs";
 import { LINGERS } from "./road.mjs";
 import { amend, extraArms, helpers, isAlong, minds, part, shieldOf, strikeMate } from "./party.mjs";
 import { yours } from "./story.mjs";
@@ -216,6 +217,8 @@ export function strike(g, s, name, kind, { recall, sway, deed, by = null }) {
   if (faction && !isSent) sway(faction, -2, yours(g, isDown ? "beaten" : "struck", { who: name }));
   if (!isSent && !g.person(name).beast) minds(g, isDown ? "beating" : "violence", `the player ${isDown ? "beat somebody senseless" : "struck somebody"} who had not come for a fight`);
   if (back) g.asides.push(back);
+  // One soldier fewer is something, though not much.
+  if (isDown && g.person(name)?.isIts) greatDeed(g, "against", 5);
   if (by) { const flies = throwBack(g, name, was); if (flies) g.asides.push(g.say(flies.isWet ? "along.throws-wet" : isDown ? "along.throws-down" : "along.throws", { who: by.name, foe: callThem(g, name) })); }
   if (isDown) S.foe = wasFoe ? null : S.foe;
   else if (mettleOf(g, name) > 0 || wasFoe) swing(g, name, !isSent, isRobber, isOwn);

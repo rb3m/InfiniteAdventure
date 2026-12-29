@@ -1,0 +1,935 @@
+{
+ "about": "Great events: what may go on in a world that is nobody's task. `shape` says how it moves: a front goes from town to town, a spread grows from where it began, something that roams goes where it likes, a season is everywhere, people are drawn to one place, and a tour stops everywhere for a while. `signs` are what is seen far off, near by and in the thick of it. `words` tell a kind by what somebody has written of it.",
+ "words": {
+  "en": {
+   "leave": "{who} has packed up and left {place}",
+   "hurt": "{who} was hurt when it came to {place}",
+   "sick": "{who} has been taken ill in {place}",
+   "dead": "{who} is dead. It happened when it came to {place}",
+   "dead-sick": "{who} has died of it in {place}",
+   "burn": "{building:the} in {place} was wrecked",
+   "burnt-mark": "broken beams and blackened walls",
+   "wet-mark": "a tide line of dried mud across the door",
+   "wet": "The water has been through {building:the} in {place}"
+  },
+  "es": {
+   "leave": "{who} empacó sus cosas y se fue de {place}",
+   "hurt": "{who} resultó con heridas cuando aquello llegó a {place}",
+   "sick": "{who} cayó en cama en {place}",
+   "dead": "{who} murió cuando aquello llegó a {place}",
+   "dead-sick": "{who} murió de eso en {place}",
+   "burn": "{building:the} de {place} quedó en ruinas",
+   "burnt-mark": "vigas rotas y paredes ennegrecidas",
+   "wet-mark": "una raya de lodo seco que cruza la puerta",
+   "wet": "El agua pasó por {building:the} de {place}"
+  }
+ },
+ "kinds": {
+  "army": {
+   "shape": "front",
+   "days": 30,
+   "strength": 62,
+   "reach": 1500,
+   "food": 1.5,
+   "all": 1.15,
+   "words": "army|armies|invasion|invad|war|legion|horde|siege|troops|soldiers|ejércit|invasi|guerra|horda|tropas|soldad|sitio",
+   "what": {
+    "en": "An army is on the march, taking one town after another.",
+    "es": "Un ejército avanza y va tomando un pueblo tras otro."
+   },
+   "felt": {
+    "en": "Bread is dearer, and people count their relatives at night.",
+    "es": "El pan está más caro, y la gente cuenta a los suyos por la noche."
+   },
+   "signs": [
+    {
+     "en": "People on this road talk of an army. Nobody has seen it, and everybody knows somebody who has.",
+     "es": "En este camino se habla de un ejército. Nadie lo ha visto, y todo el mundo conoce a alguien que sí."
+    },
+    {
+     "en": "There is smoke on the skyline, more than chimneys make, and the ditch beside the way is full of things people could carry no further.",
+     "es": "Hay humo en el horizonte, más del que echan las chimeneas, y la zanja junto al camino está llena de cosas que la gente ya no pudo cargar."
+    },
+    {
+     "en": "The ground is trodden to mud by hundreds of boots. Somewhere close a drum keeps time.",
+     "es": "La tierra está hecha lodo por cientos de botas. Por aquí cerca un tambor marca el paso."
+    }
+   ],
+   "strike": {
+    "en": "The army has marched into {place}",
+    "es": "El ejército entró en {place}"
+   },
+   "beaten": {
+    "en": "The army has broken up and is going home in twos and threes",
+    "es": "El ejército se deshizo y vuelve a su tierra de a dos y de a tres"
+   },
+   "spent": {
+    "en": "The army has turned round and gone, with whatever it could carry",
+    "es": "El ejército dio media vuelta y se fue con todo lo que pudo cargar"
+   },
+   "folk": [
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    },
+    {
+     "role": "soldier of the army",
+     "es": "soldado del ejército",
+     "doing": {
+      "en": "watching the road with a hand on the hilt",
+      "es": "vigila el camino con la mano en la empuñadura"
+     },
+     "wants": {
+      "en": "to see what the player carries, and to know which side they are on",
+      "es": "ver qué lleva quien juega y saber de qué lado está"
+     },
+     "mettle": "able",
+     "share": 2,
+     "arms": "SENT",
+     "isIts": true
+    }
+   ],
+   "harm": {
+    "leave": 2,
+    "hurt": 1,
+    "burn": 1
+   },
+   "holds": true,
+   "gm": "It takes towns and holds them. Its soldiers are ordinary people far from home."
+  },
+  "revolt": {
+   "shape": "front",
+   "days": 26,
+   "strength": 55,
+   "reach": 1300,
+   "food": 1.35,
+   "all": 1.1,
+   "words": "revolt|rebel|rising|uprising|revolution|civil war|rebeli|revoluc|levantamiento|sublevac|alzamiento",
+   "what": {
+    "en": "People have risen against those who rule them, and the rising spreads from town to town.",
+    "es": "La gente se alzó contra quienes la gobiernan, y el alzamiento se extiende de pueblo en pueblo."
+   },
+   "felt": {
+    "en": "Neighbours stop talking when a third one walks up.",
+    "es": "Los vecinos se callan cuando se acerca un tercero."
+   },
+   "signs": [
+    {
+     "en": "Somebody has chalked a slogan on a milestone, and somebody else has rubbed half of it out.",
+     "es": "Alguien escribió una consigna con gis en un mojón, y alguien más borró la mitad."
+    },
+    {
+     "en": "A cart lies across half the road where somebody meant to build a barricade, and then thought better of it or ran.",
+     "es": "Una carreta atraviesa medio camino donde alguien quiso levantar una barricada, y luego lo pensó mejor o echó a correr."
+    },
+    {
+     "en": "There is shouting not far off, many voices and then one, and then many again.",
+     "es": "No muy lejos se oyen gritos, muchas voces y luego una sola, y luego muchas otra vez."
+    }
+   ],
+   "strike": {
+    "en": "The rising has reached {place}, and those who gave the orders there no longer do",
+    "es": "El alzamiento llegó a {place}, y quienes daban las órdenes ahí ya no las dan"
+   },
+   "beaten": {
+    "en": "The rising has been put down, and nobody admits to having been in it",
+    "es": "El alzamiento fue sofocado, y nadie admite haber participado"
+   },
+   "spent": {
+    "en": "The rising has worn itself out in talk, and some of what it asked for was given",
+    "es": "El alzamiento se fue apagando en pláticas, y se concedió algo de lo que pedía"
+   },
+   "folk": [
+    {
+     "role": "rebel with a torch",
+     "es": "rebelde con antorcha",
+     "doing": {
+      "en": "nailing a sheet of paper to a tree",
+      "es": "clava una hoja de papel en un árbol"
+     },
+     "wants": {
+      "en": "to know what the player thinks of those who rule here, and to win them over",
+      "es": "saber qué opina quien juega de los que mandan aquí, y convencerlo"
+     },
+     "mettle": "able",
+     "share": 2,
+     "arms": "SENT",
+     "isIts": true
+    },
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    }
+   ],
+   "harm": {
+    "leave": 1,
+    "hurt": 1,
+    "burn": 1
+   },
+   "holds": true,
+   "gm": "It turns one town after another. Decent people are on both sides of it."
+  },
+  "plague": {
+   "shape": "spread",
+   "days": 28,
+   "strength": 58,
+   "reach": 9000,
+   "food": 1.3,
+   "all": 1.2,
+   "words": "plague|sickness|disease|epidemic|fever|pox|peste|plaga de|enfermedad|epidemia|fiebre|viruela",
+   "what": {
+    "en": "A sickness is going from town to town, and nobody agrees on how it is caught.",
+    "es": "Una enfermedad va de pueblo en pueblo, y nadie se pone de acuerdo en cómo se contagia."
+   },
+   "felt": {
+    "en": "People stand a little further apart than they did.",
+    "es": "La gente se para un poco más lejos que antes."
+   },
+   "signs": [
+    {
+     "en": "Somebody has hung a bunch of herbs on a gatepost, against the sickness that people talk of.",
+     "es": "Alguien colgó un manojo de hierbas en un poste, contra la enfermedad de la que habla la gente."
+    },
+    {
+     "en": "A strip of yellow cloth is tied across a side path. Whoever tied it knew what it meant.",
+     "es": "Una tira de tela amarilla cierra una vereda. Quien la amarró sabía lo que quería decir."
+    },
+    {
+     "en": "Hardly anybody is about, and there is a smell of vinegar and burnt juniper. The sickness is here.",
+     "es": "Casi no hay nadie afuera, y huele a vinagre y a enebro quemado. La enfermedad ya está aquí."
+    }
+   ],
+   "strike": {
+    "en": "The sickness has come to {place}",
+    "es": "La enfermedad llegó a {place}"
+   },
+   "beaten": {
+    "en": "The sickness has been stopped: nobody new has caught it for days",
+    "es": "La enfermedad se detuvo: hace días que nadie más se contagia"
+   },
+   "spent": {
+    "en": "The sickness has burnt itself out",
+    "es": "La enfermedad se fue apagando sola"
+   },
+   "folk": [
+    {
+     "role": "person with a covered face",
+     "es": "persona con la cara cubierta",
+     "doing": {
+      "en": "keeping well to the far side of the way",
+      "es": "se mantiene bien al otro lado del camino"
+     },
+     "wants": {
+      "en": "to know whether the player has been anywhere the sickness is",
+      "es": "saber si quien juega ha estado donde está la enfermedad"
+     },
+     "mettle": "weak",
+     "share": 2
+    },
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    }
+   ],
+   "harm": {
+    "leave": 1,
+    "sick": 2
+   },
+   "gm": "People fear each other and are kinder than they fear. Care, clean water and good sense really help; nobody has a miracle for it."
+  },
+  "famine": {
+   "shape": "spread",
+   "days": 32,
+   "strength": 60,
+   "reach": 10000,
+   "food": 2.2,
+   "all": 1.05,
+   "words": "famine|hunger|starv|harvest|drought|blight|hambr|cosecha|sequía|plaga",
+   "what": {
+    "en": "The harvest has failed, and there is less to eat every week.",
+    "es": "Se perdió la cosecha, y cada semana hay menos que comer."
+   },
+   "felt": {
+    "en": "Loaves have become smaller, and nobody jokes about it.",
+    "es": "Los panes salen más chicos, y nadie hace bromas al respecto."
+   },
+   "signs": [
+    {
+     "en": "The field beside the way stands grey and thin, and nobody has troubled to cut it.",
+     "es": "La milpa junto al camino está gris y rala, y nadie se tomó la molestia de cortarla."
+    },
+    {
+     "en": "Bark has been peeled from the lower trees, higher than any goat reaches.",
+     "es": "A los árboles bajos les arrancaron la corteza, más arriba de donde alcanza una cabra."
+    },
+    {
+     "en": "It is very quiet. There is not a hen, a dog or a pigeon to be heard anywhere.",
+     "es": "Hay mucho silencio. No se oye una gallina, un perro ni una paloma por ninguna parte."
+    }
+   ],
+   "strike": {
+    "en": "The last of the grain is gone in {place}",
+    "es": "En {place} se acabó lo último del grano"
+   },
+   "beaten": {
+    "en": "There is grain again: enough was found, shared and carted in time",
+    "es": "Hay grano otra vez: se encontró, se repartió y se acarreó a tiempo"
+   },
+   "spent": {
+    "en": "The hungry weeks are over, for those who are still here",
+    "es": "Terminaron las semanas de hambre, para quienes siguen aquí"
+   },
+   "folk": [
+    {
+     "role": "person with an empty sack",
+     "es": "persona con un costal vacío",
+     "doing": {
+      "en": "turning over the soil of a bare field with a stick",
+      "es": "remueve con un palo la tierra de un campo pelado"
+     },
+     "wants": {
+      "en": "something to eat, and is ashamed to ask",
+      "es": "algo de comer, y le da pena pedirlo"
+     },
+     "mettle": "weak",
+     "share": 3
+    },
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    }
+   ],
+   "harm": {
+    "leave": 2,
+    "sick": 1
+   },
+   "gm": "Food is what everybody thinks about. Whoever hoards is hated, and whoever shares is remembered."
+  },
+  "beast": {
+   "shape": "roam",
+   "days": 24,
+   "strength": 65,
+   "reach": 1100,
+   "food": 1.15,
+   "all": 1.1,
+   "words": "dragon|monster|beast|creature|giant|kaiju|wyrm|dragón|monstruo|bestia|criatura|gigante",
+   "what": {
+    "en": "Something enormous is wandering the country, and nothing that stands in its way is standing afterwards.",
+    "es": "Algo enorme anda suelto por la región, y nada de lo que se le atraviesa queda en pie."
+   },
+   "felt": {
+    "en": "People look up more than they used to.",
+    "es": "La gente voltea hacia arriba más que antes."
+   },
+   "signs": [
+    {
+     "en": "Every bird goes up at once, a long way off, and does not come down again.",
+     "es": "Todos los pájaros levantan el vuelo a la vez, muy lejos, y ya no bajan."
+    },
+    {
+     "en": "A line of trees lies flat, all of them pointing the same way.",
+     "es": "Hay una hilera de árboles tumbados, todos apuntando hacia el mismo lado."
+    },
+    {
+     "en": "There is a hollow in the ground as long as a cart, with toes. The edges have not dried.",
+     "es": "Hay un hueco en el suelo tan largo como una carreta, con dedos. Los bordes todavía no se secan."
+    }
+   ],
+   "strike": {
+    "en": "The great beast has been through {place}",
+    "es": "La gran bestia pasó por {place}"
+   },
+   "beaten": {
+    "en": "The great beast has been driven off, and has not been seen since",
+    "es": "Ahuyentaron a la gran bestia, y no se le ha vuelto a ver"
+   },
+   "spent": {
+    "en": "The great beast has gone back to wherever it came from",
+    "es": "La gran bestia regresó a donde haya venido"
+   },
+   "folk": [
+    {
+     "role": "hunter with a net",
+     "es": "cazador con una red",
+     "doing": {
+      "en": "kneeling over a mark in the ground with a measuring cord",
+      "es": "mide con un cordel una huella en el suelo"
+     },
+     "wants": {
+      "en": "to hear of anything large that the player may have seen or heard",
+      "es": "saber de cualquier cosa grande que quien juega haya visto u oído"
+     },
+     "mettle": "able",
+     "share": 2,
+     "arms": "SENT",
+     "es_woman": "cazadora con una red"
+    },
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    }
+   ],
+   "harm": {
+    "leave": 1,
+    "hurt": 1,
+    "burn": 2
+   },
+   "gm": "It is a living thing that wants something. It is never met by surprise and never described in full: tell only of tracks, noise, damage and a shape far off."
+  },
+  "flood": {
+   "shape": "season",
+   "days": 16,
+   "strength": 60,
+   "reach": 0,
+   "food": 1.35,
+   "all": 1.1,
+   "needsSky": true,
+   "words": "flood|deluge|rains|inundac|diluvio|crecida|desborda",
+   "what": {
+    "en": "The water is rising everywhere, a little more each day.",
+    "es": "El agua sube por todas partes, un poco más cada día."
+   },
+   "felt": {
+    "en": "Everybody has moved something to a higher shelf.",
+    "es": "Todo el mundo ha subido algo a una repisa más alta."
+   },
+   "signs": [
+    {
+     "en": "The ground gives underfoot like a sponge, and every ditch is talking.",
+     "es": "El suelo cede bajo los pies como una esponja, y en todas las zanjas se oye correr el agua."
+    },
+    {
+     "en": "There is a line of straw and twigs along the slope where the water has already been.",
+     "es": "En la ladera hay una raya de paja y ramitas hasta donde ya llegó el agua."
+    },
+    {
+     "en": "Brown water stands in every hollow, with a door floating in it, and part of a fence.",
+     "es": "En cada hondonada hay agua café, con una puerta flotando y un pedazo de cerca."
+    }
+   ],
+   "strike": {
+    "en": "The water has come into {place}",
+    "es": "El agua entró en {place}"
+   },
+   "beaten": {
+    "en": "The water is going down: the banks held where people had raised them",
+    "es": "El agua va bajando: los bordos aguantaron donde la gente los levantó"
+   },
+   "spent": {
+    "en": "The water has gone down, and left its mud behind",
+    "es": "El agua bajó y dejó su lodo"
+   },
+   "folk": [
+    {
+     "role": "person with a long pole",
+     "es": "persona con una pértiga",
+     "doing": {
+      "en": "sounding a puddle before stepping into it",
+      "es": "tantea un charco antes de pisarlo"
+     },
+     "wants": {
+      "en": "to know how deep the water stands where the player comes from",
+      "es": "saber qué tan hondo está el agua por donde vino quien juega"
+     },
+     "mettle": "weak",
+     "share": 2
+    },
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    }
+   ],
+   "harm": {
+    "leave": 1,
+    "hurt": 1,
+    "burn": 0,
+    "mark": true
+   },
+   "gm": "The rivers are high and the low ground is soaked, but wherever the player can walk is still above water."
+  },
+  "winter": {
+   "shape": "season",
+   "days": 30,
+   "strength": 60,
+   "reach": 0,
+   "food": 1.6,
+   "all": 1.1,
+   "needsSky": true,
+   "words": "winter|cold|frost|snow|ice age|invierno|frío|helada|nieve",
+   "what": {
+    "en": "It ought to be warm by now, and it grows colder.",
+    "es": "Ya debería hacer calor, y cada vez hace más frío."
+   },
+   "felt": {
+    "en": "People wear everything they own.",
+    "es": "La gente trae puesto todo lo que tiene."
+   },
+   "signs": [
+    {
+     "en": "There is frost in the shade that has no business being there at this season.",
+     "es": "En la sombra hay escarcha que no tendría por qué estar ahí en esta época."
+    },
+    {
+     "en": "The mud has frozen into ruts, and a bird lies in one of them, quite whole.",
+     "es": "El lodo se congeló en surcos, y en uno de ellos hay un pájaro, enterito."
+    },
+    {
+     "en": "The cold takes hold of one's teeth. Every chimney smokes, and some have begun to burn their furniture.",
+     "es": "El frío cala hasta los dientes. Todas las chimeneas echan humo, y hay quien ya está quemando sus muebles."
+    }
+   ],
+   "strike": {
+    "en": "The cold has {place} in its fist",
+    "es": "El frío tiene a {place} en un puño"
+   },
+   "beaten": {
+    "en": "The cold has let go, and people came through it by sharing roofs and wood",
+    "es": "El frío aflojó, y la gente salió adelante compartiendo techo y leña"
+   },
+   "spent": {
+    "en": "The thaw has come at last",
+    "es": "Por fin llegó el deshielo"
+   },
+   "folk": [
+    {
+     "role": "person bent under firewood",
+     "es": "persona cargada de leña",
+     "doing": {
+      "en": "counting sticks aloud",
+      "es": "cuenta leños en voz alta"
+     },
+     "wants": {
+      "en": "to trade a little wood for anything to eat",
+      "es": "cambiar un poco de leña por algo de comer"
+     },
+     "mettle": "weak",
+     "share": 2
+    },
+    {
+     "role": "refugee",
+     "es": "persona que huye",
+     "doing": {
+      "en": "pushing a barrow piled with bedding",
+      "es": "empuja una carretilla cargada de colchones"
+     },
+     "wants": {
+      "en": "to know whether the road behind the player is safe, and whether anybody there takes people in",
+      "es": "saber si es seguro el camino por donde vino quien juega, y si allá reciben gente"
+     },
+     "mettle": "weak",
+     "share": 3
+    }
+   ],
+   "harm": {
+    "leave": 1,
+    "sick": 1
+   },
+   "gm": "It is far colder than the season should be, though the weather itself is as listed."
+  },
+  "goldrush": {
+   "shape": "draw",
+   "days": 26,
+   "strength": 70,
+   "reach": 1600,
+   "food": 1.7,
+   "all": 1.4,
+   "isGood": true,
+   "words": "gold rush|gold|silver strike|treasure|prospect|fiebre del oro|oro|plata|tesoro",
+   "what": {
+    "en": "Somebody has found gold, and everybody else is on the way there.",
+    "es": "Alguien encontró oro, y todos los demás van para allá."
+   },
+   "felt": {
+    "en": "Shovels cost what a pig used to.",
+    "es": "Una pala cuesta lo que antes costaba un puerco."
+   },
+   "signs": [
+    {
+     "en": "Everybody one meets seems to be walking the same way, rather fast, and saying it is about a cousin.",
+     "es": "Toda la gente parece caminar para el mismo lado, bastante aprisa, y dice que va a ver a un primo."
+    },
+    {
+     "en": "The way is rutted by carts, and lined with what people have found that they can do without.",
+     "es": "El camino está lleno de roderas y de cosas que la gente descubrió que no necesitaba."
+    },
+    {
+     "en": "The banks have been dug over like a potato field. There are tents, and arguments.",
+     "es": "Las orillas están escarbadas como campo de papas. Hay tiendas de campaña y discusiones."
+    }
+   ],
+   "strike": {
+    "en": "They have begun to dig at {place}, and nobody there talks of anything but gold",
+    "es": "Empezaron a escarbar en {place}, y ahí ya nadie habla de otra cosa que no sea oro"
+   },
+   "beaten": {
+    "en": "The gold turned out to be mostly talk, and people are walking home",
+    "es": "Resultó que el oro era más bien puro cuento, y la gente regresa a su casa"
+   },
+   "spent": {
+    "en": "The gold has run out, and the diggers have moved on",
+    "es": "Se acabó el oro, y quienes escarbaban se fueron a otra parte"
+   },
+   "folk": [
+    {
+     "role": "gold digger",
+     "es": "buscador de oro",
+     "doing": {
+      "en": "walking fast under a load of new shovels",
+      "es": "camina de prisa con una carga de palas nuevas"
+     },
+     "wants": {
+      "en": "to know whether the player has heard of a better place, without seeming to ask",
+      "es": "saber si quien juega ha oído de un lugar mejor, sin que se note la pregunta"
+     },
+     "mettle": "weak",
+     "share": 3,
+     "es_woman": "buscadora de oro"
+    }
+   ],
+   "harm": {
+    "leave": 1
+   },
+   "gm": "There really is some gold, though far less than people say. Hope makes everybody generous and suspicious by turns."
+  },
+  "pilgrimage": {
+   "shape": "draw",
+   "days": 22,
+   "strength": 70,
+   "reach": 1500,
+   "food": 1.35,
+   "all": 1.1,
+   "isGood": true,
+   "words": "pilgrim|holy|miracle|saint|prophet|peregrin|milagro|sant|profeta",
+   "what": {
+    "en": "People are walking from everywhere to a place where something wonderful is said to have happened.",
+    "es": "De todas partes llega gente caminando a un lugar donde dicen que pasó algo maravilloso."
+   },
+   "felt": {
+    "en": "There is singing on the road, not all of it in tune.",
+    "es": "En el camino se oyen cantos, no todos afinados."
+   },
+   "signs": [
+    {
+     "en": "Somebody has set a row of small stones on a wall, one for everybody who passed.",
+     "es": "Alguien puso una hilera de piedritas en una barda, una por cada quien que pasó."
+    },
+    {
+     "en": "The verge is trodden flat, and there is a table with a jug of water and nobody minding it.",
+     "es": "La orilla del camino está aplanada de tanto paso, y hay una mesa con una jarra de agua que nadie cuida."
+    },
+    {
+     "en": "There are candles everywhere, and people who have not slept, and they are happy.",
+     "es": "Hay velas por todas partes, y gente que no ha dormido y está contenta."
+    }
+   ],
+   "strike": {
+    "en": "The pilgrims have come to {place} by the hundred",
+    "es": "Llegaron peregrinos a {place} por cientos"
+   },
+   "beaten": {
+    "en": "The pilgrims have gone home early, after an ugly quarrel over what really happened",
+    "es": "La gente de la peregrinación volvió antes de tiempo, tras un pleito feo sobre lo que de veras pasó"
+   },
+   "spent": {
+    "en": "The last pilgrims have gone home, footsore and content",
+    "es": "Ya se fue a su casa la última gente de la peregrinación, con los pies molidos y el corazón contento"
+   },
+   "folk": [
+    {
+     "role": "pilgrim",
+     "es": "peregrino",
+     "doing": {
+      "en": "singing under their breath and out of step",
+      "es": "canta por lo bajo y sin llevar el paso"
+     },
+     "wants": {
+      "en": "company on the road, and to tell the player why they are going",
+      "es": "compañía en el camino, y contarle a quien juega por qué va"
+     },
+     "mettle": "weak",
+     "share": 3,
+     "es_woman": "peregrina"
+    }
+   ],
+   "harm": {},
+   "gm": "Whatever happened there, those who walk believe in it, each in their own way. Leave open whether it is true."
+  },
+  "crowning": {
+   "shape": "draw",
+   "days": 18,
+   "strength": 70,
+   "reach": 1500,
+   "food": 1.4,
+   "all": 1.2,
+   "isGood": true,
+   "words": "coronation|crown|king|queen|wedding|emperor|election|corona|rey\\b|reina|boda|emperador|elecci",
+   "what": {
+    "en": "There is to be a new ruler, and everybody is invited to the feast, or says so.",
+    "es": "Habrá quien gobierne de nuevo, y todo el mundo está invitado a la fiesta, o eso dice."
+   },
+   "felt": {
+    "en": "Anybody who can sew is busy until midnight.",
+    "es": "Quien sabe coser tiene trabajo hasta la medianoche."
+   },
+   "signs": [
+    {
+     "en": "Somebody has whitewashed the milestones, on one side only.",
+     "es": "Alguien encaló los mojones, pero solo de un lado."
+    },
+    {
+     "en": "Paper garlands hang between the trees, and it has rained on them.",
+     "es": "Entre los árboles cuelgan guirnaldas de papel, y ya les llovió."
+    },
+    {
+     "en": "There are trumpets being practised, and a very strong smell of roast onions.",
+     "es": "Alguien ensaya con trompetas, y huele muchísimo a cebolla asada."
+    }
+   ],
+   "strike": {
+    "en": "The feast has begun at {place}",
+    "es": "Empezó la fiesta en {place}"
+   },
+   "beaten": {
+    "en": "The feast has been called off, and there are several versions of why",
+    "es": "Se canceló la fiesta, y hay varias versiones de por qué"
+   },
+   "spent": {
+    "en": "There is a new ruler, and the tables have been cleared",
+    "es": "Ya hay quien gobierne, y recogieron las mesas"
+   },
+   "folk": [
+    {
+     "role": "musician with a dented horn",
+     "es": "músico con una corneta abollada",
+     "doing": {
+      "en": "blowing the damp out of the mouthpiece",
+      "es": "sopla para sacarle la humedad a la boquilla"
+     },
+     "wants": {
+      "en": "to know how far it is still to the feast",
+      "es": "saber cuánto falta para llegar a la fiesta"
+     },
+     "mettle": "weak",
+     "share": 2,
+     "es_woman": "música con una corneta abollada"
+    },
+    {
+     "role": "cook with six geese",
+     "es": "persona con seis gansos",
+     "doing": {
+      "en": "counting geese, and getting five",
+      "es": "cuenta gansos y le salen cinco"
+     },
+     "wants": {
+      "en": "help with a goose",
+      "es": "ayuda con un ganso"
+     },
+     "mettle": "weak",
+     "share": 1
+    }
+   ],
+   "harm": {},
+   "gm": "It is a holiday for some and a worry for others: not everybody is glad of who it is."
+  },
+  "fair": {
+   "shape": "tour",
+   "days": 24,
+   "strength": 70,
+   "reach": 1300,
+   "food": 0.9,
+   "all": 0.85,
+   "isGood": true,
+   "words": "fair|circus|carnival|festival|feria|circo|carnaval",
+   "what": {
+    "en": "A great fair is travelling through the country and stops a few days in every town.",
+    "es": "Una gran feria recorre la región y se queda unos días en cada pueblo."
+   },
+   "felt": {
+    "en": "Children know exactly how many days are left.",
+    "es": "Los niños saben exactamente cuántos días faltan."
+   },
+   "signs": [
+    {
+     "en": "A bill for the fair is pasted on a tree, promising a pig that can count.",
+     "es": "En un árbol hay pegado un cartel de la feria que promete una puerca que sabe contar."
+    },
+    {
+     "en": "There are wheel marks, sawdust, and one blue feather far too large for any bird here.",
+     "es": "Hay huellas de ruedas, aserrín y una pluma azul demasiado grande para cualquier pájaro de por aquí."
+    },
+    {
+     "en": "Music comes and goes on the wind, with a drum in it, and burnt sugar.",
+     "es": "El viento trae y lleva la música, con un tambor y un olor a azúcar quemada."
+    }
+   ],
+   "strike": {
+    "en": "The fair has come to {place}",
+    "es": "La feria llegó a {place}"
+   },
+   "beaten": {
+    "en": "The fair has packed up in the night, owing money",
+    "es": "La feria levantó sus cosas de noche, y quedó a deber"
+   },
+   "spent": {
+    "en": "The fair has gone where fairs go",
+    "es": "La feria se fue a donde se van las ferias"
+   },
+   "folk": [
+    {
+     "role": "juggler",
+     "es": "malabarista",
+     "doing": {
+      "en": "keeping four apples in the air and eating a fifth",
+      "es": "mantiene cuatro manzanas en el aire y se come la quinta"
+     },
+     "wants": {
+      "en": "to have the player pick a card, any card",
+      "es": "que quien juega escoja una carta, la que sea"
+     },
+     "mettle": "weak",
+     "share": 2
+    },
+    {
+     "role": "sword swallower",
+     "es": "tragasables",
+     "doing": {
+      "en": "clearing their throat with great care",
+      "es": "carraspea con muchísimo cuidado"
+     },
+     "wants": {
+      "en": "a drink of water",
+      "es": "un trago de agua"
+     },
+     "mettle": "weak",
+     "share": 1
+    }
+   ],
+   "harm": {},
+   "gm": "It is noisy, a little shabby and truly wonderful. Pockets are picked at it now and then."
+  },
+  "comet": {
+   "shape": "season",
+   "days": 20,
+   "strength": 60,
+   "reach": 0,
+   "food": 1.1,
+   "all": 1.0,
+   "isGood": true,
+   "needsSky": true,
+   "words": "comet|star|eclipse|omen|cometa|estrella|eclipse|presagio",
+   "what": {
+    "en": "There is a new light in the sky, larger every night, and everybody knows what it means, though no two agree.",
+    "es": "Hay una luz nueva en el cielo, más grande cada noche, y todo el mundo sabe lo que significa, aunque no hay dos que digan lo mismo."
+   },
+   "felt": {
+    "en": "People who never prayed have begun, and people who always did have begun to argue.",
+    "es": "Quien nunca rezaba ya empezó, y quien siempre rezó ahora discute."
+   },
+   "signs": [
+    {
+     "en": "Somebody has laid out white stones in a field to show where the new light stands.",
+     "es": "Alguien acomodó piedras blancas en un campo para mostrar dónde está la luz nueva."
+    },
+    {
+     "en": "People stand about in small groups, looking up and pointing in slightly different directions.",
+     "es": "Hay grupitos de gente que mira hacia arriba y señala en direcciones un poco distintas."
+    },
+    {
+     "en": "The light has a tail now, and is there by day as well, if one knows where to look.",
+     "es": "La luz ya tiene cola, y también se ve de día, si se sabe dónde mirar."
+    }
+   ],
+   "strike": {
+    "en": "Everybody in {place} is out of doors looking at the sky",
+    "es": "En {place} todo el mundo está afuera mirando el cielo"
+   },
+   "beaten": {
+    "en": "People have stopped looking up: somebody explained it, and it held",
+    "es": "La gente dejó de mirar al cielo: alguien lo explicó, y convenció"
+   },
+   "spent": {
+    "en": "The light has faded, and nothing happened, or something did, depending on whom one asks",
+    "es": "La luz se apagó y no pasó nada, o sí pasó, según a quien se le pregunte"
+   },
+   "folk": [
+    {
+     "role": "stargazer",
+     "es": "observador del cielo",
+     "doing": {
+      "en": "measuring the sky with two sticks and a string",
+      "es": "mide el cielo con dos palos y un cordel"
+     },
+     "wants": {
+      "en": "to know what the player thinks it is, and to explain why that is wrong",
+      "es": "saber qué cree quien juega que es, y explicarle por qué se equivoca"
+     },
+     "mettle": "weak",
+     "share": 2,
+     "es_woman": "observadora del cielo"
+    }
+   ],
+   "harm": {},
+   "gm": "It is only a light. What people make of it is what matters: fear, hope, sermons, bargains, odd courage."
+  }
+ }
+}

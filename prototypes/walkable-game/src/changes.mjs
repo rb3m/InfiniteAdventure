@@ -4,6 +4,7 @@ import { isConcealed, uncover } from "./fame.mjs";
 import { giveBack, isTreasure, paperWords, takenUp } from "./hoard.mjs";
 import { handle } from "./traps.mjs";
 import { climb } from "./climbing.mjs";
+import { greatDeed, swayGreat } from "./great.mjs";
 import { heal, isDear, wouldHeal } from "./remedies.mjs";
 import { nameIn } from "../eye/bag.js";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -219,6 +220,8 @@ const RULES = {
     return reason ?? undefined;
   },
   /** Who the player is, is theirs to say, so they are asked whether they meant it. */
+  /** The player has done something about the great thing that goes on. */
+  great: ({ g, s, c, once, isSpoken }) => { if (!g.S.great || !isSpoken) return "there is nothing of the kind to be done"; if (once.has("great")) return "one such deed a turn is enough"; once.add("great"); return swayGreat(g, s, c); },
   become: ({ g, c }) => { const wrong = claim(g, c); return wrong ? String(wrong) : undefined; },
   knack: ({ g, t, c }) => (t.cls !== "person" ? "knack needs a person's id" : addKnack(g, t.name, c) ?? undefined),
   take: ({ g, s, t, S, once }) => {
@@ -243,7 +246,7 @@ const RULES = {
   /** What is done about a trap. The dice were thrown before anybody spoke, and code tells what comes of it. */
   trap: ({ g, s, t, c, isSpoken, isAsked, list }) => (t.cls !== "trap" ? "trap needs the id of a trap listed here" : list?.some((x) => ["strike", "shove", "hurt", "struck"].includes(x?.do)) ? "code says what a trap does to anybody: there is no blow or hurt beside it" : isSpoken && !isAsked ? "the player has done nothing about it" : handle(g, s, t.trap, c.how)),
   /** Up a cliff or down it, as the dice had it before anybody spoke. */
-  climb: ({ g, t, isSpoken, isAsked, list }) => (t.cls !== "cliff" ? "climb needs the id of a cliff listed here" : list?.some((x) => ["hurt", "struck"].includes(x?.do)) ? "code says what a fall does: there is no hurt beside it" : isSpoken && !isAsked ? "the player is not climbing" : climb(g, t.face) ? "nobody can climb now" : undefined),
+  climb: ({ g, t, isSpoken, isAsked, list, words }) => (t.cls !== "cliff" ? "climb needs the id of a cliff listed here" : list?.some((x) => ["hurt", "struck"].includes(x?.do)) ? "code says what a fall does: there is no hurt beside it" : isSpoken && (!isAsked || !g.reads.CLIMBING.test(words)) ? "the player has not said that they climb" : climb(g, t.face, t.look) ? "nobody can climb now" : undefined),
   use: ({ g, s, t, c, S, once, isSpoken, isAsked, list }) => {
     if (isSpoken && !isAsked) return "the player has not said that they use anything";
     if (list?.some((x) => ["strike", "shove", "hurt"].includes(x?.do))) return "a remedy costs the turn: the player does not strike as well";
@@ -498,6 +501,7 @@ function mended(g, name, kind, { to, was, isVain }) {
   if (isVain) { recall(g, name, `the player used ${kind} on their wounds, and it did nothing`); return; }
   recall(g, name, `the player ${was >= 3 ? "found them senseless and brought them round" : "saw to their wounds"} with ${kind}`);
   // For one wound they are grateful once, however often it is seen to.
+  if (one.byGreat) { delete one.byGreat; greatDeed(g, "against", 5); }
   const isFirst = !one.seenTo; one.seenTo = true; if (isFirst) one.feel = clampFeel((one.feel ?? 0) + 1);
   const c = alongOf(S, name); if (c && was >= 3) amend(g, name, { down: undefined, waits: null });
   if (isFirst && !p.beast) wordOf(g, name, -1, was >= 3 ? "found {who} senseless and brought them round" : "saw to the wounds of {who}");
@@ -553,7 +557,7 @@ export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, 
   const words = g.reads.fold(said), done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make, craft, trap or climb a turn" };
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
-    const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
+    const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become", "great"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
     const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, isAsked, words, opened, list });
     if (once.has("blow")) g.isBlowDone = true;
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };

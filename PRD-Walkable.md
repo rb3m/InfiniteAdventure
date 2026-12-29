@@ -137,6 +137,17 @@ It colours the world: soldiers on the road, dear bread, people leaving, what eve
 the border and hardly heard of far away. The player may fight it, join it, sell it boots, or go and live in a country with fewer demon kings. All four are the game, and nobody says which
 is the right one. Somebody else may deal with it, or nobody does, and then the world is different for it.
 
+**Built on 2026-12-28, as the Commander settled it that day:**
+
+| | |
+| --- | --- |
+| **When** | A choice at creation: nothing (what one gets by leaving it alone, unless a wish asks for it), a surprise, or in one's own words. A story already begun has one only if its world already names one, and it begins to move when the story is opened |
+| **Kinds** | Twelve, in `data/great.json`: army, revolt; plague, famine; beast, flood, winter; gold rush, pilgrimage, coronation, fair, comet. Whatever the player types is told as they typed it, and moves like the kind nearest to it |
+| **How it moves** | By the day, by code alone. Armies, revolts, fairs and beasts go from town to town; plagues and hunger spread from where they began and draw in again; floods, winters and comets are everywhere and have a height; gold, saints and crowns draw people to one place. Under a roof everything is everywhere at once. Each is over in two to five weeks if nobody turns it |
+| **What one notices** | Four degrees, from nothing to the thick of it: signs told by code as it comes nearer, news that travels at a walk and is heard where people are, one piece a day, dearer bread, people on the road because of it, and what everybody talks of on the factions page |
+| **What it costs** | By the violence dial. Always some who leave for a week or two; from 4 on people are hurt or ill, from 5 houses are wrecked, from 7 somebody dies, the first town included. Two people at least are left in every town, and neither the player nor whoever goes along with them is touched |
+| **The player's part** | Deeds for it or against it, wherever it can be felt: what the game master says they did, if the dice allow, a soldier of its beaten, somebody it hurt seen to. At most three a day, some eight to turn it. Others are at it as well, both ways. When it ends, the news says whether the player had a hand in it |
+
 ### What the player is asked
 
 Every question has a suggestion, "surprise me", and room to type anything. Nothing costs a model call until the first draft.

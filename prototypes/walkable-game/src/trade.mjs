@@ -1,5 +1,6 @@
 // Money, stock, prices and haggling. Code owns every number: the game master is told what a trader asks and how far
 // they would move, before it writes a word, and never picks a price. Goods and payment change hands together or not at all.
+import { dearNow } from "./great.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { nameIn, qualityOf } from "../eye/bag.js";
 import { hasRoomFor } from "./fight.mjs";
@@ -145,8 +146,10 @@ export const worth = (g, kind) => { const plain = g.trade?.prices[nameIn(g.thing
 const part = (n, hundredths) => (n * hundredths) / 100;
 /** What a thing is worth in a trader's own town: in another one, some things are dear and others cheap, which is what carts are for. */
 const localWorth = (g, name, kind) => { const { id, isHome } = g.castOf(name), plain = worth(g, kind); return isHome || !plain ? plain : Math.max(1, Math.round(plain * random(g.S.seed, "dear", id, nameIn(g.things, kind)).between(0.7, 1.4))); };
-const askOf = (g, name, kind) => Math.max(1, Math.round(part(localWorth(g, name, kind), Math.max(LEAST, ASKS - FOND.ask * feelOf(g, name)))));
-const payOf = (g, name, kind) => Math.floor(part(localWorth(g, name, kind), Math.min(MOST, PAYS + FOND.pay * feelOf(g, name))));
+/** The same, as things stand now: an army on the road or a feast makes some of it dear, to buy and to sell. */
+const worthNow = (g, name, kind) => { const plain = localWorth(g, name, kind); return plain && Math.max(1, Math.round(plain * dearNow(g, kind))); };
+const askOf = (g, name, kind) => Math.max(1, Math.round(part(worthNow(g, name, kind), Math.max(LEAST, ASKS - FOND.ask * feelOf(g, name)))));
+const payOf = (g, name, kind) => Math.floor(part(worthNow(g, name, kind), Math.min(MOST, PAYS + FOND.pay * feelOf(g, name))));
 
 /** Not for sale, whatever is offered: what there is only one of, what is somebody else's, and what the story cannot go on without. */
 export const isKept = (g, kind) => kind === g.thingName || g.treasures.includes(kind) || [g.S, ...Object.values(g.S.away ?? {})].some((S) => S.letters?.some((l) => l.item === kind)) || (!g.S.isDone && Boolean(g.choice?.needs.some((n) => kind.includes(n))));

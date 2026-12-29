@@ -114,6 +114,7 @@ export class Land {
   async load(centres, x, z) {
     // What each piece should be like by now, whichever load it was that asked for it.
     for (const h of centres) this.revs.set(h.id, h.rev ?? "");
+    if (this.revs.size > 400) for (const id of this.revs.keys()) if (!this.hexes.has(id) && !centres.some((h) => h.id === id)) this.revs.delete(id);
     const isOld = (h) => { const has = this.hexes.get(h.id); return Boolean(has) && (has.rev ?? "") !== (h.rev ?? ""); }, wanted = centres.filter((h) => (!this.#asked.has(h.id) || isOld(h)) && Math.hypot(h.centre[0] - x, h.centre[1] - z) < 560).sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - z) - Math.hypot(b.centre[0] - x, b.centre[1] - z));
     let added = false;
     this.#forget(x, z);
@@ -333,6 +334,8 @@ export class Land {
   shore(x, z) { return this.solid.creek.reduce((n, [a, b, half]) => Math.min(n, this.toLine([x, z], a, b) - half), 99); }
   /** Whether a spot lies under a lake or the sea. */
   isUnder(x, z) { const h = this.height(x, z); return [...this.hexes.values()].some((o) => (o.pool && h < o.pool.level + WET && Math.hypot(o.pool.at[0] - x, o.pool.at[1] - z) < o.pool.reach) || (o.isShore && h < WET && isOnLand([o], x, z))); }
+  /** Ground one could stand on, whatever grows there: no water and no wall. */
+  isDry(x, z) { return isOnLand(this.hexes.values(), x, z) && !this.isUnder(x, z) && !this.buildings().some((b) => { const [i, j] = this.local(b, x, z); return Math.abs(i) < b.w / 2 + 0.5 && Math.abs(j) < b.d / 2 + 0.5; }) && (this.shore(x, z) > 1 || this.isOnBridge(x, z)); }
   isFree(x, z) {
     if (Math.hypot(x - this.solid.x, z - this.solid.z) > 15) this.gather(x, z);
     const s = this.solid;
