@@ -480,6 +480,12 @@ test("the land has no end, and no hole where hexes meet", () => {
   assert.ok(ground.isInRegion([-250, 144.3])); assert.ok(!ground.isInRegion([1e9, 0]));
 });
 
+test("the telemetry door says so when there is no story, or a port is taken, and the game goes on", async (t) => {
+  const tm = new Telemetry("/nowhere/telemetry.json", {}), door = telemetryDoor(tm, "t"); await new Promise((done) => door.listen(0, "127.0.0.1", done)); t.after(() => door.close()); const { port } = door.address(), call = (auth) => fetch(`http://127.0.0.1:${port}/telemetry`, { headers: { authorization: auth } });
+  assert.equal((await call("Bearer t")).status, 503); assert.equal((await call("Bearer x")).status, 401); tm.now = {}; assert.equal((await call("Bearer t")).status, 500); assert.equal((await call("Bearer t")).status, 500, "and still there");
+  const second = telemetryDoor(tm, "t"), said = t.mock.method(console, "error", () => {}); second.listen(port, "127.0.0.1"); for (let k = 0; k < 50 && !said.mock.callCount(); k++) await new Promise((done) => setTimeout(done, 20)); assert.match(String(said.mock.calls.at(-1).arguments[0]), /EADDRINUSE/);
+});
+
 test("telemetry over the network needs the token, and opens on nothing else", async (t) => {
   const folder = mkdtempSync(join(tmpdir(), "walkable-door-")), file = join(folder, "deep", "telemetry.token"), token = await tokenIn(file);
   assert.equal(await tokenIn(file), token, "made once");

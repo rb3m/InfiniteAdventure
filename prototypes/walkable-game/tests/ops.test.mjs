@@ -16,14 +16,14 @@ const backUp = async (saves, { second, ...more } = {}) => { const name = await h
 const at = (day, minute = 0) => new Date(Date.UTC(2027, 0, day, 4, 30 + minute));
 function shelf() {
   const root = mkdtempSync(join(tmpdir(), "copies-")), saves = join(root, "saves"), second = join(root, "second"), put = (path, x) => { mkdirSync(join(saves, path, ".."), { recursive: true }); writeFileSync(join(saves, path), typeof x === "string" ? x : JSON.stringify(x), { mode: 0o600 }); };
-  put("accounts.json", { people: [1] }); put("first-door.txt", "a link"); put("sessions.json", {}); put("sessions.json.77-1.new", "half a session"); put("stories/s1/link.json", { world: "w1" }); put("stories/s1/world.json", { a: 1 }); put("stories/s1/game.json", { S: { turn: 7 } }); put("worlds/w1/basis.json", {}); put("worlds/w1/portraits/1/ana.jpg", "a picture");
+  put("accounts.json", { people: [1] }); put("first-door.txt", "a link"); put("sessions.json", {}); put("telemetry.token", "a token"); put("sessions.json.77-1.new", "half a session"); put("stories/s1/link.json", { world: "w1" }); put("stories/s1/world.json", { a: 1 }); put("stories/s1/game.json", { S: { turn: 7 } }); put("worlds/w1/basis.json", {}); put("worlds/w1/portraits/1/ana.jpg", "a picture");
   return { root, saves, second, put, turn: () => JSON.parse(readFileSync(join(saves, "stories/s1/game.json"), "utf8")).S.turn, end: () => rmSync(root, { recursive: true, force: true }) };
 }
 
 test("a copy is all of it, here and on the second disk, and nobody else can read the one here", async () => {
   const x = shelf(); try {
     const { name, second } = await backUp(x.saves, { second: x.second, now: at(1) }); assert.equal(name, "20270101-0430Z"); assert.equal(second, true); const to = join(x.root, "backups", name);
-    for (const f of ["accounts.json", "stories/s1/game.json", "worlds/w1/portraits/1/ana.jpg"]) assert.equal(readFileSync(join(to, f), "utf8"), readFileSync(join(x.saves, f), "utf8")); const sent = execFileSync("tar", ["-tzf", join(x.second, `${name}.tar.gz`)], { encoding: "utf8" }); assert.ok(sent.includes("accounts.json") && !/session|first-door|\.new/.test(sent), sent); assert.ok(existsSync(join(to, "sessions.json")) && !existsSync(join(to, "sessions.json.77-1.new"))); assert.equal(statSync(join(to, "accounts.json")).mode & 0o077, 0); assert.equal(statSync(join(x.root, "backups")).mode & 0o077, 0);
+    for (const f of ["accounts.json", "stories/s1/game.json", "worlds/w1/portraits/1/ana.jpg"]) assert.equal(readFileSync(join(to, f), "utf8"), readFileSync(join(x.saves, f), "utf8")); const sent = execFileSync("tar", ["-tzf", join(x.second, `${name}.tar.gz`)], { encoding: "utf8" }); assert.ok(sent.includes("accounts.json") && !/session|first-door|token|\.new/.test(sent), sent); assert.ok(existsSync(join(to, "sessions.json")) && !existsSync(join(to, "sessions.json.77-1.new"))); assert.equal(statSync(join(to, "accounts.json")).mode & 0o077, 0); assert.equal(statSync(join(x.root, "backups")).mode & 0o077, 0);
     assert.deepEqual(await copies(x.saves, x.second), { here: [name], second: [name] }); assert.equal((await backUp(x.saves, { now: at(1) })).name, `${name}-2`, "two in one minute are two");
   } finally { x.end(); }
 });

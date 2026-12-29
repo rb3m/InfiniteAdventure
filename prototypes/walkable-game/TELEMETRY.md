@@ -9,13 +9,13 @@ reads anything back. There are two ways to it, with the same contents; let the u
 | Another computer, such as the M1 | `http://<that computer>:6876/telemetry`, with a token |
 
 ## Over the network
-- It is off unless the game is started with `--telemetry-lan`:
+- On the server it is on, since `ops/install.sh` starts the game so. Elsewhere it is off unless the game is started with `--telemetry-lan`:
   `node prototypes/walkable-game/serve.mjs --telemetry-lan`
 - Send `Authorization: Bearer <token>`. The token is made on the first start, in `saves/telemetry.token` on the
   computer that runs the game. Give it to the reader through an environment variable, never in a URL or in git.
 - Port 6876 answers `GET /telemetry` and nothing else. The game itself (6873) stays closed to the network, because
   its other addresses move the story and start an agent.
-- 401 means the token is wrong. No connection means the game is not running. Keep a timeout of a second or two, and
+- 503 means that nobody has a story open yet: ask again later. 401 means the token is wrong. No connection means the game is not running. Keep a timeout of a second or two, and
   ask about once a second: it is made afresh for each request, so `connected` can be trusted here and
   there is no modification time to check.
 - Plain HTTP, for the home network only. Never forward the port.

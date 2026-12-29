@@ -29,8 +29,9 @@ agent() { # label, log, more settings as JSON, and then the program and its word
       EnvironmentVariables: { PATH: e.PATH_, WALKABLE_SAVES: e.SAVES_, WALKABLE_HOSTS: e.HOSTS_, WALKABLE_SECOND: e.SECOND_ }, ...JSON.parse(e.MORE_) }));' "$@" > "$AGENTS/$label.plist.new"
   plutil -convert xml1 "$AGENTS/$label.plist.new" || die "$label cannot be written down"
 }
+# With --telemetry-lan a companion program on the home network may read the telemetry on port 6876, with its token, and nothing else.
 # An agent and not a daemon: agy and codex keep their sign-in with the user, and a daemon has none.
-agent "$LABEL" game '{"RunAtLoad":true,"KeepAlive":true,"ThrottleInterval":10,"ExitTimeOut":200}' "$NODE" "$GAME/serve.mjs"
+agent "$LABEL" game '{"RunAtLoad":true,"KeepAlive":true,"ThrottleInterval":10,"ExitTimeOut":200}' "$NODE" "$GAME/serve.mjs" --telemetry-lan
 agent "$LABEL.backup" backup '{"StartCalendarInterval":{"Hour":4,"Minute":30}}' "$NODE" "$GAME/ops/backup.mjs" "$SAVES"
 if [ -f "$SAVES/accounts.json" ]; then echo "==> the saves as they are before this release"; "$NODE" "$GAME/ops/backup.mjs" "$SAVES" --here-only || die "they could not be copied, so nothing was changed"; fi
 

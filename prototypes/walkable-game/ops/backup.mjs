@@ -17,7 +17,7 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile), KEEP = 14, LIMIT = 10 * 60_000, NAME = /^\d{8}-\d{4}Z(-\d+)?$/, LABEL = "com.example.walkablegame", PORT = 6873, HERE = fileURLToPath(import.meta.url);
 /** Ways in, which nobody needs from a copy: a link that is still good, and who is signed in. They stay off a disk that anybody can carry away. */
-const NOT_ABROAD = ["first-door.txt", "sessions.json"];
+const NOT_ABROAD = ["first-door.txt", "sessions.json", "telemetry.token"];
 const stamp = (now) => `${now.toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}Z`, orNone = (error) => { if (error.code === "ENOENT") return []; throw error; };
 const named = async (folder, end = "") => (await readdir(folder).catch(orNone)).filter((n) => n.endsWith(end) && NAME.test(n.slice(0, n.length - end.length))).sort();
 /** The oldest go, but only copies this made, and only by their names. */

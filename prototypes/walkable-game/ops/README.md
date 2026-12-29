@@ -1,6 +1,6 @@
 # The walkable game on a server
 
-A release is one commit, put on a Mac that has `node`, `agy` and `codex`, both signed in. It runs as an agent of the user, listens on that Mac alone (port 6873), and is
+A release is one commit, put on a Mac that has `node`, `agy` and `codex`, both signed in. It runs as an agent of the user, listens on that Mac alone (port 6873; only the telemetry can be read on the home network, on 6876), and is
 reached from outside through Tailscale, which has the certificate. **Never forward its port, and never open it to the internet:** it runs `agy` on the owner's account.
 
 ## Putting a release there
@@ -26,6 +26,7 @@ Then open the link in `saves/first-door.txt` there, which makes the administrato
 | Releases | `~/Applications/WalkableGame/releases/<commit>`; `current` points at the one that runs, and the last five are kept |
 | Saves | `~/Library/Application Support/WalkableGame/saves` |
 | Copies | `backups/` beside the saves, and `/Volumes/Backup/Backups/WalkableGame`: 14 of each. What became of the last one is in `backup.json` |
+| Telemetry for a companion program | `http://<the server>:6876/telemetry` on the home network, read-only, with the token in `telemetry.token` beside the saves. See `../TELEMETRY.md` |
 | Logs | `~/Library/Logs/WalkableGame/{game,backup}.log` |
 | Agents | `com.example.walkablegame` and `com.example.walkablegame.backup`, which runs at 04:30 by the server's clock |
 
@@ -49,7 +50,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/$L.plist
 
 What was there before is kept beside the saves, as `saves.before-…`, and never deleted by itself. For one that is only on the second disk, put
 `WALKABLE_SECOND=/Volumes/Backup/Backups/WalkableGame` before the command.
-The files on the second disk leave out sign-in links and sessions, but hold the salted password hashes: anybody who has that disk can read them.
+The files on the second disk leave out sign-in links, sessions and the telemetry token, but hold the salted password hashes: anybody who has that disk can read them.
 
 ## Going back to an earlier release
 

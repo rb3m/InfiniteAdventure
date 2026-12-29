@@ -123,6 +123,8 @@ export function telemetryDoor(telemetry, token) {
     if (!timingSafeEqual(digest(request.headers.authorization ?? ""), wanted)) return send(401, { error: "A token is needed." }, { "www-authenticate": "Bearer" });
     if (request.method !== "GET") return send(405, { error: "This can only be read." }, { allow: "GET" });
     if (request.url !== "/telemetry") return send(404, { error: "Only /telemetry is here." });
-    return send(200, telemetry.snapshot());
-  });
+    // Before there is any story there is nothing to tell. Whatever goes wrong here, the game beside it goes on.
+    if (!telemetry.now) return send(503, { error: "No story is open yet." }, { "retry-after": "10" });
+    try { return send(200, telemetry.snapshot()); } catch (error) { console.error(`telemetry: ${error.message}`); return send(500, { error: "This cannot be told now." }); }
+  }).on("error", (error) => console.error(`telemetry for other computers: ${error.message}`));
 }
