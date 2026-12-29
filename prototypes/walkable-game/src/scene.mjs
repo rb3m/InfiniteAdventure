@@ -385,7 +385,7 @@ export function briefing(g, s, weather, sound) {
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
     ...(peoples.length ? [list("CUSTOMS OF THE PEOPLES HERE. Who is of a people says nothing about their temper, aims or honesty. These are each person's own.",
-      peoples.map(({ en, es }) => `${en.many}${g.say.code === "es" ? ` (in Spanish, ${es.many}, ${es.man}, ${es.woman})` : ""}: a courtesy is ${en.courtesy.replace(/\.$/, "")}. An offence is ${en.offence.replace(/\.$/, "")}.`), "")] : []),
+      peoples.map(({ en, [g.say.code]: told }) => `${en.many}${told && told !== en ? ` (in the story's language, ${told.many}, ${told.man}, ${told.woman})` : ""}: a courtesy is ${en.courtesy.replace(/\.$/, "")}. An offence is ${en.offence.replace(/\.$/, "")}.`), "")] : []),
     ...(g.S.trek ? [list("THE CROSSING", trekLines(g), "")] : []), ...(alone.length ? [list("CROSSING ON ONE'S OWN (fit, when the player begs for one of these, steals it or builds it; buying one and setting out are done on the page)", alone, "")] : []),
     ...(passages.length ? [list("PASSAGES FROM HERE (board, when the player says that they are going; they are asked before it leaves, so tell only what is said about it, and never of leaving or arriving)", passages, "")] : []),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),

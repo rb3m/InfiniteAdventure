@@ -82,17 +82,19 @@ test("the name and the body belong to the same people, and their work and clothe
   assert.ok(Math.abs(travellers / 600 - 0.3) < 0.05);
 });
 
-test("plain town names can avoid whoever is already known without changing the share", () => {
+test("a town is the same for every player, and nobody in it shares a first name", () => {
   const kinds = Object.keys(bare.parts.folk.trades), hex = { built: { buildings: kinds.map((kind) => ({ kind })) } };
   const g = { ...bare.parts, first: { people: bare.people }, S: { seed, people: {}, self: { name: "Ana Luna" } },
     ground: { hex: () => hex, wild: { cellOf: () => [6, 0] } } };
-  const id = "6,0", before = plainFolk(g, id), taken = before.find((p) => p.people);
-  assert.ok(taken);
-  g.S.people[taken.name] = {};
-  const after = plainFolk(g, id);
-  assert.ok(!after.some((p) => p.name === taken.name));
-  assert.deepEqual(after.map((p) => p.people), before.map((p) => p.people));
-  assert.deepEqual(plainFolk(g, id, false), before);
+  const id = "6,0", before = plainFolk(g, id), one = before.find((p) => p.people);
+  assert.ok(one);
+  // Another player has met somebody of that name elsewhere: it changes nothing about who lives here.
+  g.S.people[one.name] = {}; g.S.self.name = one.name;
+  assert.deepEqual(plainFolk(g, id), before);
+  for (let n = 0; n < 60; n++) {
+    const firsts = plainFolk({ ...g, S: { ...g.S, seed: n } }, id).map((p) => p.name.split(" ")[0]);
+    assert.equal(new Set(firsts).size, firsts.length, firsts.join(", "));
+  }
 });
 
 test("blood relations stay within a people, and couples can cross", () => {

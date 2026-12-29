@@ -27,7 +27,7 @@ export function townWanted(g, given = new Set()) {
   return near.filter((id) => folkOf(g, id).length >= FEWEST).sort((a, b) => gap(a) - gap(b))[0] ?? null;
 }
 /** Its people as they are without anybody's help. */
-const folkOf = (g, id) => plainFolk(g, id, false);
+const folkOf = (g, id) => plainFolk(g, id);
 /** The kinds of house there is one of in that town, which are what a side may want. */
 function singleIn(g, id) { const kinds = g.ground.hex(id).built.buildings.map((b) => b.kind); return [...new Set(kinds)].filter((k) => kinds.filter((x) => x === k).length === 1); }
 /** Names no side may have: those of other sides, and of anybody. */

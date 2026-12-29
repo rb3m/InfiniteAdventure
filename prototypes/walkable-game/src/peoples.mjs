@@ -105,7 +105,7 @@ export function withPeople(p, part) {
   return p;
 }
 export const peopleOfPerson = (p, part) => part ? peopleOf(part, p.people) : records.get(p);
-export function peopleWord(p, part, lang = "en") { return peopleOfPerson(p, part)?.[lang]?.[p.sex]; }
+export function peopleWord(p, part, lang = "en") { const record = peopleOfPerson(p, part); return (record?.[lang] ?? record?.en)?.[p.sex]; }
 export function promptPeople(p, part) {
   const record = peopleOf(part, p.people);
   if (record?.en) return `, ${record.en[p.sex]}`;
@@ -125,21 +125,20 @@ export function townShare(part, seed, id, isFirst = false) {
 }
 
 export const nameKey = (name) => name?.normalize("NFC").toLowerCase();
+const firstOf = (name) => nameKey(name?.split(" ")[0]);
 /** Names kept in the story belong to somebody even in a place the player has left. */
 export const usedNames = (S) => [
   ...Object.keys(S.people ?? {}), ...Object.values(S.away ?? {}).flatMap((p) => Object.keys(p.people ?? {})),
   S.self?.name, ...(S.self?.was ?? []).map((p) => p.name),
 ];
-export function peopleName(p, record, seed, taken) {
+/** `firsts` are first names that are spoken for: people go by them, so nobody shares one while there is another. */
+export function peopleName(p, record, seed, taken, firsts = new Set()) {
   if (!record.body) return { ...p, people: record.id };
-  const firsts = record[p.sex === "woman" ? "women" : "men"], last = record.surnames, count = firsts.length * last.length, start = random(seed, "peoples name", record.id).whole(0, count - 1);
-  for (let i = 0; i < count; i++) {
-    const n = (start + i) % count, name = `${firsts[Math.floor(n / last.length)]} ${last[n % last.length]}`;
-    if (!taken.has(nameKey(name))) {
-      const who = { ...p, name, people: record.id }; records.set(who, record); return who;
-    }
-  }
-  return p;
+  const own = record[p.sex === "woman" ? "women" : "men"], last = record.surnames, count = own.length * last.length, start = random(seed, "peoples name", record.id).whole(0, count - 1);
+  const all = Array.from({ length: count }, (_, i) => { const n = (start + i) % count; return [own[Math.floor(n / last.length)], last[n % last.length]]; }), isFree = ([a, b]) => !taken.has(nameKey(`${a} ${b}`));
+  const found = all.find((x) => isFree(x) && !firsts.has(nameKey(x[0]))) ?? all.find(isFree);
+  if (!found) return p;
+  const who = { ...p, name: found.join(" "), people: record.id }; records.set(who, record); return who;
 }
 
 export function townPeople(folk, part, seed, id, isFirst, used = []) {
@@ -158,11 +157,11 @@ export function townPeople(folk, part, seed, id, isFirst, used = []) {
       if (human !== undefined) picks[human] = null;
     }
   }
-  const taken = new Set([...used, ...folk.map((p) => p.name)].map(nameKey));
+  const all = [...used, ...folk.map((p) => p.name)], taken = new Set(all.map(nameKey)), firsts = new Set(all.map(firstOf));
   return folk.map((p, i) => {
     if (!picks[i]) return p;
-    const who = peopleName(p, picks[i], `${seed}/${id}/${i}`, taken);
-    taken.add(nameKey(who.name)); return who;
+    const who = peopleName(p, picks[i], `${seed}/${id}/${i}`, taken, firsts);
+    taken.add(nameKey(who.name)); firsts.add(firstOf(who.name)); return who;
   });
 }
 

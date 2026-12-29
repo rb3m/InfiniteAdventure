@@ -6,7 +6,7 @@ import { peopleWord } from "./peoples.mjs";
 import { DEFAULT } from "./words.mjs";
 
 /** What the player can see of somebody, in the words of this story. */
-export const visiblePeople = (g, p) => peopleWord(p, g.peoples, g.say.code === "es" ? "es" : DEFAULT);
+export const visiblePeople = (g, p) => peopleWord(p, g.peoples, g.say.code);
 
 const at = (code, file = "") => new URL(`../lang/${code}/world/${file}`, import.meta.url), kept = new Map();
 /** Every box of words of one language, by the name of its kit. `common` is what belongs to none. */
