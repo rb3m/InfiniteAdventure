@@ -7,6 +7,7 @@ import { squareUp } from "./fight.mjs";
 import { far, PACE } from "./ground.mjs";
 import { onItsRoad } from "./great.mjs";
 import { isAlong, mates } from "./party.mjs";
+import { travellingPerson } from "./peoples.mjs";
 import { strangerWords } from "./scene.mjs";
 import { isDark, isLate } from "./sky.mjs";
 import { presentAt, whereIs } from "./people.mjs";
@@ -91,7 +92,7 @@ function madeUp(g, n) {
   const sex = rng.pick(["man", "woman"]), free = (list) => { const l = rng.shuffle(list); return l; }, colour = rng.pick(Object.keys(folk.colours)), taken = new Set([...Object.keys(S.people), S.self.name].map((x) => x.toLowerCase())), last = free(folk.surnames);
   const name = free(folk[sex === "woman" ? "women" : "men"]).flatMap((a) => last.slice(0, 6).map((b) => `${a} ${b}`)).find((x) => !taken.has(x.toLowerCase()));
   // Of those who are out because of something great, only its own people may mean harm.
-  return { isHostile: isHostile && (!great || great.isIts), takes: one.takes ?? null, p: { ...(great?.isIts ? { isIts: true } : {}), name, sex, age: rng.pick(["young", "middle", "middle", "old"]), role: one.role, mettle: one.mettle, arms: one.arms ?? null, doing: one.doing, asks: one.wants, wears: one.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: one.hat ?? null, manner: rng.pick(folk.manners), wants: rng.pick(folk.wants), gait: rng.pick(folk.gaits), isRoad: true, no } };
+  return { isHostile: isHostile && (!great || great.isIts), takes: one.takes ?? null, p: travellingPerson(g, { ...(great?.isIts ? { isIts: true } : {}), name, sex, age: rng.pick(["young", "middle", "middle", "old"]), role: one.role, mettle: one.mettle, arms: one.arms ?? null, doing: one.doing, asks: one.wants, wears: one.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: one.hat ?? null, manner: rng.pick(folk.manners), wants: rng.pick(folk.wants), gait: rng.pick(folk.gaits), isRoad: true, no }, "road", n) };
 }
 
 /** Beasts have no names to be remembered by: once one is out of sight, there may be another like it. */

@@ -30,8 +30,9 @@ import { beside } from "./wild.mjs";
 import { Routes } from "./routes.mjs";
 import { animalsOf, buyAnimal, helpInFight, isAlong, join, MOST, newParty, saidSo, stockTowns, tell, tendParty } from "./party.mjs";
 import { crossingHere, fit, rescue, setOut, stock, trekOn, WIDE, wideParts } from "./trek.mjs";
-import { barred, cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, zoneOf } from "./zones.mjs";
+import { barred, cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, withWorldPeoples, zoneOf } from "./zones.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
+import { withPeople } from "./peoples.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
@@ -75,7 +76,7 @@ export class Game {
     this.places = new Map(); this.made = content.made;
     /** Where one can go from here, and what the first place is called. */
     this.zones = content.passages ?? []; this.homeName = content.recipe.region.name;
-    this.homeNames = content.language?.names ?? {};
+    this.homeNames = content.language?.names ?? {}; this.homePeoples = content.peoples;
     /** The great empty stretch of this world, and the words for it. It is a place of its own, in which nobody lives. */
     this.homeWide = content.wide ?? null; this.homeWords = content.wideWords ?? null;
     if (this.homeWide) this.addZone(WIDE, wideParts(content), this.homeWide.seed);
@@ -104,7 +105,7 @@ export class Game {
   set S(state) { this.state = state; if (!state) return; this.bind(zoneOf(state)); if (state.isFlat) this.ground.flatten(); if (state.undelved) this.ground.spare(state.undelved); }
 
   /** Makes another place known. Its land is built when somebody first gets there. */
-  addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content, seed, towns, isOld, built: null }); }
+  addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content: withWorldPeoples(content, this.homePeoples), seed, towns, isOld, built: null }); }
   /** Whatever is lost and sought in any place of this world: there is one of each. */
   get treasures() { return [...this.places.values()].map((p) => p.data?.factions.find((f) => f.goal === "find")?.target).filter(Boolean); }
   hasZone(id) { return this.places.has(id); }
@@ -120,7 +121,7 @@ export class Game {
   #build({ id, data, content: written, seed, towns, isOld }) {
     // What makes people well is laid over every world, also over those that were made before there was any of it.
     const wonders = limitsOf(this.made?.draft), light = delvesOf(written.made ? written.made.mix?.land ?? written.made.kit : "old-country")?.light, healed = withRemedies(withOutfit(written, light), wonders), warmed = withWarmth(healed.content), { content, names: dear } = withHoard(warmed.content), { remedies } = healed, ofGreat = greatNames(content.language?.code), called = { ...ofGreat.names, ...dear, ...warmed.names, ...healed.names, ...trapNames(content.language?.code) };
-    const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, ...content, parts: { data, ...content }, made: this.made };
+    const out = { trade: undefined, skills: undefined, making: undefined, passage: undefined, road: undefined, folk: undefined, language: undefined, peoples: undefined, ...content, parts: { data, ...content }, made: this.made };
     /** What has been written of towns beyond, by their hexes. It is kept apart from the state, so that nothing taken back loses it. */
     out.towns = towns; out.seed = seed;
     /** The sorts of animals that live with people here. */
@@ -154,7 +155,7 @@ export class Game {
   get data() { return castsOf(this).data; }
   /** The town somebody belongs to, or a faction, with its houses, ways and inn. */
   castOf(name) { return castsOf(this).own.get(name); }
-  person(name) { return castsOf(this).at.get(name); }
+  person(name) { return withPeople(castsOf(this).at.get(name), this.peoples); }
   /** The number by which the page asks after somebody. It is theirs for as long as they are in the story, whoever else comes or goes. */
   numberOf(name) { return this.S.people[name].no ?? this.first.people.findIndex((p) => p.name === name); }
   personAt(n) { return this.first.people[n] ?? this.data.people.find((p) => this.S.people[p.name].no === n) ?? null; }

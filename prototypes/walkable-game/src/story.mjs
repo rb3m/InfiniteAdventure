@@ -1,6 +1,7 @@
 // What belongs to one story and not to the game: what the player is called, what the quarrel is about, what an errand looks like,
 // and how the things that happen are put into words. It is all in the world's own story file (see `data/alderweir.world.json`); the code knows only the gaps in it.
 
+import { peopleOf } from "./peoples.mjs";
 import { bondFaults } from "./bonds.mjs";
 import { DEFAULT, storyWords } from "./words.mjs";
 import { fightFaults } from "./fight.mjs";
@@ -30,7 +31,7 @@ const MUST = { "errand.item": ["to"], "errand.ask": ["to"], "errand.brought": ["
 const WHEN = ["work", "evening", "dark", "light"];
 
 /** What a story is missing or has wrong, in words its writer can act on. An empty list means it can be played. */
-export function storyFaults(story, { recipe, life, data, holding } = {}) {
+export function storyFaults(story, { recipe, life, data, holding, peoples } = {}) {
   const out = [], gaps = (line) => [...(typeof line === "string" ? line : "").matchAll(/\{(\w+)(?::\w+)?\}/g)].map((m) => m[1]);
   const check = (name, line, allowed) => {
     if (typeof line !== "string" || !line.trim()) return out.push(`${name} is missing`);
@@ -55,6 +56,9 @@ export function storyFaults(story, { recipe, life, data, holding } = {}) {
   for (const [i, s] of (Array.isArray(story?.sounds) ? story.sounds : (out.push("sounds must be a list"), [])).entries()) if (typeof s?.text !== "string" || !s.text || !(s.near || s.ground) || (s.near && !(s.within > 0)) || (s.when && !WHEN.includes(s.when))) out.push(`sounds[${i}] needs a text, a near with a within or a ground, and a when out of ${WHEN.join(", ")} if any`);
   if (!Array.isArray(story?.refuges)) out.push("refuges must be a list of building kinds"); if (!Array.isArray(story?.outOfTheWay)) out.push("outOfTheWay must be a list of kinds of ground");
   out.push(...fightFaults(story ?? {}), ...placeFaults(data), ...bondFaults(data?.bonds, data?.people ?? []));
+  if (peoples?.list && Array.isArray(peoples.list)) {
+    for (const p of data?.people ?? []) if (p.people !== undefined && !peopleOf(peoples, p.people)) out.push(`${p.name} belongs to a people that is not in this world`);
+  } else if (data?.people?.some((p) => p.people !== undefined)) out.push("people are named for this world, but it has no peoples");
   if (!recipe || out.length) return out;
   const { factions = [], people = [] } = data ?? {};
   // Then against the rest of the world: whatever it names must be there.

@@ -3,6 +3,7 @@
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
 import { forgetBonds, rewriteBonds, settleBonds } from "./bonds.mjs";
+import { nameKey, peopleName, peopleOf, townPeople, usedNames } from "./peoples.mjs";
 import { newMasks } from "./masks.mjs";
 import { isAlong } from "./party.mjs";
 import { Routes } from "./routes.mjs";
@@ -59,7 +60,7 @@ export const townAt = (g, p) => castsOf(g).all.find((c) => far(c.centre, p) < IN
 const FIRST = 1000, numbered = ([i, j], n) => { const z = (v) => (v < 0 ? -2 * v - 1 : 2 * v), [a, b] = [z(i), z(j)]; return FIRST + (((a + b) * (a + b + 1)) / 2 + b) * CROWD + n; }, CROWD = 40;
 
 /** Plain folk for a town nobody has written: a name, a trade by the houses that are there, and a habit or two. No quarrels. */
-export function plainFolk(g, id) {
+export function plainFolk(g, id, isLocal = true) {
   const { folk } = g, { ground } = g, { seed } = g.S, rng = random(seed, "folk", id), { buildings } = ground.hex(id).built, kinds = [...new Set(buildings.map((b) => b.kind))].filter((k) => folk.trades[k]), { gather } = g.story;
   // There is always somebody where people gather, even in a town with more trades than people.
   const lanes = kinds.indexOf(gather) < MOST ? kinds : [...kinds.slice(0, MOST - 1), gather];
@@ -69,18 +70,23 @@ export function plainFolk(g, id) {
   // Where the first town has used up most first names, more are looked for, so that no trade here goes without.
   if (free.length < Math.min(MOST, lanes.length)) for (const n of random(seed, "more names", id).shuffle(all)) { if (free.length >= Math.min(MOST, lanes.length)) break; if (!firsts.has(n.name.split(" ")[0]) && firsts.add(n.name.split(" ")[0])) free.push(n); }
   const pick = (list, i) => list[(i + rng.whole(0, list.length - 1)) % list.length], colours = Object.keys(folk.colours);
-  return lanes.slice(0, Math.min(MOST, free.length)).map((kind, i) => {
+  const people = lanes.slice(0, Math.min(MOST, free.length)).map((kind, i) => {
     const { role, wears, hat } = folk.trades[kind], colour = pick(colours, i);
     return { ...free[i], role, manner: pick(folk.manners, i), ground: "town", age: rng.pick(["young", "middle", "middle", "old"]), wears: wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat, home: kind, work: kind, evenings_at_inn: kind !== "inn" && rng() < 0.6, wants: pick(folk.wants, i), gait: pick(folk.gaits, i) };
   });
+  if (!g.peoples) return people;
+  const used = g.first.people.map((p) => p.name);
+  if (isLocal) used.push(...usedNames(g.S));
+  return townPeople(people, g.peoples, seed, id, false, used);
 }
 
 /** The same for a first town and the land round it, in a world that nobody has written people for. */
-export function plainFirst({ folk, life }, ground, seed) {
+export function plainFirst({ folk, life, peoples }, ground, seed, used = []) {
   const [mine] = life.player.name.split(" "); // Nobody here goes by the name the player starts with.
   const work = { ...folk.trades, ...folk.outlying }, rng = random(seed, "first folk"), kinds = [...new Map(ground.buildings.map((b) => [b.kind, b.ground]))].filter(([k]) => work[k]); // One for every kind of house that somebody works in.
   const names = random(seed, "names").shuffle(["women", "men"].flatMap((sex) => folk[sex].filter((a) => a !== mine).map((a) => ({ sex: sex === "women" ? "woman" : "man", a })))).slice(0, kinds.length), surnames = random(seed, "surnames").shuffle(folk.surnames);
-  return kinds.slice(0, names.length).map(([kind, land], i) => ({ ...someone(folk, work[kind], kind, i, rng), sex: names[i].sex, name: `${names[i].a} ${surnames[i % surnames.length]}`, ground: land }));
+  const people = kinds.slice(0, names.length).map(([kind, land], i) => ({ ...someone(folk, work[kind], kind, i, rng), sex: names[i].sex, name: `${names[i].a} ${surnames[i % surnames.length]}`, ground: land }));
+  return townPeople(people, peoples, seed, HOME, true, [life.player.name, ...used]);
 }
 /** Somebody by their work, with a habit, a wish and clothes out of the world's lists. */
 function someone(folk, { role, wears, hat }, kind, i, rng) {
@@ -94,6 +100,15 @@ function named(g, id, people) {
   // Towns run out of names as well, very far away, and then somebody goes by a third.
   // Whoever has the player's own name goes by their town's too.
   const mine = [g.S.self, ...g.S.self.was].map((x) => x.name.toLowerCase());
+  if (g.peoples) {
+    const taken = new Set([...Object.keys(g.S.people).map(nameKey), ...mine.map(nameKey)]), reserved = new Set([...taken, ...people.map((p) => nameKey(p.name))]);
+    people = people.map((p, i) => {
+      const record = peopleOf(g.peoples, p.people);
+      if (!record || !taken.has(nameKey(p.name))) return p;
+      const who = peopleName(p, record, `${g.S.seed}/${id}/${i}`, reserved);
+      reserved.add(nameKey(who.name)); return who;
+    });
+  }
   return people.map((p) => (!g.S.people[p.name] && !mine.includes(p.name.toLowerCase()) ? p : { ...p, name: [of(p.name), ...[1, 2, 3, 4, 5].map((n) => of(g.say(`self.spare-${n}`, { name: p.name })))].find((n) => !g.S.people[n]) ?? `${of(p.name)} ${id}` }));
 }
 
@@ -141,7 +156,8 @@ export function writeIn(g) {
     const told = g.towns[c.id];
     if (c.isWritten || !told) return c;
     // Somebody may go by their town's name as well, if another has theirs; and whoever has the player's own name is not here.
-    const nameOf = (n) => (c.people.find((p) => p.name === n) ?? c.people.find((p) => p.name.startsWith(`${n} `)))?.name;
+    const native = g.peoples ? plainFolk(g, c.id, false) : null;
+    const nameOf = (n) => (c.people[native?.findIndex((p) => p.name === n)] ?? c.people.find((p) => p.name === n) ?? c.people.find((p) => p.name.startsWith(`${n} `)))?.name;
     const people = c.people.map((p) => { const t = Object.entries(told.people).find(([n]) => nameOf(n) === p.name)?.[1]; return t ? { ...p, manner: t.habit ?? p.manner, wants: t.wish ?? p.wants } : p; });
     const factions = told.factions.filter((f) => !S.factions[f.name]).map((f) => ({ ...f, members: f.members.map(nameOf).filter(Boolean), target: f.goal === "oust" ? nameOf(f.target) : f.target })).filter((f) => f.members.length > 1 && f.target);
     for (const f of factions) { if (!factions.some((x) => x.name === f.enemy)) { delete f.enemy; delete f.grudge; } S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null }; }

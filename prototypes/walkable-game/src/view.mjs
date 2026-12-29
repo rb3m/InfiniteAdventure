@@ -11,6 +11,7 @@ import { far, worldOf } from "./ground.mjs";
 import { centre } from "../../walkable-tests/world/src/sketch.js";
 import { beside, hexOf, isHexName, reachOf } from "./wild.mjs";
 import { armful, armsOf, heldBy, matchFor, POINTS, STATS, statOf, statWords } from "./fight.mjs";
+import { visiblePeople } from "./tongues.mjs";
 import { figureOf, SHADE } from "./looks.mjs";
 import { isWith, whereIs } from "./people.mjs";
 import { clock, isInReach, scene, strangerWords, WOUNDS } from "./scene.mjs";
@@ -88,9 +89,9 @@ function mazeOf({ ground, S }, b, here, rooms, ids) {
 }
 
 function personView(g, name, isHere) {
-  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name);
+  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name), people = visiblePeople(g, p);
   return {
-    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), role: isKnown ? g.roleOf(name) : null,
+    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), ...(people ? { people } : {}), role: isKnown ? g.roleOf(name) : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere && !p.beast ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}), ...partyView(g, name), ...(isHere && one.hurt && one.hurt < 4 ? { remedy: atHand(g, name, isBeset(g)) } : {}),
     state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what), ties: isKnown ? (S.known.bonds ?? []).filter((x) => x.of.includes(name)).map((x) => x.text) : [],
     ...(isHere && one.hurt < 3 && !isAlong(S, name) && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
@@ -200,7 +201,7 @@ function folk(g) {
     const w = whereIs(g, p.name), isHere = isWith(g, w, S.node);
     if (!isHere && !(S.node.at && w?.at && far(w.at, at) < EYESHOT && g.ground.heights.sees(at, w.at, 1.7))) return [];
     const isComing = waiting(S) === p.name, isShadow = isComing && S.coming.ask.kind === "robbery", v = isShadow ? shadow(g) : personView(g, p.name, true);
-    return [{ ...v, isMet: !isShadow && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: isShadow ? SHADE : figureOf(p, p.seed ?? S.seed), at: w.at ?? (w.yard ? g.ground.yard(w.yard).at : null), ...(S.flung?.name === p.name ? { flung: `${S.flung.turn}/${S.flung.n}${S.flung.isWet ? "/wet" : ""}` } : {}), isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
+    return [{ ...v, isMet: !isShadow && S.met.includes(p.name), faction: isComing ? null : v.faction, standing: isComing ? null : v.standing, figure: isShadow ? SHADE : figureOf(p, p.seed ?? S.seed, g.peoples), at: w.at ?? (w.yard ? g.ground.yard(w.yard).at : null), ...(S.flung?.name === p.name ? { flung: `${S.flung.turn}/${S.flung.n}${S.flung.isWet ? "/wet" : ""}` } : {}), isWalking: Boolean(w.isWalking), isHere, isComing, from: isComing && S.coming.from ? towards(at, S.coming.from) : null }];
   });
 }
 

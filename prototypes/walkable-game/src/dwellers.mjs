@@ -10,6 +10,7 @@ import { random } from "../../walkable-tests/world/src/geometry.js";
 import { delvedIn } from "./delve.mjs";
 import { squareUp, standDown } from "./fight.mjs";
 import { isAlong, mortal } from "./party.mjs";
+import { travellingPerson } from "./peoples.mjs";
 import { presentAt } from "./people.mjs";
 import { pence } from "./trade.mjs";
 
@@ -118,7 +119,8 @@ function madeUp(g, sort, b, i, rng, isHead) {
   if (!folk) return null;
   const sex = rng.pick(["man", "woman"]), last = rng.shuffle(folk.surnames), name = rng.shuffle(folk[sex === "woman" ? "women" : "men"]).flatMap((a) => last.slice(0, 6).map((z) => `${a} ${z}`)).find((x) => !taken(x)), arms = g.holding.rules?.arms?.things ?? [];
   if (!name) return null;
-  return { ...all, name, sex, age: ageOf(sort, rng), role: sort.name, arms: isHostile && strength !== "weak" && sort.sort === "people" && arms.length ? rng.pick(arms) : null, wears: [sort.wears], coat: sort.colour, hat: null, drawn: { wears: [sort.cut === "coat" ? "coat" : sort.cut], ...(sort.sort === "creature" ? { skin: sort.skin ?? "#aab4ae", isStrange: true } : {}) } };
+  const p = { ...all, name, sex, age: ageOf(sort, rng), role: sort.name, arms: isHostile && strength !== "weak" && sort.sort === "people" && arms.length ? rng.pick(arms) : null, wears: [sort.wears], coat: sort.colour, hat: null, drawn: { wears: [sort.cut === "coat" ? "coat" : sort.cut], ...(sort.sort === "creature" ? { skin: sort.skin ?? "#aab4ae", isStrange: true } : {}) } };
+  return sort.sort === "people" ? travellingPerson(g, p, "below", b.id, no) : p;
 }
 
 /** Puts a group into the rooms: most of them together, far in, and the others about. Never in the way in, nor in a passage. */

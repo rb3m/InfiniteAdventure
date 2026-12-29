@@ -57,6 +57,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `src/heights.mjs` | How high the ground is, with level places for houses and bridges, and what a hill hides |
 | `src/road.mjs`, `kits/<name>/road.json`, `eye/beasts.js` | Danger on the way: how often, who or what, what comes of it, and how beasts are drawn |
 | `src/towns.mjs`, `src/sides.mjs` | What agy is asked about a town the player comes near, once, and the checks on factions wherever they are written |
+| `src/peoples.mjs`, `data/peoples.json`, `tests/peoples.test.mjs` | Which peoples live in a world, their names and looks, and how they are shared among its towns |
 | `src/casts.mjs`, `kits/<name>/folk.json` | Which people and factions belong to which town, and the plain folk of towns nobody has written |
 | `src/routes.mjs` | The way somebody walks from one door to another |
 | `src/factions.mjs` | Moves, dice, news, and who comes to find you |
