@@ -42,7 +42,7 @@ test("the dials, what is real and what is believed are told to the game master, 
   for (const k of Object.keys(DIALS)) { const low = toneOf(draftOf({ dials: { [k]: 0 } })), high = toneOf(draftOf({ dials: { [k]: 10 } })); assert.ok(low.includes(DIALS[k][0]) && high.includes(DIALS[k][2]), k); }
   const four = [[true, true], [true, false], [false, true], [false, false]].map(([isReal, isBelieved]) => toneOf(draftOf({ isReal, isBelieved }))); assert.equal(new Set(four).size, 4);
   const seed = 31, ids = ["frontier"], bare = bareOf(ids, seed), d = draftOf({ archetypes: ids, hardness: "harsh", you: { name: "Ana Paz", who: "A hunter.", looks: "tall" } }), whole = finished(combined(ids, seed), d, bare, worldFrom(good(bare), bare), null, seed), g = new Game(whole, seed), s = scene(g), text = prompt(g, s, briefing(g, s, g.weather(), null), "x");
-  assert.match(text, /THE TONE: /); assert.match(text, /far off in Hammer Hills .*"Two companies are at war\."/); assert.match(text, /HOW THE PLAYER LOOKS/); assert.doesNotMatch(text, /undefined|\[object|NaN/); assert.equal(g.story.ease, -2);
+  assert.match(text, /THE TONE: /); assert.match(text, /SOMETHING GREAT IS GOING ON .*"Two companies are at war\.".*nobody's task/); assert.match(text, /HOW THE PLAYER LOOKS/); assert.doesNotMatch(text, /undefined|\[object|NaN/); assert.equal(g.story.ease, -2);
   assert.ok(!("robbery" in finished(combined(ids, seed), draftOf({ dials: { violence: 0 } }), bare, null, null, seed).story));
 });
 

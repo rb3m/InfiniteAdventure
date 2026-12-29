@@ -179,7 +179,7 @@ export function haggled(g, s, name, kind, isSale, offer) {
   const now = priceOf(g, name, kind, isSale);
   if (now === null) return null;
   if (isSettled(g, name, kind, isSale)) return { how: "said", price: now };
-  const r = s.rolls.charm, step = r.hard ? 3 : r.normal ? 2 : r.easy ? 1 : 0, value = localWorth(g, name, kind), liked = feelOf(g, name);
+  const r = s.rolls.charm, step = r.hard ? 3 : r.normal ? 2 : r.easy ? 1 : 0, value = worthNow(g, name, kind), liked = feelOf(g, name);
   const end = isSale ? Math.max(now, Math.floor(part(value, Math.min(MOST, PAYS + FOND.pay * liked + MOVES.pay[step])))) : Math.min(now, Math.max(1, Math.round(part(value, Math.max(LEAST, ASKS - FOND.ask * liked - MOVES.ask[step])))));
   // From here on, better for the player is less when they buy and more when they sell.
   const isBetter = (a, b) => (isSale ? a > b : a < b);

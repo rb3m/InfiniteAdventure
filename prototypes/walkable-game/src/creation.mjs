@@ -109,7 +109,8 @@ const surprise = (d, parts, seed) => surpriseOf(d.dials, Boolean(parts.recipe.re
 /** The great thing that goes on, as it was told, or in plain words if nobody told of one that was asked for. Null for none. */
 function greatFor(d, great, parts, seed, beyond) {
   if (d.great === "none") return null; const kind = d.great === "surprise" ? surprise(d, parts, seed) : great?.kind ?? kindIn(`${great?.what ?? ""} ${d.greatWords}`);
-  if (great) return { ...great, ...(kind ? { kind } : {}) }; if (!d.great) return null;
+  // What the player wrote is told as they wrote it.
+  if (great) return { ...great, ...(d.great === "own" ? { what: d.greatWords } : {}), ...(kind ? { kind } : {}) }; if (!d.great) return null;
   const where = beyond[seed % beyond.length]; return d.great === "own" ? { ...(kind ? plainGreat(kind, where, d.language) : { where, felt: d.greatWords }), what: d.greatWords } : plainGreat(kind, where, d.language);
 }
 

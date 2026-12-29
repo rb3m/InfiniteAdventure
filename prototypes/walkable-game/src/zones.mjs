@@ -1,6 +1,7 @@
 // A world may be of several places a long way apart: a town and its land, and a station, or halls under the ground. Each is whole
 // in itself, with a border of its own, and a passage takes the player from one to another at once: a shuttle, a coach, a lift.
 // While the player is away a place stays as it was left, but for what its own people did since.
+import { newGreat } from "./great.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { renewBonds } from "./bonds.mjs";
 import { advance } from "./factions.mjs";
@@ -56,7 +57,7 @@ export function cross(g, to, { hours }) {
   if (back) {
     const { left: since, given: _, kinless = [], ...kept } = back, missed = Math.min(min - since, MOST_MISSED);
     g.S = { ...goes, ...structuredClone(kept), zone: to, away, coming: null, sent: null, pending: [], foe: null, isPlaying: false, min: min - missed };
-    renewBonds(g, g.S, [...g.S.met, ...g.S.known.people, ...kinless]); g.S.known.bonds ??= [];
+    renewBonds(g, g.S, [...g.S.met, ...g.S.known.people, ...kinless]); g.S.known.bonds ??= []; newGreat(g, g.S);
     // They were at it all the while, and nobody was there to hear of it.
     const { wounds } = goes; advance(g, missed); Object.assign(g.S, { min, wounds, isPlaying: true, pending: [] });
   } else {

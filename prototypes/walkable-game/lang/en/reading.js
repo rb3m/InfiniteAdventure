@@ -69,3 +69,5 @@ export const HEART = /\blov|heart|feel|\bdear|\bfond|marry|sweet on|think of (?:
 export const TO_MASTER = /^\s*(?:(?:hey|dear|ok|okay|hi|hello)\b[, ]*)?(?:(?:game ?master|gm)\b(?! of\b)|(?:dm|dungeon master|narrator|storyteller)\b(?:\s*(?:[,:;.!?-]|$)|.*\?\s*$))/i;
 /** The player means to go up or down a cliff by hand. */
 export const CLIMBING = /\bclimb|\bscal(?:e|ing)\b|\bscrambl|\bclamber|\bhaul (?:myself|me)\b|\b(?:up|down) (?:the|this|that) (?:cliff|rock|face|wall|crag)|\blet myself down|\babseil|\brappel/;
+/** They say that they will not. */
+export const NOT_CLIMBING = /\b(?:not|never|no longer|without|(?:do|will|ca|wo)n[’']t|refuse to|instead of|rather than)\s+(?:\w+\s+){0,3}(?:climb|scal|scrambl|clamber)/;

@@ -221,7 +221,7 @@ const RULES = {
   },
   /** Who the player is, is theirs to say, so they are asked whether they meant it. */
   /** The player has done something about the great thing that goes on. */
-  great: ({ g, s, c, once, isSpoken }) => { if (!g.S.great || !isSpoken) return "there is nothing of the kind to be done"; if (once.has("great")) return "one such deed a turn is enough"; once.add("great"); return swayGreat(g, s, c); },
+  great: ({ g, s, c, once, isSpoken, isAsked }) => { if (!g.S.great || !isSpoken || !isAsked) return "there is nothing of the kind to be done"; if (once.has("great")) return "one such deed a turn is enough"; once.add("great"); return swayGreat(g, s, c); },
   become: ({ g, c }) => { const wrong = claim(g, c); return wrong ? String(wrong) : undefined; },
   knack: ({ g, t, c }) => (t.cls !== "person" ? "knack needs a person's id" : addKnack(g, t.name, c) ?? undefined),
   take: ({ g, s, t, S, once }) => {
@@ -246,7 +246,7 @@ const RULES = {
   /** What is done about a trap. The dice were thrown before anybody spoke, and code tells what comes of it. */
   trap: ({ g, s, t, c, isSpoken, isAsked, list }) => (t.cls !== "trap" ? "trap needs the id of a trap listed here" : list?.some((x) => ["strike", "shove", "hurt", "struck"].includes(x?.do)) ? "code says what a trap does to anybody: there is no blow or hurt beside it" : isSpoken && !isAsked ? "the player has done nothing about it" : handle(g, s, t.trap, c.how)),
   /** Up a cliff or down it, as the dice had it before anybody spoke. */
-  climb: ({ g, t, isSpoken, isAsked, list, words }) => (t.cls !== "cliff" ? "climb needs the id of a cliff listed here" : list?.some((x) => ["hurt", "struck"].includes(x?.do)) ? "code says what a fall does: there is no hurt beside it" : isSpoken && (!isAsked || !g.reads.CLIMBING.test(words)) ? "the player has not said that they climb" : climb(g, t.face, t.look) ? "nobody can climb now" : undefined),
+  climb: ({ g, t, isSpoken, isAsked, list, words }) => (t.cls !== "cliff" ? "climb needs the id of a cliff listed here" : list?.some((x) => ["hurt", "struck"].includes(x?.do)) ? "code says what a fall does: there is no hurt beside it" : isSpoken && (!isAsked || !g.reads.CLIMBING.test(words) || g.reads.NOT_CLIMBING.test(words)) ? "the player has not said that they climb" : climb(g, t.face, t.look) ? "nobody can climb now" : undefined),
   use: ({ g, s, t, c, S, once, isSpoken, isAsked, list }) => {
     if (isSpoken && !isAsked) return "the player has not said that they use anything";
     if (list?.some((x) => ["strike", "shove", "hurt"].includes(x?.do))) return "a remedy costs the turn: the player does not strike as well";

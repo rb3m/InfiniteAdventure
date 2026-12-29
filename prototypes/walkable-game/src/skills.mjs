@@ -36,6 +36,8 @@ function madeUpFault(g, s) {
 
 /** Who has a secret skill. It follows from the seed, so nobody has to write it down, and only the game master is told. */
 const adeptOf = (g, skill) => { const fit = g.first.people.filter((p) => !skill.by || new RegExp(`\\b(?:${skill.by})\\b`, "i").test(p.role)); return random(g.S.seed, "adept", skill.name).pick(fit.length ? fit : g.first.people)?.name ?? null; };
+/** Whether the world would lose a skill with them. Only code asks, and tells nobody. */
+export const isOnlyAdept = (g, name) => secrets(g).some((x) => adeptOf(g, x) === name);
 /** A few others have an idea who it is. */
 const gossips = (g, skill) => { const who = adeptOf(g, skill); return random(g.S.seed, "gossip", skill.name).shuffle(g.first.people.map((p) => p.name).filter((n) => n !== who)).slice(0, WHO_KNOW); };
 

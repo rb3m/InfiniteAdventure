@@ -4,7 +4,7 @@ import { isDark } from "./sky.mjs";
 import { beginBonds, hearWord, namedTies, renewBonds } from "./bonds.mjs";
 import { eavesdrop, isConcealed, isMeeting, moundAt, newFame, setUpStand, uncover, walkedInOn, withOutfit } from "./fame.mjs";
 import { fill, hasPower, newHoard, withHoard } from "./hoard.mjs";
-import { greatNames, greatSeen, harmDone, newGreat } from "./great.mjs";
+import { greatNames, greatSeen, harmDone, newGreat, withGreat } from "./great.mjs";
 import { chill, climb, faceAhead, highWords, makeFire, withWarmth } from "./climbing.mjs";
 import { lookOut, newTraps, trapNames } from "./traps.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -335,6 +335,7 @@ export class Game {
     advance(this, minutes, true); chill(this);
     tend(this);
     if (S.min - before >= 360) { S.wounds = Math.max(0, S.wounds - (hasPower(this, "mends") ? 2 : 1)); S.tended = null; }
+    greatSeen(this);
   }
 
   // --- What the player comes to know ---
@@ -779,7 +780,7 @@ export class Game {
         const sums = wrongSums(this, s, telling);
         if (sums.length && n < TRIES) wrong.push(`the telling speaks of ${sums.join(" and ")}, which nobody has settled`); else if (sums.length) this.told = trueSums(this, s, telling); else this.told = null;
         // Tried on a copy, so that a list with a fault in it leaves nothing behind.
-        this.S = structuredClone(S); this.asides = []; this.receipts = []; this.isBlowDone = false; if (answer) answer.changes = namedTies(this, s, answer.changes, telling);
+        this.S = structuredClone(S); this.asides = []; this.receipts = []; this.isBlowDone = false; if (answer) { const named = namedTies(this, s, answer.changes, telling); answer.changes = isArrival ? named : withGreat(this, s, { ...answer, changes: named }); }
         const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, isAsked: !isArrival, words: action });
         // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
         if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone && s.people.some((id) => s.ids[id].name === S.foe.who)) this.asides.push(...strikeUnbidden(this, s, S.foe.who));

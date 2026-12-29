@@ -5,9 +5,10 @@ import { castsOf } from "../src/casts.mjs";
 import { bareWorld, Creation, draftOf, finished, worldPrompt } from "../src/creation.mjs";
 import { worldFaults } from "../serve.mjs";
 import { Game } from "../src/game.mjs";
-import { dearNow, GREAT, greatAsk, greatDeed, greatLines, kindIn, levelAt, plainGreat, surpriseOf } from "../src/great.mjs";
+import { dearNow, GREAT, greatAsk, greatDeed, greatLines, harmDone, kindIn, levelAt, plainGreat, surpriseOf } from "../src/great.mjs";
 import { far } from "../src/ground.mjs";
 import { briefing, scene } from "../src/scene.mjs";
+import { haggled } from "../src/trade.mjs";
 import { look } from "../src/view.mjs";
 import { faults } from "./check.mjs";
 
@@ -50,7 +51,7 @@ test("a story that only ever spoke of it begins to move when it is opened, and o
 });
 
 test("the player's deeds turn it, many of them and not one, and only where it is", () => {
-  const g = begun("army"); g.arrive(inn(g), 0); g.S.great.at = [60_000, 0]; assert.equal(greatDeed(g, "against", 9), false); assert.equal(greatAsk(g), ""); here(g); assert.match(greatAsk(g), /for" or "against/);
+  const g = begun("army"); g.arrive(inn(g), 0); g.S.great.at = [60_000, 0]; assert.equal(greatDeed(g, "against", 9), false); assert.equal(greatAsk(g), ""); here(g); assert.match(greatAsk(g), /"for" or "against"/);
   const was = g.S.great.strength; assert.equal(greatDeed(g, "against", 9), true); assert.ok(g.S.great.strength < was && !g.S.great.over); assert.equal(greatDeed(g, "against", 9), false, "the same afternoon");
   let n = 1; while (!g.S.great.over && n < 40) { g.S.min += 200; g.S.great.at = [...g.spot()]; if (greatDeed(g, "against", 9, `deed ${n}`)) n++; else g.S.min += 600; } assert.ok(n >= 5 && n < 20, `${n}`); assert.deepEqual([g.S.great.over.how, g.S.great.over.isMine], ["beaten", true]); assert.match(g.S.great.news.at(-1).text, /You had a hand in it$/);
 });
@@ -58,9 +59,9 @@ test("the player's deeds turn it, many of them and not one, and only where it is
 test("the game master may say that something was done about it, if the dice allow, and once", async () => {
   const g = here(begun("plague")); g.S.node = inn(g); g.S.key = g.keyOf(g.S.node); here(g); g.S.great.at = [...g.spot()]; g.S.great.day += 0; g.S.great.began -= 12; assert.ok(levelAt(g, g.spot()) >= 2); let counted = 0, refused = 0;
   for (let k = 0; k < 24 && !(counted && refused); k++) {
-    alone(g); g.S.min += 200; const s = scene(g), can = s.rolls.wits.normal, before = g.S.great.deeds.length, sick = async () => ({ answer: { needs: [], can: "yes", why: "", telling: "You boil water, and go on boiling it.", gist: "The player boiled water for the sick.", changes: [{ do: "great", way: "against", by: "wits", what: `boiled water for the sick, day ${k}` }] } });
-    try { await g.turn("I boil water for everybody who is ill", sick); assert.ok(can); assert.equal(g.S.great.deeds.length, before + 1); counted++; } catch (e) { if (e instanceof assert.AssertionError) throw e; refused++; assert.equal(g.S.great.deeds.length, before); }
-    g.S.turn++;
+    alone(g); g.S.min += 200; const s = scene(g), can = s.rolls.wits.normal, before = g.S.great.deeds.length, sick = async () => ({ answer: { needs: [], can: "yes", why: "", telling: "You boil water, and go on boiling it.", gist: "The player boiled water for the sick.", changes: [], great: { way: "against", by: "wits", what: `boiled water for the sick, day ${k}` } } });
+    // Where the dice say no the turn is told all the same, and nothing is counted.
+    await g.turn("I boil water for everybody who is ill", sick); assert.equal(g.S.great.deeds.length, before + (can ? 1 : 0)); if (can) counted++; else refused++;
   }
   assert.ok(counted && refused, `${counted} ${refused}`); assert.ok(look(g).great.deeds[0].startsWith("boiled water"));
 });
@@ -71,7 +72,7 @@ test("it makes things dear where it is, and is told to the game master as it is 
 });
 
 test("news of it travels at a walk, and the player hears one piece of it a day", () => {
-  const g = begun("army", { language: "es" }); g.arrive(inn(g), 0); g.S.great.news = [{ min: g.S.min, text: "El ejército entró en Lejos", at: [15_000, 0], heard: null }]; g.arrive(g.S.node, 60); assert.equal(g.S.great.news[0].heard, null); let heard = null;
+  const g = begun("army", { language: "es" }); g.arrive(inn(g), 0); g.S.great.wait = 99; g.S.great.news = [{ min: g.S.min, text: "El ejército entró en Lejos", at: [15_000, 0], heard: null }]; g.arrive(g.S.node, 60); assert.equal(g.S.great.news[0].heard, null); let heard = null;
   days(g, 6, (x, k) => { if (heard === null && x.S.great.news.find((n) => /Lejos/.test(n.text))?.heard !== null) heard = k; }); assert.ok(heard >= 1, `${heard}`); assert.ok(g.S.journal.some((j) => /ejército/.test(j.text)));
 });
 
@@ -89,3 +90,18 @@ test("creation asks about it: nothing, a surprise or the player's own words", as
 });
 
 test("under a roof it is everywhere at once, and nothing breaks", () => { for (const [kit, language] of [["station", "en"], ["refuge", "es"]]) { const g = begun("plague", { kit, language, violence: 8 }); g.arrive(inn(g), 0); const seen = new Set(); days(g, 32, (x) => seen.add(levelAt(x, x.spot()))); assert.ok(seen.has(3)); assert.ok(g.S.great.over); assert.deepEqual(faults(g), []); } });
+
+test("news not heard yet stays off the page, and what is told on arrival is no deed", async () => {
+  const g = begun("army"); g.arrive(inn(g), 0); const at = [...g.spot()], here = { min: g.S.min, text: "Near news", at, heard: null }; g.S.great.news = [{ min: g.S.min - 10, text: "Far news", at: [50_000, 0], heard: null }, here]; g.S.great.talked = null;
+  for (let k = 0; k < 30 && here.heard === null && !g.S.great.news[1].heard; k++) { alone(g); g.arrive(g.S.node, 60); } assert.deepEqual(look(g).great.news.map((n) => n.text), ["Near news"]);
+  g.S.great.at = [...at]; g.S.great.began -= 3; alone(g); const before = g.S.great.deeds.length; await g.turn("", async () => ({ answer: { needs: [], can: "yes", why: "", telling: "You look about.", gist: "The player looked about.", changes: [], great: { way: "against", by: "might", what: "stood there" } } })); assert.equal(g.S.great.deeds.length, before);
+});
+
+test("dear bread is no mint: nobody sells back for more than they paid, however they haggle", () => {
+  const g = begun("famine"); g.arrive(inn(g), 0); g.S.great.began -= 14; here(g); assert.equal(levelAt(g, g.spot()), 3); let n = 0;
+  for (const p of castsOf(g).all[0].people) for (const kind of Object.keys(g.trade.traders[p.role]?.sells ?? {})) { g.S.people[p.name].feel = 3; g.S.carried.push(kind); const s = { rolls: { charm: { easy: true, normal: true, hard: true } } }, buy = haggled(g, s, p.name, kind, false, null), sell = haggled(g, s, p.name, kind, true, null); if (buy && sell) { n++; assert.ok(sell.price <= buy.price, `${kind}: ${buy.price} ${sell.price}`); } g.S.carried.pop(); } assert.ok(n > 10);
+});
+
+test("a town reached late was struck in its own time, once, and is not struck again before the player's eyes", () => {
+  const g = begun("army", { violence: 8 }); g.arrive(inn(g), 0); const id = "home"; g.S.great.struck[id] = { day: Math.floor(g.S.min / 1440), at: [0, 0], n: 7 }; g.S.great.day += 40; g.S.great.over = { how: "spent", day: 1, isMine: false }; g.S.min += 40 * 1440; const was = g.S.min - 40 * 1440, n = g.S.events.length; harmDone(g); const own = g.S.events.slice(n); assert.ok(own.length && own.every((e) => e.min <= was + 1440 && !e.loud)); assert.ok(Object.values(g.S.people).every((p) => !(p.awayUntil > g.S.min) && (p.hurt === 0 || p.hurt === 4))); harmDone(g); assert.equal(g.S.events.length, n + own.length);
+});
