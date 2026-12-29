@@ -95,6 +95,10 @@ test("news not heard yet stays off the page, and what is told on arrival is no d
   const g = begun("army"); g.arrive(inn(g), 0); const at = [...g.spot()], here = { min: g.S.min, text: "Near news", at, heard: null }; g.S.great.news = [{ min: g.S.min - 10, text: "Far news", at: [50_000, 0], heard: null }, here]; g.S.great.talked = null;
   for (let k = 0; k < 30 && here.heard === null && !g.S.great.news[1].heard; k++) { alone(g); g.arrive(g.S.node, 60); } assert.deepEqual(look(g).great.news.map((n) => n.text), ["Near news"]);
   g.S.great.at = [...at]; g.S.great.began -= 3; alone(g); const before = g.S.great.deeds.length; await g.turn("", async () => ({ answer: { needs: [], can: "yes", why: "", telling: "You look about.", gist: "The player looked about.", changes: [], great: { way: "against", by: "might", what: "stood there" } } })); assert.equal(g.S.great.deeds.length, before);
+  // Nor is what the same answer says could not be done.
+  for (let k = 0; k < 30 && !scene(g).rolls.might.normal; k++) g.S.turn++; const tries = (can) => async () => ({ answer: { needs: [], can, why: "", telling: "You set your shoulder to the gate.", gist: "The player tried the gate.", changes: [], great: { way: "against", by: "might", what: "barred the way" } } }); g.S.great.at = [...g.spot()]; await g.turn("I try to bar the way", tries("no")); assert.equal(g.S.great.deeds.length, before); 
+  // In and out of it on one day, the page knows each time where one is.
+  const far_ = [60_000, 0]; g.S.great.wait = 9; const back = begun("army"); back.S.great.news = []; const spot = [...back.spot()], levels = []; for (const p of [spot, far_, spot]) { back.S.great.at = [...p]; alone(back); back.arrive(back.S.node, 1); levels.push(look(back).great.level); } assert.deepEqual(levels, [3, 0, 3]);
 });
 
 test("dear bread is no mint: nobody sells back for more than they paid, however they haggle", () => {

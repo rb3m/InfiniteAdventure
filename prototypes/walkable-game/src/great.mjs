@@ -85,22 +85,24 @@ function oneDay(g) {
   const { S } = g, { great } = S, k = KINDS[great.kind], rng = random(S.seed, "great day", great.day), shape = shapeOf(g);
   // Others are at it as well, for it and against it.
   great.strength = clamp(great.strength + rng.between(-3, k.isGood ? 2 : 3), 0, 100); if (great.strength <= 0) return finish(g, "beaten"); if (age(S) >= 1) return finish(g, "spent");
-  if (shape === "season") { if (!great.peaked && age(S) >= 0.35) { great.peaked = true; great.peakedOn = great.day; for (const c of castsOf(g).all) if (!c.isRoad) strike(g, { id: c.id, at: [...c.centre], name: c.name }, rng); } return undefined; }
-  if (shape === "spread") { const r = spreadOf(S); for (const t of [homeTown(g), ...townsRound(g, great.at, 3)]) if (!great.struck[t.id] && far(t.at, great.at) < r) strike(g, t, rng); return undefined; }
-  if (shape === "draw") { if (!great.peaked && age(S) >= 0.3) { great.peaked = true; const t = [homeTown(g), ...townsRound(g, great.at)].filter((x) => far(x.at, great.at) < 3000).sort((a, b) => far(a.at, great.at) - far(b.at, great.at))[0]; strike(g, t ?? { id: "there", at: [...great.at], name: g.story.great.where }, rng); } return undefined; }
+  if (shape === "season") { if (!great.peaked && age(S) >= 0.35) { great.peaked = true; great.peakedOn = great.day; for (const c of castsOf(g).all) if (!c.isRoad) strike(g, { id: c.id, at: [...c.centre], name: c.name }); } return undefined; }
+  if (shape === "spread") { const r = spreadOf(S); for (const t of [homeTown(g), ...townsRound(g, great.at, 3)]) if (!great.struck[t.id] && far(t.at, great.at) < r) strike(g, t); return undefined; }
+  if (shape === "draw") { if (!great.peaked && age(S) >= 0.3) { great.peaked = true; const t = [homeTown(g), ...townsRound(g, great.at)].filter((x) => far(x.at, great.at) < 3000).sort((a, b) => far(a.at, great.at) - far(b.at, great.at))[0]; strike(g, t ?? { id: "there", at: [...great.at], name: g.story.great.where }); } return undefined; }
   if (great.wait > 0) { great.wait--; return undefined; }
   const aim = great.aim && !great.struck[great.aim.id] ? great.aim : nextFor(g, rng); great.aim = aim; if (!aim) return finish(g, "spent");
   const gap = far(aim.at, great.at), step = 2600 * (0.6 + great.strength / 150); if (gap > step) { great.at = [great.at[0] + ((aim.at[0] - great.at[0]) / gap) * step, great.at[1] + ((aim.at[1] - great.at[1]) / gap) * step]; return undefined; }
-  great.at = [...aim.at]; great.aim = null; great.wait = shape === "tour" ? HOLDS + 1 : HOLDS; strike(g, aim, rng); return undefined;
+  great.at = [...aim.at]; great.aim = null; great.wait = shape === "tour" ? HOLDS + 1 : HOLDS; strike(g, aim); return undefined;
 }
 
 /** It has come to a town. What it does to the people there waits until there are any: a town far away has nobody in it yet. */
-function strike(g, town, rng) { const { great } = g.S; great.struck[town.id] = { day: great.day, at: [...town.at], n: rng.whole(1, 999_999) }; tell(g, g.say.fill(inOwn(g, KINDS[great.kind].strike), { place: town.name }), town.at); harmDone(g); }
+/** How it goes for a town follows from the town, and not from when anybody came there. */
+const luck = (S, id) => random(S.seed, "great strike", id).whole(1, 999_999);
+function strike(g, town) { const { S } = g, { great } = S; great.struck[town.id] = { day: great.day, at: [...town.at], n: luck(S, town.id) }; tell(g, g.say.fill(inOwn(g, KINDS[great.kind].strike), { place: town.name }), town.at); harmDone(g); }
 /** What it has cost the towns it has been to, once for each, as soon as somebody lives there. */
 export function harmDone(g) {
   const { S } = g, { great } = S; if (!great) return;
   // What is everywhere at once has come to a town nobody lived in yet as well, on the same day as to the others.
-  if (great.peaked && great.peakedOn !== undefined) for (const c of castsOf(g).all) if (!c.isRoad && !great.struck[c.id]) great.struck[c.id] = { day: great.peakedOn, at: [...c.centre], n: random(S.seed, "great late", c.id).whole(1, 999_999) };
+  if (great.peakedOn !== undefined) for (const c of castsOf(g).all) if (!c.isRoad && !great.struck[c.id]) great.struck[c.id] = { day: great.peakedOn, at: [...c.centre], n: luck(S, c.id) };
   for (const c of castsOf(g).all) { const hit = great.struck[c.id]; if (!hit || hit.isDone || c.isRoad || !c.people.length) continue; hit.isDone = true; bear(g, c, hit); }
 }
 function bear(g, c, hit) {
@@ -160,7 +162,8 @@ const hearOf = (g, n) => { if (n.heard !== null) return; n.heard = g.S.min; g.no
 export function greatSeen(g) {
   const { S } = g, { great } = S; if (!great || !S.isPlaying || S.foe) return;
   const at = g.spot(), level = levelAt(g, at), day = today(g);
-  if (S.node.at && level > great.level && great.toldOn !== `${day}/${level}`) { great.level = level; great.toldOn = `${day}/${level}`; g.asides.push(inOwn(g, KINDS[great.kind].signs[level - 1])); }
+  // Whoever goes in and out of it sees that they do, but is not told the same thing twice in a day.
+  if (S.node.at && level > great.level) { great.level = level; if (great.toldOn !== `${day}/${level}`) { great.toldOn = `${day}/${level}`; g.asides.push(inOwn(g, KINDS[great.kind].signs[level - 1])); } }
   else if (level < great.level) great.level = level;
   // News goes by foot, and is passed on where there is somebody to pass it on.
   if (great.talked === day || !castsOf(g).all.some((c) => !c.isRoad && far(c.centre, at) < TALK) || !presentAt(g, S.node).some((n) => !g.person(n).beast && S.people[n].hurt < 3)) return;
@@ -195,7 +198,7 @@ export function greatLines(g) {
 export const greatAsk = (g) => (mayCount(g) ? `"great" says whether the player has just now, by what they did or got somebody to do, really helped or hindered the great thing that goes on, in a way that others here will feel: against a sickness, say, clean water, care, or somebody won over to pass on good advice; for an army, food sold or a gate opened. Look at every turn for it. If so and it succeeded, it is {"way": "for" or "against", "by": the stat it took (might, wits, charm or guile), "what": what they did, in under 15 words and the past tense${g.say.code === DEFAULT ? "" : ", in the language of the story"}}. Otherwise null: for talk alone, for plans, and for what failed. It is one deed among many, and ends nothing.\n` : "");
 /** The same as one of the changes, if it holds. If it does not, the turn is none the worse for it. */
 export function withGreat(g, s, answer) {
-  const { great, changes = [] } = answer, list = Array.isArray(changes) ? changes : []; if (!great || typeof great !== "object" || !mayCount(g) || list.some((c) => c?.do === "great")) return changes;
+  const { great, changes = [] } = answer, list = Array.isArray(changes) ? changes : []; if (!great || typeof great !== "object" || answer.can === "no" || !mayCount(g) || list.some((c) => c?.do === "great")) return changes;
   const one = { do: "great", way: great.way, by: great.by, what: great.what }; return swayFault(g, s, one) ? changes : [one, ...list];
 }
 

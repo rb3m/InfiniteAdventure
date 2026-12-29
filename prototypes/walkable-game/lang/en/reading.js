@@ -70,4 +70,4 @@ export const TO_MASTER = /^\s*(?:(?:hey|dear|ok|okay|hi|hello)\b[, ]*)?(?:(?:gam
 /** The player means to go up or down a cliff by hand. */
 export const CLIMBING = /\bclimb|\bscal(?:e|ing)\b|\bscrambl|\bclamber|\bhaul (?:myself|me)\b|\b(?:up|down) (?:the|this|that) (?:cliff|rock|face|wall|crag)|\blet myself down|\babseil|\brappel/;
 /** They say that they will not. */
-export const NOT_CLIMBING = /\b(?:not|never|no longer|without|(?:do|will|ca|wo)n[’']t|refuse to|instead of|rather than)\s+(?:\w+\s+){0,3}(?:climb|scal|scrambl|clamber)/;
+export const NOT_CLIMBING = /\b(?:not|never|no longer|without|(?:do|will|ca|wo)n[’']t|refuse to|instead of|rather than)\s+(?:\w+\s+){0,3}(?:climb|scal|scrambl|clamber|haul|let|abseil|rappel|go|get|head|try)/;
