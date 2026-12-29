@@ -50,17 +50,17 @@ function taper(points, thick, widths) {
   return tube;
 }
 
-/** The same ears under a brim sit lower. A scarf or hood covers them. */
+/** Under a brim the same ears sit lower. A scarf or a hood has slits for them, or nobody could tell who is inside it. */
 function earsOn(head, kind, shape, hat, skin, inside, add) {
-  if (hat === "hood" || hat === "scarf") return;
+  const out = hat === "hood" ? 0.042 : hat === "scarf" ? 0.028 : 0;
   for (const s of [-1, 1]) {
     if (kind === "round") {
-      const x = s * 0.098 * shape, y = hat ? -0.023 : 0.098, z = hat ? 0.011 : -0.019;
+      const x = s * (out ? 0.1 + out : 0.098) * shape, y = out ? 0.09 : hat ? -0.023 : 0.098, z = hat && !out ? 0.011 : -0.019;
       add(head, new THREE.SphereGeometry(0.045, 14, 10), skin, x, y, z, 0.9, 1, 0.52);
       add(head, new THREE.SphereGeometry(0.032, 12, 8), inside, x, y, z + 0.016, 0.87, 0.95, 0.35);
       continue;
     }
-    const isLong = kind === "long", root = s * 0.105 * shape, x = s * (isLong ? 0.22 : 0.178) * shape;
+    const isLong = kind === "long", root = s * (0.105 + out) * shape, x = s * ((isLong ? 0.22 : 0.178) + out) * shape;
     const y = hat ? -0.015 : isLong ? 0.037 : 0.078, z = hat ? -0.054 : isLong ? -0.03 : -0.085;
     add(head, taper([[root, -0.025, 0], [root + s * 0.021, hat ? -0.03 : 0.017, -0.006], [x, y, z]], isLong ? 0.032 : 0.027, [0.84, 1, 0.04]), skin);
     add(head, taper([[root + s * 0.01, -0.016, 0.023], [root + s * 0.024, hat ? -0.026 : 0.017, 0.018], [x - s * 0.012, y * 0.9, z + 0.014]], 0.014, [0.48, 1, 0.04]), inside);
