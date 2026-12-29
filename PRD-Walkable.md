@@ -71,6 +71,8 @@ Confirmed with the Commander:
 | Going further | **Another town, with other people and factions**, once one is far enough. Between zones, a passage: at once, and with no flying or fighting to do |
 | Who plays | **Several people, each with an account and stories of their own** (§4c). A world can be shared; a story never is, and nobody meets another player |
 | What other players leave behind | **Tales only.** Their greatest deeds are told of in the same world, and change nothing in it (§4c) |
+| Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *Not built* |
+| Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Not built* |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
 | Models | A Gemini API key may be used, as Familiar does |
@@ -290,6 +292,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
+| **13. Peoples and hidden natures** | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -936,6 +939,144 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ---
 
+## 8b. Peoples, and hidden natures
+
+*From the Commander's idea, talked over on 2026-12-29. Not built. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
+enemies by habit, until they have to share a shelter.
+
+**Settled with the Commander:**
+
+| | |
+| --- | --- |
+| **Peoples** | Orcs, goblins, dwarves, elves and others live in the world, with factions of their own |
+| **Nobody is hostile by birth** | Some are hostile and some are not, for reasons of their own |
+| **A people remembers** | Whoever goes about killing orcs finds the orcs turning against them |
+| **Hidden natures** | A nahual is not a people but something a person secretly is, as in the folklore. So are vampires and werewolves |
+| **They are rare** | At 0 there are none. At 10 they are still very rare |
+| **They have an agenda** | Each wants something of their own, and is not necessarily hostile |
+| **Chosen at creation** | How common they are is asked when a world is made, and the player may be one |
+
+Everything below is how that would work. Whatever is a proposal of ours and not the Commander's word is listed at the end.
+
+### Three layers, never mixed up
+
+| Layer | Decides | Today |
+| --- | --- | --- |
+| **The person** | Temper, ties, what they hide, how they feel about the player | Built |
+| **The faction** | What it wants, who it is against, who comes to warn or fight the player | Built, -3 to 3 |
+| **The people** | Looks, names, customs, and one shared memory of what the player did to them | New |
+
+A people has no goal, no enemy and no temper written down anywhere, so nothing in the code can make "all orcs" attack. One orc clan robs travellers and another runs the mill. A faction may have
+members of several peoples. What people *believe* of each other is another matter: somebody may distrust every orc and be wrong, as with magic (§4b, what is real and what is believed).
+
+### What a people is
+
+Data, in `data/peoples.json`, and none known to the code by name:
+
+| Part | What it says |
+| --- | --- |
+| **Body** | Height, breadth, colours of skin and hair, ears, tusks, nose. Out of a fixed list of parts, drawn by code on the figure there is now |
+| **Names** | First names and surnames of their own. No two peoples sound alike |
+| **Customs** | One courtesy and one offence. Keep the one and a stranger warms to you; the other is taken badly, and people say why |
+| **One gift, one limit** | Things that change how one plays, not a heap of bonuses |
+| **Where they live** | Towns of their own, or a share of everybody else's |
+
+| Ready-made | Gift | Limit |
+| --- | --- | --- |
+| **Orcs** | Carry one big thing more | Eat twice as much on a crossing |
+| **Goblins** | Can make things with one part missing | Carry one big thing less |
+| **Dwarves** | Notice traps in the dark | Are the first to fall ill at sea |
+| **Elves** | See danger on the road from further off | Wounds take twice as long to heal |
+
+**Any other people the player asks for** ("fox-folk", "people of glass") is written by the game master in the same call that writes the world, out of the same fixed parts, as those who live below are now. Code checks it, and leaves
+out what will not do. In a space station the same thing gives aliens.
+
+### How many
+
+**A dial, 0 to 10, apart from magic:** a world may have dwarves and no spells. Left alone it stands at 0, unless the idea or the wishes speak of such a people. At 0 a world is exactly what it is today.
+From the seed, every town is of humans, of one other people, or mixed. At 3 about one town in three has some of another people; at 10 humans are one people among several, and most towns are mixed.
+
+### What a people remembers
+
+Every wrong and every kindness done to somebody because the player chose it is written down once, with its weight, place and time. What a given person makes of it depends on whether **word has reached them**.
+
+| Deed | Weight |
+| --- | --- |
+| Killing somebody who did the player no harm | 3 |
+| Beating somebody senseless who did the player no harm | 1 |
+| Killing somebody senseless who had attacked the player | 1 |
+| Fighting back, and leaving them alive | 0 |
+| Saving somebody's life, or a great deed for a town of theirs | -2 |
+
+| Known weight | What those who have heard it do |
+| --- | --- |
+| 0 to 2 | Nothing |
+| 3 to 5 | **Wary.** They ask about it, and prices are worse |
+| 6 to 9 | **Shut out.** No trade, no lessons, nobody goes along |
+| 10 to 14 | **Turned away.** In a town of theirs somebody stops the player and tells them to go. Nobody is locked in, and one may still walk through |
+| 15 and more | **Hunted.** Somebody comes for the player: with a weapon where violence is 5 or more, with a demand for the blood price where it is less |
+
+- **It travels.** Word goes at the pace of all news, so a town far off has not heard, and one very far off never will.
+- **Nobody saw it, nobody knows.** A killing with no witness is known only once the body is found. Near a house or a road that is the next morning; in the wilds it is never.
+- **It is not unanimous.** A friend among them asks for the player's side first. An enemy of the dead may be pleased. What one person feels always counts for more than what their people does.
+- **It is asked about before it is acted on.** Whoever is wary says why, so the player is never punished for something they cannot name.
+- **It can be mended:** by a blood price, by deeds, and slowly by time. The last of it goes only with the first two.
+- **It holds for every people, humans too.** Kill enough humans in an orc country and they will hear of it.
+- **The player's own people do not count double.** Being an orc opens some doors at first, and closes them as fast.
+
+### Hidden natures
+
+Nahuales, vampires and werewolves are **somebody first**: a baker, a member of a faction, anybody's cousin, of any people. What they are is kept as liars and double agents are (§7.3): the game always knows, the page
+is never told, and it is found out by watching and asking.
+
+| | Nahual | Vampire | Werewolf |
+| --- | --- | --- | --- |
+| **What they are** | Somebody who can become one certain animal, their own for life | Somebody who died and did not stop | Somebody who changes when the moon is full |
+| **When** | By night, when they choose | Always | Three nights a month, wanted or not |
+| **What gives them away** | An animal where none should be. Wound it, and the person is hurt in the same place next day | Never seen by day, a cellar with no stores, somebody pale and tired in the morning | Three nights nobody can account for, torn clothes, a locked shed |
+| **What holds them** | The animal can be caught or hurt like any other | Daylight weakens them and drives them in. A door they were not asked through stays shut to them | They do not know friend from stranger, and remember little |
+| **What they might want** | To watch over a place, to settle a wrong by night, to teach somebody before they die | To be left in peace, to find another of their kind, to look after a family that thinks them dead | To be cured, to be locked up in time, to know what they did last month |
+
+- **Each has one aim of their own,** picked by code from a list, and acts on it at night as real events with places and witnesses. Whether anybody is harmed goes by the violence dial. At 0 nobody ever is: vampires feed on
+  animals or on somebody willing, and wolves stay in the woods.
+- **Hostile only for a reason,** such as being hunted, betrayed or cornered. Somebody who keeps such a secret well may have a friend for life.
+- **How many: a dial of their own, 0 to 10,** so that a world of humans can have its one vampire. At 0 there are none. At 10 about one town in four has one person like that, which is one in forty; at 5, one town in eight. Never two in a
+  town unless they are why the other is there. Left alone it stands at 0, unless the idea or the wishes speak of them.
+- **Which of the three** goes by the kit: mostly nahuales in Mesoamerica, vampires in the Victorian one, werewolves in the medieval one. Any may turn up anywhere.
+- **Above 0 they are real,** whatever the magic dial says. Whether people *believe* in them is the other question, as always (§4b). At 0 there may still be talk, and it has a plain cause.
+- **There is a moon.** It has a phase, 28 days from full to full, the same in every world and counted under a roof as well. It is on the page, so that a careful player can work it out.
+- **A town may learn of it** by the player's words or their own eyes. What it does then goes by belief and by the dials: from awkward silence to torches.
+
+### Being one
+
+The player may be of any people, and may have a hidden nature, chosen at creation. It costs nothing and has its gift and its limit.
+
+| | Can | Has to |
+| --- | --- | --- |
+| **Nahual** | Become their animal at night: pass unnoticed, run faster, slip through where it fits. It can carry nothing and say nothing | Bear its wounds as their own |
+| **Vampire** | See in the dark, and be stronger by night | Feed every few days. Weak by day under an open sky |
+| **Werewolf** | Be far stronger on the three nights | Be somewhere safe by then, or read in the morning what they did, as code settled it by the violence dial |
+
+**Nobody dies of it,** as in every world. **Saying it does not make it so:** who one *is* can be changed at any time (§4b), but not one's body, so an elf who says they are an orc is an elf with a story. **A people meets the player as
+one of their own or as a stranger,** and what they first expect is only that.
+
+### What does not change
+
+- Stories already begun, and worlds already made, stay as they are, their new towns included.
+- A world with both dials at 0 is the same to the last name as it would have been before.
+- No call to agy is added. The one that writes a world has more to say, and only if there are peoples to write.
+- Code decides who, where, how many, what is known and what is done about it. The game master tells it.
+
+### Proposed, and for the Commander to change
+
+1. Two dials and not one, so that hidden natures do not need orcs.
+2. Both at 0 when nothing is said.
+3. The gifts and limits, the weights and steps of a people's memory, and the share of towns. They are first guesses, to be measured and played.
+4. No bite and no curse turns the player into anything. If that is wanted, it should be offered and never befall them.
+5. Killing somebody costs the player with that person's *faction* at once, as it does today, seen or not. Only the people's memory waits for word. Changing the older rule too would be more honest, and touches fights that already work.
+
+---
+
 ## 9. How it is built
 
 - **One copy of the world rules, in JavaScript.** The browser runs it directly, and Swift runs the
@@ -1031,6 +1172,9 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **AC · The same first day** | Is a shared world really as first made? | A story begun after its maker has played 200 turns is the same as one begun before, tales apart, and no page gives away a secret | **Passed by code on 2026-12-27** |
 | **AD · The tales** | Are they worth hearing, and do they harm nothing? | In 1,000 worlds no tale kills one of the world's people, lets out a secret or carries a player's own words, and small deeds leave none; with tales or without, the world is the same; the Commander meets one and likes it | **The part code can answer passed on 2026-12-27.** Whether they are worth hearing is the Commander's |
 | **AE · The way down** | Is a dungeon worth going into, and does it keep its promises? | In 1,000 dungeons by code alone every room is reached, no way out is lost and no trap bars the only way; nothing real is there that the world's settings deny; at violence 0 nobody dies; the first lands of older stories are the same as before. The Commander goes into three, in different worlds, and wants to go into a fourth |
+| **AF · The peoples** | Do other peoples belong in a world, and are they more than costumes? | In 1,000 worlds by code alone the share of each people follows the dial, everybody has a name, body and clothes that fit, and with the dial at 0 every world is the same as before; the Commander visits three towns and can say what sets one people apart from another without looking at them | None for the code's part; two or three worlds to try it |
+| **AG · The memory** | Is what a people makes of the player fair? | In 1,000 stories by code alone nobody acts on what they could not have heard, no single deed gets anybody hunted, defending oneself never does, and there is always a way back; the Commander wrongs one people, notices, and thinks it just | None for the code's part; the Commander's turns |
+| **AH · What some people are** | Can a secret nature be found out, and is it kept until then? | In 1,000 worlds the share is as §8b says, and none at 0; nobody is harmed at violence 0; every one of them leaves something true to find within a month; no page, picture, tale or telemetry gives one away. The Commander finds one out by playing, and says it was worth it | None for the code's part; the Commander's turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See
@@ -1107,6 +1251,10 @@ names, owners and histories; the Commander judges sameness in test E.
 **The game master feels boxed in.** It can no longer produce a secret passage because the scene wants
 one. *Mitigation:* purposes (§5.5), things to find in every recipe, and people and events, which stay
 free.
+
+**Peoples turn into costumes, or into clichés:** every orc gruff, every elf aloof. *Mitigation:* tempers and wishes belong to persons and aims to factions, never to a people (§8b), and test AF.
+
+**A secret nature slips out** through a picture, a word in the telling or a field sent to the page. *Mitigation:* it is kept and checked as liars are, and test AH.
 
 **Factions make noise, not story.** *Mitigation:* few moves, always at a real place, and test G.
 
