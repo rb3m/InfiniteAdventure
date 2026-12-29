@@ -38,7 +38,7 @@ import { skillFaults } from "./src/skills.mjs";
 import { holdingFaults } from "./src/holding.mjs";
 import { sortFaults } from "./eye/bag.js";
 import { entryFor } from "./eye/shapes.js";
-import { Telemetry, telemetryDoor, tokenIn } from "./src/telemetry.mjs";
+import { openDoor, Telemetry } from "./src/telemetry.mjs";
 import { region } from "./src/view.mjs";
 import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 
@@ -335,8 +335,5 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   server.listen(PORT, "127.0.0.1", () => { console.log(`http://localhost:${PORT}`); if (server.isNew || isForgetful) console.log(`the way in for the administrator is in ${server.doorFile}`); });
   // Told to go, it lets whatever is being told come to its end first.
   for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => server.finish().finally(() => process.exit(0)));
-  if (words.includes("--telemetry-lan")) {
-    const file = join(home, "telemetry.token");
-    telemetryDoor(server.telemetry, await tokenIn(file)).listen(TELEMETRY_PORT, "0.0.0.0", () => console.log(`telemetry for other computers: port ${TELEMETRY_PORT}, token in ${file}`));
-  }
+  if (words.includes("--telemetry-lan")) await openDoor(server.telemetry, join(home, "telemetry.token"), TELEMETRY_PORT);
 }

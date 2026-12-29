@@ -12,7 +12,7 @@ import { lieAbout, newMasks } from "../src/masks.mjs";
 import { Painter } from "../src/painter.mjs";
 import { knowsOf, presentAt, whereIs } from "../src/people.mjs";
 import { briefing, memories, scene } from "../src/scene.mjs";
-import { happened, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
+import { happened, openDoor, Telemetry, telemetryDoor, tokenIn } from "../src/telemetry.mjs";
 import { land, look, region, view } from "../src/view.mjs";
 import { makeServer } from "../serve.mjs";
 import { content, faults, pageLeaks, wander, callAtOnce } from "./check.mjs";
@@ -484,6 +484,8 @@ test("the telemetry door says so when there is no story, or a port is taken, and
   const tm = new Telemetry("/nowhere/telemetry.json", {}), door = telemetryDoor(tm, "t"); await new Promise((done) => door.listen(0, "127.0.0.1", done)); t.after(() => door.close()); const { port } = door.address(), call = (auth) => fetch(`http://127.0.0.1:${port}/telemetry`, { headers: { authorization: auth } });
   assert.equal((await call("Bearer t")).status, 503); assert.equal((await call("Bearer x")).status, 401); tm.now = {}; assert.equal((await call("Bearer t")).status, 500); assert.equal((await call("Bearer t")).status, 500, "and still there");
   const second = telemetryDoor(tm, "t"), said = t.mock.method(console, "error", () => {}); second.listen(port, "127.0.0.1"); for (let k = 0; k < 50 && !said.mock.callCount(); k++) await new Promise((done) => setTimeout(done, 20)); assert.match(String(said.mock.calls.at(-1).arguments[0]), /EADDRINUSE/);
+  // A token that cannot be read is no reason not to play.
+  assert.equal(await openDoor(tm, tmpdir(), 0, "127.0.0.1"), null); assert.match(String(said.mock.calls.at(-1).arguments[0]), /telemetry for other computers: /);
 });
 
 test("telemetry over the network needs the token, and opens on nothing else", async (t) => {

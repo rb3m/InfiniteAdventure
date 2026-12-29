@@ -6,7 +6,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname } from "node:path";
 
-const FORMAT = 1, KEPT = 64, GONE = 12_000, STORY = 3, LONGEST = 160;
+const FORMAT = 1, KEPT = 64, GONE = 12_000, STORY = 3, LONGEST = 160, MOST_READERS = 16;
 /** What the page may say is on screen, and whether somebody speaking then would be in the way. */
 const SCREENS = { world: false, map: false, typing: true, waiting: true, title: true, away: true };
 
@@ -118,7 +118,7 @@ export async function tokenIn(file) {
  */
 export function telemetryDoor(telemetry, token) {
   const digest = (text) => createHash("sha256").update(text).digest(), wanted = digest(`Bearer ${token}`);
-  return createServer((request, response) => {
+  const door = createServer((request, response) => {
     const send = (status, body, more = {}) => response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...more }).end(JSON.stringify(body));
     if (!timingSafeEqual(digest(request.headers.authorization ?? ""), wanted)) return send(401, { error: "A token is needed." }, { "www-authenticate": "Bearer" });
     if (request.method !== "GET") return send(405, { error: "This can only be read." }, { allow: "GET" });
@@ -127,4 +127,10 @@ export function telemetryDoor(telemetry, token) {
     if (!telemetry.now) return send(503, { error: "No story is open yet." }, { "retry-after": "10" });
     try { return send(200, telemetry.snapshot()); } catch (error) { console.error(`telemetry: ${error.message}`); return send(500, { error: "This cannot be told now." }); }
   }).on("error", (error) => console.error(`telemetry for other computers: ${error.message}`));
+  door.maxConnections = MOST_READERS; return door;
+}
+
+/** Opens the door, with the token kept in `file`. If it cannot be opened the log says why, and the game is played without it. */
+export async function openDoor(telemetry, file, port, host = "0.0.0.0") {
+  try { const door = telemetryDoor(telemetry, await tokenIn(file)); return door.listen(port, host, () => console.log(`telemetry for other computers: port ${port}, token in ${file}`)); } catch (error) { console.error(`telemetry for other computers: ${error.message}`); return null; }
 }
