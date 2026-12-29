@@ -1,0 +1,425 @@
+{
+ "asked": "\\p{L}+-(?:folk|people|kin)|(?:beast|fox|cat|bird|lizard|fish|snake|wolf|rat|frog|insect) ?(?:folk|people|men)|people made of \\p{L}+|aliens?|extraterrestres?|alienígenas?|(?:gente|hombres|mujeres) (?:zorro|lagarto|pez|gato|pájaro|serpiente|rana|rata|insecto)|gente hecha de \\p{L}+",
+ "peoples": [
+  {
+   "id": "orc",
+   "words": "orcs?|orcos?|orcas? guerreras?|half-?orcs?|semiorcos?",
+   "en": {
+    "man": "orc",
+    "woman": "orc",
+    "many": "orcs",
+    "courtesy": "to eat a bite of whatever is offered before any business is spoken of",
+    "offence": "to turn down food, or to speak of somebody's dead without being asked"
+   },
+   "es": {
+    "man": "un orco",
+    "woman": "una mujer orco",
+    "many": "los orcos",
+    "courtesy": "probar un bocado de lo que se ofrece antes de hablar de negocios",
+    "offence": "rechazar la comida, o hablar de los muertos ajenos sin que se lo pidan"
+   },
+   "body": {
+    "tall": 1.08,
+    "broad": 1.2,
+    "skins": [
+     {
+      "en": "grey-green skin",
+      "hex": "#7c8a66"
+     },
+     {
+      "en": "slate-grey skin",
+      "hex": "#78807f"
+     },
+     {
+      "en": "olive-green skin",
+      "hex": "#6d7546"
+     }
+    ],
+    "hairs": [
+     {
+      "en": "black",
+      "hex": "#1f1c1b"
+     },
+     {
+      "en": "iron-grey",
+      "hex": "#6a6a68"
+     },
+     {
+      "en": "rust-brown",
+      "hex": "#6b3d26"
+     }
+    ],
+    "ears": "point",
+    "tusks": true,
+    "horns": false,
+    "muzzle": false,
+    "tail": null
+   },
+   "women": [
+    "Ushka",
+    "Morga",
+    "Ghazra",
+    "Bruma",
+    "Yagna",
+    "Drusha",
+    "Orla",
+    "Hurga",
+    "Shelga",
+    "Vorka",
+    "Zugra",
+    "Magda",
+    "Tharka",
+    "Lugra"
+   ],
+   "men": [
+    "Grom",
+    "Urzak",
+    "Bolgar",
+    "Drogan",
+    "Ruk",
+    "Mugash",
+    "Throk",
+    "Azgar",
+    "Hurn",
+    "Kargul",
+    "Dorgu",
+    "Shagan",
+    "Vrak",
+    "Olgrim"
+   ],
+   "surnames": [
+    "Ashhand",
+    "Longtusk",
+    "Nine Kettles",
+    "Stonebread",
+    "of the Low Fire",
+    "Oxfriend",
+    "Quietdrum",
+    "Redrope",
+    "Halfmoon",
+    "Saltback",
+    "of the Grey Tents",
+    "Ironladle",
+    "Bonewhistle",
+    "Slowriver",
+    "Two Knives",
+    "Hillsleeper"
+   ]
+  },
+  {
+   "id": "goblin",
+   "words": "goblins?|duendes?|trasgos?",
+   "en": {
+    "man": "goblin",
+    "woman": "goblin",
+    "many": "goblins",
+    "courtesy": "to haggle over everything, and to lose now and then",
+    "offence": "to call something of theirs rubbish, or to pay the first price asked"
+   },
+   "es": {
+    "man": "un goblin",
+    "woman": "una goblin",
+    "many": "los goblins",
+    "courtesy": "regatear por todo, y perder de vez en cuando",
+    "offence": "decir que algo suyo es basura, o pagar el primer precio que piden"
+   },
+   "body": {
+    "tall": 0.7,
+    "broad": 0.95,
+    "skins": [
+     {
+      "en": "moss-green skin",
+      "hex": "#7f9a4f"
+     },
+     {
+      "en": "yellowish skin",
+      "hex": "#b3a55c"
+     },
+     {
+      "en": "brown-green skin",
+      "hex": "#75754a"
+     }
+    ],
+    "hairs": [
+     {
+      "en": "black",
+      "hex": "#23201d"
+     },
+     {
+      "en": "straw-coloured",
+      "hex": "#b79a58"
+     },
+     {
+      "en": "dull red",
+      "hex": "#8a4530"
+     }
+    ],
+    "ears": "long",
+    "tusks": false,
+    "horns": false,
+    "muzzle": false,
+    "tail": null
+   },
+   "women": [
+    "Nixa",
+    "Pim",
+    "Tikka",
+    "Skeeta",
+    "Zizi",
+    "Wick",
+    "Mibba",
+    "Jinka",
+    "Snip",
+    "Tansy",
+    "Quilla",
+    "Fenk",
+    "Bizzy",
+    "Lotta"
+   ],
+   "men": [
+    "Snig",
+    "Tog",
+    "Fizz",
+    "Rikkit",
+    "Bodkin",
+    "Nub",
+    "Zeb",
+    "Grik",
+    "Pog",
+    "Tamp",
+    "Skeg",
+    "Wizzen",
+    "Mott",
+    "Kip"
+   ],
+   "surnames": [
+    "Bentnail",
+    "Threepockets",
+    "Goodasnew",
+    "Spareparts",
+    "Tinwhistle",
+    "Pennyfinder",
+    "Loosebolt",
+    "Catchrain",
+    "Ratfriend",
+    "Underlamp",
+    "Patchcoat",
+    "Maybe-Tuesday",
+    "Oddshoe",
+    "Keepstring",
+    "Sootnose",
+    "Halfprice"
+   ]
+  },
+  {
+   "id": "dwarf",
+   "words": "dwar(?:f|ves|fs|ven)|enan[oa]s?",
+   "en": {
+    "man": "dwarf",
+    "woman": "dwarf",
+    "many": "dwarves",
+    "courtesy": "to look closely at something they have made before looking at them",
+    "offence": "to touch their tools, or to hurry a piece of work"
+   },
+   "es": {
+    "man": "un enano",
+    "woman": "una enana",
+    "many": "los enanos",
+    "courtesy": "mirar con atención algo que hayan hecho antes de mirarlos a ellos",
+    "offence": "tocar sus herramientas, o meterles prisa en un trabajo"
+   },
+   "body": {
+    "tall": 0.78,
+    "broad": 1.3,
+    "skins": [
+     {
+      "en": "ruddy skin",
+      "hex": "#d39a78"
+     },
+     {
+      "en": "brown skin",
+      "hex": "#94613f"
+     },
+     {
+      "en": "granite-pale skin",
+      "hex": "#cbb8a6"
+     }
+    ],
+    "hairs": [
+     {
+      "en": "copper-red",
+      "hex": "#a04a25"
+     },
+     {
+      "en": "black",
+      "hex": "#28211e"
+     },
+     {
+      "en": "chestnut",
+      "hex": "#5f3922"
+     }
+    ],
+    "ears": "human",
+    "tusks": false,
+    "horns": false,
+    "muzzle": false,
+    "tail": null
+   },
+   "women": [
+    "Brynna",
+    "Dagna",
+    "Hilde",
+    "Torva",
+    "Kettra",
+    "Marda",
+    "Oddny",
+    "Sigga",
+    "Runa",
+    "Gerda",
+    "Thyra",
+    "Halla",
+    "Embla",
+    "Vigdis"
+   ],
+   "men": [
+    "Borin",
+    "Durgan",
+    "Hadd",
+    "Orrik",
+    "Thrand",
+    "Kolgrim",
+    "Bardin",
+    "Skafti",
+    "Odvar",
+    "Grimr",
+    "Stig",
+    "Hallvard",
+    "Nordri",
+    "Torvald"
+   ],
+   "surnames": [
+    "Coalbeard",
+    "Deepwell",
+    "Truehammer",
+    "Slatecutter",
+    "Lampwright",
+    "of the Third Gallery",
+    "Copperthumb",
+    "Stillwater",
+    "Evenscale",
+    "Goodhinge",
+    "Anvilrest",
+    "Marlstone",
+    "Candlekeep",
+    "Plumbline",
+    "Oldshaft",
+    "Tenpenny"
+   ]
+  },
+  {
+   "id": "elf",
+   "words": "el(?:f|ves|ven|fin|fs)|elf[oa]s?|élfic[oa]s?",
+   "en": {
+    "man": "elf",
+    "woman": "elf",
+    "many": "elves",
+    "courtesy": "to let a silence pass before answering",
+    "offence": "to ask how old they are, or to cut living wood where they can see it"
+   },
+   "es": {
+    "man": "un elfo",
+    "woman": "una elfa",
+    "many": "los elfos",
+    "courtesy": "dejar pasar un silencio antes de contestar",
+    "offence": "preguntarles la edad, o cortar madera viva delante de ellos"
+   },
+   "body": {
+    "tall": 1.05,
+    "broad": 0.86,
+    "skins": [
+     {
+      "en": "pale golden skin",
+      "hex": "#e8cfa6"
+     },
+     {
+      "en": "deep brown skin",
+      "hex": "#6e452c"
+     },
+     {
+      "en": "ash-grey skin",
+      "hex": "#a9a7a4"
+     }
+    ],
+    "hairs": [
+     {
+      "en": "silver-white",
+      "hex": "#d6d5cf"
+     },
+     {
+      "en": "black",
+      "hex": "#201f26"
+     },
+     {
+      "en": "autumn-red",
+      "hex": "#9a4a24"
+     }
+    ],
+    "ears": "point",
+    "tusks": false,
+    "horns": false,
+    "muzzle": false,
+    "tail": null
+   },
+   "women": [
+    "Aelwen",
+    "Ilsirae",
+    "Naerys",
+    "Sylvane",
+    "Thaliel",
+    "Eirwen",
+    "Caeleth",
+    "Lirael",
+    "Ophiriel",
+    "Vaelis",
+    "Isaviel",
+    "Nimue",
+    "Faelwen",
+    "Ysolde"
+   ],
+   "men": [
+    "Aerion",
+    "Caladon",
+    "Faelar",
+    "Ithilen",
+    "Lorael",
+    "Maelis",
+    "Naeron",
+    "Thalion",
+    "Vaeril",
+    "Eldrin",
+    "Sorrel",
+    "Ilphas",
+    "Orviel",
+    "Taeral"
+   ],
+   "surnames": [
+    "Stillwood",
+    "of the Ninth Autumn",
+    "Rainlistener",
+    "Farlantern",
+    "Whitebirch",
+    "Slowstar",
+    "of the Long Meadow",
+    "Lastleaf",
+    "Moonwell",
+    "Greyfeather",
+    "Evensong",
+    "Thornmantle",
+    "Dewfall",
+    "Oldpath",
+    "Owlwatch",
+    "Winterapple"
+   ]
+  }
+ ]
+}
