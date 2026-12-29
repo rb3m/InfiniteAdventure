@@ -6,11 +6,11 @@ import { ask, el, noticed } from "/eye/desk.js";
 const $ = (s) => document.querySelector(s), me = await ask("/me.json"), KEPT = `walkable.draft${me.name ? `.${me.name}` : ""}`, here = document.documentElement.lang || "en";
 
 dress(); offerLanguages();
-const lang = document.documentElement.lang || here, known = await ask("/create.json"), named = (x) => x[lang] ?? x.en;
-let draft = { dials: {}, you: {}, archetypes: [], changes: [] }, made = known.made, at = 0, isBusy = false, into = null;
+const lang = document.documentElement.lang || here, known = await ask("/create.json"), named = (x) => x[lang] ?? x.en, REDRAW = `${KEPT}.redraw`;
+let draft = { dials: {}, you: {}, archetypes: [], changes: [] }, made = known.made, at = 0, isBusy = false, into = null, drawnKey = made?.key;
 try { draft = { ...draft, ...JSON.parse(localStorage[KEPT] ?? "{}") }; } catch { /* a spoilt draft is no draft */ }
 if (!Object.hasOwn(known.tells, draft.language ?? "")) draft.language = Object.hasOwn(known.tells, lang) ? lang : "en";
-if (made && made.language !== draft.language) made = null;
+if (made && (made.language !== draft.language || (drawnKey && drawnKey === localStorage[REDRAW]))) made = null;
 const keep = () => { localStorage[KEPT] = JSON.stringify(draft); };
 
 const field = (label, input, how = null) => el("label", { className: "field" }, el("span", { textContent: t(label) }), input, how && el("small", { textContent: t(how) }));
@@ -25,7 +25,10 @@ function seen() {
   return el("div", { id: "seen" }, p(made.title, "title"), p(t("forge.place", { town: made.town, region: made.region })), p(made.premise), made.sun ? p(t(`forge.sun-${made.sun}`)) : null, made.relief && made.relief !== "none" ? p(t(`forge.high-${made.relief}`)) : null, made.great && p(t("forge.great", { where: made.great.where, what: made.great.what })), p(t("forge.land", { places: list(made.land.map((l) => l.name)) })), p(t("forge.beyond", { places: list(made.beyond) })), made.goesTo?.length ? p(t("forge.goes-to", { places: list(made.goesTo) })) : null, made.wide ? p(t("forge.wide", { name: made.wide })) : null, p(t("forge.houses", { houses: list(made.houses) })), p(t("forge.folk", { n: made.people })), p(made.factions.length ? t("forge.factions", { factions: list(made.factions) }) : t("forge.no-factions")), made.isPlain && !made.isAlone && p(t("forge.no-master")));
 }
 async function draw(isPlain) {
-  await busy("forge.drawing", async () => { made = await ask("/create/world", { draft: { ...draft, isPlain }, key: made?.key }); });
+  await busy("forge.drawing", async () => {
+    made = await ask("/create/world", { draft: { ...draft, isPlain }, key: made?.key });
+    drawnKey = made.key; delete localStorage[REDRAW];
+  });
   show();
 }
 
@@ -43,6 +46,18 @@ function delves() {
   return el("div", {}, el("label", { className: "dial" }, el("span", { textContent: t("forge.delves") }), i, out), el("small", { textContent: t("forge.delves-how") }));
 }
 
+/** Left alone, the idea and wishes say who lives in the world. */
+function peoples() {
+  const out = el("output", { textContent: draft.peoples ?? 0 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.peoples ?? 0 });
+  i.addEventListener("input", () => {
+    draft.peoples = Number(i.value); out.textContent = i.value; if (made) made = null;
+    // The server still has the old drawing if the page is reloaded before drawing again.
+    if (drawnKey) localStorage[REDRAW] = drawnKey;
+    keep(); foot();
+  });
+  return el("div", {}, el("label", { className: "dial" }, el("span", { textContent: t("forge.peoples") }), i, out), el("small", { textContent: t("forge.peoples-how") }));
+}
+
 /** Something great may go on in the world. Left alone, nothing does unless a wish asks for it. */
 function great() {
   const words = field("forge.greats-own", line(() => draft.greatWords ?? "", (v) => { draft.greatWords = v; if (made) made = null; }, "forge.greats-hint", 200)); words.hidden = draft.great !== "own";
@@ -55,7 +70,7 @@ const STEPS = [
     i.addEventListener("change", () => { draft.archetypes = i.checked ? [...draft.archetypes, a.id].slice(-2) : draft.archetypes.filter((x) => x !== a.id); keep(); show(); $(`[data-id="${a.id}"] input`)?.focus(); });
     const card = el("label", { className: "card" }, i, el("b", { textContent: named(a.name) }), el("span", { textContent: named(a.about) }), n >= 0 && draft.archetypes.length > 1 ? el("i", { textContent: String(n + 1) }) : null); card.dataset.id = a.id; return card;
   })), field("forge.words", line(() => draft.idea, (v) => { draft.idea = v; }, "forge.words-hint"), "forge.words-how"), el("div", {}, el("span", { textContent: t("forge.passages") }), choice("passages", [[true, "forge.places"], [false, "forge.one-place"]], draft.hasPassages !== false, (v) => { draft.hasPassages = v; if (made) made = null; foot(); })), el("div", {}, el("span", { textContent: t("forge.sky") }), choice("sky", [[null, "forge.sky-idea"], ["usual", "forge.sky-usual"], ["never", "forge.sky-never"], ["always", "forge.sky-always"]], draft.sun ?? null, (v) => { draft.sun = v; if (made) made = null; foot(); })), el("div", {}, el("span", { textContent: t("forge.relief") }), choice("relief", [[null, "forge.sky-idea"], ["none", "forge.relief-none"], ["some", "forge.relief-some"], ["many", "forge.relief-many"]], draft.relief ?? null, (v) => { draft.relief = v; if (made) made = null; foot(); })), field("forge.told-in", tongue(), "forge.told-how")],
-  () => [...head("forge.tone", "forge.tone-how"), ...known.dials.map((k) => { const out = el("output", { textContent: draft.dials[k] ?? 5 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.dials[k] ?? 5 }); i.addEventListener("input", () => { draft.dials[k] = Number(i.value); out.textContent = i.value; keep(); }); return el("label", { className: "dial" }, el("span", { textContent: t(`forge.${k}`) }), i, out); }), delves(),
+  () => [...head("forge.tone", "forge.tone-how"), ...known.dials.map((k) => { const out = el("output", { textContent: draft.dials[k] ?? 5 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.dials[k] ?? 5 }); i.addEventListener("input", () => { draft.dials[k] = Number(i.value); out.textContent = i.value; keep(); }); return el("label", { className: "dial" }, el("span", { textContent: t(`forge.${k}`) }), i, out); }), delves(), peoples(),
     el("div", { className: "row" }, ...[["forge.real", "isReal"], ["forge.believed", "isBelieved"]].map(([words, k]) => el("div", {}, el("span", { textContent: t(words) }), choice(k, [[null, "forge.as-dial"], [true, "forge.yes"], [false, "forge.no"]], draft[k] ?? null, (v) => { draft[k] = v; }))), el("div", {}, el("span", { textContent: t("forge.dice") }), choice("hardness", known.hardness.map((h) => [h, `forge.${h}`]), draft.hardness ?? "standard", (v) => { draft.hardness = v; })))],
   () => [...head("forge.wishes", "forge.wishes-how"), line(() => draft.wishes, (v) => { draft.wishes = v; }, "forge.wishes-hint", 500, "textarea"), great()],
   () => {

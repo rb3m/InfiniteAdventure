@@ -28,7 +28,8 @@ function face(f, key) {
     line(2.5, [[256 + s * 40, 296], [256 + s * 58, 326], [256 + s * 48, 352]], `rgba(46,33,24,${0.25 + 0.5 * tired})`);
   }
   if (tired) for (let i = 0; i < 2 + tired; i++) line(2, [[186, 168 - i * 17], [256, 158 - i * 17], [326, 168 - i * 17]], `rgba(46,33,24,${0.45 * tired})`);
-  const smile = rng.between(-7, 9); wash(256, 362, 40, "#8a2c20", 0.4); line(5, [[222, 358], [256, 362 + smile], [290, 357]]); line(2, [[240, 376], [256, 380], [272, 376]]);
+  const smile = rng.between(-7, 9);
+  if (!f.kin?.muzzle) { wash(256, 362, 40, "#8a2c20", 0.4); line(5, [[222, 358], [256, 362 + smile], [290, 357]]); line(2, [[240, 376], [256, 380], [272, 376]]); }
   if (f.mark === "freckles") for (let i = 0; i < 90; i++) { g.fillStyle = "rgba(110,54,28,.7)"; g.beginPath(); g.arc(256 + (rng() - 0.5) * 210, 285 + (rng() - 0.5) * 76, rng.between(1.5, 3.6), 0, 7); g.fill(); }
   if (f.mark === "scar") { line(8, [[304, 176], [318, 214], [312, 262]], "#d89a86"); line(2.5, [[304, 176], [318, 214], [312, 262]], "#7a2c20"); }
   if (f.mark === "mole") { g.fillStyle = "#2a1710"; g.beginPath(); g.arc(186, 318, 7, 0, 7); g.fill(); }
@@ -37,16 +38,45 @@ function face(f, key) {
   return t;
 }
 
+/** A curve thick at its root and narrow at its tip. */
+function taper(points, thick, widths) {
+  const path = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), n = 12, sides = 8;
+  const tube = new THREE.TubeGeometry(path, n, thick, sides), at = tube.attributes.position;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, c = path.getPointAt(t), along = t * (widths.length - 1), j = Math.min(widths.length - 2, Math.floor(along)), w = THREE.MathUtils.lerp(widths[j], widths[j + 1], along - j);
+    for (let k = i * (sides + 1); k < (i + 1) * (sides + 1); k++) at.setXYZ(k, c.x + (at.getX(k) - c.x) * w, c.y + (at.getY(k) - c.y) * w, c.z + (at.getZ(k) - c.z) * w);
+  }
+  tube.computeVertexNormals();
+  return tube;
+}
+
+/** The same ears under a brim sit lower. A scarf or hood covers them. */
+function earsOn(head, kind, shape, hat, skin, inside, add) {
+  if (hat === "hood" || hat === "scarf") return;
+  for (const s of [-1, 1]) {
+    if (kind === "round") {
+      const x = s * 0.098 * shape, y = hat ? -0.023 : 0.098, z = hat ? 0.011 : -0.019;
+      add(head, new THREE.SphereGeometry(0.045, 14, 10), skin, x, y, z, 0.9, 1, 0.52);
+      add(head, new THREE.SphereGeometry(0.032, 12, 8), inside, x, y, z + 0.016, 0.87, 0.95, 0.35);
+      continue;
+    }
+    const isLong = kind === "long", root = s * 0.105 * shape, x = s * (isLong ? 0.22 : 0.178) * shape;
+    const y = hat ? -0.015 : isLong ? 0.037 : 0.078, z = hat ? -0.054 : isLong ? -0.03 : -0.085;
+    add(head, taper([[root, -0.025, 0], [root + s * 0.021, hat ? -0.03 : 0.017, -0.006], [x, y, z]], isLong ? 0.032 : 0.027, [0.84, 1, 0.04]), skin);
+    add(head, taper([[root + s * 0.01, -0.016, 0.023], [root + s * 0.024, hat ? -0.026 : 0.017, 0.018], [x - s * 0.012, y * 0.9, z + 0.014]], 0.014, [0.48, 1, 0.04]), inside);
+  }
+}
+
 /** Makes one person, feet at the origin, facing +z. */
-function build(f, key, cloth, materials) {
-  const g = new THREE.Group(), w = GIRTH[f.build], isWoman = f.sex === "woman", tile = materials.tile("cloth", 0.25, 0), shades = {};
+export function build(f, key, cloth, materials) {
+  const g = new THREE.Group(), kin = f.kin, broad = kin?.broad ?? 1, w = GIRTH[f.build] * broad, isWoman = f.sex === "woman", tile = materials.tile("cloth", 0.25, 0), shades = {};
   const fabric = (hex) => shades[hex] ??= new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).multiplyScalar(1.15), normalMap: tile.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.95, side: THREE.DoubleSide });
   const plain = (hex, rough = 0.8) => shades[`p${hex}`] ??= new THREE.MeshStandardMaterial({ color: hex, roughness: rough });
   const add = (to, geometry, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geometry, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; to.add(o); return o; };
   const [outer, second = ""] = f.wears, isApron = (s) => /apron/.test(s), apron = f.wears.find(isApron), body = isApron(outer) ? colourOf(second, cloth, "#8a7f6c") : f.coat, lower = /vest|waistcoat|bodice|jerkin/.test(outer) ? colourOf(second, cloth, "#d8caa6") : body;
   const isLong = isWoman || /smock|cloak|robe|habit/.test(outer), coat = fabric(body), sleeve = fabric(lower), skin = plain(f.skin), boots = plain("#33271e"), legs = [];
   // Legs, or a skirt with boots showing under it.
-  for (const s of [-1, 1]) { const leg = new THREE.Group(); leg.position.set(s * 0.105 * w, 0.84, 0); add(leg, new THREE.CapsuleGeometry(0.075 * w, 0.62, 4, 10), isLong ? boots : fabric("#4b4236"), 0, -0.42, 0); add(leg, new THREE.CapsuleGeometry(0.058, 0.13, 4, 8), boots, 0, -0.79, 0.055).rotation.x = PI / 2; g.add(leg); legs.push(leg); }
+  for (const s of [-1, 1]) { const leg = new THREE.Group(); leg.position.set(s * 0.105 * w, 0.84, 0); add(leg, new THREE.CapsuleGeometry(0.075 * w, 0.62, 4, 10), isLong ? boots : fabric("#4b4236"), 0, -0.42, 0); add(leg, new THREE.CapsuleGeometry(0.058, 0.13, 4, 8), boots, 0, kin ? -0.782 : -0.79, 0.055, broad, 1, 1).rotation.x = PI / 2; g.add(leg); legs.push(leg); }
   if (isLong) add(g, lathe([[0.36 * w, 0.13], [0.33 * w, 0.3], [0.25 * w, 0.7], [0.19 * w, 0.98]]), coat, 0, 0, 0, 1, 1, 0.88);
   const belly = f.build === "stout" ? 0.055 : 0, chest = isWoman ? 0.165 : 0.185;
   add(g, lathe([[(0.225 + belly) * w, isLong ? 0.9 : 0.62], [(0.185 + belly) * w, 0.93], [(0.16 + belly) * w, 1.02], [(chest + belly * 0.3) * w, 1.2], [chest * 0.98 * w, 1.31], [chest * 0.72 * w, 1.4], [0.075, 1.455], [0, 1.46]], 24), coat, 0, 0, 0, 1.12, 1, 0.8);
@@ -60,8 +90,8 @@ function build(f, key, cloth, materials) {
   if (/cloak/.test(outer)) add(g, lathe([[0.4 * w, 0.2], [0.33 * w, 0.8], [0.27 * w, 1.25], [0.13, 1.46]]), coat, 0, 0, -0.045, 1.05, 1, 0.92);
   const arms = [-1, 1].map((s) => { const arm = new THREE.Group(); arm.position.set(s * (chest * 1.1 + 0.012) * w, 1.33, 0);
     const upper = add(arm, new THREE.CapsuleGeometry(0.05 * Math.sqrt(w), 0.2, 4, 12), sleeve, s * 0.018, -0.13, 0), fore = add(arm, new THREE.CapsuleGeometry(0.044 * Math.sqrt(w), 0.2, 4, 12), sleeve, s * 0.03, -0.37, 0.05); upper.rotation.z = s * 0.06; fore.rotation.x = -0.4;
-    add(arm, new THREE.CylinderGeometry(0.05, 0.052, 0.035, 12), fabric("#d8caa6"), s * 0.033, -0.475, 0.094).rotation.x = -0.4;
-    add(arm, new THREE.SphereGeometry(0.043, 12, 10), skin, s * 0.034, -0.53, 0.118, 0.8, 1.25, 0.75); arm.rotation.z = s * 0.07; g.add(arm); return arm; });
+    add(arm, new THREE.CylinderGeometry(0.05, 0.052, 0.035, 12), fabric("#d8caa6"), s * 0.033, -0.475, 0.094, Math.sqrt(broad), 1, Math.sqrt(broad)).rotation.x = -0.4;
+    add(arm, new THREE.SphereGeometry(0.043, 12, 10), skin, s * 0.034, -0.53, 0.118, 0.8 * Math.sqrt(broad), 1.25, 0.75 * Math.sqrt(broad)); arm.rotation.z = s * 0.07; g.add(arm); return arm; });
   add(g, new THREE.CylinderGeometry(0.052, 0.062, 0.13, 12), skin, 0, 1.47, 0.005);
 
   const head = new THREE.Group(); head.position.set(0, 1.62, 0.015); g.add(head);
@@ -72,8 +102,8 @@ function build(f, key, cloth, materials) {
   const shape = f.build === "thin" ? 0.9 : f.build === "stout" ? 1.1 : 1; add(head, skull, new THREE.MeshStandardMaterial({ map: face(f, key), roughness: 0.85 }), 0, 0, 0, shape, 1.18, 1.02);
   // The eyes of what is no ordinary person can be seen in the dark.
   if (f.isStrange) for (const s of [-1, 1]) add(head, new THREE.SphereGeometry(0.0105, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.2, 1.9) }), s * 0.041 * shape, 0.0215, 0.1205, 1, 0.75, 0.5);
-  const nose = f.nose === "round" ? add(head, new THREE.SphereGeometry(0.029, 12, 10), skin, 0, -0.012, 0.13, 1, 0.9, 0.9) : add(head, new THREE.ConeGeometry(0.02, f.nose === "long" ? 0.1 : 0.075, 7), skin, 0, -0.002, 0.128, 1, 1, 1.2); if (f.nose === "broken") nose.rotation.z = 0.28; if (f.nose !== "round") nose.rotation.x = -0.2;
-  for (const s of [-1, 1]) add(head, new THREE.SphereGeometry(0.03, 10, 8), skin, s * 0.121 * shape, -0.005, -0.005, 0.45, f.mark === "notch" && s > 0 ? 0.75 : 1.1, 0.8);
+  if (!kin?.muzzle) { const nose = f.nose === "round" ? add(head, new THREE.SphereGeometry(0.029, 12, 10), skin, 0, -0.012, 0.13, 1, 0.9, 0.9) : add(head, new THREE.ConeGeometry(0.02, f.nose === "long" ? 0.1 : 0.075, 7), skin, 0, -0.002, 0.128, 1, 1, 1.2); if (f.nose === "broken") nose.rotation.z = 0.28; if (f.nose !== "round") nose.rotation.x = -0.2; }
+  if (!kin || (kin.ears === "human" && f.hat !== "hood" && f.hat !== "scarf")) for (const s of [-1, 1]) add(head, new THREE.SphereGeometry(0.03, 10, 8), skin, s * 0.121 * shape, -0.005, -0.005, 0.45, f.mark === "notch" && s > 0 ? 0.75 : 1.1, 0.8);
   const hair = plain(f.hair, 0.95), cap = (t, r = 0.131) => new THREE.SphereGeometry(r, 24, 14, 0, PI * 2, 0, t);
   if (f.cut !== "bald") { const h = add(head, cap(1.72), hair, 0, 0.022, -0.014, shape * 1.02, 1.16, 1.04); h.rotation.x = -0.52; } else for (const s of [-1, 1]) add(head, new THREE.SphereGeometry(0.05, 10, 8), hair, s * 0.105 * shape, 0.0, -0.045, 0.6, 1.2, 1.3);
   if (f.cut === "bun") add(head, new THREE.SphereGeometry(0.062, 14, 10), hair, 0, 0.0, -0.145);
@@ -90,8 +120,43 @@ function build(f, key, cloth, materials) {
   if (f.hat === "feathers") { add(head, new THREE.CylinderGeometry(0.133, 0.131, 0.05, 22, 1, true), hat, 0, 0.055, 0, shape * 1.03, 1, 1.06); for (let i = -3; i <= 3; i++) { const p = add(head, new THREE.ConeGeometry(0.026, 0.27 - Math.abs(i) * 0.025, 6), fabric(i % 2 ? "#2f8f6a" : "#c8503a"), i * 0.034, 0.2 - Math.abs(i) * 0.012, -0.05, 1, 1, 0.35); p.rotation.z = -i * 0.17; } }
   if (f.hat === "helmet") { add(head, new THREE.SphereGeometry(0.152, 22, 12, 0, PI * 2, 0, PI / 2), hat, 0, 0.03, -0.005, shape, 0.9, 1.08); add(head, new THREE.TorusGeometry(0.146, 0.012, 8, 24), hat, 0, 0.034, 0, shape, 1.07, 1).rotation.x = PI / 2; }
   g.userData.bandage = add(head, new THREE.CylinderGeometry(0.131, 0.129, 0.05, 22, 1, true), fabric("#efe8d8"), 0, 0.052, 0, shape * 1.02, 1, 1.05); g.userData.bandage.visible = false;
-  g.scale.setScalar((TALL[f.sex] / 1.77) * (f.age === "old" ? 0.96 : 1) * (0.97 + random(key)() * 0.07));
+  if (kin) {
+    const hasWrap = f.hat === "hood" || f.hat === "scarf";
+    if (kin.ears !== "human") earsOn(head, kin.ears, shape, f.hat, skin, plain(new THREE.Color(f.skin).multiplyScalar(0.72).getHex()), add);
+    if (kin.muzzle) {
+      add(head, new THREE.SphereGeometry(0.071, 18, 12), skin, 0, -0.044, 0.11, 1.08, 0.67, 1.43);
+      add(head, new THREE.SphereGeometry(0.034, 14, 10), plain("#382a24"), 0, -0.028, 0.194, 1.2, 0.62, 0.6);
+      add(head, taper([[-0.045, -0.064, 0.178], [0, -0.073, 0.19], [0.045, -0.064, 0.178]], 0.004, [0.2, 1, 0.2]), plain("#382a24"));
+    }
+    for (const s of [-1, 1]) {
+      if (kin.tusks) {
+        const z = kin.muzzle ? 0.181 : 0.115;
+        add(head, taper([[s * 0.05, -0.087, z], [s * 0.062, -0.047, z + 0.03], [s * 0.068, -0.009, z + 0.029]], 0.016, [1, 0.78, 0.04]), plain("#ede2c4"));
+      }
+      if (kin.horns) {
+        // A bare horn sweeps up. Under a hat it curls down from the temple, wrapped in cloth under a hood.
+        const points = f.hat
+          ? [[s * 0.09, 0.043, -0.047], [s * 0.149, 0.021, -0.056], [s * 0.164, -0.058, -0.093], [s * 0.137, -0.079, -0.125]]
+          : [[s * 0.073, 0.095, -0.05], [s * 0.121, 0.134, -0.061], [s * 0.141, 0.183, -0.067], [s * 0.117, 0.221, -0.055]];
+        add(head, taper(points, 0.032, [1, 0.88, 0.52, 0.04]), hasWrap ? hat : plain("#c3a97d"));
+      }
+    }
+    if (kin.tail) {
+      const isBush = kin.tail === "bush";
+      add(g, taper([[0, 0.9, -0.12 * w], [0.03, 0.7, -0.24], [0.08, 0.51, -0.28], [0.15, 0.37, -0.22]], isBush ? 0.061 : 0.024, isBush ? [0.48, 1, 0.8, 0.04] : [1, 0.83, 0.6, 0.04]), isBush ? hair : skin);
+    }
+    const bigger = Math.max(0, 1 - kin.tall) * 0.5;
+    head.scale.setScalar(1 + bigger); head.position.y += 0.1 * bigger;
+  }
+  const tall = (TALL[f.sex] / 1.77) * (f.age === "old" ? 0.96 : 1) * (0.97 + random(key)() * 0.07);
   if (f.age === "old") { head.position.z += 0.045; head.rotation.x = 0.12; }
+  if (kin) {
+    const box = new THREE.Box3().setFromObject(g, true), scale = Math.min(tall * kin.tall, f.hat ? 2.035 / box.max.y : Infinity);
+    // A tail or a broad coat can reach farther behind than a human's shoulders.
+    g.userData.down = -box.min.z * scale + 0.015;
+    g.rotation.order = "YXZ";
+    g.scale.setScalar(scale);
+  } else g.scale.setScalar(tall);
   return Object.assign(g, { legs, arms, head });
 }
 
@@ -128,7 +193,7 @@ export class Folk {
       const swing = isWalking ? Math.sin(one.step) * 0.5 : 0; body.legs[0].rotation.x = swing; body.legs[1].rotation.x = -swing;
       const talk = one.isTalking ? Math.sin(time * 5 + one.phase) * 0.09 : 0; body.arms[0].rotation.x = -swing * 0.7 - 0.08 + talk; body.arms[1].rotation.x = swing * 0.7 - 0.08 - talk * 1.6;
       body.head.rotation.y = isWalking ? 0 : Math.sin(time * 0.4 + one.phase) * 0.08; body.head.rotation.z = talk * 0.35;
-      body.position.y = this.height(body.position.x, body.position.z) + (one.isDown ? 0.22 : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004); body.rotation.x = one.isDown && !body.isBeast ? -PI / 2 : 0; body.rotation.z = one.isDown && body.isBeast ? PI / 2 : 0;
+      body.position.y = this.height(body.position.x, body.position.z) + (one.isDown ? (body.userData.down ?? 0.22) : Math.abs(Math.sin(one.step)) * 0.025 + Math.sin(time * 1.5 + one.phase) * 0.004); body.rotation.x = one.isDown && !body.isBeast ? -PI / 2 : 0; body.rotation.z = one.isDown && body.isBeast ? PI / 2 : 0;
     }
   }
   /** One frame of being thrown through the air, turning over on the way. Gives whether they are still up there. */

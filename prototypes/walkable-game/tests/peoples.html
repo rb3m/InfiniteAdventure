@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+  :root { color-scheme: light; font: 16px system-ui, sans-serif; color: #282c24; background: #efeee4; }
+  body { max-width: 76rem; margin: auto; padding: 0 1rem 2rem; }
+  header { position: sticky; top: 0; padding: 0.6rem 0; background: #efeee4; }
+  h1, h2 { margin: 0.4rem 0; font-family: Georgia, serif; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.4rem; }
+  h2::first-letter, button::first-letter { text-transform: uppercase; }
+  p { margin: 0.5rem 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  button, select { font: inherit; color: inherit; padding: 0.25rem 0.65rem; }
+  select { float: right; }
+  button[aria-pressed="true"] { background: #34442c; color: white; }
+  section { margin-top: 1rem; }
+  canvas { display: block; width: 100%; height: clamp(12rem, 28vw, 22rem); border-radius: 0.35rem; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+</style>
+<script type="importmap">{"imports":{"three":"../../mallard-walk/vendor/three.module.js"}}</script>
+<header>
+  <select></select>
+  <h1></h1>
+  <p></p>
+  <nav></nav>
+</header>
+<main></main>
+<script type="module">
+import * as THREE from "three";
+import { build } from "../eye/people.js";
+import { speaker } from "../lang/words.js";
+
+const get = async (path) => (await fetch(path)).json(), languages = await get("../lang/languages.json");
+const wanted = new URLSearchParams(location.search).get("lang"), lang = Object.hasOwn(languages, wanted) ? wanted : "en";
+const t = speaker(lang, await get(`../lang/${lang}/interface.json`), await import(`../lang/${lang}/grammar.js`));
+const { peoples } = await get("../data/peoples.json"), $ = (s) => document.querySelector(s);
+document.documentElement.lang = lang; document.title = $("h1").textContent = t("peoples.title");
+$("p").textContent = `${t("peoples.orbit")} ${t("peoples.scale")}`;
+const tongues = $("select"); tongues.setAttribute("aria-label", t("peoples.language"));
+for (const [code, name] of Object.entries(languages)) tongues.add(new Option(name, code));
+tongues.value = lang;
+tongues.onchange = () => { const url = new URL(location.href); url.searchParams.set("lang", tongues.value); location.href = url.href; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const materials = { tile: () => ({ normalMap: null }) }, cloth = { green: "#46573d", brown: "#72523e", blue: "#4f6673", red: "#804733" };
+const hats = ["brim", "cap", "hood", "scarf", "top", "bowler", "feathers", "helmet"], builds = ["thin", "sturdy", "stout"];
+const ball = new THREE.CircleGeometry(1, 24), shade = new THREE.MeshBasicMaterial({ color: 0x746a4d, opacity: 0.23, transparent: true });
+const human = { sex: "man", age: "middle", build: "sturdy", skin: "#c68f65", hair: "#2a211d", cut: "short", beard: null, nose: "long", mark: null, coat: "#676b65", wears: ["coat", "shirt"], hat: null };
+
+function row(people) {
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+  scene.background = new THREE.Color(0xdbe5e4); scene.fog = new THREE.FogExp2(0xdbe5e4, 0.045);
+  const sun = new THREE.DirectionalLight(0xfff1d8, 2.1); sun.position.set(-4, 8, 5);
+  scene.add(sun, new THREE.HemisphereLight(0xf5f9ff, 0xb6a58a, 1.6));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: 0xb3a884, roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  function place(figure, key, x) {
+    const body = build(figure, key, cloth, materials), shadow = new THREE.Mesh(ball, shade);
+    body.position.x = x; shadow.position.set(x, 0.003, 0); shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.32 * body.scale.x, 0.24 * body.scale.x, 1); scene.add(body, shadow);
+  }
+  const { skins, hairs, ...kin } = people?.body ?? {};
+  let n = 0;
+  for (const build of builds) for (const age of ["young", "old"]) for (const sex of ["man", "woman"]) {
+    const isOld = age === "old", isWoman = sex === "woman", hat = n % 2 === Number(isOld) ? null : hats[(n + (people ? peoples.indexOf(people) * 2 : 0)) % hats.length];
+    const coat = Object.values(cloth)[n % 4], cut = isWoman ? isOld ? "bun" : "plait" : isOld ? "bald" : "short";
+    place({ ...human, sex, age, build, cut, coat, beard: !isWoman && (isOld || n % 3 === 0) ? "full" : null, wears: [isWoman ? "dress" : "coat", "shirt", hat === "scarf" || hat === "hood" ? `red ${hat}` : "brown hat"], hat, ...(people ? { kin, skin: skins[n % skins.length].hex, hair: hairs[(isOld ? 1 : 0) % hairs.length].hex } : { hair: isOld ? "#c4c1ba" : human.hair }) }, n, (n - 6) * 0.87);
+    n++;
+  }
+  place(human, "scale", 5.65);
+
+  const name = people ? people[lang].many : t("peoples.humans"), section = document.createElement("section"), title = document.createElement("h2"), canvas = document.createElement("canvas");
+  title.textContent = name; canvas.setAttribute("aria-label", name); canvas.tabIndex = 0;
+  section.append(title, canvas); $("main").append(section);
+  const ctx = canvas.getContext("2d");
+  let angle = 0, pitch = 0.14, distance = 10;
+  function paint() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(1.35, 6.2 / camera.aspect) / 10));
+    camera.position.set(Math.sin(angle) * Math.cos(pitch) * distance, 0.96 + Math.sin(pitch) * distance, Math.cos(angle) * Math.cos(pitch) * distance);
+    camera.lookAt(0, 0.96, 0); camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); renderer.render(scene, camera);
+    canvas.width = renderer.domElement.width; canvas.height = renderer.domElement.height; ctx.drawImage(renderer.domElement, 0, 0);
+  }
+  const tilt = (x, y) => { angle -= x; pitch = THREE.MathUtils.clamp(pitch + y, 0.03, 0.85); paint(); };
+  const zoom = (by) => { distance = THREE.MathUtils.clamp(distance * by, 3, 19); paint(); };
+  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove = (e) => { if (canvas.hasPointerCapture(e.pointerId)) tilt(e.movementX * 0.006, e.movementY * 0.006); };
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); }, { passive: false });
+  canvas.onkeydown = (e) => {
+    const turn = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
+    if (turn) { e.preventDefault(); tilt(...turn); }
+    if (e.key === "+" || e.key === "-") zoom(e.key === "+" ? 0.9 : 1.1);
+  };
+  new ResizeObserver(paint).observe(canvas);
+  return { section, name };
+}
+
+const rows = [null, ...peoples].map(row), buttons = [t("peoples.all"), ...rows.map((r) => r.name)].map((name, i) => {
+  const button = document.createElement("button"); button.type = "button"; button.textContent = name;
+  button.setAttribute("aria-pressed", String(i === 0));
+  button.onclick = () => {
+    for (const [j, row] of rows.entries()) row.section.hidden = i !== 0 && i !== j + 1;
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+  };
+  $("nav").append(button); return button;
+});
+</script>
+</html>
