@@ -12,6 +12,7 @@ import { squareUp } from "./fight.mjs";
 import { bearing, far, worldOf } from "./ground.mjs";
 import { goodsOf, SOUVENIRS } from "./hoard.mjs";
 import { isAlong } from "./party.mjs";
+import { travellingPerson } from "./peoples.mjs";
 import { hourOf, presentAt, send, whereIs } from "./people.mjs";
 import { shift } from "./standing.mjs";
 import { trapsIn } from "./traps.mjs";
@@ -107,8 +108,8 @@ export function setUpStand(g) {
     if (S.stands.includes(b.id) || isHidden(b) || far(g.ground.door(b), S.node.at) > STAND_SEEN) continue;
     const rng = random(b.seed, "stand", b.id), sex = rng.pick(["man", "woman"]), last = rng.shuffle(folk.surnames), taken = (x) => Boolean(S.people[x]) || x.toLowerCase() === S.self.name.toLowerCase(), name = rng.shuffle(folk[sex === "woman" ? "women" : "men"]).flatMap((a) => last.slice(0, 6).map((z) => `${a} ${z}`)).find((x) => !taken(x)); if (!name) continue;
     const no = NUMBERS + S.stands.length + 1, colour = rng.pick(Object.keys(folk.colours)), trades = Object.values(folk.trades), own = trades.find((t) => t.calling === "host") ?? rng.pick(trades);
-    const p = { name, sex, no, age: rng.pick(["young", "middle", "old"]), role: SOUVENIRS.role, isRoad: true, isDweller: true, den: null, mettle: "weak", arms: null, wears: own.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: own.hat ?? null, wares: Object.fromEntries(SOUVENIRS.kinds.map((k) => [k, 4])), doing: "straightens a row of souvenirs", asks: "sells souvenirs of the place, swears that every one of them is genuine, and would like to sell one", manner: "straightens a row of souvenirs that is straight already", wants: "to be asked whether it is dangerous down there, and never to have to go and see", gait: "" };
-    S.people[name] = { home: null, work: null, hurt: 0, healsAt: 0, post: { node: { at: g.ground.settle(worldOf(b, [b.front.x + STALL[0], STALL[1] - 1.1])) }, until: FOREVER }, owns: null, no, roams: true }; S.masks[name] = { nature: "plain", heart: null };
+    const p = travellingPerson(g, { name, sex, no, age: rng.pick(["young", "middle", "old"]), role: SOUVENIRS.role, isRoad: true, isDweller: true, den: null, mettle: "weak", arms: null, wears: own.wears.map((w) => w.replace("{colour}", colour)), coat: folk.colours[colour], hat: own.hat ?? null, wares: Object.fromEntries(SOUVENIRS.kinds.map((k) => [k, 4])), doing: "straightens a row of souvenirs", asks: "sells souvenirs of the place, swears that every one of them is genuine, and would like to sell one", manner: "straightens a row of souvenirs that is straight already", wants: "to be asked whether it is dangerous down there, and never to have to go and see", gait: "" }, "stand", b.id);
+    S.people[p.name] = { home: null, work: null, hurt: 0, healsAt: 0, post: { node: { at: g.ground.settle(worldOf(b, [b.front.x + STALL[0], STALL[1] - 1.1])) }, until: FOREVER }, owns: null, no, roams: true }; S.masks[p.name] = { nature: "plain", heart: null };
     S.dwell = [...S.dwell, p]; S.stands = [...S.stands, b.id];
   }
 }

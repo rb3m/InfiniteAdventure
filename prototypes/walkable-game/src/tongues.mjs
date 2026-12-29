@@ -2,7 +2,11 @@
 // sorted and weighed; `lang/<code>/world/` says how each is told in that language. This lays the one over the other: what is only
 // read is put in its place, and what is a name goes on a list beside the English one (see `namer` in lang/words.js).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { peopleWord } from "./peoples.mjs";
 import { DEFAULT } from "./words.mjs";
+
+/** What the player can see of somebody, in the words of this story. */
+export const visiblePeople = (g, p) => peopleWord(p, g.peoples, g.say.code === "es" ? "es" : DEFAULT);
 
 const at = (code, file = "") => new URL(`../lang/${code}/world/${file}`, import.meta.url), kept = new Map();
 /** Every box of words of one language, by the name of its kit. `common` is what belongs to none. */

@@ -14,6 +14,8 @@ import { DAY, firstName, hourOf, knowsOf, presentAt, send, whereIs } from "./peo
 export const NOTHING = 8, HATE = 0, LOVE = 16;
 /** From where on somebody would stand up for another, is in love if they are no kin, and cannot stand them. */
 const DEAR = 12, IN_LOVE = 14, SOUR = 4;
+const BLOOD = ["parent", "sibling", "cousin"];
+const hasSamePeople = (people, a, b) => people.find((p) => p.name === a)?.people === people.find((p) => p.name === b)?.people;
 const AGES = { young: 0, middle: 1, old: 2 }, WHYS = 6, HOUR = 60;
 /** Whoever has taken vows or lives alone has no family here, though they may feel like anybody else. */
 const ALONE = /\b(Sister|Brother|Father|Mother|Reverend|hermit|nun|monk|friar|ermitan[oa]|monj[ea]|fraile)\b/i;
@@ -33,7 +35,7 @@ function put(B, a, b, n) { const v = Math.max(HATE, Math.min(LOVE, Math.round(n)
 export function newBonds(people, factions, seed, { spare = [], own = null } = {}) {
   const B = fresh(), isHere = (n) => people.some((p) => p.name === n);
   if (own) {
-    for (const k of own.kin ?? []) if (isHere(k.a) && isHere(k.b)) B.kin.push({ a: k.a, b: k.b, kind: k.kind });
+    for (const k of own.kin ?? []) if (isHere(k.a) && isHere(k.b) && (!BLOOD.includes(k.kind) || hasSamePeople(people, k.a, k.b))) B.kin.push({ a: k.a, b: k.b, kind: k.kind });
     for (const [a, b, n, why] of own.feel ?? []) if (isHere(a) && isHere(b) && a !== b) { put(B, a, b, n); if (why) B.why[`${a}>${b}`] = why; }
     return B;
   }
@@ -46,9 +48,9 @@ export function newBonds(people, factions, seed, { spare = [], own = null } = {}
   const close = (least, most) => (rng() < 0.15 ? rng.whole(2, 6) : rng.whole(least, most));
   const kin = (a, b, kind, least, most) => { B.kin.push({ a: a.name, b: b.name, kind }); put(B, a.name, b.name, close(least, most)); put(B, b.name, a.name, close(least - 1, most)); };
   const pairs = (count, test, make) => { let n = 0; const all = rng.shuffle(people.flatMap((p) => people.filter((q) => q !== p).map((q) => [p, q]))).sort(([a, b], [c, d]) => Number(surname(c.name) === surname(d.name)) - Number(surname(a.name) === surname(b.name))); for (const [p, q] of all) { if (n >= count) return; if (isTied(p, q) || !test(p, q)) continue; make(p, q); n++; } };
-  const isBlood = (p, q) => isFree(p) && isFree(q) && !clan(p).has(q.name);
+  const isPair = (p, q) => isFree(p) && isFree(q) && !clan(p).has(q.name), isBlood = (p, q) => p.people === q.people && isPair(p, q);
   pairs(some(0.12), (p, q) => isBlood(p, q) && gap(p, q) > 0 && !B.kin.some((k) => k.kind === "parent" && (k.b === q.name || k.a === p.name)), (p, q) => kin(p, q, "parent", 13, 16));
-  pairs(some(0.08), (p, q) => isBlood(p, q) && gap(p, q) === 0 && isMatch(p, q), (p, q) => kin(p, q, rng() < 0.7 ? "spouse" : "betrothed", 12, 16));
+  pairs(some(0.08), (p, q) => isPair(p, q) && gap(p, q) === 0 && isMatch(p, q), (p, q) => kin(p, q, rng() < 0.7 ? "spouse" : "betrothed", 12, 16));
   const hasKin = (p) => kinOf(p).length > 0;
   pairs(some(0.08), (p, q) => isBlood(p, q) && gap(p, q) === 0 && !hasKin(p) && !hasKin(q), (p, q) => kin(p, q, "sibling", 11, 15));
   pairs(some(0.08), (p, q) => isBlood(p, q) && !hasKin(p) && !hasKin(q), (p, q) => kin(p, q, "cousin", 9, 13));
@@ -257,6 +259,7 @@ export function bondFaults(bonds, people) {
   if ([bonds?.kin, bonds?.feel].some((x) => x !== undefined && !Array.isArray(x))) return ["bonds.kin and bonds.feel must be lists"];
   const names = people.map((p) => p.name), out = [], isBoth = (a, b) => names.includes(a) && names.includes(b) && a !== b;
   for (const k of bonds?.kin ?? []) if (!isBoth(k?.a, k?.b) || !["parent", "spouse", "betrothed", "sibling", "cousin"].includes(k.kind)) out.push(`bonds.kin: ${JSON.stringify(k)} needs two people of this world, and to be parent, spouse, betrothed, sibling or cousin`);
+  for (const k of bonds?.kin ?? []) if (BLOOD.includes(k?.kind) && !hasSamePeople(people, k.a, k.b)) out.push("blood relations need two of the same people");
   for (const x of bonds?.feel ?? []) if (!Array.isArray(x) || !isBoth(x[0], x[1]) || !Number.isInteger(x[2]) || x[2] < HATE || x[2] > LOVE) out.push(`bonds.feel: ${JSON.stringify(x)} needs two people of this world, and a whole number from ${HATE} to ${LOVE}`);
   return out;
 }

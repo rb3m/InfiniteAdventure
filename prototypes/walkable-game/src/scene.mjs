@@ -9,6 +9,8 @@ import { heightLines } from "./climbing.mjs";
 import { withArticle } from "../eye/bag.js";
 import { isLamplit, isBlind, isDaylit } from "./delve.mjs";
 import { dwellerLines, isHostile, livesBelow } from "./dwellers.mjs";
+import { peopleOf, promptPeople } from "./peoples.mjs";
+import { visiblePeople } from "./tongues.mjs";
 import { DEFAULT } from "./words.mjs";
 import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
@@ -45,7 +47,11 @@ export function clock(min, g = null) {
 /** What anybody can see of a stranger. */
 /** From how near the ground shows that something may be under it. */
 const MOUND = 30;
-export const strangerWords = (g, p) => (p.beast ? g.named(p.kind) === p.kind && g.say.code === DEFAULT ? withArticle(p.kind) : g.named(p.kind) : g.say(`stranger.${p.sex}.${p.age}`, { coat: g.named(p.wears[0]) }));
+export function strangerWords(g, p) {
+  if (p.beast) return g.named(p.kind) === p.kind && g.say.code === DEFAULT ? withArticle(p.kind) : g.named(p.kind);
+  const coat = g.named(p.wears[0]), people = visiblePeople(g, p);
+  return people ? g.say(`stranger.people.${p.age}`, { people: g.say(`stranger.people.${p.sex}`, { people }), coat }) : g.say(`stranger.${p.sex}.${p.age}`, { coat });
+}
 
 /** Open, shut or locked. A front door is not locked while somebody is at work behind it. */
 export function shut(g, l) {
@@ -259,10 +265,10 @@ const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; 
 
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
-  if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(g, p)}, ${HURT[one.hurt]}`); return; }
+  if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(g, p)}${promptPeople(p, g.peoples)}, ${HURT[one.hurt]}`); return; }
   if (p.isTame) { s.lines.push(animalLine(g, s, id, p.name)); return; }
   if (p.beast) { s.lines.push(`${id}: ${p.name}, ${p.isCreature ? "a creature that is real in this world" : "a beast"}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. It ${S.foe?.who === p.name ? "is fighting the player" : (livesBelow(g, p) ? isHostile(g, p.name) : S.road?.now?.isHostile) ? "is ill-tempered" : "means no harm unless it is harmed"}. It never speaks, and belongs to nobody${p.isDweller ? `. It ${p.why}, and ${p.asks}` : ""}`); return; }
-  const lines = [`${id}: ${p.name}, ${p.role}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
+  const lines = [`${id}: ${p.name}, ${p.role}${promptPeople(p, g.peoples)}, ${p.age === "middle" ? "middle-aged" : p.age} ${p.sex}, in a ${p.wears.join(" and ")}${one.hurt ? `; ${HURT[one.hurt]}` : ""}. Habit (use rarely): ${p.manner}. Private wish: ${p.wants}`];
   lines.push(isKnown ? "the player knows their name" : `the player does NOT know their name: call them "${strangerWords(g, p)}" or by what they look like, unless they give it themselves`);
   if (livesBelow(g, p) && !isAlong(S, p.name) && s.building?.id === p.den) lines.push(dwellerLines(g, p));
   else if (one.roams && !p.isGuest && !isAlong(S, p.name)) lines.push(`was met on the way, is a stranger to these parts, and knows nobody here. What they want of the player: they are somebody who ${p.asks}. ${S.foe?.who === p.name ? "" : S.road?.now?.who === p.name && S.road.now.isHostile ? "" : "They will not use force over it, whatever they say, and take no for an answer in the end"}`);
@@ -372,11 +378,14 @@ function crossingLines(g, s) {
 /** The whole briefing, as the game master reads it. */
 export function briefing(g, s, weather, sound) {
   const { S } = g, c = clock(S.min, g), sun = sunOf(g), remedies = remedyLines(g, s, isBeset(g)), tales = taleLines(g, s), passages = passageLines(g, s), alone = crossingLines(g, s), list = (title, lines, none) => `${title}\n${lines.length ? lines.map((l) => `- ${l}`).join("\n") : `- ${none}`}`;
+  const peoples = [...new Set(s.people.map((id) => g.person(s.ids[id].name)?.people))].map((id) => peopleOf(g.peoples, id)).filter((p) => p?.en);
   return [
     `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${sun === "never" ? `. The sun never rises in this world: the sky is ${s.indoors ? "dark outside" : "dark now"} as it always is, and day and night are only what the clock says${s.indoors && c.isLamplit ? ". The lamps are lit in here" : ""}` : sun === "always" ? `. The sun never sets in this world: it is ${s.indoors ? "light outside" : "light now"}, as at every hour${isLate(S.min) ? ", with the sun low and golden" : ""}, and night is only what the clock says` : c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
     list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before${s.people.length && !isKnownHere(g, s, m.event) ? "; nobody here knows who did it" : ""})`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),
+    ...(peoples.length ? [list("CUSTOMS OF THE PEOPLES HERE. Who is of a people says nothing about their temper, aims or honesty. These are each person's own.",
+      peoples.map(({ en, es }) => `${en.many}${g.say.code === "es" ? ` (in Spanish, ${es.many}, ${es.man}, ${es.woman})` : ""}: a courtesy is ${en.courtesy.replace(/\.$/, "")}. An offence is ${en.offence.replace(/\.$/, "")}.`), "")] : []),
     ...(g.S.trek ? [list("THE CROSSING", trekLines(g), "")] : []), ...(alone.length ? [list("CROSSING ON ONE'S OWN (fit, when the player begs for one of these, steals it or builds it; buying one and setting out are done on the page)", alone, "")] : []),
     ...(passages.length ? [list("PASSAGES FROM HERE (board, when the player says that they are going; they are asked before it leaves, so tell only what is said about it, and never of leaving or arriving)", passages, "")] : []),
     list("PLACES THAT CAN BE SPOKEN OF OR WALKED TO", s.known, "none beyond what is listed above"),

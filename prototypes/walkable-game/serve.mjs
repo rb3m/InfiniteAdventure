@@ -31,6 +31,7 @@ import { wideFaults } from "./src/trek.mjs";
 import { passageFaults } from "./src/zones.mjs";
 import { roadFaults } from "./src/road.mjs";
 import { lookFaults, mixFaults, worldOf } from "./src/kits.mjs";
+import { PEOPLES, peopleFaults } from "./src/peoples.mjs";
 import { folkFaults } from "./src/casts.mjs";
 import { wildFaults } from "./src/wild.mjs";
 import { makingFaults } from "./src/making.mjs";
@@ -64,9 +65,10 @@ const load = async (path) => JSON.parse(await readFile(join(HERE, path), "utf8")
 export function worldFaults(parts) {
   const isObject = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x), shapeless = ["recipe", "life", "story", "holding", "trade", "skills", "making", "wild", "folk", "look", "things"].filter((k) => !isObject(parts?.[k])).map((k) => `${k} is missing, or is not what it should be`);
   if (parts?.data !== undefined && !(isObject(parts.data) && [parts.data.people, parts.data.factions].every((l) => Array.isArray(l) && l.every((x) => isObject(x) && typeof x.name === "string")))) shapeless.push("data needs a list of people and a list of factions, each with a name; either list may be empty");
+  if (parts?.peoples !== undefined && (!isObject(parts.peoples) || !Object.hasOwn(parts.peoples, "dial"))) shapeless.push("peoples needs a dial and a list of the peoples in this world");
   if (shapeless.length) return shapeless;
   // Whatever else is out of shape is still said, and not thrown at whoever asked.
-  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...passageFaults(parts.passage, parts), ...wideFaults(parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...roadFaults(parts.road, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
+  try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...passageFaults(parts.passage, parts), ...wideFaults(parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...peopleFaults(PEOPLES), ...peopleFaults(parts.peoples), ...roadFaults(parts.road, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
 }
 /** All of one world: `data/<name>.world.json` says which file each part is in. A story with something wrong in it is not started. */
 export async function content(name = WORLD, seed = SEED) {

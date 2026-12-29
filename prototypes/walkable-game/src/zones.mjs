@@ -28,6 +28,9 @@ export function passagesOf(made, seed, nameOf) {
 }
 export const zoneOf = (S) => S.zone ?? HOME_ZONE;
 
+/** The people of a place are its own. The peoples they can belong to are shared across the world. */
+export const withWorldPeoples = (place, peoples) => peoples ? { ...place, peoples } : place;
+
 /** The houses that passages leave from. If the town has none of that kind, whoever runs them sits where people gather. */
 export function docksOf(g) { const own = g.passage ? g.ground.ofKind(g.passage.at) : []; return own.length || !g.passage ? own : g.ground.ofKind(g.story.gather); }
 
