@@ -291,7 +291,8 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
     const one = game.personAt(+face[1]);
     // Only faces the player has met; asking for another is the same as asking for nothing.
     if (!one || !game.S.met.includes(one.name) || (face[2] && !game.S.people[one.name].hurt)) throw new Fault(404, "no.thing");
-    try { return ["image/jpeg", await readFile(table.world.painter.file(table.faces(one.name), one.name, Boolean(face[2])))]; } catch { throw new Fault(404, "no.unpainted"); }
+    // One that is wanting is asked for, once: an animal may be bought, or have been met before animals were painted.
+    try { return ["image/jpeg", await readFile(table.face(one.name, Boolean(face[2])))]; } catch { if (one.beast) table.paint([one.name]); throw new Fault(404, "no.unpainted"); }
   }
 
   /** How many requests that change something are being seen to. */

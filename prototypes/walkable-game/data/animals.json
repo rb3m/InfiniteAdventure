@@ -1,4 +1,9 @@
 {
+ "marks": {
+  "beast": ["one notched ear", "a grizzled muzzle", "a small pale blaze on the forehead", "an old scar across the nose", "a tuft of hair that will not lie flat"],
+  "bird": ["a torn wattle", "a chipped beak", "a few pale feathers at the neck", "one feather that sticks out sideways"],
+  "machine": ["a dented front plate", "a stripe of paint mostly worn away", "one lamp dimmer than the other", "a patch riveted on in another metal"]
+ },
  "called": {
   "en": ["Old Barnaby", "Juniper", "Button", "Duchess", "Mister Pike", "Thimble", "Bramble", "Captain", "Pepper", "Old Socks", "Hazel", "Biscuit"],
   "es": ["Don Chucho", "Canela", "Botón", "La Duquesa", "Frijol", "Dedal", "Zarzamora", "Capitán", "Pimienta", "Calcetines", "Nuez", "Galleta"]

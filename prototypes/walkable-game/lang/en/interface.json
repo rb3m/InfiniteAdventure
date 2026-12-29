@@ -556,6 +556,7 @@
  "you.are": "You are {wounds}",
  "card.arms": "{match}. Has {arms}",
  "card.unspoken": "You have not spoken yet",
+ "card.unmet": "You have not met yet",
  "card.painting": "being painted",
  "bag.search": "Search what you carry",
  "bag.no-match": "You carry nothing like that.",

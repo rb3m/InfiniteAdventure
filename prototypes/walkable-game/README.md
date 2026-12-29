@@ -91,7 +91,7 @@ The story is saved in `saves/game.json`. A new story keeps the old file beside i
 At most two people and one animal. Ask somebody in your own words; code has decided beforehand whether they would, and for what wage. Whoever goes along has a card with
 **Wait here**, **Come on** and **Part ways** on it, and anything else is asked in words: to help in a fight or keep out of it, or to use their trade. They tell you what they think
 of what you do, and may leave, or worse. Every town has an animal that can be bought and a stray that can be won over. An animal does as it is asked when it feels like it,
-and something to eat helps. The rules are in `src/party.mjs`, the animals in `data/animals.json`.
+and something to eat helps. The rules are in `src/party.mjs`, the animals in `data/animals.json`. An animal with a name has a portrait of its own; any other beast shares one with its kind (`sitterOf` in `src/looks.mjs`).
 
 ## Languages
 

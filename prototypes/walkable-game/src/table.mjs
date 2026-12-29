@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { wakeTowns } from "./factions.mjs";
 import { Fault } from "./fault.mjs";
 import { Game } from "./game.mjs";
+import { sitterOf } from "./looks.mjs";
 import { orNull, writeWhole } from "./stories.mjs";
 import { crossingHere } from "./trek.mjs";
 import { barred, HOME_ZONE, passagesHere, zoneOf } from "./zones.mjs";
@@ -130,11 +131,13 @@ export class Table {
     const { game } = this, lines = game.log.splice(0).map((t) => `${JSON.stringify({ seed: game.seed, ...t })}\n`).join("");
     if (lines) await appendFile(join(this.home, "turns.jsonl"), lines).catch((error) => console.error(error));
   }
-  /** By what number faces are kept. Whoever is met on the way is of this story alone, and in another somebody else may have their name. */
-  faces(name) { const { game } = this; return this.isShared && game.person(name).isRoad ? `${game.person(name).seed ?? game.seed}-${this.id}` : game.person(name).seed ?? game.seed; }
+  /** Whose picture somebody has, and where it is kept. Whoever is met on the way is of this story alone, and in another somebody else may have their name. */
+  sitter(name) { const { game } = this, p = game.person(name), seed = p.seed ?? game.seed; return sitterOf(p, this.isShared && p.isRoad ? `${seed}-${this.id}` : seed); }
+  face(name, isHurt) { const { person, folder } = this.sitter(name); return this.world.painter.file(folder, person.name, isHurt); }
   paint(names) {
     const { game } = this;
-    for (const n of names.filter((x) => game.person(x) && !game.person(x).beast)) { this.want(game.person(n), this.faces(n)); if (game.S.people[n].hurt) this.want(game.person(n), this.faces(n), true); }
+    // A beast is not painted again for being hurt.
+    for (const n of names.filter((x) => game.person(x))) { const { person, folder } = this.sitter(n); this.want(person, folder); if (game.S.people[n].hurt && !person.beast) this.want(person, folder, true); }
   }
 
   /** Writes down a story that has only just begun, before anything can happen in it. */

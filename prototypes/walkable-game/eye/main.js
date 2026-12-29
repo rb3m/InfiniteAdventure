@@ -280,9 +280,8 @@ function renderCard() {
   if (!p) return;
   text(card.querySelector("b"), p.name ? p.name : capital(p.words)); text(card.querySelector("span"), [p.role && shown(p.role), p.state && t.label("state", p.state)].filter(Boolean).join(", ")); text(card.querySelector("i"), [p.faction, ...(p.ties ?? []).slice(-3), told(p.standing), p.match && (p.arms ? t("card.arms", { match: t.label("match", p.match), arms: shown(p.arms) }) : t.label("match", p.match))].filter(Boolean).join(". "));
   companyActs(card.querySelector(".acts"), p);
-  const face = card.querySelector(".face"); face.hidden = Boolean(p.isBeast);
-  if (p.isBeast) return;
-  if (!p.isMet) { face.dataset.url = ""; text(face, t("card.unspoken")); return; }
+  const face = card.querySelector(".face");
+  if (!p.isMet) { face.dataset.url = ""; text(face, t(p.isBeast ? "card.unmet" : "card.unspoken")); return; }
   if (face.dataset.url === p.portrait) return;
   face.dataset.url = p.portrait; text(face, t("card.painting")); fetchFace(p.portrait);
 }
