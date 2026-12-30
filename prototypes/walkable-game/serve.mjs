@@ -48,7 +48,7 @@ import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 // Everything the pages may load, by name. Nothing else on disk is served.
 const FILES = {
   "/walk": "walk.html", "/stories": "stories.html", "/eye/stories.js": "eye/stories.js", "/door": "door.html", "/eye/door.js": "eye/door.js", "/house": "house.html", "/eye/house.js": "eye/house.js", "/eye/desk.js": "eye/desk.js",
-  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag", "hull", "delves", "traps", "heights", "own-nature"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag", "hull", "delves", "traps", "heights", "own-nature", "board"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["languages.json", "words.js", "page.js", ...Object.keys(LANGUAGES).flatMap((code) => ["interface.json", "story.json", "grammar.js"].map((f) => `${code}/${f}`))].map((f) => [`/lang/${f}`, `lang/${f}`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),

@@ -5,17 +5,28 @@ import { Batch } from "/lib/build.js";
 import { pillars, props, rough } from "./delves.js";
 import { tint } from "./houses.js";
 import { random } from "./random.js";
+import { BOARD, boardSpot, written } from "./board.js";
 import { thing } from "./things.js";
 
 const HIGH = 2.65, OAK = tint("#8a6a4a", 1.15), { PI } = Math, SLOTS = 3;
 const FLAME = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.05, 0.25) });
 
+/** The written side of a board, hung on its wall. */
+function boardFace({ x, z, ry }, notice) {
+  const map = new THREE.CanvasTexture(written(notice)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), new THREE.MeshLambertMaterial({ map, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.22 }));
+  face.userData.isBoard = true; face.position.set(x + Math.sin(ry) * 0.09, BOARD.y, z + Math.cos(ry) * 0.09); face.rotation.y = ry; return face;
+}
+
 export class Room {
   constructor(scene, land, look) { Object.assign(this, { scene, land, look, group: null }); this.lamps = Array.from({ length: SLOTS }, () => { const l = new THREE.PointLight("#ffc890", 0, 12, 1.6); l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.004; scene.add(l); return l; }); this.fill = new THREE.HemisphereLight("#fff", "#7a6248", 1); scene.add(this.fill); }
 
-  /** Where the sun never rises, lamps are lit in every room for as long as people are up, and the game master is told so. */
-  build(r, isDark, isLamplit = false) {
-    this.clear(); this.isRough = Boolean(r.dug?.isRough && !r.dug.hasProps); this.isPlain = this.look.buildings[r.building]?.door === "plain";
+  /**
+   * Where the sun never rises, lamps are lit in every room for as long as people are up, and the game master is told so.
+   * `notice` is what a board on the wall says, { title, lines }, where journeys begin.
+   */
+  build(r, isDark, isLamplit = false, notice = null) {
+    this.clear(); this.board = notice && boardSpot(r); this.isRough = Boolean(r.dug?.isRough && !r.dug.hasProps); this.isPlain = this.look.buildings[r.building]?.door === "plain";
     const { rect, dug } = r, style = dug ?? this.look.buildings[r.building], isCellar = r.floor === "c", high = dug?.high ?? HIGH, b = new Batch((n) => this.land.surface(n)), wall = isCellar ? ["ashlar", tint("#8f897c", 1.1)] : [style.wall, tint(style.wallTint, 1.3)], rng = random(r.id), cx = rect.x + rect.w / 2, cz = rect.y + rect.d / 2, lights = [];
     b.at(cx, 0, cz);
     const beam = /metal|plastic|iron/.test(style.wall) ? "metal" : "timber", floor = isCellar ? "cobble" : r.floor === "u" ? beam : style.floor, pave = dug ? tint(dug.floorTint, 1.2) : tint("#ffffff", floor === "timber" ? 1.5 : 1.35);
@@ -37,7 +48,8 @@ export class Room {
     for (const w of r.ways) this.#way(b, w, rect, rng);
     if (dug?.isGreat && !dug.isRough) { b.at(0, 0, 0); this.boxes.push(...pillars(b, { ...r, furniture: [...r.furniture, ...(r.traps ?? []).map((t) => t.rect)] }, high)); }
     if (!isCellar && !dug && style.windows !== "none") this.#windows(b, r, rect);
-    this.group = new THREE.Group(); this.group.add(...b.meshes()); this.scene.add(this.group);
+    if (this.board) { const { x, z, ry } = this.board; b.at(x, 0, z, ry).box("timber", BOARD.w + 0.14, BOARD.h + 0.14, 0.06, { y: BOARD.y, z: 0.05, tint: OAK }); }
+    this.group = new THREE.Group(); this.group.add(...b.meshes()); if (this.board) this.group.add(boardFace(this.board, notice)); this.scene.add(this.group);
     // No candle is added to a dark room: the game master would not know of it. The player has a lantern.
     this.fires = lights; this.isLit = !isDark && !isCellar && !dug;
     lights.forEach((l) => { const f = new THREE.Mesh(new THREE.ConeGeometry(l.power > 4 ? 0.13 : 0.025, l.power > 4 ? 0.38 : 0.08, 7), FLAME); f.position.set(l.x, l.y, l.z); this.group.add(f); l.fire = f; });
@@ -82,6 +94,7 @@ export class Room {
       const from = upright ? rect.y : rect.x, long = upright ? rect.d : rect.w, n = Math.max(1, Math.floor(long / 3));
       for (let i = 0; i < n; i++) {
         const t = from + ((i + 0.5) * long) / n;
+        if (this.board && this.board.upright === upright && Math.abs(this.board.wall - at) < 0.3 && Math.abs(this.board.t - t) < BOARD.w / 2 + 0.6) continue;
         if (r.ways.some((w) => w.at && w.upright === upright && Math.abs((upright ? w.at[0] : w.at[1]) - at) < 0.3 && Math.abs((upright ? w.at[1] : w.at[0]) - t) < 1.1)) continue;
         if (r.furniture.some((f) => /hearth|forge|oven|loom|dresser|shelving|press|bedstead|settle|ladder/.test(f.kind) && Math.abs((upright ? f.x + f.w / 2 : f.y + f.d / 2) - at) < 1.2 && t > (upright ? f.y : f.x) - 0.5 && t < (upright ? f.y + f.d : f.x + f.w) + 0.5)) continue;
         if (r.ways.some((w) => w.rect && t > (upright ? w.rect.y : w.rect.x) - 0.4 && t < (upright ? w.rect.y + w.rect.d : w.rect.x + w.rect.w) + 0.4 && Math.abs((upright ? w.rect.x + w.rect.w / 2 : w.rect.y + w.rect.d / 2) - at) < 1.3)) continue;
@@ -96,5 +109,5 @@ export class Room {
   /** A free spot, near one asked for. */
   spot(x, z, taken = [], room = 1.25) { for (let r = 0; r < 9; r += 0.3) for (let k = 0; k < 12; k++) { const p = [x + Math.cos(k * 0.524) * r, z + Math.sin(k * 0.524) * r]; if (this.isFree(...p) && !taken.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < room)) return p; } return room > 0.7 ? this.spot(x, z, taken, room - 0.3) : [this.rect.x + this.rect.w / 2, this.rect.y + this.rect.d / 2]; }
   flicker(time) { this.lamps.forEach((l, i) => { l.intensity = l.userData.power * (0.88 + 0.1 * Math.sin(time * 9 + i * 3) + 0.07 * Math.sin(time * 23 + i)); }); for (const f of this.fires ?? []) f.fire.scale.y = 0.85 + 0.25 * Math.sin(time * 11 + f.x * 5); }
-  clear() { if (!this.group) return; this.scene.remove(this.group); this.group.traverse((o) => o.geometry?.dispose()); this.group = null; }
+  clear() { if (!this.group) return; this.scene.remove(this.group); this.group.traverse((o) => { o.geometry?.dispose(); if (o.userData.isBoard) { o.material.map.dispose(); o.material.dispose(); } }); this.group = null; }
 }

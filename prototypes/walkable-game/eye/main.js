@@ -10,6 +10,7 @@ import { Nature } from "./nature.js";
 import { Campfire, clearAir, Ranges } from "./heights.js";
 import { Folk } from "./people.js";
 import { clamp, random } from "./random.js";
+import { BOARD } from "./board.js";
 import { Room } from "./rooms.js";
 import { drawn, entryFor } from "./shapes.js";
 import { trifle } from "./things.js";
@@ -116,14 +117,14 @@ function apply(s) {
   if (s.zone !== region.zone) { $("#black").classList.add("on"); return void location.reload(); }
   // What has been searched, or lies in a chest, does not change how the room looks; a raised lid does.
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
-  const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark || s.clock.isLamplit !== state.clock.isLamplit));
+  const notice = noticeOf(s), isNewRoom = s.room?.id !== state?.room?.id || JSON.stringify(notice) !== noticed || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark || s.clock.isLamplit !== state.clock.isLamplit));
   state = s;
   $("#view").classList.toggle("is-sun-weak", Boolean(s.ownNature?.isSunWeak));
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}` + (s.moon ? `/${s.moon.phase}/${s.clock.dark}` : "");
   if (now !== sky) { sky = now; weather.ever = region.sun; weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words, s.moon); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
-  if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark, s.clock.isLamplit); else room.clear(); }
+  if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark, s.clock.isLamplit, notice); else room.clear(); noticed = JSON.stringify(notice); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
-  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderTrek(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
+  land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderJourneys(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
   text($("#where b"), capital(s.title)); text($("#where span"), clockWords(t, "day.time", s)); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
   campfire.set(s.room ? null : s.height?.fire, (x, z) => land.height(x, z)); $("#menu [data-do=fire]").hidden = !s.height?.canFire || Boolean(s.room);
   text($("#where i"), [s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }), s.height?.chill ? t(`you.${s.height.chill}`) : ""].filter(Boolean).join(" "));
@@ -517,16 +518,38 @@ function renderTrip() {
   text(box.querySelector("p"), isClaim ? t("self.ask", claim) : told(trip?.words));
   for (const b of box.querySelectorAll("button")) { b.hidden = !isClaim && !trip?.canGo; text(b, t(isClaim ? (b.dataset.do === "go" ? "self.yes" : "self.no") : b.dataset.do === "go" ? (trip?.join ? "trip.agree" : "trip.yes") : "trip.no")); }
 }
+// --- Setting out on a journey ---
+
+/** Whether the player is reading the board, or out of doors has asked what it takes to set out. Neither is ever shown unasked. */
+let isAtBoard = false, noticed = "null";
+/** What the board says in the front room of a house where journeys begin. */
+function noticeOf(s) {
+  const lines = [...(s.passages ?? []).map((p) => told(p.words)), ...(s.crossing ? [t("trek.ready", { name: s.crossing.name, place: s.crossing.place, days: s.crossing.days })] : [])];
+  return s.room?.ways.some((w) => w.link?.endsWith("/front")) && lines.length ? { title: t("board.title"), lines } : null;
+}
+const BOARD_REACH = 3.4, isByBoard = () => Boolean(room.board) && Math.hypot(room.board.x - me.x, room.board.z - me.z) < BOARD_REACH;
+/** Where there is a wall for it the board is what opens it, and elsewhere a line under the story. */
+const hasBoard = () => Boolean(state.room && room.board);
+function openBoard() { if (isBusy) return; chest = seller = null; isMaking = false; renderChest(); isAtBoard = true; renderJourneys(); keys.clear(); document.exitPointerLock?.(); }
+function leaveBoard() { if (!isAtBoard) return; isAtBoard = false; renderJourneys(); }
+function closeBoard() { leaveBoard(); hold(); }
+function renderJourneys() {
+  const { passages = [], crossing, trek } = state, isOffered = Boolean(passages.length || crossing) && !trek, box = $("#journeys"), isElsewhere = state.room && !noticeOf(state);
+  if (!isOffered || isElsewhere) isAtBoard = false;
+  box.hidden = !isOffered || isElsewhere || (hasBoard() && !isAtBoard);
+  box.replaceChildren(isAtBoard ? el("header", "", "", el("b", "", t("board.title")), press(t("chest.close"), closeBoard)) : press(t("board.ask"), openBoard));
+  renderPassages(); renderTrek();
+}
 /** What leaves from the room the player is in. Paying is a button; for any other terms they have to talk. */
 function renderPassages() {
-  const box = $("#passages"), list = state.passages ?? []; box.hidden = !list.length;
-  box.replaceChildren(...(list.length ? [el("p", "bare", "", el("b", "", t("passage.title")))] : []), ...list.map((p) => { const b = el("button", "", t("passage.take")); b.disabled = !p.canPay; b.addEventListener("click", () => { b.blur(); act("/board", { to: p.id, how: "pay" }, { isTrip: true }); }); return el("p", "bare", "", `${told(p.words)} `, b); }));
+  const box = $("#passages"), list = isAtBoard ? state.passages ?? [] : []; box.hidden = !list.length;
+  box.replaceChildren(...list.map((p) => { const b = el("button", "", t("passage.take")); b.disabled = !p.canPay; b.addEventListener("click", () => { b.blur(); act("/board", { to: p.id, how: "pay" }, { isTrip: true }); }); return el("p", "bare", "", `${told(p.words)} `, b); }));
 }
 const press = (words, work, isOff = false) => { const b = el("button", "", words); b.disabled = isOff; b.addEventListener("click", () => { b.blur(); work(); }); return b; };
 /** Making ready for a crossing of one's own, and then the days of it. How the player goes and eats is kept from one day to the next. */
 const manner = { pace: "steady", ration: "full" }; let stockOf = null;
 function renderTrek() {
-  const box = $("#trek"), { crossing: c, trek: k } = state; box.hidden = !(c || k);
+  const box = $("#trek"), { trek: k } = state, c = isAtBoard ? state.crossing : null; box.hidden = !(c || k);
   if (k) {
     const pick = (what, list) => { const s = el("select", ""); s.append(...list.map((x) => Object.assign(document.createElement("option"), { value: x, textContent: t(`${what}.${x}`) }))); s.value = manner[what]; s.addEventListener("change", () => { manner[what] = s.value; }); return el("label", "", `${t(`trek.${what}`)} `, s); };
     const go = (isBack) => act("/trek", { ...manner, isBack }, { isTrip: true });
@@ -555,7 +578,7 @@ function answerTrip(isYes) {
 let seller = null, isMaking = false;
 const shopOf = (key) => state.shops.find((s) => s.who === key), traderNear = () => (shopOf(target?.info?.key) ?? shopOf(focus) ?? state.shops[0])?.who ?? null;
 const isStillWith = (key) => { const o = (state.room ? folk.in : folk.out).people.get(key); return Boolean(o && shopOf(key)) && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < REACH.shop; };
-function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say(t("no.closer-to-them")); chest = null; isMaking = false; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
+function openShop(key) { if (isBusy || !key) return; if (!isStillWith(key)) return say(t("no.closer-to-them")); leaveBoard(); chest = null; isMaking = false; seller = key; focus = key; renderCard(); renderChest(); keys.clear(); document.exitPointerLock?.(); }
 const coins = (n) => (n === 1 ? `1 ${region.coin.one}` : `${n} ${region.coin.many}`);
 const buyOne = (w) => act("/buy", { who: seller, kind: w.kind, price: w.price }), sellOne = (w) => act("/sell", { who: seller, kind: w.kind, price: w.price });
 /** Writes the start of an offer, and leaves the sum to the player: a turn like any other. */
@@ -575,7 +598,7 @@ const seenBy = () => { const all = eyes(); return all.length ? ` ${t(all.length 
 async function openChest(piece) {
   if (pieceOf(piece)?.box?.state !== "open") await act("/open", { piece });
   if (pieceOf(piece)?.box?.state !== "open") return;
-  chest = piece; isMaking = false; renderChest(); keys.clear(); document.exitPointerLock?.();
+  leaveBoard(); chest = piece; isMaking = false; renderChest(); keys.clear(); document.exitPointerLock?.();
 }
 /** A lock that gives leaves the piece open. */
 async function pickChest(piece) { await act("/pick", { piece }); if (pieceOf(piece)?.box?.state === "open") openChest(piece); }
@@ -639,7 +662,7 @@ function lessonLine(l) {
 // --- Making things ---
 
 /** What can be made where the player stands, out of what they carry. The server knows how; nothing here takes a game master. */
-function openMaking() { if (isBusy || !state.making) return; chest = seller = null; isMaking = true; renderChest(); keys.clear(); document.exitPointerLock?.(); }
+function openMaking() { if (isBusy || !state.making) return; leaveBoard(); chest = seller = null; isMaking = true; renderChest(); keys.clear(); document.exitPointerLock?.(); }
 const inWords = (kinds) => listed([...new Set(kinds)].map((k) => { const n = kinds.filter((x) => x === k).length; return n > 1 ? `${shown(k)} ×${n}` : shown(k); }));
 /** One piece of work: the player's own, or one somebody would do for them at a price. */
 function workLine(w, who = null, n = null) {
@@ -684,6 +707,8 @@ function candidates() {
     const isNear = f.box && isStillBy(f), opening = f.box?.state === "open" ? "hint.look-into" : f.box?.state !== "locked" ? "hint.open" : f.box.hasKey ? "hint.open-key" : "hint.open-locked", isPicked = f.box?.canPick && !f.box.hasKey;
     list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, eyeHeight() + aim.y * 1.6)), reach: 2.4, words: isPicked && isNear ? t("hint.pick-lock", { thing: shown(f.kind) }) : f.box && isNear ? t(opening, { thing: shown(f.kind) }) : capital(shown(f.kind)), run: isNear ? () => (isPicked ? pickChest(f.piece) : openChest(f.piece)) : null });
   }
+  // It is told from across the room what it is, and read from near by.
+  if (hasBoard()) list.push({ type: "board", at: room.board, y: BOARD.y, reach: 9, words: t(isByBoard() ? "hint.board-read" : "hint.board"), run: isByBoard() ? openBoard : null });
   if (state.room) for (const x of state.room.traps ?? []) if (!x.isHid) { const isLively = isLive(x), thing = shown(x.kind); list.push({ type: "trap", at: ahead(x.rect), y: 0.05, reach: 3.2, look: x.look, words: t(isLively ? "hint.trap-jam" : x.state === "jammed" ? "hint.trap-jammed" : "hint.trap-sprung", { thing }), run: isLively ? () => act("/trap", { trap: x.id, how: "jam" }) : null, far: isLively ? () => act("/trap", { trap: x.id, how: "far" }) : null }); }
   // A step sent first can change what each way out is called, so it is looked up again by its link.
   const now = (link) => [...(state.room?.ways ?? []), ...(state.yard?.ways ?? []), ...state.gates, ...state.mouths].find((x) => x.link === link)?.id;
@@ -739,7 +764,7 @@ function find() {
   target = best;
   const hint = $("#hint");
   const key = (k) => Object.assign(document.createElement("kbd"), { textContent: k });
-  if (chest || seller || isMaking || isBusy || isTyping()) return text(hint, "");
+  if (chest || seller || isMaking || isAtBoard || isBusy || isTyping()) return text(hint, "");
   // Looking down at bare boards is how to say that one means the room itself.
   if (!best) return state.room?.base.look && me.pitch < -0.45 ? hint.replaceChildren(key("F"), ` ${t("hint.search-room", { time: minutes(state.room.base.look) })}`) : text(hint, "");
   hint.replaceChildren(...(best.run ? [key("E"), ` ${best.words}`] : [best.words]), ...(best.far ? [document.createElement("br"), key("F"), ` ${t(best.farWords ?? "hint.trap-far")}`] : []), ...(best.look ? [el("small", "", best.look)] : []), ...(best.piece ? (pieceOf(best.piece)?.look ? [document.createElement("br"), key("F"), ` ${t("hint.search", { time: minutes(pieceOf(best.piece).look) })}`] : []) : closer(best) ? [document.createElement("br"), key("F"), ` ${t("hint.closer")}`] : []), ...(shopOf(best.info?.key) ? [document.createElement("br"), key("B"), ` ${t("hint.trade")}`] : []), ...(state.making?.spots.includes(best.piece) ? [document.createElement("br"), key("C"), ` ${t("hint.make")}`] : []));
@@ -823,6 +848,7 @@ addEventListener("keydown", (e) => {
     if (n && seller) { e.preventDefault(); $("#chest").querySelectorAll(":scope > div:first-child .ware > button:first-child")[n - 1]?.click(); return; }
     if (n) { e.preventDefault(); if (!e.repeat && !isBusy && goods()[n - 1]) takeOut(goods()[n - 1]); return; }
   }
+  if (isAtBoard && (e.code === "Escape" || (e.code === "KeyE" && !e.target.closest?.("input")))) { e.preventDefault(); if (!e.repeat) closeBoard(); return; }
   if (e.target.closest?.("button, summary, select")) return;
   if (e.code === "Enter") { e.preventDefault(); return type(); }
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
@@ -836,7 +862,8 @@ addEventListener("keydown", (e) => {
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
 });
 addEventListener("keyup", (e) => keys.delete(e.code)); addEventListener("blur", () => keys.clear());
-$("#view").addEventListener("click", hold);
+// With the mouse already held by the view, a click on the board reads it.
+$("#view").addEventListener("click", () => { if (document.pointerLockElement === $("#view") && target?.type === "board" && target.run) return target.run(); hold(); });
 // The wheel turns the journal's pages even while the mouse is held by the view.
 $("#view").addEventListener("wheel", (e) => book.scrollBy({ top: e.deltaY }), { passive: true });
 // When the page takes the mouse back, the browser reports its whole way from the text box as one movement.
@@ -888,7 +915,7 @@ function frame(now) {
   renderer.render(scene, camera);
   showCompass();
   if (now - lastFind > 120) {
-    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); $("#view").focus(); } if (seller && !isStillWith(seller)) closeChest(); find();
+    lastFind = now; if (chest && !(pieceOf(chest) && isStillBy(pieceOf(chest)))) { chest = null; renderChest(); $("#view").focus(); } if (seller && !isStillWith(seller)) closeChest(); if (isAtBoard && hasBoard() && !isByBoard()) closeBoard(); find();
     if ([...(isIn ? folk.in : folk.out).people.values()].filter((o) => !o.info.isComing && o.info.isHere && Math.hypot(o.body.position.x - me.x, o.body.position.z - me.z) < 7).map((o) => o.info.key).sort().join() !== carded.split(",").sort().join()) renderCard();
     // Words said back there make way for the view.
     if (!isIn && !isBusy && Math.hypot(me.x - toldAt[0], me.z - toldAt[1]) > 14) $("#story").hidden = true;

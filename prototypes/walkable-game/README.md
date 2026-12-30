@@ -27,6 +27,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `kits/<name>/holding.json` | Which furniture opens, what is kept in it, how often it is locked, and how long each look takes |
 | `src/creation.mjs`, `data/archetypes.json` | Making a world: what the player asks for, what agy is asked (three things at most), and the checks on its answers |
 | `src/delve.mjs`, `data/delves.json`, `eye/delves.js` | Dungeons: where they are, the maze inside, what sorts each kit has, and how they look |
+| `eye/board.js` | The board on the wall of a house where journeys begin: where it hangs and what is written on it. It opens by E or a click, and nothing about journeys is shown unasked |
 | `src/remedies.mjs`, `data/remedies.json` | What makes people well: bandages, salves, potions where magic is real; laid over every world when it is loaded |
 | `src/traps.mjs`, `data/traps.json`, `eye/traps.js` | Traps under the ground: where they lie, what jamming, setting off or treading on one does, and how each is drawn |
 | `src/hoard.mjs`, `data/hoard.json` | What there is to find there: money, goods, things somebody lost, things with powers, letters and plans |
