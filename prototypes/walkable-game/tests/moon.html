@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; }
+  body { max-width: 56rem; margin: auto; padding: 1rem; }
+  header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+  label { display: flex; align-items: center; gap: 0.35rem; }
+  output { min-width: 3em; }
+  canvas { display: block; width: 100%; height: min(70vh, 36rem); }
+</style>
+<script type="importmap">{"imports":{"three":"../../mallard-walk/vendor/three.module.js"}}</script>
+<header>
+  <label><span id="when"></span><input id="hour" type="range" min="0" max="23.75" step="0.25"><output id="time"></output></label>
+  <label><span id="which"></span><input id="phase" type="range" min="0" max="27"><output id="day"></output></label>
+  <label><input id="wet" type="checkbox"><span id="rain"></span></label>
+</header>
+<script type="module">
+import * as THREE from "three";
+import { Weather } from "../eye/weather.js";
+import { speaker } from "../lang/words.js";
+
+const $ = (s) => document.querySelector(s), query = new URLSearchParams(location.search), lang = query.get("lang") === "es" ? "es" : "en";
+const t = speaker(lang, await (await fetch(`../lang/${lang}/interface.json`)).json());
+document.documentElement.lang = lang; document.title = $("#which").textContent = t("moon.phase");
+$("#when").textContent = t("moon.hour"); $("#rain").textContent = t("moon.rain");
+const hour = $("#hour"), phase = $("#phase"), wet = $("#wet");
+hour.value = query.get("hour") ?? 0; phase.value = query.get("phase") ?? 14; wet.checked = query.has("rain");
+
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.06, 800), renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const weather = new Weather(scene, renderer), u = weather.sky.material.uniforms, canvas = renderer.domElement;
+document.body.append(canvas);
+
+function paint() {
+  const h = Number(hour.value), p = Number(phase.value), time = `${String(Math.floor(h)).padStart(2, "0")}:${String((h % 1) * 60).padStart(2, "0")}`;
+  $("#time").value = time; $("#day").value = p;
+  weather.set(h, wet.checked ? "rain" : "clear", { phase: p });
+  weather.update(camera.position, 0, 0);
+  camera.lookAt(u.moonGlow.value ? u.moon.value : new THREE.Vector3(0, 0.45, 1));
+  camera.aspect = canvas.clientWidth / canvas.clientHeight; camera.updateProjectionMatrix();
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); renderer.toneMappingExposure = weather.exposure;
+  renderer.render(scene, camera);
+}
+for (const input of [hour, phase, wet]) input.addEventListener("input", paint);
+new ResizeObserver(paint).observe(canvas);
+paint();
+</script>
+</html>

@@ -1,4 +1,4 @@
-// Sky, sun, mist and drizzle, all following the game's clock.
+// Sky, sun, moon, mist and drizzle, all following the game's clock.
 import * as THREE from "three";
 import { clamp } from "./random.js";
 
@@ -16,20 +16,44 @@ const NIGHTS = [[0, "#141a26", "#070a12", "#7f95c0", 0.3, 0.32, 0.014, 1.5], [12
 const DAYS = [[0, "#e0ad78", "#7d8aa6", "#ffb066", 2, 0.95, 0.011, 1.05], [7, "#d6c3a4", "#8597aa", "#ffd6a0", 2.3, 1.1, 0.01, 1.03], [12, "#c9cfc6", "#8ba0ae", "#fff0d6", 2.8, 1.25, 0.0085, 1], [18, "#d6c3a4", "#8597aa", "#ffd6a0", 2.3, 1.1, 0.01, 1.03], [24, "#e0ad78", "#7d8aa6", "#ffb066", 2, 0.95, 0.011, 1.05]];
 const SKIES = { never: NIGHTS, always: DAYS };
 
+/** The lit fraction of the disc, from the right when waxing and the left when waning. */
+export function moonLight(phase) {
+  if (!Number.isInteger(phase) || phase < 0 || phase > 27) return null;
+  return { lit: (1 - Math.cos(phase * Math.PI / 14)) / 2, side: phase <= 14 ? 1 : -1 };
+}
+
+/** Full is highest at midnight. Each later phase rises and sets a little later. */
+function moonWay(hour, phase) {
+  const middle = (phase - 14) * 24 / 28, past = (hour - middle + 36) % 24 - 12;
+  if (Math.abs(past) > 6.5) return null;
+  const swing = past * Math.PI / 13;
+  return new THREE.Vector3(-Math.sin(swing), 0.05 + 0.82 * Math.cos(swing), 0.55).normalize();
+}
+
 export class Weather {
   constructor(scene, renderer) {
     Object.assign(this, { scene, renderer });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 16), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { low: { value: new THREE.Color() }, high: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, way: { value: new THREE.Vector3() }, t: { value: 0 }, stars: { value: 0 } },
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { low: { value: new THREE.Color() }, high: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, way: { value: new THREE.Vector3() }, t: { value: 0 }, stars: { value: 0 },
+        moon: { value: new THREE.Vector3() }, moonGlow: { value: 0 }, moonLit: { value: 0 }, moonSide: { value: 1 }, hasMoon: { value: false } },
       vertexShader: "varying vec3 d; void main() { d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `varying vec3 d; uniform vec3 low, high, sun, way; uniform float t, stars;
+        uniform vec3 moon; uniform float moonGlow, moonLit, moonSide; uniform bool hasMoon;
         float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main() { vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 c = mix(low, high, smoothstep(0.02, 0.6, up));
           vec2 p = v.xz / (up + 0.22) * 1.6 + t * 0.004; float cloud = n(p) * 0.5 + n(p * 2.1) * 0.3 + n(p * 4.3) * 0.2;
           c = mix(c, mix(low * 0.72, low * 1.12, n(p * 1.7 + 3.0)), smoothstep(0.38, 0.75, cloud) * smoothstep(0.03, 0.3, up) * 0.75);
           c += sun * pow(max(dot(v, way), 0.0), 9.0) * 0.16;
-          if (stars > 0.0) { vec2 s = v.xz / (1.0 + up) * 90.0, at = fract(s) - 0.5; float one = h(floor(s)); c += vec3(0.8, 0.88, 1.0) * stars * step(0.93, one) * smoothstep(0.16, 0.02, length(at)) * (0.35 + 0.65 * fract(one * 91.0)) * smoothstep(0.08, 0.3, up) * (1.0 - smoothstep(0.35, 0.6, cloud)); c += vec3(0.9, 0.93, 1.0) * stars * smoothstep(0.99935, 0.9995, dot(v, way)); }
+          if (stars > 0.0) { vec2 s = v.xz / (1.0 + up) * 90.0, at = fract(s) - 0.5; float one = h(floor(s)); c += vec3(0.8, 0.88, 1.0) * stars * step(0.93, one) * smoothstep(0.16, 0.02, length(at)) * (0.35 + 0.65 * fract(one * 91.0)) * smoothstep(0.08, 0.3, up) * (1.0 - smoothstep(0.35, 0.6, cloud)); if (!hasMoon) c += vec3(0.9, 0.93, 1.0) * stars * smoothstep(0.99935, 0.9995, dot(v, way)); }
+          if (moonGlow > 0.0 && dot(v, moon) > 0.999) {
+            vec3 right = normalize(cross(moon, vec3(0, 1, 0))), above = cross(right, moon);
+            vec2 disc = vec2(dot(v, right), dot(v, above)) / 0.028;
+            float edge = sqrt(max(0.0, 1.0 - disc.y * disc.y));
+            float lit = smoothstep(-0.025, 0.025, moonSide * disc.x - (1.0 - 2.0 * moonLit) * edge);
+            float rim = 1.0 - smoothstep(0.96, 1.0, length(disc));
+            c += vec3(1.0, 0.94, 0.81) * lit * rim * moonGlow * (1.0 - smoothstep(0.35, 0.6, cloud));
+          }
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -56,12 +80,14 @@ export class Weather {
     this.scene.fog.color.copy(dark); this.scene.fog.density = 0.013 + 0.006 * (1 - t); this.rain.visible = false;
   }
 
-  set(hour, words) {
+  set(hour, words, moon) {
+    const u = this.sky.material.uniforms, light = moonLight(moon?.phase);
+    u.hasMoon.value = Boolean(light); u.moonGlow.value = 0;
     if (this.closed) return this.#lamps(hour, this.closed);
     const hours = SKIES[this.ever] ?? HOURS, i = hours.findIndex((h) => h[0] > hour), b = hours[i < 0 ? hours.length - 1 : i], a = hours[(i < 0 ? hours.length - 1 : i) - 1], t = (hour - a[0]) / (b[0] - a[0]), num = (k) => a[k] + (b[k] - a[k]) * t;
     const isWet = /drizzle|rain|mist|llovizna|lluvia|neblina/i.test(words), isFoggy = /fog|niebla/i.test(words), low = mix(a[1], b[1], t), dull = isFoggy || isWet ? 0.62 : 1;
     this.hour = hour; this.exposure = num(7);
-    const u = this.sky.material.uniforms; u.low.value.copy(low); u.high.value.copy(mix(a[2], b[2], t)).lerp(low, isFoggy ? 0.8 : 0.25); u.sun.value.copy(mix(a[3], b[3], t)).multiplyScalar(isFoggy ? 0.3 : 1); u.stars.value = this.ever === "never" && !isFoggy ? 1 : 0;
+    u.low.value.copy(low); u.high.value.copy(mix(a[2], b[2], t)).lerp(low, isFoggy ? 0.8 : 0.25); u.sun.value.copy(mix(a[3], b[3], t)).multiplyScalar(isFoggy ? 0.3 : 1); u.stars.value = this.ever === "never" && !isFoggy ? 1 : 0;
     this.sun.color.copy(mix(a[3], b[3], t)); this.sun.intensity = num(4) * dull;
     this.fill.color.copy(mix(a[2], b[2], t)).lerp(new THREE.Color("#ffffff"), 0.45); this.fill.groundColor.set("#565742"); this.fill.intensity = num(5) * 1.7;
     this.scene.fog.color.copy(low); this.scene.fog.density = num(6) * (isFoggy ? 2.2 : 1);
@@ -69,6 +95,11 @@ export class Weather {
     const swing = (this.ever ? 0.06 + (0.88 * hour) / 24 : clamp((hour - 6) / 12.5, 0.06, 0.94)) * Math.PI; // by night the moon takes the evening's place
     this.way = new THREE.Vector3(Math.cos(swing), Math.sin(swing) * 0.72 + 0.2, 0.55).normalize(); u.way.value.copy(this.way);
     this.isDark = this.ever ? this.ever === "never" : hour < 6.5 || hour >= 19.5;
+    if (!light || !this.isDark) return;
+    const way = this.ever === "never" ? this.way : moonWay(hour, moon.phase), clear = isFoggy ? 0 : isWet ? 0.24 : 1;
+    if (!this.ever) this.fill.intensity *= 0.92 + (way ? 0.18 * light.lit * clear : 0);
+    if (!way || !light.lit) return;
+    u.moon.value.copy(way); u.moonGlow.value = clear; u.moonLit.value = light.lit; u.moonSide.value = light.side;
   }
 
   update(eye, time, dt) {
