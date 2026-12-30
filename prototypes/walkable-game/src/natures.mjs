@@ -7,6 +7,7 @@ import { isDearTo } from "./bonds.mjs";
 import { isAlong, part } from "./party.mjs";
 import { isLate, moonOf } from "./sky.mjs";
 import { feelFor } from "./regard.mjs";
+import { askLines, tendAsk } from "./asks.mjs";
 
 export const NATURES = JSON.parse(readFileSync(new URL("../data/natures.json", import.meta.url), "utf8"));
 const DAY = 1440, MONTH = 28 * DAY, NUMBER = 40_000_000, NEAR = 420, IN_SIGHT = 150, WINDOW = 90, STALE = 6 * DAY;
@@ -90,7 +91,24 @@ const hall = (g, id) => ({ room: g.ground.hall(g.ground.building(id)).id });
 const isDaySky = (g) => g.recipe.region.sun === "always" || (g.recipe.region.sun !== "never" && !isLate(g.S.min));
 export const isSleeping = (g, name) => isSleeper(recordOf(hiddenOf(g, name)?.id)) && g.recipe.region.sun !== "never" && !isLate(g.S.min) && !(g.S.foe?.who === name && g.S.foe.at.at) && !isAlong(g.S, name);
 export const isSunstruck = (g, name) => isSleeper(recordOf(hiddenOf(g, name)?.id)) && isDaySky(g) && Boolean(whereIs(g, name)?.at);
-export const isUnfree = (g, name) => Boolean((nightOf(g, name)?.isAnimal || nightOf(g, name)?.hasFled)) || isSleeping(g, name) || (isSleeper(recordOf(hiddenOf(g, name)?.id)) && g.recipe.region.sun === "always");
+export const isUnfree = (g, name) => Boolean((nightOf(g, name)?.isAnimal || nightOf(g, name)?.hasFled || nightOf(g, name)?.shut)) || isSleeping(g, name) || (isSleeper(recordOf(hiddenOf(g, name)?.id)) && g.recipe.region.sun === "always");
+
+/** Somebody the player has found out: { id, animal, aim, night }, or null. What they ask of the player is a file of its own. */
+export function asker(g, name) {
+  const night = nightOf(g, name), hidden = hiddenOf(g, name); if (!known(g, name) || !night || !hidden || g.S.people[name].hurt >= 4 || night.hasFled) return null;
+  return { id: hidden.id, animal: hidden.animal, aim: hidden.aim, night };
+}
+/** They are only somebody from now on. What was seen of them stays seen, and there is nothing more to see. */
+export function endNature(g, name) {
+  const { S } = g, { beast } = nightOf(g, name); if (beast) S.people[beast].post = null;
+  delete S.night[name]; S.masks[name] = { ...S.masks[name] }; delete S.masks[name].hidden; S.known.natures = S.known.natures.filter((n) => n !== name); (S.wasMore ??= []).push(name);
+}
+/** The door is opened too soon: what comes out is what was shut in. */
+export function letOut(g, name) {
+  const { S } = g, night = nightOf(g, name), r = recordOf(hiddenOf(g, name).id), one = S.people[name], hours = nightHours(g.worldSeed, `${g.bound}/${night.town}`, r.turns, S.min), door = g.ground.door(g.ground.building(one.home));
+  const beast = night.beast ?? animalOf(g, name, r, night); Object.assign(night, hours, { isAnimal: true, changedAt: S.min, to: door });
+  Object.assign(S.people[beast], { hurt: one.hurt, healsAt: one.healsAt, post: { node: { at: door }, until: S.min + 30 } }); one.post = null; meetsBeast(g, r, beast);
+}
 
 const DAYS = Array.from({ length: 28 }, (_, i) => i);
 
@@ -139,7 +157,7 @@ export function naturePlace(g, name) {
     return walkOut(g, owner, trip);
   }
   if (!night || g.S.people[name].isAway || g.S.people[name].awayUntil > g.S.min) return undefined;
-  if (night.isAnimal || night.hasFled) return null;
+  if (night.isAnimal || night.hasFled || night.shut) return null;
   if (isAlong(g.S, name)) return undefined;
   if (night.isBetrayed && g.wonders.violence <= 3 && !isLate(g.S.min) && !g.S.foe) return hall(g, g.S.people[name].home);
   const r = recordOf(hiddenOf(g, name)?.id);
@@ -171,12 +189,14 @@ function animalOf(g, name, r, night) {
   return key;
 }
 
-function canChange(g, name, at) {
+const isInHome = (g, name) => Boolean(g.S.node.room && g.ground.building(g.S.node.room)?.id === g.S.people[name].home);
+/** `isForced` is the moon's doing: it does not wait until the player looks away. */
+function canChange(g, name, at, isForced = false) {
   const { S, ground } = g, one = S.people[name], door = ground.door(ground.building(one.home));
-  if (S.node.room && g.ground.building(S.node.room)?.id === one.home) return false;
+  if (isInHome(g, name) && !isForced) return false;
   if (S.foe?.who === name || isAlong(S, name) || S.coming?.who === name || S.sent?.who === name || one.errand || one.isAway || one.awayUntil > S.min) return false;
   const sees = (node) => isWith(g, node, S.node) || Boolean(node.at && S.node.at && far(node.at, S.node.at) < IN_SIGHT && ground.heights.sees(node.at, S.node.at, 1.7));
-  if (sees(at ?? hall(g, one.home)) || sees({ at: door })) return false;
+  if (!isForced && (sees(at ?? hall(g, one.home)) || sees({ at: door }))) return false;
   const room = hall(g, one.home);
   return !g.castOf(name).people.some((p) => {
     if (p.name === name || S.people[p.name].hurt >= 3) return false;
@@ -222,17 +242,22 @@ export function tendNatures(g) {
     const cast = g.castOf(name), aim = r.aims.find((a) => a.id === hiddenOf(g, name).aim);
     if (one.isAway || one.awayUntil > S.min || (!isAlong(S, name) && !night.isAnimal && !cast.isNear(g.spot()))) continue;
     if (r.turns) {
-      const hours = nightHours(g.worldSeed, `${g.bound}/${night.town}`, r.turns, S.min);
+      const isMoon = r.turns === "full-moon", hours = nightHours(g.worldSeed, `${g.bound}/${night.town}`, r.turns, S.min);
       const ahead = nightHours(g.worldSeed, `${g.bound}/${night.town}`, r.turns, S.min + 180);
       if (S.isPlaying && isAlong(S, name) && ahead.isDue && !S.trek && S.foe?.who !== name) { part(g, name); g.asides.push(g.say("nature.stays", { who: name })); }
-      if (night.isAnimal && S.min >= night.end && S.foe?.who !== night.beast && S.coming?.who !== night.beast && canChange(g, name, whereIs(g, night.beast))) {
+      if (night.isAnimal && S.min >= night.end && S.foe?.who !== night.beast && S.coming?.who !== night.beast && canChange(g, name, whereIs(g, night.beast), isMoon)) {
+        // By day there is no wolf, even for whoever has sat up at the door to see.
+        if (S.isPlaying && isMoon && isSeenAt(g, night.beast, S.node)) g.asides.push(g.say("nature.slinks-off"));
         night.isAnimal = false;
+        if (S.isPlaying && isMoon && S.node.room === hall(g, one.home).room) g.asides.push(g.say("nature.comes-in", { who: name }));
         S.people[night.beast].post = null;
         one.post = { node: hall(g, one.home), until: S.min + 30 };
         night.returned = S.min;
         if (r.turns === "full-moon") one.tornUntil = Math.floor(S.min / DAY) * DAY + 600;
       }
-      if (!night.isAnimal && hours.isDue && night.start !== hours.start && one.hurt < 3 && canChange(g, name, whereIs(g, name))) {
+      if (!night.isAnimal && !night.shut && hours.isDue && night.start !== hours.start && one.hurt < 3 && canChange(g, name, whereIs(g, name), isMoon)) {
+        // Whoever is with them sees them get up and go, and nothing of why.
+        if (S.isPlaying && isMoon && isWith(g, whereIs(g, name), S.node)) g.asides.push(g.say("nature.goes-out", { who: name }));
         const beast = night.beast ?? animalOf(g, name, r, night);
         Object.assign(night, hours, { isAnimal: true, changedAt: S.min, to: outing(g, name, aim) });
         Object.assign(S.people[beast], { hurt: one.hurt, healsAt: one.healsAt, post: null });
@@ -249,8 +274,9 @@ export function tendNatures(g) {
     }
     if (isUnfree(g, name) && S.sent?.who === name) { S.sent = null; one.errand = null; }
     if (isUnfree(g, name) && S.coming?.who === name) S.coming = null;
-    if (S.isPlaying) signsOn(g, name, r, night, cast);
+    if (S.isPlaying && !night.shut) signsOn(g, name, r, night, cast);
     wordOn(g, name, night, cast);
+    tendAsk(g, name);
   }
 }
 
@@ -283,7 +309,7 @@ function signsOn(g, name, r, night, cast) {
   const rng = random(g.worldSeed, "natures signs", g.bound, cast.id, day);
   const target = S.people[other];
   if (isSleeper(r) && minute === 240 && night.willFeed && whereIs(g, name)?.at) {
-    const fits = g.wonders.violence > 0 && name !== other && target.hurt < 3 && far(whereIs(g, name).at, ground.door(ground.building(target.home))) < 5 && whereIs(g, other)?.room === hall(g, target.home).room;
+    const fits = g.wonders.violence > 0 && hiddenOf(g, name).aim !== "family" && name !== other && target.hurt < 3 && far(whereIs(g, name).at, ground.door(ground.building(target.home))) < 5 && whereIs(g, other)?.room === hall(g, target.home).room;
     night.fedAt = S.min;
     night.fedOn = fits ? other : null;
     if (fits) {
@@ -294,11 +320,12 @@ function signsOn(g, name, r, night, cast) {
   if (r.turns === "full-moon" && night.isAnimal && minute === 240 && g.wonders.violence >= 4) {
     const w = whereIs(g, night.beast), living = cast.people.filter((p) => S.people[p.name].hurt < 4);
     const victim = living.find((p) => {
-      const one = S.people[p.name], door = ground.door(ground.building(one.home));
-      return p.name !== name && one.hurt === 0 && !isAlong(S, p.name) && !isSeenAt(g, p.name, S.node) &&
+      const one = S.people[p.name], door = ground.door(ground.building(one.home)), at = whereIs(g, p.name);
+      return p.name !== name && one.hurt === 0 && at?.room && ground.building(at.room).id === one.home && !isAlong(S, p.name) && !isSeenAt(g, p.name, S.node) &&
         w?.at && far(door, w.at) < 75 && ground.heights.sees(door, w.at, 1.7);
     });
     if (victim && rng() < 0.5) {
+      night.harmed = victim.name;
       const hurt = S.people[victim.name], door = ground.door(ground.building(hurt.home));
       // They came out to see what was making the noise.
       hurt.post = { node: { at: door }, until: S.min + 15 };
@@ -391,8 +418,8 @@ export function natureLines(g, s, id, name) {
   const privateWords = known(g, name) ? "The player knows it and nobody else is to be told by them." :
     !sleep && canOwnUp(g, s, name) ? `They own up to the player in private this turn (tell ${s.put("r", { cls: "nature", name })}).` :
     "Nobody else knows. They hide it, lightly deny direct questions, and give ordinary reasons. Never hint that the denial is false.";
-  const temper = hiddenDisposition(g, name);
-  s.keeps.push(`${id} is ${r.en.one} and ${fill(aim.en)}. ${privateWords}${sleep}${habit}${temper} Only if the player knows or is told this turn, they may say what they want and ask ${fill(aim.asks)}, as if telling anybody for the first time.`);
+  const temper = hiddenDisposition(g, name), asks = known(g, name) && !sleep ? askLines(g, s, name).map((l) => ` ${l}.`).join("") : "";
+  s.keeps.push(`${id} is ${r.en.one} and ${fill(aim.en)}. ${privateWords}${sleep}${habit}${temper} Only if the player knows or is told this turn, they may say what they want and ask ${fill(aim.asks)}, as if telling anybody for the first time.${asks}`);
 }
 
 export function ownNature(g, s, name, isAsked) {
@@ -429,10 +456,12 @@ export function natureLeaks(g, s, telling, isTold = () => false) {
     const saysSo = pieces.some(({ line, isSpeech }) => {
       const word = WORD(r.words).exec(line);
       if (!word || /\?\s*$/.test(line)) return false;
-      const before = line.slice(0, word.index), isOne = !reads.NATURE_MANY.test(word[0]);
+      const before = line.slice(0, word.index), isOne = reads.NATURE_ONE_OF.test(before) || !reads.NATURE_MANY.test(before + word[0]);
       if (reads.NATURE_NOT.test(before)) return false;
-      if (isSpeech) return isThem(line) || (isOne && reads.NATURE_OF.test(before));
-      return !reads.NATURE_TALK.test(line) && (isOne || isThem(line));
+      // Talk is only talk until somebody says that it is true.
+      const isTalk = reads.NATURE_TALK.test(line) && !reads.NATURE_TRUE.test(line);
+      if (isSpeech) return isThem(line) ? !isTalk && (isOne || reads.NATURE_ARE.test(before)) : isOne && reads.NATURE_OF.test(before);
+      return !isTalk && (isOne || isThem(line));
     });
     if (saysSo || (night.beast && pieces.some(({ line }) => hasName(g, line, name) && hasName(g, line, night.beast) && reads.NATURE_CHANGE.test(line)))) found.push("the telling states a hidden identity that has not been found out");
   }
@@ -443,7 +472,7 @@ function quietDeath(g, name) {
   const { S, ground } = g, one = S.people[name], b = ground.building(one.home);
   one.hurt = 4;
   shareWounds(g, name);
-  (S.bodies ??= []).push({ about: name, at: ground.door(b), min: S.min, weight: 0, saw: [], found: { building: b.id, room: hall(g, b.id).room, yard: null, due: Math.floor(S.min / DAY) * DAY + 420, faction: g.factionOf(name), text: g.say("unseen.found", { about: name }) } });
+  (S.bodies ??= []).push({ about: name, at: ground.door(b), min: S.min, weight: 0, isTheirs: true, saw: [], found: { building: b.id, room: hall(g, b.id).room, yard: null, due: Math.floor(S.min / DAY) * DAY + 420, faction: g.factionOf(name), text: g.say("unseen.found", { about: name }) } });
 }
 
 export function speakOfNature(g, s, words, isAsked) {

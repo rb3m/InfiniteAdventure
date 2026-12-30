@@ -191,6 +191,8 @@ function boltNo(g, by) {
   if (by ? !here.includes(by) || !knowsNature(g, by) || S.people[by].hurt >= 3 : here.length) return "no.own-nature-alone";
 }
 
+const boltHelpers = (g) => presentAt(g, g.S.node).filter((n) => !boltNo(g, n));
+
 export function natureAction(g, how, name, s, advance) {
   const { S } = g, own = S.ownNature, turns = choice(g)?.turns;
   if (how === "change" && turns === "nights") {
@@ -291,7 +293,8 @@ export function natureView(g) {
   const buttons = r.turns === "nights" ? [button("change", isBeast ? "own-nature.back-button" : "own-nature.change-button", changeNo(g))] :
     // Only those it could be done to: a full room is no list of refusals.
     dark ? [button("hunt", "own-nature.hunt-button", huntNo(g)), ...presentAt(g, S.node).filter((n) => S.people[n].hurt < 4 && !feeding(g, n)).map((n) => button("feed", "own-nature.feed-button", null, n))] :
-    [button("bolt", "own-nature.bolt-button", boltNo(g))];
+    // With company there, it falls to whoever of them knows.
+    boltHelpers(g).length ? boltHelpers(g).map((n) => button("bolt", "own-nature.bolt-by-button", null, n)) : [button("bolt", "own-nature.bolt-button", boltNo(g))];
   const tired = S.ownNature.tiredUntil > S.min, torn = S.ownNature.tornUntil > S.min;
   return { words: r.you, state: isBeast ? "animal" : dark ? ["fed", "hungry", "starving"][hunger(g)] : r.turns === "nights" ? "self" : moon ? "moon" : "quiet",
     ...(r.turns === "nights" ? { animal: { en: animal(g).en, es: animal(g).es } } : {}),

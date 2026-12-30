@@ -314,7 +314,7 @@ function fetchFace(url) {
   img.src = own(url);
 }
 function showBusy() {
-  natureButtons($("#own-nature"), state?.ownNature, t, (body) => act("/nature", body), isBusy); renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #card .acts button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
+  natureButtons($("#own-nature"), state?.ownNature, t, (body) => act("/nature", body), isBusy, state?.asks); renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #card .acts button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
 /** The side panel: always there on a wide window, and called up by a key on a narrow one. */
 const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings", KeyG: "factions" }, side = $("#side"), book = $("#side > div");

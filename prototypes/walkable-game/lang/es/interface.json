@@ -1,4 +1,8 @@
 {
+ "asks.bolt-in": "Encerrar a {name} en el cobertizo",
+ "asks.open-up": "Abrir el cobertizo",
+ "asks.take-on": "Aceptar lo que te ofrece {name}",
+ "no.asks-not-now": "Eso no se puede hacer ahora.",
  "no.player-people": "Ese pueblo no existe en este mundo.",
  "forge.your-people": "¿De qué pueblo eres?",
  "you.people": "Eres del pueblo de {people}.",
@@ -804,6 +808,7 @@
   "own-nature.hunt-button": "Buscar un animal",
   "own-nature.feed-button": "Alimentarte de {name}",
   "own-nature.bolt-button": "Atrancar la puerta",
+  "own-nature.bolt-by-button": "Pedirle a {name} que te encierre",
   "own-nature.animal": "Forma animal",
   "own-nature.fed": "Sin hambre",
   "own-nature.hungry": "Con hambre",

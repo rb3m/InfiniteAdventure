@@ -14,13 +14,11 @@ export function natureSheet(nature, t, line) {
   return [name, gift, limit, natureStatus(nature, t)].map(line);
 }
 
-export function natureButtons(box, nature, t, run, isBusy) {
-  if (!nature) { box.hidden = true; return; }
-  box.hidden = false;
-  const status = document.createElement("small");
-  status.textContent = natureStatus(nature, t);
-  box.replaceChildren(status);
-  for (const { how, who, name, label, no } of nature.buttons) {
+/** `asks` are what somebody who trusts the player has asked them to do, when it can be done. */
+export function natureButtons(box, nature, t, run, isBusy, asks = []) {
+  box.hidden = !nature && !asks.length; box.replaceChildren();
+  if (nature) { const status = document.createElement("small"); status.textContent = natureStatus(nature, t); box.append(status); }
+  for (const { how, who, name, label, no } of [...(nature?.buttons ?? []), ...asks]) {
     const entry = document.createElement("span"), button = document.createElement("button");
     button.type = "button";
     button.textContent = t(label, { name });

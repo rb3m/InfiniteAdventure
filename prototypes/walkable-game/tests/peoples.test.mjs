@@ -198,3 +198,9 @@ test("an older world and save still have ordinary people", () => {
   const id = g.ground.hexes.find((h) => h.kind === "town" && h.built?.buildings.length)?.id;
   if (id) assert.ok(plainFolk(g, id).every((p) => !p.people));
 });
+
+test("a people with a word for each needs no other word beside it", () => {
+  const own = structuredClone(catalogue[1]); Object.assign(own, { id: "own", en: { ...own.en, man: "otterman", woman: "otterwoman" } }); const say = storyWords("en"), named = (x) => x;
+  const words = (people, sex) => strangerWords({ peoples: { dial: 3, list: [own, ...catalogue] }, say, named }, { people, sex, age: "old", wears: ["green coat"] });
+  assert.equal(words("own", "woman"), "an old otterwoman in a green coat"); assert.equal(words("own", "man"), "an old otterman in a green coat"); assert.equal(words("orc", "woman"), "an old orc woman in a green coat");
+});

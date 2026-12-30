@@ -8,6 +8,7 @@ import { heightView } from "./climbing.mjs";
 import { greatView } from "./great.mjs";
 import { corners } from "../../walkable-tests/world/src/geometry.js";
 import { contents, FLOOR, isLocked, isOpen } from "./holding.mjs";
+import { asksView } from "./asks.mjs";
 import { isAnimal, natureView } from "./own-nature.mjs";
 import { isLamplit, hasLight, isDaylit } from "./delve.mjs";
 import { far, worldOf } from "./ground.mjs";
@@ -137,14 +138,14 @@ function crossingView(g, s) {
 export function view(g) {
   const { S } = g, s = scene(g), w = g.weather();
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
-  const nature = natureView(g);
+  const nature = natureView(g), asks = isAnimal(g) ? [] : asksView(g);
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
     seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), moon: moonTonight(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds], height: heightView(g), great: greatView(g),
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: !isAnimal(g) && hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
-    ...(nature ? { ownNature: nature } : {}), self: selfView(g), ...(g.playerPeople ? { playerPeople: { ...shownPeople(g.playerPeople), tall: g.playerPeople.body.tall } } : {}), stats: sheet(g), skills: skillsView(g), held: isAnimal(g) ? null : heldBy(S), bulk: armful(g), foe: foeView(g),
+    ...(nature ? { ownNature: nature } : {}), ...(asks.length ? { asks } : {}), self: selfView(g), ...(g.playerPeople ? { playerPeople: { ...shownPeople(g.playerPeople), tall: g.playerPeople.body.tall } } : {}), stats: sheet(g), skills: skillsView(g), held: isAnimal(g) ? null : heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g), ...(g.peoples ? { peoples: peoplesView(g) } : {}),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip, (n) => g.numberOf(n)), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
