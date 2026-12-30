@@ -29,6 +29,14 @@ export function speaker(code, texts, grammar = {}) {
   return Object.assign(say, { code, fill, tidy, line: (name) => texts[name], label: (group, word) => texts[`${group}.${word}`] ?? word, form: (form, word) => forms[form]?.(word) ?? word, list: (words) => tidy(words.join(texts.and ?? ", ")) });
 }
 
+/** The moon goes beside the clock only when the night has a phase. */
+export function clockWords(t, key, { clock, moon }) {
+  const words = t(key, { ...clock, part: t.label("part", clock.part) }), phase = moon?.phase;
+  if (!clock.dark || !Number.isInteger(phase) || phase < 0 || phase > 27) return words;
+  const name = phase <= 1 || phase === 27 ? "moon.new" : phase < 13 ? "moon.waxing" : phase <= 15 ? "moon.full" : "moon.waning";
+  return t("day.moon", { clock: words, moon: t(name) });
+}
+
 /** A thing's fixed name may also say how well it was made. */
 const MADE = /^(?:a|some) (?:(finely|poorly) made|(makeshift)) (.+)$/;
 /** Whether a thing's fixed name, which is always English, speaks of one: "an iron key", but "toll chest". */

@@ -47,15 +47,15 @@ function delves() {
 }
 
 /** Left alone, the idea and wishes say who lives in the world. */
-function peoples() {
-  const out = el("output", { textContent: draft.peoples ?? 0 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.peoples ?? 0 });
+function rarity(key) {
+  const out = el("output", { textContent: draft[key] ?? 0 }), i = el("input", { type: "range", min: 0, max: 10, value: draft[key] ?? 0 });
   i.addEventListener("input", () => {
-    draft.peoples = Number(i.value); out.textContent = i.value; if (made) made = null;
+    draft[key] = Number(i.value); out.textContent = i.value; if (made) made = null;
     // The server still has the old drawing if the page is reloaded before drawing again.
     if (drawnKey) localStorage[REDRAW] = drawnKey;
     keep(); foot();
   });
-  return el("div", {}, el("label", { className: "dial" }, el("span", { textContent: t("forge.peoples") }), i, out), el("small", { textContent: t("forge.peoples-how") }));
+  return el("div", {}, el("label", { className: "dial" }, el("span", { textContent: t(`forge.${key}`) }), i, out), el("small", { textContent: t(`forge.${key}-how`) }));
 }
 
 /** Something great may go on in the world. Left alone, nothing does unless a wish asks for it. */
@@ -85,7 +85,7 @@ const STEPS = [
     i.addEventListener("change", () => { draft.archetypes = i.checked ? [...draft.archetypes, a.id].slice(-2) : draft.archetypes.filter((x) => x !== a.id); keep(); show(); $(`[data-id="${a.id}"] input`)?.focus(); });
     const card = el("label", { className: "card" }, i, el("b", { textContent: named(a.name) }), el("span", { textContent: named(a.about) }), n >= 0 && draft.archetypes.length > 1 ? el("i", { textContent: String(n + 1) }) : null); card.dataset.id = a.id; return card;
   })), field("forge.words", line(() => draft.idea, (v) => { draft.idea = v; }, "forge.words-hint"), "forge.words-how"), el("div", {}, el("span", { textContent: t("forge.passages") }), choice("passages", [[true, "forge.places"], [false, "forge.one-place"]], draft.hasPassages !== false, (v) => { draft.hasPassages = v; if (made) made = null; foot(); })), el("div", {}, el("span", { textContent: t("forge.sky") }), choice("sky", [[null, "forge.sky-idea"], ["usual", "forge.sky-usual"], ["never", "forge.sky-never"], ["always", "forge.sky-always"]], draft.sun ?? null, (v) => { draft.sun = v; if (made) made = null; foot(); })), el("div", {}, el("span", { textContent: t("forge.relief") }), choice("relief", [[null, "forge.sky-idea"], ["none", "forge.relief-none"], ["some", "forge.relief-some"], ["many", "forge.relief-many"]], draft.relief ?? null, (v) => { draft.relief = v; if (made) made = null; foot(); })), field("forge.told-in", tongue(), "forge.told-how")],
-  () => [...head("forge.tone", "forge.tone-how"), ...known.dials.map((k) => { const out = el("output", { textContent: draft.dials[k] ?? 5 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.dials[k] ?? 5 }); i.addEventListener("input", () => { draft.dials[k] = Number(i.value); out.textContent = i.value; keep(); }); return el("label", { className: "dial" }, el("span", { textContent: t(`forge.${k}`) }), i, out); }), delves(), peoples(),
+  () => [...head("forge.tone", "forge.tone-how"), ...known.dials.map((k) => { const out = el("output", { textContent: draft.dials[k] ?? 5 }), i = el("input", { type: "range", min: 0, max: 10, value: draft.dials[k] ?? 5 }); i.addEventListener("input", () => { draft.dials[k] = Number(i.value); out.textContent = i.value; keep(); }); return el("label", { className: "dial" }, el("span", { textContent: t(`forge.${k}`) }), i, out); }), delves(), rarity("peoples"), rarity("natures"),
     el("div", { className: "row" }, ...[["forge.real", "isReal"], ["forge.believed", "isBelieved"]].map(([words, k]) => el("div", {}, el("span", { textContent: t(words) }), choice(k, [[null, "forge.as-dial"], [true, "forge.yes"], [false, "forge.no"]], draft[k] ?? null, (v) => { draft[k] = v; }))), el("div", {}, el("span", { textContent: t("forge.dice") }), choice("hardness", known.hardness.map((h) => [h, `forge.${h}`]), draft.hardness ?? "standard", (v) => { draft.hardness = v; })))],
   () => [...head("forge.wishes", "forge.wishes-how"), line(() => draft.wishes, (v) => { draft.wishes = v; }, "forge.wishes-hint", 500, "textarea"), great()],
   () => {

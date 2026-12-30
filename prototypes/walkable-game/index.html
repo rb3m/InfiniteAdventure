@@ -1242,6 +1242,7 @@
   </dialog>
 
   <script type="module">
+    import { clockWords } from "/lang/words.js";
     import { dress, load, offerLanguages, t, told } from "/lang/page.js";
     import { capital, namer } from "/lang/words.js";
     (() => {
@@ -1693,8 +1694,8 @@
       // --- UI Renderers ---
       function renderTopbar() {
         if (!gameState) return;
-        const { clock, weather, wounds } = gameState;
-        el.clock.textContent = t("day.dot", { ...clock, part: t.label("part", clock.part) });
+        const { weather, wounds } = gameState;
+        el.clock.textContent = clockWords(t, "day.dot", gameState);
         el.weather.textContent = shown(weather?.feel || "");
         el.weather.title = shown(weather?.sky || "");
 

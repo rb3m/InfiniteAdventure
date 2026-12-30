@@ -14,7 +14,7 @@ import { drawn, entryFor } from "./shapes.js";
 import { trifle } from "./things.js";
 import { Weather } from "./weather.js";
 import { dress, load, offerLanguages, t, told } from "/lang/page.js";
-import { capital, namer } from "/lang/words.js";
+import { capital, clockWords, namer } from "/lang/words.js";
 
 const EYE = 1.62, WALK = 2.9, RUN = 6.4, LOOK = 0.0021, STRIDE = 7, PATH = 90, LEASH = 5, { PI } = Math;
 const $ = (q) => document.querySelector(q), text = (el, words) => { el.textContent = words ?? ""; };
@@ -116,12 +116,12 @@ function apply(s) {
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
   const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark || s.clock.isLamplit !== state.clock.isLamplit));
   state = s;
-  const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}`;
-  if (now !== sky) { sky = now; weather.ever = region.sun; weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
+  const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}` + (s.moon ? `/${s.moon.phase}/${s.clock.dark}` : "");
+  if (now !== sky) { sky = now; weather.ever = region.sun; weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words, s.moon); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark, s.clock.isLamplit); else room.clear(); }
   folk.out.set(s.room ? [] : s.folk.filter((p) => p.at), placeOutside); folk.in.set(s.room ? s.folk : [], placeInside, true);
   land.setMarks(s.marks); layOut(); renderStory(); renderCard(); renderTrip(); renderPassages(); renderTrek(); renderFoe(); renderSide(); renderChest(); if (s.notice) say(s.notice);
-  text($("#where b"), capital(s.title)); text($("#where span"), t("day.time", { ...s.clock, part: t.label("part", s.clock.part) })); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
+  text($("#where b"), capital(s.title)); text($("#where span"), clockWords(t, "day.time", s)); text($("#where i"), s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }));
   campfire.set(s.room ? null : s.height?.fire, (x, z) => land.height(x, z)); $("#menu [data-do=fire]").hidden = !s.height?.canFire || Boolean(s.room);
   text($("#where i"), [s.wounds === "unhurt" ? "" : t("you.are", { wounds: t.label("wounds", s.wounds) }), s.height?.chill ? t(`you.${s.height.chill}`) : ""].filter(Boolean).join(" "));
   showBusy();
@@ -129,7 +129,17 @@ function apply(s) {
 
 /** Reflections, from the sky as it is now. */
 let maker, glow;
-function light() { maker ??= new THREE.PMREMGenerator(renderer); const s = new THREE.Scene(), parent = weather.sky.parent; weather.sky.position.set(0, 0, 0); s.add(weather.sky); const old = glow; glow = maker.fromScene(s, 0.03, 0.1, 500); out.environment = glow.texture; parent.add(weather.sky); old?.dispose(); out.environmentIntensity = 0.45; indoors.environment = out.environment; indoors.environmentIntensity = 0.12; }
+function light() {
+  maker ??= new THREE.PMREMGenerator(renderer);
+  const s = new THREE.Scene(), parent = weather.sky.parent, { hasMoon, moonGlow } = weather.sky.material.uniforms;
+  const hasPhase = hasMoon.value, shine = moonGlow.value, old = glow;
+  weather.sky.position.set(0, 0, 0); s.add(weather.sky);
+  // Rooms share this light, so leave the phase out of their reflections.
+  hasMoon.value = false; moonGlow.value = 0;
+  glow = maker.fromScene(s, 0.03, 0.1, 500);
+  hasMoon.value = hasPhase; moonGlow.value = shine; parent.add(weather.sky);
+  old?.dispose(); out.environment = glow.texture; out.environmentIntensity = 0.45; indoors.environment = out.environment; indoors.environmentIntensity = 0.12;
+}
 
 // --- Whoever goes along ---
 
