@@ -1,4 +1,5 @@
 // A body can be found without anyone finding out who killed them.
+import { isSleeping } from "./natures.mjs";
 import { DAY } from "./day.mjs";
 import { toBox, toSegment } from "../../walkable-tests/world/src/geometry.js";
 import { isDearTo, kinTo } from "./bonds.mjs";
@@ -16,7 +17,7 @@ const KEPT = 3 * DAY, TEN_DAYS = 10 * DAY;
 export const VICTIM_TELLS = 2 * HOUR;
 const times = ["in the small hours", "towards morning", "in the forenoon", "in the afternoon", "in the evening", "late at night"];
 const partOfDay = (min) => Math.floor(min / WATCH) % times.length;
-const awake = (g, name) => g.S.people[name]?.hurt < 3 && !g.person(name)?.beast;
+const awake = (g, name) => g.S.people[name]?.hurt < 3 && !g.person(name)?.beast && !isSleeping(g, name);
 export const companions = (g, s, about) => s.people.map((id) => s.ids[id].name)
   .filter((n) => n !== about && awake(g, n) && isAlong(g.S, n));
 

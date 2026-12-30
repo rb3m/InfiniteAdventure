@@ -4,6 +4,7 @@
 //
 // A tale is code's own sentence about a deed, or a few words of the game master's about something out of the ordinary, checked
 // here. What a player typed is never in it.
+import { mentionsNature } from "./natures.mjs";
 import { castsOf } from "./casts.mjs";
 import { far } from "./ground.mjs";
 import { firstName } from "./people.mjs";
@@ -39,7 +40,7 @@ export function featFrom(g, s, text, action, isLeak) {
   const low = (x) => g.reads.fold(x).toLowerCase(), told = low(bare), typed = low(action).match(/[\p{L}\d]+/gu) ?? [], RUN = 3;
   for (let i = 0; i + RUN <= typed.length; i++) if ((told.match(/[\p{L}\d]+/gu) ?? []).join(" ").includes(typed.slice(i, i + RUN).join(" "))) return null;
   // Sides and the lost thing are for each player to find out, and nobody of this world may die in a tale.
-  if (g.data.factions.some((f) => told.includes(low(g.say.form("bare", f.name)))) || (g.thingName && told.includes(low(g.say.form("bare", g.named(g.thingName)))))) return null;
+  if ((g.natures && mentionsNature(said)) || g.data.factions.some((f) => told.includes(low(g.say.form("bare", f.name)))) || (g.thingName && told.includes(low(g.say.form("bare", g.named(g.thingName)))))) return null;
   const words = new Set(told.match(/[\p{L}\d]+/gu) ?? []); if (g.data.people.some((p) => words.has(low(firstName(p.name))) || told.includes(low(p.name))) || isLeak(said)) return null;
   return said;
 }

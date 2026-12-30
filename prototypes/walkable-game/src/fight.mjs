@@ -1,5 +1,6 @@
 // Stats, dice and blows. Every die is thrown before the game master is asked, so it reads what comes of a thing
 // and never decides it. The game master says that somebody struck; what the blow did is worked out here.
+import { isSleeping, isSunstruck, shareWounds } from "./natures.mjs";
 import { lift } from "./hoard.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { gradeOf, isBulky, qualityOf } from "../eye/bag.js";
@@ -74,6 +75,7 @@ export const hasRoomFor = (g, kind, carried = g.S.carried) => { const { has, lim
 
 /** Weak, able or dangerous: 0, 1 or 2. It follows from their trade and their years, unless the story says it outright. */
 export function mettleOf(g, name) {
+  if (isSleeping(g, name) || isSunstruck(g, name)) return 0;
   const p = g.person(name), told = METTLE.indexOf(p.mettle), { strong, frail } = g.story.folk ?? {}, is = (words) => Boolean(words) && new RegExp(`\\b(?:${words})\\b`, "i").test(p.role);
   return told >= 0 ? told : Math.max(0, Math.min(2, 1 + (is(strong) ? 1 : 0) - (is(frail) ? 1 : 0) - (p.age === "old" ? 1 : 0)));
 }
@@ -103,11 +105,12 @@ const isUp = (g, name) => g.S.people[name].hurt < 3;
 
 /** Whether a shove, a trip or a throw comes off. It hurts nobody by itself. */
 export const isShoved = (g, dice, name) => passes(dice.blow, bodily(g, "might"), needOf(g, name));
+const cannotStrike = (g, name) => isSleeping(g, name) || isSunstruck(g, name);
 const comesInPeace = (S, name) => S.coming?.who === name && S.coming.ask.kind === "blood-demand";
 function outcome(g, dice, id, name, kind) {
   const { them, you } = blow(dice.blow, bonusWith(g, kind), needOf(g, name));
   if (them) return g.S.people[name].hurt + them >= 2 ? `${id} goes down senseless` : `${id} is hurt but still up`;
-  return you && !comesInPeace(g.S, name) ? `${id} gets the better of it and the player ${g.S.wounds + you >= 3 ? "goes down" : you > 1 ? "is badly hurt" : "is hurt"}` : "neither lands a blow that counts";
+  return you && !cannotStrike(g, name) && !comesInPeace(g.S, name) ? `${id} gets the better of it and the player ${g.S.wounds + you >= 3 ? "goes down" : you > 1 ? "is badly hurt" : "is hurt"}` : "neither lands a blow that counts";
 }
 
 /** What the dice have settled for a blow at anybody here, with each thing worth hitting them with. */
@@ -126,6 +129,7 @@ export function blowLines(g, s) {
 export function foeLines(g, s) {
   const { S } = g, id = S.foe && s.people.find((x) => s.ids[x].name === S.foe.who);
   if (!id) return [];
+  if (cannotStrike(g, S.foe.who)) return [`${id} is too weak to strike back`];
   const purse = s.carried.find((c) => s.ids[c].kind === g.story.money), isBeast = Boolean(g.person(S.foe.who).beast), helper = shieldOf(g, s.dice), shield = helper && (s.people.find((x) => s.ids[x].name === helper) ?? helper), peace = !isBeast && !S.foe.isOwn && g.trade && (!S.foe.isRobber || S.coins) ? peaceOf(g) : null;
   return [
     `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : S.foe.isOwn ? "has come to fight the player over what was done to somebody dear to them, and has said so. No money settles it" : g.person(S.foe.who).beast ? "has turned on the player, as a beast does: it says nothing and wants nothing they could give it" : S.foe.isDen ? "will not have the player down here, and has begun to fight over it" : S.foe.isBlood ? "has come to fight the player over what was done to their people, and has said so" : S.foe.isRoad ? "has stopped the player on the way, and will fight over it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
@@ -153,7 +157,7 @@ const staysUntil = (g, name, minutes) => (g.person(name).isTame || g.person(name
 /** A blow lands on somebody: hurt, or down and senseless, with whatever they held lying there. Gives { isDown, back }, the last of which tells of money that is found again. */
 export function knock(g, name, them) {
   const { S } = g, one = S.people[name], arms = armsOf(g, name);
-  one.hurt = one.hurt + them >= 2 ? 3 : 1; one.healsAt = S.min + 3 * 1440; one.seenTo = false;
+  one.hurt = one.hurt + them >= 2 ? 3 : 1; one.healsAt = S.min + 3 * 1440; one.seenTo = false; shareWounds(g, name);
   if (one.hurt < 3) return { isDown: false, back: null };
   one.post = { node: { ...S.node }, until: staysUntil(g, name, 120) };
   if (arms) { (S.loose[S.key] ??= []).push(arms); one.disarmed = true; }
@@ -208,7 +212,7 @@ export function strike(g, s, name, kind, { recall, sway, deed, by = null }) {
   if (isAlong(g.S, name)) { if (g.S.trek) minds(g, "blow", "the player struck them", { by: name }); else { part(g, name, "turned"); g.S.people[name].spared = g.S.min + 1440; } }
   const { S } = g, one = S.people[name], faction = g.factionOf(name), wasFoe = S.foe?.who === name, isSent = wasFoe ? !S.foe.isMine : isComingFor(S, name), isRoad = Boolean(g.person(name).isRoad), isRobber = wasFoe ? Boolean(S.foe.isRobber) : isSent && S.coming.ask.kind === "robbery", isOwn = wasFoe ? Boolean(S.foe.isOwn) : isSent && S.coming.ask.kind === "vengeance";
   const { them, you } = by ? { them: by.them, you: 0 } : blow(s.dice.blow, bonusWith(g, kind), needOf(g, name)), you_ = { you: g.called, who: name };
-  const isPeaceful = comesInPeace(S, name);
+  const isPeaceful = cannotStrike(g, name) || comesInPeace(S, name);
   if (kind) S.held = kind;
   one.feel = -3;
   if (!isPeaceful) S.wounds = Math.min(3, S.wounds + you);
@@ -240,6 +244,7 @@ export function strike(g, s, name, kind, { recall, sway, deed, by = null }) {
 
 /** The one who came for a fight strikes, because the player was busy with something else. */
 export function struckBy(g, s, name) {
+  if (cannotStrike(g, name)) return;
   const shield = shieldOf(g, s.dice);
   if (shield) g.asides.push(strikeMate(g, shield)); else if (!dodges(g, s.dice, name)) g.S.wounds++;
 }
@@ -258,7 +263,7 @@ export function isClear(g) {
 }
 /** Getting away costs a blow, or does not, unless one has been struck this turn already. Either way it ends there. Gives what there is to tell. */
 export function breakOff(g) {
-  const { S } = g, name = S.foe.who, isFree = g.isBlowDone || dodges(g, throwDice(g).dice, name), who = callThem(g, name);
+  const { S } = g, name = S.foe.who, isFree = cannotStrike(g, name) || g.isBlowDone || dodges(g, throwDice(g).dice, name), who = callThem(g, name);
   standDown(g);
   if (isFree) return g.say(g.isBlowDone ? "fight.clear" : "fight.clear-first", { who });
   S.wounds++;

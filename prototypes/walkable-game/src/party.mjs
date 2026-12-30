@@ -4,6 +4,7 @@
 //
 // `S.along` goes with the player from place to place: [{ name, from, since, wage, paid, order, waits, upset }]. `from` is the place
 // they belong to; anywhere else they are a guest, among `S.tame`, where the animals of a place are kept as well.
+import { isNightBeast, isSleeping, shareWounds } from "./natures.mjs";
 import { trackBlow } from "./unseen.mjs";
 import { isMeeting } from "./fame.mjs";
 import { readFileSync } from "node:fs";
@@ -62,6 +63,7 @@ export function newParty(S) { S.along ??= []; S.tame ??= []; S.stocked ??= []; }
  * counts for most; how settled they are is theirs; and the dice are this turn's.
  */
 export function wouldCome(g, s, name) {
+  if (isSleeping(g, name)) return { why: "is asleep and cannot be woken" };
   const { S } = g, one = S.people[name], p = g.person(name), side = g.factionOf(name);
   if (p.beast || isAlong(S, name)) return { why: "goes along already" };
   if (S.along.filter((c) => !c.isBeast).length >= MOST) return { why: "would not make a crowd: the player has two people along already" };
@@ -82,6 +84,7 @@ export function wouldCome(g, s, name) {
 
 /** They come along from now on. A wage is paid each day beforehand. */
 export function join(g, name, wage = 0) {
+  if (isNightBeast(g, name) || isSleeping(g, name)) return "no.along-not";
   const { S } = g, one = S.people[name], beast = isBeast(g, name), known = S.known.people;
   S.along = [...S.along, { name, from: g.bound, seed: S.seed, since: S.min, wage, paid: S.min, order: null, waits: null, upset: [], isBeast: beast, no: GUESTS + S.turn * 10 + S.along.length }];
   if (wage) { S.coins -= wage; S.purses[name] = (S.purses[name] ?? 0) + wage; }
@@ -223,7 +226,7 @@ export function tendParty(g, before) {
   for (const { name } of [...S.along]) {
     const c = alongOf(S, name), one = S.people[name]; if (!c) continue;
     if (one.hurt >= 4) { part(g, name, "dead"); continue; }
-    if (c.down !== undefined && S.min - c.down >= ON_FEET && !S.foe) { one.hurt = 1; const isHere = isWithYou(S, c); amend(g, name, { down: undefined, waits: isHere ? null : { ...c.waits, until: S.min + PATIENCE.person } }); if (isHere) g.asides.push(g.say("along.up", { who: name })); continue; }
+    if (c.down !== undefined && S.min - c.down >= ON_FEET && !S.foe) { one.hurt = 1; shareWounds(g, name); const isHere = isWithYou(S, c); amend(g, name, { down: undefined, waits: isHere ? null : { ...c.waits, until: S.min + PATIENCE.person } }); if (isHere) g.asides.push(g.say("along.up", { who: name })); continue; }
     if (c.down !== undefined) continue;
     if (one.hurt && one.healsAt <= S.min) one.hurt = 0;
     if (c.waits && S.min >= c.waits.until) { part(g, name, c.isBeast ? "part" : "left"); g.asides.push(g.say(c.isBeast ? "along.strayed" : "along.gave-up", { who: name })); continue; }
@@ -291,9 +294,9 @@ export const mortal = (g) => (g.S.trek ? 0 : Math.max(0, (g.made?.draft?.dials?.
 /** One of them is hit. It takes two to put them down, and only where the world is as harsh as that could it be the end of them. */
 export function strikeMate(g, name) {
   const { S } = g, one = S.people[name]; one.healsAt = S.min + HEALS; one.seenTo = false;
-  if (!one.hurt) { one.hurt = 1; return g.say("along.hurt", { who: name }); }
-  if (random(S.seed, "last blow", name, S.turn)() < mortal(g)) { one.hurt = 4; part(g, name, "dead"); g.note("done", g.say("along.died", { who: name })); return g.say("along.dies", { who: name }); }
-  one.hurt = 3; amend(g, name, { down: S.min, waits: S.trek ? null : { node: structuredClone(S.node), until: S.min + DAY } }); return g.say("along.down", { who: name });
+  if (!one.hurt) { one.hurt = 1; shareWounds(g, name); return g.say("along.hurt", { who: name }); }
+  if (random(S.seed, "last blow", name, S.turn)() < mortal(g)) { one.hurt = 4; shareWounds(g, name); part(g, name, "dead"); g.note("done", g.say("along.died", { who: name })); return g.say("along.dies", { who: name }); }
+  one.hurt = 3; shareWounds(g, name); amend(g, name, { down: S.min, waits: S.trek ? null : { node: structuredClone(S.node), until: S.min + DAY } }); return g.say("along.down", { who: name });
 }
 /** What those at the player's side do in a fight, once the player and the other have done theirs. Gives what there is to tell. */
 export function helpInFight(g, s) {

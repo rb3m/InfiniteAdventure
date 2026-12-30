@@ -82,3 +82,14 @@ export const CONFESSES = /\b(?:(?:yo )?(?:lo|la|le) (?:mate|asesine)|yo (?:mate|
 export const NOT_CONFESSING = /\b(?:no|nunca|jamas|nadie|como si|dicen|crees|creen|quien)\b/i;
 /** What would outright name the player as a killer. */
 export const NAMES_KILLER = /\b(?:mataste|asesinaste|has (?:matado|asesinado)|tu (?:mataste|asesinaste)|eres (?:el|la) (?:asesino|asesina))\b/i;
+
+// La lectura ya quitó los acentos.
+export const NATURE_DOUBT = /\b(?:no|ni|nunca|jamas|acaso|quiza[s]?|tal vez|si|podria|creo|rumor(?:es)?|chisme[s]?|cuento[s]?|leyenda[s]?)\b/iu;
+export const NATURE_CLAIM = /\b(?:es|eres|era|son|soy|fue|se volvio|se vuelve|se transforma|se convirtio|admite|confiesa|en verdad)\b/iu;
+export const NATURE_CHANGE = /\b(?:cambia|cambio|se vuelve|se volvio|se transforma|se convirtio|mism[oa]|es|era|soy)\b/iu;
+export const NATURE_PROOF = /\b(?:cama fria|marcas de garras|ropa rota|cojea\w*|casa vacia|palid[oa]|pruebas?|te vi)\b/iu;
+export const NATURE_PROMISE = /\b(?:prometo|guardo (?:el|tu) secreto|no (?:lo dire|le dire a nadie))\b/iu;
+export const NATURE_THREAT = /\b(?:lo dire|voy a contar|a menos que|si no)\b/iu;
+export const NATURE_REPORT = /\b(?:digo|cuento|aviso|es|era)\b/iu;
+export const NATURE_LABEL = /(?:,|^|["«“])\s*(?:un|una|el|la)\s+\p{L}/iu;
+export const NATURE_EXIST = /\b(?:hay|existe[n]?|vive[n]? entre nosotros|ronda[n]? el pueblo)\b/iu;

@@ -1,5 +1,6 @@
 // People belong to places. The first town and the land round it have the people and factions the world was written with; every
 // other town gets its own when the player comes near, and keeps them. Everything else asks who is here, and not who there is.
+import { settleNature } from "./natures.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far } from "./ground.mjs";
 import { forgetBonds, rewriteBonds, settleBonds } from "./bonds.mjs";
@@ -31,15 +32,15 @@ class Cast {
 const NOBODY = [];
 /** All the towns there are people for, the first one first. Worked out again only when there is another. */
 export function castsOf(g) {
-  const kept = g.S?.casts ?? [], met = g.S?.road?.people ?? NOBODY, tame = g.S?.tame ?? NOBODY, dwell = g.S?.dwell ?? NOBODY;
-  if (g.casted?.list !== kept || g.casted.n !== kept.length || g.casted.met !== met || g.casted.tame !== tame || g.casted.dwell !== dwell) {
+  const kept = g.S?.casts ?? [], met = g.S?.road?.people ?? NOBODY, tame = g.S?.tame ?? NOBODY, dwell = g.S?.dwell ?? NOBODY, beasts = g.S?.nightBeasts ?? NOBODY;
+  if (g.casted?.list !== kept || g.casted.n !== kept.length || g.casted.met !== met || g.casted.tame !== tame || g.casted.dwell !== dwell || g.casted.beasts !== beasts) {
     // A copy of the state has the same towns, so what was made for them is used again.
     const old = new Map((g.casted?.all ?? []).map((c) => [c.id, c])), all = [old.get(HOME) ?? new Cast(g, HOME, g.first), ...kept.map((c) => { const o = old.get(c.id); return o && o.isWritten === Boolean(c.isWritten) && o.people.length === c.people.length && o.people.every((p, i) => p.name === c.people[i].name) ? o : new Cast(g, c.id, c); })];
     const own = new Map(all.flatMap((c) => [...c.people, ...c.factions].map((x) => [x.name, c])));
     // Whoever is met on the way belongs to no town, and nor do animals and guests: they are among everybody, and in none of the towns there are.
-    const others = [...met, ...tame.filter((p) => !own.has(p.name) && !met.some((x) => x.name === p.name)), ...dwell.filter((p) => !tame.some((x) => x.name === p.name))];
+    const others = [...met, ...tame.filter((p) => !own.has(p.name) && !met.some((x) => x.name === p.name)), ...dwell.filter((p) => !tame.some((x) => x.name === p.name)), ...beasts];
     if (others.length) { const road = { id: "road", isHome: false, isRoad: true, people: others, factions: [], buildings: [], inn: null, routes: g.ground.routes, ofKind: () => [] }; for (const p of others) own.set(p.name, road); }
-    g.casted = { list: kept, n: kept.length, met, tame, dwell, all, own, data: kept.length || others.length ? { ...g.first, people: [...all.flatMap((c) => c.people), ...others], factions: all.flatMap((c) => c.factions) } : g.first };
+    g.casted = { list: kept, n: kept.length, met, tame, dwell, beasts, all, own, data: kept.length || others.length ? { ...g.first, people: [...all.flatMap((c) => c.people), ...others], factions: all.flatMap((c) => c.factions) } : g.first };
     g.casted.at = new Map(g.casted.data.people.map((p) => [p.name, p]));
   }
   return g.casted;
@@ -50,8 +51,8 @@ export function folkNear(g, p) {
   const { S } = g, near = castsOf(g).all.filter((c) => c.isNear(p));
   if (near.length === castsOf(g).all.length) return g.data.people;
   const stray = [...(S.road?.people ?? NOBODY), ...(S.tame ?? NOBODY), ...(S.dwell ?? NOBODY)], isBeside = (x) => isAlong(S, x.name);
-  if (stray.length || S.along?.length) { const names = new Set(stray.map((x) => x.name)), now = stray.filter((x, i) => stray.findIndex((y) => y.name === x.name) === i && (S.people[x.name].post?.until > S.min || isBeside(x))); return [...g.data.people.filter((x) => !names.has(x.name) && (isBeside(x) || near.includes(g.castOf(x.name)) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room))), ...now]; }
-  return g.data.people.filter((x) => near.includes(g.castOf(x.name)) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room));
+  if (stray.length || S.along?.length) { const names = new Set(stray.map((x) => x.name)), now = stray.filter((x, i) => stray.findIndex((y) => y.name === x.name) === i && (S.people[x.name].post?.until > S.min || isBeside(x))); return [...g.data.people.filter((x) => !names.has(x.name) && (isBeside(x) || near.includes(g.castOf(x.name)) || S.nightBeasts?.includes(x) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room))), ...now]; }
+  return g.data.people.filter((x) => near.includes(g.castOf(x.name)) || S.nightBeasts?.includes(x) || S.sent?.who === x.name || S.coming?.who === x.name || (S.people[x.name].post?.until > S.min && !S.people[x.name].post.node.room));
 }
 /** The town a spot is in, if it is one with people. */
 export const townAt = (g, p) => castsOf(g).all.find((c) => far(c.centre, p) < IN_TOWN) ?? null;
@@ -111,13 +112,14 @@ export function settle(g, id, { people: folk, factions: all = [], ...more }) {
   Object.assign(S.masks, newMasks({ people, factions }, `${S.seed}/${id}`)); settleBonds(g, id, people, factions);
   for (const f of factions) S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null };
   S.casts = [...S.casts, { ...more, id, people, factions }];
+  settleNature(g, id, people);
 }
 
 /** Fills the towns the player is coming near, and forgets those left far behind where nothing passed between them and anybody. */
 export function settleTowns(g) {
   const { S, ground } = g, at = g.spot();
   if (!g.folk) return;
-  const isMissing = (name) => Object.values(S.relics ?? {}).some((r) => r.who === name && !r.isBack), isTouched = (c) => c.factions.length || c.people.some((p) => isMissing(p.name)) || c.people.some((p) => S.met.includes(p.name) || S.people[p.name].hurt || S.trade[p.name] || S.purses[p.name] || S.events.some((e) => [e.who, e.about].includes(p.name)) || S.dealings.some((d) => d.who === p.name));
+  const isMissing = (name) => Object.values(S.relics ?? {}).some((r) => r.who === name && !r.isBack), isTouched = (c) => c.factions.length || c.people.some((p) => S.night?.[p.name] || isMissing(p.name)) || c.people.some((p) => S.met.includes(p.name) || S.people[p.name].hurt || S.trade[p.name] || S.purses[p.name] || S.events.some((e) => [e.who, e.about].includes(p.name)) || S.dealings.some((d) => d.who === p.name));
   const gone = S.casts.filter((c) => far(ground.plan(c.id).centre, at) > FORGOTTEN && !isTouched(c));
   if (gone.length) { for (const p of gone.flatMap((c) => c.people)) { delete S.people[p.name]; delete S.masks[p.name]; } forgetBonds(S, gone.flatMap((c) => c.people.map((p) => p.name))); forgetAnimals(g, gone); S.casts = S.casts.filter((c) => !gone.includes(c)); }
   if (ground.wild.outBy(at) < -1000) return;
@@ -152,7 +154,7 @@ export function writeIn(g) {
     const factions = told.factions.filter((f) => !S.factions[f.name]).map((f) => ({ ...f, members: f.members.map(nameOf).filter(Boolean), target: f.goal === "oust" ? nameOf(f.target) : f.target })).filter((f) => f.members.length > 1 && f.target);
     for (const f of factions) { if (!factions.some((x) => x.name === f.enemy)) { delete f.enemy; delete f.grudge; } S.factions[f.name] = { progress: 0, feel: 0, done: false, asked: 0, came: {}, suspects: false, order: null }; }
     // Who is false hangs on who is on which side. Whoever the player knows already is as they were.
-    const masks = newMasks({ people, factions }, `${S.seed}/${c.id}`); for (const [n, m] of Object.entries(masks)) if (!S.met.includes(n)) S.masks[n] = m;
+    const masks = newMasks({ people, factions }, `${S.seed}/${c.id}`); for (const [n, m] of Object.entries(masks)) if (!S.met.includes(n)) S.masks[n] = S.masks[n]?.hidden ? { ...m, hidden: S.masks[n].hidden } : m;
     rewriteBonds(S, people);
     // Nothing is made to have happened round somebody who has been standing in the middle of it.
     const isThere = !c.isFresh && far(g.ground.plan(c.id).centre, g.spot()) < IN_TOWN, days = random(S.seed, "town before", c.id).between(...BEFORE);

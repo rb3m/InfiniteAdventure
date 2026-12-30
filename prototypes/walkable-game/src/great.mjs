@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { clamp, direction, random } from "../../walkable-tests/world/src/geometry.js";
 import { sortOf } from "../eye/bag.js";
 import { castsOf, HOME } from "./casts.mjs";
+import { shareWounds } from "./natures.mjs";
 import { hurtSomebody, record } from "./factions.mjs";
 import { bearing, far } from "./ground.mjs";
 import { isAlong } from "./party.mjs";
@@ -117,8 +118,8 @@ function bear(g, c, hit) {
   const note = (who, key, more = {}) => { const b = S.people[who]?.work; if (b) record(g, { faction: g.factionOf(who), who, about: who, building: b, min: on, kind: "great", loud: ring(), text: g.say.fill(words[key], { who, place, ...more }), noise: g.say("great.noise") }); return S.events.at(-1); };
   for (const who of take(harm.leave ?? 0)) { const until = on + rng.whole(6, 14) * DAY; note(who, "leave"); if (until > S.min) Object.assign(S.people[who], { awayUntil: until, post: null, errand: null }); }
   const isIll = !harm.hurt && harm.sick, many = v >= ROUGH ? harm.hurt ?? harm.sick ?? 0 : isIll ? 1 : 0;
-  for (const who of take(many)) { const until = on + rng.whole(3, 7) * DAY; note(who, isIll ? "sick" : "hurt"); if (until <= S.min) continue; hurtSomebody(g, who, 2); if (v >= ROUGH) hurtSomebody(g, who, 2); S.people[who].healsAt = until; S.people[who].byGreat = true; }
-  if (v >= DARK && (harm.hurt || harm.sick)) for (const who of take(v >= 9 ? 2 : 1)) { const e = note(who, isIll ? "dead-sick" : "dead"); S.people[who].hurt = 4; if (e) e.isDeath = true; }
+  for (const who of take(many)) { const until = on + rng.whole(3, 7) * DAY; note(who, isIll ? "sick" : "hurt"); if (until <= S.min) continue; hurtSomebody(g, who, 2); if (v >= ROUGH) hurtSomebody(g, who, 2); S.people[who].healsAt = until; shareWounds(g, who); S.people[who].byGreat = true; }
+  if (v >= DARK && (harm.hurt || harm.sick)) for (const who of take(v >= 9 ? 2 : 1)) { const e = note(who, isIll ? "dead-sick" : "dead"); S.people[who].hurt = 4; shareWounds(g, who); if (e) e.isDeath = true; }
   const houses = harm.mark ? 2 : v >= ROUGH + 1 && harm.burn ? Math.min(harm.burn + (v >= 8 ? 1 : 0), 3) : 0, gather = c.inn?.id;
   for (const b of rng.shuffle(c.buildings.filter((x) => x.id !== gather && (c.isHome ? x.ground === "town" : true))).slice(0, houses)) {
     // Whoever works there, or else anybody of the town, is who it happened to.

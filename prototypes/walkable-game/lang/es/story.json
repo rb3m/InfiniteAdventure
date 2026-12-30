@@ -372,5 +372,15 @@
  "where.to the west": "al oeste",
  "where.from the west": "desde el oeste",
  "where.to the north-west": "al noroeste",
- "where.from the north-west": "desde el noroeste"
+ "where.from the north-west": "desde el noroeste",
+ "nature.stays": "{who} tiene algo que atender en casa y decide quedarse.",
+ "nature.owned": "{who} te cuenta que es {what}.",
+ "nature.promise": "Le prometes a {who} guardar su secreto.",
+ "nature.spoken": "Le cuentas a alguien del pueblo lo de {who}.",
+ "nature.laugh": "Se ríen y te miran como si hubieras dicho algo raro.",
+ "nature.claws": "Marcas de garras en la puerta",
+ "nature.bolt": "Un segundo cerrojo por fuera",
+ "nature.keep": "guardar su secreto",
+ "nature.pale": "Con la cara pálida y mucho cansancio",
+ "nature.torn": "Sin zapatos y con la ropa rota"
 }

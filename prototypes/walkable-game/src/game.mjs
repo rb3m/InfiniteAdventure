@@ -1,5 +1,6 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
+import { isNightBeast, isSleeping, natureLeaks, settleNature, tendNatures } from "./natures.mjs";
 import { askWhere, bodyOf, deathsOn, endSighting, isSuspicionVisit, leaveQuestions, meetQuestions, noteSighting, watchers } from "./unseen.mjs";
 import { isDark } from "./sky.mjs";
 import { beginBonds, hearWord, namedTies, renewBonds } from "./bonds.mjs";
@@ -75,10 +76,10 @@ export class Game {
   constructor(content, seed, saved = null, towns = {}, zones = {}) {
     if (saved && !saved.S) throw new Error("that is not a saved game");
     const S = saved?.S ?? null;
-    this.places = new Map(); this.made = content.made;
+    this.places = new Map(); this.made = content.made; this.worldSeed = content.made?.seed ?? seed;
     /** Where one can go from here, and what the first place is called. */
     this.zones = content.passages ?? []; this.homeName = content.recipe.region.name;
-    this.homeNames = content.language?.names ?? {}; this.homePeoples = content.peoples;
+    this.homeNames = content.language?.names ?? {}; this.homePeoples = content.peoples; this.homeNatures = content.natures;
     this.playerPeople = peopleOf(this.homePeoples, content.life.player.people);
     /** The great empty stretch of this world, and the words for it. It is a place of its own, in which nobody lives. */
     this.homeWide = content.wide ?? null; this.homeWords = content.wideWords ?? null;
@@ -108,7 +109,7 @@ export class Game {
   set S(state) { this.state = state; if (!state) return; this.bind(zoneOf(state)); if (state.isFlat) this.ground.flatten(); if (state.undelved) this.ground.spare(state.undelved); }
 
   /** Makes another place known. Its land is built when somebody first gets there. */
-  addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content: withWorldPeoples(content, this.homePeoples), seed, towns, isOld, built: null }); }
+  addZone(id, { data, ...content }, seed, towns = {}, isOld = false) { this.places.set(id, { id, data, content: withWorldPeoples({ ...content, natures: this.homeNatures }, this.homePeoples), seed, towns, isOld, built: null }); }
   /** Whatever is lost and sought in any place of this world: there is one of each. */
   get treasures() { return [...this.places.values()].map((p) => p.data?.factions.find((f) => f.goal === "find")?.target).filter(Boolean); }
   hasZone(id) { return this.places.has(id); }
@@ -209,6 +210,7 @@ export class Game {
       ...(this.peoples ? { wrongs: [] } : {}),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [], isFlat: false,
     };
+    if (!this.recipe.region.isWide) settleNature(this, "home", first.people);
     countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S); newTraps(this.S); newHoard(this.S); newFame(this.S); beginBonds(this);
     // The factions were at it before the player came, so there is already something to walk into.
     advance(this, START);
@@ -292,7 +294,7 @@ export class Game {
     // A noise that was not told is lost once the player has moved on; a sight is not.
     S.pending = S.pending.filter((p) => p.how === "seen" || p.key === S.key);
     if (minutes) advance(this, minutes, false, !hasMoved);
-    if (S.isPlaying) { settleTowns(this); harmDone(this); wakeTowns(this); stockTowns(this); noticePlayer(this, !isFirst); turnAway(this, before); }
+    if (S.isPlaying) { settleTowns(this); harmDone(this); wakeTowns(this); stockTowns(this); tendNatures(this); noticePlayer(this, !isFirst); turnAway(this, before); }
     if (hasMoved && S.bodies?.length) {
       const here = presentAt(this, node);
       leaveQuestions(this, here); meetQuestions(this, here);
@@ -403,7 +405,7 @@ export class Game {
    * a door. Code writes them down in a line each, at no cost.
    */
   tellPlainly() {
-    const s = scene(this), { S, ground } = this, isDiscovery = (n) => n.kind === "seen" && S.events[n.ref.event - 1]?.kind === "found-dead";
+    const s = scene(this), { S, ground } = this, isDiscovery = (n) => n.kind === "seen" && ["found-dead", "nature-sign"].includes(S.events[n.ref.event - 1]?.kind);
     const news = s.news.filter((n) => ["heard", "mark", "coming", "question"].includes(n.kind) || isDiscovery(n));
     if (!news.length) return;
     const { say } = this, where = (n) => say.label("where", s.where[/\{(\w+)\}/.exec(n.text)[1]]);
@@ -844,7 +846,7 @@ export class Game {
   async answer(question, ask = askMaster) {
     const before = this.S, text = asidePrompt(this, view(this), languageLines(this, ""), question);
     for (let n = 1; n <= TRIES; n++) {
-      const { answer } = await ask(text), telling = String(answer?.telling ?? "").trim(); if (!telling) continue;
+      const { answer } = await ask(text), telling = String(answer?.telling ?? "").trim(); if (!telling || natureLeaks(this, scene(this), telling).length) continue;
       // Between the last turn and the next one, so that it has a number of its own and takes none from them.
       const one = { n: (before.story.at(-1)?.n ?? 0) + 0.000001, min: before.min, action: question, telling, can: null, gist: "", place: scene(this).title, people: [], isAside: true };
       this.S = { ...before, story: [...before.story, one] }; this.past = [...this.past, before].slice(-UNDOS); return one;
@@ -881,7 +883,7 @@ export class Game {
   }
 
   /** People the player is talking to do not walk off in the middle of it. */
-  keepCompany() { for (const name of presentAt(this, this.S.node)) if (!isAlong(this.S, name) && !this.person(name).isTame && !this.person(name).isDweller && !isMeeting(this, name) && this.S.people[name].hurt < 3 && this.S.flung?.name !== name) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
+  keepCompany() { for (const name of presentAt(this, this.S.node)) if (!isAlong(this.S, name) && !isSleeping(this, name) && !isNightBeast(this, name) && !this.person(name).isTame && !this.person(name).isDweller && !isMeeting(this, name) && this.S.people[name].hurt < 3 && this.S.flung?.name !== name) this.S.people[name].post = { node: { ...this.S.node }, until: this.S.min + 30 }; }
 
   /** Whoever is fighting the player moves with them, and does not stand there for ever. */
   holdFoe() {

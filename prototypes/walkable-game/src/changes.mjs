@@ -1,4 +1,5 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { isNightBeast, isSleeping, ownNature, shareWounds, speakOfNature } from "./natures.mjs";
 import { swayFeeling, wordOf } from "./bonds.mjs";
 import { isConcealed, uncover } from "./fame.mjs";
 import { giveBack, isTreasure, paperWords, takenUp } from "./hoard.mjs";
@@ -16,7 +17,7 @@ import { yours } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { isDouble, means } from "./masks.mjs";
 import { askedAbout, bloodPrice, playerBlow, rememberDeed } from "./regard.mjs";
-import { DAY } from "./people.mjs";
+import { DAY, whereIs } from "./people.mjs";
 import { isInReach, keyFor, shut, strangerWords } from "./scene.mjs";
 import { claim } from "./self.mjs";
 import { callIt, improvise, isBeset, isUnnamed, make, order, skillUsed } from "./making.mjs";
@@ -293,7 +294,14 @@ const RULES = {
     const to = s.ids[c.to];
     if (t.cls !== "carried" || !S.carried.includes(t.kind)) return "the player does not carry it";
     if (to?.cls !== "person") return "there is nobody of that id to give it to";
-    if (g.person(to.name).beast && isTreat(g, t.kind) && !g.person(to.name).isMachine) return void feed(g, to.name, t.kind);
+    if (g.person(to.name).beast && isTreat(g, t.kind) && !g.person(to.name).isMachine) {
+      if (isNightBeast(g, to.name)) {
+        drop(S.carried, t.kind);
+        const at = whereIs(g, to.name)?.at;
+        if (at) Object.assign(S.people[to.name], { fedUntil: S.min + 15, post: { node: { at }, until: S.min + 15 } });
+      } else feed(g, to.name, t.kind);
+      return;
+    }
     drop(S.carried, t.kind);
     if (!S.letters.some((l) => l.item === t.kind && l.to === to.name)) recall(g, to.name, `the player gave them ${t.kind}${paperWords(g, t.kind)}`);
     handOver(g, s, t.kind, to.name);
@@ -350,6 +358,8 @@ const RULES = {
   allow: ({ s, t, c, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !(c.how === "trick" ? s.rolls.guile.normal : c.how === "talk" ? s.rolls.charm.normal : s.rolls.charm.normal || s.rolls.guile.normal) ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
   tell: ({ g, s, t, S, words, isAsked, list }) => {
     if (["suspicion", "alibi"].includes(t.cls)) return useQuestion(g, s, t, words, isAsked, list);
+    if (t.cls === "nature") return ownNature(g, s, t.name, isAsked);
+    if (t.cls === "news" && isSleeping(g, t.by)) return "they are asleep";
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
     else if (t.cls === "regard") askedAbout(g, t.by, t.deeds);
     else if (t.cls === "lie") g.believe(t);
@@ -478,6 +488,7 @@ const RULES = {
     if (!g.reads.saysDeath(words)) return "the player did not say that they kill anybody";
     if ((isAlong(S, t.name) || S.people[t.name].spared > S.min) && !mortal(g)) return "they came along with the player, who cannot bring themselves to it: they live, so tell it so";
     S.people[t.name].hurt = 4;
+    shareWounds(g, t.name);
     const faction = g.factionOf(t.name);
     if (g.person(t.name).beast) return;
     const saw = watchers(g, s, t.name), weight = playerBlow(g, t.name)?.isSent ? 1 : 3;
@@ -598,6 +609,7 @@ export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, 
       sway: (f, by, who) => sway(g, f, by, yours(g, "killed", { who }), who), deed: (who) => doneBy(g, s, "killed", { who }, who), wordOf: (who, n) => wordOf(g, who, 4, "killed {who}", n),
     });
     unlistedAnswer(g, s, words, list);
+    speakOfNature(g, s, words, isAsked);
   }
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become", "great"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;

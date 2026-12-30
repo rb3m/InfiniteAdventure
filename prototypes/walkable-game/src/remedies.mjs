@@ -4,6 +4,7 @@
 //
 // There are three strengths. A simple remedy heals one step, takes ten quiet minutes, and helps once until one has rested. A good
 // one heals a step at once, also in a fight, where it costs the turn. A strong one makes whole.
+import { shareWounds } from "./natures.mjs";
 import { can } from "./peoples.mjs";
 import { hasPower } from "./hoard.mjs";
 import { readFileSync } from "node:fs";
@@ -129,7 +130,7 @@ export function restWounds(g) {
 export function heal(g, kind, name, { to, isVain, isSlow }) {
   const { S } = g, i = S.carried.indexOf(kind); S.carried.splice(i, 1); if (S.held === kind && !S.carried.includes(kind)) S.held = null;
   if (S.given.filter((k) => k === kind).length > S.carried.filter((k) => k === kind).length) S.given.splice(S.given.indexOf(kind), 1);
-  if (name) { const one = S.people[name]; one.hurt = to; if (isSlow) one.tended = S.min; } else { S.wounds = to; if (!to && S.restedWounds) S.restedWounds = false; if (isSlow) S.tended = S.min; }
+  if (name) { const one = S.people[name]; one.hurt = to; shareWounds(g, name); if (isSlow) one.tended = S.min; } else { S.wounds = to; if (!to && S.restedWounds) S.restedWounds = false; if (isSlow) S.tended = S.min; }
   return `heal.${name ? "them" : "you"}-${isVain ? "vain" : to ? "better" : "well"}`;
 }
 

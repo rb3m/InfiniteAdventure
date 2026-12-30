@@ -1,4 +1,6 @@
 // What the page is sent. Only what the player has seen, heard or been told: nothing hidden goes out.
+import { moonOf } from "./sky.mjs";
+import { shownNature } from "./natures.mjs";
 import { changeOf, facadeOf, fameOf, isConcealed } from "./fame.mjs";
 import { lift } from "./hoard.mjs";
 import { trapsView } from "./traps.mjs";
@@ -90,11 +92,12 @@ function mazeOf({ ground, S }, b, here, rooms, ids) {
 }
 
 function personView(g, name, isHere) {
-  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name), people = visiblePeople(g, p);
+  const p = g.person(name), { S } = g, isKnown = S.known.people.includes(name), one = S.people[name], i = g.numberOf(name), people = visiblePeople(g, p), nature = shownNature(g, name);
+  const detail = one.paleUntil > S.min ? g.say("nature.pale") : one.tornUntil > S.min ? g.say("nature.torn") : null;
   return {
-    key: `n${i}`, name: isKnown ? name : null, words: strangerWords(g, p), ...(people ? { people } : {}), role: isKnown ? g.roleOf(name) : null,
+    key: `n${i}`, ...(nature ? { nature } : {}), name: isKnown ? name : null, words: strangerWords(g, p), ...(people ? { people } : {}), role: isKnown ? g.roleOf(name) : null,
     faction: S.known.members.includes(name) ? g.factionOf(name) : null, ...(isHere && S.known.members.includes(name) ? { standing: inBrief(g, g.factionOf(name)) } : {}), portrait: `/portrait/${i}${one.hurt && isHere && !p.beast ? "-hurt" : ""}`, ...(p.beast ? { isBeast: true } : {}), ...partyView(g, name), ...(isHere && one.hurt && one.hurt < 4 ? { remedy: atHand(g, name, isBeset(g)) } : {}),
-    state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what), ties: isKnown ? (S.known.bonds ?? []).filter((x) => x.of.includes(name)).map((x) => x.text) : [],
+    state: isHere ? ["", "bandaged", "badly hurt", "unconscious", "dead"][one.hurt] : "", deals: S.deals.filter((d) => d.with === name).map((d) => d.what), ties: isKnown ? [...(S.known.bonds ?? []).filter((x) => x.of.includes(name)).map((x) => x.text), ...(nature ? [nature] : []), ...(isHere && detail ? [detail] : [])] : isHere && detail ? [detail] : [],
     ...(isHere && one.hurt < 3 && !isAlong(S, name) && (S.foe?.who === name || heldBy(S)) && S.coming?.who !== name ? { match: matchFor(g, name), arms: armsOf(g, name) } : {}),
   };
 }
@@ -135,7 +138,7 @@ export function view(g) {
   // Whoever is on their way has been heard, not seen, until a turn tells of them.
   const hereNames = s.people.map((id) => s.ids[id].name).filter((n) => n !== waiting(S));
   return {
-    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds], height: heightView(g), great: greatView(g),
+    seed: S.seed, zone: zoneOf(S), passages: passagesHere(g, s.indoors ? s.building : null).map((p) => ({ id: p.id, words: message("passage.offer", { by: g.shown(p.by), place: p.name, sum: pence(g, p.fare), n: p.hours }), canPay: (S.coins ?? 0) >= p.fare })), trek: trekView(g), crossing: crossingView(g, s), wandered: S.wandered.length, turn: S.turn, clock: clock(S.min, g), moon: moonOf(S.min), weather: { sky: w.sky, feel: w.feel }, wounds: WOUNDS[S.wounds], height: heightView(g), great: greatView(g),
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,

@@ -1,4 +1,5 @@
 // The game master: what it is asked, how it is called, and what is wrong with an answer.
+import { natureLeaks } from "./natures.mjs";
 import { greatAsk, greatLines } from "./great.mjs";
 import { nameIn } from "../eye/bag.js";
 import { spawn } from "node:child_process";
@@ -163,6 +164,8 @@ export function finish(g, s, answer) {
   const list = Array.isArray(changes) ? changes : [], isTold = (id) => list.some((c) => ["tell", "reveal"].includes(c?.do) && c.id === id);
   // A refusal can still be spoken to somebody who tells you something.
   if (answer.can === "no" && list.some((c) => !["tell", "favour", "cross", "travel", "haggle"].includes(c?.do))) wrong.push('"no" cannot change the world');
+  const extras = list.flatMap((c) => [c?.what, c?.called]).filter((x) => typeof x === "string");
+  if (extras.some((text) => natureLeaks(g, s, text, isTold).length)) wrong.push("a change gives away a hidden identity");
   return { telling, wrong: [...wrong, ...leaks(g, s, telling, isTold)] };
 }
 
@@ -187,5 +190,5 @@ export function leaks(g, s, telling, isTold) {
     const side = bare(g.S.masks[name].heart);
     if (said.split(/[.!?"“”«»¡¿]+/).some((x) => x.includes(side) && g.reads.ownsUp(x))) found.push(`${id} gave away whom they serve; they must not`);
   }
-  return found;
+  return [...found, ...natureLeaks(g, s, telling, isTold)];
 }

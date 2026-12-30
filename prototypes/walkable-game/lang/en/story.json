@@ -372,5 +372,15 @@
  "where.to the west": "to the west",
  "where.from the west": "from the west",
  "where.to the north-west": "to the north-west",
- "where.from the north-west": "from the north-west"
+ "where.from the north-west": "from the north-west",
+ "nature.stays": "{who} has something to see to at home and decides to stay behind.",
+ "nature.owned": "{who} tells you that they are {what}.",
+ "nature.promise": "You promise {who} to keep their secret.",
+ "nature.spoken": "You tell someone in town about {who}.",
+ "nature.laugh": "They laugh and look at you as if you had said something odd.",
+ "nature.claws": "Claw marks on the door",
+ "nature.bolt": "A second bolt on the outside",
+ "nature.keep": "keep their secret",
+ "nature.pale": "Pale and tired",
+ "nature.torn": "Barefoot and in torn clothes"
 }

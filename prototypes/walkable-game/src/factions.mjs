@@ -1,5 +1,6 @@
 // What factions do when nobody is asking. Code picks a move, rolls for it, and writes down what
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
+import { isUnfree, shareWounds, tendNatures } from "./natures.mjs";
 import { aggrieved, stir } from "./bonds.mjs";
 import { isMeeting, meetBelow } from "./fame.mjs";
 import { delvedIn } from "./delve.mjs";
@@ -54,7 +55,7 @@ export function targetOf(g, f) {
 
 const the = (g, b) => g.say.form("the", g.named(b.kind));
 /** Whoever lives or works there and is not one of `not`. */
-const occupant = (g, b, not = []) => g.data.people.map((p) => p.name).find((n) => !not.includes(n) && !g.S.people[n].leftFor && g.S.people[n].hurt < 4 && [g.S.people[n].work, g.S.people[n].home].includes(b.id));
+const occupant = (g, b, not = []) => g.data.people.map((p) => p.name).find((n) => !not.includes(n) && !g.S.people[n].leftFor && !isUnfree(g, n) && g.S.people[n].hurt < 4 && [g.S.people[n].work, g.S.people[n].home].includes(b.id));
 
 /** One step of a plan, in the story's words: what happened, and optionally a mark it leaves. `loud` means people talk about it. */
 function stepOf(g, goal, n, words) {
@@ -84,7 +85,7 @@ export function record(g, { noise, ...e }, sight = null) {
 }
 
 /** Whether somebody is about their own place at all: not off with the player, nor on the way back. */
-const isAbout = (g, n) => !isAlong(g.S, n) && !g.S.people[n]?.isAway && !(g.S.people[n]?.awayUntil > g.S.min);
+const isAbout = (g, n) => !isUnfree(g, n) && !isAlong(g.S, n) && !g.S.people[n]?.isAway && !(g.S.people[n]?.awayUntil > g.S.min);
 /** Members free to act: well, still about, and not standing in front of the player. */
 function hands(g, f) {
   if (!f) return [];
@@ -95,7 +96,7 @@ function hands(g, f) {
 export function hurtSomebody(g, name, by) {
   const one = g.S.people[name];
   one.hurt = Math.min(by, one.hurt + 1);
-  one.healsAt = g.S.min + 2 * 1440; one.seenTo = false;
+  one.healsAt = g.S.min + 2 * 1440; one.seenTo = false; shareWounds(g, name);
 }
 
 function takeStep(g, f, x, rng) {
@@ -313,7 +314,7 @@ function reaches(g, name, to, minutes) {
 }
 /** Notes where the player was last seen by anybody. Nobody can go looking for them anywhere else. */
 export function noticePlayer(g, keepsSightings = true, updatesLastSeen = true) {
-  const { S } = g, at = g.spot(), isSeen = (name) => { const w = whereIs(g, name); return w && S.people[name].hurt < 3 && ((S.node.room && w.room === S.node.room) || (S.node.at && w.at && far(w.at, at) < FOUND && g.ground.heights.sees(w.at, at, 1.7))); };
+  const { S } = g, at = g.spot(), isSeen = (name) => { const w = whereIs(g, name); return w && !isUnfree(g, name) && S.people[name].hurt < 3 && ((S.node.room && w.room === S.node.room) || (S.node.at && w.at && far(w.at, at) < FOUND && g.ground.heights.sees(w.at, at, 1.7))); };
   const saw = folkNear(g, at).filter((p) => !p.beast && !isAlong(S, p.name) && isSeen(p.name)).map((p) => p.name);
   if (saw.length && updatesLastSeen) S.lastSeen = { at, min: S.min };
   if (keepsSightings) noteSighting(g, S.node.yard ? presentAt(g, S.node) : saw, at);
@@ -339,7 +340,9 @@ function onTheWay(g) {
 }
 /** Somebody sets out for where the player was last seen, or is there already. */
 function setOff(g, c, seen = g.S.lastSeen) {
-  const { S } = g, w = whereIs(g, c.who), from = spotOf(g, w), to = seen.at, minutes = far(from, to) < FOUND ? 0 : setOut(g, c.who, to);
+  const { S } = g, w = whereIs(g, c.who);
+  if (!w || isUnfree(g, c.who)) return;
+  const from = spotOf(g, w), to = seen.at, minutes = far(from, to) < FOUND ? 0 : setOut(g, c.who, to);
   if (minutes < 1 && far(to, g.spot()) < FOUND) { S.people[c.who].errand = null; S.coming = { stage: 0, ...c, from }; } else S.sent = { ...c, from, to, since: seen.min, due: S.min + minutes, isPutRight: false };
 }
 
@@ -482,9 +485,13 @@ export function advance(g, minutes, stopsForNews = false, staysPut = stopsForNew
     for (let i = 0; i < 2 && stopsForNews && S.sent && S.sent.due <= until; i++) { if (isFoundBy(S.sent.due)) return true; S.min = Math.max(S.min, S.sent.due); clockwork(); sendSomebody(g); if (S.coming && !S.coming.hushed) return true; }
     return false;
   };
-  for (let next = (Math.floor(S.min / SLOT) + 1) * SLOT; next <= end; next += SLOT) {
+  const step = S.night ? 30 : SLOT;
+  for (let next = (Math.floor(S.min / step) + 1) * step; next <= end; next += step) {
     if (isMetBy(next) || isFoundBy(next)) return;
-    S.min = next; let isHeard = false; greatOn(g); clockwork();
+    S.min = next;
+    tendNatures(g);
+    if (next % SLOT) { if (stopsForNews && (S.pending.length || S.coming?.ask.kind === "beast")) return; continue; }
+    let isHeard = false; greatOn(g); clockwork();
     for (const one of Object.values(S.people)) if (one.hurt && one.hurt < 4 && one.healsAt <= S.min) one.hurt = 0;
     move(g, next / SLOT);
     if (S.isPlaying) { serve(g, next / SLOT); isHeard = meetBelow(g); }

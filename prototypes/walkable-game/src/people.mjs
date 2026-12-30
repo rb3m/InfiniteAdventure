@@ -1,4 +1,5 @@
 // Who is where, and what they know. Positions come from the clock, unless something has moved somebody.
+import { hasNatureNews, isUnfree, naturePlace } from "./natures.mjs";
 import { DAY } from "./day.mjs";
 import { hearsSuspicion } from "./unseen.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -49,6 +50,7 @@ export function placeAt(g, name, min) {
 export function whereIs(g, name) {
   const { S, ground } = g, one = S.people[name];
   if (one.hurt >= 4) return null;
+  if (g.natures && g.S.night) { const w = naturePlace(g, name); if (w !== undefined) return w; }
   // Whoever goes along is with the player, or where they were told to wait. Whoever is away with them, or on the way home, is not here.
   const beside = besideYou(S, name); if (beside) return beside;
   if (one.isAway || one.awayUntil > S.min) return null;
@@ -94,7 +96,9 @@ export function isWith(g, w, node) {
 
 /** Sends somebody off on foot to a spot, by the ways there are. Gives the minutes it takes them. */
 export function setOut(g, name, to) {
-  const w = whereIs(g, name), from = w.at ?? g.ground.door(g.ground.building(w.room ?? w.yard)), { long } = g.castOf(name).routes.between(from, to);
+  if (isUnfree(g, name)) return Infinity;
+  const w = whereIs(g, name); if (!w) return Infinity;
+  const from = w.at ?? g.ground.door(g.ground.building(w.room ?? w.yard)), { long } = g.castOf(name).routes.between(from, to);
   Object.assign(g.S.people[name], { post: null, errand: { from, to, left: g.S.min, long } });
   return long / PACE;
 }
@@ -107,7 +111,7 @@ export function presentAt(g, node) {
 }
 
 /** Sends somebody somewhere for a while. */
-export const send = (g, name, node, minutes) => { g.S.people[name].post = { node, until: g.S.min + minutes }; };
+export const send = (g, name, node, minutes) => { if (!isUnfree(g, name)) g.S.people[name].post = { node, until: g.S.min + minutes }; };
 
 /** Minutes before word of something loud is about, and how many more for every minute on foot from there: it is told, not run with. */
 const TOLD = 30, SPREADS = 8, NEVER = 40_000;
@@ -136,7 +140,7 @@ export function knowsOf(g, name, e) {
 }
 
 /** News this person could pass on, newest first. A member does not give away their own side's quiet work. */
-export const newsFrom = (g, name) => g.S.events.filter((e) => e.heard === null && e.who !== "you" && knowsOf(g, name, e) && (e.loud || e.about === name || e.witness === name) && !(e.secret && e.witness !== name)).sort((a, b) => b.min - a.min);
+export const newsFrom = (g, name) => g.S.events.filter((e) => e.heard === null && e.who !== "you" && (e.kind === "nature-sign" ? hasNatureNews(g, e, name) : knowsOf(g, name, e) && (e.loud || e.about === name || e.witness === name) && !(e.secret && e.witness !== name))).sort((a, b) => b.min - a.min);
 
 const isDeedHere = (g, d) => d.zone === (g.S.zone ?? "home");
 export function hasHeardDeed(g, name, d) {
