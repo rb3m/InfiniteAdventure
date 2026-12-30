@@ -74,12 +74,15 @@ export const NOT_CLIMBING = /\b(?:no|nunca|jamas|sin|tampoco|en vez de|en lugar 
 
 /** A refusal to account for one's whereabouts. */
 export const ALIBI_REFUSAL = /\b(?:no te importa|no es asunto tuyo|sin comentarios|no (?:se|recuerdo|voy a (?:decir|contestar|responder))|me niego a (?:contestar|decir|responder)|guardo silencio|no digo nada)\b/i;
+/** A short answer to "where were you?", with nothing else in it. */
+export const SAYS_WHERE = /^\W*(?:(?:digo|contesto|respondo)\b(?: que)?\W*)?(?:en|por|cerca|con|junto|detras|bajo|fuera|afuera|sol[oa]|toda la noche|todo el dia|pescando|trabajando|caminando|durmiendo)\b[^.!?»"”]{0,40}[.!]?\W*$/i;
 export const TALKS = /["«“¿?]|\b(?:hola|saludo|pregunto|digo|hablo|platico|buen(?:os|as) (?:dias|tardes|noches))\b/i;
 /** Words that say where one was, for somebody who has been asked. */
-export const ACCOUNTS = /\b(?:estaba|estuve|dormia|dormi|me quede|pase la noche|andaba|no sali)\b/i;
+export const ACCOUNTS = /\b(?:estaba|estuve|dormia|dormi|me quede|pase la noche|andaba|no sali|me vio|me vieron)\b/i;
 /** Owning up to a killing, and what turns such words into something else. Read a clause at a time. */
+export const NO_VICTIM = /^\s*(?:a )?(?:nadie|ningun[oa]?|nada)\b/i;
 export const CONFESSES = /\b(?:(?:yo )?(?:lo|la|le) (?:mate|asesine)|yo (?:mate|asesine)|(?:mate|asesine) a|fui yo|yo fui|fue mi mano)\b/i;
-export const NOT_CONFESSING = /\b(?:no|nunca|jamas|nadie|como si|dicen|crees|creen|quien)\b/i;
+export const NOT_CONFESSING = /\b(?:no|nunca|jamas|nadie|como si|casi|dicen?|dijo|dijeron|crees?|creen|quien|piensan?|quier\w+ que|para que|antes de que|sone)\b/i;
 /** What would outright name the player as a killer. */
 export const NAMES_KILLER = /\b(?:mataste|asesinaste|has (?:matado|asesinado)|tu (?:mataste|asesinaste)|eres (?:el|la) (?:asesino|asesina))\b/i;
 
@@ -90,11 +93,20 @@ export const NATURE_PROMISE = /\b(?:prometo|guardo (?:el|tu) secreto|no (?:lo di
 export const NATURE_THREAT = /\b(?:lo dire|voy a contar|a menos que|si no)\b/iu;
 export const NATURE_REPORT = /\b(?:digo|cuento|aviso|es|era)\b/iu;
 /** Lo que le quita el filo a la palabra si va antes, y lo que la deja en cuento. */
+/** Saying no to what somebody asks, plainly; a "no" that stands alone, which other words may still turn into a yes; and those words. */
+export const REFUSES = /\b(?:me niego|ni hablar|ni loc[oa]|olvidalo|no hay trato|no (?:te )?prometo nada|no (?:lo |te |la |le )?(?:hare|ayudare|voy a (?:hacer|ayudar|prometer)\w*|puedo (?:hacer|ayudar|prometer)\w*|quiero hacer\w*|acepto|pienso hacer\w*))\b/i;
+export const BARE_NO = /^\s*(?:digo que )?(?:no|nunca|jamas|no gracias)\s*$/i;
+export const AGREES = /(?:^|[^\p{L}])(?:claro|de acuerdo|acepto|trato hecho|tienes mi palabra|cuenta conmigo|te lo prometo|prometo|por supuesto|lo hare|si)(?=\s*(?:[,.!;:»"”]|$|que\b))/iu;
+/** What a promise is about, by what was asked: to tell it from any other made in the same breath. */
+export const ASKED = { lock: /\b(?:encerr|encierr|cerrojo|atranc)/i, cure: /\b(?:cura|remedio|sanar)/i, know: /\b(?:averigu|que paso|luna llena|esa noche|esas noches)/i, teach: /\b(?:aprend|leccion|ensen)/i, kin: /\b(?:otr[oa]s?|especie|alguien mas)\b/i, quiet: /\b(?:secreto|callad|callar|silencio|no (?:decir|contar|hablar)\w*|nadie)\b/i };
 export const NATURE_NOT = /\b(?:no|ni|nunca|jamas|ningun|ninguna|si|como si|cree|creen|crees|piensas|dicen que)\s+(?:\p{L}+\s+){0,3}$/iu;
 export const NATURE_TALK = /\b(?:rumor(?:es)?|chismes?|cuentos?|leyendas?|historias?|hablan? de|habla sobre|cancion|libro|broma|bromea)\b/iu;
 /** Alguien que lo dice de si, o de otra persona sin nombrarla. */
 export const NATURE_OF = /\b(?:soy|es|eres|era|son|fue|se volvio|se convirtio en)\s+(?:\p{L}+\s+){0,3}$/iu;
-export const NATURE_MANY = /(?:s|(?:hombres|mujeres) lobo)$/iu;
+/** One of many is one, "son" says it of several, and what makes mere talk into more than talk. */
+export const NATURE_ONE_OF = /\bun[oa] de (?:los |las |esos |esas |ellos )?$/iu, NATURE_ARE = /\b(?:son|eran)\s+$/iu, NATURE_TRUE = /\b(?:ciert[oa]s?|verdad|de veras|en efecto)\b/iu;
+/** "Chupasangres" is one or many, by what stands before it. */
+export const NATURE_MANY = /(?:(?<!chupasangre)s|(?:^|\b(?:son|eran|los|las|unos|unas|esos|esas|hay|de|sobre|contra|dos|tres)\s+)chupasangres|(?:hombres|mujeres) lobo)$/iu;
 
 // Lo que alguien dice en privado sobre su propia naturaleza.
 export const OWN_NATURE = {

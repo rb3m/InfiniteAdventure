@@ -361,7 +361,7 @@ const RULES = {
   tell: ({ g, s, t, S, words, isAsked, list }) => {
     if (["suspicion", "alibi"].includes(t.cls)) return useQuestion(g, s, t, words, isAsked, list);
     if (t.cls === "nature") return ownNature(g, s, t.name, isAsked);
-    if (["ask-yes", "ask-told"].includes(t.cls)) return askTold(g, t, isAsked);
+    if (["ask-yes", "ask-told"].includes(t.cls)) return askTold(g, t, isAsked, words);
     if (t.cls === "news" && isSleeping(g, t.by)) return "they are asleep";
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
     else if (t.cls === "regard") askedAbout(g, t.by, t.deeds);
@@ -385,7 +385,7 @@ const RULES = {
   deal: ({ g, t, c, S }) => {
     const what = String(c.what ?? "").trim().slice(0, 140);
     if (t.cls !== "person" || g.person(t.name).beast || !what) return "deal needs a person's id and what was agreed";
-    if (isJustAgreed(g, t.name)) return;
+    if (isJustAgreed(g, t.name, what)) return;
     S.deals.push({ with: t.name, what, min: S.min, meant: means(g, t.name) });
   },
   haggle: ({ g, s, t, c, words }) => {

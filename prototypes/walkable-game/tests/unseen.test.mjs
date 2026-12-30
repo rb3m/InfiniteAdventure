@@ -12,7 +12,7 @@ import { DAY, knowsOf } from "../src/people.mjs";
 import { PEOPLES } from "../src/peoples.mjs";
 import { heardDeeds } from "../src/regard.mjs";
 import { briefing, scene } from "../src/scene.mjs";
-import { alibisFor, answerKind, answerWhere, askWhere, causeToAsk, deathsOn, endSighting, leaveQuestions, meetQuestions, noteSighting, unseenKilling } from "../src/unseen.mjs";
+import { alibisFor, answerKind, answerWhere, askWhere, causeToAsk, confess, deathsOn, endSighting, leaveQuestions, meetQuestions, namesKiller, noteSighting, unseenKilling } from "../src/unseen.mjs";
 import { view } from "../src/view.mjs";
 import { readingOf, storyWords } from "../src/words.mjs";
 import { content } from "./check.mjs";
@@ -384,4 +384,26 @@ test("what the player does while somebody waits is no answer, and their own murd
   g.S.stats = { might: 1, wits: 5, charm: 5, guile: 1 };
   const told = await g.answer("What did I do to him?", say(`You killed ${victim}.`)); assert.match(told.telling, /You killed/);
   assert.doesNotMatch(clean(g), /You killed/);
+});
+
+test("a question, a quotation or another name owns up to nothing, and what is owned up to is that one death", () => {
+  const cases = { en: [["Did you say, “I killed Ada”?", []], ["They say, \"I killed Ada.\"", []], ["Did I kill Ada?", []], ["I killed nobody.", []], ["I killed Ada and I never regretted it.", ["Ada"]], ["I killed Bea. Ada was my friend.", ["Bea"]], ["\"Listen,\" I say. \"I killed Ada.\"", ["Ada"]], ["Ada was my friend. I killed her.", ["Ada"]], ["I killed Ada. I killed Bea too.", ["Ada", "Bea"]], ["I killed Rolf.", []], ["I killed Zoe.", []], ["Sam, I killed Bea", ["Bea"]]],
+    es: [["¿Yo maté a Ada?", []], ["Dicen: «Yo maté a Ada».", []], ["Yo maté a Bea. Ada era mi amiga.", ["Bea"]], ["Yo maté a Ada y nunca me arrepentí.", ["Ada"]], ["Casi maté a Ada", []], ["«Yo maté a Ada», digo.", ["Ada"]]] };
+  for (const [code, list] of Object.entries(cases)) for (const [words, want] of list) {
+    const people = Object.fromEntries(["Sam", "Rolf", "Ada", "Bea", "Zoe"].map((n) => [n, { hurt: ["Ada", "Bea", "Zoe"].includes(n) ? 4 : 0 }])), g = { reads: readingOf(code), person: () => ({}), factionOf: () => null, spot: () => [0, 0], recipe: { region: {} }, S: { min: 100, people, known: {}, bodies: [{ about: "Ada" }, { about: "Bea" }, { about: "Zoe", isTheirs: true }] } };
+    if (want.length === 1 && want[0] === "Bea") assert.equal(namesKiller(g, code === "en" ? "You killed Ada." : "Mataste a Ada.", words), true, "and of no other may it be said");
+    confess(g, { ids: { n0: { name: "Sam" } }, people: ["n0"] }, words, { deed: () => null }); assert.deepEqual(g.S.bodies.filter((b) => b.confessed).map((b) => b.about), want, words);
+  }
+});
+
+test("what a companion saw is one deed still when the player owns up to it", () => {
+  const g = fresh(true), body = kill(g); put(g, witness); g.S.wrongs = [{ people: "x", about: victim, what: "killed", weight: 3, at: g.spot(), zone: "home", min: 1, saw: [other], knownFrom: null, event: null }];
+  applyAll(g, scene(g, "x"), [], { words: `I killed ${victim}`, isSpoken: true }); assert.ok(body.confessed); const killed = g.S.wrongs.filter((d) => d.what === "killed"); assert.equal(killed.length, 1); assert.ok(killed[0].saw.includes(other) && killed[0].saw.includes(witness)); assert.equal(killed[0].knownFrom, g.S.min);
+});
+
+test("a greeting is no answer to where one was, and a place by itself is", () => {
+  for (const [code, words, isAnswer] of [["en", "I say hello.", false], ["en", "Hello, how are you?", false], ["en", "In the corner I look for a broom", false], ["en", "At the mill.", true], ["en", "\"By the river, fishing.\"", true], ["en", "I was asleep.", true], ["es", "Hola, buenas tardes.", false], ["es", "En el molino.", true], ["es", "Estaba en casa.", true]]) {
+    const g = fresh(true), at = g.spot(); seenAt(g, witness, at); const body = kill(g); moveClock(g, dawn + DAY + 5 * 60); put(g, witness); assert.ok(askWhere(g, witness, body)); g.S.stats = { might: 1, wits: 1, charm: 1, guile: 1 };
+    const reads = g.reads, s = scene(g, words); g.reads = { ...reads, ...readingOf(code) }; applyAll(g, s, [], { words, isSpoken: true }); g.reads = reads; assert.equal(Boolean(body.asked[witness].isDone), isAnswer, words);
+  }
 });

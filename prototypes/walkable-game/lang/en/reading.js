@@ -74,12 +74,15 @@ export const NOT_CLIMBING = /\b(?:not|never|no longer|without|(?:do|will|ca|wo)n
 
 /** A refusal to account for one's whereabouts. */
 export const ALIBI_REFUSAL = /\b(?:none of your business|no comment|(?:won[’']t|will not|refuse to) (?:say|answer|tell)|(?:don[’']t|do not) (?:know|remember)|(?:keep|stay) silent|say nothing)\b/i;
+/** A short answer to "where were you?", with nothing else in it. */
+export const SAYS_WHERE = /^\W*(?:i (?:say|answer|tell (?:him|her|them))\b\W*)?(?:at|in|on|by|near|with|out|around|behind|under|home|nowhere|alone|all night|all day|fishing|working|walking|sleeping)\b(?!.*\bi\b)[^.!?"”]{0,40}[.!]?\W*$/i;
 export const TALKS = /["“]|\?|\b(?:hello|hi|greet|ask|tell|say|speak|talk|good (?:morning|evening|afternoon))\b/i;
 /** Words that say where one was, for somebody who has been asked. */
-export const ACCOUNTS = /\bi(?:[’']d been| was| had been| stayed| slept| went| spent| never left)\b|\b(?:asleep|in bed)\b/i;
+export const ACCOUNTS = /\bi(?:[’']d been| was| had been| stayed| slept| went| spent| never left)\b|\b(?:asleep|in bed|saw me|vouch)\b/i;
 /** Owning up to a killing, and what turns such words into something else. Read a clause at a time. */
+export const NO_VICTIM = /^\s*(?:nobody|no one|none|nothing)\b/i;
 export const CONFESSES = /\b(?:i(?:[’']ve| have)? (?:killed|murdered|slew)|it was (?:me|i)|i did it|i[’']m the one who (?:killed|did))\b/i;
-export const NOT_CONFESSING = /\b(?:not|never|nobody|if|as if|you (?:say|think)|they (?:say|think)|who (?:says|said))\b|n[’']t\b/i;
+export const NOT_CONFESSING = /\b(?:not|never|nobody|if|as if|you (?:say|think)|they (?:say|think)|who (?:says|said)|did|would|could|wish|dream(?:ed|t)?|pretend|imagine|(?<!\bi )(?:says|said|claims?|thinks?|told))\b|n[’']t\b/i;
 /** What would outright name the player as a killer. */
 export const NAMES_KILLER = /\b(?:you|the player) (?:have )?(?:killed|murdered|slew|slain)\b|\byou (?:are|were) (?:the|a) (?:killer|murderer)\b/i;
 
@@ -90,10 +93,18 @@ export const NATURE_PROMISE = /\b(?:promise|keep (?:it|your secret)|won't tell|w
 export const NATURE_THREAT = /\b(?:i'll tell|i will tell|unless you|or else)\b/iu;
 export const NATURE_REPORT = /\b(?:tell|say|warn|report|is|was)\b/iu;
 /** What takes the sting out of such a word when it comes before it, and what makes it only a tale. */
+/** Saying no to what somebody asks, plainly; a "no" that stands alone, which other words may still turn into a yes; and those words. */
+export const REFUSES = /\b(?:i refuse|no deal|no way|not a chance|forget it|promise (?:you )?nothing|i(?:[’']ll| will)? (?:won[’']t|not|never|can[’']t|cannot|will not|will never) (?:do|help|agree|promise|take part|be part)|i(?:[’']m| am) not going to (?:do|help|agree|promise)|i (?:won[’']t|will not|can[’']t|cannot|refuse)\s*(?:[.!,;"”]|$))/i;
+export const BARE_NO = /^\s*(?:i say )?(?:no|never|no thanks|no thank you)\s*$/i;
+export const AGREES = /\b(?:yes|agreed|of course|you have my word|count on me|i promise|i(?:[’']ll| will)(?! not| never))\b/i;
+/** What a promise is about, by what was asked: to tell it from any other made in the same breath. */
+export const ASKED = { lock: /\b(?:bolt|lock|shut|bar)\w*\b.*\b(?:in|up|shed|moon|night|nights)\b|\bshed\b.*\b(?:bolt|lock|shut)/i, cure: /\b(?:cure|remed(?:y|ies)|heal)/i, know: /\b(?:find out|what happened|full moon|that night|those nights)\b/i, teach: /\b(?:learn|lessons?|teach|taught)\b/i, kin: /\b(?:another|others?|kind|kin)\b/i, quiet: /\b(?:secret|quiet|silen\w+|tell (?:no|any)\w*|not (?:to )?(?:tell|speak|say)|nobody|no one)\b/i };
 export const NATURE_NOT = /\b(?:no|not|never|nor|isn[’']t|aren[’']t|if|whether|as if|think|thinks|believe|believes|call me|say i|says i)\s+(?:[\p{L}’']+\s+){0,3}$/iu;
 export const NATURE_TALK = /\b(?:rumou?rs?|gossip|stor(?:y|ies)|tales?|legends?|talk of|talk about|speaks? of|song|book|joke|jokes)\b/iu;
 /** Somebody saying it of themselves, or of another without the name. */
 export const NATURE_OF = /\b(?:(?:i|he|she|they|it|you|that one|this one) (?:am|is|are|was|were)|(?:i|he|she|they|it|you)[’'](?:m|s|re)|turned into|became)\s+(?:[\p{L}’']+\s+){0,3}$/iu;
+/** One of many is one, "are" says it of several, and what makes mere talk into more than talk. */
+export const NATURE_ONE_OF = /\bone of (?:the |those |them |your )?$/iu, NATURE_ARE = /\b(?:are|were)\s+$/iu, NATURE_TRUE = /\b(?:true|truth|really|indeed|after all)\b/iu;
 export const NATURE_MANY = /(?:s|wolves|men)$/iu;
 
 // What somebody says privately about their own nature.

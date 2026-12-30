@@ -808,6 +808,7 @@
   "own-nature.hunt-button": "Buscar un animal",
   "own-nature.feed-button": "Alimentarte de {name}",
   "own-nature.bolt-button": "Atrancar la puerta",
+  "own-nature.bolt-by-button": "Pedirle a {name} que te encierre",
   "own-nature.animal": "Forma animal",
   "own-nature.fed": "Sin hambre",
   "own-nature.hungry": "Con hambre",

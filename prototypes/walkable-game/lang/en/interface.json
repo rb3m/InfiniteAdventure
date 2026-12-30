@@ -808,6 +808,7 @@
   "own-nature.hunt-button": "Hunt for an animal",
   "own-nature.feed-button": "Feed on {name}",
   "own-nature.bolt-button": "Bolt yourself in",
+  "own-nature.bolt-by-button": "Have {name} bolt you in",
   "own-nature.animal": "Animal form",
   "own-nature.fed": "Fed",
   "own-nature.hungry": "Hungry",

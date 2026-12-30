@@ -373,6 +373,8 @@
  "where.from the west": "from the west",
  "where.to the north-west": "to the north-west",
  "where.from the north-west": "from the north-west",
+ "nature.goes-out": "{who} gets up all at once, says something about air, and is out of the door without a coat.",
+ "nature.comes-in": "The door opens, and {who} comes in barefoot, in torn clothes, and does not meet your eye.",
  "nature.stays": "{who} has something to see to at home and decides to stay behind.",
  "nature.owned": "{who} tells you that they are {what}.",
  "nature.promise": "You promise {who} to keep their secret.",

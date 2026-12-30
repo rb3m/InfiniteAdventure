@@ -373,6 +373,8 @@
  "where.from the west": "desde el oeste",
  "where.to the north-west": "al noroeste",
  "where.from the north-west": "desde el noroeste",
+ "nature.goes-out": "{who} se levanta de golpe, dice algo de tomar aire, y sale por la puerta sin abrigo.",
+ "nature.comes-in": "Se abre la puerta y entra {who}, sin zapatos y con la ropa rota, y no te mira a los ojos.",
  "nature.stays": "{who} tiene algo que atender en casa y decide quedarse.",
  "nature.owned": "{who} te cuenta que es {what}.",
  "nature.promise": "Le prometes a {who} guardar su secreto.",
