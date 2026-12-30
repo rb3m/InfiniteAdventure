@@ -1061,6 +1061,23 @@ is never told, and it is found out by watching and asking.
 - **People may gossip as they like** about such things, and be right or wrong. What is refused is anybody, the narrator above all, saying it of the one who is.
 - **A town may learn of it** by the player's words or their own eyes. What it does then goes by belief and by the dials: from awkward silence to torches.
 
+### What they ask of the player
+
+*Built 2026-12-30, after a trial with the real game master showed that they asked for things which then did nothing.* Only somebody whom the player has found out asks anything, in private, and it is never a duty. Agreeing takes plain words, and is
+written down as a promise. What comes of it is settled by code:
+
+| They ask | What the player does | What comes of it |
+| --- | --- | --- |
+| **To be locked in** | Bolts them into the shed at dusk, on each of the three nights | They stay in, whatever they say through the boards. Open too soon, and what comes out is not them. A night let go by is remembered |
+| **A cure** | Brings the strongest remedy there is | They are only somebody from then on |
+| **To know what they did** | Finds out and tells them | They breathe easier; or, if somebody came to harm, ask to be locked in |
+| **To teach somebody** | Takes three lessons on three nights | They offer to hand it on. **It is offered, by hand, and never befalls the player** |
+| **Another of their kind** | Brings word of one, from any land | They set out, and come back in ten days a friend |
+| **To watch over a place** | Keeps quiet, and brings word of trouble | Robbers keep away while they are about |
+| **Quiet, for a wrong they are settling, a family, or peace** | Says nothing for a week | A thing is given back, or a purse is found on a windowsill |
+
+A werewolf does not wait until the player looks away: they get up, go out without a coat, and come in barefoot with the light.
+
 ### Being one
 
 The player may be of any people, and may have a hidden nature, chosen at creation. It costs nothing and has its gift and its limit.

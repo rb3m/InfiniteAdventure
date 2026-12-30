@@ -1,7 +1,7 @@
 # Plan: peoples and hidden natures
 
 What is to be built is in [PRD-Walkable.md](../PRD-Walkable.md) §8b. This file says how, in what order, and how each part is proved.
-Written on 2026-12-29 against `44130b5`. **All five parts are built.** All paths are under `prototypes/walkable-game/`.
+Written on 2026-12-29 against `44130b5`. **All five parts are built,** and so is what those found out ask of the player (§8b, `src/asks.mjs`), which came of a first trial with the real game master on 2026-12-29: 18 calls, about 15 s each, none refused and no secret told. All paths are under `prototypes/walkable-game/`.
 
 ## Rules for every part
 
