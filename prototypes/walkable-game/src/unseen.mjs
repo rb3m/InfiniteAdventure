@@ -282,32 +282,34 @@ export function answerKind(g, body, words, rolls) {
 const isBodyNamed = (g, said, name) => isNamedIn(said, g.reads.fold(firstName(name)).toLowerCase());
 
 /**
- * What the player's words own up to: [{ object, sentence }], the first being what comes right after "I killed". A question owns up
+ * What the player's words own up to: [{ object, sentence, isPlain }]: what comes right after "I killed", and whether that names nobody. A question owns up
  * to nothing, nor does a clause with a "not" before the claim, nor what is only said to have been said by somebody.
  */
 function claimsIn(g, words) {
-  const { CONFESSES, NOT_CONFESSING, NO_VICTIM } = g.reads, said = g.reads.fold(words ?? "").toLowerCase();
+  const { CONFESSES, NOT_CONFESSING, NO_VICTIM, OTHER_DEED, PLAIN_REST, SAID_BY, VICTIM_ENDS } = g.reads, said = g.reads.fold(words ?? "").toLowerCase();
   return (said.match(/[^.!?;\n]+(?:[.!?;\n]["”»)]*)*/g) ?? []).flatMap((sentence) => {
     if (/[?]["”»)\s]*$|¿/.test(sentence)) return [];
     const m = CONFESSES.exec(sentence); if (!m) return [];
     const [, early, marks, own] = /^(.*?)([\s,:"“”«»]*)([^,:"“”«»]*)$/s.exec(sentence.slice(0, m.index));
     // Words quoted or reported belong to whoever is said to have spoken them.
     const lead = /[:"“«]/.test(marks) ? early.split(/[,:"“”«»]/).at(-1) : "";
-    const object = sentence.slice(m.index + m[0].length).split(/[,;:.!"“”«»]/)[0];
-    return NOT_CONFESSING.test(own) || NOT_CONFESSING.test(lead) || NO_VICTIM.test(object) ? [] : [{ object, sentence }];
+    const rest = sentence.slice(m.index + m[0].length), whole = rest.split(/[,;:.!"“”«»]/)[0], tail = /["”»](.*)$/s.exec(rest)?.[1] ?? "";
+    // "Ada's wolf" is not Ada, and whom it was done with, or for, is not whom it was done to.
+    const object = whole.split(VICTIM_ENDS)[0].replace(/\p{L}+['’]s\s.*/u, " ? ");
+    if ([own, lead].some((x) => NOT_CONFESSING.test(x)) || SAID_BY.test(tail) || NO_VICTIM.test(object) || OTHER_DEED.test(object)) return [];
+    return [{ object, sentence, isPlain: PLAIN_REST.test(object) }];
   });
 }
-
-const namesAnybody = (g, text) => Object.keys(g.S.people).some((n) => isBodyNamed(g, text, n));
 
 /** Which deaths those words own up to. `isAskedOf` says of which the player has been asked, for whoever only says "I did it". */
 function ownedUpTo(g, words, isAskedOf) {
   const left = g.S.bodies.filter((b) => b.confessed === undefined && !b.isTheirs), said = g.reads.fold(words ?? "").toLowerCase();
   const first = (text) => left.map((b) => ({ b, at: text.search(new RegExp(`(?<![\\p{L}])${g.reads.fold(firstName(b.about)).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u")) })).filter((x) => x.at >= 0 && isBodyNamed(g, text, x.b.about)).sort((a, b) => a.at - b.at)[0]?.b;
-  const claims = claimsIn(g, words), named = claims.map(({ object, sentence }) => first(object) ?? (namesAnybody(g, object) ? null : first(sentence))).filter(Boolean);
-  // Somebody named who is not among them, or did not die by the player's hand, is nobody's death to own up to.
-  if (named.length || !claims.length || claims.some(({ object }) => namesAnybody(g, object))) return named;
-  return [left.find(isAskedOf) ?? first(said)].filter(Boolean);
+  const claims = claimsIn(g, words), named = claims.map(({ object, sentence, isPlain }) => first(object) ?? (isPlain ? first(sentence) : null)).filter(Boolean);
+  // Only "I did it" can mean the one being spoken of. A wolf, or somebody else by name, is not that one.
+  if (named.length || !claims.length || !claims.every((c) => c.isPlain)) return named;
+  // Whoever was spoken of just before comes first, then whoever the player has been asked about.
+  return [first(said.slice(0, said.indexOf(claims[0].sentence))) ?? left.find(isAskedOf) ?? first(said)].filter(Boolean);
 }
 
 /** From then on it is known like a killing that somebody saw, and goes about from here. What suspicion had cost is part of it. */
@@ -433,7 +435,7 @@ export function unlistedAnswer(g, s, words, list) {
   const said = g.reads.fold(words).toLowerCase();
   const named = (t) => isNamedIn(said, g.reads.fold(firstName(t.by)).toLowerCase());
   // Whatever else the player does while somebody waits for an answer is no answer: walking off twice is. Nor is a greeting.
-  const isAnswer = g.reads.ACCOUNTS.test(said) || g.reads.ALIBI_REFUSAL.test(said) || g.reads.SAYS_WHERE.test(said);
+  const told = said.replace(/[^.!?;]*[?]/g, " "), isAnswer = g.reads.ACCOUNTS.test(told) || g.reads.ALIBI_REFUSAL.test(said) || g.reads.SAYS_WHERE.test(said);
   const isAlibi = (x) => x.cls === "alibi" && (isAnswer || answerKind(g, bodyOf(g, x.event), words, { guile: {} }) === "true");
   const t = replies.find((x) => named(x) && (x.cls !== "alibi" || isAlibi(x))) ?? replies.find(isAlibi) ?? (g.reads.TALKS.test(said) ? replies.find((x) => x.cls !== "alibi") : null);
   if (t) useQuestion(g, s, t, words, true, list);

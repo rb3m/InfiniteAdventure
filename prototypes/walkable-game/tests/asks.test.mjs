@@ -11,6 +11,7 @@ import { letOut, NATURES, tendNatures } from "../src/natures.mjs";
 import { presentAt, whereIs } from "../src/people.mjs";
 import { briefing, scene } from "../src/scene.mjs";
 import { view } from "../src/view.mjs";
+import { readingOf } from "../src/words.mjs";
 
 const DAY = 1440, seed = 23, d = draftOf({ begins: "town", archetypes: ["old-country"], dials: { violence: 5, magic: 8 }, delves: 0 }), made = combined(d.archetypes, seed), parts = finished(made, d, bareWorld(made, d, seed), null, null, seed), base = new Game(parts, seed), start = structuredClone(base.S), RID = /tell (r\d+)/;
 /** Somebody the player has found out, who wants `aim`. */
@@ -97,9 +98,11 @@ test("one promise is written down once, in whichever order the game master lists
 test("a no is no promise, a yes is one, and nothing else agreed in the same breath is lost", () => {
   const says = (aim, words, extra = []) => { const x = known(aim), { g, name } = x; meet(x, 12, aim === "lock" ? 15 : 21); const s = scene(g, words), text = briefing(g, s, g.weather(), null), id = RID.exec(text.slice(text.search(/If the player agrees in plain words/)))[1], p = s.people.find((i) => s.ids[i].name === name);
     applyAll(g, s, [...extra.map((what) => ({ do: "deal", id: p, what })), { do: "tell", id }], { words, isSpoken: true, isAsked: true }); return { x, isAgreed: Boolean(ask(x)?.agreed) }; };
-  for (const words of ["No. I refuse.", "No.", "I won't do it.", "Not a chance.", "\"No,\" I say."]) assert.equal(says("lock", words).isAgreed, false, words);
-  for (const words of ["Yes.", "I will, no problem.", "No, don't worry, I'll do it.", "You can count on me."]) assert.equal(says("lock", words).isAgreed, true, words);
-  assert.equal(says("peace", "No, I won't tell anybody.").isAgreed, true);
+  for (const words of ["No. I refuse.", "No.", "I won't do it.", "Not a chance.", "\"No,\" I say.", "I won't bolt you in.", "Of course not.", "Yes, I understand, but I won't lock you in the shed."]) assert.equal(says("lock", words).isAgreed, false, words);
+  for (const words of ["Yes.", "I will, no problem.", "No, don't worry, I'll do it.", "You can count on me.", "I refuse to leave you out here. I'll bolt you in.", "I won't let anybody hurt you."]) assert.equal(says("lock", words).isAgreed, true, words);
+  assert.equal(says("peace", "No, I won't tell anybody.").isAgreed, true); assert.equal(says("peace", "I won't keep your secret.").isAgreed, false);
+  const both = says("lock", "I'll bolt you in and repair the roof.", ["bolt you in and repair the roof"]).x.g.S.deals; assert.ok(both.some((d) => /roof/.test(d.what)) && both.some((d) => d.isAsk));
+  const { reads } = base; try { base.reads = { ...reads, ...readingOf("es") }; for (const [aim, words, isYes] of [["lock", "No te voy a encerrar.", false], ["lock", "No, sí te voy a encerrar.", true], ["lock", "No te encerraré.", false], ["lock", "Claro, cuenta conmigo.", true], ["lock", "Ni hablar.", false], ["peace", "No se lo diré a nadie.", true], ["lock", "No te preocupes, yo te encierro.", true]]) assert.equal(says(aim, words).isAgreed, isYes, words); } finally { base.reads = reads; }
   const { x } = says("lock", "I'll bolt you in, and I'll repair the roof.", ["bolt you in", "repair the roof"]); assert.deepEqual(x.g.S.deals.map((d) => d.what), ["repair the roof", "bolt them in before each full moon"]);
 });
 
@@ -140,4 +143,12 @@ test("a wolf harms whoever is at home, and nobody who is away", () => {
 test("whoever knows of the player and is there can bolt them in, by a button", async () => {
   const x = known("lock"), { g, name } = x; meet(x, 13, 20); g.S.ownNature = { id: "werewolf", known: { home: { [name]: { min: g.S.min, hasProof: true, isKept: true } } } };
   const [b] = view(g).ownNature.buttons; assert.deepEqual([b.how, b.no, b.label], ["bolt", undefined, "own-nature.bolt-by-button"]); await g.ownNature("bolt", g.numberOf(name)); assert.equal(g.S.ownNature.bolt.by, name);
+});
+
+test("nights spent far away are missed too, and daylight ends the wolf even before whoever sat up at the door", async () => {
+  const x = known("lock"), { g, name } = x; meet(x, 12, 15); agree(x); meet(x, 13, 20); await g.ownNature("bolt-in", g.numberOf(name)); while (g.S.min < 14 * DAY + 360) { g.S.coming = null; advance(g, 30, false, true); }
+  g.S.min = 16 * DAY + 600; g.S.coming = g.S.foe = null; advance(g, 30, false, true); assert.deepEqual(ask(x).nights, { 13: "kept", 14: "missed", 15: "missed" }); assert.equal(g.S.deals.find((y) => y.isAsk).done, undefined);
+  const y = known("lock"), was = y.g.wonders; meet(y, 13, 20); y.g.S.people[y.name].post = null; y.g.arrive({ at: y.g.ground.settle(y.door) }, 0); const told = [];
+  try { y.g.wonders = { ...was, violence: 0 }; while (y.g.S.min < 14 * DAY + 420) { y.g.S.coming = y.g.S.foe = null; advance(y.g, 30, false, true); told.push(...y.g.asides.splice(0)); if (y.g.S.min === 14 * DAY) assert.equal(y.g.S.night[y.name].isAnimal, true); } } finally { y.g.wonders = was; }
+  assert.equal(y.g.S.night[y.name].isAnimal, false); assert.ok(whereIs(y.g, y.name)); assert.ok(!told.some((t) => t.includes(y.name) && /animal|wolf/.test(t)));
 });

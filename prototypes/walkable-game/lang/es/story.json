@@ -375,6 +375,7 @@
  "where.from the north-west": "desde el noroeste",
  "nature.goes-out": "{who} se levanta de golpe, dice algo de tomar aire, y sale por la puerta sin abrigo.",
  "nature.comes-in": "Se abre la puerta y entra {who}, sin zapatos y con la ropa rota, y no te mira a los ojos.",
+ "nature.slinks-off": "Empieza a clarear. El animal levanta la cabeza, da vuelta trotando a la esquina de la casa, y ya no está.",
  "nature.stays": "{who} tiene algo que atender en casa y decide quedarse.",
  "nature.owned": "{who} te cuenta que es {what}.",
  "nature.promise": "Le prometes a {who} guardar su secreto.",

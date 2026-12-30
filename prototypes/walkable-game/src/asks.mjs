@@ -63,7 +63,7 @@ export function askTold(g, t, isAsked, words = "") {
   const { night, aim, id } = one, { S } = g, ask = night.ask ??= {}, who = t.name, them = S.people[who], tell = (key, more = {}) => g.receipts.push(g.say(key, { who, ...more }));
   if (t.cls === "ask-yes") {
     if (ask.agreed || ask.done) return;
-    if (refuses(g, words)) return "the player has not agreed to it";
+    if (refuses(g, aim, words)) return "the player has not agreed to it";
     ask.agreed = S.min; g.note("done", g.say("asks.agreed", { who }));
     // Whoever only asks for silence is asking for a promise like any other of its kind.
     if (aim in QUIET && night.promise == null && !night.spoken) night.promise = S.min;
@@ -94,8 +94,18 @@ function finish(g, who, night) { night.ask.done = g.S.min; for (const d of g.S.d
 /** The strongest there is, and no sham. */
 const isCure = (g, kind) => { const r = remedyOf(g, kind); return Boolean(r && !r.isSham && r.strength >= 3); };
 /** Whether the player's words are a plain no. "No, I won't tell anybody" is a yes to whoever asks for silence. */
-const refuses = (g, words) => g.reads.REFUSES.test(words) || (words.split(/[.,;:!?"“”«»¡¿]+/).some((x) => g.reads.BARE_NO.test(x)) && !g.reads.AGREES.test(words) && !g.reads.NATURE_PROMISE.test(words));
-const isSameAsk = (g, aim, what) => g.reads.ASKED[aim in QUIET ? "quiet" : aim].test(g.reads.fold(what));
+function refuses(g, aim, words) {
+  const { REFUSES, BARE_NO, NEGATES, AGREES, KEEPS_QUIET, NATURE_PROMISE } = g.reads, isQuiet = aim in QUIET, clauses = words.replace(/[^.!?;]*[?]/g, " ").split(/[.,;:!"“”«»¡¿]+/);
+  // Whatever was said last holds: "No, don't worry, I'll do it."
+  return clauses.map((x) => {
+    if (isQuiet && (KEEPS_QUIET.test(x) || (NATURE_PROMISE.test(x) && !NEGATES.test(x)))) return false;
+    if (REFUSES.test(x) || BARE_NO.test(x) || (NEGATES.test(x) && askedIn(g, aim).test(x))) return true;
+    return AGREES.test(x) ? false : null;
+  }).filter((x) => x !== null).at(-1) ?? false;
+}
+const askedIn = (g, aim) => g.reads.ASKED[aim in QUIET ? "quiet" : aim];
+/** A deal that is about that and nothing more: with anything else in it, it is kept whole. */
+const isSameAsk = (g, aim, what) => { const said = g.reads.fold(what); return askedIn(g, aim).test(said) && !g.reads.ALSO.test(said); };
 /** Whether this has just been promised, as what they asked, so that it need not be written down twice. */
 export const isJustAgreed = (g, name, what) => { const one = asker(g, name); return Boolean(one) && one.night.ask?.agreed === g.S.min && isSameAsk(g, one.aim, what); };
 /** Something has been given to somebody: if it is what they have been looking for, it is over. */
@@ -159,14 +169,18 @@ export function tendAsk(g, name) {
   }
   if (!ask?.agreed) return;
   if (aim === "lock") {
-    if (night.isAnimal && night.start > ask.agreed && !ask.nights?.[Math.floor(night.start / DAY)]) {
-      mark(ask, night.start, "missed");
+    const miss = (start) => {
+      if (start <= ask.agreed || ask.nights?.[Math.floor(start / DAY)]) return;
+      mark(ask, start, "missed");
       // It is held against the player once for each full moon.
-      if (!(ask.missed > night.start - 5 * DAY)) them.feel = Math.max(-3, (them.feel ?? 0) - 1);
-      ask.missed = night.start;
-    }
+      if (!(ask.missed > start - 5 * DAY)) them.feel = Math.max(-3, (them.feel ?? 0) - 1);
+      ask.missed = start;
+    };
+    if (night.isAnimal) miss(night.start);
     // The promise was for all the nights there were left of it, and is settled only when the last is over.
     const nights = lastMoon(S.min).filter((day) => day * DAY + CHANGE > ask.agreed);
+    // Whoever was far away then was not there either.
+    for (const day of nights) miss(day * DAY + CHANGE);
     if (nights.length && nights.every((day) => ask.nights?.[day] === "kept")) for (const d of S.deals) if (d.with === name && d.isAsk) d.done ??= S.min;
   }
   if (aim in QUIET && !ask.done && !night.spoken && S.min - ask.agreed >= WEEK) {

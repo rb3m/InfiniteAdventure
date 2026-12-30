@@ -375,6 +375,7 @@
  "where.from the north-west": "from the north-west",
  "nature.goes-out": "{who} gets up all at once, says something about air, and is out of the door without a coat.",
  "nature.comes-in": "The door opens, and {who} comes in barefoot, in torn clothes, and does not meet your eye.",
+ "nature.slinks-off": "It is getting light. The animal lifts its head, trots off round the corner of the house, and is gone.",
  "nature.stays": "{who} has something to see to at home and decides to stay behind.",
  "nature.owned": "{who} tells you that they are {what}.",
  "nature.promise": "You promise {who} to keep their secret.",

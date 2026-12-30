@@ -245,7 +245,9 @@ export function tendNatures(g) {
       const isMoon = r.turns === "full-moon", hours = nightHours(g.worldSeed, `${g.bound}/${night.town}`, r.turns, S.min);
       const ahead = nightHours(g.worldSeed, `${g.bound}/${night.town}`, r.turns, S.min + 180);
       if (S.isPlaying && isAlong(S, name) && ahead.isDue && !S.trek && S.foe?.who !== name) { part(g, name); g.asides.push(g.say("nature.stays", { who: name })); }
-      if (night.isAnimal && S.min >= night.end && S.foe?.who !== night.beast && S.coming?.who !== night.beast && canChange(g, name, whereIs(g, night.beast), isMoon && isInHome(g, name))) {
+      if (night.isAnimal && S.min >= night.end && S.foe?.who !== night.beast && S.coming?.who !== night.beast && canChange(g, name, whereIs(g, night.beast), isMoon)) {
+        // By day there is no wolf, even for whoever has sat up at the door to see.
+        if (S.isPlaying && isMoon && isSeenAt(g, night.beast, S.node)) g.asides.push(g.say("nature.slinks-off"));
         night.isAnimal = false;
         if (S.isPlaying && isMoon && S.node.room === hall(g, one.home).room) g.asides.push(g.say("nature.comes-in", { who: name }));
         S.people[night.beast].post = null;
