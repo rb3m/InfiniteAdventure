@@ -31,6 +31,7 @@ import { taleLines } from "./tales.mjs";
 import { crossingHere, trekLines } from "./trek.mjs";
 import { passagesHere, termsOf } from "./zones.mjs";
 import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
+import { feelFor } from "./regard.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2, d1: 0, d2: -1, d3: -2 };
 const paces = (n) => Math.max(2, Math.round(n)), metres = (n) => `${paces(n)} m`;
@@ -283,7 +284,8 @@ function personLines(g, s, id, faction) {
   if (past.length) lines.push(`REMEMBERS OF THE PLAYER, having been there: ${past.join(" | ")}`);
   for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}${d.done === undefined ? "" : ` (the player has done it, on ${when(d.done)}; they know only if they were told)`}`);
   for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
-  if (one.feel) lines.push(FEEL[one.feel]);
+  const feel = feelFor(g, p.name);
+  if (feel) lines.push(FEEL[feel]);
   lines.push(...bondLines(g, s, id, p.name));
   for (const e of newsFrom(g, p.name).slice(0, 2)) {
     const lie = lieAbout(g, p.name, e);

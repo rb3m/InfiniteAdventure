@@ -10,6 +10,7 @@ import { mettleOf } from "./fight.mjs";
 import { far } from "./ground.mjs";
 import { isNamedIn } from "./words.mjs";
 import { DAY, firstName, hourOf, knowsOf, presentAt, send, whereIs } from "./people.mjs";
+import { feelFor } from "./regard.mjs";
 
 export const NOTHING = 8, HATE = 0, LOVE = 16;
 /** From where on somebody would stand up for another, is in love if they are no kin, and cannot stand them. */
@@ -124,7 +125,7 @@ export function bondLines(g, s, id, name) {
     if (isInLove(g, name, to)) {
       if (one.hurt === 4) continue;
       const isBack = isInLove(g, to, name), isSeen = S.events.some((e) => e.kind === "courting" && e.heard !== null && [e.who, e.about].includes(name) && [e.who, e.about].includes(to)), { charm } = s.rolls;
-      s.keeps.push(`${id} loves ${to}${isBack ? ", who loves them too; nobody is to know, least of all their own families and sides" : ", who has not noticed, or looks elsewhere"}. It shows a little when ${to} is spoken of or near, and ${(charm.normal && ((S.people[name].feel ?? 0) > 0 || isSeen)) || charm.hard ? `they may own to it if it is drawn out of them gently, and nobody else hears (then tell ${s.put("r", { cls: "bond", by: name, ...saying(g, name, to) })})` : "they would deny it"}`);
+      s.keeps.push(`${id} loves ${to}${isBack ? ", who loves them too; nobody is to know, least of all their own families and sides" : ", who has not noticed, or looks elsewhere"}. It shows a little when ${to} is spoken of or near, and ${(charm.normal && (feelFor(g, name) > 0 || isSeen)) || charm.hard ? `they may own to it if it is drawn out of them gently, and nobody else hears (then tell ${s.put("r", { cls: "bond", by: name, ...saying(g, name, to) })})` : "they would deny it"}`);
       continue;
     }
     if (out.length >= 4 || !(kin || n >= 11 || n <= SOUR)) continue;
@@ -188,7 +189,7 @@ const violenceOf = (g) => (g.made?.draft ? g.made.draft.dials?.violence ?? 0 : 5
 const SOON = HOUR, COOLS = 5 * DAY, FIT = 2;
 /** Somebody who has a thing to settle with the player over a person dear to them, and has not come about it yet: { who, ask }, or null. */
 export function aggrieved(g, isAble) {
-  const { S } = g, t = S.bonds?.turned.find((x) => !x.came && S.min - x.min >= SOON && S.min - x.min < COOLS && (S.people[x.who].feel ?? 0) <= -2 && isAble(x.who)); if (!t) return null;
+  const { S } = g, t = S.bonds?.turned.find((x) => !x.came && S.min - x.min >= SOON && S.min - x.min < COOLS && feelFor(g, x.who) <= -2 && isAble(x.who)); if (!t) return null;
   const isFight = t.weight >= 3 && violenceOf(g) >= 3 && mettleOf(g, t.who) > 0 && S.wounds < FIT;
   return { turned: t, who: t.who, ask: { kind: isFight ? "vengeance" : "grievance", about: t.about, text: `because the player ${did(t)}. ${t.about} is ${relation(g, t.who, t.about)}` } };
 }

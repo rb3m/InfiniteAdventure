@@ -7,6 +7,7 @@ import { hasRoomFor } from "./fight.mjs";
 import { far } from "./ground.mjs";
 import { DAY, hourOf, presentAt, whereIs } from "./people.mjs";
 import { lessonSums } from "./skills.mjs";
+import { feelFor } from "./regard.mjs";
 
 const OPENS = 7, SHUTS = 22, AT_THE_DOOR = 6, WILL_NOT = -2;
 /**
@@ -60,7 +61,7 @@ export function limitIn(g, text) { const offer = offerIn(g, text), n = countIn(g
 // --- Shops ---
 
 const rulesFor = (g, name) => (g.person(name).wares ? (g.trade ? { sells: g.person(name).wares, buys: "(?!)", till: 0 } : null) : g.S.people[name].roams ? null : g.trade?.traders[g.person(name).role] ?? null);
-const feelOf = (g, name) => clamp(g.S.people[name].feel ?? 0, -3, 3);
+const feelOf = (g, name) => clamp(feelFor(g, name), -3, 3);
 
 /** Whether somebody is well, and at their own place of work. */
 export function isAtWork(g, name) {

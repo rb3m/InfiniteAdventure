@@ -7,6 +7,7 @@ import { isAlong } from "./party.mjs";
 import { DAY, hourOf, presentAt } from "./people.mjs";
 import { gain, isAtWork, pence } from "./trade.mjs";
 import { message } from "./words.mjs";
+import { feelFor } from "./regard.mjs";
 
 export const LEVELS = ["", "beginner", "able", "master"], OWN = 3, LESSONS = 3, LESSON = 120;
 /** What each level adds to a throw, and on how many different days a skill must have been used to reach it. */
@@ -92,7 +93,7 @@ function teaches(g, name) {
 const WHY_NOT = { cold: () => "does not care to teach the player", distrust: () => "will not teach that to somebody they hardly trust", others: () => "will not speak of that before others", enough: () => "has taught them enough for one day", hour: () => "will not start a lesson at this hour", place: (kind) => `can only teach it at the ${kind}`, friend: () => "would only teach a friend" };
 /** The lessons somebody here could give, on what terms, and why not now if so. A friend asks half, and somebody who trusts the player nothing. */
 export function lessonsFrom(g, name) {
-  const { S } = g, one = S.people[name], feel = one.feel ?? 0, hour = hourOf(S.min);
+  const { S } = g, one = S.people[name], feel = feelFor(g, name), hour = hourOf(S.min);
   if (!g.skills || one.hurt >= 2 || S.foe || S.coming?.who === name) return [];
   return teaches(g, name).map((x) => {
     const own = S.lessons[x.name]?.who === name ? S.lessons[x.name] : null, isFree = feel >= TRUSTED || Boolean(own?.isFavour);
@@ -157,7 +158,7 @@ export function teachingLines(g, s, id, name) {
   for (const x of secrets(g)) {
     const who = adeptOf(g, x);
     if (has(g, x.name) || g.S.known.adepts.includes(x.name) || !who || g.S.people[who].hurt >= 4) continue;
-    const feel = g.S.people[name].feel ?? 0, tell = () => s.put("r", { cls: "adept", name: who, skill: x.name, by: name });
+    const feel = feelFor(g, name), tell = () => s.put("r", { cls: "adept", name: who, skill: x.name, by: name });
     // It is not brought up unasked, and never owned to in company.
     if (!new RegExp(`\\b(?:${x.words ?? x.name})`, "i").test(g.reads.fold(s.words ?? "")) || !g.reads.ASKS.test(g.reads.fold(s.words))) continue;
     if (who === name) keeps.push(`${id} is skilled in ${x.name}, and hides it. ${s.people.length > 1 ? `With others here, ${id} denies it` : feel >= TRUSTED ? `If the player asks about it when nobody else is by, ${id} owns up, and might teach them (tell ${tell()})` : `${id} denies it, whoever asks: they do not trust the player enough`}`);

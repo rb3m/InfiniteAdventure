@@ -12,6 +12,7 @@ import { castsOf, folkNear } from "./casts.mjs";
 import { isAlong } from "./party.mjs";
 import { isDark, isLate } from "./sky.mjs";
 import { DAY, firstName, hourOf, presentAt, send, setOut, spotOf, stopThere, whereIs } from "./people.mjs";
+import { feelFor } from "./regard.mjs";
 
 export const SLOT = 120, STEPS = 5, STAY = 150, SEARCHED = 6;
 export const PATIENCE = 3;
@@ -281,7 +282,7 @@ function robberFor(g) {
   if (!story.robbery || S.road?.now || !S.node.at || !isLate(S.min) || !isDark(g) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
-  const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && !p.beast && isAbout(g, p.name) && S.people[p.name].home && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && (S.people[p.name].feel ?? 0) <= 0 && mettleOf(g, p.name) > 0);
+  const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && !p.beast && isAbout(g, p.name) && S.people[p.name].home && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && feelFor(g, p.name) <= 0 && mettleOf(g, p.name) > 0);
   return fit.length ? rng.pick(fit).name : null;
 }
 

@@ -9,6 +9,7 @@ import { ADDS, hasTools } from "./skills.mjs";
 import { isHealing } from "./remedies.mjs";
 import { coinsIn, gain, isAtWork, isKept, pence, worth } from "./trade.mjs";
 import { message } from "./words.mjs";
+import { feelFor } from "./regard.mjs";
 
 /** How far beyond a sound piece of work a fine one is. Only somebody with the skill for it can do one. */
 const FINE = 8;
@@ -53,7 +54,7 @@ function works(g) {
 /** Somebody is fighting the player, or stands before them to say that they mean to. */
 export const isBeset = (g) => { const { foe, coming } = g.S; return Boolean(foe) || (coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast", "vengeance"].includes(coming.ask.kind) && presentAt(g, g.S.node).includes(coming.who)); };
 /** Whoever the place belongs to may be there, and mind. */
-const minder = (g, r) => (r.at && g.S.node.room ? ownersOf(g, g.ground.building(g.S.node.room)).find((n) => presentAt(g, g.S.node).includes(n) && g.S.people[n].hurt < 2 && (g.S.people[n].feel ?? 0) < 0) ?? null : null);
+const minder = (g, r) => (r.at && g.S.node.room ? ownersOf(g, g.ground.building(g.S.node.room)).find((n) => presentAt(g, g.S.node).includes(n) && g.S.people[n].hurt < 2 && feelFor(g, n) < 0) ?? null : null);
 
 /** What the player could make where they stand: { work, lacking, tools, not }, where `not` is why it cannot be done now. */
 export function worksHere(g) {
@@ -67,7 +68,7 @@ export function worksHere(g) {
 
 /** What somebody here would make for the player, out of the player's own materials and with their own tools. */
 export function ordersFrom(g, name) {
-  const { S } = g, one = S.people[name], feel = one.feel ?? 0, hour = hourOf(S.min), craft = g.skills?.taught?.[g.person(name).role]?.name;
+  const { S } = g, feel = feelFor(g, name), hour = hourOf(S.min), craft = g.skills?.taught?.[g.person(name).role]?.name;
   if (!g.making || !g.trade || !craft || isBeset(g) || S.coming?.who === name || feel < 0 || hour < FROM || hour >= UNTIL || !isAtWork(g, name)) return [];
   return works(g).filter((w) => w.r.skill === craft).map((w) => {
     const { uses, lacking } = materials(g, { ...w, r: { ...w.r, tools: [] } }), price = Math.max(1, Math.round(worth(g, plainly(w.kind)) * w.n * FEE * (feel >= FRIEND ? 0.5 : 1)));
@@ -124,7 +125,7 @@ export function order(g, name, id, limit = Infinity) {
   if (S.coins < w.price) return "the player has not the money for it";
   S.coins -= w.price; S.purses[name] = (S.purses[name] ?? 0) + w.price;
   S.dealings.push({ who: name, min: S.min, text: w.isBetter ? `they worked on ${w.kind} for the player, for ${pence(g, w.price)}` : `they made ${plainly(w.kind)} for the player, out of the player's own materials, for ${pence(g, w.price)}` });
-  g.receipts.push(g.say("make.paid", { sum: pence(g, w.price) }), finishWork(g, w, (S.people[name].feel ?? 0) >= TRUSTED ? 1 : 0));
+  g.receipts.push(g.say("make.paid", { sum: pence(g, w.price) }), finishWork(g, w, feelFor(g, name) >= TRUSTED ? 1 : 0));
   S.people[name].post = { node: { ...S.node }, until: S.min + w.r.minutes + 5 };
   g.arrive(S.node, w.r.minutes);
   return null;

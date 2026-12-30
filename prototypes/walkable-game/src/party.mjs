@@ -14,6 +14,7 @@ import { far } from "./ground.mjs";
 import { DAY, firstName, hourOf, presentAt } from "./people.mjs";
 import { throwWithLevel, tradeOf } from "./skills.mjs";
 import { isKept, pence, rob } from "./trade.mjs";
+import { feelFor } from "./regard.mjs";
 
 const ANIMALS = JSON.parse(readFileSync(new URL("../data/animals.json", import.meta.url), "utf8"));
 export const MOST = 2, BEASTS = 1;
@@ -60,11 +61,12 @@ export function newParty(S) { S.along ??= []; S.tame ??= []; S.stocked ??= []; }
  * counts for most; how settled they are is theirs; and the dice are this turn's.
  */
 export function wouldCome(g, s, name) {
-  const { S } = g, one = S.people[name], p = g.person(name), side = g.factionOf(name), feel = one.feel ?? 0;
+  const { S } = g, one = S.people[name], p = g.person(name), side = g.factionOf(name);
   if (p.beast || isAlong(S, name)) return { why: "goes along already" };
   if (S.along.filter((c) => !c.isBeast).length >= MOST) return { why: "would not make a crowd: the player has two people along already" };
   if (one.hurt) return { why: "is in no state to go anywhere" };
   if (S.trek || S.foe || S.coming?.who === name || S.road?.now?.who === name && S.road.now.isHostile || (p.isDweller && p.isHostile) || p.wares || isMeeting(g, name)) return { why: "has other things in mind now" };
+  const feel = feelFor(g, name);
   if (feel < 0) return { why: "wants nothing to do with the player" };
   if (side && S.factions[side].feel < 0) return { why: `will not be seen with somebody ${side} have something against` };
   const rival = S.along.find((c) => { const theirs = g.factionOf(c.name); return side && theirs && (g.faction(side).enemy === theirs || g.faction(theirs).enemy === side); });
@@ -226,7 +228,7 @@ export function tendParty(g, before) {
     if (c.waits && S.min >= c.waits.until) { part(g, name, c.isBeast ? "part" : "left"); g.asides.push(g.say(c.isBeast ? "along.strayed" : "along.gave-up", { who: name })); continue; }
     if (c.isBeast) continue;
     wages(g, name);
-    const now = alongOf(S, name), n = upsetOf(S, now), limit = ENOUGH + Math.max(0, one.feel ?? 0);
+    const now = alongOf(S, name), n = upsetOf(S, now), limit = ENOUGH + Math.max(0, feelFor(g, name));
     // What bothers them is said at once, in a few words; more of it comes out when they are next talked to. Nobody leaves over a thing
     // before they have said so, and the player has had a while to answer: only a second one is the last straw there and then.
     const fresh = now.upset.filter((u) => !u.isSaid), said = now.upset.filter((u) => u.isSaid), isWarned = said.length > 0 && (fresh.length > 0 || S.min - Math.max(...said.map((u) => u.min)) >= HOUR);
@@ -266,7 +268,7 @@ const TEMPTING = 20, STEALS = 0.15;
 function nightThief(g) {
   const { S } = g, words = g.story.robbery?.who; if (!words || S.foe || (S.coins ?? 0) < TEMPTING) return;
   for (const c of mates(S)) {
-    if (c.isBeast || S.people[c.name].hurt || (S.people[c.name].feel ?? 0) > 1 || scrupleOf(g, c.name) !== 2 || !new RegExp(`\\b(?:${words})\\b`, "i").test(g.person(c.name).role)) continue;
+    if (c.isBeast || S.people[c.name].hurt || feelFor(g, c.name) > 1 || scrupleOf(g, c.name) !== 2 || !new RegExp(`\\b(?:${words})\\b`, "i").test(g.person(c.name).role)) continue;
     if (random(S.seed, "night thief", c.name, Math.floor(S.min / DAY))() >= STEALS) continue;
     const took = rob(g, c.name); part(g, c.name, "had"); S.people[c.name].post = null; S.people[c.name].feel = -1; if (S.people[c.name].roams) S.people[c.name].post = { node: { at: g.spot() }, until: S.min };
     g.note("done", g.say("along.robbed", { who: c.name })); g.asides.push(g.say("along.gone", { who: c.name, things: g.say.list(took.map((k) => g.named(k))) })); return;
