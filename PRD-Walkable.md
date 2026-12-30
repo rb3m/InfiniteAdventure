@@ -72,7 +72,7 @@ Confirmed with the Commander:
 | Who plays | **Several people, each with an account and stories of their own** (§4c). A world can be shared; a story never is, and nobody meets another player |
 | What other players leave behind | **Tales only.** Their greatest deeds are told of in the same world, and change nothing in it (§4c) |
 | Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *The peoples and their memory are built* |
-| Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Built for everybody but the player* |
+| Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Built* |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
 | Models | A Gemini API key may be used, as Familiar does |
@@ -292,7 +292,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
-| **13. Peoples and hidden natures** *(the first four of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
+| **13. Peoples and hidden natures** *(built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -941,7 +941,7 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ## 8b. Peoples, and hidden natures
 
-*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples, their memory, the player as one of them, and hidden natures in others. The player having one is not built. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
+*From the Commander's idea, talked over on 2026-12-29. All five parts are built. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
 enemies by habit, until they have to share a shelter.
 
 **Settled with the Commander:**
@@ -1065,7 +1065,14 @@ is never told, and it is found out by watching and asking.
 
 The player may be of any people, and may have a hidden nature, chosen at creation. It costs nothing and has its gift and its limit.
 
-**Being of a people is built (2026-12-29).** The choice is among the peoples of the world that was drawn, or of the shared world one joins, and is not asked where there are none. The player sees from the height of such a body. Their own people trade with them a little more kindly until there is something against them. **A hidden nature is not built.**
+**Being of a people is built (2026-12-29).** The choice is among the peoples of the world that was drawn, or of the shared world one joins, and is not asked where there are none. The player sees from the height of such a body. Their own people trade with them a little more kindly until there is something against them.
+
+**Having a hidden nature is built (2026-12-29).** The choice is offered in every world, since an offer made only where there are such people would give them away; in a world without them it is real for the player alone. As built:
+
+- **The animal** is nobody anybody knows: whoever sees it has not seen the player, so it is no alibi and no evidence. What was carried is out of reach until the change back, and never lost.
+- **The three nights** stop the clock with a warning shortly before nine, and are then settled by code. Safe is under the ground, more than 600 m from any house, or bolted in, which holds three times in four, and always if somebody who knows does the bolting. Whoever the wolf kills is found in the morning, and the player may be asked where they were.
+- **Hunger** wears the vampire down after three days and more after five, and no further. By night in the wild there is always an animal to be found.
+- **Whoever sees it, or is told, knows,** and word goes round as of anything else. A friend keeps it if asked. Somebody of the same nature may own up in turn.
 
 | | Can | Has to |
 | --- | --- | --- |

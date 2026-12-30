@@ -43,6 +43,7 @@ export function natureFaults(part) {
     ids.add(at);
     try { if (!line(r.words)) throw new Error(); WORD(r.words); } catch { out.push(`${at} needs a pattern for its words`); }
     if (!["en", "es"].every((l) => line(r?.[l]?.one) && line(r?.[l]?.many))) out.push(`${at} needs names in both languages`);
+    if (!["en", "es"].every((l) => ["name", "gift", "limit"].every((k) => line(r?.you?.[l]?.[k])))) out.push(`${at} needs the player’s name, gift and limit in both languages`);
     if (!Number.isFinite(r?.kits?.["*"]) || r.kits["*"] <= 0 || !Object.values(r.kits).every((w) => Number.isFinite(w) && w >= 0)) out.push(`${at} needs kit weights and a positive default`);
     if (!["nights", "full-moon", null].includes(r?.turns) || !Array.isArray(r.animals) || Boolean(r.animals.length) !== Boolean(r.turns) || !r.animals.every((a) => line(a?.kind) && line(a.en) && line(a.es) && [a.shape?.long, a.shape?.high, a.shape?.thick].every((n) => Number.isFinite(n) && n > 0) && /^#[0-9a-f]{6}$/i.test(a.shape.colour))) out.push(`${at} needs when it changes and the beasts it can become`);
     if (!Array.isArray(r?.aims) || !r.aims.length || new Set(r.aims.map((a) => a?.id)).size !== r.aims.length || !r.aims.every((a) => line(a?.id) && line(a.en) && line(a.asks) && ["town", "other", "wild", "home"].includes(a.goes))) out.push(`${at} needs different aims with a place to go and something to ask`);
@@ -396,10 +397,14 @@ export function natureLines(g, s, id, name) {
 
 export function ownNature(g, s, name, isAsked) {
   if (!isAsked || isSleeping(g, name) || !canOwnUp(g, s, name)) return "they have not been faced with it in private";
+  revealNature(g, name);
+}
+
+export function revealNature(g, name, isPrivateNature = false) {
   const { S } = g, r = recordOf(hiddenOf(g, name).id);
   (S.known.natures ??= []).push(name);
   if (!S.known.people.includes(name)) S.known.people.push(name);
-  g.note("told", g.say("nature.owned", { who: name, what: (r[g.say.code] ?? r.en).one }));
+  g.note("told", g.say("nature.owned", { who: name, what: (r[g.say.code] ?? r.en).one }), isPrivateNature);
 }
 
 export function shownNature(g, name) {

@@ -31,6 +31,7 @@ import { wideFaults } from "./src/trek.mjs";
 import { passageFaults } from "./src/zones.mjs";
 import { roadFaults } from "./src/road.mjs";
 import { lookFaults, mixFaults, worldOf } from "./src/kits.mjs";
+import { natureChoice, natureChoices } from "./src/own-nature.mjs";
 import { NATURES, natureFaults } from "./src/natures.mjs";
 import { PEOPLES, peopleFaults } from "./src/peoples.mjs";
 import { folkFaults } from "./src/casts.mjs";
@@ -47,7 +48,7 @@ import { languageFaults, LANGUAGES, message, TELLS } from "./src/words.mjs";
 // Everything the pages may load, by name. Nothing else on disk is served.
 const FILES = {
   "/walk": "walk.html", "/stories": "stories.html", "/eye/stories.js": "eye/stories.js", "/door": "door.html", "/eye/door.js": "eye/door.js", "/house": "house.html", "/eye/house.js": "eye/house.js", "/eye/desk.js": "eye/desk.js",
-  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag", "hull", "delves", "traps", "heights"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
+  ...Object.fromEntries(["main", "land", "houses", "rooms", "people", "beasts", "nature", "weather", "random", "shapes", "stones", "things", "bag", "hull", "delves", "traps", "heights", "own-nature"].map((n) => [`/eye/${n}.js`, `eye/${n}.js`])),
   ...Object.fromEntries(["languages.json", "words.js", "page.js", ...Object.keys(LANGUAGES).flatMap((code) => ["interface.json", "story.json", "grammar.js"].map((f) => `${code}/${f}`))].map((f) => [`/lang/${f}`, `lang/${f}`])),
   ...Object.fromEntries(["three.module", "three.core"].map((n) => [`/lib/${n}.js`, `../mallard-walk/vendor/${n}.js`])),
   ...Object.fromEntries(["build", "materials"].map((n) => [`/lib/${n}.js`, `../mallard-walk/src/${n}.js`])),
@@ -67,6 +68,7 @@ export function worldFaults(parts) {
   const isObject = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x), shapeless = ["recipe", "life", "story", "holding", "trade", "skills", "making", "wild", "folk", "look", "things"].filter((k) => !isObject(parts?.[k])).map((k) => `${k} is missing, or is not what it should be`);
   if (parts?.data !== undefined && !(isObject(parts.data) && [parts.data.people, parts.data.factions].every((l) => Array.isArray(l) && l.every((x) => isObject(x) && typeof x.name === "string")))) shapeless.push("data needs a list of people and a list of factions, each with a name; either list may be empty");
   if (parts?.peoples !== undefined && (!isObject(parts.peoples) || !Object.hasOwn(parts.peoples, "dial"))) shapeless.push("peoples needs a dial and a list of the peoples in this world");
+  if (parts?.life?.player?.nature != null && !natureChoice(parts.life.player.nature)) shapeless.push("the player needs a known nature and, where it changes, a known animal");
   if (shapeless.length) return shapeless;
   // Whatever else is out of shape is still said, and not thrown at whoever asked.
   try { return [...lookFaults(parts), ...storyFaults(parts.story, parts), ...sortFaults(parts.things), ...holdingFaults(parts.holding, (kind) => entryFor(parts.things, kind)), ...tradeFaults(parts.trade, { ...parts, thingName: parts.data?.factions?.find((f) => f?.goal === "find")?.target }, (kind) => entryFor(parts.things, kind)), ...skillFaults(parts.skills, parts, (kind) => entryFor(parts.things, kind)), ...passageFaults(parts.passage, parts), ...wideFaults(parts, (kind) => entryFor(parts.things, kind)), ...makingFaults(parts.making, parts, (kind) => entryFor(parts.things, kind)), ...wildFaults(parts.wild), ...folkFaults(parts.folk), ...peopleFaults(PEOPLES), ...peopleFaults(parts.peoples), ...natureFaults(NATURES), ...natureFaults(parts.natures), ...roadFaults(parts.road, (kind) => entryFor(parts.things, kind)), ...languageFaults(parts.language)]; } catch (error) { return [`something in the world is not what it should be: ${error.message}`]; }
@@ -281,7 +283,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       return json(await Promise.all(mine.map(async ({ owner, world: place, isQuiet, ...one }) => { const s = { ...one, ...(place ? { isQuiet } : {}) }; return (s.id === now ? { ...(await tableOf(person, s.id)).about(), ...s, last: undefined, isOpen: true } : { ...s, isOpen: false }); })));
     }
     if (name === "/worlds.json") return json(await Promise.all((await stories.allWorlds()).filter((w) => w.isShared || w.maker === person.id).map((w) => shownWorld(person, w))));
-    if (name === "/create.json") { const bench = await benchOf(person); return json({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(bench), isMaking: bench.isMaking, tells: Object.fromEntries(TELLS.map((code) => [code, LANGUAGES[code]])) }); }
+    if (name === "/create.json") { const bench = await benchOf(person); return json({ archetypes: ARCHETYPES, natures: natureChoices(), dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(bench), isMaking: bench.isMaking, tells: Object.fromEntries(TELLS.map((code) => [code, LANGUAGES[code]])) }); }
     if (name === "/telemetry") { if (!person.isFirst || !telemetry.now) throw new Fault(404, "no.thing"); return json(telemetry.snapshot()); }
 
     const hex = /^\/land\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name), far = /^\/far\/(-?\d{1,5}),(-?\d{1,5})$/.exec(name), face = /^\/portrait\/(\d{1,8})(-hurt)?$/.exec(name);

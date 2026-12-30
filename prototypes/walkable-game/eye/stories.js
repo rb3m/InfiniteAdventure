@@ -79,6 +79,29 @@ function peopleChoice() {
     })))];
 }
 
+function natureChoice() {
+  const list = known.natures, chosen = list.find((n) => n.id === draft.you.nature?.id);
+  const select = el("select"), animal = el("label", { className: "animal" }, el("span", { textContent: t("forge.your-animal") }), select);
+  const showAnimals = (n) => {
+    animal.hidden = !n?.animals;
+    select.replaceChildren(...(n?.animals ?? []).map((a) => el("option", { value: a.kind, textContent: named(a) })));
+    if (n?.animals) select.value = draft.you.nature.animal;
+  };
+  select.addEventListener("change", () => { draft.you.nature.animal = select.value; keep(); });
+  showAnimals(chosen);
+  const options = [{ id: "", name: t("forge.no-nature") }, ...list.map((n) => ({ ...n, ...named(n) }))];
+  return el("fieldset", {}, el("legend", { textContent: t("forge.your-nature") }), el("div", { className: "folk" },
+    ...options.flatMap((n) => {
+      const input = el("input", { type: "radio", name: "nature", checked: n.id === (chosen?.id ?? "") });
+      input.addEventListener("change", () => {
+        if (!n.id) delete draft.you.nature;
+        else draft.you.nature = { id: n.id, ...(n.animals ? { animal: n.animals[0].kind } : {}) };
+        showAnimals(n); keep();
+      });
+      return [el("label", {}, input, el("b", { textContent: n.name }), n.gift && el("small", { textContent: `${n.gift} ${n.limit}` })), ...(n.animals ? [animal] : [])];
+    })));
+}
+
 const STEPS = [
   () => [...head("forge.idea", "forge.idea-how"), el("div", { className: "cards" }, ...known.archetypes.map((a) => {
     const i = el("input", { type: "checkbox", checked: draft.archetypes.includes(a.id) }), n = draft.archetypes.indexOf(a.id);
@@ -92,7 +115,7 @@ const STEPS = [
     const again = line(() => "", (v) => { draft.wanted = v; }, "forge.again-hint"), press = (words, isPlain, className = "") => { const b = el("button", { type: "button", className, textContent: t(words) }); b.addEventListener("click", () => { if (made && !isPlain && draft.wanted?.trim()) draft.changes = [...(draft.changes ?? []), draft.wanted.trim()].slice(-6); draft.wanted = ""; keep(); draw(isPlain); }); return b; };
     return [...head("forge.world", "forge.world-how"), seen(), made ? field("forge.again-how", again) : null, el("div", { className: "row" }, press(made ? "forge.again" : "forge.draw", false, made ? "" : "main"), press("forge.draw-plain", true)), el("p", { className: "how", textContent: t("forge.plain-how") })];
   },
-  () => [...head("forge.you", "forge.you-how"), ...peopleChoice(), field("forge.name", line(() => draft.you.name, (v) => { draft.you.name = v; }, null, 40)), field("forge.who", line(() => draft.you.who, (v) => { draft.you.who = v; }, "forge.who-hint", 160)), field("forge.looks", line(() => draft.you.looks, (v) => { draft.you.looks = v; }, null, 160)), field("forge.want", line(() => draft.you.want, (v) => { draft.you.want = v; }, null, 160))],
+  () => [...head("forge.you", "forge.you-how"), ...peopleChoice(), natureChoice(), field("forge.name", line(() => draft.you.name, (v) => { draft.you.name = v; }, null, 40)), field("forge.who", line(() => draft.you.who, (v) => { draft.you.who = v; }, "forge.who-hint", 160)), field("forge.looks", line(() => draft.you.looks, (v) => { draft.you.looks = v; }, null, 160)), field("forge.want", line(() => draft.you.want, (v) => { draft.you.want = v; }, null, 160))],
   () => { const ties = el("input", { type: "checkbox", checked: draft.hasTies === true }); ties.addEventListener("change", () => { draft.hasTies = ties.checked; keep(); }); return [...head("forge.begins", "forge.points"), choice("begins", known.begins.map((b) => [b, `forge.${b}`]), draft.begins ?? "road", (v) => { draft.begins = v; }), el("label", {}, ties, ` ${t("forge.ties")}`)]; },
 ];
 const WORLD = 3, YOU = 4;

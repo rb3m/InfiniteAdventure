@@ -73,6 +73,7 @@ export function cross(g, to, { hours }) {
   // The purse is of whatever sort people carry here. What is in it counts the same.
   if (purse && g.story.money) g.S.carried = g.S.carried.map((x) => (x === purse ? g.story.money : x));
   unpack(g);
+  if (g.S.ownNature?.metHere) delete g.S.ownNature.metHere;
 }
 
 /** Once in a while something happens on the way, by the dial. It is told in a line, and never costs a life. */

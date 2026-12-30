@@ -1,5 +1,6 @@
 // The world through the player's eyes. The server owns what is true; this page shows it, and says where
 // the player walks, what they touch and what they say.
+import { natureButtons, natureSheet } from "./own-nature.js";
 import { isLive, isOn } from "./traps.js";
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
@@ -27,6 +28,7 @@ Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 800); camera.rotation.order = "YXZ";
 const out = new THREE.Scene(), indoors = new THREE.Scene(); indoors.background = new THREE.Color("#0b0a08");
+const nightSight = [out, indoors].map((scene) => { const fill = new THREE.AmbientLight("#c7d8f3", 0); scene.add(fill); return fill; });
 const region = await get("/words"), [look, known] = await Promise.all(["/look.json", "/things.json"].map((path) => get(`${path}?story=${region.tale}`)));
 /** What the player says is in the language of the story, whatever the page is in; and things are called what the story calls them. */
 /** Every request says which story this page shows, so that it never acts in another that was opened since. */
@@ -116,6 +118,7 @@ function apply(s) {
   const drawn = (r) => JSON.stringify({ ...r, base: null, furniture: r.furniture.map(({ look: _, box, ...f }) => ({ ...f, isUp: box?.state === "open" })) });
   const isNewRoom = s.room?.id !== state?.room?.id || (s.room && (drawn(s.room) !== drawn(state.room) || s.clock.dark !== state.clock.dark || s.clock.isLamplit !== state.clock.isLamplit));
   state = s;
+  $("#view").classList.toggle("is-sun-weak", Boolean(s.ownNature?.isSunWeak));
   const hour = Number(s.clock.time.slice(0, 2)) + Number(s.clock.time.slice(3)) / 60, words = `${s.weather.sky} ${s.weather.feel}`, now = `${Math.round(hour * 4)}/${words}` + (s.moon ? `/${s.moon.phase}/${s.clock.dark}` : "");
   if (now !== sky) { sky = now; weather.ever = region.sun; weather.closed = region.closed && !region.closed.isAfloat && look.closed; nature.ceiling = region.closed?.ceiling; weather.set(hour, words, s.moon); land.surface("pane").emissiveIntensity = weather.isDark ? 1.1 : 0; land.surface("lamp").emissiveIntensity = weather.closed ? (weather.isDark ? 0.9 : 2.6) : weather.isDark ? 2.4 : 0.15; land.surface("daylight").color.copy(out.fog.color).multiplyScalar(weather.isDark ? 0.5 : 1.25); light(); }
   if (isNewRoom) { if (s.room) room.build(s.room, s.clock.dark, s.clock.isLamplit); else room.clear(); }
@@ -310,7 +313,8 @@ function fetchFace(url) {
   img.onerror = () => setTimeout(() => { if (face.dataset.url === url) fetchFace(url); }, 12000);
   img.src = own(url);
 }
-function showBusy() { renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #card .acts button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
+function showBusy() {
+  natureButtons($("#own-nature"), state?.ownNature, t, (body) => act("/nature", body), isBusy); renderChest(); for (const b of document.querySelectorAll("#menu [data-wait], #talk form button, #foe button, #card .acts button, #side .wait")) b.disabled = isBusy; $("[data-do=undo]").disabled = isBusy || !state?.canUndo; $("textarea").readOnly = isBusy; }
 
 /** The side panel: always there on a wide window, and called up by a key on a narrow one. */
 const PAGES = { KeyJ: "journal", KeyT: "story", KeyI: "belongings", KeyG: "factions" }, side = $("#side"), book = $("#side > div");
@@ -453,8 +457,9 @@ const strikeFoe = () => { if (state.foe) speak(speech(state.held ? "say.strike-w
 // --- Who the player is ---
 
 function peopleOnSheet() {
-  const p = state.playerPeople; if (!p) return [];
-  return [el("p", "note", t("you.people", { people: (p[t.code] ?? p.en).many })),
+  const nature = natureSheet(state.ownNature, t, (line) => el("p", "note", line));
+  const p = state.playerPeople; if (!p) return nature;
+  return [...nature,el("p", "note", t("you.people", { people: (p[t.code] ?? p.en).many })),
     ...[p.gift, p.limit].filter(Boolean).map((effect) => el("p", "note", effect[t.code] ?? effect.en))];
 }
 
@@ -723,7 +728,7 @@ function showCompass() {
   marksOf.forEach((e, i) => { const off = ((i * 45 - h + 540) % 360) - 180, gap = Math.abs(off); e.style.transform = `translateX(calc(${(off * 1.35).toFixed(1)}px - 50%))`; e.style.opacity = Math.max(0, 1 - gap / 95).toFixed(2); e.className = gap <= 22.5 ? "ahead" : ""; });
 }
 /** The floor under a spot: the land out of doors, and level inside. */
-const eyeHeight = () => EYE * (state?.playerPeople?.tall ?? 1);
+const eyeHeight = () => state?.ownNature?.eye ?? EYE * (state?.playerPeople?.tall ?? 1);
 const floor = (x, z) => (state.room ? 0 : land.height(x, z));
 const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
@@ -776,7 +781,7 @@ function move(dt) {
   const has = (...c) => c.some((k) => keys.has(k)), ahead = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown"), aside = has("KeyD") - has("KeyA");
   me.yaw += (has("ArrowLeft") - has("ArrowRight")) * dt * 1.9;
   if (!ahead && !aside) return;
-  const go = ((has("ShiftLeft", "ShiftRight") && !state.room ? RUN : state.room ? 2.2 : WALK) * dt * uphill(ahead, aside)) / Math.hypot(ahead, aside), dx = (-Math.sin(me.yaw) * ahead + Math.cos(me.yaw) * aside) * go, dz = (-Math.cos(me.yaw) * ahead - Math.sin(me.yaw) * aside) * go;
+  const go = ((has("ShiftLeft", "ShiftRight") && !state.room ? RUN : state.room ? 2.2 : WALK) * (state.room ? 1 : state.ownNature?.pace ?? 1) * dt * uphill(ahead, aside)) / Math.hypot(ahead, aside), dx = (-Math.sin(me.yaw) * ahead + Math.cos(me.yaw) * aside) * go, dz = (-Math.cos(me.yaw) * ahead - Math.sin(me.yaw) * aside) * go;
   const may = (x, z) => (!leash || Math.hypot(x - leash[0], z - leash[1]) < LEASH) && (isFree(x, z) || !isFree(me.x, me.z));
   if (may(me.x + dx, me.z)) me.x += dx;
   if (may(me.x, me.z + dz)) me.z += dz;
@@ -821,6 +826,7 @@ addEventListener("keydown", (e) => {
   if (e.target.closest?.("button, summary, select")) return;
   if (e.code === "Enter") { e.preventDefault(); return type(); }
   if (isAsked() && (e.code === "KeyY" || e.code === "KeyN")) { e.preventDefault(); return answerTrip(e.code === "KeyY"); }
+  if (e.code === "KeyN" && !e.repeat) { const change = state.ownNature?.buttons.find((b) => b.how === "change"); if (change) { e.preventDefault(); if (change.no) say(t(change.no)); else act("/nature", { how: "change" }); return; } }
   if (e.code === "KeyM") { e.preventDefault(); return openMap(); }
   if (e.code === "KeyE") { e.preventDefault(); if (!e.repeat && !isBusy) target?.run?.(); return; }
   if (e.code === "KeyB") { e.preventDefault(); if (!e.repeat && !isBusy) { const key = traderNear(); if (key) openShop(key); else say(t("no.nobody-sells")); } return; }
@@ -873,7 +879,8 @@ function frame(now) {
   const under = floor(me.x, me.z);
   camera.position.set(me.x, under + eyeHeight() + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDug = isIn && Boolean(state.room.dug), isDim = isIn ? state.room.floor === "c" || isDug || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
-  lantern[isIn ? 1 : 0].intensity = (isDim && state.hasLight) || (!isIn && look.closed?.isUnlit) ? (isDug ? 9 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].decay = isDug ? 0.85 : 1.5; lantern[1].distance = isDug ? (state.hasLight ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
+  nightSight[isIn ? 1 : 0].intensity = isDim && state.ownNature?.seesDark ? 1.45 : 0;
+  lantern[isIn ? 1 : 0].intensity = (isDim && (state.hasLight || state.ownNature?.seesDark)) || (!isIn && look.closed?.isUnlit) ? (isDug ? 9 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].decay = isDug ? 0.85 : 1.5; lantern[1].distance = isDug ? (state.hasLight || state.ownNature?.seesDark ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);
   else { weather.update(camera.position, time, dt); nature.update(me.x, me.z, land.hexes.values(), (x, z) => (lying.some((l) => Math.hypot(l.mesh.position.x - x, l.mesh.position.z - z) < 0.55) ? null : land.growth(x, z)), (x, z) => land.height(x, z)); land.water.normalMap.offset.set(time * 0.008, -time * 0.03); drift(time); campfire.flicker(time); }
   leadOn((isIn ? folk.in : folk.out).people); (isIn ? folk.in : folk.out).update(time, dt, camera.position);

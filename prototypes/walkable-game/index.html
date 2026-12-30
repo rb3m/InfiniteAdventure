@@ -1242,6 +1242,7 @@
   </dialog>
 
   <script type="module">
+    import { natureButtons, natureSheet } from "/eye/own-nature.js";
     import { clockWords } from "/lang/words.js";
     import { dress, load, offerLanguages, t, told } from "/lang/page.js";
     import { capital, namer } from "/lang/words.js";
@@ -1716,6 +1717,12 @@
 
         // Ways out
         el.waysRow.replaceChildren();
+        if (gameState.ownNature) {
+          const box = make("div", "own-nature");
+          box.style.cssText = "display:flex; flex-wrap:wrap; gap:.4rem; align-items:baseline";
+          natureButtons(box, gameState.ownNature, t, (body) => runMoveOrWait("/nature", body, true), busy);
+          el.waysRow.append(box);
+        }
         if (gameState.ways?.length) {
           for (const w of gameState.ways) {
             const btn = make("button", "way-btn");
@@ -2025,6 +2032,7 @@
         const sec = make("section", "ledger-section");
         sec.append(make("h2", "", t("flat.carried")));
         if (gameState.purse) sec.append(make("p", "", gameState.bank?.n ? t("flat.money-safe", { sum: gameState.purse.words, kept: gameState.bank.words, place: shown(gameState.bank.what) }) : t("flat.money", { sum: gameState.purse.words })));
+        sec.append(...natureSheet(gameState.ownNature, t, (line) => make("p", "", line)));
         const people = gameState.playerPeople;
         if (people) {
           sec.append(make("p", "", t("you.people", { people: (people[t.code] ?? people.en).many })));
@@ -2430,7 +2438,7 @@
         }
 
         // 8. Dusk wash when clock.dark (kept readable: flat wash BEFORE labels & player pin)
-        if (gameState.clock?.dark) {
+        if (gameState.clock?.dark && !gameState.ownNature?.seesDark) {
           ctx.fillStyle = "rgba(33, 44, 62, 0.25)";
           ctx.fillRect(0, 0, w, h);
         }
@@ -3315,6 +3323,14 @@
       let lastCompositionEndAt = null;
       el.input.addEventListener("compositionend", (ev) => {
         lastCompositionEndAt = ev.timeStamp;
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.code !== "KeyN" || ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.closest("input, textarea, select, [contenteditable], dialog")) return;
+        const change = gameState?.ownNature?.buttons.find((b) => b.how === "change");
+        if (!change) return;
+        ev.preventDefault();
+        if (change.no) showError(t(change.no)); else runMoveOrWait("/nature", { how: "change" }, true);
       });
 
       el.input.addEventListener("keydown", (ev) => {

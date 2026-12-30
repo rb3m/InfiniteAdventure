@@ -110,7 +110,7 @@ ${list("PLACES THEY KNOW", known.map.buildings.filter((b) => b.isNotable).map((b
 
 ${list("THEIR JOURNAL, oldest first", S.journal.slice(-LINES).map((j) => `${when(j)}: ${j.text}`))}
 
-${list("WHAT THEY WERE LAST TOLD, oldest first", S.story.filter((t) => !t.isAside).slice(-TOLD).map((t) => `${t.action ? `(they: ${t.action}) ` : ""}${t.telling.slice(0, LONG)}`))}
+${list("WHAT THEY WERE LAST TOLD, oldest first", S.story.filter((t) => !t.isAside && !(S.ownNature && t.isPrivateDeed)).slice(-TOLD).map((t) => `${t.action ? `(they: ${t.action}) ` : ""}${t.telling.slice(0, LONG)}`))}
 
 HOW THE GAME IS PLAYED: they walk on their own feet with W, A, S and D; E opens, takes and talks; F looks closer or searches; Enter lets them say or do anything in words; B trades; C makes things; J, T, I and G are the journal, the story, what they carry and the factions; M is the map; "Take back" undoes a turn.
 

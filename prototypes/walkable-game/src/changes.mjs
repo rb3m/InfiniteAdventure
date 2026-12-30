@@ -1,4 +1,5 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
+import { isAnimal, natureRefuses } from "./own-nature.mjs";
 import { isNightBeast, isSleeping, ownNature, shareWounds, speakOfNature } from "./natures.mjs";
 import { swayFeeling, wordOf } from "./bonds.mjs";
 import { isConcealed, uncover } from "./fame.mjs";
@@ -474,6 +475,7 @@ const RULES = {
     const isBare = c.with === "hands" || (!c.with && g.reads.UNARMED.test(words)), tool = c.with && !isBare ? s.ids[c.with] : null;
     if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
+    if (isAnimal(g)) { strike(g, s, t.name, null, {}); return; }
     trackBlow(g, s, t.name, (blow) =>
       strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), blows(g, s, t.name, blow)));
   },
@@ -604,7 +606,7 @@ const MOVES = ["go", "travel", "wait", "teach", "make", "craft", "trap", "climb"
 export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, words: said = "" } = {}) {
   const words = g.reads.fold(said), done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make, craft, trap or climb a turn" };
-  if (isAsked) {
+  if (isAsked && !isAnimal(g)) {
     confess(g, s, words, {
       sway: (f, by, who) => sway(g, f, by, yours(g, "killed", { who }), who), deed: (who) => doneBy(g, s, "killed", { who }, who), wordOf: (who, n) => wordOf(g, who, 4, "killed {who}", n),
     });
@@ -613,6 +615,8 @@ export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, 
   }
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become", "great"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
+    const no = natureRefuses(g, c, t, words);
+    if (no) return { reason: no === "no.own-nature-paws" ? "the animal cannot do that" : no === "no.own-nature-weak" ? "the player cannot strike under this sky" : "ordinary food does nothing for the player", no };
     const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, isAsked, words, opened, list });
     if (once.has("blow")) g.isBlowDone = true;
     if (reason) return { reason: `${JSON.stringify(c)}: ${reason}` };

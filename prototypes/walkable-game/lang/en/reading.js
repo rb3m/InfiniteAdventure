@@ -95,3 +95,17 @@ export const NATURE_TALK = /\b(?:rumou?rs?|gossip|stor(?:y|ies)|tales?|legends?|
 /** Somebody saying it of themselves, or of another without the name. */
 export const NATURE_OF = /\b(?:(?:i|he|she|they|it|you|that one|this one) (?:am|is|are|was|were)|(?:i|he|she|they|it|you)[’'](?:m|s|re)|turned into|became)\s+(?:[\p{L}’']+\s+){0,3}$/iu;
 export const NATURE_MANY = /(?:s|wolves|men)$/iu;
+
+// What somebody says privately about their own nature.
+export const OWN_NATURE = {
+  player: /\b(?:you(?: (?:are|were|turn|change)|['’]re)|your (?:secret|true form))\b/i,
+  owns: /\b(?:i am|i'm|i turn into|my secret is)\b/i,
+  keep: /\b(?:keep (?:it|this|my secret) (?:quiet|secret|between us)|don't tell (?:anyone|anybody)|tell no one)\b/i,
+  ask: /\b(?:ask|please|may i|can i|will you|could you|let me)\b/i,
+  feed: /\b(?:feed (?:on|from)|drink (?:your|their) blood|give (?:me|some) blood)\b/i,
+  bolt: /\b(?:bolt|lock|shut) me in\b/i,
+  remember: /\b(?:remember|what about) (?:my|the|our|that) secret\b/i,
+  denies: /\b(?:not|never|don't)\s+(?:a |an |want to |going to )?(?:eat|drink|a |an )|\bi(?: am|'m) not\b/i,
+  eat: /\b(?:i |to |let me )(?:eat|drink|sip|swallow|taste)\b/i,
+  hands: /\b(?:i (?:say|speak|tell|ask|talk|shout|eat|drink|buy|sell|read|write|take|pick up|carry|make|ride|unlock)|(?:open|pick) (?:the|a) (?:chest|box|lock))\b/i,
+};

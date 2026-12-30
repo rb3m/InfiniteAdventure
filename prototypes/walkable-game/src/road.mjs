@@ -1,6 +1,7 @@
 // Danger on the way. How often there is any follows from the violence the world was asked for, and there is always a stretch of
 // quiet after each. Whoever or whatever it is can be seen from some way off, standing there: the player may go up to them, go
 // round, or turn back. Most of them only want something. What a world has on its roads comes from its kits.
+import { seesDark } from "./own-nature.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { castsOf, IN_TOWN } from "./casts.mjs";
 import { squareUp } from "./fight.mjs";
@@ -73,7 +74,7 @@ export function lookAhead(g, was, before) {
 }
 
 function sightDistances(g) {
-  const seen = g.ground.closed ? SEEN.halls : SEEN[isDark(g) ? "dark" : "light"];
+  const seen = g.ground.closed ? SEEN.halls : SEEN[isDark(g) && !seesDark(g) ? "dark" : "light"];
   return can(g, "sees-far") ? [...new Set([...seen.map((d) => d * 1.5), ...seen])].sort((a, b) => b - a) : seen;
 }
 

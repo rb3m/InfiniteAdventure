@@ -27,6 +27,7 @@ const ACTIONS = (t) => ({
     const told = await t.game.turn(words, t.ask);
     return () => t.paint(told.people);
   },
+  "/nature": async ({ how, who }) => { await t.game.ownNature(how, who == null ? null : seller(who)); },
   "/walk": async (body) => { await t.game.walk(body); },
   "/stride": async (body) => { await t.game.stride(body); },
   "/take": async ({ kind }) => { await t.game.take(String(kind)); },

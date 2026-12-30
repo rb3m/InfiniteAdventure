@@ -1,4 +1,5 @@
 // What a people has heard of the player. The deed is kept once; what it means is worked out for whoever is asked.
+import { natureRegard } from "./own-nature.mjs";
 import { feelingOf, NOTHING } from "./bonds.mjs";
 import { DAY } from "./day.mjs";
 import { hasHeardDeed } from "./people.mjs";
@@ -64,7 +65,7 @@ export function weightFor(g, name, deeds = heardDeeds(g, name)) {
 export const CLEAR = 0, WARY = 1, SHUT = 2, TURNED = 3, HUNTED = 4;
 export const steps = ["clear", "wary", "shut", "turned", "hunted"];
 export const stepOf = (n) => n >= 15 ? HUNTED : n >= 10 ? TURNED : n >= 6 ? SHUT : n >= 3 ? WARY : CLEAR;
-export const standsAt = (g, name) => isFriend(g, name) ? CLEAR : stepOf(weightFor(g, name));
+export const standsAt = (g, name) => isFriend(g, name) ? CLEAR : Math.max(stepOf(weightFor(g, name)), natureRegard(g, name));
 
 // The old limits on trade, lessons, work and company already turn somebody down at -2.
 export function feelFor(g, name) {

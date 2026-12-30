@@ -47,6 +47,7 @@ export const extraArms = (g) => mates(g.S).reduce((n, c) => { const p = g.person
 /** What there are no more arms for, now that somebody is not there to help, is laid down where the player stands. */
 function layDown(g) {
   const { S } = g, down = [];
+  if (S.ownNature?.keepBulk) S.ownNature.keepBulk = Math.min(S.ownNature.keepBulk, armful(g).has);
   for (;;) { const { has, limit } = armful(g), kind = has > limit && S.carried.findLast((k) => isBulky(g.things, k)); if (!kind) break; S.carried.splice(S.carried.lastIndexOf(kind), 1); (S.loose[S.key] ??= []).push(kind); if (S.thing && kind === g.thingName) S.thing.holder = null; down.push(kind); }
   if (down.length) g.asides.push(g.say("along.laid", { things: g.say.list(down.map((k) => g.named(k))) }));
 }
@@ -239,7 +240,7 @@ export function tendParty(g, before) {
     if (n >= limit && isWarned && !S.trek && !S.foe && !now.waits) { leave(g, name, n); continue; }
     if (fresh.length) { amend(g, name, { upset: now.upset.map((u) => ({ ...u, isSaid: true })), objects: fresh.map((u) => u.words).join("; ") }); g.asides.push(g.say(`along.objects-${1 + (Math.floor(S.min / HOUR) % 3)}`, { who: name })); }
   }
-  if (before && S.min - before.min >= 6 * HOUR && !S.trek) nightThief(g);
+  if (before && S.min - before.min >= 6 * HOUR && !S.trek && !before.ownNature?.isAnimal && S.ownNature?.changed === before.ownNature?.changed) nightThief(g);
   layDown(g);
 }
 export const isWithYou = (S, c) => { const a = c.waits?.node, b = S.node; return !a || (a.room ? a.room === b.room : a.yard ? a.yard === b.yard : Boolean(b.at) && far(a.at, b.at) < 30); };

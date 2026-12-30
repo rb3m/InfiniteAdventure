@@ -2,6 +2,7 @@
 // things: which kits fit words of the player's own; the names, people and factions; and who the player has been. Code does all
 // the rest, checks every answer, asks again once, and then leaves out what is still wrong. With no game master at all there is
 // a world just the same, of plain folk with no quarrels.
+import { natureChoice } from "./own-nature.mjs";
 import { mentionsNature, naturesFor } from "./natures.mjs";
 import { readFileSync } from "node:fs";
 import { entryFor } from "../eye/shapes.js";
@@ -49,7 +50,7 @@ export function draftOf(asked = {}) {
     dials: Object.fromEntries(Object.keys(DIALS).map((k) => [k, Number.isInteger(dials[k]) && dials[k] >= 0 && dials[k] <= 10 ? dials[k] : MIDDLE])),
     isReal: typeof a.isReal === "boolean" ? a.isReal : null, isBelieved: typeof a.isBelieved === "boolean" ? a.isBelieved : null,
     hardness: typeof a.hardness === "string" && Object.hasOwn(HARDNESS, a.hardness) ? a.hardness : "standard", wishes: tidy(a.wishes, LONG.wishes), changes: (Array.isArray(a.changes) ? a.changes : []).map((c) => tidy(c, LONG.wish)).filter(Boolean).slice(-6),
-    you: { name: NAME.test(tidy(you.name, 40)) ? tidy(you.name, 40) : "", who: tidy(you.who, LONG.who), looks: tidy(you.looks, LONG.looks), want: tidy(you.want, LONG.want), ...(typeof you.people === "string" && you.people ? { people: you.people } : {}) },
+    you: { name: NAME.test(tidy(you.name, 40)) ? tidy(you.name, 40) : "", who: tidy(you.who, LONG.who), looks: tidy(you.looks, LONG.looks), want: tidy(you.want, LONG.want), ...(natureChoice(you.nature) ? { nature: natureChoice(you.nature) } : {}), ...(typeof you.people === "string" && you.people ? { people: you.people } : {}) },
     begins: BEGINS.includes(a.begins) ? a.begins : "road", hasTies: a.hasTies === true,
     /** Whether there are passages to other places, or this one is the whole world. */
     hasPassages: a.hasPassages !== false,
@@ -232,7 +233,9 @@ export function finished(made, d, bare, told, you, seed) {
   const lost = bareOf(factions.find((f) => f.goal === "find")?.target ?? ""), player = NAME.test(d.you.name) ? d.you.name : life.player.name;
   const peoples = settledPeoples(bare, told);
   const folk = people.map((p) => p.people === OWN_PEOPLE && !peoples?.list.some((x) => x.id === OWN_PEOPLE) ? withoutOwn(p) : p);
-  const { natures: _natureDial, ...draft } = d, { peoples: _dial, ...oldDraft } = draft, natures = Object.hasOwn(d, "natures") ? naturesFor(d) : undefined;
+  const { nature, ...madeYou } = d.you, { natures: _natureDial, ...draft } = d;
+  if (nature) draft.you = madeYou;
+  const { peoples: _dial, ...oldDraft } = draft, natures = Object.hasOwn(d, "natures") ? naturesFor(d) : undefined;
   // Somebody with the player's own name goes by another, wherever they are spoken of.
   const key = peoples?.list.length ? nameKey : (n) => n.toLowerCase(), taken = new Set(people.map((p) => key(p.name))), yours = folk.find((p) => key(p.name) === key(player)), record = peopleOf(peoples, yours?.people);
   const renamed = record ? peopleName(yours, record, `${seed}/player`, taken).name : null, spares = [1, 2, 3, 4, 5].map((n) => say(`self.spare-${n}`, { name: player }));
@@ -241,7 +244,7 @@ export function finished(made, d, bare, told, you, seed) {
     // There is only one of whatever is lost, so nobody comes upon another.
     ...parts, ...(natures ? { natures } : {}), ...(peoples?.list.length ? { peoples } : {}), recipe: { ...recipe, hidden: recipe.hidden.filter((h) => bareOf(h.kind) !== lost), region: { ...recipe.region, ...(recipe.region.closed ? {} : { delves: d.delves }), name: names.region ?? recipe.region.name, sentence: premise ?? recipe.region.sentence, creek: { ...recipe.region.creek, name: names.creek ?? recipe.region.creek.name }, beyond: beyond ?? recipe.region.beyond }, kinds: { ...kinds, town: name("town", names.town), farmland: name("farmland", names.farmland), forest: name("forest", names.woods), heath: name("heath", names.wild) } },
     story: { ...(d.dials.violence ? story : calm), title: names.title ?? story.title, called: you?.called ?? story.called, tone: toneOf(d), ease: HARDNESS[d.hardness], ...(greatFor(d, great, parts, seed, beyond ?? recipe.region.beyond) ? { great: greatFor(d, great, parts, seed, beyond ?? recipe.region.beyond) } : {}) },
-    life: { ...life, player: { name: player, who, looks: d.you.looks || undefined, carries: you?.carries ?? life.player.carries, ties: d.hasTies, begins: d.begins, ...(peopleOf(peoples, d.you.people) ? { people: d.you.people } : {}) } },
+    life: { ...life, player: { name: player, who, looks: d.you.looks || undefined, carries: you?.carries ?? life.player.carries, ties: d.hasTies, begins: d.begins, ...(peopleOf(peoples, d.you.people) ? { people: d.you.people } : {}), ...(nature ? { nature } : {}) } },
     trade: { ...trade, coin: { ...trade.coin, start: Math.round((trade.coin.start ?? 0) * (you?.money ?? 1)) } },
     ...journeys(made, d, parts, seed), ...(told?.below ? { below: told.below } : {}),
     data: { people: folk.map((p) => withPeople({ ...p, name: other(p.name) }, peoples)), factions: factions.map((f) => ({ ...f, members: f.members.map(other), target: f.goal === "oust" ? other(f.target) : f.target })) }, made: { ...made, seed, draft: peoples?.list.length ? draft : oldDraft },
@@ -288,7 +291,12 @@ export class Creation {
 
   /** The finished world, with who the player is and how they begin. */
   async finish(asked, { made, bare, told, seed, isAlone, draft: before }) {
-    const now = draftOf(asked), draft = { ...before, you: now.you, begins: now.begins, hasTies: now.hasTies, hardness: now.hardness }, shown = finished(made, draft, bare, told, null, seed);
+    if (asked?.you?.nature != null && !natureChoice(asked.you.nature)) throw new Fault(400, "no.player-nature");
+    const now = draftOf(asked), draft = { ...before, you: now.you, begins: now.begins, hasTies: now.hasTies, hardness: now.hardness };
+    if (draft.you.nature) for (const key of ["who", "looks", "want"]) {
+      draft.you[key] = (draft.you[key].match(/[^.!?]+[.!?]*/g) ?? []).filter((line) => !mentionsNature(line)).join("").trim();
+    }
+    const shown = finished(made, draft, bare, told, null, seed);
     if (asked?.you?.people != null && asked.you.people !== "" && !peopleOf(shown.peoples, draft.you.people)) throw new Fault(400, "no.player-people");
     const you = isAlone || !(draft.you.who || draft.hasTies) ? null : await this.#askFor("you", (complaints) => youPrompt(draft, shown, shown.data.people, complaints), (answer) => youFrom(answer, shown));
     const whole = finished(made, draft, bare, told, you, seed);

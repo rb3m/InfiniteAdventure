@@ -1,5 +1,6 @@
 // Stats, dice and blows. Every die is thrown before the game master is asked, so it reads what comes of a thing
 // and never decides it. The game master says that somebody struck; what the blow did is worked out here.
+import { isAnimal, isSunWeak, natureStat } from "./own-nature.mjs";
 import { isSleeping, isSunstruck, shareWounds } from "./natures.mjs";
 import { lift } from "./hoard.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -44,9 +45,10 @@ export function blow(roll, bonus, need) {
 
 /** What a stat is called in this story, and what it is for. */
 export const statWords = (g, key) => { const own = g.story.stats?.[key]; return { name: own?.name ?? WORDS[key][0], what: own?.what ?? WORDS[key][1] }; };
-export const statOf = (g, key) => (g.S.stats?.[key] ?? PLAIN) + lift(g, key);
+const baseStat = (g, key) => (g.S.stats?.[key] ?? PLAIN) + lift(g, key);
+export const statOf = (g, key) => natureStat(g, key, baseStat(g, key));
 /** Wounds tell on the body, not on the tongue or the head. */
-export const bodily = (g, key) => statOf(g, key) - (key === "might" || key === "guile" ? g.S.wounds : 0);
+export const bodily = (g, key) => natureStat(g, key, baseStat(g, key), key === "might" || key === "guile" ? g.S.wounds : 0);
 
 /** What is wrong with a way of sharing out the points, or null. */
 export function sheetFault(stats) {
@@ -68,7 +70,11 @@ export const heldBy = (S) => (S.held && S.carried.includes(S.held) ? S.held : nu
 
 /** How many bulky things the player carries, and how many they can. Small things never count. */
 const armsForPeople = (g) => Number(can(g, "carries-more")) - Number(can(g, "carries-less"));
-export const armful = (g, carried = g.S.carried) => ({ has: carried.filter((k) => isBulky(g.things, k)).length, limit: Math.max(1, 1 + Math.floor(statOf(g, "might") / 3) + extraArms(g) + armsForPeople(g)) });
+export const armful = (g, carried = g.S.carried) => ({
+  has: carried.filter((k) => isBulky(g.things, k)).length,
+  // A change that lasts a few hours cannot put somebody's things down for them.
+  limit: Math.max(1, g.S.ownNature?.keepBulk ?? 0, 1 + Math.floor(baseStat(g, "might") / 3) + extraArms(g) + armsForPeople(g)),
+});
 export const hasRoomFor = (g, kind, carried = g.S.carried) => { const { has, limit } = armful(g, carried); return !isBulky(g.things, kind) || has < limit; };
 
 // --- Everybody else ---
@@ -94,7 +100,7 @@ const bonusWith = (g, kind) => bodily(g, "might") + (kind && gradeOf(g.things, k
 
 /** How a fight with somebody looks from where the player stands, with what they hold ready. */
 export function matchFor(g, name) {
-  const c = chance(bonusWith(g, heldBy(g.S)), needOf(g, name));
+  const c = chance(bonusWith(g, isAnimal(g) ? null : heldBy(g.S)), needOf(g, name));
   return c >= 0.75 ? "You could take them" : c >= 0.5 ? "A fair match for you" : "More than a match for you";
 }
 
@@ -115,12 +121,13 @@ function outcome(g, dice, id, name, kind) {
 
 /** What the dice have settled for a blow at anybody here, with each thing worth hitting them with. */
 export function blowLines(g, s) {
-  const { S } = g, up = s.people.filter((id) => isUp(g, s.ids[id].name)).sort((a, b) => isAlong(S, s.ids[a].name) - isAlong(S, s.ids[b].name)).slice(0, 8), held = heldBy(S);
-  const all = [...s.carried, ...s.loose].filter((id) => gradeOf(g.things, s.ids[id].kind) > 0), kinds = new Set();
+  if (isSunWeak(g)) return ["Under the open sky by day the player cannot strike. They can get away."];
+  const { S } = g, up = s.people.filter((id) => isUp(g, s.ids[id].name)).sort((a, b) => isAlong(S, s.ids[a].name) - isAlong(S, s.ids[b].name)).slice(0, 8), held = isAnimal(g) ? null : heldBy(S);
+  const all = (isAnimal(g) ? [] : [...s.carried, ...s.loose]).filter((id) => gradeOf(g.things, s.ids[id].kind) > 0), kinds = new Set();
   const tools = all.filter((id) => { const k = s.ids[id].kind; return kinds.has(k) ? false : kinds.add(k); }).slice(0, 5);
   return up.map((id) => {
     const { name } = s.ids[id], arms = armsOf(g, name), by = new Map();
-    for (const [words, kind] of [["bare hands, or anything not listed", null], ...tools.map((t) => [`with ${t}`, s.ids[t].kind])]) { const o = outcome(g, s.dice, id, name, kind); by.set(o, [...(by.get(o) ?? []), words]); }
+    for (const [words, kind] of [[isAnimal(g) ? "a bite" : "bare hands, or anything not listed", null], ...tools.map((t) => [`with ${t}`, s.ids[t].kind])]) { const o = outcome(g, s.dice, id, name, kind); by.set(o, [...(by.get(o) ?? []), words]); }
     return `${id} is ${METTLE[mettleOf(g, name)]} in a fight${arms ? `, and has ${arms}` : ""}. If the player strikes at them now: ${[...by].map(([o, how]) => (by.size === 1 ? `however they do it, ${o}` : `${how.join(", ")}: ${o}`)).join("; ")}. If the player only shoves, trips or throws them (shove ${id}): ${isShoved(g, s.dice, name) ? "they go back several steps" : "they stand firm"}`;
   }).concat(held && up.length ? [`the player holds ${held} ready in plain sight, so people are wary, and a blow is struck with it unless they say otherwise (with "hands" if they use none)`] : []);
 }
@@ -132,7 +139,7 @@ export function foeLines(g, s) {
   if (cannotStrike(g, S.foe.who)) return [`${id} is too weak to strike back`];
   const purse = s.carried.find((c) => s.ids[c].kind === g.story.money), isBeast = Boolean(g.person(S.foe.who).beast), helper = shieldOf(g, s.dice), shield = helper && (s.people.find((x) => s.ids[x].name === helper) ?? helper), peace = !isBeast && !S.foe.isOwn && g.trade && (!S.foe.isRobber || S.coins) ? peaceOf(g) : null;
   return [
-    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : S.foe.isOwn ? "has come to fight the player over what was done to somebody dear to them, and has said so. No money settles it" : g.person(S.foe.who).beast ? "has turned on the player, as a beast does: it says nothing and wants nothing they could give it" : S.foe.isDen ? "will not have the player down here, and has begun to fight over it" : S.foe.isBlood ? "has come to fight the player over what was done to their people, and has said so" : S.foe.isRoad ? "has stopped the player on the way, and will fight over it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
+    `${id} ${S.foe.isMine ? "was struck at by the player and is fighting back" : S.foe.isRobber ? "has stopped the player to rob them, and means it" : S.foe.isNature ? "has come to fight the player over what people have been saying about them. Do not state the rumour as fact" : S.foe.isOwn ? "has come to fight the player over what was done to somebody dear to them, and has said so. No money settles it" : g.person(S.foe.who).beast ? "has turned on the player, as a beast does: it says nothing and wants nothing they could give it" : S.foe.isDen ? "will not have the player down here, and has begun to fight over it" : S.foe.isBlood ? "has come to fight the player over what was done to their people, and has said so" : S.foe.isRoad ? "has stopped the player on the way, and will fight over it" : `has come from ${S.foe.faction} to fight the player, and has said so`}. It is not over until one is down, or they are talked round, paid or left behind`,
     `if the player tries to ${g.person(S.foe.who).beast ? `calm ${id}, back off slowly or scare it away` : `talk ${id} out of it`}: ${s.rolls.charm.normal ? `it works (calm ${id})` : `it does not work this turn, and ${id} strikes, as below`}`,
     ...(peace && !S.foe.isMine ? [S.foe.isRobber ? `${id} wants all the money the player carries, ${pence(g, peace)}. If the player hands it over, ${id} takes it and goes (pay ${id}); less than that does not settle it. If the player goes down, ${id} takes it all, and perhaps something worth having` : S.foe.isBlood && canPayOff(g) ? `if the player gives them the full blood price, ${pence(g, peace)}, they take it and go (pay ${id})` : canPayOff(g) ? `if the player gives them ${pence(g, peace)} or more, ${id} takes it and goes (pay ${id}); less than that does not settle it` : `${id} would go for ${pence(g, peace)}, which the player has not got`] : []),
     ...(purse && !isBeast && !S.foe.isMine && !S.foe.isOwn && !S.foe.isBlood ? [`if the player gives them ${purse}, ${id} takes it and goes (give ${purse} to ${id})`] : []),
@@ -208,20 +215,23 @@ export function standDown(g) {
  * recall, sway and deed. `by` is an animal of theirs that was set on them, { name, them }, instead. Whoever is struck at and can fight back does so from then on.
  */
 export function strike(g, s, name, kind, { recall, sway, deed, by = null }) {
+  if (isSunWeak(g) && !by) return;
   // Nobody goes on travelling with somebody who strikes them. On a crossing there is nowhere to go, until they are over it.
   if (isAlong(g.S, name)) { if (g.S.trek) minds(g, "blow", "the player struck them", { by: name }); else { part(g, name, "turned"); g.S.people[name].spared = g.S.min + 1440; } }
   const { S } = g, one = S.people[name], faction = g.factionOf(name), wasFoe = S.foe?.who === name, isSent = wasFoe ? !S.foe.isMine : isComingFor(S, name), isRoad = Boolean(g.person(name).isRoad), isRobber = wasFoe ? Boolean(S.foe.isRobber) : isSent && S.coming.ask.kind === "robbery", isOwn = wasFoe ? Boolean(S.foe.isOwn) : isSent && S.coming.ask.kind === "vengeance";
   const { them, you } = by ? { them: by.them, you: 0 } : blow(s.dice.blow, bonusWith(g, kind), needOf(g, name)), you_ = { you: g.called, who: name };
   const isPeaceful = cannotStrike(g, name) || comesInPeace(S, name);
   if (kind) S.held = kind;
-  one.feel = -3;
+  if (!isAnimal(g)) one.feel = -3;
   if (!isPeaceful) S.wounds = Math.min(3, S.wounds + you);
   if (!them) {
+    if (isAnimal(g)) { if (!isPeaceful && (mettleOf(g, name) > 0 || wasFoe)) swing(g, name, true, false, false); return; }
     if (!wasFoe && !isSent) { recall(by ? `the player set ${by.name} on them` : "the player went for them with intent to hurt"); if (faction) sway(faction, -1, g.say("why.went-for", { who: name })); }
     if (!isPeaceful && (mettleOf(g, name) > 0 || wasFoe)) swing(g, name, !isSent, isRobber, isOwn);
     return;
   }
-  const was = one.post?.node, { isDown, back } = knock(g, name, them); markBlow(g, name, isSent); if (isDown && isAlong(S, name)) amend(g, name, { down: S.min });
+  const was = one.post?.node, { isDown, back } = knock(g, name, them); if (!isAnimal(g)) markBlow(g, name, isSent); if (isDown && isAlong(S, name)) amend(g, name, { down: S.min });
+  if (isAnimal(g)) { if (isDown && wasFoe) S.foe = null; else if (!isDown && !isPeaceful) swing(g, name, true, false, false); return; }
   recall(`the player ${by ? `set ${by.name} on them${isDown ? ", and it laid them out" : ", and it hurt them"}` : isDown ? "beat them senseless" : "struck them"}${isRobber ? ", when they had come to rob the player" : isSent ? ", when they had come for a fight" : ""}`);
   // Nobody can well complain who sent somebody for a fight.
   if (faction && !isSent) sway(faction, -2, yours(g, isDown ? "beaten" : "struck", { who: name }));

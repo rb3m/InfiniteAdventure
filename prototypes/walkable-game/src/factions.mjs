@@ -1,5 +1,6 @@
 // What factions do when nobody is asking. Code picks a move, rolls for it, and writes down what
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
+import { isAnimal, natureClock, natureRegard } from "./own-nature.mjs";
 import { isUnfree, shareWounds, tendNatures } from "./natures.mjs";
 import { aggrieved, stir } from "./bonds.mjs";
 import { isMeeting, meetBelow } from "./fame.mjs";
@@ -7,7 +8,7 @@ import { delvedIn } from "./delve.mjs";
 import { greatOn } from "./great.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
-import { mettleOf } from "./fight.mjs";
+import { mettleOf, standDown } from "./fight.mjs";
 import { isDouble, trueSide } from "./masks.mjs";
 import { castsOf, folkNear, townAt } from "./casts.mjs";
 import { isAlong } from "./party.mjs";
@@ -314,6 +315,7 @@ function reaches(g, name, to, minutes) {
 }
 /** Notes where the player was last seen by anybody. Nobody can go looking for them anywhere else. */
 export function noticePlayer(g, keepsSightings = true, updatesLastSeen = true) {
+  if (isAnimal(g)) return;
   const { S } = g, at = g.spot(), isSeen = (name) => { const w = whereIs(g, name); return w && !isUnfree(g, name) && S.people[name].hurt < 3 && ((S.node.room && w.room === S.node.room) || (S.node.at && w.at && far(w.at, at) < FOUND && g.ground.heights.sees(w.at, at, 1.7))); };
   const saw = folkNear(g, at).filter((p) => !p.beast && !isAlong(S, p.name) && isSeen(p.name)).map((p) => p.name);
   if (saw.length && updatesLastSeen) S.lastSeen = { at, min: S.min };
@@ -349,7 +351,8 @@ function setOff(g, c, seen = g.S.lastSeen) {
 const canCome = (g, p) => !p.beast && !p.isTame && g.S.people[p.name]?.hurt === 0 &&
   isAbout(g, p.name) && !isMeeting(g, p.name);
 export const isBloodVisit = (c) => ["blood-demand", "blood-fight"].includes(c?.ask.kind);
-export const isRegardVisit = (c) => c?.ask.kind === "turn-away" || isBloodVisit(c);
+export const isNatureVisit = (c) => ["nature-away", "nature-fight"].includes(c?.ask.kind);
+export const isRegardVisit = (c) => isNatureVisit(c) || c?.ask.kind === "turn-away" || isBloodVisit(c);
 const isFitToHunt = (g) => !g.S.wounds && !g.S.trek && !delvedIn(g);
 const canHunt = (g, name) => standsAt(g, name) === HUNTED &&
   regardStep(weightFor(g, name, heardDeeds(g, name).filter((d) => d.what !== "suspected"))) === HUNTED;
@@ -357,6 +360,8 @@ export function visitStillFits(g, c) {
   if (isSuspicionVisit(c)) return g.S.people[c.who]?.hurt === 0 && Boolean(canAsk(g, c.who, bodyOf(g, c.ask.event)));
   if (!isRegardVisit(c)) return true;
   if (g.S.people[c.who]?.hurt !== 0) return false;
+  if (isNatureVisit(c)) return c.ask.kind === "nature-fight" ? isFitToHunt(g) && natureRegard(g, c.who) >= HUNTED :
+    townAt(g, g.spot())?.id === c.ask.town && natureRegard(g, c.who) >= TURNED;
   return isBloodVisit(c) ? isFitToHunt(g) && canHunt(g, c.who) &&
     (c.ask.kind !== "blood-demand" || Boolean(bloodPrice(g, c.who))) : townAt(g, g.spot())?.id === c.ask.town && standsAt(g, c.who) >= TURNED;
 }
@@ -364,17 +369,18 @@ export function visitStillFits(g, c) {
 /** A town can ask the player to leave when they come in. It has no gate to shut. */
 export function turnAway(g, before) {
   const { S } = g;
-  if (!g.peoples || !S.wrongs?.length || S.coming || S.sent || S.foe || S.trek || delvedIn(g)) return;
+  if (isAnimal(g) || (!(S.ownNature?.known || S.ownNature?.rumours) && (!g.peoples || !S.wrongs?.length)) || S.coming || S.sent || S.foe || S.trek || delvedIn(g)) return;
   const town = townAt(g, g.spot()), day = Math.floor(S.min / DAY);
-  if (!town || town.id === before?.id || S.turnedAwayOn === day) return;
+  if (!town || S.turnedAwayOn === day) return;
+  const isNew = town.id !== before?.id;
   const living = town.people.filter((p) => !p.beast && !p.isTame && S.people[p.name]?.hurt < 4);
   const here = presentAt(g, S.node);
   const one = living.find((p) => canCome(g, p) && whereIs(g, p.name) &&
     living.filter((q) => peopleOfPerson(q) === peopleOfPerson(p)).length * 2 >= living.length &&
-    standsAt(g, p.name) >= TURNED);
+    (natureRegard(g, p.name) >= TURNED || (isNew && standsAt(g, p.name) >= TURNED)));
   if (!one) return;
   S.turnedAwayOn = day;
-  const c = { who: one.name, faction: null, ask: { kind: "turn-away", town: town.id }, isQuiet: false };
+  const c = { who: one.name, faction: null, ask: { kind: natureRegard(g, one.name) >= TURNED ? "nature-away" : "turn-away", town: town.id }, isQuiet: false };
   if (here.includes(one.name)) S.coming = { stage: 1, ...c, from: null };
   else setOff(g, c, { at: g.spot(), min: S.min });
 }
@@ -382,14 +388,14 @@ export function turnAway(g, before) {
 /** The same walk as a reckoning, with the words and the fight set by the world's violence. */
 function hunt(g) {
   const { S } = g, violence = g.made?.draft ? g.made.draft.dials?.violence ?? 0 : 5;
-  if (!g.peoples || !S.wrongs?.length || !violence || !isFitToHunt(g) || S.min - (S.huntedAt ?? -Infinity) < 2 * DAY) return false;
+  if ((!(S.ownNature?.known || S.ownNature?.rumours) && (!g.peoples || !S.wrongs?.length)) || !violence || !isFitToHunt(g) || S.min - (S.huntedAt ?? -Infinity) < 2 * DAY) return false;
   const isFight = violence >= 5, at = S.lastSeen.at;
   const one = castsOf(g).all.filter((c) => c.isNear(g.spot())).flatMap((c) => c.people).find((p) =>
-    canCome(g, p) && (!isFight || mettleOf(g, p.name) > 0) && canHunt(g, p.name) &&
+    canCome(g, p) && (!isFight || mettleOf(g, p.name) > 0) && (canHunt(g, p.name) || natureRegard(g, p.name) >= HUNTED) &&
     (isFight || bloodPrice(g, p.name)) && reaches(g, p.name, at, rangeOf(g, p.name, "reckoning")));
   if (!one) return false;
   S.huntedAt = S.min;
-  setOff(g, { who: one.name, faction: null, ask: { kind: isFight ? "blood-fight" : "blood-demand" }, isQuiet: false });
+  setOff(g, { who: one.name, faction: null, ask: { kind: natureRegard(g, one.name) >= HUNTED ? "nature-fight" : isFight ? "blood-fight" : "blood-demand" }, isQuiet: false });
   return true;
 }
 
@@ -419,7 +425,7 @@ function sendQuestion(g) {
  */
 export function sendSomebody(g) {
   const { S } = g, hour = hourOf(S.min);
-  if (S.foe) return;
+  if (S.foe || isAnimal(g)) return;
   // A visitor the player walked away from gives up.
   if (S.coming?.stage === 1 && !S.coming.hushed && !presentAt(g, S.node).includes(S.coming.who)) passBy(g);
   // Nobody goes looking for the player under the ground.
@@ -466,6 +472,16 @@ function followUp(g, c) {
 
 /** Moves the clock on, letting factions act as it passes. Stops early, if asked, once there is news. */
 export function advance(g, minutes, stopsForNews = false, staysPut = stopsForNews) {
+  if (!g.S.ownNature || !g.S.isPlaying) return advanceClock(g, minutes, stopsForNews, staysPut);
+  return natureClock(g, minutes, (n, isLost) => advanceClock(g, n, !isLost && stopsForNews, staysPut && !isLost),
+    (node) => g.arrive(node, 0), () => {
+      const { S } = g;
+      if (S.foe) standDown(g);
+      if (S.coming) { S.people[S.coming.who].post = null; passBy(g); }
+    });
+}
+
+function advanceClock(g, minutes, stopsForNews, staysPut) {
   const { S } = g, end = S.min + minutes;
   const clockwork = () => {
     if (staysPut && S.isPlaying) noticePlayer(g, true, false);

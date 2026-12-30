@@ -1,7 +1,7 @@
 # Plan: peoples and hidden natures
 
 What is to be built is in [PRD-Walkable.md](../PRD-Walkable.md) §8b. This file says how, in what order, and how each part is proved.
-Written on 2026-12-29 against `44130b5`. **13a to 13d are built**; 13e is not. All paths are under `prototypes/walkable-game/`.
+Written on 2026-12-29 against `44130b5`. **All five parts are built.** All paths are under `prototypes/walkable-game/`.
 
 ## Rules for every part
 
@@ -73,7 +73,7 @@ It grew while it was built: a killing that nobody saw is unknown in every world,
 | **Tests** | Test AH's half by code. **Leaks are the main risk:** everything the server sends (page, map, pictures, tales, telemetry) is compared for the same person with a nature and without one, until it is found out. Nobody is in two places. An animal killed is a person dead |
 | **The Commander sees** | A new world with one in the first town, and is not told which or who |
 
-### 13e. The player with a nature
+### 13e. The player with a nature (built 2026-12-29)
 
 | | |
 | --- | --- |

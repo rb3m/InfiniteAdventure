@@ -38,6 +38,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `src/fame.mjs` | What people make of a dungeon: rumours, hidden entrances, the shop and the stand that live off it, and the faction that meets in it |
 | `src/dwellers.mjs`, `data/dwellers.json` | Who lives in the dungeons, held to what the player asked of the world, and what it costs to go down there |
 | `src/natures.mjs`, `data/natures.json` | People who are more than they seem: who, by night and moon, the animal some become, the signs they leave, and how they are found out. Nothing that is sent may show who |
+| `src/own-nature.mjs`, `tests/own-nature.test.mjs` | The player’s hidden nature, its clock, and who has reason to know. Choose it under **Who you are**, then use the buttons by the clock or **N** to change shape |
 | `src/sky.mjs` | Whether it is dark, by the clock and by what the sun does |
 | `data/night.json` | The weather of a world where the sun never rises (`sun` in a world's region: "never", or "always" where it never sets) |
 | `src/stories.mjs` | Several stories side by side. The first is in `saves/`, and each made in the game in `saves/stories/<id>/`; the worlds they are played in are in `saves/worlds/<id>/` |

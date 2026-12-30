@@ -1,5 +1,6 @@
 // What the mountains ask of a body: getting up and down a cliff by hand, and the cold of the heights. The dice are thrown before
 // anybody speaks, and nobody ever dies of either. Warm clothes, a fire or a roof put the cold right; a rope and practice, the climbing.
+import { isAnimal } from "./own-nature.mjs";
 import { readFileSync } from "node:fs";
 import { clamp, hash, random } from "../../walkable-tests/world/src/geometry.js";
 import { bodily, easeOf, NEED, passes } from "./fight.mjs";
@@ -49,7 +50,7 @@ export function faceNear(g, from) {
   return all.length ? all.reduce((a, b) => (b.isUp !== a.isUp ? (b.isUp ? b : a) : b.height < a.height ? b : a)) : null;
 }
 const skillOf = (g) => g.S.skills?.find((s) => CLIMBS.test(`${s.name} ${s.what}`)) ?? null;
-export const hasRope = (g) => g.S.carried.some((k) => ROPE.test(k));
+export const hasRope = (g) => !isAnimal(g) && g.S.carried.some((k) => ROPE.test(k));
 
 /** What would come of climbing it now. Nothing of it is decided by when it is asked. */
 export function climbLook(g, face) {
@@ -82,7 +83,7 @@ function learn(g) {
 /** Minutes in the cold until one feels it, until it does harm, and how long until it does again. */
 export const CHILLY = 45, FROZEN = 180, AGAIN = 150;
 const THAW = 4, EDGE = 170, WET = /drizzle|rain|mist|snow|sleet|storm|fog|llovizna|lluvia|neblina|niebla|nieve|tormenta/i, FIRE = { minutes: 25, burns: 300, near: 14, wood: 60 };
-export const isWarm = (g) => g.S.carried.some((k) => WARM.test(k)) ;
+export const isWarm = (g) => !isAnimal(g) && g.S.carried.some((k) => WARM.test(k)) ;
 export const byFire = ({ S }) => Boolean(S.fire && S.node.at && S.min < S.fire.until && far(S.fire.at, S.node.at) < FIRE.near);
 /** How fast one grows cold there: nought where it is not cold, one on an ordinary day a good way up. */
 export function coldness(g) {

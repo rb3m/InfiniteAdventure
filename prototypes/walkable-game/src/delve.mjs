@@ -4,6 +4,7 @@
 //
 // Where they are, and all that is in them, follows from the seed. `data/delves.json` says what sorts there are, by the kit the
 // land is of. How many there are is a dial of the world's own, from 0 to 10.
+import { isAnimal, seesDark } from "./own-nature.mjs";
 import { readFileSync } from "node:fs";
 import { cm, distance as far, point, random, segments, segmentsCross, toBox, toSegment } from "../../walkable-tests/world/src/geometry.js";
 import { clip, ends, foot, furnish, lock, overlap, passable, sharedWall, step, swing, within } from "../../walkable-tests/world/src/inside.js";
@@ -28,7 +29,7 @@ export const hasLight = (S) => S.carried.some(isLight);
 /** The room the player is in if it is under the ground in a dungeon, or null. */
 export const delvedIn = ({ S, ground }) => { const r = S.node.room && ground.building(S.node.room)?.isDelve ? ground.room(S.node.room) : null; return r; };
 /** Whether the player is somewhere so dark that they see no more than a few steps. */
-export const isBlind = (g) => { const r = delvedIn(g); return Boolean(r) && !isDaylit(g, r) && !isLamplit(g, r) && !hasLight(g.S); };
+export const isBlind = (g) => { const r = delvedIn(g); return Boolean(r) && !seesDark(g) && !isDaylit(g, r) && !isLamplit(g, r) && (isAnimal(g) || !hasLight(g.S)); };
 /** By day a little light comes in at the entrance. */
 export const isDaylit = (g, r) => r.isLit && !isDark(g);
 /** Whether whoever is meeting in a room has brought lamps. */

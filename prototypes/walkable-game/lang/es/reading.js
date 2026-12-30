@@ -95,3 +95,17 @@ export const NATURE_TALK = /\b(?:rumor(?:es)?|chismes?|cuentos?|leyendas?|histor
 /** Alguien que lo dice de si, o de otra persona sin nombrarla. */
 export const NATURE_OF = /\b(?:soy|es|eres|era|son|fue|se volvio|se convirtio en)\s+(?:\p{L}+\s+){0,3}$/iu;
 export const NATURE_MANY = /(?:s|(?:hombres|mujeres) lobo)$/iu;
+
+// Lo que alguien dice en privado sobre su propia naturaleza.
+export const OWN_NATURE = {
+  player: /\b(?:eres|eras|te conviertes|te transformas|tu secreto)\b/i,
+  owns: /\b(?:soy|me convierto en|mi secreto es)\b/i,
+  keep: /\b(?:guarda (?:el|mi|este) secreto|queda entre (?:nos|nosotros)|no (?:se )?lo digas|no le digas a nadie)\b/i,
+  ask: /\b(?:pido|pregunto|por favor|puedo|podrias|puedes|dejame)\b/i,
+  feed: /\b(?:alimentarme de|beber (?:tu|su) sangre|darme (?:un poco de )?sangre)\b/i,
+  bolt: /\b(?:encerrarme|encierrame|cerrar (?:por fuera|con llave)|echar el cerrojo)\b/i,
+  remember: /\b(?:recuerdas|te acuerdas de|te acuerdas) (?:mi|el|nuestro|ese) secreto\b/i,
+  denies: /\b(?:no|nunca) (?:soy|como|bebo|voy a (?:comer|beber)|quiero (?:comer|beber))\b/i,
+  eat: /\b(?:como|bebo|comer|beber|trago|pruebo)\b/i,
+  hands: /\b(?:digo|hablo|pregunto|grito|como|bebo|compro|vendo|leo|escribo|recojo|agarro|cargo|fabrico|cabalgo|abro (?:el|un) (?:cofre|baul)|fuerzo la cerradura)\b/i,
+};

@@ -1,4 +1,5 @@
 // A body can be found without anyone finding out who killed them.
+import { isAnimal } from "./own-nature.mjs";
 import { isSleeping } from "./natures.mjs";
 import { DAY } from "./day.mjs";
 import { toBox, toSegment } from "../../walkable-tests/world/src/geometry.js";
@@ -26,6 +27,7 @@ export const watchers = (g, s, about = null) => s.people.map((id) => s.ids[id].n
 
 /** The same spot and company are one sighting until the player or the witnesses go. */
 export function noteSighting(g, names, at = g.spot()) {
+  if (isAnimal(g)) return;
   const { S } = g, saw = [...new Set(names)].filter((n) => awake(g, n) && !isAlong(S, n)).sort();
   trimSightings(S);
   const last = S.sightings?.at(-1), zone = zoneOf(S), key = S.node.room ?? S.node.yard ?? null;

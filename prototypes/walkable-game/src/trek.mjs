@@ -5,6 +5,8 @@
 //
 // Nobody ever dies of it. Whoever can go no further is found, or washed ashore, with less than they had, and perhaps somewhere
 // they never meant to go.
+import { crossingMoon, seesDark, warnBefore } from "./own-nature.mjs";
+import { advance } from "./factions.mjs";
 import { readFileSync } from "node:fs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { sortOf } from "../eye/bag.js";
@@ -81,7 +83,14 @@ export function fit(g, id, how, limit = Infinity) {
   if (how === "buy" && m.isBuilt) return "nobody sells that; it can be built";
   if (how === "build" && !m.isBuilt) return "that cannot be built out of what lies about";
   if (how === "buy") { const price = Math.min(m.price, limit); if (price < m.price || S.coins < m.price) return "the player has not the money for that"; S.coins -= m.price; }
-  if (how === "build") S.min += DAY / 2;
+  if (how === "build") {
+    if (!S.ownNature) S.min += DAY / 2;
+    else {
+      const end = S.min + DAY / 2, { changed, warned } = S.ownNature;
+      advance(g, DAY / 2, false, true);
+      if (S.min < end || S.ownNature.warned !== warned || S.ownNature.changed !== changed) return null;
+    }
+  }
   S.gear = { ...gearNow(g), means: id }; return null;
 }
 /** Buys food for so many days, as much as there is room for. */
@@ -101,6 +110,12 @@ export function setOut(g) {
   if (can(g, "eats-double")) {
     trek.food *= eaters(g);
     trek.foodCapacity = means.carries * headsOf(S);
+  }
+  if (S.ownNature) {
+    const morning = Math.floor(S.min / DAY) * DAY + MORNING + (S.min % DAY > MORNING ? DAY : 0);
+    const warning = warnBefore(g, morning);
+    if (warning !== undefined) { advance(g, warning - S.min); return null; }
+    crossingMoon(g, morning, () => {});
   }
   cross(g, WIDE, { hours: 0 });
   // Whoever is met on one crossing is not who was met on the last.
@@ -124,8 +139,8 @@ function sickness(g, day, ate, bag) {
   return day > g.homeWords.sick && ate > 0 && !bag.length ? "sick" : null;
 }
 
-function eatOnTheWay(g, t, bag, ration, say, told) {
-  const hasPortions = t.foodCapacity !== undefined, heads = eaters(g), rate = hasPortions ? heads : 1;
+function eatOnTheWay(g, t, bag, ration, say, told, heads = eaters(g)) {
+  const hasPortions = t.foodCapacity !== undefined, rate = hasPortions ? heads : 1;
   const want = ration * rate, packed = Math.min(want, t.food), left = want - packed;
   t.food = hasPortions ? t.food - packed : Math.round((t.food - packed) * 2) / 2;
   if (!left || !bag.length) return packed / rate;
@@ -147,20 +162,22 @@ export function trekOn(g, { pace = "steady", ration = "full", isBack = false } =
   const drift = sky === "foul" ? (kind === "sea" ? rng.between(-0.3, 0.35) : 0.3) : 1; t.gone = Math.max(0, t.gone + (means.speed * (hasCompany ? HELPS.speed : 1) * PACES[pace] * drift * rng.between(0.85, 1.15)) / t.days);
   let health = t.health;
   // Food: out of the stores first, then out of the bag.
-  const bag = larder(g), ate = eatOnTheWay(g, t, bag, RATIONS[ration], say, told);
+  const dark = seesDark(g), heads = dark ? headsOf(S) - 1 : eaters(g), bag = larder(g);
+  const ate = heads ? eatOnTheWay(g, t, bag, RATIONS[ration], say, told, heads) : 1;
   if (ate <= 0) { health -= COST.none; told.push(say("hungry")); } else if (ate < 1) health -= COST.half;
   // Water: rain fills what is carried at sea, and snow melts.
-  const thirst = words.thirst * (pace === "hard" ? 1.3 : 1); if (sky === "foul" && kind === "sea") t.water = Math.min(means.carries, t.water + 3); t.water = Math.max(0, Math.round((t.water - thirst) * 10) / 10);
-  if (t.water <= 0) { health -= COST.dry; told.push(say("thirsty")); }
+  const thirst = (heads ? words.thirst : 0) * (pace === "hard" ? 1.3 : 1); if (sky === "foul" && kind === "sea") t.water = Math.min(means.carries, t.water + 3); t.water = Math.max(0, Math.round((t.water - thirst) * 10) / 10);
+  if (heads && t.water <= 0) { health -= COST.dry; told.push(say("thirsty")); }
   if (pace === "hard") health -= COST.hard;
   if (sky === "foul") { health -= COST.foul * (1 - means.sturdy); told.push(say(`foul-${kind}`)); } else told.push(say(`${sky}-${kind}-${1 + Math.floor(rng() * 3)}`));
-  const sick = sickness(g, t.day, ate, bag);
+  const sick = !heads ? null : sickness(g, t.day, ate, bag);
   if (sick) { health -= COST.sick; told.push(say(sick)); }
   if (pace === "easy" && ate >= 1 && t.water > 0 && sky !== "foul") health += REST;
   // Two get through what one would not.
   if (hasCompany && health < t.health) health = t.health - (t.health - health) * HELPS.health;
   if (ate <= 0) minds(g, "hunger", "there was nothing to eat, and the player had not seen to it");
   t.health = Math.max(0, Math.min(WELL, Math.round(health)));
+  crossingMoon(g, S.min + DAY, () => {});
   S.min += DAY; Object.assign(S, { trek: t });
   if (t.health > 60 && S.wounds && rng() < (can(g, "heals-slowly") ? 0.2 : 0.4)) S.wounds--;
   if (t.gone >= 1) { arrive(g, told); return null; }
