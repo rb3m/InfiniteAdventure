@@ -1,7 +1,7 @@
 # Plan: peoples and hidden natures
 
 What is to be built is in [PRD-Walkable.md](../PRD-Walkable.md) §8b. This file says how, in what order, and how each part is proved.
-Written on 2026-12-29 against `44130b5`. **13a and 13b are built**; the rest is not. All paths are under `prototypes/walkable-game/`.
+Written on 2026-12-29 against `44130b5`. **13a, 13b and 13c are built**; the rest is not. All paths are under `prototypes/walkable-game/`.
 
 ## Rules for every part
 
@@ -56,7 +56,7 @@ It grew while it was built: a killing that nobody saw is unknown in every world,
 | **Tests** | Test AG's half by code. The hard ones: nobody acts before word could reach them; a robber beaten off costs nothing; a friend's own feeling outweighs their people's; undo takes a wrong back; saves from before load |
 | **The Commander sees** | A stand-in world with a few deeds already done, at each step |
 
-### 13c. The player as one of them
+### 13c. The player as one of them (built 2026-12-29)
 
 | | |
 | --- | --- |

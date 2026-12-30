@@ -68,14 +68,14 @@ function peopleChoice() {
   const list = (into ?? made)?.peoples ?? [];
   if (!list.length) { delete draft.you.people; return []; }
   if (!list.some((p) => p.id === draft.you.people)) delete draft.you.people;
-  const choices = [{ id: "", words: t("regard.humans") }, ...list.map((p) => ({
-    id: p.id, words: [named(p).many, ...[p.gift, p.limit].filter(Boolean).map(named)].join(" · "),
-  }))];
-  return [el("fieldset", {}, el("legend", { textContent: t("forge.your-people") }), el("div", { className: "choices" },
-    ...choices.map(({ id, words }) => {
+  // "Los elfos" and "elves" both begin the line, so both begin with a capital.
+  const capital = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
+  const choices = [{ id: "", name: t("regard.humans"), how: "" }, ...list.map((p) => ({ id: p.id, name: capital(named(p).many), how: [p.gift, p.limit].filter(Boolean).map(named).join(" ") }))];
+  return [el("fieldset", {}, el("legend", { textContent: t("forge.your-people") }), el("div", { className: "folk" },
+    ...choices.map(({ id, name, how }) => {
       const i = el("input", { type: "radio", name: "people", checked: id === (draft.you.people ?? "") });
       i.addEventListener("change", () => { if (id) draft.you.people = id; else delete draft.you.people; keep(); });
-      return el("label", {}, i, ` ${words}`);
+      return el("label", {}, i, el("b", { textContent: name }), how && el("small", { textContent: how }));
     })))];
 }
 

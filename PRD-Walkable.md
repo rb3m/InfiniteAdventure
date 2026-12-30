@@ -292,7 +292,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
-| **13. Peoples and hidden natures** *(the first two of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
+| **13. Peoples and hidden natures** *(the first three of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -941,7 +941,7 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ## 8b. Peoples, and hidden natures
 
-*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples and their memory, and nothing of the gifts and limits or of hidden natures. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
+*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples, their memory, and the player as one of them. Nothing yet of hidden natures. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
 enemies by habit, until they have to share a shelter.
 
 **Settled with the Commander:**
@@ -984,8 +984,8 @@ Data, in `data/peoples.json`, and none known to the code by name:
 | Ready-made | Gift | Limit |
 | --- | --- | --- |
 | **Orcs** | Carry one big thing more | Eat twice as much on a crossing |
-| **Goblins** | Can make things with one part missing | Carry one big thing less |
-| **Dwarves** | Notice traps in the dark | Are the first to fall ill at sea |
+| **Goblins** | Can make things with one part missing. What comes of it is makeshift: it serves, but nobody buys it, and nothing better can be made of it | Carry one big thing less |
+| **Dwarves** | Notice traps in the dark | Seasick from the second day to the fifth |
 | **Elves** | See danger on the road from further off | Wounds take twice as long to heal |
 
 **Any other people the player asks for** ("fox-folk", "people of glass") is written by the game master in the same call that writes the world, out of the same fixed parts, as those who live below are now. Code checks it, and leaves
@@ -1062,6 +1062,8 @@ is never told, and it is found out by watching and asking.
 ### Being one
 
 The player may be of any people, and may have a hidden nature, chosen at creation. It costs nothing and has its gift and its limit.
+
+**Being of a people is built (2026-12-29).** The choice is among the peoples of the world that was drawn, or of the shared world one joins, and is not asked where there are none. The player sees from the height of such a body. Their own people trade with them a little more kindly until there is something against them. **A hidden nature is not built.**
 
 | | Can | Has to |
 | --- | --- | --- |

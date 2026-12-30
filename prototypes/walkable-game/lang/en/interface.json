@@ -1,7 +1,7 @@
 {
  "no.player-people": "That people is not in this world.",
  "forge.your-people": "Which people are you from?",
- "you.people": "You are of the {people}.",
+ "you.people": "You are one of the {people}.",
  "make.makes-do": "You can make do without {thing}. The result will be makeshift.",
  "regard.heading": "Peoples",
  "regard.humans": "Humans",
