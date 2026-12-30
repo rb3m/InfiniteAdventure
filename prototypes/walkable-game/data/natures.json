@@ -1,0 +1,253 @@
+{
+ "natures": [
+  {
+   "id": "nahual",
+   "words": "nahual(?:es)?|nagual(?:es)?|naguales|nahualli|shape-?shifters?|skin-?changers?|cambiaformas",
+   "en": {
+    "one": "a nahual",
+    "many": "nahuales"
+   },
+   "es": {
+    "one": "nahual",
+    "many": "nahuales"
+   },
+   "kits": {
+    "mesoamerica": 8,
+    "frontier": 3,
+    "future-west": 2,
+    "*": 1
+   },
+   "turns": "nights",
+   "animals": [
+    {
+     "kind": "black dog",
+     "en": "a big black dog",
+     "es": "un perro negro y grande",
+     "shape": {
+      "long": 0.95,
+      "high": 0.68,
+      "thick": 0.18,
+      "colour": "#26221f",
+      "ears": "point",
+      "tail": "thin"
+     }
+    },
+    {
+     "kind": "coyote",
+     "en": "a coyote",
+     "es": "un coyote",
+     "shape": {
+      "long": 0.9,
+      "high": 0.6,
+      "thick": 0.15,
+      "colour": "#9a7f5c",
+      "ears": "point",
+      "tail": "bush"
+     }
+    },
+    {
+     "kind": "spotted cat",
+     "en": "a big spotted cat",
+     "es": "un gato grande y manchado",
+     "shape": {
+      "long": 0.85,
+      "high": 0.5,
+      "thick": 0.15,
+      "colour": "#b8925a",
+      "ears": "round",
+      "tail": "thin"
+     }
+    },
+    {
+     "kind": "grey fox",
+     "en": "a grey fox",
+     "es": "un zorro gris",
+     "shape": {
+      "long": 0.7,
+      "high": 0.42,
+      "thick": 0.12,
+      "colour": "#8b8880",
+      "ears": "point",
+      "tail": "bush"
+     }
+    }
+   ],
+   "aims": [
+    {
+     "id": "watch",
+     "goes": "town",
+     "en": "watches over this place by night, and wants no harm to come to it",
+     "asks": "to be told of anything that threatens the people here, and to be left out of any talk"
+    },
+    {
+     "id": "settle",
+     "goes": "other",
+     "en": "has an old wrong to settle with {other}, by night and without a word",
+     "asks": "that the player say nothing to {other}"
+    },
+    {
+     "id": "teach",
+     "goes": "wild",
+     "en": "is tired, and wants to pass on what they can do to somebody worthy before they die",
+     "asks": "to hear honestly what the player would use such a thing for"
+    }
+   ],
+   "signs": [
+    {
+     "id": "seen",
+     "at": "night",
+     "en": "{beast} came out of the {place} in the middle of the night, and nobody there keeps an animal",
+     "es": "{beast} salió de {place:the} a media noche, y ahí nadie tiene animales"
+    },
+    {
+     "id": "empty",
+     "at": "night",
+     "en": "somebody knocked at {who}'s at three in the morning: the bed was cold and the door was not locked",
+     "es": "alguien tocó en casa de {who} a las tres de la mañana: la cama estaba fría y la puerta sin llave"
+    },
+    {
+     "id": "hurt",
+     "at": "morning",
+     "en": "{who} was limping this morning, and would not say why",
+     "es": "{who} cojeaba esta mañana y no quiso decir por qué"
+    }
+   ]
+  },
+  {
+   "id": "vampire",
+   "words": "vampires?|vampir[oa]s?|nosferatu|undead|no muert[oa]s?|chupasangres?",
+   "en": {
+    "one": "a vampire",
+    "many": "vampires"
+   },
+   "es": {
+    "one": "vampiro",
+    "many": "vampiros"
+   },
+   "kits": {
+    "victorian": 8,
+    "old-country": 4,
+    "medieval": 3,
+    "station": 2,
+    "*": 1
+   },
+   "turns": null,
+   "animals": [],
+   "aims": [
+    {
+     "id": "peace",
+     "goes": "town",
+     "en": "wants to be left in peace, and to give nobody a reason to look twice",
+     "asks": "that the player forget what they have seen"
+    },
+    {
+     "id": "kin",
+     "goes": "wild",
+     "en": "is looking for another of their kind, and has been alone for longer than anybody here has lived",
+     "asks": "for word of anybody who is never seen by day, wherever the player goes"
+    },
+    {
+     "id": "family",
+     "goes": "other",
+     "en": "looks after the family of {other} from a distance, whose forebear they were",
+     "asks": "that {other} never hear of it"
+    }
+   ],
+   "signs": [
+    {
+     "id": "pale",
+     "at": "morning",
+     "en": "{other} woke up pale and tired, and dreamt that somebody stood at the window",
+     "es": "{other} despertó con la cara pálida y mucho cansancio, y soñó que alguien estaba en la ventana"
+    },
+    {
+     "id": "walks",
+     "at": "night",
+     "en": "{who} was out walking at three in the morning, without a lamp and in no hurry",
+     "es": "{who} andaba en la calle a las tres de la mañana, sin lámpara y sin prisa"
+    },
+    {
+     "id": "noon",
+     "at": "day",
+     "en": "somebody knocked at {who}'s for a quarter of an hour at noon, and nobody came to the door",
+     "es": "alguien tocó un cuarto de hora en casa de {who} a mediodía y nadie abrió"
+    }
+   ]
+  },
+  {
+   "id": "werewolf",
+   "words": "were-?wol(?:f|ves)|wolf-?m[ae]n|lycanthropes?|lobishom(?:e|bre)s?|licántropos?|licantropos?|hombres? lobo|mujer(?:es)? lobo",
+   "en": {
+    "one": "a werewolf",
+    "many": "werewolves"
+   },
+   "es": {
+    "one": "licántropo",
+    "many": "licántropos"
+   },
+   "kits": {
+    "medieval": 8,
+    "old-country": 4,
+    "frontier": 2,
+    "victorian": 2,
+    "*": 1
+   },
+   "turns": "full-moon",
+   "animals": [
+    {
+     "kind": "huge wolf",
+     "en": "a huge wolf",
+     "es": "un lobo enorme",
+     "shape": {
+      "long": 1.45,
+      "high": 1.0,
+      "thick": 0.28,
+      "colour": "#4c4844",
+      "ears": "point",
+      "tail": "bush"
+     }
+    }
+   ],
+   "aims": [
+    {
+     "id": "cure",
+     "goes": "home",
+     "en": "wants to be cured, and has tried everything that anybody ever told them",
+     "asks": "whether the player has ever heard of a remedy"
+    },
+    {
+     "id": "lock",
+     "goes": "home",
+     "en": "wants somebody they trust to lock them in before each full moon",
+     "asks": "that the player lock them in, and open to nobody until it is light"
+    },
+    {
+     "id": "know",
+     "goes": "home",
+     "en": "wants to know what they did the last time, and is afraid of the answer",
+     "asks": "what is said to have happened on the night of the last full moon"
+    }
+   ],
+   "signs": [
+    {
+     "id": "howl",
+     "at": "night",
+     "en": "something howled by the {place} all night, and in the morning there were claw marks on the door",
+     "es": "algo aulló toda la noche junto a {place:the}, y en la mañana había marcas de garras en la puerta"
+    },
+    {
+     "id": "dawn",
+     "at": "morning",
+     "en": "{who} came home at daybreak, barefoot and with torn clothes",
+     "es": "{who} regresó al amanecer, sin zapatos y con la ropa rota"
+    },
+    {
+     "id": "bolt",
+     "at": "day",
+     "en": "{who} has put a second bolt on the shed, and it is on the outside",
+     "es": "{who} le puso un segundo cerrojo al cobertizo, y está por fuera"
+    }
+   ]
+  }
+ ]
+}
