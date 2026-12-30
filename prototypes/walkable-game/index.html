@@ -1978,6 +1978,16 @@
           facSec.append(make("p", "empty-note", t("flat.no-factions")));
         }
 
+        if (gameState.peoples?.length) {
+          facSec.append(make("h2", "", t("regard.heading")));
+          for (const p of gameState.peoples) {
+            const card = make("div", "faction-card"), head = make("div", "faction-head");
+            head.append(make("span", "faction-name", p.names?.[t.code] ?? told(p.name)), make("span", "faction-feeling", told(p.feeling)));
+            card.append(head);
+            facSec.append(card);
+          }
+        }
+
         // 3. People met (including people standing here now + met elsewhere)
         const metSec = make("section", "ledger-section");
         metSec.append(make("h2", "", t("flat.met")));

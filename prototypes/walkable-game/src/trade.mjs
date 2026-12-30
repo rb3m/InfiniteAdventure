@@ -7,7 +7,7 @@ import { hasRoomFor } from "./fight.mjs";
 import { far } from "./ground.mjs";
 import { DAY, hourOf, presentAt, whereIs } from "./people.mjs";
 import { lessonSums } from "./skills.mjs";
-import { feelFor } from "./regard.mjs";
+import { bloodPrice, feelFor, SHUT, standsAt } from "./regard.mjs";
 
 const OPENS = 7, SHUTS = 22, AT_THE_DOOR = 6, WILL_NOT = -2;
 /**
@@ -164,6 +164,7 @@ const wants = (g, name, kind) => { const { sells, buys } = rulesFor(g, name), ow
 
 /** The price now, for the player to buy or to sell at: what was settled today by haggling, or what the trader asks or pays. Null if there is no deal to be had. */
 export function priceOf(g, name, kind, isSale = false) {
+  if (standsAt(g, name) >= SHUT) return null;
   const shop = shopOf(g, name), settled = shop.terms[`${isSale ? "sell" : "buy"}|${kind}`];
   if (!isSale) return shop.goods[kind] > 0 && !isKept(g, kind) ? settled ?? askOf(g, name, kind) : null;
   return wants(g, name, kind) && !isGift(g, kind) && payOf(g, name, kind) > 0 ? settled ?? payOf(g, name, kind) : null;
@@ -252,10 +253,10 @@ export function pay(g, name, n) {
   return null;
 }
 /** What it takes to send somebody away who has come for a fight. A robber wants all of it. */
-export const peaceOf = (g) => (g.S.foe?.isRobber ? Math.max(1, g.S.coins) : g.trade.coin.peace);
+export const peaceOf = (g) => (g.S.foe?.isBlood ? bloodPrice(g, g.S.foe.who)?.sum ?? null : g.S.foe?.isRobber ? Math.max(1, g.S.coins) : g.trade.coin.peace);
 /** Whether whoever is fighting the player is a beast, to whom money is nothing. */
 export const isBeastly = (g) => Boolean(g.S.foe && g.person(g.S.foe.who)?.beast);
-export const canPayOff = (g) => (isBeastly(g) || g.S.foe?.isOwn ? false : g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
+export const canPayOff = (g) => (isBeastly(g) || g.S.foe?.isOwn ? false : g.S.foe?.isBlood ? Boolean(peaceOf(g)) && g.S.coins >= peaceOf(g) : g.trade ? g.S.coins >= peaceOf(g) : g.S.carried.includes(g.story.money));
 
 // --- What the game master is told ---
 
@@ -275,6 +276,7 @@ export function tradeLines(g, s, words) {
   const line = (name, kind, isSale) => { const price = priceOf(g, name, kind, isSale), h = haggled(g, s, name, kind, isSale, offer); s.sums.add(price).add(h.price); return `${pence(g, price)}; if haggled over now, the trader ${HOW[h.how](g, h, offer)}`; };
   for (const id of s.people) {
     const { name } = s.ids[id];
+    const blood = bloodPrice(g, name); if (blood) s.sums.add(blood.sum);
     if (!rulesFor(g, name)) continue;
     if (!shops.includes(name)) { out.push(`${id} ${feelOf(g, name) <= WILL_NOT ? "will have no dealings with the player" : `has nothing to sell here and now; they trade ${S.people[name].work ? `at the ${g.ground.building(S.people[name].work).kind}` : "right here"}, from ${OPENS} in the morning until ${SHUTS - 12} at night`}`); continue; }
     const shop = shopOf(g, name);

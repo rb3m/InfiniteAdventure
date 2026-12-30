@@ -110,6 +110,16 @@ export const send = (g, name, node, minutes) => { g.S.people[name].post = { node
 /** Minutes before word of something loud is about, and how many more for every minute on foot from there: it is told, not run with. */
 const TOLD = 30, SPREADS = 8, NEVER = 40_000;
 
+const hasSpread = (age, gap) => gap < NEVER && age >= TOLD + (gap / PACE) * SPREADS;
+
+/** Word of a deed goes from where it happened, to where somebody would hear it. */
+export function hasWordFrom(g, name, at, from, min) {
+  const { S, ground } = g, one = S.people[name];
+  if (!one.home || one.roams || alongOf(S, name)?.since < min) return false;
+  const home = ground.building(one.home);
+  return Boolean(home) && hasSpread(S.min - from, far(ground.door(home), at));
+}
+
 /** Whether this person would know of an event by now: they did it, it was done to them, or word has reached them. */
 export function knowsOf(g, name, e) {
   if (e.who === name || e.about === name || e.witness === name) return true;
@@ -119,11 +129,28 @@ export function knowsOf(g, name, e) {
   if (g.factionOf(name) && g.factionOf(name) === e.faction) return true;
   if (!e.loud) return Boolean(e.faction) && g.S.min - e.min >= 120 && hasSpyIn(g, name, e.faction);
   const age = g.S.min - e.min, gap = far(g.ground.door(g.ground.building(g.S.people[name].home)), g.ground.door(g.ground.building(e.building)));
-  return gap < NEVER && age >= TOLD + (gap / PACE) * SPREADS;
+  return hasSpread(age, gap);
 }
 
 /** News this person could pass on, newest first. A member does not give away their own side's quiet work. */
 export const newsFrom = (g, name) => g.S.events.filter((e) => e.heard === null && e.who !== "you" && knowsOf(g, name, e) && (e.loud || e.about === name || e.witness === name) && !(e.secret && e.witness !== name)).sort((a, b) => b.min - a.min);
 
+const isDeedHere = (g, d) => d.zone === (g.S.zone ?? "home");
+export function hasHeardDeed(g, name, d) {
+  const { S } = g, one = S.people[name];
+  if (!one || one.hurt >= 4 || !isDeedHere(g, d) || S.min < d.min) return false;
+  if (d.saw.includes(name) || name === d.about) return true;
+  if (d.knownFrom === null || !hasWordFrom(g, name, d.at, d.knownFrom, d.min)) return false;
+  // A lone victim who died before they could tell never put the word about.
+  return d.what === "killed" || d.saw.length > 0 || !S.events.some((e) =>
+    e.isDeath && e.about === d.about && e.min >= d.min && e.min < d.knownFrom);
+}
+
+export const deedOfEvent = (g, e) => g.peoples && g.S.wrongs?.find((d) => d.event === e.n && isDeedHere(g, d));
+export function knowsDeed(g, name, e) {
+  const d = deedOfEvent(g, e);
+  return d ? hasHeardDeed(g, name, d) : knowsOf(g, name, e);
+}
+
 /** What this person has heard about the player. */
-export const talkOfYou = (g, name) => g.S.events.filter((e) => e.who === "you" && knowsOf(g, name, e)).slice(-2);
+export const talkOfYou = (g, name) => g.S.events.filter((e) => e.who === "you" && knowsDeed(g, name, e)).slice(-2);

@@ -397,17 +397,20 @@ const write = {
     el("h2", "", t("journal.title")), ...(journal.length ? journal.map((j) => el("p", "note", "", el("small", "", t("day.hour", { day: j.day, time: `${String(j.hour).padStart(2, "0")}:00`, how: t.label("how", j.how) })), j.text)) : [el("p", "none", t("journal.nothing"))]),
     ...(promises.length ? [el("h2", "", t("journal.promises")), ...promises.map((d) => el("p", "note", "", el("b", "", capital(d.with)), d.what))] : []),
   ],
-  factions: ({ factions, insight, great }) => {
+  factions: ({ factions, insight, great, peoples }) => {
     const all = great ? [el("h2", "", t(great.isOver ? "faction.great-over" : "faction.great")), el("p", "note", "", el("b", "", great.where), great.what), ...(great.isOver ? [] : [el("p", "none", t(`great.level-${great.level}`))]), ...great.news.map((n) => el("p", "note", "", el("small", "", t("great.day", { day: n.day })), `${n.text}.`)), ...(great.deeds.length ? [el("p", "note", "", el("b", "", t("great.deeds")), ...great.deeds.map((x) => el("i", "", x)))] : [])] : [];
-    return [...all, ...write.sides({ factions, insight })];
+    return [...all, ...write.sides({ factions, insight, peoples })];
   },
-  sides: ({ factions, insight }) => {
+  sides: ({ factions, insight, peoples }) => {
     const here = factions.filter((f) => f.isHere), away = factions.filter((f) => !f.isHere), places = [...new Set(away.map((f) => f.place))];
-    if (!factions.length) return [el("h2", "", t("tab.factions")), el("p", "none", t("faction.none"))];
+    const heard = peoples?.length ? [el("h2", "", t("regard.heading")), ...peoples.map((p) =>
+      el("p", "note", "", el("b", "", capital(p.names?.[t.code] ?? told(p.name))), told(p.feeling)))] : [];
+    if (!factions.length) return [el("h2", "", t("tab.factions")), el("p", "none", t("faction.none")), ...heard];
     return [
       ...(insight ? [el("p", "none", told(insight))] : []),
       ...(here.length ? here.flatMap((f, i) => [...(i && here[i - 1].place === f.place ? [] : [el("h2", "", !f.place ? t("faction.everywhere") : t(f.isWide ? "faction.across" : "faction.in", { place: f.place }))]), factionLine(f)]) : [el("p", "none", t("faction.none-here"))]),
       ...(away.length ? [el("h2", "", t("faction.elsewhere")), ...places.map((p) => { const there = away.filter((f) => f.place === p), n = there.filter((f) => f.business.length).length; return folding(`place:${p}`, false, [`${p} (${there.length})`, ...(n ? [el("small", "", t("faction.has-business"))] : [])], there.map(factionLine)); })] : []),
+      ...heard,
     ];
   },
   story: ({ story }) => [...older.filter((x) => x.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((x) => [el("p", "note", "", el("small", "", t("day.place", { ...x.clock, place: x.place })), ...(x.action ? [el("i", "", x.action)] : []), x.telling, ...(x.skill ? [el("i", "", t("talk.skill", { skill: x.skill }))] : []))]),

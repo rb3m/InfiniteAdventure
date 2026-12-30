@@ -3,6 +3,8 @@
 import { wishOf } from "./factions.mjs";
 import { statOf } from "./fight.mjs";
 import { strangerWords } from "./scene.mjs";
+import { peopleOf } from "./peoples.mjs";
+import { hasAsked, heardDeeds, peopleOfPerson, steps, stepOf, weightFor, WARY, SHUT } from "./regard.mjs";
 import { message } from "./words.mjs";
 
 const EXACT = { "-3": "They hate you", "-2": "Hostile", "-1": "Cool", 0: "Undecided about you", 1: "Friendly", 2: "They trust you", 3: "Firm friends" };
@@ -94,3 +96,26 @@ export function inBrief(g, name) {
 
 /** How much the player can tell by themselves, in a line for the page. */
 export const insight = (g) => { const wits = statOf(g, "wits"); return wits >= KEEN ? null : message(wits < FAIR ? "insight.dull" : wits < QUARRELS ? "insight.fair-quarrels" : "insight.fair", { wits }); };
+
+/** Only people the player met can give an impression of how their people stand. */
+export function peoplesView(g) {
+  const wits = statOf(g, "wits"), known = new Map();
+  for (const name of g.S.met) {
+    const p = g.person(name);
+    if (!p || p.beast || p.isTame) continue;
+    const id = peopleOfPerson(p), heard = heardDeeds(g, name);
+    const seen = known.get(id) ?? { step: null, wasAsked: false };
+    if (heard.length) {
+      const step = stepOf(weightFor(g, name, heard));
+      seen.step = Math.max(seen.step ?? 0, step);
+      seen.wasAsked ||= step >= WARY && heard.some((d) => hasAsked(g, name, d));
+    }
+    known.set(id, seen);
+  }
+  return [...known].map(([id, { step, wasAsked }]) => {
+    const p = peopleOf(g.peoples, id), name = p?.[g.say.code]?.many ?? p?.en.many ?? message("regard.humans");
+    const key = step === null ? "unknown" : wits >= KEEN ? steps[step] : wasAsked ? "asked" :
+      step >= SHUT || (wits >= FAIR && step >= WARY) ? "uneasy" : "unknown";
+    return { id, name, ...(p ? { names: { en: p.en.many, es: p.es.many } } : {}), feeling: message(`regard.${key}`) };
+  });
+}

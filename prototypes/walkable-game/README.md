@@ -58,6 +58,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `src/road.mjs`, `kits/<name>/road.json`, `eye/beasts.js` | Danger on the way: how often, who or what, what comes of it, and how beasts are drawn |
 | `src/towns.mjs`, `src/sides.mjs` | What agy is asked about a town the player comes near, once, and the checks on factions wherever they are written |
 | `src/peoples.mjs`, `data/peoples.json`, `tests/peoples.test.mjs` | Which peoples live in a world, their names and looks, and how they are shared among its towns |
+| `src/regard.mjs`, `tests/regard.test.mjs` | What a people remembers of the player, and who has heard of it |
 | `src/casts.mjs`, `kits/<name>/folk.json` | Which people and factions belong to which town, and the plain folk of towns nobody has written |
 | `src/routes.mjs` | The way somebody walks from one door to another |
 | `src/factions.mjs` | Moves, dice, news, and who comes to find you |
@@ -93,6 +94,17 @@ At most two people and one animal. Ask somebody in your own words; code has deci
 **Wait here**, **Come on** and **Part ways** on it, and anything else is asked in words: to help in a fight or keep out of it, or to use their trade. They tell you what they think
 of what you do, and may leave, or worse. Every town has an animal that can be bought and a stray that can be won over. An animal does as it is asked when it feels like it,
 and something to eat helps. The rules are in `src/party.mjs`, the animals in `data/animals.json`. An animal with a name has a portrait of its own; any other beast shares one with its kind (`sitterOf` in `src/looks.mjs`).
+
+## What a people remembers
+
+In a world made with peoples, word of a killing, a beating or help given to somebody badly hurt goes from person to person.
+A witness knows at once. A body by a house or a way may be found the next morning. People who have heard may ask you about
+what happened, and a friend hears your side first. The Peoples section under Factions gives the impression you can get from
+the folk you have met.
+
+Wary folk may ask more in trade. Those who hold more against you may refuse trade, lessons, work or company. A town may ask
+you to leave, and somebody may come to settle it if word has spread far enough. If the world has money, ask any of the people
+who have heard about the blood price. Pay it in full to make amends. It takes time for word of the payment to travel, too.
 
 ## Languages
 

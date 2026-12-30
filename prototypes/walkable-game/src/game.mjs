@@ -8,8 +8,9 @@ import { greatNames, greatSeen, harmDone, newGreat, withGreat } from "./great.mj
 import { chill, climb, faceAhead, highWords, makeFire, withWarmth } from "./climbing.mjs";
 import { lookOut, newTraps, trapNames } from "./traps.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
+import { askedAbout, bloodPrice, heardDeeds } from "./regard.mjs";
 import { applyAll, ARMS_FULL, deed, delivered, seenSearching } from "./changes.mjs";
-import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody } from "./factions.mjs";
+import { advance, callOff, wakeTowns, noticePlayer, passBy, wishOf, newFactions, PATIENCE, QUIET, sendSomebody, turnAway, isBloodVisit, isRegardVisit, visitStillFits } from "./factions.mjs";
 import { bearing, far, Ground, PACE, REACH, worldOf } from "./ground.mjs";
 import { ask as askMaster, finish, languageLines, leaks, prompt, untold } from "./master.mjs";
 import { FLOOR, Holding } from "./holding.mjs";
@@ -166,6 +167,7 @@ export class Game {
 
   /** Fills in what an older save did not keep, from what it did. */
   renew(S, met = S.met) {
+    if (this.peoples) S.wrongs ??= [];
     S.been ??= [...new Set(S.seen.rooms.map((id) => this.ground.building(id).id))];
     if (S.coming && S.coming.isQuiet === undefined) S.coming.isQuiet = QUIET.has(S.coming.ask.kind);
     S.boxes ??= {}; S.searched ??= {}; S.notice ??= null; S.stole ??= null; S.stats ??= null; S.held ??= null; S.foe ??= null; S.made ??= []; S.sales ??= {}; S.wandered ??= []; S.self ??= newSelf(this.life, this.story); S.isDone ??= false; S.ties ??= true; S.casts ??= []; S.sent ??= null; S.lastSeen ??= null; S.names ??= {};
@@ -202,6 +204,7 @@ export class Game {
       carried: [...life.player.carries, ...(this.story.money ? [this.story.money] : [])], loose: {}, offers: {}, letters: [], deals: [], dealings: [], lies: [], masks: newMasks(first, seed), wounds: 0, been: [], trip: null, notice: null, boxes: {}, searched: {}, stole: null, stats: null, held: null, foe: null, made: [], sales: {}, wandered: [], self: newSelf(life, story), isDone: false, ties: hasTies(life), rules: 2, casts: [], sent: null, lastSeen: null, names: {},
       seen: { buildings: [], rooms: [], places: [] }, known: { people: first.people.map((p) => p.name).filter((n) => life.player.who.includes(n)), factions: [], wishes: [], members: [], hearts: [], bonds: [], quarrels: [], places: inn ? [inn.id] : [] },
       people: settlePeople(first, ground, seed), holders: {}, survey: {}, ...newFactions(first, ground, seed, story),
+      ...(this.peoples ? { wrongs: [] } : {}),
       events: [], marks: [], pending: [], coming: null, quiet: 0, sounds: [], story: [], journal: [], met: [], undelved: [], isFlat: false,
     };
     countUp(this, this.S); newSkills(this.S); newParty(this.S); newDens(this.S); newTraps(this.S); newHoard(this.S); newFame(this.S); beginBonds(this);
@@ -278,14 +281,14 @@ export class Game {
   }
 
   arrive(node, minutes) {
-    const { S, ground } = this;
+    const { S, ground } = this, before = this.peoples && S.wrongs?.length ? townAt(this, this.spot()) : null;
     this.leaveAsFound();
     S.node = node;
     S.key = this.keyOf(node);
     // A noise that was not told is lost once the player has moved on; a sight is not.
     S.pending = S.pending.filter((p) => p.how === "seen" || p.key === S.key);
     if (minutes) advance(this, minutes);
-    if (S.isPlaying) { settleTowns(this); harmDone(this); wakeTowns(this); stockTowns(this); noticePlayer(this); }
+    if (S.isPlaying) { settleTowns(this); harmDone(this); wakeTowns(this); stockTowns(this); noticePlayer(this); turnAway(this, before); }
     if (!(S.key in S.loose)) {
       S.loose[S.key] = this.lyingAt(node, S.key);
     }
@@ -408,6 +411,17 @@ export class Game {
   /** Somebody who came to find the player has now said their piece. */
   welcome() {
     const { S } = this, c = S.coming;
+    if (isRegardVisit(c)) {
+      S.coming = null;
+      if (!visitStillFits(this, c)) return;
+      const { who, ask } = c, sum = bloodPrice(this, who)?.sum;
+      if (isBloodVisit(c)) S.huntedAt = S.min; else S.turnedAwayOn = Math.floor(S.min / DAY);
+      if (!S.known.people.includes(who)) S.known.people.push(who);
+      askedAbout(this, who, heardDeeds(this, who).filter((d) => d.weight > 0));
+      this.note("told", this.say(`regard.${ask.kind}`, { who, sum: sum ? pence(this, sum) : "" }));
+      if (ask.kind === "blood-fight" && !S.foe) { squareUp(this, who); if (S.foe?.who === who) Object.assign(S.foe, { isBlood: true, faction: null }); }
+      return;
+    }
     if (["road", "holdup", "beast"].includes(c.ask.kind)) { if (c.ask.kind === "holdup") this.note("seen", this.say("journal.stopped", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; if (c.isDen) facedBelow(this, c); else faced(this, c); return; }
     if (c.ask.kind === "robbery") { this.note("seen", this.say("journal.robber", { who: this.S.known.people.includes(c.who) ? c.who : strangerWords(this, this.person(c.who)) })); S.coming = null; squareUp(this, c.who, true); return; }
     if (["grievance", "vengeance"].includes(c.ask.kind)) { if (!S.known.people.includes(c.who)) S.known.people.push(c.who); this.note("told", this.say("bond.came", { who: c.who, about: c.ask.about })); S.coming = null; if (c.ask.kind === "vengeance") squareUp(this, c.who, false, true); return; }
@@ -578,7 +592,7 @@ export class Game {
       const { no, isSlow } = wouldHeal(this, kind, name, isBeset(this)); if (no) throw new Refusal(no);
       const s = scene(this), foe = S.foe?.who ?? null; this.byHand(s, { do: "use", id: s.carried.find((i) => s.ids[i].kind === kind), to: name ? s.people.find((i) => s.ids[i].name === name) : "you" }, "no.no-remedy");
       this.asides.push(...this.receipts.splice(0));
-      if (foe) { this.asides.push(...strikeUnbidden(this, s, foe)); if (this.S.wounds >= 3) return this.carriedHome(); if (this.S.foe) this.asides.push(...helpInFight(this)); this.holdFoe(); } else if (isSlow) this.arrive(S.node, 10);
+      if (foe) { this.asides.push(...strikeUnbidden(this, s, foe)); if (this.S.wounds >= 3) return this.carriedHome(); if (this.S.foe) this.asides.push(...helpInFight(this, s)); this.holdFoe(); } else if (isSlow) this.arrive(S.node, 10);
       return undefined;
     });
   }
@@ -589,7 +603,7 @@ export class Game {
   /** Buys off whoever has come to fight. */
   pay() {
     return this.attempt(() => {
-      if (isBeastly(this) || this.S.foe?.isOwn) throw new Refusal("no.they-refuse");
+      if (isBeastly(this) || this.S.foe?.isOwn || this.S.foe?.isBlood && !this.trade) throw new Refusal("no.they-refuse");
       if (this.trade) return this.payOff();
       const { S, story } = this, s = scene(this), id = s.carried.find((i) => s.ids[i].kind === story.money), to = S.foe && !S.foe.isMine && s.people.find((i) => s.ids[i].name === S.foe.who);
       if (!to) throw new Refusal("no.nobody-fighting");
@@ -603,10 +617,12 @@ export class Game {
   payOff() {
     const { foe } = this.S, peace = foe ? peaceOf(this) : 0;
     if (!foe || foe.isMine || !presentAt(this, this.S.node).includes(foe.who)) throw new Refusal("no.nobody-fighting");
+    if (foe.isBlood && !peace) throw new Refusal("no.they-refuse");
     if (!canPayOff(this)) throw new Refusal("no.peace-costs", { sum: pence(this, peace) });
     const s = scene(this), to = s.people.find((i) => s.ids[i].name === foe.who);
     this.byHand(s, { do: "pay", id: to, amount: peace }, "no.they-refuse");
-    if (foe.isRobber && !foe.isRoad) this.asides.push(this.say("pay.robber", { sum: pence(this, peace) }));
+    if (foe.isBlood) this.asides.push(...this.receipts.splice(0));
+    else if (foe.isRobber && !foe.isRoad) this.asides.push(this.say("pay.robber", { sum: pence(this, peace) }));
     else this.asides.push(this.say("pay.sum", { sum: pence(this, peace), who: callThem(this, foe.who) }));
     return undefined;
   }
@@ -785,7 +801,7 @@ export class Game {
         const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, isAsked: !isArrival, words: action });
         // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
         if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone && s.people.some((id) => s.ids[id].name === S.foe.who)) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
-        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && this.S.wounds < 3) this.asides.push(...helpInFight(this));
+        if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && this.S.wounds < 3) this.asides.push(...helpInFight(this, s));
         if (reason) wrong.push(reason);
         const used = this.skills && answer?.can !== "no" ? s.ids[answer?.skill] : null, skill = used?.cls === "skill" && used.isReady ? used.name : null;
         if (skill && !wrong.length) practise(this, skill);

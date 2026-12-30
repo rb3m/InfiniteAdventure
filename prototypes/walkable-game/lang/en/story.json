@@ -1,4 +1,8 @@
 {
+ "regard.paid": "{who} accepts the blood price for their people.",
+ "regard.turn-away": "{who} asks you to leave town because of what their people have heard.",
+ "regard.blood-demand": "{who} asks you for the blood price of {sum}.",
+ "regard.blood-fight": "{who} has come to fight over what was done to their people.",
  "aim.hold": "to hold {place:the}",
  "aim.grow": "to have {place:the} and what it earns",
  "aim.find": "to get hold of {thing:the}",

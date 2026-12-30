@@ -14,7 +14,7 @@ import { far } from "./ground.mjs";
 import { DAY, firstName, hourOf, presentAt } from "./people.mjs";
 import { throwWithLevel, tradeOf } from "./skills.mjs";
 import { isKept, pence, rob } from "./trade.mjs";
-import { feelFor } from "./regard.mjs";
+import { feelFor, markBlow, rememberDeed } from "./regard.mjs";
 
 const ANIMALS = JSON.parse(readFileSync(new URL("../data/animals.json", import.meta.url), "utf8"));
 export const MOST = 2, BEASTS = 1;
@@ -162,8 +162,8 @@ export function packUp(g) {
   const { S } = g;
   for (const c of S.along.filter((x) => x.waits)) part(g, c.name, "left");
   S.along = S.along.map((c) => {
-    const name = c.name, p = g.person(name), { hurt, healsAt, feel, disarmed, seenTo } = S.people[name], isHome = c.from === g.bound;
-    return { ...c, p: c.p ?? { ...p, mettle: METTLE[mettleOf(g, name)], arms: armsOf(g, name) ?? null, seed: S.seed, isGuest: true }, one: { hurt, healsAt, feel, disarmed, seenTo }, mask: isHome ? S.masks[name] : c.mask, deals: S.deals.filter((d) => d.with === name), dealings: S.dealings.filter((d) => d.who === name), skill: c.skill ?? (isHome && !c.isBeast ? tradeOf(g, name) : null),
+    const name = c.name, p = g.person(name), { hurt, healsAt, feel, disarmed, seenTo, playerBlow } = S.people[name], isHome = c.from === g.bound;
+    return { ...c, p: c.p ?? { ...p, mettle: METTLE[mettleOf(g, name)], arms: armsOf(g, name) ?? null, seed: S.seed, isGuest: true }, one: { hurt, healsAt, feel, disarmed, seenTo, ...(playerBlow ? { playerBlow } : {}) }, mask: isHome ? S.masks[name] : c.mask, deals: S.deals.filter((d) => d.with === name), dealings: S.dealings.filter((d) => d.who === name), skill: c.skill ?? (isHome && !c.isBeast ? tradeOf(g, name) : null),
       names: { ...c.names, ...Object.fromEntries([p.role, p.kind, ...p.wears].filter(Boolean).map((k) => [k, g.named(k)]).filter(([k, v]) => k !== v)) } };
   });
   // They are gone from here, until they are back.
@@ -197,8 +197,8 @@ export function part(g, name, how = "part") {
   else if (seat && c.from === g.bound) one.post = { node: { room: seat }, until: Number.MAX_SAFE_INTEGER };
   else one.post = { node, until: S.min + (how === "part" ? 10 : how === "turned" ? HOUR : 2) };
   if (c.from === g.bound || !S.away?.[c.from] || c.isBeast) return;
-  const { hurt, healsAt, feel, disarmed, seenTo } = one, there = S.away[c.from], theirs = there.people[name];
-  if (theirs) S.away = { ...S.away, [c.from]: { ...there, people: { ...there.people, [name]: { ...theirs, hurt, healsAt, feel, disarmed, seenTo, isAway: false, awayUntil: S.min + 2 * DAY, post: seat ? { node: { room: seat }, until: Number.MAX_SAFE_INTEGER } : null } }, dealings: [...there.dealings.filter((d) => d.who !== name), ...S.dealings.filter((d) => d.who === name)], deals: [...there.deals.filter((d) => d.with !== name), ...S.deals.filter((d) => d.with === name)] } };
+  const { hurt, healsAt, feel, disarmed, seenTo, playerBlow } = one, there = S.away[c.from], theirs = there.people[name];
+  if (theirs) S.away = { ...S.away, [c.from]: { ...there, people: { ...there.people, [name]: { ...theirs, hurt, healsAt, feel, disarmed, seenTo, ...(playerBlow ? { playerBlow } : {}), isAway: false, awayUntil: S.min + 2 * DAY, post: seat ? { node: { room: seat }, until: Number.MAX_SAFE_INTEGER } : null } }, dealings: [...there.dealings.filter((d) => d.who !== name), ...S.dealings.filter((d) => d.who === name)], deals: [...there.deals.filter((d) => d.with !== name), ...S.deals.filter((d) => d.with === name)] } };
 }
 
 // --- What they put up with ---
@@ -295,7 +295,7 @@ export function strikeMate(g, name) {
   one.hurt = 3; amend(g, name, { down: S.min, waits: S.trek ? null : { node: structuredClone(S.node), until: S.min + DAY } }); return g.say("along.down", { who: name });
 }
 /** What those at the player's side do in a fight, once the player and the other have done theirs. Gives what there is to tell. */
-export function helpInFight(g) {
+export function helpInFight(g, s) {
   const { S } = g, told = [];
   for (const c of helpers(g)) {
     if (!S.foe) break;
@@ -303,6 +303,8 @@ export function helpInFight(g) {
     if (c.isBeast && c.order === "help") amend(g, c.name, { order: null });
     if (!them) { told.push(g.say("along.misses", words)); continue; }
     const { isDown, back } = knock(g, who, them), flies = c.isBeast || them === 2 ? throwBack(g, who, was) : null;
+    markBlow(g, who, !S.foe.isMine);
+    if (isDown && S.foe.isMine) rememberDeed(g, s, who, "beaten", 1);
     told.push(g.say(flies ? (flies.isWet ? "along.throws-wet" : isDown ? "along.throws-down" : "along.throws") : isDown ? "along.fells" : "along.hits", words));
     if (back) told.push(back); if (isDown) S.foe = null;
   }

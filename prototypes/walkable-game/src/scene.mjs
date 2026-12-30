@@ -18,7 +18,7 @@ import { letterOf, pulls } from "./changes.mjs";
 import { meetings, memories } from "./memory.mjs";
 import { tradeLines, pence } from "./trade.mjs";
 import { armful, blowLines, foeLines, STATS, statWords, throwDice } from "./fight.mjs";
-import { answerDue, wishOf, company, STEPS, targetOf } from "./factions.mjs";
+import { answerDue, wishOf, company, STEPS, targetOf, visitStillFits } from "./factions.mjs";
 import { hasSpyIn, isDouble, lieAbout, maskLines } from "./masks.mjs";
 import { contents, isLocked, isOpen, spotIn } from "./holding.mjs";
 import { folkNear, townAt } from "./casts.mjs";
@@ -29,9 +29,9 @@ import { lockWords, skillLines, teachingLines } from "./skills.mjs";
 import { isDark, isLate, sunOf } from "./sky.mjs";
 import { taleLines } from "./tales.mjs";
 import { crossingHere, trekLines } from "./trek.mjs";
-import { passagesHere, termsOf } from "./zones.mjs";
-import { DAY, firstName, hourOf, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
-import { feelFor } from "./regard.mjs";
+import { passagesHere, termsOf, zoneOf } from "./zones.mjs";
+import { DAY, deedOfEvent, firstName, hourOf, hasHeardDeed, knowsOf, newsFrom, presentAt, spotOf, talkOfYou, whereIs } from "./people.mjs";
+import { bloodPrice, deedWords, feelFor, hasAsked, heardDeeds, isFriend, SHUT, stepOf, steps, WARY, weightFor } from "./regard.mjs";
 
 const GATE = 6, SIGHT = 45, DARK_SIGHT = 20, FLOOR = { g: "ground floor", u: "upper floor", c: "cellar, below ground" }, HEIGHT = { c: 0, g: 1, u: 2, d1: 0, d2: -1, d3: -2 };
 const paces = (n) => Math.max(2, Math.round(n)), metres = (n) => `${paces(n)} m`;
@@ -278,15 +278,27 @@ function personLines(g, s, id, faction) {
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
   lines.push(...relicLines(g, p.name), ...fameLines(g, s, id, p.name));
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
-  lines.push(...kenLines(g, s, p.name, s.asked));
+  const unknownDeaths = g.peoples ? (S.wrongs ?? []).filter((d) =>
+    d.what === "killed" && d.zone === zoneOf(S) && !hasHeardDeed(g, p.name, d)).map((d) => d.about) : [];
+  if (unknownDeaths.length) {
+    lines.push(...kenLines(g, s, p.name, s.asked.filter((n) => !unknownDeaths.includes(n))));
+    for (const n of s.asked.filter((n) => unknownDeaths.includes(n))) lines.push(`asked where ${n} is: has not seen them lately, and cannot say`);
+  } else lines.push(...kenLines(g, s, p.name, s.asked));
   const past = memories(g, p.name, s.words), met = isAlong(S, p.name) ? [] : meetings(g, p.name);
   if (met.length) lines.push(`HAS BEEN WITH THE PLAYER: ${met.join(" | ")}`);
   if (past.length) lines.push(`REMEMBERS OF THE PLAYER, having been there: ${past.join(" | ")}`);
   for (const d of S.deals.filter((x) => x.with === p.name)) lines.push(`agreed with the player on day ${clock(d.min).day}: ${d.what}${d.done === undefined ? "" : ` (the player has done it, on ${when(d.done)}; they know only if they were told)`}`);
-  for (const e of talkOfYou(g, p.name)) lines.push(`has heard about the player: ${e.text}`);
+  const heard = heardDeeds(g, p.name);
+  for (const e of talkOfYou(g, p.name)) {
+    const d = deedOfEvent(g, e);
+    if (!d) lines.push(`has heard about the player: ${e.text}`);
+    else if (!heard.includes(d)) lines.push(`has heard about the player: ${deedWords(g, p.name, d)}`);
+  }
+  lines.push(...regardLines(g, s, id, p.name, heard));
   const feel = feelFor(g, p.name);
   if (feel) lines.push(FEEL[feel]);
-  lines.push(...bondLines(g, s, id, p.name));
+  lines.push(...bondLines(g, s, id, p.name).filter((line) => !unknownDeaths.some((n) =>
+    line.startsWith(`mourns ${n},`) || (line.includes(`killed ${n}`) && line.includes("the player")))));
   for (const e of newsFrom(g, p.name).slice(0, 2)) {
     const lie = lieAbout(g, p.name, e);
     if (lie) {
@@ -315,6 +327,30 @@ function personLines(g, s, id, faction) {
   s.lines.push(lines.join("; "));
 }
 
+/** What each step comes to, in words that leave the game master nothing to guess at. */
+const HOLDS = {
+  wary: "is wary of the player because of these deeds: civil, short, and on their guard",
+  shut: "wants no dealings with the player because of these deeds: will not trade with them, teach them, make anything for them or go anywhere with them, and says why",
+  turned: "wants the player gone from here because of these deeds, and says so. Nobody bars their way, and there will be no dealings",
+  hunted: "holds these deeds to be past bearing, wants the player to answer for them, and will have no dealings. They know that some of their people are out to settle it",
+};
+function regardLines(g, s, id, name, heard) {
+  if (!heard.length) return [];
+  const lines = [`has heard of these deeds concerning their people: ${[...new Set(heard.map((d) => deedWords(g, name, d)))].join("; ")}`];
+  const step = stepOf(weightFor(g, name, heard));
+  if (step >= WARY) {
+    const friend = isFriend(g, name), still = heard.findLast((d) => d.weight > 0 && !hasAsked(g, name, d));
+    lines.push(friend ? `is troubled by what they have heard, and is still the player's friend, though others of their people ${step >= SHUT ? "want nothing more to do with the player" : "have grown wary of the player"}` : HOLDS[steps[step]]);
+    if (still) {
+      const tell = s.put("r", { cls: "regard", by: name, deeds: heard.filter((d) => d.weight > 0) });
+      lines.push(`before anything else ${id} asks ${friend ? "for the player's side first, as a troubled friend, about" : "about"} what they have heard: ${deedWords(g, name, still)} (tell ${tell} only if they ask aloud)`);
+    }
+  }
+  const price = bloodPrice(g, name);
+  if (price) lines.push(`can accept the blood price of ${pence(g, price.sum)} for their people. If the player agrees to pay it now, use pay ${id}, amount ${price.sum}, with "for": "blood". The full price must be handed over at once`);
+  return lines;
+}
+
 // --- What is new ---
 
 /** Each line of news knows what it is about, and can tell from the raw telling whether it was told. */
@@ -333,6 +369,7 @@ function happenings(g, s) {
   for (const m of s.marks) if (!m.noticed) add("mark", m.event, `plain to see here${m.room ? "" : ` at the ${ground.building(m.building).kind}`}, and new to the player: ${m.text}. The player cannot know who did it${s.people.length && !isKnownHere(g, s, m.event) ? ", and nor does anybody here" : ""}`, (said) => mentions(said, m.text));
   // Code tells what follows by itself, so the game master normally never sees it: see Game.tellPlainly.
   const c = S.coming;
+  if (c && !visitStillFits(g, c)) return;
   if (c?.stage === 0) {
     const id = s.put("e", { cls: "noise", where: c.from && far(c.from, s.at) > 5 ? `from the ${bearing(s.at, c.from)}` : "from close by" });
     add("coming", c.who, `somebody is coming, heard but not seen yet, {${id}}${s.indoors ? " (outside, making for the door)" : ""}: ${g.person(c.who).gait}. The player cannot know who it is`, () => true);
@@ -348,6 +385,19 @@ function happenings(g, s) {
     else if (id && (c.ask.kind === "caught" || c.ask.kind === "council")) add("visitor", c.who, `the player has walked in on people of ${c.faction}, who meet here, and ${id} speaks first. They ${c.ask.text}. ${c.ask.kind === "caught" ? "Nobody strikes this turn" : "They speak freely before the player"}. Never quote this line`, (said) => /["“«]/.test(said));
     else if (id && c.ask.kind === "road") add("visitor", c.who, `${id}, whom the player has come up to on the way, speaks first. They ${c.ask.text}. They come round to it in their own words, and do not say their name unasked. Never quote this line`, (said) => /["“«]/.test(said));
     else if (id && ["grievance", "vengeance"].includes(c.ask.kind)) add("visitor", c.who, `${id} arrives and speaks to the player first. Nobody sent them: they have come ${c.ask.text}. ${S.known.people.includes(c.who) ? "They and the player know each other already" : "They say who they are"}. They say what it is about, naming ${c.ask.about}, and how it has left them; ${c.ask.kind === "vengeance" ? "they make plain that they mean to fight and hurt the player for it, but give them a moment: they do not strike this turn" : "they want to hear what the player has to say for themselves, and do not strike"}. Never quote this line`, (said) => /["“«]/.test(said) && isNamed(said, c.ask.about) && (S.known.people.includes(c.who) || isNamed(spoken(said), c.who)) && (c.ask.kind === "grievance" || THREAT.test(said)));
+    else if (id && ["turn-away", "blood-demand", "blood-fight"].includes(c.ask.kind)) {
+      const price = bloodPrice(g, c.who), heard = heardDeeds(g, c.who).findLast((d) => d.weight > 0);
+      if (heard) {
+        const why = deedWords(g, c.who, heard), asks = c.ask.kind === "turn-away" ? "asks the player to leave town, and makes no move to stop them going anywhere" :
+          c.ask.kind === "blood-demand" ? `asks for the blood price of ${pence(g, price?.sum ?? 0)} and makes no threat of a blow` :
+          `makes plain they mean to fight${price ? `, unless the player pays the blood price of ${pence(g, price.sum)}` : ""}, but gives the player a moment and does not strike this turn`;
+        add("visitor", c.who, `${id} speaks first. They ask about what they have heard, that ${why}, and ${asks}. They say who they are. Never quote this line`, (said) => {
+          const words = spoken(said);
+          return Boolean(words) && (S.known.people.includes(c.who) || isNamed(said, c.who)) &&
+            (c.ask.kind === "turn-away" || THREAT.test(words));
+        });
+      }
+    }
     else if (id && c.ask.kind === "reckoning") add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already" : "They say who they are and who sent them"}. They say what it is for, and make plain that they mean to fight, but give the player a moment: they do not strike this turn. Never quote this line`, (said) => /["“«]/.test(said) && THREAT.test(said) && (isOld || isNamed(said, c.who)));
     else if (id) add("visitor", c.who, `${id} arrives and speaks to the player first. They have come from ${c.faction}, ${c.ask.text}. ${isOld ? "They and the player know each other already, so they do not introduce themselves; they pick up from what they remember, and" : "They say who they are and who sent them, and"} come round to it in their own words: talk, not a statement. Never quote this line`, (said) => /["“«]/.test(said) && (isOld || (isNamed(said, c.who) && strong(c.faction).some((w) => said.includes(w)))));
   }

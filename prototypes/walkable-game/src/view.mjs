@@ -20,7 +20,7 @@ import { bankHere, canPayOff, peaceOf, pence, shopsHere, shopView } from "./trad
 import { isBeset, makingView, ordersView } from "./making.mjs";
 import { atHand, remedyOf, wouldHeal } from "./remedies.mjs";
 import { lessonView, lockLook, skillsView } from "./skills.mjs";
-import { factionsView, inBrief, insight } from "./standing.mjs";
+import { factionsView, inBrief, insight, peoplesView } from "./standing.mjs";
 import { folkNear } from "./casts.mjs";
 import { isAlong, partyView } from "./party.mjs";
 import { selfView } from "./self.mjs";
@@ -140,7 +140,7 @@ export function view(g) {
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
     self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
-    factions: factionsView(g), insight: insight(g),
+    factions: factionsView(g), insight: insight(g), ...(g.peoples ? { peoples: peoplesView(g) } : {}),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip, (n) => g.numberOf(n)), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
     story: S.story.map((t) => ({ n: t.n, action: t.action, telling: t.telling, place: t.place, can: t.can, ...(t.isAside ? { isAside: true } : {}), ...(t.skill ? { skill: t.skill } : {}), clock: clock(t.min, g) })),
   };

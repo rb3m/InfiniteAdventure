@@ -1,4 +1,8 @@
 {
+ "regard.paid": "{who} acepta el precio de sangre en nombre de su pueblo.",
+ "regard.turn-away": "{who} te pide que te vayas del pueblo por lo que se cuenta de ti.",
+ "regard.blood-demand": "{who} te pide que pagues el precio de sangre de {sum}.",
+ "regard.blood-fight": "{who} viene a pelear contigo por lo que le hiciste a su pueblo.",
  "aim.hold": "quedarse con {place:the}",
  "aim.grow": "tener {place:the} y lo que deja",
  "aim.find": "hacerse con {thing:the}",

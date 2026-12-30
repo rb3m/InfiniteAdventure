@@ -10,11 +10,12 @@ import { nameIn } from "../eye/bag.js";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { message } from "./words.mjs";
 import { bearing, far, REACH } from "./ground.mjs";
-import { record } from "./factions.mjs";
+import { isBloodVisit, record } from "./factions.mjs";
 import { callThem, hasRoomFor, heldBy, shove, standDown, strike, struckBy } from "./fight.mjs";
 import { yours } from "./story.mjs";
 import { FLOOR, inside, isLocked, isOpen, ownersOf } from "./holding.mjs";
 import { isDouble, means } from "./masks.mjs";
+import { askedAbout, bloodPrice, playerBlow, rememberDeed } from "./regard.mjs";
 import { DAY } from "./people.mjs";
 import { isInReach, keyFor, shut, strangerWords } from "./scene.mjs";
 import { claim } from "./self.mjs";
@@ -68,6 +69,7 @@ const blows = (g, s, name) => ({ recall: (text) => recall(g, name, text), sway: 
   const n = deed(g, s, text, true, name, deedName ? retold(g, deedName, { who: name }) : {}), isDown = g.S.people[name].hurt >= 3;
   // Those who care for them hear of it. Whoever came for a fight and lost it has less to complain of.
   if (n) wordOf(g, name, deedName === "beaten" ? 3 : deedName === null ? 2 : 1, isDown ? "beat {who} senseless" : "struck {who}", n);
+  return n;
 } });
 /** Something to eat makes a friend of an animal, once a day. */
 function feed(g, name, kind) { const one = g.S.people[name]; drop(g.S.carried, kind); if (one.fedOn === Math.floor(g.S.min / DAY)) return; one.fedOn = Math.floor(g.S.min / DAY); one.feel = clampFeel((one.feel ?? 0) + 1); }
@@ -255,7 +257,7 @@ const RULES = {
     if (once.has("use")) return "one remedy a turn is enough";
     const name = to?.name ?? null, would = wouldHeal(g, t.kind, name, isBeset(g)); if (would.no) return `it does nothing for them now: see WHAT A REMEDY WOULD DO (${would.no})`;
     once.add("use"); const told = heal(g, t.kind, name, would), who = name ? callThem(g, name) : null;
-    if (name) mended(g, name, t.kind, would);
+    if (name) mended(g, s, name, t.kind, would);
     // Where the player has said it in words, the game master tells of it.
     if (!isSpoken) g.receipts.push(g.say(told, { thing: g.named(t.kind), who }));
   },
@@ -328,12 +330,13 @@ const RULES = {
     const h = (S.min % DAY) / 60, lengths = { hour: 60, evening: h < 18 ? (18 - h) * 60 : 60, morning: ((31 - h) % 24) * 60 || 60 }, until = Object.hasOwn(lengths, c.until ?? "") ? lengths[c.until] : 0;
     if (!until) return "wait until hour, evening or morning";
     // Whoever has come to fight, and is saying so this very turn, will not stand by either.
-    if (S.foe || (isSpoken && S.coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast", "vengeance"].includes(S.coming.ask.kind) && s.people.some((id) => s.ids[id].name === S.coming.who))) return "nobody waits with somebody at their throat";
+    if (S.foe || (isSpoken && S.coming?.stage === 1 && ["reckoning", "robbery", "holdup", "beast", "vengeance", "blood-fight"].includes(S.coming.ask.kind) && s.people.some((id) => s.ids[id].name === S.coming.who))) return "nobody waits with somebody at their throat";
     g.rest(Math.min(until, c.until === "morning" ? DAY : LONGEST_WAIT));
   },
   allow: ({ s, t, c, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !(c.how === "trick" ? s.rolls.guile.normal : c.how === "talk" ? s.rolls.charm.normal : s.rolls.charm.normal || s.rolls.guile.normal) ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
   tell: ({ g, s, t, S }) => {
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
+    else if (t.cls === "regard") askedAbout(g, t.by, t.deeds);
     else if (t.cls === "lie") g.believe(t);
     else if (t.cls === "bond") { if (!S.known.bonds.some((x) => x.key === t.key)) { S.known.bonds.push({ key: t.key, text: t.text, of: t.of }); g.note("told", g.saidBy(t.by, t.text)); } }
     else if (t.cls === "heart") { addTo(S.known.hearts, t.name); g.note("told", g.say("journal.double", { who: t.name, faction: g.factionOf(t.name), heart: S.masks[t.name].heart })); }
@@ -379,18 +382,29 @@ const RULES = {
     if (offer !== null && price !== null && price < offer) return `the player asked more than ${price}, and has not agreed to less`;
     return sell(g, to.name, t.kind) ?? undefined;
   },
-  pay: ({ g, s, t, c, S, once, words }) => {
+  pay: ({ g, s, t, c, S, once, words, isSpoken, isAsked }) => {
     if (!g.trade || t.cls !== "person" || g.person(t.name).beast) return "pay needs a person's id";
     const n = Number(c.amount), isForPeace = S.foe?.who === t.name && !S.foe.isMine && !S.foe.isOwn;
-    if (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !(isForPeace && offerIn(g, words) === null && n === peaceOf(g)) && !(n === S.coins && g.reads.ALL_OF_IT.test(words))) return "the player named no such sum";
+    const isForBlood = Boolean(g.peoples && (c.for === "blood" || (isForPeace && S.foe.isBlood) ||
+      (S.coming?.who === t.name && isBloodVisit(S.coming))));
+    if (isForBlood && isSpoken && !isAsked) return "the player has not agreed to pay the blood price";
+    const blood = isForBlood ? bloodPrice(g, t.name) : null;
+    if (isForBlood && (!blood || n !== blood.sum)) return "the blood price must be paid in full, and only once in five days";
+    const due = blood?.sum ?? (isForPeace ? peaceOf(g) : 0);
+    if (!sumsIn(g, words).includes(n) && offerIn(g, words) !== n && !((isForPeace || isForBlood) && offerIn(g, words) === null && n === due) && !(n === S.coins && g.reads.ALL_OF_IT.test(words))) return "the player named no such sum";
     if (once.has("pay")) return "money is handed over once a turn";
     once.add("pay");
-    const peace = isForPeace ? peaceOf(g) : 0, reason = pay(g, t.name, n);
+    const reason = pay(g, t.name, n);
     if (reason) return reason;
     once.paid = n;
     if (isForPeace && S.foe.isRobber) (S.loot[t.name] ??= { coins: 0, things: [] }).coins += n;
     recall(g, t.name, `the player gave them ${pence(g, n)}`);
-    if (isForPeace && n >= peace) settle(g);
+    if (blood) {
+      rememberDeed(g, s, t.name, "paid", -blood.points);
+      if (S.coming?.who === t.name && isBloodVisit(S.coming)) S.coming = null;
+      g.receipts.push(g.say("regard.paid", { who: callThem(g, t.name) }));
+    }
+    if (isForPeace && n >= due) settle(g);
     return undefined;
   },
   bank: ({ g, t, c, S, once, words }) => {
@@ -453,6 +467,7 @@ const RULES = {
     minds(g, "killing", "the player killed somebody who lay there senseless");
     if (faction) sway(g, faction, -2, yours(g, "killed", { who: t.name }), t.name);
     const n = doneBy(g, s, "killed", { who: t.name }, t.name); if (n) S.events[n - 1].isDeath = true; if (n) wordOf(g, t.name, 4, "killed {who}", n);
+    rememberDeed(g, s, t.name, "killed", playerBlow(g, t.name)?.isSent ? 1 : 3, n);
   },
   calm: ({ g, s, t, S }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they are not fighting the player";
@@ -496,7 +511,7 @@ function regard({ g, t, once }, by) {
 }
 
 /** Nobody forgets who bound up their wounds, and their friends hear of it. Whoever goes along is on their feet again. */
-function mended(g, name, kind, { to, was, isVain }) {
+function mended(g, s, name, kind, { was, isVain }) {
   const { S } = g, one = S.people[name], faction = g.factionOf(name), p = g.person(name);
   if (isVain) { recall(g, name, `the player used ${kind} on their wounds, and it did nothing`); return; }
   recall(g, name, `the player ${was >= 3 ? "found them senseless and brought them round" : "saw to their wounds"} with ${kind}`);
@@ -505,13 +520,14 @@ function mended(g, name, kind, { to, was, isVain }) {
   const isFirst = !one.seenTo; one.seenTo = true; if (isFirst) one.feel = clampFeel((one.feel ?? 0) + 1);
   const c = alongOf(S, name); if (c && was >= 3) amend(g, name, { down: undefined, waits: null });
   if (isFirst && !p.beast) wordOf(g, name, -1, was >= 3 ? "found {who} senseless and brought them round" : "saw to the wounds of {who}");
+  if (isFirst && was >= 2 && !playerBlow(g, name)) rememberDeed(g, s, name, "tended", -2);
   if (faction && !p.beast && isFirst) sway(g, faction, 1, g.say("why.tended", { who: name }), name);
 }
 
 /** Some things matter to whoever is given them. */
 function handOver(g, s, kind, name) {
   const { S } = g, letter = letterOf(S, kind);
-  if (S.foe?.who === name && !S.foe.isMine && !S.foe.isOwn && !g.person(name).beast && kind === g.story.money) { settle(g); return; }
+  if (S.foe?.who === name && !S.foe.isMine && !S.foe.isOwn && !S.foe.isBlood && !g.person(name).beast && kind === g.story.money) { settle(g); return; }
   const thanks = giveBack(g, kind, name);
   if (thanks) {
     const one = S.people[name], side = g.factionOf(name); one.feel = clampFeel((one.feel ?? 0) + 2); S.coins += thanks.sum;
