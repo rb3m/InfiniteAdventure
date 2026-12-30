@@ -111,7 +111,19 @@
      "en": "{who} was limping this morning, and would not say why",
      "es": "{who} cojeaba esta mañana y no quiso decir por qué"
     }
-   ]
+   ],
+   "you": {
+    "en": {
+     "name": "Nahual",
+     "gift": "At night, when nobody is looking, you can become your animal: quick, quiet, and nobody anybody knows.",
+     "limit": "As an animal you can carry nothing and say nothing, and its wounds are yours. Daybreak turns you back, wherever you are."
+    },
+    "es": {
+     "name": "Nahual",
+     "gift": "De noche, cuando nadie te ve, puedes volverte tu animal: rápido, callado, y nadie sabe que eres tú.",
+     "limit": "Como animal no puedes cargar ni decir nada, y sus heridas son tuyas. El amanecer te devuelve tu forma, estés donde estés."
+    }
+   }
   },
   {
    "id": "vampire",
@@ -172,7 +184,19 @@
      "en": "somebody knocked at {who}'s for a quarter of an hour at noon, and nobody came to the door",
      "es": "alguien tocó un cuarto de hora en casa de {who} a mediodía y nadie abrió"
     }
-   ]
+   ],
+   "you": {
+    "en": {
+     "name": "Vampire",
+     "gift": "You see in the dark, and by night you are stronger than you look.",
+     "limit": "You have to feed every few days, on animals or on people. Under an open sky by day you are weak."
+    },
+    "es": {
+     "name": "Vampiro",
+     "gift": "Ves en la oscuridad, y de noche tienes más fuerza de la que aparentas.",
+     "limit": "Tienes que alimentarte cada pocos días, de animales o de gente. De día, a cielo abierto, te faltan las fuerzas."
+    }
+   }
   },
   {
    "id": "werewolf",
@@ -247,7 +271,19 @@
      "en": "{who} has put a second bolt on the shed, and it is on the outside",
      "es": "{who} le puso un segundo cerrojo al cobertizo, y está por fuera"
     }
-   ]
+   ],
+   "you": {
+    "en": {
+     "name": "Werewolf",
+     "gift": "As the full moon rises, for three nights, you are far stronger than anybody.",
+     "limit": "From nine at night until five you are not yourself. Be somewhere safe by then, or find out in the morning what you did."
+    },
+    "es": {
+     "name": "Licántropo",
+     "gift": "Cuando sale la luna llena, durante tres noches, tienes mucha más fuerza que nadie.",
+     "limit": "De las nueve de la noche a las cinco pierdes el control. Busca un lugar seguro antes, o entérate en la mañana de lo que hiciste."
+    }
+   }
   }
  ]
 }
