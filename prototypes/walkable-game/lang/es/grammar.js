@@ -8,6 +8,8 @@ function the(name) {
   const [first] = name.split(" "), isMany = /s$/i.test(first), isHers = /(a|ción|sión|dad|tud|umbre)s?$/i.test(first);
   return `${isHers ? "la" : "el"}${isMany ? "s" : ""} ${name}`.replace(/^els /, "los ");
 }
-export const forms = { bare, the };
+const ENDING = { el: "o", la: "a", los: "os", las: "as" };
+const ending = (name) => ENDING[the(name).split(" ", 1)[0]];
+export const forms = { bare, the, ending };
 /** "de el" is "del", "a el" is "al", and "y" turns to "e" before the same sound. */
 export const tidy = (t) => t.replace(/\b([Dd])e el (?=\S)/g, "$1el ").replace(/(^|[\s¿¡(])([Aa]) el (?=\S)/g, "$1$2l ").replace(/ y (?=h?[ií](?!e))/gi, " e ");

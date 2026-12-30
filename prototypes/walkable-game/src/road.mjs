@@ -7,7 +7,7 @@ import { squareUp } from "./fight.mjs";
 import { far, PACE } from "./ground.mjs";
 import { onItsRoad } from "./great.mjs";
 import { isAlong, mates } from "./party.mjs";
-import { travellingPerson } from "./peoples.mjs";
+import { can, travellingPerson } from "./peoples.mjs";
 import { strangerWords } from "./scene.mjs";
 import { isDark, isLate } from "./sky.mjs";
 import { presentAt, whereIs } from "./people.mjs";
@@ -72,12 +72,17 @@ export function lookAhead(g, was, before) {
   for (let slot = Math.floor(was / SLOT) + 1; slot * SLOT <= S.min; slot++) if (falls(g, slot, at)) { appear(g, before); return; }
 }
 
+function sightDistances(g) {
+  const seen = g.ground.closed ? SEEN.halls : SEEN[isDark(g) ? "dark" : "light"];
+  return can(g, "sees-far") ? [...new Set([...seen.map((d) => d * 1.5), ...seen])].sort((a, b) => b - a) : seen;
+}
+
 /** A clear spot in sight, more or less ahead of somebody who is going from `from` to `to`. */
 function placeFor(g, from, to) {
   const { ground } = g, head = Math.atan2(to[1] - from[1], to[0] - from[0]);
   // There is only so much deck.
   if (ground.closed?.isAfloat) for (let k = 0; k < 16; k++) { const q = [from[0] + Math.cos(head + k * 0.4) * 2.4, from[1] + Math.sin(head + k * 0.4) * 2.4]; if (ground.isClear(q)) return q; }
-  for (const d of ground.closed ? SEEN.halls : SEEN[isDark(g) ? "dark" : "light"]) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
+  for (const d of sightDistances(g)) for (const off of [0, 0.14, -0.14, 0.32, -0.32, 0.6, -0.6]) {
     const q = [from[0] + Math.cos(head + off) * d, from[1] + Math.sin(head + off) * d];
     if (ground.isInRegion(q) && ground.isClear(q) && !ground.isApart(from, q) && ground.heights.sees(from, q, 1.6)) return q;
   }

@@ -4,6 +4,8 @@
 //
 // There are three strengths. A simple remedy heals one step, takes ten quiet minutes, and helps once until one has rested. A good
 // one heals a step at once, also in a fight, where it costs the turn. A strong one makes whole.
+import { can } from "./peoples.mjs";
+import { hasPower } from "./hoard.mjs";
 import { readFileSync } from "node:fs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { nameIn, plainly, qualityOf } from "../eye/bag.js";
@@ -112,11 +114,22 @@ export function wouldHeal(g, kind, name, isBeset) {
   const isVain = Boolean(r.isSham) || (r.strength < SIMPLE && random(S.seed, "remedy", S.turn, kind)() < LUCK);
   return { to: isVain ? was : r.strength >= STRONG ? 0 : one ? NEXT[was] : was - 1, was, isVain, isSlow: r.isSlow };
 }
+/** Rest clears a dressing even on the nights a wound has not yet mended. */
+export function restWounds(g) {
+  const { S } = g;
+  S.tended = null;
+  if (can(g, "heals-slowly")) {
+    S.restedWounds = Boolean(S.wounds && !S.restedWounds);
+    if (S.restedWounds) return;
+  }
+  S.wounds = Math.max(0, S.wounds - (hasPower(g, "mends") ? 2 : 1));
+}
+
 /** Uses it, once it is known that it can be. Gives what there is to tell, by the name of the sentence. */
 export function heal(g, kind, name, { to, isVain, isSlow }) {
   const { S } = g, i = S.carried.indexOf(kind); S.carried.splice(i, 1); if (S.held === kind && !S.carried.includes(kind)) S.held = null;
   if (S.given.filter((k) => k === kind).length > S.carried.filter((k) => k === kind).length) S.given.splice(S.given.indexOf(kind), 1);
-  if (name) { const one = S.people[name]; one.hurt = to; if (isSlow) one.tended = S.min; } else { S.wounds = to; if (isSlow) S.tended = S.min; }
+  if (name) { const one = S.people[name]; one.hurt = to; if (isSlow) one.tended = S.min; } else { S.wounds = to; if (!to && S.restedWounds) S.restedWounds = false; if (isSlow) S.tended = S.min; }
   return `heal.${name ? "them" : "you"}-${isVain ? "vain" : to ? "better" : "well"}`;
 }
 

@@ -3,7 +3,7 @@
 import { isLive, isOn } from "./traps.js";
 import * as THREE from "three";
 import { Materials } from "/lib/materials.js";
-import { arrange, gradeOf, isBulky, qualityOf, WAYS } from "./bag.js";
+import { arrange, gradeOf, isBulky, isMakeshift, qualityOf, WAYS } from "./bag.js";
 import { isOnLand, Land } from "./land.js";
 import { Nature } from "./nature.js";
 import { Campfire, clearAir, Ranges } from "./heights.js";
@@ -354,6 +354,7 @@ const pageNow = () => shownPage + [...book.children].map((l) => l.outerHTML).joi
 function thingLine(x) {
   const isHeld = state.held === x.kind, remedy = state.remedies.find((r) => r.kind === x.kind), does = (words, run) => { const b = button(words, run); b.className = "wait"; return b; };
   const line = el("details", "thing", "", el("summary", "", counted(x), ...tags(x.kind).map((w) => el("small", "", w))), ...(x.look ? [el("p", "", x.look)] : []),
+    ...(isMakeshift(x.kind) ? [el("p", "", t("no.makeshift-trade"))] : []),
     ...(remedy?.why && state.wounds !== "unhurt" ? [el("p", "", told(remedy.why))] : []), el("div", "acts", "", ...(remedy && !remedy.why ? [does(t("bag.use"), () => act("/use", { kind: x.kind }))] : []), does(t(isHeld ? "bag.away" : "bag.ready"), () => act("/hold", { kind: isHeld ? null : x.kind })), does(t("bag.down"), () => act("/lay", { kind: x.kind }))));
   line.open = unfolded.has(x.kind);
   line.firstChild.onclick = (e) => { if (e.detail) e.currentTarget.blur(); };
@@ -414,7 +415,7 @@ const write = {
     ];
   },
   story: ({ story }) => [...older.filter((x) => x.n < (story[0]?.n ?? 0)), ...story].reverse().flatMap((x) => [el("p", "note", "", el("small", "", t("day.place", { ...x.clock, place: x.place })), ...(x.action ? [el("i", "", x.action)] : []), x.telling, ...(x.skill ? [el("i", "", t("talk.skill", { skill: x.skill }))] : []))]),
-  belongings: ({ carried, wounds, stats, bulk, purse, bank, skills }) => [...(purse ? [el("h2", "", t("bag.purse")), el("p", "note", bank?.n ? t("bag.money-safe", { sum: purse.words, kept: bank.words, place: shown(bank.what) }) : t("bag.money", { sum: purse.words }))] : []), el("h2", "", carried.length > 1 ? t("bag.carry-n", { n: carried.length }) : t("bag.carry")), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", t("bag.are")), el("p", "note", "", el("b", "", state.self.name), state.self.who), button(t("self.change"), openSelf), el("p", "note", capital(t.label("wounds", wounds))),
+  belongings: ({ carried, wounds, stats, bulk, purse, bank, skills }) => [...(purse ? [el("h2", "", t("bag.purse")), el("p", "note", bank?.n ? t("bag.money-safe", { sum: purse.words, kept: bank.words, place: shown(bank.what) }) : t("bag.money", { sum: purse.words }))] : []), el("h2", "", carried.length > 1 ? t("bag.carry-n", { n: carried.length }) : t("bag.carry")), ...(armsFull(bulk) ? [el("p", "note", armsFull(bulk))] : []), ...bagged(sifts.side, thingLine), el("h2", "", t("bag.are")), el("p", "note", "", el("b", "", state.self.name), state.self.who), ...peopleOnSheet(), button(t("self.change"), openSelf), el("p", "note", capital(t.label("wounds", wounds))),
     el("div", "stats", "", ...stats.list.flatMap((s) => [el("b", "", t.label("stat", s.name)), el("span", "", s.lift ? `${s.value - s.lift} +${s.lift}` : String(s.value)), el("i", "", t.label("stat-what", s.what))])), ...(stats.isChosen ? [] : [button(t("bag.share"), openSheet)]), ...(skills ? skillLines(skills) : [])],
 };
 function renderSide() {
@@ -441,6 +442,12 @@ const strikeFoe = () => { if (state.foe) speak(speech(state.held ? "say.strike-w
 
 // --- Who the player is ---
 
+function peopleOnSheet() {
+  const p = state.playerPeople; if (!p) return [];
+  return [el("p", "note", t("you.people", { people: (p[t.code] ?? p.en).many })),
+    ...[p.gift, p.limit].filter(Boolean).map((effect) => el("p", "note", effect[t.code] ?? effect.en))];
+}
+
 const sheet = $("#sheet"); let shares = null;
 /** The points are shared out once in a story, before it goes on. */
 function openSheet() { document.exitPointerLock?.(); keys.clear(); shares ??= Object.fromEntries(state.stats.list.map((s) => [s.key, s.suggested])); renderSheet(); if (!sheet.open) sheet.showModal(); }
@@ -448,7 +455,7 @@ function renderSheet() {
   const { list, points } = state.stats, left = points - Object.values(shares).reduce((a, b) => a + b, 0);
   text(sheet.querySelector("p"), `${state.self.name}. ${state.self.who} ${t("sheet.how", { points })}`);
   const step = (s, by, words) => { const b = el("button", "", words); b.type = "button"; b.dataset.step = `${s.key}${by}`; b.setAttribute("aria-label", t(by > 0 ? "sheet.more" : "sheet.less", { stat: t.label("stat", s.name) })); b.disabled = by > 0 ? !left || shares[s.key] >= 10 : shares[s.key] <= 1; b.onclick = () => { shares[s.key] += by; renderSheet(); sheet.querySelector(`[data-step="${b.dataset.step}"]`)?.focus(); }; return b; };
-  sheet.querySelector("div").replaceChildren(...list.map((s) => el("div", "row", "", el("span", "", "", el("b", "", t.label("stat", s.name)), el("small", "", t.label("stat-what", s.what))), step(s, -1, "−"), el("b", "", String(shares[s.key])), step(s, 1, "+"))));
+  sheet.querySelector("div").replaceChildren(...peopleOnSheet(), ...list.map((s) => el("div", "row", "", el("span", "", "", el("b", "", t.label("stat", s.name)), el("small", "", t.label("stat-what", s.what))), step(s, -1, "−"), el("b", "", String(shares[s.key])), step(s, 1, "+"))));
   text(sheet.querySelector("footer span"), left ? t("sheet.left", { n: left }) : t("sheet.done")); $("[data-do=settle]").disabled = left !== 0 || isBusy;
 }
 async function settleSheet() { await act("/stats", { stats: shares }); if (state.stats.isChosen) { sheet.close(); if (state.skills && !state.skills.isChosen) openSkills(); else hold(); } }
@@ -623,7 +630,7 @@ const inWords = (kinds) => listed([...new Set(kinds)].map((k) => { const n = kin
 function workLine(w, who = null, n = null) {
   const isDear = who && w.price > (state.purse?.n ?? 0), cannot = w.why ? told(w.why) : w.lacking.length ? t("make.lacks", { things: inWords(w.lacking) }) : isDear ? t("shop.dear") : null;
   const b = button(t(w.isBetter ? "make.improve" : w.n > 1 ? "make.make-n" : "make.make", { thing: shown(w.kind), n: w.n }), () => act("/make", { id: w.id, ...(who ? { who, price: w.price } : {}) }));
-  b.append(el("small", "", [minutes(w.minutes), who && coins(w.price), w.uses.length && !cannot && t("make.uses", { things: inWords(w.uses) }), w.skill && t("make.skill", { skill: w.skill }), cannot].filter(Boolean).join(", ")));
+  b.append(el("small", "", [minutes(w.minutes), who && coins(w.price), w.uses.length && !cannot && t("make.uses", { things: inWords(w.uses) }), w.skill && t("make.skill", { skill: w.skill }), w.missing && !cannot && t("make.makes-do", { thing: shown(w.missing) }), cannot].filter(Boolean).join(", ")));
   b.title = entryFor(known, w.kind)?.look ?? ""; b.disabled = isBusy || Boolean(cannot);
   if (n) b.prepend(Object.assign(document.createElement("kbd"), { textContent: n }));
   return b;
@@ -660,7 +667,7 @@ function candidates() {
   // Anything else within reach comes before the furniture.
   if (state.room) for (const f of state.room.furniture) {
     const isNear = f.box && isStillBy(f), opening = f.box?.state === "open" ? "hint.look-into" : f.box?.state !== "locked" ? "hint.open" : f.box.hasKey ? "hint.open-key" : "hint.open-locked", isPicked = f.box?.canPick && !f.box.hasKey;
-    list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, EYE + aim.y * 1.6)), reach: 2.4, words: isPicked && isNear ? t("hint.pick-lock", { thing: shown(f.kind) }) : f.box && isNear ? t(opening, { thing: shown(f.kind) }) : capital(shown(f.kind)), run: isNear ? () => (isPicked ? pickChest(f.piece) : openChest(f.piece)) : null });
+    list.push({ type: "fixture", kind: f.kind, piece: f.piece, at: ahead(f), y: Math.min(1.4, Math.max(0.3, eyeHeight() + aim.y * 1.6)), reach: 2.4, words: isPicked && isNear ? t("hint.pick-lock", { thing: shown(f.kind) }) : f.box && isNear ? t(opening, { thing: shown(f.kind) }) : capital(shown(f.kind)), run: isNear ? () => (isPicked ? pickChest(f.piece) : openChest(f.piece)) : null });
   }
   if (state.room) for (const x of state.room.traps ?? []) if (!x.isHid) { const isLively = isLive(x), thing = shown(x.kind); list.push({ type: "trap", at: ahead(x.rect), y: 0.05, reach: 3.2, look: x.look, words: t(isLively ? "hint.trap-jam" : x.state === "jammed" ? "hint.trap-jammed" : "hint.trap-sprung", { thing }), run: isLively ? () => act("/trap", { trap: x.id, how: "jam" }) : null, far: isLively ? () => act("/trap", { trap: x.id, how: "far" }) : null }); }
   // A step sent first can change what each way out is called, so it is looked up again by its link.
@@ -680,7 +687,7 @@ function candidates() {
       const gap = Math.hypot(x - me.x, z - me.z);
       if (!kind || gap > r + 2.2) continue;
       // Aimed at from its near side, since a boulder is wider than its middle.
-      const k = Math.min(0.8, r / gap); list.push({ type: "fixture", kind, at: { x: x + (me.x - x) * k, z: z + (me.z - z) * k }, y: Math.min(kind === "tree" ? 2 : r, Math.max(0.2, EYE + aim.y * gap * 0.8)), reach: 2.6, words: capital(shown(kind)) });
+      const k = Math.min(0.8, r / gap); list.push({ type: "fixture", kind, at: { x: x + (me.x - x) * k, z: z + (me.z - z) * k }, y: Math.min(kind === "tree" ? 2 : r, Math.max(0.2, eyeHeight() + aim.y * gap * 0.8)), reach: 2.6, words: capital(shown(kind)) });
     }
     for (const y of state.gates) list.push({ type: "door", at: { x: y.at[0], z: y.at[1] }, y: 1, reach: 3.4, words: `${t("hint.through", { way: shown(y.kind) })}${note(y.state)}`, run: go(y) });
     for (const m of state.mouths) list.push({ type: "door", at: { x: m.at[0], z: m.at[1] }, y: 0.4, reach: 3.5, words: t("hint.climb", { way: shown(m.kind) }), run: go(m) });
@@ -706,11 +713,12 @@ function showCompass() {
   marksOf.forEach((e, i) => { const off = ((i * 45 - h + 540) % 360) - 180, gap = Math.abs(off); e.style.transform = `translateX(calc(${(off * 1.35).toFixed(1)}px - 50%))`; e.style.opacity = Math.max(0, 1 - gap / 95).toFixed(2); e.className = gap <= 22.5 ? "ahead" : ""; });
 }
 /** The floor under a spot: the land out of doors, and level inside. */
+const eyeHeight = () => EYE * (state?.playerPeople?.tall ?? 1);
 const floor = (x, z) => (state.room ? 0 : land.height(x, z));
 const aim = new THREE.Vector3(), way = new THREE.Vector3();
 function find() {
   camera.getWorldDirection(aim); let best = null, score = 0.8;
-  for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - EYE, c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" || (c.type === "trap" && c.run) ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
+  for (const c of candidates()) { way.set(c.at.x - me.x, c.y + floor(c.at.x, c.at.z) - floor(me.x, me.z) - eyeHeight(), c.at.z - me.z); const gap = way.length(); if (Math.hypot(way.x, way.z) > c.reach) continue; const facing = way.multiplyScalar(1 / gap).dot(aim) + (c.type === "person" || (c.type === "trap" && c.run) ? 0.04 : c.type === "fixture" ? -0.05 : 0); if (facing > score) { score = facing; best = c; } }
   // A cliff is climbed by looking at it, if nothing else is nearer to hand.
   const cliff = best ? null : cliffAhead(); if (cliff) best = { type: "cliff", words: t(cliff.isUp ? "hint.cliff-up" : "hint.cliff-down", { n: cliff.n }), run: () => act("/climb", { to: cliff.to }) };
   target = best;
@@ -853,7 +861,7 @@ function frame(now) {
   const real = now - last, dt = Math.min(0.05, real / 1000), time = now / 1000; last = now; frames.push(real); if (frames.length > 300) frames.shift();
   if ($("#start").hidden && !map.open && !sheet.open && !skillSheet.open && !selfSheet.open) { move(dt); tread(); }
   const under = floor(me.x, me.z);
-  camera.position.set(me.x, under + EYE + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
+  camera.position.set(me.x, under + eyeHeight() + Math.sin(me.step * 4) * 0.022, me.z); camera.rotation.set(me.pitch, me.yaw, 0);
   const isIn = Boolean(state.room), scene = isIn ? indoors : out, isDug = isIn && Boolean(state.room.dug), isDim = isIn ? state.room.floor === "c" || isDug || (state.clock.dark && !state.clock.isLamplit) : weather.isDark;
   lantern[isIn ? 1 : 0].intensity = (isDim && state.hasLight) || (!isIn && look.closed?.isUnlit) ? (isDug ? 9 : 6) * (0.92 + 0.08 * Math.sin(time * 11)) : isDug && !state.room.dug.isLit ? 0.7 : 0; lantern[1].decay = isDug ? 0.85 : 1.5; lantern[1].distance = isDug ? (state.hasLight ? 24 : 4) : 16; lantern[isIn ? 1 : 0].position.set(me.x + Math.cos(me.yaw) * 0.35, under + 1.25, me.z - Math.sin(me.yaw) * 0.35);
   if (isIn) room.flicker(time);

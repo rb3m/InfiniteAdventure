@@ -2024,6 +2024,11 @@
         const sec = make("section", "ledger-section");
         sec.append(make("h2", "", t("flat.carried")));
         if (gameState.purse) sec.append(make("p", "", gameState.bank?.n ? t("flat.money-safe", { sum: gameState.purse.words, kept: gameState.bank.words, place: shown(gameState.bank.what) }) : t("flat.money", { sum: gameState.purse.words })));
+        const people = gameState.playerPeople;
+        if (people) {
+          sec.append(make("p", "", t("you.people", { people: (people[t.code] ?? people.en).many })));
+          for (const effect of [people.gift, people.limit]) if (effect) sec.append(make("p", "", effect[t.code] ?? effect.en));
+        }
         if (gameState.skills?.list.length) sec.append(make("p", "", t("flat.good", { skills: gameState.skills.list.map((s) => `${s.name} (${t.label("level", s.level)})`).join(", ") })));
         if (gameState.carried?.length) {
           const ul = make("ul", "plain-list");

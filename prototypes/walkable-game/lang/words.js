@@ -30,7 +30,7 @@ export function speaker(code, texts, grammar = {}) {
 }
 
 /** A thing's fixed name may also say how well it was made. */
-const MADE = /^(?:a|some) (finely|poorly) made (.+)$/;
+const MADE = /^(?:a|some) (?:(finely|poorly) made|(makeshift)) (.+)$/;
 /** Whether a thing's fixed name, which is always English, speaks of one: "an iron key", but "toll chest". */
 const HAS_ARTICLE = /^(an?|the|some) /i, KEY = /^the key of the (.+) at the (.+)$/;
 /**
@@ -52,7 +52,7 @@ export function namer(names = {}, say, more = () => ({})) {
     if (key) return say("key", { way: full(key[1]), building: full(key[2]) });
     const made = MADE.exec(kind);
     // Only where the thing itself has another name; in English the whole of it stands as it is.
-    if (made) for (const article of ["a", "an", "some"]) { const plain = `${article} ${made[2]}`, called = full(plain); if (called !== plain) return say(`made.${made[1]}`, { thing: called }); }
+    if (made) for (const article of ["a", "an", "some"]) { const plain = `${article} ${made[3]}`, called = full(plain); if (called !== plain) return say(`made.${made[1] ?? made[2]}`, { thing: called }); }
     for (const { v, gaps, test } of shapes) { const m = test.exec(kind); if (m) return say.tidy(v.replace(GAP, (_, gap, form) => { const word = full(m[gaps.indexOf(gap) + 1]); return form ? say.form(form, word) : word; })); }
     // A house in another town, and a lone one that goes by the name of its place.
     const there = /^(.+) in (\p{Lu}.*)$/u.exec(kind), lone = /^\p{Lu}/u.test(kind) ? kind.split(" ") : [];

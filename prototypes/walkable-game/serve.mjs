@@ -22,7 +22,7 @@ import { ask as askMaster } from "./src/master.mjs";
 import { paint, Painter } from "./src/painter.mjs";
 import { storyFaults } from "./src/story.mjs";
 import { tradeFaults } from "./src/trade.mjs";
-import { ARCHETYPES, BEGINS, Creation, DIALS, HARDNESS } from "./src/creation.mjs";
+import { ARCHETYPES, BEGINS, Creation, DIALS, HARDNESS, peoplesOnShelf } from "./src/creation.mjs";
 import { FIRST, readJson, Stories, writeWhole } from "./src/stories.mjs";
 import { MOVES, Table } from "./src/table.mjs";
 import { Usage } from "./src/usage.mjs";
@@ -168,7 +168,11 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
   const first = accounts ? accounts.first : ALONE; if (first) { const id = await currentOf(first); if (id) follow(await tableOf(first, id)); }
 
   /** What everybody may know of a shared world, and its maker of their own: never who hides what, or what was asked for. */
-  const shownWorld = (person, { id, maker: by, isShared, made, ...seen }) => ({ ...seen, id, made, isShared: Boolean(isShared), isMine: by === person.id, by: accounts?.person(by)?.name ?? null });
+  const shownWorld = async (person, { id, maker: by, isShared, made, ...seen }) => {
+    // Shelves written before the player could choose did not list the peoples of the world.
+    const peoples = seen.peoples ?? peoplesOnShelf(await stories.basis(id));
+    return { ...seen, ...(peoples ? { peoples } : {}), id, made, isShared: Boolean(isShared), isMine: by === person.id, by: accounts?.person(by)?.name ?? null };
+  };
   /** A world somebody may begin a story in: a shared one, or their own. */
   async function worldFor(person, id) { const about = (await stories.hasWorld(id)) ? await stories.aboutWorld(id) : null; if (!about || !(about.isShared || about.maker === person.id)) throw new Fault(404, "no.world-here"); return about; }
 
@@ -275,7 +279,7 @@ export async function makeServer({ folder = join(HERE, "saves"), seed = SEED, po
       const now = await currentOf(person), hasFirst = !accounts || (await stories.hasFirst()), mine = (await stories.all()).filter((s) => (s.id !== FIRST || hasFirst) && (s.owner === null ? person.isFirst : s.owner === person.id));
       return json(await Promise.all(mine.map(async ({ owner, world: place, isQuiet, ...one }) => { const s = { ...one, ...(place ? { isQuiet } : {}) }; return (s.id === now ? { ...(await tableOf(person, s.id)).about(), ...s, last: undefined, isOpen: true } : { ...s, isOpen: false }); })));
     }
-    if (name === "/worlds.json") return json((await stories.allWorlds()).filter((w) => w.isShared || w.maker === person.id).map((w) => shownWorld(person, w)));
+    if (name === "/worlds.json") return json(await Promise.all((await stories.allWorlds()).filter((w) => w.isShared || w.maker === person.id).map((w) => shownWorld(person, w))));
     if (name === "/create.json") { const bench = await benchOf(person); return json({ archetypes: ARCHETYPES, dials: Object.keys(DIALS), begins: BEGINS, hardness: Object.keys(HARDNESS), made: shownMaking(bench), isMaking: bench.isMaking, tells: Object.fromEntries(TELLS.map((code) => [code, LANGUAGES[code]])) }); }
     if (name === "/telemetry") { if (!person.isFirst || !telemetry.now) throw new Fault(404, "no.thing"); return json(telemetry.snapshot()); }
 

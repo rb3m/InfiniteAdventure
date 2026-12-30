@@ -4,7 +4,7 @@ import { askWhere, bodyOf, deathsOn, endSighting, isSuspicionVisit, leaveQuestio
 import { isDark } from "./sky.mjs";
 import { beginBonds, hearWord, namedTies, renewBonds } from "./bonds.mjs";
 import { eavesdrop, isConcealed, isMeeting, moundAt, newFame, setUpStand, uncover, walkedInOn, withOutfit } from "./fame.mjs";
-import { fill, hasPower, newHoard, withHoard } from "./hoard.mjs";
+import { fill, newHoard, withHoard } from "./hoard.mjs";
 import { greatNames, greatSeen, harmDone, newGreat, withGreat } from "./great.mjs";
 import { chill, climb, faceAhead, highWords, makeFire, withWarmth } from "./climbing.mjs";
 import { lookOut, newTraps, trapNames } from "./traps.mjs";
@@ -25,7 +25,7 @@ import { hearQuarrels, shift } from "./standing.mjs";
 import { featFrom, hearTales } from "./tales.mjs";
 import { hasLight, delvedIn, delvesOf, isBlind } from "./delve.mjs";
 import { belowFrom, enter, facedBelow, fallBelow, limitsOf, newDens, tendDen } from "./dwellers.mjs";
-import { remediesAt, withRemedies, wouldHeal } from "./remedies.mjs";
+import { remediesAt, restWounds, withRemedies, wouldHeal } from "./remedies.mjs";
 import { STILL } from "./peaks.mjs";
 import { centre } from "../../walkable-tests/world/src/sketch.js";
 import { beside } from "./wild.mjs";
@@ -34,18 +34,18 @@ import { animalsOf, buyAnimal, helpInFight, isAlong, join, MOST, newParty, saidS
 import { crossingHere, fit, rescue, setOut, stock, trekOn, WIDE, wideParts } from "./trek.mjs";
 import { barred, cross, docksOf, HOME_ZONE, onTheWay, passagesHere, termsOf, withWorldPeoples, zoneOf } from "./zones.mjs";
 import { become, hasTies, newSelf } from "./self.mjs";
-import { withPeople } from "./peoples.mjs";
+import { peopleOf, withPeople } from "./peoples.mjs";
 import { castsOf, plainFirst, settleTowns, townAt, writeIn } from "./casts.mjs";
 import { impressed } from "./memory.mjs";
 import { lessonsFrom, lockLook, newSkills, ownSkills, practise, teach } from "./skills.mjs";
-import { bank, buy, canPayOff, isBeastly, countUp, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
+import { bank, buy, canPayOff, isBeastly, countUp, NO_MAKESHIFT_TRADE, NO_MONEY, NO_TILL, NOT_BOUGHT, NOT_SOLD, peaceOf, pence, priceOf, rob, sell, shopsHere, trueSums, wrongSums } from "./trade.mjs";
 import { DAY, firstName, hourOf, presentAt, settlePeople } from "./people.mjs";
 import { briefing, isInReach, keyFor, scene, shut, strangerWords } from "./scene.mjs";
 import { asidePrompt, isToMaster, soundHere } from "./telling.mjs";
 import { view } from "./view.mjs";
 
 /** What the player is told when there is no deal, by the reason the rules give. */
-const NO_DEAL = { [NO_MONEY]: "no.money-for-that", [NOT_SOLD]: "no.not-for-sale", [ARMS_FULL]: "no.arms-full", [NOT_BOUGHT]: "no.do-not-buy", [NO_TILL]: "no.no-till" };
+const NO_DEAL = { [NO_MONEY]: "no.money-for-that", [NOT_SOLD]: "no.not-for-sale", [ARMS_FULL]: "no.arms-full", [NOT_BOUGHT]: "no.do-not-buy", [NO_MAKESHIFT_TRADE]: "no.makeshift-trade", [NO_TILL]: "no.no-till" };
 const START = DAY + 8 * 60, TURN = 10, FARTHEST = 320, UNDOS = 20, WORDS = 400, TRIES = 2, PATH = 90, PACES = 3, PICKING = 10;
 /** A plain no. It has the name of a sentence, or a message made already, so that the page can say it in the player's language. */
 export class Refusal extends Error { constructor(name, values) { const m = name instanceof Message ? name : message(name, values); super(String(m)); this.say = m.say; } }
@@ -79,6 +79,7 @@ export class Game {
     /** Where one can go from here, and what the first place is called. */
     this.zones = content.passages ?? []; this.homeName = content.recipe.region.name;
     this.homeNames = content.language?.names ?? {}; this.homePeoples = content.peoples;
+    this.playerPeople = peopleOf(this.homePeoples, content.life.player.people);
     /** The great empty stretch of this world, and the words for it. It is a place of its own, in which nobody lives. */
     this.homeWide = content.wide ?? null; this.homeWords = content.wideWords ?? null;
     if (this.homeWide) this.addZone(WIDE, wideParts(content), this.homeWide.seed);
@@ -345,7 +346,7 @@ export class Game {
     const { S } = this, before = S.min;
     advance(this, minutes, true); chill(this);
     tend(this);
-    if (S.min - before >= 360) { S.wounds = Math.max(0, S.wounds - (hasPower(this, "mends") ? 2 : 1)); S.tended = null; }
+    if (S.min - before >= 360) restWounds(this);
     greatSeen(this);
   }
 

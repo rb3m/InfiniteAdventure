@@ -1,7 +1,7 @@
 // Making and mending. The world lists what can be made, of what, where and by which trade; code takes the materials and the
 // time, and throws for how well it turns out. Nothing is ever ruined: the worst that can come of it is a poor thing.
 // Whatever is not on the list can be tried in words, and then the game master only says whether it could work.
-import { gradeOf, madeAs, nameIn, plainly, qualityOf, withArticle } from "../eye/bag.js";
+import { gradeOf, isMakeshift, madeAs, makeshift, nameIn, plainly, qualityOf, withArticle } from "../eye/bag.js";
 import { bodily, hasRoomFor, NEED, passes, STATS, throwDice } from "./fight.mjs";
 import { ownersOf } from "./holding.mjs";
 import { hourOf, presentAt } from "./people.mjs";
@@ -9,6 +9,7 @@ import { ADDS, hasTools } from "./skills.mjs";
 import { isHealing } from "./remedies.mjs";
 import { coinsIn, gain, isAtWork, isKept, pence, worth } from "./trade.mjs";
 import { message } from "./words.mjs";
+import { can } from "./peoples.mjs";
 import { feelFor } from "./regard.mjs";
 
 /** How far beyond a sound piece of work a fine one is. Only somebody with the skill for it can do one. */
@@ -28,13 +29,20 @@ const without = (list, gone) => { const left = [...list]; for (const x of gone) 
  * Finds something carried for each material and each tool, the poorest first, and none of it twice. Where one of several things
  * will do, it is not the very one that something else on the list needs. What is being bettered is never its own material.
  */
-function materials(g, w) {
+function materials(g, w, canSkip = false) {
   const wanted = [...(w.r.from ?? []).map((one) => ({ one, isUsedUp: true })), ...(w.r.tools ?? []).map((one) => ({ one, isUsedUp: false }))].map((x) => ({ ...x, names: anyOf(x.one).map((k) => nameIn(g.things, k)) }));
   const carried = without(g.S.carried, w.isBetter ? [w.kind] : []).sort((a, b) => qualityOf(a) - qualityOf(b));
-  const fits = ({ names, isUsedUp }, list) => [...new Set(list)].filter((k) => names.includes(nameIn(g.things, k)) && !(isUsedUp && isSpared(g, k)));
+  const fits = ({ names, isUsedUp }, list) => [...new Set(list)].filter((k) => names.includes(nameIn(g.things, k)) && !(isUsedUp && (isMakeshift(k) || isSpared(g, k))));
   const share = (rest, list) => { if (!rest.length) return []; for (const k of fits(rest[0], list)) { const more = share(rest.slice(1), without(list, [k])); if (more) return [k, ...more]; } return null; };
   const all = share(wanted, carried), out = { uses: [], lacking: [], tools: [] };
   if (all) return { ...out, uses: all.filter((_, i) => wanted[i].isUsedUp) };
+  if (canSkip && !w.isBetter && w.r.from?.length > 1) {
+    for (const [i, x] of wanted.entries()) {
+      if (!x.isUsedUp) break;
+      const rest = wanted.filter((_, j) => i !== j), used = share(rest, carried);
+      if (used) return { ...out, uses: used.filter((_, j) => rest[j].isUsedUp), missing: anyOf(x.one)[0] };
+    }
+  }
   let left = carried;
   for (const x of wanted) { const [k] = fits(x, left); if (k) { left = without(left, [k]); if (x.isUsedUp) out.uses.push(k); } else out[x.isUsedUp ? "lacking" : "tools"].push(anyOf(x.one)[0]); }
   return out;
@@ -48,7 +56,7 @@ function works(g) {
   return g.making.recipes.flatMap((r, i) => {
     if (r.gives) return [{ id: `${i}`, r, kind: r.gives, n: r.n ?? 1 }];
     const names = r.improves.map((k) => nameIn(g.things, k));
-    return [...new Set(g.S.carried)].filter((k) => qualityOf(k) < 1 && names.includes(nameIn(g.things, k)) && !isKept(g, k)).map((k) => ({ id: `${i}:${k}`, r, kind: k, n: 1, isBetter: true }));
+    return [...new Set(g.S.carried)].filter((k) => !isMakeshift(k) && qualityOf(k) < 1 && names.includes(nameIn(g.things, k)) && !isKept(g, k)).map((k) => ({ id: `${i}:${k}`, r, kind: k, n: 1, isBetter: true }));
   });
 }
 /** Somebody is fighting the player, or stands before them to say that they mean to. */
@@ -61,7 +69,7 @@ export function worksHere(g) {
   if (!g.making) return [];
   const here = placesHere(g);
   return works(g).filter(({ r }) => !r.at || here.includes(r.at)).map((w) => {
-    const m = materials(g, w), not = isBeset(g) ? "foe" : (w.r.isTrade || w.r.needsHealer) && !skillFor(g, w.r) ? "trade" : minder(g, w.r) ? "minder" : m.lacking.length || m.tools.length ? "lacking" : null;
+    const m = materials(g, w, can(g, "makes-do")), not = isBeset(g) ? "foe" : (w.r.isTrade || w.r.needsHealer) && !skillFor(g, w.r) ? "trade" : minder(g, w.r) ? "minder" : m.lacking.length || m.tools.length ? "lacking" : null;
     return { ...w, ...m, not };
   });
 }
@@ -96,6 +104,7 @@ function bringForth(g, kind, n) {
 function finishWork(g, w, quality) {
   const { S } = g, isReady = S.held === w.kind;
   useUp(g, w.uses);
+  if (w.missing) return g.say(quality < 0 ? "make.poor" : "make.makeshift", { thing: bringForth(g, makeshift(w.kind), w.n) });
   if (!w.isBetter) return g.say(["make.poor", "make.sound", "make.fine"][quality + 1], { thing: bringForth(g, madeAs(w.kind, quality), w.n) });
   if (quality < 0) return g.say("make.no-better", { thing: g.named(w.kind) });
   useUp(g, [w.kind]);
@@ -143,6 +152,7 @@ export function improvise(g, { what, called, from, stat }, skill, dice) {
   if (unnamed) return unnamed;
   if (!STATS.includes(stat)) return `craft needs a stat, one of ${STATS.join(", ")}`;
   if (!from.length || from.length > MOST_PARTS || from.some((k) => count(from, k) > count(S.carried, k))) return `craft needs the ids of the one to ${MOST_PARTS} carried things that are used up`;
+  if (from.some(isMakeshift)) return "makeshift things cannot be used as materials";
   if (from.some((k) => isSpared(g, k))) return "the player cannot do without one of those";
   if (g.things.things?.[nameIn(g.things, name)] || coinsIn(g, name) || isKept(g, kind) || (g.thingName && name.includes(plainName(g.thingName))) || /\b(key|letter|coins?|money|purse)\b/.test(name) || opensLocks(g.skills, name)) return `${name} cannot be made that way`;
   if (gradeOf(g.things, name) > Math.max(...from.map((k) => gradeOf(g.things, k)))) return "it would be a better weapon than what it is made of";
@@ -175,7 +185,7 @@ const WHY_NOT = { foe: "nobody works with somebody at their throat", trade: "it 
 export function makingLines(g, s) {
   const say = (kind) => kind.replace(/^(an?|the|some) /, ""), isNamed = (w) => new RegExp(`\\b${g.reads.headOf(g.reads.needsNames ? g.say.form("bare", g.named(plainly(w.kind))) : say(plainly(w.kind)))}`, "i").test(g.reads.fold(s.words ?? ""));
   const what = (w) => (w.isBetter ? `bettering ${w.kind}` : `${w.n > 1 ? `${w.n} times ` : ""}${w.kind}`), of = (w) => (w.uses.length ? `, using up ${w.uses.join(" and ")}` : ""), lacks = (w) => [...w.lacking, ...w.tools].join(" and ");
-  const mine = worksHere(g).flatMap((w) => (!w.not ? [`${s.put("h", { cls: "work", work: w.id })}: ${what(w)}${of(w)}; ${w.r.minutes} minutes`] : isNamed(w) ? [`${what(w)} cannot be made now: ${w.not === "lacking" ? `the player lacks ${lacks(w)}` : WHY_NOT[w.not]}`] : []));
+  const mine = worksHere(g).flatMap((w) => (!w.not ? [`${s.put("h", { cls: "work", work: w.id })}: ${what(w)}${of(w)}${w.missing ? `; can make do without ${w.missing}, the result will be makeshift` : ""}; ${w.r.minutes} minutes`] : isNamed(w) ? [`${what(w)} cannot be made now: ${w.not === "lacking" ? `the player lacks ${lacks(w)}` : WHY_NOT[w.not]}`] : []));
   // A price is settled once it is written here, and only then.
   const theirs = s.people.flatMap((id) => ordersFrom(g, s.ids[id].name).filter((w) => !w.not || isNamed(w)).map((w) => { s.sums?.add(w.price); return w; }).flatMap((w) => (!w.not ? [`${s.put("h", { cls: "work", work: w.id, by: s.ids[id].name, price: w.price })}: ${id} would do it for the player: ${what(w)}${of(w)}, for ${pence(g, w.price)}; ${w.r.minutes} minutes, while they wait`] : [`${id} would make ${what(w)} for ${pence(g, w.price)}, if the player brought ${lacks(w)}`])));
   return [...mine, ...theirs];
@@ -183,7 +193,7 @@ export function makingLines(g, s) {
 
 // --- What the page shows ---
 
-const shownWork = (g, w) => ({ id: w.id, kind: w.kind, n: w.n, isBetter: Boolean(w.isBetter), uses: w.uses, lacking: [...w.lacking, ...w.tools], minutes: w.r.minutes, why: w.not && w.not !== "lacking" ? message(w.not === "trade" && !w.r.skill ? "make.not-healer" : `make.not-${w.not}`, { skill: w.r.skill ?? "" }) : null });
+const shownWork = (g, w) => ({ id: w.id, kind: w.kind, n: w.n, isBetter: Boolean(w.isBetter), uses: w.uses, lacking: [...w.lacking, ...w.tools], minutes: w.r.minutes, ...(w.missing ? { missing: w.missing } : {}), why: w.not && w.not !== "lacking" ? message(w.not === "trade" && !w.r.skill ? "make.not-healer" : `make.not-${w.not}`, { skill: w.r.skill ?? "" }) : null });
 /** What can be made here, the ready things first, and what other places there are to work at. */
 export function makingView(g) {
   if (!g.making) return null;

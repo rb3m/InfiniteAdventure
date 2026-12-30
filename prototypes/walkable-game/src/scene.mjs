@@ -10,7 +10,7 @@ import { heightLines } from "./climbing.mjs";
 import { withArticle } from "../eye/bag.js";
 import { isLamplit, isBlind, isDaylit } from "./delve.mjs";
 import { dwellerLines, isHostile, livesBelow } from "./dwellers.mjs";
-import { peopleOf, promptPeople } from "./peoples.mjs";
+import { peopleOf, playerPeopleLine, promptPeople } from "./peoples.mjs";
 import { visiblePeople } from "./tongues.mjs";
 import { DEFAULT } from "./words.mjs";
 import { entryFor } from "../eye/shapes.js";
@@ -277,6 +277,7 @@ function personLines(g, s, id, faction) {
   const w = whereIs(g, p.name);
   if (w?.isWalking) lines.push(w.to ? `is on the way to the ${g.ground.building(w.to).kind}, and stops if spoken to` : "is on the way somewhere with a purpose, and stops if spoken to");
   if (S.loot[p.name]) s.keeps.push(`${id} once robbed the player${S.loot[p.name].coins ? `, and still has ${S.loot[p.name].coins} of their coins` : ""}. They will not speak of it before others, and give nothing back for the asking`);
+  if (g.playerPeople?.id && !isKnown && p.people === g.playerPeople.id) lines.push("recognises the player as one of their own");
   lines.push(...relicLines(g, p.name), ...fameLines(g, s, id, p.name));
   if (one.leftFor) lines.push("was driven out of their old place and now lives here");
   lines.push(...kenLines(g, s, p.name, s.asked));
@@ -429,6 +430,7 @@ export function briefing(g, s, weather, sound) {
   const peoples = [...new Set(s.people.map((id) => g.person(s.ids[id].name)?.people))].map((id) => peopleOf(g.peoples, id)).filter((p) => p?.en);
   return [
     `WHERE THE PLAYER IS\n${s.about}\nDay ${c.day}, ${c.time}, ${c.part}${sun === "never" ? `. The sun never rises in this world: the sky is ${s.indoors ? "dark outside" : "dark now"} as it always is, and day and night are only what the clock says${s.indoors && c.isLamplit ? ". The lamps are lit in here" : ""}` : sun === "always" ? `. The sun never sets in this world: it is ${s.indoors ? "light outside" : "light now"}, as at every hour${isLate(S.min) ? ", with the sun low and golden" : ""}, and night is only what the clock says` : c.dark && !s.indoors ? "; it is dark" : ""}. The player is ${WOUNDS[S.wounds]}.`,
+    ...(g.peoples ? [playerPeopleLine(g.playerPeople, g.say.code) || "The player is visibly human. A claim to be of another people is visibly false."] : []),
     list("WHAT IS HERE", [...s.things, ...s.marks.filter((m) => m.noticed).map((m) => `${m.text} (seen before${s.people.length && !isKnownHere(g, s, m.event) ? "; nobody here knows who did it" : ""})`), ...(s.water ? [s.water] : s.indoors ? [] : ["no water of any kind in sight"])], "nothing but bare floor"),
     list("WAYS OUT", s.ways.map((w) => `${w.id}: ${w.text}`), "none"),
     list("PEOPLE HERE", s.lines, "nobody"),

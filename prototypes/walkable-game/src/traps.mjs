@@ -8,6 +8,7 @@ import { delvedIn, isBlind } from "./delve.mjs";
 import { rouse } from "./dwellers.mjs";
 import { passes, statOf } from "./fight.mjs";
 import { hasPower } from "./hoard.mjs";
+import { can } from "./peoples.mjs";
 import { practise } from "./skills.mjs";
 
 const DATA = JSON.parse(readFileSync(new URL("../data/traps.json", import.meta.url), "utf8"));
@@ -62,7 +63,7 @@ const told = (g, t, key) => t[g.say.code === "en" ? key : `${key}_${g.say.code}`
 
 /** Coming into a room, whoever is quick to notice things is warned, if there is any light. Each trap gives one chance. */
 export function lookOut(g) {
-  const { S } = g; if (!S.isPlaying) return; newTraps(S); if (isBlind(g) && !hasPower(g, "warns")) return;
+  const { S } = g; if (!S.isPlaying) return; newTraps(S); if (isBlind(g) && !hasPower(g, "warns") && !can(g, "wary-in-the-dark")) return;
   for (const t of trapsHere(g)) if (t.state === "set" && (hasPower(g, "warns") || passes(random(S.seed, "wary", t.id).whole(1, 20), statOf(g, "wits"), SPOTTING))) { S.traps[t.id] = "seen"; g.asides.push(g.say("trap.warned", { trap: g.named(t.en) })); }
 }
 

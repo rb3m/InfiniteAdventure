@@ -47,7 +47,13 @@ const isColour = (x) => isObject(x) && isShort(x.en) && typeof x.hex === "string
 const hasOther = (x, keys) => isObject(x) && Object.keys(x).some((k) => !keys.includes(k));
 const only = (x, keys) => Object.fromEntries(keys.map((k) => [k, x[k]]));
 
-function recordFaults(p, at) {
+const EFFECTS = {
+  gift: ["carries-more", "makes-do", "wary-in-the-dark", "sees-far"],
+  limit: ["eats-double", "carries-less", "sick-at-sea", "heals-slowly"],
+};
+const EFFECT_WORDS = ["does", ...LANGUAGES];
+
+function recordFaults(p, at, needsEffects) {
   if (!isObject(p)) return [`${at} needs words, looks and names`];
   const out = [], bad = (why) => out.push(`${at} ${why}`), { body } = p;
   if (typeof p.id !== "string" || !ID.test(p.id)) bad("needs a short id in lower case");
@@ -66,7 +72,12 @@ function recordFaults(p, at) {
     const list = p[k], good = Array.isArray(list) && list.every((x) => typeof x === "string" && NAME.test(x) && x.trim() === x && !x.includes("  "));
     if (!good || (p.id === OWN_PEOPLE ? list.length !== n : !list.length) || new Set(list.map(nameKey)).size !== list.length) bad(`needs ${p.id === OWN_PEOPLE ? n : "a list of"} different names in ${k}`);
   }
-  if (hasOther(p, ["id", "words", "body", ...LANGUAGES, ...Object.keys(NAMES)]) || hasOther(body, ["tall", "broad", "ears", ...FEATURES, "tail", "skins", "hairs"])) bad("may only give words, looks and names");
+  for (const [k, choices] of Object.entries(EFFECTS)) {
+    const effect = p[k];
+    if (!needsEffects && effect === undefined) continue;
+    if (!isObject(effect) || hasOther(effect, EFFECT_WORDS) || !choices.includes(effect.does) || LANGUAGES.some((l) => !isShort(effect[l]))) bad(`needs a ${k} with one of ${choices.join(", ")} and one short line in each language`);
+  }
+  if (hasOther(p, ["id", "words", "body", ...LANGUAGES, ...Object.keys(NAMES), ...Object.keys(EFFECTS)]) || hasOther(body, ["tall", "broad", "ears", ...FEATURES, "tail", "skins", "hairs"])) bad("may only give words, looks, names, a gift and a limit");
   return out;
 }
 
@@ -77,26 +88,39 @@ export function peopleFaults(data) {
   if (isWorld ? !isDial(data.dial) || (!data.dial && list?.length) : !hasPattern(data?.asked)) out.push(isWorld ? "peoples.dial must be a whole number from 0 to 10, and 0 needs an empty list" : "peoples.asked needs words that can be read as a pattern");
   if (!Array.isArray(list)) return [...out, "peoples needs a list of records"];
   if (new Set(list.map((p) => p?.id)).size !== list.length) out.push("no two peoples may have the same id");
-  for (const [i, p] of list.entries()) out.push(...recordFaults(p, `peoples[${i}]`));
+  for (const [i, p] of list.entries()) out.push(...recordFaults(p, `peoples[${i}]`, !isWorld));
   return out;
 }
 
 export function ownPeopleFrom(answer, no) {
-  const p = isObject(answer) ? { id: OWN_PEOPLE, ...answer } : answer, faults = recordFaults(p, "the player's own people");
+  const p = isObject(answer) ? { id: OWN_PEOPLE, ...answer } : answer, faults = recordFaults(p, "the player's own people", true);
   if (p?.id !== OWN_PEOPLE) faults.push('the player\'s own people needs id "own"');
   if (faults.length) { faults.forEach(no); return undefined; }
   const { body } = p;
   return { id: OWN_PEOPLE, words: p.words, en: only(p.en, WORDS), es: only(p.es, WORDS),
     body: { ...only(body, ["tall", "broad", "ears", ...FEATURES, "tail"]), skins: body.skins.map((c) => only(c, ["en", "hex"])), hairs: body.hairs.map((c) => only(c, ["en", "hex"])) },
-    women: [...p.women], men: [...p.men], surnames: [...p.surnames] };
+    gift: only(p.gift, EFFECT_WORDS), limit: only(p.limit, EFFECT_WORDS), women: [...p.women], men: [...p.men], surnames: [...p.surnames] };
 }
 
 export const PEOPLES_PROMPT = "Factions may be of one people or of several. No people is good or bad. Differences of opinion within a people are welcome.";
-export const ownPeoplePrompt = (language) => `THE PLAYER'S OWN PEOPLE: invent one people that answers their idea or wishes. Give man, woman and many, and one courtesy and one offence, in ${language} and also in the other language in the shape below. English man and woman take no article. Spanish man and woman take un or una. Each is one short line. Give words as a regular expression matching what this people is called. Give 12 different first names for women, 12 for men, and 14 surnames. Give tall from 0.65 to 1.1, broad from 0.8 to 1.35, and 2 or 3 each of skins and hairs, each described in English with a #rrggbb colour. Ears are one of ${EARS.join(", ")}. Tail is null, bush or thin. Describe only looks, names and customs.\n`;
+export const ownPeoplePrompt = (language) => `THE PLAYER'S OWN PEOPLE: invent one people that answers their idea or wishes. Give man, woman and many, and one courtesy and one offence, in ${language} and also in the other language in the shape below. English man and woman take no article. Spanish man and woman take un or una. Each is one short line. Give words as a regular expression matching what this people is called. Give 12 different first names for women, 12 for men, and 14 surnames. Give tall from 0.65 to 1.1, broad from 0.8 to 1.35, and 2 or 3 each of skins and hairs, each described in English with a #rrggbb colour. Ears are one of ${EARS.join(", ")}. Tail is null, bush or thin. Give one gift (${EFFECTS.gift.join(", ")}) and one limit (${EFFECTS.limit.join(", ")}). For each use "does" for the effect and give one short line addressing the player as "you" in en and "tú" in es. Describe only looks, names, customs, the gift and the limit.\n`;
 const emptyWords = Object.fromEntries(WORDS.map((k) => [k, ""])), colours = [{ en: "first colour", hex: "#rrggbb" }, { en: "second colour", hex: "#rrggbb" }];
-export const ownPeopleShape = `,\n"peoples":${JSON.stringify({ id: OWN_PEOPLE, words: "", en: emptyWords, es: emptyWords, body: { tall: 1, broad: 1, skins: colours, hairs: colours, ears: "human", tusks: false, horns: false, muzzle: false, tail: null }, women: [], men: [], surnames: [] })}`;
+export const ownPeopleShape = `,\n"peoples":${JSON.stringify({ id: OWN_PEOPLE, words: "", en: emptyWords, es: emptyWords, body: { tall: 1, broad: 1, skins: colours, hairs: colours, ears: "human", tusks: false, horns: false, muzzle: false, tail: null }, women: [], men: [], surnames: [], gift: { does: "", en: "", es: "" }, limit: { does: "", en: "", es: "" } })}`;
 
 export const peopleOf = (part, id) => id && Array.isArray(part?.list) ? part.list.find((p) => p?.id === id) : undefined;
+// Older ready-made records still have the gift and limit they would get today.
+function effectOf(p, k) { return p?.[k] ?? PEOPLES.peoples.find(({ id }) => id === p?.id)?.[k]; }
+export const can = (g, effect) => Boolean(g.playerPeople && Object.keys(EFFECTS).some((k) => effectOf(g.playerPeople, k)?.does === effect));
+export const isOwnPeople = (g, name) => Boolean(g.playerPeople?.id && g.person(name)?.people === g.playerPeople.id);
+const nameOfPeople = (p, lang) => only(p[lang], ["man", "woman", "many"]);
+export const shownPeople = (p) => ({ id: p.id, en: nameOfPeople(p, "en"), es: nameOfPeople(p, "es"), gift: effectOf(p, "gift"), limit: effectOf(p, "limit") });
+
+export function playerPeopleLine(p, lang) {
+  if (!p) return "";
+  const inStory = lang === "es" ? ` (in Spanish, "del pueblo de ${p.es.many}")` : "";
+  return `The player is of the ${p.en.many}${inStory}. This is plain to everybody who sees them. A claim to be of another people is visibly false. At first, their own people recognise one of their own, and others may be curious. What each person makes of it is their own affair.`;
+}
+
 /** A sitter goes to the painter without the world it belongs to. Its record travels alongside it in memory. */
 const records = new WeakMap();
 export function withPeople(p, part) {

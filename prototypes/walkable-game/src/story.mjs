@@ -68,6 +68,7 @@ export function storyFaults(story, { recipe, life, data, holding, peoples } = {}
   for (const g of story.outOfTheWay) if (!recipe.kinds[g]) out.push(`outOfTheWay names the ground ${g}, and there is none`);
   const lost = factions.find((f) => f?.goal === "find")?.target;
   if (typeof lost === "string" && [...Object.values(story.folk?.arms ?? {}), story.folk?.sent, ...Object.values(holding?.stores ?? {}).flat(), ...(holding?.arms?.things ?? [])].some((a) => typeof a === "string" && a.replace(/^(the|an?) /, "") === lost.replace(/^(the|an?) /, ""))) out.push(`${lost} is also a weapon or lies in the furniture, and there is only one of it`);
+  if (life.player.people !== undefined && !peopleOf(peoples, life.player.people)) out.push("the player belongs to a people that is not in this world");
   for (const n of story.choice?.needs ?? []) if (!life.player.carries.some((c) => c.includes(n))) out.push(`the choice needs a ${n}, which the player does not start with`);
   // Any number of factions, none among them, but only one thing in the world is lost.
   if (factions.filter((f) => f?.goal === "find").length > 1) out.push("only one faction may look for a lost thing");

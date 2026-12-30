@@ -3,6 +3,8 @@
  "peoples": [
   {
    "id": "orc",
+   "gift": {"does": "carries-more", "en": "You can carry one more bulky thing.", "es": "Puedes cargar un objeto voluminoso más."},
+   "limit": {"does": "eats-double", "en": "You eat twice as much on a crossing.", "es": "Consumes el doble de comida durante una travesía."},
    "words": "orcs?|orcos?|orcas? guerreras?|half-?orcs?|semiorcos?",
    "en": {
     "man": "orc",
@@ -108,6 +110,8 @@
   },
   {
    "id": "goblin",
+   "gift": {"does": "makes-do", "en": "You can make things with one material missing.", "es": "Puedes fabricar cosas aunque te falte un material."},
+   "limit": {"does": "carries-less", "en": "You can carry one fewer bulky thing.", "es": "Puedes cargar un objeto voluminoso menos."},
    "words": "goblins?|duendes?|trasgos?",
    "en": {
     "man": "goblin",
@@ -213,6 +217,8 @@
   },
   {
    "id": "dwarf",
+   "gift": {"does": "wary-in-the-dark", "en": "You can notice traps in the dark.", "es": "Puedes detectar trampas en la oscuridad."},
+   "limit": {"does": "sick-at-sea", "en": "You get seasick from the second through the fifth day.", "es": "Te mareas en el mar del segundo al quinto día."},
    "words": "dwar(?:f|ves|fs|ven)|enan[oa]s?",
    "en": {
     "man": "dwarf",
@@ -318,6 +324,8 @@
   },
   {
    "id": "elf",
+   "gift": {"does": "sees-far", "en": "You see danger on the road from half as far again.", "es": "Puedes ver el peligro en el camino desde un 50 % más lejos."},
+   "limit": {"does": "heals-slowly", "en": "Your wounds take twice as long to heal on their own.", "es": "Tus heridas tardan el doble en sanar por sí solas."},
    "words": "el(?:f|ves|ven|fin|fs)|elf[oa]s?|élfic[oa]s?",
    "en": {
     "man": "elf",

@@ -1,4 +1,8 @@
 {
+ "no.player-people": "That people is not in this world.",
+ "forge.your-people": "Which people are you from?",
+ "you.people": "You are of the {people}.",
+ "make.makes-do": "You can make do without {thing}. The result will be makeshift.",
  "regard.heading": "Peoples",
  "regard.humans": "Humans",
  "regard.unknown": "You cannot tell what they think of you",
@@ -95,6 +99,7 @@
  "no.arms-full": "Your arms are full. Put something down first.",
  "no.not-for-sale": "It is not for sale here.",
  "no.do-not-buy": "They do not buy that.",
+ "no.makeshift-trade": "Makeshift things have no price. Nobody buys them or takes them in trade.",
  "no.no-till": "They have not the money for it today.",
  "no.deal": "There is no deal to be had over that.",
  "no.carry-not-so-much": "You do not carry so much.",

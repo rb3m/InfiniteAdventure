@@ -12,6 +12,8 @@ import { yours } from "./story.mjs";
 import { canPayOff, peaceOf, pence, recover } from "./trade.mjs";
 import { message } from "./words.mjs";
 
+import { can } from "./peoples.mjs";
+
 export const STATS = ["might", "wits", "charm", "guile"], POINTS = 20, LEAST = 1, MOST = 10;
 export const NEED = { easy: 10, normal: 14, hard: 18 };
 const PLAIN = 5, METTLE = ["weak", "able", "dangerous"], METTLE_NEEDS = [10, 14, 18];
@@ -64,7 +66,8 @@ export function throwDice(g) {
 export const heldBy = (S) => (S.held && S.carried.includes(S.held) ? S.held : null);
 
 /** How many bulky things the player carries, and how many they can. Small things never count. */
-export const armful = (g, carried = g.S.carried) => ({ has: carried.filter((k) => isBulky(g.things, k)).length, limit: 1 + Math.floor(statOf(g, "might") / 3) + extraArms(g) });
+const armsForPeople = (g) => Number(can(g, "carries-more")) - Number(can(g, "carries-less"));
+export const armful = (g, carried = g.S.carried) => ({ has: carried.filter((k) => isBulky(g.things, k)).length, limit: Math.max(1, 1 + Math.floor(statOf(g, "might") / 3) + extraArms(g) + armsForPeople(g)) });
 export const hasRoomFor = (g, kind, carried = g.S.carried) => { const { has, limit } = armful(g, carried); return !isBulky(g.things, kind) || has < limit; };
 
 // --- Everybody else ---

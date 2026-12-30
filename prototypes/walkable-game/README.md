@@ -107,6 +107,12 @@ with the person who died. If a living witness saw you farther away during the fo
 invented account comes down to hard Guile. Word that you were cleared takes time to reach people. An unanswered question can leave
 suspicion behind, and the questions stop after ten days.
 
+## Playing as one of the peoples
+
+If the world has other peoples, choose on the character page when you start a story or join a shared world. The choice determines
+your body and eye height, and your sheet explains its gift and limit. You can change what you say about yourself during play.
+A neutral trader of your people starts out slightly friendlier. Word of your deeds travels among your people as it does among others.
+
 ## What a people remembers
 
 In a world made with peoples, word of a witnessed killing, a beating or help given to somebody badly hurt goes from person to person.

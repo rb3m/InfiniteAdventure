@@ -1,4 +1,8 @@
 {
+ "no.player-people": "Ese pueblo no existe en este mundo.",
+ "forge.your-people": "¿De qué pueblo eres?",
+ "you.people": "Eres del pueblo de {people}.",
+ "make.makes-do": "Puedes hacerlo sin {thing}. Te quedará una pieza improvisada.",
  "regard.heading": "Pueblos",
  "regard.humans": "Humanos",
  "regard.unknown": "No sabes qué piensan de ti",
@@ -95,6 +99,7 @@
  "no.arms-full": "Tienes los brazos llenos. Deja algo primero.",
  "no.not-for-sale": "Eso no se vende aquí.",
  "no.do-not-buy": "No compra eso.",
+ "no.makeshift-trade": "Las cosas improvisadas no tienen precio. Nadie las compra ni las acepta a cambio de otra cosa.",
  "no.no-till": "Hoy no le alcanza el dinero para comprarlo.",
  "no.deal": "Sobre eso no hay trato posible.",
  "no.carry-not-so-much": "No llevas tanto.",

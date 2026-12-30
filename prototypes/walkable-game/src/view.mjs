@@ -23,6 +23,7 @@ import { lessonView, lockLook, skillsView } from "./skills.mjs";
 import { factionsView, inBrief, insight, peoplesView } from "./standing.mjs";
 import { folkNear } from "./casts.mjs";
 import { isAlong, partyView } from "./party.mjs";
+import { shownPeople } from "./peoples.mjs";
 import { selfView } from "./self.mjs";
 import { message } from "./words.mjs";
 import { crossingHere, trekView } from "./trek.mjs";
@@ -138,7 +139,7 @@ export function view(g) {
     named: S.names, title: s.title, look: (s.building && s.indoors ? s.building.look : s.place?.look ?? (s.hex ? g.ground.kindOf(s.hex).look : "")), indoors: s.indoors,
     at: round(g.spot()), ways: s.ways.map((x) => { const t = s.ids[x.id]; return { id: x.id, kind: t.kind, text: t.building && !s.indoors && s.near && t.link.cls !== "gate" ? shortDoor(g, s, t) : plainWay(g, x, t), state: t.state, guarded: Boolean(t.guard) }; }),
     things: s.things.map((t) => t.replace(/^\w\d+: /, "")), water: Boolean(s.water), loose: s.loose.map((id) => s.ids[id].kind), offered: s.offered.map((id) => s.ids[id].kind), carried: [...S.carried], hasLight: hasLight(S), remedies: remediesView(g), purse: g.trade ? { n: S.coins, words: pence(g, S.coins) } : null, bank: g.trade?.bank ? { n: S.bank, words: pence(g, S.bank), what: g.trade.bank.what } : null,
-    self: selfView(g), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
+    self: selfView(g), ...(g.playerPeople ? { playerPeople: { ...shownPeople(g.playerPeople), tall: g.playerPeople.body.tall } } : {}), stats: sheet(g), skills: skillsView(g), held: heldBy(S), bulk: armful(g), foe: foeView(g),
     people: hereNames.map((n) => personView(g, n, true)), met: S.known.people.filter((n) => !hereNames.includes(n)).map((n) => personView(g, n, false)),
     factions: factionsView(g), insight: insight(g), ...(g.peoples ? { peoples: peoplesView(g) } : {}),
     map: around(g), inside: inside(g), hasNews: g.hasNews(), trip: tripView(S.trip, (n) => g.numberOf(n)), notice: S.notice ?? null, canUndo: g.past.length > 0, journal: [...S.journal].reverse(),
