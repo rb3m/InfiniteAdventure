@@ -52,7 +52,10 @@ export function askTold(g, t, isAsked) {
     ask.agreed = S.min; g.note("done", g.say("asks.agreed", { who }));
     // Whoever only asks for silence is asking for a promise like any other of its kind.
     if (aim in QUIET && night.promise == null && !night.spoken) night.promise = S.min;
-    if (!S.deals.some((d) => d.with === who && (d.keepsNature || d.isAsk) && d.done === undefined)) S.deals.push({ with: who, what: g.say(aim in QUIET ? "nature.keep" : `asks.${aim}`), min: S.min, meant: true, ...(aim in QUIET ? { keepsNature: true } : { isAsk: true }) });
+    // One promise, however it was put: the game master may have written it down in words of its own.
+    S.deals = S.deals.filter((d) => !(d.with === who && d.min === S.min && !d.keepsNature && !d.isAsk));
+    const isKept = (d) => d.with === who && d.done === undefined && (aim in QUIET ? d.keepsNature : d.isAsk);
+    if (!S.deals.some(isKept)) S.deals.push({ with: who, what: g.say(aim in QUIET ? "nature.keep" : `asks.${aim}`), min: S.min, meant: true, ...(aim in QUIET ? { keepsNature: true } : { isAsk: true }) });
     return;
   }
   if (aim === "teach" && ask.agreed && canLearn(g, who, ask)) {
@@ -75,6 +78,8 @@ function finish(g, who, night) { night.ask.done = g.S.min; for (const d of g.S.d
 
 /** The strongest there is, and no sham. */
 const isCure = (g, kind) => { const r = remedyOf(g, kind); return Boolean(r && !r.isSham && r.strength >= 3); };
+/** Whether somebody has just been promised what they asked, so that it need not be written down twice. */
+export const isJustAgreed = (g, name) => { const one = asker(g, name); return Boolean(one) && one.night.ask?.agreed === g.S.min; };
 /** Something has been given to somebody: if it is what they have been looking for, it is over. */
 export function givenTo(g, name, kind) {
   const one = asker(g, name); if (one?.aim !== "cure" || !isCure(g, kind)) return;

@@ -1,6 +1,6 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
 import { isAnimal, natureRefuses } from "./own-nature.mjs";
-import { askTold, givenTo } from "./asks.mjs";
+import { askTold, givenTo, isJustAgreed } from "./asks.mjs";
 import { isNightBeast, isSleeping, ownNature, shareWounds, speakOfNature } from "./natures.mjs";
 import { swayFeeling, wordOf } from "./bonds.mjs";
 import { isConcealed, uncover } from "./fame.mjs";
@@ -385,6 +385,7 @@ const RULES = {
   deal: ({ g, t, c, S }) => {
     const what = String(c.what ?? "").trim().slice(0, 140);
     if (t.cls !== "person" || g.person(t.name).beast || !what) return "deal needs a person's id and what was agreed";
+    if (isJustAgreed(g, t.name)) return;
     S.deals.push({ with: t.name, what, min: S.min, meant: means(g, t.name) });
   },
   haggle: ({ g, s, t, c, words }) => {

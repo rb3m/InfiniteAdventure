@@ -86,3 +86,10 @@ test("silence kept for a week does what it was for, and silence broken does not"
 test("nobody the player has not found out asks anything, and nothing sent says that somebody might", () => {
   for (const aim of ["lock", "teach", "watch"]) { const x = known(aim), { g, name } = x; meet(x, 13, 20); g.S.known.natures = []; g.S.night[name].ask = { agreed: 1, done: 1 }; assert.deepEqual(askHands(g), []); assert.equal(view(g).asks, undefined); assert.equal(isWatchedOver(g), false); assert.doesNotMatch(briefing(g, scene(g, "x"), g.weather(), null), /If the player agrees|bolt them/); }
 });
+
+test("one promise is written down once, in whichever order the game master lists it", () => {
+  for (const isFirst of [true, false]) {
+    const x = known("lock"), { g, name } = x; meet(x, 12, 15); const s = scene(g, "I will"), text = briefing(g, s, g.weather(), null), id = RID.exec(text.slice(text.search(/If the player agrees in plain words/)))[1], p = s.people.find((i) => s.ids[i].name === name);
+    const two = [{ do: "tell", id }, { do: "deal", id: p, what: "bolt him in" }]; assert.equal(applyAll(g, s, isFirst ? two : two.toReversed(), { words: "I will", isSpoken: true, isAsked: true }).reason, undefined); assert.deepEqual(g.S.deals.filter((y) => y.with === name).map((y) => Boolean(y.isAsk)), [true]);
+  }
+});
