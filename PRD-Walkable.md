@@ -71,7 +71,7 @@ Confirmed with the Commander:
 | Going further | **Another town, with other people and factions**, once one is far enough. Between zones, a passage: at once, and with no flying or fighting to do |
 | Who plays | **Several people, each with an account and stories of their own** (§4c). A world can be shared; a story never is, and nobody meets another player |
 | What other players leave behind | **Tales only.** Their greatest deeds are told of in the same world, and change nothing in it (§4c) |
-| Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *Not built* |
+| Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *The peoples are built; their memory is not yet* |
 | Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Not built* |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
@@ -292,7 +292,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
-| **13. Peoples and hidden natures** | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
+| **13. Peoples and hidden natures** *(the first of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -941,7 +941,7 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ## 8b. Peoples, and hidden natures
 
-*From the Commander's idea, talked over on 2026-12-29. Not built. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
+*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples themselves, and nothing of their memory, the gifts and limits, or hidden natures. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
 enemies by habit, until they have to share a shelter.
 
 **Settled with the Commander:**
@@ -956,7 +956,7 @@ enemies by habit, until they have to share a shelter.
 | **They have an agenda** | Each wants something of their own, and is not necessarily hostile |
 | **Chosen at creation** | How common they are is asked when a world is made, and the player may be one |
 
-Everything below is how that would work. Whatever is a proposal of ours and not the Commander's word is listed at the end.
+Everything below is how that would work. What we proposed, and the Commander agreed to, is listed at the end.
 
 ### Three layers, never mixed up
 
@@ -1067,7 +1067,7 @@ one of their own or as a stranger,** and what they first expect is only that.
 - No call to agy is added. The one that writes a world has more to say, and only if there are peoples to write.
 - Code decides who, where, how many, what is known and what is done about it. The game master tells it.
 
-### Proposed, and for the Commander to change
+### Proposed by us, and agreed by the Commander on 2026-12-29
 
 1. Two dials and not one, so that hidden natures do not need orcs.
 2. Both at 0 when nothing is said.
@@ -1172,7 +1172,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **AC · The same first day** | Is a shared world really as first made? | A story begun after its maker has played 200 turns is the same as one begun before, tales apart, and no page gives away a secret | **Passed by code on 2026-12-27** |
 | **AD · The tales** | Are they worth hearing, and do they harm nothing? | In 1,000 worlds no tale kills one of the world's people, lets out a secret or carries a player's own words, and small deeds leave none; with tales or without, the world is the same; the Commander meets one and likes it | **The part code can answer passed on 2026-12-27.** Whether they are worth hearing is the Commander's |
 | **AE · The way down** | Is a dungeon worth going into, and does it keep its promises? | In 1,000 dungeons by code alone every room is reached, no way out is lost and no trap bars the only way; nothing real is there that the world's settings deny; at violence 0 nobody dies; the first lands of older stories are the same as before. The Commander goes into three, in different worlds, and wants to go into a fourth |
-| **AF · The peoples** | Do other peoples belong in a world, and are they more than costumes? | In 1,000 worlds by code alone the share of each people follows the dial, everybody has a name, body and clothes that fit, and with the dial at 0 every world is the same as before; the Commander visits three towns and can say what sets one people apart from another without looking at them | None for the code's part; two or three worlds to try it |
+| **AF · The peoples** | Do other peoples belong in a world, and are they more than costumes? | By code alone the share of each people follows the dial, everybody has a name, body and clothes that fit, and with the dial at 0 every world is the same as before; the Commander visits three towns and can say what sets one people apart from another without looking at them | **Code's part passed on 2026-12-29**, over 40 whole worlds and many thousand towns by the rules alone, and 200 worlds without peoples unchanged to the letter. The three towns are the Commander's |
 | **AG · The memory** | Is what a people makes of the player fair? | In 1,000 stories by code alone nobody acts on what they could not have heard, no single deed gets anybody hunted, defending oneself never does, and there is always a way back; the Commander wrongs one people, notices, and thinks it just | None for the code's part; the Commander's turns |
 | **AH · What some people are** | Can a secret nature be found out, and is it kept until then? | In 1,000 worlds the share is as §8b says, and none at 0; nobody is harmed at violence 0; every one of them leaves something true to find within a month; no page, picture, tale or telemetry gives one away. The Commander finds one out by playing, and says it was worth it | None for the code's part; the Commander's turns |
 

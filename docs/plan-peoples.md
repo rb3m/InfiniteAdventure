@@ -1,7 +1,7 @@
 # Plan: peoples and hidden natures
 
 What is to be built is in [PRD-Walkable.md](../PRD-Walkable.md) §8b. This file says how, in what order, and how each part is proved.
-Written on 2026-12-29 against `44130b5`. Nothing here is built. All paths are under `prototypes/walkable-game/`.
+Written on 2026-12-29 against `44130b5`. **13a is built**; the rest is not. All paths are under `prototypes/walkable-game/`.
 
 ## Rules for every part
 
@@ -33,7 +33,9 @@ Written on 2026-12-29 against `44130b5`. Nothing here is built. All paths are un
 
 ## The parts
 
-### 13a. Peoples in the world
+### 13a. Peoples in the world (built 2026-12-29)
+
+`node tests/worlds-print.mjs` compares worlds between two versions of the code, `node tests/peoples-worlds.mjs` holds worlds full of peoples to every promise, and `tests/peoples.html`, served from the root of the repository, shows them all side by side.
 
 | | |
 | --- | --- |
@@ -106,4 +108,4 @@ Codex also paints the portraits, on the same allowance.
 - Branch `peoples` from `44130b5`; a worktree for each job.
 - Copy `saves/` to `saves.bak-<date>` before a server with new code opens it.
 - Write down what 200 worlds look like at `44130b5`, for the comparison in 13a.
-- The Commander's answers to the five proposals at the end of §8b. The first two are needed for 13a, the third for 13b and 13c, the fourth for 13e, and the fifth for 13b.
+- The Commander agreed to all five proposals at the end of §8b on 2026-12-29.
