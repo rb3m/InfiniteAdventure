@@ -11,6 +11,7 @@ import { far } from "./ground.mjs";
 import { isNamedIn } from "./words.mjs";
 import { DAY, firstName, hourOf, knowsOf, presentAt, send, whereIs } from "./people.mjs";
 import { feelFor } from "./regard.mjs";
+import { sawDeath } from "./unseen.mjs";
 
 export const NOTHING = 8, HATE = 0, LOVE = 16;
 /** From where on somebody would stand up for another, is in love if they are no kin, and cannot stand them. */
@@ -92,7 +93,7 @@ export function rewriteBonds(S, people) { const out = people.filter(hasFamily).m
 // --- Asking about it ---
 
 export const feelingOf = (g, a, b) => g.S.bonds?.feel[a]?.[b] ?? NOTHING;
-const kinTo = (g, a, b) => g.S.bonds?.kin.find((k) => (k.a === a && k.b === b) || (k.a === b && k.b === a)) ?? null;
+export const kinTo = (g, a, b) => g.S.bonds?.kin.find((k) => (k.a === a && k.b === b) || (k.a === b && k.b === a)) ?? null;
 export const isDearTo = (g, name, other) => name !== other && feelingOf(g, name, other) >= DEAR;
 const isInLove = (g, a, b) => feelingOf(g, a, b) >= IN_LOVE && !kinTo(g, a, b);
 const lovesOf = (g, a) => Object.keys(g.S.bonds?.feel[a] ?? {}).filter((b) => isInLove(g, a, b));
@@ -139,7 +140,7 @@ export function bondLines(g, s, id, name) {
 /** What the player did, with the name of whom it was done to. */
 const did = ({ what, about }) => what.replace("{who}", about);
 /** Whether word of somebody's death has reached another. */
-export const knowsDead = (g, name, other) => g.S.events.some((e) => e.about === other && (e.isDeath || isKilling(g, e)) && knowsOf(g, name, e));
+export const knowsDead = (g, name, other) => sawDeath(g, name, other) || g.S.events.some((e) => e.about === other && (e.isDeath || isKilling(g, e)) && knowsOf(g, name, e));
 /** An older story did not mark a death, but its words for one are always the same. */
 const isKilling = (g, e) => e.who === "you" && e.kind === "deed" && Boolean(g.story.deeds?.killed) && e.text.includes(g.say.fill(g.story.deeds.killed, { you: "", who: e.about }).trim());
 const relation = (g, name, to) => { const word = isTheir(g, name, to); return word ? `their ${word}` : "dear to them"; };

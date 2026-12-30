@@ -4,6 +4,7 @@
 //
 // `S.along` goes with the player from place to place: [{ name, from, since, wage, paid, order, waits, upset }]. `from` is the place
 // they belong to; anywhere else they are a guest, among `S.tame`, where the animals of a place are kept as well.
+import { trackBlow } from "./unseen.mjs";
 import { isMeeting } from "./fame.mjs";
 import { readFileSync } from "node:fs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
@@ -304,7 +305,7 @@ export function helpInFight(g, s) {
     if (!them) { told.push(g.say("along.misses", words)); continue; }
     const { isDown, back } = knock(g, who, them), flies = c.isBeast || them === 2 ? throwBack(g, who, was) : null;
     markBlow(g, who, !S.foe.isMine);
-    if (isDown && S.foe.isMine) rememberDeed(g, s, who, "beaten", 1);
+    trackBlow(g, s, who, () => { if (isDown && S.foe.isMine) rememberDeed(g, s, who, "beaten", 1); });
     told.push(g.say(flies ? (flies.isWet ? "along.throws-wet" : isDown ? "along.throws-down" : "along.throws") : isDown ? "along.fells" : "along.hits", words));
     if (back) told.push(back); if (isDown) S.foe = null;
   }

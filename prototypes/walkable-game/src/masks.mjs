@@ -38,6 +38,7 @@ export const hasSpyIn = (g, name, faction) => { const mine = g.factionOf(name); 
  * done by the other side. Null if they have no reason to lie about it, have told this lie already, or there is nobody to blame.
  */
 export function lieAbout(g, name, e) {
+  if (e.kind === "found-dead") return null;
   const { nature } = g.S.masks[name], isForSide = nature === "false" && e.faction === trueSide(g, name), isForLove = nature !== "plain" && shields(g, name, e.who);
   if (!e.faction || e.secret || !(isForSide || isForLove)) return null;
   if (g.S.lies.some((l) => l.who === name && l.event === e.n)) return null;

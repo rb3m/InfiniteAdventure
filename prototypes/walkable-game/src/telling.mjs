@@ -72,7 +72,7 @@ export function noLines(g, s) {
   return [...ways, `  Never tell of the player pausing, stopping short, hesitating, taking stock or thinking better of it: they were sure enough to try${told.length ? `. It was last said like this, so begin and end otherwise: ${told.slice(-3).map((t) => JSON.stringify(`${start(t.telling)}…`)).join(", ")}` : ""}`].join("\n");
 }
 /** How the last tellings began, so that the next one does not. */
-export const beginnings = (g) => g.S.story.filter((t) => !t.byCode && !t.isAside && t.telling).slice(-6).map((t) => JSON.stringify(start(t.telling))).join(", ");
+export const beginnings = (g) => g.S.story.filter((t) => !t.byCode && !t.isAside && !t.isPrivateDeed && t.telling).slice(-6).map((t) => JSON.stringify(start(t.telling))).join(", ");
 
 // --- Asking the game master ---
 

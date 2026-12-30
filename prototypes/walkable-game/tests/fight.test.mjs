@@ -81,7 +81,8 @@ test("nobody dies unless the player means it", async () => {
   assert.equal(g.S.people[ABLE].hurt, 3, "the game master cannot decide it alone");
   await g.turn("I finish him off", says([{ do: "kill", id: id(g, ABLE) }]));
   assert.equal(g.S.people[ABLE].hurt, 4);
-  assert.ok(g.S.events.some((e) => e.who === "you" && /killed/.test(e.text)));
+  assert.ok(g.S.bodies.some((b) => b.about === ABLE));
+  assert.ok(!g.S.events.some((e) => e.isDeath && e.about === ABLE));
 });
 
 test("a weapon must be carried, helps, stays in hand, and is dropped by whoever is beaten", async () => {

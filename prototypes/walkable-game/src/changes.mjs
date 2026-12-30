@@ -22,6 +22,7 @@ import { claim } from "./self.mjs";
 import { callIt, improvise, isBeset, isUnnamed, make, order, skillUsed } from "./making.mjs";
 import { addKnack, lockLook, practise, teach, triedLock } from "./skills.mjs";
 import { shift } from "./standing.mjs";
+import { companions, confess, trackBlow, unlistedAnswer, unseenKilling, useQuestion, watchers } from "./unseen.mjs";
 import { retold } from "./tales.mjs";
 import { alongOf, amend, animalTerms, isAlong, isTreat, join, minds, mortal, obeys, onslaught, takeAnimal, tell, wouldCome } from "./party.mjs";
 import { fit } from "./trek.mjs";
@@ -43,11 +44,21 @@ function offerTrip(g, s, building) {
 }
 
 /** Changes how a faction feels, and its enemy the other way when it matters. */
-export function sway(g, name, by, why, who = null) {
-  shift(g, name, by, why, { who });
+export function sway(g, name, by, why, who = null, blow = null) {
+  const keep = (name, row) => {
+    if (!row || !blow) return;
+    row.blow = blow.key;
+    blow.shifts.push({ name, by: row.by });
+  };
+  const state = g.S.factions[name];
+  if (blow && !blow.saw.length) {
+    blow.stir = { name, was: state.stirred, by: state.stirredBy };
+    state.stirredBy = blow.key;
+  } else delete state.stirredBy;
+  keep(name, shift(g, name, by, why, { who }));
   if (by < 0) minds(g, null, g.say("along.own", { faction: name }), { side: name });
   g.S.factions[name].stirred = g.S.min;
-  if (Math.abs(by) >= 2 && g.S.factions[g.faction(name).enemy]) shift(g, g.faction(name).enemy, -Math.sign(by), why, { who, via: name });
+  if (Math.abs(by) >= 2 && g.S.factions[g.faction(name).enemy]) keep(g.faction(name).enemy, shift(g, g.faction(name).enemy, -Math.sign(by), why, { who, via: name }));
 }
 
 /** Something between the player and one person, which that person will not forget. */
@@ -65,17 +76,18 @@ export function deed(g, s, text, isLoud, about = null, more = {}) {
 function doneBy(g, s, name, words, about = null, kind = null) { return deed(g, s, g.say.fill(g.story.deeds[name] ?? PICKED, { you: g.called, ...words }), true, about, about || watchers(g, s).length ? retold(g, name, words, kind) : {}); }
 
 /** What a blow at somebody leaves behind, in their own mind and in others'. */
-const blows = (g, s, name) => ({ recall: (text) => recall(g, name, text), sway: (f, by, why) => sway(g, f, by, why, name), deed: (text, deedName) => {
+const blows = (g, s, name, blow) => ({ recall: (text) => recall(g, name, text), sway: (f, by, why) => sway(g, f, by, why, name, blow), deed: (text, deedName) => {
   const n = deed(g, s, text, true, name, deedName ? retold(g, deedName, { who: name }) : {}), isDown = g.S.people[name].hurt >= 3;
   // Those who care for them hear of it. Whoever came for a fight and lost it has less to complain of.
-  if (n) wordOf(g, name, deedName === "beaten" ? 3 : deedName === null ? 2 : 1, isDown ? "beat {who} senseless" : "struck {who}", n);
+  if (n) {
+    if (blow) blow.events.push(n);
+    wordOf(g, name, deedName === "beaten" ? 3 : deedName === null ? 2 : 1, isDown ? "beat {who} senseless" : "struck {who}", n);
+  }
   return n;
 } });
 /** Something to eat makes a friend of an animal, once a day. */
 function feed(g, name, kind) { const one = g.S.people[name]; drop(g.S.carried, kind); if (one.fedOn === Math.floor(g.S.min / DAY)) return; one.fedOn = Math.floor(g.S.min / DAY); one.feel = clampFeel((one.feel ?? 0) + 1); }
 
-/** Those who are here and awake to see what the player does, and would tell of it. Whoever goes along with the player has it out with them instead. */
-const watchers = (g, s) => s.people.map((id) => s.ids[id].name).filter((n) => g.S.people[n].hurt < 3 && !isAlong(g.S, n) && !g.person(n).beast);
 const SAME = 60;
 /** Helping oneself to what is not one's own. It is only a deed if somebody sees it; then it is talked of like any other. */
 function steal(g, s, piece, kind) {
@@ -144,12 +156,14 @@ const RULES = {
     if (at?.cls !== "person" || isAlong(S, at.name) || S.people[at.name].hurt >= 3) return '"at" must be the id of somebody here who is on their feet';
     if (once.has("blow")) return "one blow a turn is enough";
     once.add("blow");
-    strike(g, s, at.name, null, { ...blows(g, s, at.name), by: { name: t.name, them: onslaught(g, t.name, at.name) } });
+    trackBlow(g, s, at.name, (blow) =>
+      strike(g, s, at.name, null, { ...blows(g, s, at.name, blow), by: { name: t.name, them: onslaught(g, t.name, at.name) } }));
   },
   shove: ({ g, s, t, S, once }) => {
     if (t.cls !== "person" || S.people[t.name].hurt >= 3) return "shove needs the id of somebody here who is on their feet";
     if (once.has("blow")) return "one blow a turn is enough";
-    once.add("blow"); shove(g, s, t.name, blows(g, s, t.name));
+    once.add("blow");
+    trackBlow(g, s, t.name, (blow) => shove(g, s, t.name, blows(g, s, t.name, blow)));
   },
   open: ({ g, t, S, opened }) => (t.piece ? openPiece(g, t.piece, opened) : t.cls !== "way" ? "only a way out can be opened" : shut(g, t.link) === "locked" ? "it is locked" : void addTo(S.open, t.link.id)),
   close: ({ t, S }) => (t.piece ? void drop(S.open, t.piece.id) : t.cls !== "way" ? "only a way out can be closed" : void drop(S.open, t.link.id)),
@@ -334,7 +348,8 @@ const RULES = {
     g.rest(Math.min(until, c.until === "morning" ? DAY : LONGEST_WAIT));
   },
   allow: ({ s, t, c, S }) => (t.cls !== "way" || !t.guard ? "nobody is guarding that" : !(c.how === "trick" ? s.rolls.guile.normal : c.how === "talk" ? s.rolls.charm.normal : s.rolls.charm.normal || s.rolls.guile.normal) ? "the dice say they are not let by" : void addTo(S.allowed, t.building)),
-  tell: ({ g, s, t, S }) => {
+  tell: ({ g, s, t, S, words, isAsked, list }) => {
+    if (["suspicion", "alibi"].includes(t.cls)) return useQuestion(g, s, t, words, isAsked, list);
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
     else if (t.cls === "regard") askedAbout(g, t.by, t.deeds);
     else if (t.cls === "lie") g.believe(t);
@@ -449,7 +464,8 @@ const RULES = {
     const isBare = c.with === "hands" || (!c.with && g.reads.UNARMED.test(words)), tool = c.with && !isBare ? s.ids[c.with] : null;
     if (c.with && !isBare && (!["carried", "loose", "stored", "offered"].includes(tool?.cls) || !S.carried.includes(tool.kind))) return "the player does not carry what they strike with";
     once.add("blow");
-    strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), blows(g, s, t.name));
+    trackBlow(g, s, t.name, (blow) =>
+      strike(g, s, t.name, tool ? tool.kind : isBare ? null : heldBy(S), blows(g, s, t.name, blow)));
   },
   struck: ({ g, s, t, S, once }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they have not come to fight";
@@ -464,10 +480,15 @@ const RULES = {
     S.people[t.name].hurt = 4;
     const faction = g.factionOf(t.name);
     if (g.person(t.name).beast) return;
+    const saw = watchers(g, s, t.name), weight = playerBlow(g, t.name)?.isSent ? 1 : 3;
+    if (unseenKilling(g, s, t.name, weight, saw)) {
+      minds(g, "killing", "they are troubled by what happened, and want a word apart");
+      return;
+    }
     minds(g, "killing", "the player killed somebody who lay there senseless");
     if (faction) sway(g, faction, -2, yours(g, "killed", { who: t.name }), t.name);
     const n = doneBy(g, s, "killed", { who: t.name }, t.name); if (n) S.events[n - 1].isDeath = true; if (n) wordOf(g, t.name, 4, "killed {who}", n);
-    rememberDeed(g, s, t.name, "killed", playerBlow(g, t.name)?.isSent ? 1 : 3, n);
+    rememberDeed(g, s, t.name, "killed", weight, n, { saw: [...saw, ...companions(g, s, t.name)], knownFrom: S.min });
   },
   calm: ({ g, s, t, S }) => {
     if (t.cls !== "person" || S.foe?.who !== t.name) return "they are not fighting the player";
@@ -572,6 +593,12 @@ const MOVES = ["go", "travel", "wait", "teach", "make", "craft", "trap", "climb"
 export function applyAll(g, s, changes, { isSpoken = false, isAsked = isSpoken, words: said = "" } = {}) {
   const words = g.reads.fold(said), done = [], opened = [], once = new Set(), isMove = (c) => MOVES.includes(c?.do), list = changes ?? [];
   if (list.filter(isMove).length > 1) return { reason: "only one go, travel, wait, teach, make, craft, trap or climb a turn" };
+  if (isAsked) {
+    confess(g, s, words, {
+      sway: (f, by, who) => sway(g, f, by, yours(g, "killed", { who }), who), deed: (who) => doneBy(g, s, "killed", { who }, who), wordOf: (who, n) => wordOf(g, who, 4, "killed {who}", n),
+    });
+    unlistedAnswer(g, s, words, list);
+  }
   for (const c of [...list.filter((x) => !isMove(x)), ...list.filter(isMove)]) {
     const t = s.ids[typeof c?.id === "string" ? c.id : ""], needsNoId = ["wait", "craft", "become", "great"].includes(c?.do) || (c?.do === "hurt" && c.id === "you"), rule = Object.hasOwn(RULES, c?.do ?? "") ? RULES[c.do] : null;
     const reason = !rule ? "unknown kind of change" : !t && !needsNoId ? "no such id here" : rule({ g, s, t, c, S: g.S, once, isSpoken, isAsked, words, opened, list });

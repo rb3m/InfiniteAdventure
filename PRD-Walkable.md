@@ -71,7 +71,7 @@ Confirmed with the Commander:
 | Going further | **Another town, with other people and factions**, once one is far enough. Between zones, a passage: at once, and with no flying or fighting to do |
 | Who plays | **Several people, each with an account and stories of their own** (§4c). A world can be shared; a story never is, and nobody meets another player |
 | What other players leave behind | **Tales only.** Their greatest deeds are told of in the same world, and change nothing in it (§4c) |
-| Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *The peoples are built; their memory is not yet* |
+| Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *The peoples and their memory are built* |
 | Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Not built* |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
@@ -292,7 +292,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
-| **13. Peoples and hidden natures** *(the first of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
+| **13. Peoples and hidden natures** *(the first two of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -941,7 +941,7 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ## 8b. Peoples, and hidden natures
 
-*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples themselves, and nothing of their memory, the gifts and limits, or hidden natures. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
+*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples and their memory, and nothing of the gifts and limits or of hidden natures. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
 enemies by habit, until they have to share a shelter.
 
 **Settled with the Commander:**
@@ -1017,12 +1017,24 @@ Every wrong and every kindness done to somebody because the player chose it is w
 | 15 and more | **Hunted.** Somebody comes for the player: with a weapon where violence is 5 or more, with a demand for the blood price where it is less |
 
 - **It travels.** Word goes at the pace of all news, so a town far off has not heard, and one very far off never will.
-- **Nobody saw it, nobody knows.** A killing with no witness is known only once the body is found. Near a house or a road that is the next morning; in the wilds it is never.
+- **Nobody saw it, nobody knows,** as with theft (below).
 - **It is not unanimous.** A friend among them asks for the player's side first. An enemy of the dead may be pleased. What one person feels always counts for more than what their people does.
 - **It is asked about before it is acted on.** Whoever is wary says why, so the player is never punished for something they cannot name.
 - **It can be mended:** by a blood price, by deeds, and slowly by time. The last of it goes only with the first two.
 - **It holds for every people, humans too.** Kill enough humans in an orc country and they will hear of it.
 - **The player's own people do not count double.** Being an orc opens some doors at first, and closes them as fast.
+
+### A killing that nobody saw
+
+*Settled with the Commander on 2026-12-29:* "When we steal something and no one sees, no one knows, it should be the same with killing." This holds in every world, with other peoples or without.
+
+- **The dead tell nothing.** Neither faction, family nor people learn who did it, and an unseen beating just before it is forgotten with them. Whoever goes along with the player and saw it knows, and keeps it to themselves.
+- **The body** is found the next morning if it lies in a house, or near a house or a road. In the wilds or under the ground it never is. Then people know that somebody is dead, and not by whose hand.
+- **Suspicion needs a reason:** the player was seen near the place at about that time, or was known to have quarrelled with the dead. Without one, nobody ever wonders.
+- **They ask where the player was.** Nobody knows the minute, only "in the small hours" or "in the evening", so **an alibi is having been seen elsewhere in those hours** by somebody who is alive and no companion. The player has to think of it: the game never says that there is one. Anything else is a lie, and
+  believed only if Guile and the dice allow.
+- **A poor answer, or walking away twice, makes the player suspected and never more:** the dead one's faction and those dear to them think a little less of the player, and their people keep it at a third of a murder. A true alibi, or a believed lie, clears it, and that goes round as well.
+- **Owning up is believed.** From then on it is known like a killing that was seen.
 
 ### Hidden natures
 
@@ -1073,7 +1085,7 @@ one of their own or as a stranger,** and what they first expect is only that.
 2. Both at 0 when nothing is said.
 3. The gifts and limits, the weights and steps of a people's memory, and the share of towns. They are first guesses, to be measured and played.
 4. No bite and no curse turns the player into anything. If that is wanted, it should be offered and never befall them.
-5. Killing somebody costs the player with that person's *faction* at once, as it does today, seen or not. Only the people's memory waits for word. Changing the older rule too would be more honest, and touches fights that already work.
+5. ~~Killing somebody costs the player with that person's *faction* at once, seen or not.~~ Replaced the same day by the Commander: what nobody saw, nobody knows.
 
 ---
 
@@ -1173,7 +1185,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **AD · The tales** | Are they worth hearing, and do they harm nothing? | In 1,000 worlds no tale kills one of the world's people, lets out a secret or carries a player's own words, and small deeds leave none; with tales or without, the world is the same; the Commander meets one and likes it | **The part code can answer passed on 2026-12-27.** Whether they are worth hearing is the Commander's |
 | **AE · The way down** | Is a dungeon worth going into, and does it keep its promises? | In 1,000 dungeons by code alone every room is reached, no way out is lost and no trap bars the only way; nothing real is there that the world's settings deny; at violence 0 nobody dies; the first lands of older stories are the same as before. The Commander goes into three, in different worlds, and wants to go into a fourth |
 | **AF · The peoples** | Do other peoples belong in a world, and are they more than costumes? | By code alone the share of each people follows the dial, everybody has a name, body and clothes that fit, and with the dial at 0 every world is the same as before; the Commander visits three towns and can say what sets one people apart from another without looking at them | **Code's part passed on 2026-12-29**, over 40 whole worlds and many thousand towns by the rules alone, and 200 worlds without peoples unchanged to the letter. The three towns are the Commander's |
-| **AG · The memory** | Is what a people makes of the player fair? | In 1,000 stories by code alone nobody acts on what they could not have heard, no single deed gets anybody hunted, defending oneself never does, and there is always a way back; the Commander wrongs one people, notices, and thinks it just | None for the code's part; the Commander's turns |
+| **AG · The memory** | Is what a people makes of the player fair? | In 1,000 stories by code alone nobody acts on what they could not have heard, no single deed gets anybody hunted, defending oneself never does, and there is always a way back; the Commander wrongs one people, notices, and thinks it just | **Code's part passed on 2026-12-29**, over 300 stories of deeds and 200 of unseen killings. The rest is the Commander's |
 | **AH · What some people are** | Can a secret nature be found out, and is it kept until then? | In 1,000 worlds the share is as §8b says, and none at 0; nobody is harmed at violence 0; every one of them leaves something true to find within a month; no page, picture, tale or telemetry gives one away. The Commander finds one out by playing, and says it was worth it | None for the code's part; the Commander's turns |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two

@@ -1,5 +1,6 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
+import { askWhere, bodyOf, deathsOn, endSighting, isSuspicionVisit, leaveQuestions, meetQuestions, noteSighting, watchers } from "./unseen.mjs";
 import { isDark } from "./sky.mjs";
 import { beginBonds, hearWord, namedTies, renewBonds } from "./bonds.mjs";
 import { eavesdrop, isConcealed, isMeeting, moundAt, newFame, setUpStand, uncover, walkedInOn, withOutfit } from "./fame.mjs";
@@ -212,7 +213,7 @@ export class Game {
     advance(this, START);
     newGreat(this, this.S);
     Object.assign(this.S, { isPlaying: true, pending: [] });
-    this.arrive(this.S.node, 0);
+    this.arrive(this.S.node, 0, true);
     // A stranger who is expected is news, and somebody has come out to meet them.
     this.S.quiet = PATIENCE;
     if (this.S.ties) this.S.lastSeen = { at: this.spot(), min: this.S.min };
@@ -280,15 +281,21 @@ export class Game {
     if (S.loose[key].join("|") === this.lyingAt(node, key).join("|")) delete S.loose[key];
   }
 
-  arrive(node, minutes) {
+  arrive(node, minutes, isFirst = false) {
     const { S, ground } = this, before = this.peoples && S.wrongs?.length ? townAt(this, this.spot()) : null;
     this.leaveAsFound();
+    const hasMoved = this.keyOf(node) !== S.key || (node.at && far(node.at, this.spot()) >= 1);
+    if (hasMoved) endSighting(S);
     S.node = node;
     S.key = this.keyOf(node);
     // A noise that was not told is lost once the player has moved on; a sight is not.
     S.pending = S.pending.filter((p) => p.how === "seen" || p.key === S.key);
-    if (minutes) advance(this, minutes);
-    if (S.isPlaying) { settleTowns(this); harmDone(this); wakeTowns(this); stockTowns(this); noticePlayer(this); turnAway(this, before); }
+    if (minutes) advance(this, minutes, false, !hasMoved);
+    if (S.isPlaying) { settleTowns(this); harmDone(this); wakeTowns(this); stockTowns(this); noticePlayer(this, !isFirst); turnAway(this, before); }
+    if (hasMoved && S.bodies?.length) {
+      const here = presentAt(this, node);
+      leaveQuestions(this, here); meetQuestions(this, here);
+    }
     if (!(S.key in S.loose)) {
       S.loose[S.key] = this.lyingAt(node, S.key);
     }
@@ -395,22 +402,29 @@ export class Game {
    * a door. Code writes them down in a line each, at no cost.
    */
   tellPlainly() {
-    const s = scene(this), { S, ground } = this, news = s.news.filter((n) => ["heard", "mark", "coming"].includes(n.kind));
+    const s = scene(this), { S, ground } = this, isDiscovery = (n) => n.kind === "seen" && S.events[n.ref.event - 1]?.kind === "found-dead";
+    const news = s.news.filter((n) => ["heard", "mark", "coming", "question"].includes(n.kind) || isDiscovery(n));
     if (!news.length) return;
     const { say } = this, where = (n) => say.label("where", s.where[/\{(\w+)\}/.exec(n.text)[1]]);
     const lines = news.map((n) => {
+      if (n.kind === "question") return this.welcome();
+      if (isDiscovery(n)) return S.events[n.ref.event - 1].text;
       if (n.kind === "coming") return say("told.coming", { where: where(n), gait: this.person(n.ref).gait });
       if (n.kind === "heard") return say("told.noise", { where: where(n), noise: n.ref.noise });
       const m = S.marks.find((x) => x.event === n.ref);
       return m.room ? say("told.mark-inside", { text: m.text }) : say("told.mark", { place: this.named(ground.building(m.building).kind), text: m.text });
     });
     this.settleNews(s, news);
-    S.story.push({ n: S.turn++, min: S.min, action: null, telling: lines.join(" "), can: null, gist: "", place: s.title, people: [], byCode: true });
+    S.story.push({ n: S.turn++, min: S.min, action: null, telling: lines.filter(Boolean).join(" "), can: null, gist: "", place: s.title, people: [], byCode: true });
   }
 
   /** Somebody who came to find the player has now said their piece. */
   welcome() {
     const { S } = this, c = S.coming;
+    if (isSuspicionVisit(c)) {
+      S.coming = null;
+      return askWhere(this, c.who, bodyOf(this, c.ask.event));
+    }
     if (isRegardVisit(c)) {
       S.coming = null;
       if (!visitStillFits(this, c)) return;
@@ -448,7 +462,7 @@ export class Game {
     const before = this.S;
     this.S = structuredClone(before); this.asked = before.trip; this.S.flung = null;
     Object.assign(this.S, { trip: null, claim: null, notice: null }); this.asides = []; this.receipts = []; this.isBlowDone = false;
-    try { const out = await work(); hearWord(this); tendParty(this, before); tendDen(this); const isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
+    try { const out = await work(); deathsOn(this, false); hearWord(this); tendParty(this, before); tendDen(this); const isMore = this.asides.length > 0; this.writeAsides(); this.S.held = heldBy(this.S); callOff(this); this.tellPlainly(); if (isMore || !(typeof isStep === "function" ? isStep(out) : isStep)) this.past = [...this.past, before].slice(-UNDOS); return out; } catch (error) { this.S = before; throw error; }
   }
 
   /** Code tells of a blow, or of getting away from one, in a line of its own. */
@@ -789,7 +803,10 @@ export class Game {
     const isArrival = !words, action = isArrival ? "(They have just come here, and look about. Tell only what is new, and who is here.)" : String(words).trim().slice(0, WORDS);
     if (!isArrival && isToMaster(this, action)) return this.answer(action, ask);
     return this.attempt(async () => {
-      const { S } = this, s = scene(this, isArrival ? "" : action), sound = soundHere(this, s), facts = briefing(this, s, this.weather(), sound), tries = [];
+      if (isSuspicionVisit(this.S.coming) && this.S.coming.stage === 1) this.tellPlainly();
+      const { S } = this, s = scene(this, isArrival ? "" : action);
+      noteSighting(this, watchers(this, s));
+      const sound = soundHere(this, s), facts = briefing(this, s, this.weather(), sound), tries = [];
       for (let n = 1; n <= TRIES; n++) {
         const { answer, tokens = 0, seconds = 0 } = await ask(prompt(this, s, facts, action, tries.at(-1)?.wrong.join("; "))), { telling, wrong } = finish(this, s, answer), missing = untold(this, s, answer);
         if (!telling.trim()) wrong.push("the telling is empty");
@@ -798,6 +815,7 @@ export class Game {
         if (sums.length && n < TRIES) wrong.push(`the telling speaks of ${sums.join(" and ")}, which nobody has settled`); else if (sums.length) this.told = trueSums(this, s, telling); else this.told = null;
         // Tried on a copy, so that a list with a fault in it leaves nothing behind.
         this.S = structuredClone(S); this.asides = []; this.receipts = []; this.isBlowDone = false; if (answer) { const named = namedTies(this, s, answer.changes, telling); answer.changes = isArrival ? named : withGreat(this, s, { ...answer, changes: named }); }
+        if (!wrong.length) meetQuestions(this, watchers(this, s));
         const { reason, opened } = wrong.length ? {} : applyAll(this, s, answer.changes, { isSpoken: true, isAsked: !isArrival, words: action });
         // Whoever was fighting at the start of the turn, and still is, has struck by the end of it.
         if (!wrong.length && !reason && S.foe && this.S.foe?.who === S.foe.who && !this.isBlowDone && s.people.some((id) => s.ids[id].name === S.foe.who)) this.asides.push(...strikeUnbidden(this, s, S.foe.who));
@@ -851,10 +869,12 @@ export class Game {
     const feat = this.made && answer.can !== "no" ? featFrom(this, s, answer.feat, action, (text) => leaks(this, s, text, () => false).length > 0) : null;
     if (feat) (S.feats ??= []).push({ min: S.min, who: S.self.name, text: feat, at: this.spot(), town: castsOf(this).all.reduce((a, b) => (far(b.centre, this.spot()) < far(a.centre, this.spot()) ? b : a)).name });
     for (const f of this.data.factions) if ((this.castOf(f.name).isHome || this.castOf(f.name).isNear(this.spot())) && answer.telling.includes(this.say.form("bare", f.name))) this.learnFaction(f.name, [], false);
-    S.story.push({ n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), ...(answer.skill ? { skill: answer.skill } : {}), place: s.title, people: names });
+    const isPrivateDeed = S.privateDeedTurn === S.turn;
+    if (isPrivateDeed) delete S.privateDeedTurn;
+    S.story.push({ ...(isPrivateDeed ? { isPrivateDeed } : {}), n: S.turn, min: S.min, action: isArrival ? null : action, telling: answer.telling, can: answer.can, gist: String(answer.gist ?? "").slice(0, 240), strong: impressed(s, answer), ...(answer.skill ? { skill: answer.skill } : {}), place: s.title, people: names });
     S.turn++;
     if (S.wounds >= 3) this.carriedHome();
-    else if (!isAway) { this.keepCompany(); advance(this, isArrival ? 2 : TURN); chill(this); }
+    else if (!isAway) { this.keepCompany(); advance(this, isArrival ? 2 : TURN, false, true); chill(this); }
     this.holdFoe();
     sendSomebody(this);
   }

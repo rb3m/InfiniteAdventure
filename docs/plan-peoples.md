@@ -1,7 +1,7 @@
 # Plan: peoples and hidden natures
 
 What is to be built is in [PRD-Walkable.md](../PRD-Walkable.md) §8b. This file says how, in what order, and how each part is proved.
-Written on 2026-12-29 against `44130b5`. **13a is built**; the rest is not. All paths are under `prototypes/walkable-game/`.
+Written on 2026-12-29 against `44130b5`. **13a and 13b are built**; the rest is not. All paths are under `prototypes/walkable-game/`.
 
 ## Rules for every part
 
@@ -44,7 +44,9 @@ Written on 2026-12-29 against `44130b5`. **13a is built**; the rest is not. All 
 | **Tests** | Test AF's half by code. Both dials at 0: 200 worlds compared with those made at `44130b5`, whole. Every body: feet on the ground, head below a door's lintel, hats that fit over ears |
 | **The Commander sees** | A page with each people side by side, before anything else is built on them; then three towns |
 
-### 13b. The memory of a people
+### 13b. The memory of a people (built 2026-12-29)
+
+It grew while it was built: a killing that nobody saw is unknown in every world, and brings suspicion, questions and alibis instead (`src/unseen.mjs`; PRD §8b). The memory itself is in `src/regard.mjs`.
 
 | | |
 | --- | --- |

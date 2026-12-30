@@ -16,7 +16,10 @@ const KEPT = 6, clamp = (n) => Math.max(-3, Math.min(3, n));
 export function shift(g, name, by, why, { who = null, via = null } = {}) {
   const state = g.S.factions[name], before = state.feel;
   state.feel = clamp(before + by);
-  if (state.feel !== before) state.swayed = [...(state.swayed ?? []), { min: g.S.min, by: state.feel - before, why, who, via }].slice(-KEPT);
+  if (state.feel === before) return;
+  const row = { min: g.S.min, by: state.feel - before, why, who, via };
+  state.swayed = [...(state.swayed ?? []), row].slice(-KEPT);
+  return row;
 }
 
 /**

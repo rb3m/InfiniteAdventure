@@ -1,4 +1,5 @@
 // Who is where, and what they know. Positions come from the clock, unless something has moved somebody.
+import { hearsSuspicion } from "./unseen.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
 import { folkNear } from "./casts.mjs";
@@ -123,7 +124,8 @@ export function hasWordFrom(g, name, at, from, min) {
 /** Whether this person would know of an event by now: they did it, it was done to them, or word has reached them. */
 export function knowsOf(g, name, e) {
   if (e.who === name || e.about === name || e.witness === name) return true;
-  if (e.secret || g.S.people[name].roams) return false;
+  if (e.secret || !g.S.people[name] || g.S.people[name].roams) return false;
+  if (e.kind === "found-dead") return hasWordFrom(g, name, e.at, e.min, e.min);
   // What went on at home since they left, nobody has told them.
   if (alongOf(g.S, name)?.since < e.min) return false;
   if (g.factionOf(name) && g.factionOf(name) === e.faction) return true;
@@ -139,11 +141,10 @@ const isDeedHere = (g, d) => d.zone === (g.S.zone ?? "home");
 export function hasHeardDeed(g, name, d) {
   const { S } = g, one = S.people[name];
   if (!one || one.hurt >= 4 || !isDeedHere(g, d) || S.min < d.min) return false;
+  if (d.what === "suspected" && d.case) return hearsSuspicion(g, name, d.case);
   if (d.saw.includes(name) || name === d.about) return true;
   if (d.knownFrom === null || !hasWordFrom(g, name, d.at, d.knownFrom, d.min)) return false;
-  // A lone victim who died before they could tell never put the word about.
-  return d.what === "killed" || d.saw.length > 0 || !S.events.some((e) =>
-    e.isDeath && e.about === d.about && e.min >= d.min && e.min < d.knownFrom);
+  return true;
 }
 
 export const deedOfEvent = (g, e) => g.peoples && g.S.wrongs?.find((d) => d.event === e.n && isDeedHere(g, d));

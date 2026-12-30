@@ -58,6 +58,7 @@ A world can be shared with everybody on the server. Each player has their own ch
 | `src/road.mjs`, `kits/<name>/road.json`, `eye/beasts.js` | Danger on the way: how often, who or what, what comes of it, and how beasts are drawn |
 | `src/towns.mjs`, `src/sides.mjs` | What agy is asked about a town the player comes near, once, and the checks on factions wherever they are written |
 | `src/peoples.mjs`, `data/peoples.json`, `tests/peoples.test.mjs` | Which peoples live in a world, their names and looks, and how they are shared among its towns |
+| `src/unseen.mjs`, `tests/unseen.test.mjs` | Witnesses, discoveries, suspicion and alibis in every world |
 | `src/regard.mjs`, `tests/regard.test.mjs` | What a people remembers of the player, and who has heard of it |
 | `src/casts.mjs`, `kits/<name>/folk.json` | Which people and factions belong to which town, and the plain folk of towns nobody has written |
 | `src/routes.mjs` | The way somebody walks from one door to another |
@@ -95,12 +96,22 @@ At most two people and one animal. Ask somebody in your own words; code has deci
 of what you do, and may leave, or worse. Every town has an animal that can be bought and a stray that can be won over. An animal does as it is asked when it feels like it,
 and something to eat helps. The rules are in `src/party.mjs`, the animals in `data/animals.json`. An animal with a name has a portrait of its own; any other beast shares one with its kind (`sitterOf` in `src/looks.mjs`).
 
+## Witnesses, suspicion and alibis
+
+In every world, an unwitnessed killing stays between you and whoever was travelling with you and saw it. Recent blows that only the
+victim could have told of lose their effect on faction standing. A body by a house or a road is found at seven the next morning.
+Bodies below ground or in the wilds stay undiscovered. News of a discovery travels with the rest of the news, with the killer unknown.
+
+Somebody who hears of the death may ask where you were if you were seen nearby around that part of the day, or if they know you fought
+with the person who died. If a living witness saw you farther away during the four-hour window, you can name them or the place. An
+invented account comes down to hard Guile. Word that you were cleared takes time to reach people. An unanswered question can leave
+suspicion behind, and the questions stop after ten days.
+
 ## What a people remembers
 
-In a world made with peoples, word of a killing, a beating or help given to somebody badly hurt goes from person to person.
-A witness knows at once. A body by a house or a way may be found the next morning. People who have heard may ask you about
-what happened, and a friend hears your side first. The Peoples section under Factions gives the impression you can get from
-the folk you have met.
+In a world made with peoples, word of a witnessed killing, a beating or help given to somebody badly hurt goes from person to person.
+Suspicion also carries a small weight. A friend hears your side first. The Peoples section under Factions gives the impression you can
+get from the folk you have met.
 
 Wary folk may ask more in trade. Those who hold more against you may refuse trade, lessons, work or company. A town may ask
 you to leave, and somebody may come to settle it if word has spread far enough. If the world has money, ask any of the people

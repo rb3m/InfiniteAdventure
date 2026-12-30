@@ -71,3 +71,14 @@ export const TO_MASTER = /^\s*(?:(?:hey|dear|ok|okay|hi|hello)\b[, ]*)?(?:(?:gam
 export const CLIMBING = /\bclimb|\bscal(?:e|ing)\b|\bscrambl|\bclamber|\bhaul (?:myself|me)\b|\b(?:up|down) (?:the|this|that) (?:cliff|rock|face|wall|crag)|\blet myself down|\babseil|\brappel/;
 /** They say that they will not. */
 export const NOT_CLIMBING = /\b(?:not|never|no longer|without|(?:do|will|ca|wo)n[’']t|refuse to|instead of|rather than)\s+(?:\w+\s+){0,3}(?:climb|scal|scrambl|clamber|haul|let|abseil|rappel|go|get|head|try)/;
+
+/** A refusal to account for one's whereabouts. */
+export const ALIBI_REFUSAL = /\b(?:none of your business|no comment|(?:won[’']t|will not|refuse to) (?:say|answer|tell)|(?:don[’']t|do not) (?:know|remember)|(?:keep|stay) silent|say nothing)\b/i;
+export const TALKS = /["“]|\?|\b(?:hello|hi|greet|ask|tell|say|speak|talk|good (?:morning|evening|afternoon))\b/i;
+/** Words that say where one was, for somebody who has been asked. */
+export const ACCOUNTS = /\bi(?:[’']d been| was| had been| stayed| slept| went| spent| never left)\b|\b(?:asleep|in bed)\b/i;
+/** Owning up to a killing, and what turns such words into something else. Read a clause at a time. */
+export const CONFESSES = /\b(?:i(?:[’']ve| have)? (?:killed|murdered|slew)|it was (?:me|i)|i did it|i[’']m the one who (?:killed|did))\b/i;
+export const NOT_CONFESSING = /\b(?:not|never|nobody|if|as if|you (?:say|think)|they (?:say|think)|who (?:says|said))\b|n[’']t\b/i;
+/** What would outright name the player as a killer. */
+export const NAMES_KILLER = /\b(?:you|the player) (?:have )?(?:killed|murdered|slew|slain)\b|\byou (?:are|were) (?:the|a) (?:killer|murderer)\b/i;

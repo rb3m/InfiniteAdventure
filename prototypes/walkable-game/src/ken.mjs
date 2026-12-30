@@ -19,7 +19,8 @@ export function askedAfter(g, s) {
 /** What somebody would say of where another is, for the game master: what they see, what they expect, or nothing. */
 export function whereabouts(g, s, name, other) {
   const { S, ground } = g, one = S.people[other], me = S.people[name], w = whereIs(g, other), at = spotOf(g, S.node), mine = whereIs(g, name)?.at;
-  if (me.roams || g.castOf(name) !== g.castOf(other)) return `does not know ${other}, and cannot say where they might be`;
+  const isElsewhere = me.roams || g.castOf(name) !== g.castOf(other);
+  if (isElsewhere && !S.events.some((e) => e.kind === "found-dead" && e.about === other && knowsOf(g, name, e))) return `does not know ${other}, and cannot say where they might be`;
   if (one.hurt >= 4) return knowsDead(g, name, other) ? `knows that ${other} is dead` : `has not seen ${other} lately, and wonders at it`;
   if (S.node.at && mine && w?.at && far(mine, w.at) < (s.isDark ? IN_THE_DARK : MADE_OUT) && ground.heights.sees(mine, w.at, 1.7)) return `can see ${other} from here, {${s.put("e", { cls: "noise", where: `to the ${bearing(at, w.at)}` })}}${w.isWalking ? ", on their way somewhere" : ""}`;
   const isClose = one.home === me.home || one.work === me.work || isDearTo(g, name, other) || feelingOf(g, name, other) >= FRIENDLY || (g.factionOf(name) && g.factionOf(name) === g.factionOf(other));

@@ -1,33 +1,25 @@
 // What a people has heard of the player. The deed is kept once; what it means is worked out for whoever is asked.
-import { toBox, toSegment } from "../../walkable-tests/world/src/geometry.js";
 import { feelingOf, NOTHING } from "./bonds.mjs";
 import { DAY, hasHeardDeed } from "./people.mjs";
 import { zoneOf } from "./zones.mjs";
+import { companions, VICTIM_TELLS, watchers } from "./unseen.mjs";
 
-const FOUND = 60, VICTIM_TELLS = 120, FADES = 10, PRICE_AGAIN = 5, MORNING = 7 * 60, ONE_DEED = 3 * DAY;
+const FADES = 10, PRICE_AGAIN = 5, ONE_DEED = 3 * DAY;
 export const HUMAN = "human";
 export const peopleOfPerson = (p) => p?.people ?? HUMAN;
 const isFolk = (p) => p && !p.beast && !p.isTame;
 const ownFeel = (g, name) => g.S.people[name]?.feel ?? 0;
 export const isFriend = (g, name) => ownFeel(g, name) >= 2;
 
-function foundAt(g, s) {
-  if (s.building?.isDelve && g.S.node.room) return null;
-  const { buildings, ways } = g.ground.around(s.at);
-  const byWays = ways.some((w) => w.points.some((b, i) => i && toSegment(s.at, w.points[i - 1], b).away <= FOUND + w.width / 2));
-  if (g.S.node.room || buildings.some((b) => !b.isDelve && toBox(b, s.at) <= FOUND) || byWays) {
-    // By seven in the morning, whichever morning comes next.
-    return Math.ceil((g.S.min + 1 - MORNING) / DAY) * DAY + MORNING;
-  }
-  return null;
-}
-
-export function rememberDeed(g, s, about, what, weight, event = null) {
+export function rememberDeed(g, s, about, what, weight, event = null, hearing = null) {
   if (!g.peoples || !weight || !isFolk(g.person(about))) return;
-  const { S } = g, min = S.min, isDeath = what === "killed";
-  const saw = s.people.map((id) => s.ids[id].name).filter((n) => n !== about && S.people[n]?.hurt < 3 && isFolk(g.person(n)));
-  const knownFrom = saw.length ? min : isDeath ? foundAt(g, s) : min + VICTIM_TELLS;
-  (S.wrongs ??= []).push({ people: peopleOfPerson(g.person(about)), about, what, weight, at: [...s.at], zone: zoneOf(S), min, saw, knownFrom, event });
+  const { S } = g, min = S.min, present = hearing ? [] : watchers(g, s, about);
+  const saw = hearing?.saw ?? [...present, ...companions(g, s, about)];
+  const isPublic = what === "beaten" ? present.length : saw.length;
+  const knownFrom = hearing ? hearing.knownFrom : isPublic ? min : what === "killed" ? null : min + VICTIM_TELLS;
+  if (what === "killed" && !saw.length) return;
+  (S.wrongs ??= []).push({ people: peopleOfPerson(g.person(about)), about, what, weight, at: [...s.at], zone: zoneOf(S),
+    min, saw, knownFrom, event, ...(hearing?.case ? { case: hearing.case } : {}) });
 }
 
 export function heardDeeds(g, name) {
@@ -106,6 +98,8 @@ export function deedWords(g, name, d) {
   const who = isKnown ? d.about : d.people === peopleOfPerson(g.person(name)) ? "somebody of their people" : "somebody";
   if (d.what === "paid") return "the player paid the blood price";
   if (d.what === "tended") return `the player tended ${who} when they were badly hurt`;
+  if (d.what === "suspected") return `the player was suspected over the death of ${who}`;
+  if (d.what === "killed" && d.knownFrom === null) return `they saw ${who} die, and keep what happened to themselves`;
   if (d.what === "beaten") return `the player beat ${who} senseless`;
   return `the player killed ${who}${d.weight === 1 ? " after they had come for a fight and been beaten senseless" : ", who had not come for a fight"}`;
 }

@@ -1,6 +1,7 @@
 // A world may be of several places a long way apart: a town and its land, and a station, or halls under the ground. Each is whole
 // in itself, with a border of its own, and a passage takes the player from one to another at once: a shuttle, a coach, a lift.
 // While the player is away a place stays as it was left, but for what its own people did since.
+import { endSighting, leaveQuestions } from "./unseen.mjs";
 import { newGreat } from "./great.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { renewBonds } from "./bonds.mjs";
@@ -11,7 +12,7 @@ import { headsOf, mates, packUp, unpack } from "./party.mjs";
 
 export const HOME_ZONE = "home";
 /** Everything in the state of a story that belongs to the place the player is in, and stays there. The rest goes with the player. */
-const STAYS = ["seed", "great", "fire", "isFlat", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung", "undelved", "dens", "dwell", "dwelt", "traps", "hoards", "buried", "council", "stands", "bonds"];
+const STAYS = ["seed", "great", "fire", "isFlat", "node", "key", "open", "unlocked", "found", "allowed", "loose", "offers", "letters", "deals", "dealings", "lies", "masks", "been", "boxes", "searched", "stole", "foe", "sales", "wandered", "isDone", "ties", "seen", "known", "people", "holders", "survey", "factions", "thing", "lore", "events", "marks", "pending", "coming", "quiet", "sounds", "met", "casts", "sent", "lastSeen", "trade", "purses", "bank", "loot", "robbedAt", "picked", "knacks", "lessons", "road", "tales", "feats", "rules", "paces", "tame", "stocked", "flung", "undelved", "dens", "dwell", "dwelt", "traps", "hoards", "buried", "council", "stands", "bonds", "bodies", "blows"];
 /** How long a place is brought up to date for, at most: whatever happened longer ago has settled. */
 const MOST_MISSED = 3 * DAY;
 /** How many places there are to go to, how much each way of paying asks, and how likely something happens on the way, by the violence dial. */
@@ -54,6 +55,8 @@ export function barred(g, building, to, how, asked) {
 
 /** Takes the player to another place. `g` is bound to it by the state, so its people, land and goods are those of the new one from here on. */
 export function cross(g, to, { hours }) {
+  leaveQuestions(g, []);
+  endSighting(g.S);
   packUp(g);
   const was = g.S, from = zoneOf(was), left = Object.fromEntries(STAYS.filter((k) => was[k] !== undefined).map((k) => [k, was[k]])), goes = Object.fromEntries(Object.entries(was).filter(([k]) => !STAYS.includes(k) && k !== "away" && k !== "zone")), min = was.min + hours * 60, purse = g.story.money;
   const away = { ...was.away, [from]: { ...left, left: was.min } }, back = away[to]; delete away[to];

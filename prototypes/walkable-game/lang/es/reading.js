@@ -71,3 +71,14 @@ export const TO_MASTER = /^\s*¿?(?:(?:oye|ok|a ver|hola)\b[, ]*)?¿?(?:(?:game 
 export const CLIMBING = /\bescal|\btrep|\b(?:sub|baj)\w* (?:(?:por|a|al|el|la|ese|esa|este|esta|del?) ){1,2}(?:risco|roca|pared|acantilado|pena|penasco|barranco)|\bme descuelgo|\bdescolgarme|\brapel/;
 /** They say that they will not. */
 export const NOT_CLIMBING = /\b(?:no|nunca|jamas|sin|tampoco|en vez de|en lugar de)\s+(?:\w+\s+){0,3}(?:escal|trep|sub|baj|descuelg|descolg|rapel|hag|hac|voy|ir\b|intent)/;
+
+/** A refusal to account for one's whereabouts. */
+export const ALIBI_REFUSAL = /\b(?:no te importa|no es asunto tuyo|sin comentarios|no (?:se|recuerdo|voy a (?:decir|contestar|responder))|me niego a (?:contestar|decir|responder)|guardo silencio|no digo nada)\b/i;
+export const TALKS = /["«“¿?]|\b(?:hola|saludo|pregunto|digo|hablo|platico|buen(?:os|as) (?:dias|tardes|noches))\b/i;
+/** Words that say where one was, for somebody who has been asked. */
+export const ACCOUNTS = /\b(?:estaba|estuve|dormia|dormi|me quede|pase la noche|andaba|no sali)\b/i;
+/** Owning up to a killing, and what turns such words into something else. Read a clause at a time. */
+export const CONFESSES = /\b(?:(?:yo )?(?:lo|la|le) (?:mate|asesine)|yo (?:mate|asesine)|(?:mate|asesine) a|fui yo|yo fui|fue mi mano)\b/i;
+export const NOT_CONFESSING = /\b(?:no|nunca|jamas|nadie|como si|dicen|crees|creen|quien)\b/i;
+/** What would outright name the player as a killer. */
+export const NAMES_KILLER = /\b(?:mataste|asesinaste|has (?:matado|asesinado)|tu (?:mataste|asesinaste)|eres (?:el|la) (?:asesino|asesina))\b/i;

@@ -8,7 +8,7 @@ import { sendSomebody, turnAway } from "../src/factions.mjs";
 import { squareUp, strike as landBlow } from "../src/fight.mjs";
 import { Game } from "../src/game.mjs";
 import { ordersFrom } from "../src/making.mjs";
-import { DAY, hasHeardDeed, knowsOf, talkOfYou } from "../src/people.mjs";
+import { DAY, hasHeardDeed, talkOfYou } from "../src/people.mjs";
 import { wouldCome } from "../src/party.mjs";
 import { PEOPLES } from "../src/peoples.mjs";
 import { bloodPrice, feelFor, heardDeeds, HUNTED, playerBlow, rememberDeed, standsAt, stepOf, TURNED, weightFor } from "../src/regard.mjs";
@@ -47,10 +47,10 @@ const wrong = (n = 3, by = witness, at = active.at) => rememberDeed(g, { ...acti
 const add = (n) => { for (let i = 0; i < n; i++) wrong(); };
 
 test("a senseless victim remembers who began, through each sort of fight", () => {
-  fresh(); strike(); kill();
+  fresh(); put(witness); active = scene(g); strike(); kill();
   assert.deepEqual(g.S.wrongs.map((d) => d.weight), [1, 3]);
   for (const kind of ["reckoning", "robbery", "holdup", "vengeance", "blood-fight", "struck first"]) {
-    fresh();
+    fresh(); put(witness); active = scene(g);
     if (kind === "struck first") squareUp(g, victim);
     else g.S.coming = { stage: 1, who: victim, faction: null, ask: { kind } };
     strike();
@@ -63,18 +63,13 @@ test("a senseless victim remembers who began, through each sort of fight", () =>
   }
 });
 
-test("a murder is one deed of three, five of them are hunted and four are not, and a night's body is found that morning", () => {
-  fresh(); strike(); kill();
-  put(witness); g.S.wrongs.forEach((d) => { d.saw = [witness]; d.people = "human"; });
+test("a witnessed murder is one deed of three, five of them are hunted and four are not", () => {
+  fresh(); put(witness); active = scene(g); strike(); kill();
   assert.equal(weightFor(g, witness), 3);
   // Whoever only knows of the beating still holds that against them.
   g.S.wrongs[1].saw = []; g.S.wrongs[1].knownFrom = null;
   assert.equal(weightFor(g, witness), 1);
   assert.deepEqual([4, 5].map((n) => stepOf(3 * n)), [TURNED, HUNTED]);
-  for (const [hour, days] of [[2, 0], [6.9, 0], [7, 1], [15, 1]]) {
-    fresh(); g.S.min = 4 * DAY + hour * 60; wrong(3, null);
-    assert.equal(g.S.wrongs[0].knownFrom, (4 + days) * DAY + 7 * 60, String(hour));
-  }
 });
 
 test("seeing to another's serious wounds counts once, and your own blow earns nothing", () => {
@@ -111,36 +106,13 @@ test("witnesses and victims know first, and word goes no farther than news", () 
   assert.equal(g.S.wrongs[0].knownFrom, base + 120);
 });
 
-test("a body by a road is found next morning, but a wild or buried one stays unknown", () => {
-  fresh();
-  const road = g.ground.ways.find((w) => w.cls === "road") ?? g.ground.ways[0];
-  g.S.node = { at: road.points[0] };
-  rememberDeed(g, { ...active, at: road.points[0], building: null, people: [] }, victim, "killed", 3);
-  const d = g.S.wrongs[0];
-  assert.equal(d.knownFrom, 5 * DAY + 7 * 60);
-  g.S.min = d.knownFrom;
-  assert.equal(hasHeardDeed(g, stranger, d), false);
-  g.S.min += DAY;
-  assert.equal(hasHeardDeed(g, stranger, d), true);
-  g.S.node = { at: [1e5, 1e5] };
-  rememberDeed(g, { ...active, at: g.S.node.at, building: null, people: [] }, victim, "killed", 3);
-  assert.equal(g.S.wrongs.at(-1).knownFrom, null);
-  g.S.node = { room: "below" };
-  rememberDeed(g, { ...active, building: { isDelve: true }, people: [] }, victim, "killed", 3);
-  assert.equal(g.S.wrongs.at(-1).knownFrom, null);
-});
-
-test("the briefing leaves an unfound killing out even when old loud news reaches somebody", () => {
-  fresh(); strike(); kill();
-  g.S.wrongs.at(-1).knownFrom = null;
+test("strangers hear of a witnessed killing, and ask only once", () => {
+  fresh(); put(witness); active = scene(g); strike(); kill();
   g.S.min += DAY;
   put(stranger);
-  const e = g.S.events.findLast((x) => x.isDeath), s = scene(g);
-  assert.ok(knowsOf(g, stranger, e));
-  assert.ok(!talkOfYou(g, stranger).includes(e));
-  assert.doesNotMatch(briefing(g, s, g.weather(), null), /the player killed|has heard about the player: .*killed/i);
-  const d = g.S.wrongs.at(-1);
-  g.S.wrongs.push({ ...d, saw: [stranger] });
+  g.S.people[witness].post = { node: { room: g.ground.hall(g.ground.ofKind("dovecote")[0]).id }, until: 1e9 };
+  const e = g.S.events.findLast((x) => x.isDeath);
+  assert.ok(talkOfYou(g, stranger).includes(e));
   const asked = scene(g), told = briefing(g, asked, g.weather(), null);
   assert.match(told, /before anything else .* asks about/);
   const question = Object.keys(asked.ids).find((i) => asked.ids[i].cls === "regard" && asked.ids[i].by === stranger);
@@ -331,7 +303,7 @@ test("the existing pay button settles a blood fight, and taking it back restores
 });
 
 test("a real turn can be undone, and both old and new saves load", async () => {
-  fresh(); put(witness);
+  fresh(); put(witness); active = scene(g);
   await g.attempt(() => { strike(); kill(); });
   assert.equal(g.S.wrongs.length, 2);
   const save = JSON.parse(JSON.stringify(g.toSave()));

@@ -15,6 +15,7 @@ import { selfLines } from "./self.mjs";
 import { isCounted } from "./trade.mjs";
 import { DEFAULT, message } from "./words.mjs";
 import { glossary } from "./tongues.mjs";
+import { namesKiller } from "./unseen.mjs";
 
 const MODEL = "gemini-helium", EFFORT = "low", LIMIT = 190_000;
 
@@ -86,7 +87,7 @@ ${glossary(g, facts).join("; ")}
 const remedied = (s, g) => (s.carried.some((id) => g.remedies?.[nameIn(g.things, s.ids[id].kind)]) && (g.S.wounds || s.people.some((id) => g.S.people[s.ids[id].name].hurt)) ? 'use (a carried remedy, c), with "to": "you" or a person\'s id, when the player uses it: tell what comes of it just as WHAT A REMEDY WOULD DO says\n' : "");
 
 export function prompt(g, s, facts, action, complaints) {
-  const { S, recipe } = g, recent = S.story.filter((t) => t.gist).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode && !t.isAside).slice(-2).map((t) => t.telling).join(" // ");
+  const { S, recipe } = g, recent = S.story.filter((t) => t.gist && !t.isPrivateDeed).slice(-10).map((t) => t.gist).join(" "), last = S.story.filter((t) => !t.byCode && !t.isAside && !t.isPrivateDeed).slice(-2).map((t) => t.telling).join(" // ");
   return `You are the game master of an adventure the player walks through and SEES on screen: the place, its buildings, its doors, its furniture. Do not use any tools.
 YOUR JOB is what they cannot see for themselves: whether what they try can be done, what comes of it, what people say and do, and what is happening. Do not describe the scenery back to them.
 There is no plot. Never hint at one, never say what anybody will do next, and never steer the player. People act from their own reasons, listed below.
@@ -152,6 +153,7 @@ export function finish(g, s, answer) {
   const { region, kinds } = g.recipe, places = [region.name, ...(region.beyond ?? []), region.creek?.name, ...Object.values(kinds).map((k) => k.name)].filter(Boolean);
   if (g.reads.COMPASS.test(g.reads.fold(places.reduce((t, name) => t.replaceAll(name, "…"), raw)))) wrong.push("a compass direction was written out instead of a marker");
   if (/\b[wpftcsegkrobqlmhv]\d+\b/.test(telling)) wrong.push("an id was left in the telling");
+  if (namesKiller(g, telling, s.words)) wrong.push("the telling claims something nobody here knows");
   if (!["yes", "partly", "no"].includes(answer?.can)) wrong.push('"can" must be yes, partly or no');
   if (changes !== undefined && !Array.isArray(changes)) wrong.push('"changes" must be a list');
   if (!Array.isArray(answer?.needs)) return { telling, wrong: [...wrong, '"needs" is missing'] };
