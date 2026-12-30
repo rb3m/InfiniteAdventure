@@ -296,3 +296,12 @@ test("people may gossip as they like, and nobody says it of the one who is", () 
     for (const t of leaks) assert.equal(natureLeaks(g, s, t).length, 1, t);
   }
 });
+
+test("what somebody saw themselves is told before the talk of the town", () => {
+  const { g, hall } = fixture("werewolf"), saw = g.first.people[2].name; g.S.min = 20 * DAY + 900; g.S.people[saw].post = { node: hall, until: 1e9 }; g.arrive(hall, 0); g.S.coming = null;
+  // Somebody plain, with nobody to shield: they tell things as they are.
+  g.S.masks[saw] = { nature: "plain", heart: null }; g.S.bonds.feel = {}; g.S.bonds.kin = [];
+  const b = g.ground.building(g.S.people[saw].home), at = g.ground.door(b), old = { n: 1, min: 14 * DAY, kind: "nature-sign", sign: "dawn", building: b.id, at, who: saw, witness: saw, about: null, faction: null, loud: false, secret: true, heard: null, text: "SEEN", textEn: "SEEN", ready: 14 * DAY };
+  g.S.events = [old, ...[2, 3, 4, 5].map((n) => ({ n, min: 18 * DAY + n * 60, kind: "brawl", building: b.id, who: g.first.people[3].name, about: g.first.people[4].name, faction: null, loud: true, heard: null, text: `BRAWL ${n}` }))];
+  const told = briefing(g, scene(g, "x"), g.weather(), null).split("\n").find((l) => l.includes(`: ${saw},`)); assert.match(told, /SEEN/); assert.match(told, /BRAWL 5/); assert.doesNotMatch(told, /BRAWL 4/);
+});

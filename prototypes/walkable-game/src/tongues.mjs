@@ -6,6 +6,8 @@ import { peopleWord } from "./peoples.mjs";
 import { DEFAULT } from "./words.mjs";
 
 /** What the player can see of somebody, in the words of this story. */
+/** Some peoples have a word of their own for a man and for a woman, which needs no other beside it. */
+export const isGendered = (g, p) => peopleWord({ ...p, sex: "man" }, g.peoples, g.say.code) !== peopleWord({ ...p, sex: "woman" }, g.peoples, g.say.code);
 export const visiblePeople = (g, p) => peopleWord(p, g.peoples, g.say.code);
 
 const at = (code, file = "") => new URL(`../lang/${code}/world/${file}`, import.meta.url), kept = new Map();

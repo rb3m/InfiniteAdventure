@@ -15,7 +15,7 @@ import { isAnimal, natureRegard, natureSecret, seesDark } from "./own-nature.mjs
 import { isLamplit, isBlind, isDaylit } from "./delve.mjs";
 import { dwellerLines, isHostile, livesBelow } from "./dwellers.mjs";
 import { peopleOf, playerPeopleLine, promptPeople } from "./peoples.mjs";
-import { visiblePeople } from "./tongues.mjs";
+import { isGendered, visiblePeople } from "./tongues.mjs";
 import { DEFAULT } from "./words.mjs";
 import { entryFor } from "../eye/shapes.js";
 import { bearing, far, REACH, worldOf } from "./ground.mjs";
@@ -57,7 +57,7 @@ export function strangerWords(g, p) {
   if (p.beast && p.called) return p.called;
   if (p.beast) return g.named(p.kind) === p.kind && g.say.code === DEFAULT ? withArticle(p.kind) : g.named(p.kind);
   const coat = g.named(p.wears[0]), people = visiblePeople(g, p);
-  return people ? g.say(`stranger.people.${p.age}`, { people: g.say(`stranger.people.${p.sex}`, { people }), coat }) : g.say(`stranger.${p.sex}.${p.age}`, { coat });
+  return people ? g.say(`stranger.people.${p.age}`, { people: isGendered(g, p) ? people : g.say(`stranger.people.${p.sex}`, { people }), coat }) : g.say(`stranger.${p.sex}.${p.age}`, { coat });
 }
 
 /** Open, shut or locked. A front door is not locked while somebody is at work behind it. */
@@ -270,6 +270,9 @@ function knowledge(g, s) {
 
 const when = (min) => { const c = clock(min); return `day ${c.day}, ${c.time}`; };
 
+/** The two things somebody has to tell. What they saw with their own eyes comes before the talk of the town, or a lively town would drown it. */
+const toTell = (news, name) => { const own = news.find((e) => e.witness === name); return (own ? [own, ...news.filter((e) => e !== own)] : news).slice(0, 2); };
+
 function personLines(g, s, id, faction) {
   const { S, data } = g, p = g.person(s.ids[id].name), one = S.people[p.name], isKnown = S.known.people.includes(p.name), f = g.faction(g.factionOf(p.name));
   if (one.hurt >= 3) { s.lines.push(`${id}: ${isKnown ? p.name : strangerWords(g, p)}${promptPeople(p, g.peoples)}, ${HURT[one.hurt]}`); return; }
@@ -303,7 +306,7 @@ function personLines(g, s, id, faction) {
   const feel = feelFor(g, p.name);
   if (feel) lines.push(FEEL[feel]);
   lines.push(...bondLines(g, s, id, p.name), ...suspicionLines(g, s, p.name));
-  for (const e of newsFrom(g, p.name).slice(0, 2)) {
+  for (const e of toTell(newsFrom(g, p.name), p.name)) {
     if (e.kind === "nature-sign") {
       if (!isSleeping(g, p.name)) lines.push(`has news the player has not heard (tell ${s.put("r", { cls: "news", event: e.n, by: p.name })} if passed on): ${e.textEn}`);
       continue;
