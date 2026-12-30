@@ -1,6 +1,7 @@
 // What a people has heard of the player. The deed is kept once; what it means is worked out for whoever is asked.
 import { feelingOf, NOTHING } from "./bonds.mjs";
-import { DAY, hasHeardDeed } from "./people.mjs";
+import { DAY } from "./day.mjs";
+import { hasHeardDeed } from "./people.mjs";
 import { zoneOf } from "./zones.mjs";
 import { companions, VICTIM_TELLS, watchers } from "./unseen.mjs";
 

@@ -1,10 +1,11 @@
 // A body can be found without anyone finding out who killed them.
+import { DAY } from "./day.mjs";
 import { toBox, toSegment } from "../../walkable-tests/world/src/geometry.js";
 import { isDearTo, kinTo } from "./bonds.mjs";
 import { record } from "./factions.mjs";
 import { far } from "./ground.mjs";
 import { isAlong } from "./party.mjs";
-import { DAY, firstName, hasHeardDeed, hasWordFrom, knowsOf } from "./people.mjs";
+import { firstName, hasHeardDeed, hasWordFrom, knowsOf } from "./people.mjs";
 import { peopleOfPerson, rememberDeed } from "./regard.mjs";
 import { shift } from "./standing.mjs";
 import { isNamedIn, storyWords } from "./words.mjs";

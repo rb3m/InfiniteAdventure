@@ -1,4 +1,5 @@
 // Who is where, and what they know. Positions come from the clock, unless something has moved somebody.
+import { DAY } from "./day.mjs";
 import { hearsSuspicion } from "./unseen.mjs";
 import { random } from "../../walkable-tests/world/src/geometry.js";
 import { far, PACE } from "./ground.mjs";
@@ -6,7 +7,7 @@ import { folkNear } from "./casts.mjs";
 import { hasSpyIn } from "./masks.mjs";
 import { alongOf, besideYou } from "./party.mjs";
 
-export const DAY = 1440;
+export { DAY };
 export const hourOf = (min) => (min % DAY) / 60;
 export const firstName = (name) => name.replace(/^(Old|Sister|Reverend) /, "").split(" ")[0];
 const EARSHOT = 30, PASSING = 8, LATE = 20, LOOK_BACK = 180;

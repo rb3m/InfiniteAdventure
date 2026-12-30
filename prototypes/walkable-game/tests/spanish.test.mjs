@@ -172,6 +172,8 @@ test("a hidden way is not spoken of before it is found, and is found in Spanish"
 
 test("deeds are told to the player and to others in words that fit each", () => {
   const g = new Game(world("frontier", 9), 9), f = g.data.factions[0], [name] = f.members; at(g, name); g.S.people[name].post = { node: g.S.node, until: g.S.min + 60 }; g.S.people[name].hurt = 3;
+  // Somebody has to see it, or nobody ever tells of it.
+  const other = g.data.people.find((p) => p.name !== name).name; g.S.people[other].post = { node: g.S.node, until: g.S.min + 60 };
   const s = scene(g), id = s.people.find((x) => s.ids[x].name === name);
   assert.equal(applyAll(g, s, [{ do: "kill", id }], { isSpoken: true, words: "Lo mato" }).reason, undefined);
   assert.equal(g.S.factions[f.name].swayed.at(-1).why, `Mataste a ${name}`); assert.equal(g.S.events.at(-1).text, `alguien de paso mató a ${name}`);
