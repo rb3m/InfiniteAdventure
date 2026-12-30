@@ -1717,10 +1717,10 @@
 
         // Ways out
         el.waysRow.replaceChildren();
-        if (gameState.ownNature) {
+        if (gameState.ownNature || gameState.asks?.length) {
           const box = make("div", "own-nature");
           box.style.cssText = "display:flex; flex-wrap:wrap; gap:.4rem; align-items:baseline";
-          natureButtons(box, gameState.ownNature, t, (body) => runMoveOrWait("/nature", body, true), busy);
+          natureButtons(box, gameState.ownNature, t, (body) => runMoveOrWait("/nature", body, true), busy, gameState.asks);
           el.waysRow.append(box);
         }
         if (gameState.ways?.length) {

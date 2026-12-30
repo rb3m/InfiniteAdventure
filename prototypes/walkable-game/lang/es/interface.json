@@ -1,4 +1,8 @@
 {
+ "asks.bolt-in": "Encerrar a {name} en el cobertizo",
+ "asks.open-up": "Abrir el cobertizo",
+ "asks.take-on": "Aceptar lo que te ofrece {name}",
+ "no.asks-not-now": "Eso no se puede hacer ahora.",
  "no.player-people": "Ese pueblo no existe en este mundo.",
  "forge.your-people": "¿De qué pueblo eres?",
  "you.people": "Eres del pueblo de {people}.",

@@ -1,6 +1,7 @@
 // One game: its saved state, and what the player can do to it. The state `S` is plain JSON, so saving,
 // undoing and trying a change out on a copy are all the same operation.
 import { changeBack, crossingMoon, isAnimal, moonStop, natureAction, natureChoice, natureRefuses, natureWords, namesOwnNature, sameNature, seesDark, tellOwnNature, warnBefore } from "./own-nature.mjs";
+import { askHand, isAskHand } from "./asks.mjs";
 import { isNightBeast, isSleeping, mentionsNature, natureLeaks, settleNature, tendNatures } from "./natures.mjs";
 import { askWhere, bodyOf, deathsOn, endSighting, isSuspicionVisit, leaveQuestions, meetQuestions, noteSighting, watchers } from "./unseen.mjs";
 import { isDark } from "./sky.mjs";
@@ -646,6 +647,7 @@ export class Game {
     return this.attempt(() => {
       const name = who === null ? null : this.personAt(who)?.name;
       const bulk = how === "change" && !isAnimal(this) && this.S.ownNature ? armful(this).has : 0;
+      if (isAskHand(how)) { this.needsHands(); const not = askHand(this, how, name, (minutes) => advance(this, minutes, false, true)); if (not) throw new Refusal(not); return; }
       const no = natureAction(this, how, name, scene(this), (minutes) => advance(this, minutes, false, true));
       if (no) throw new Refusal(no);
       if (bulk && isAnimal(this)) this.S.ownNature.keepBulk = bulk;

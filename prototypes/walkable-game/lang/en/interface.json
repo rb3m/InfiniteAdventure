@@ -1,4 +1,8 @@
 {
+ "asks.bolt-in": "Bolt {name} into the shed",
+ "asks.open-up": "Open the shed",
+ "asks.take-on": "Take on what {name} offers",
+ "no.asks-not-now": "That cannot be done now.",
  "no.player-people": "That people is not in this world.",
  "forge.your-people": "Which people are you from?",
  "you.people": "You are one of the {people}.",

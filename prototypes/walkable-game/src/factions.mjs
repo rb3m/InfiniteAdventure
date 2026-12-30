@@ -2,6 +2,7 @@
 // happened as a plain fact. Nothing is decided in advance, so there is no plan to leak.
 import { isAnimal, natureClock, natureRegard } from "./own-nature.mjs";
 import { isUnfree, shareWounds, tendNatures } from "./natures.mjs";
+import { isWatchedOver } from "./asks.mjs";
 import { aggrieved, stir } from "./bonds.mjs";
 import { isMeeting, meetBelow } from "./fame.mjs";
 import { delvedIn } from "./delve.mjs";
@@ -288,7 +289,7 @@ const TEMPTING = 20, LURKS = 0.12, LAY_LOW = 5 * DAY;
 /** Alone out of doors at night, with money, the player may be robbed (where it is always dark, still only when others sleep; where it never is, not at all): by somebody real, who fits the story's words and does not like them. */
 function robberFor(g) {
   const { S, story } = g;
-  if (!story.robbery || S.road?.now || !S.node.at || !isLate(S.min) || !isDark(g) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
+  if (!story.robbery || isWatchedOver(g) || S.road?.now || !S.node.at || !isLate(S.min) || !isDark(g) || S.coins < TEMPTING || S.wounds >= FIT || S.min < 3 * DAY || S.min - (S.robbedAt ?? -Infinity) < LAY_LOW || presentAt(g, S.node).length) return null;
   const rng = random(S.seed, "robber", Math.floor(S.min / HOUR));
   if (rng() >= LURKS) return null;
   const at = g.spot(), fit = folkNear(g, at).filter((p) => !p.isRoad && !p.beast && isAbout(g, p.name) && S.people[p.name].home && reaches(g, p.name, at, PROWLS) && new RegExp(`\\b(?:${story.robbery.who})\\b`, "i").test(p.role) && S.people[p.name].hurt === 0 && feelFor(g, p.name) <= 0 && mettleOf(g, p.name) > 0);

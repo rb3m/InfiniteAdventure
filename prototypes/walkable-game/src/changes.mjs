@@ -1,5 +1,6 @@
 // Changes are proposed by the game master and judged here. Nothing is kept from a list with a fault in it.
 import { isAnimal, natureRefuses } from "./own-nature.mjs";
+import { askTold, givenTo } from "./asks.mjs";
 import { isNightBeast, isSleeping, ownNature, shareWounds, speakOfNature } from "./natures.mjs";
 import { swayFeeling, wordOf } from "./bonds.mjs";
 import { isConcealed, uncover } from "./fame.mjs";
@@ -273,7 +274,7 @@ const RULES = {
     if (once.has("use")) return "one remedy a turn is enough";
     const name = to?.name ?? null, would = wouldHeal(g, t.kind, name, isBeset(g)); if (would.no) return `it does nothing for them now: see WHAT A REMEDY WOULD DO (${would.no})`;
     once.add("use"); const told = heal(g, t.kind, name, would), who = name ? callThem(g, name) : null;
-    if (name) mended(g, s, name, t.kind, would);
+    if (name) { mended(g, s, name, t.kind, would); givenTo(g, name, t.kind); }
     // Where the player has said it in words, the game master tells of it.
     if (!isSpoken) g.receipts.push(g.say(told, { thing: g.named(t.kind), who }));
   },
@@ -305,7 +306,7 @@ const RULES = {
     }
     drop(S.carried, t.kind);
     if (!S.letters.some((l) => l.item === t.kind && l.to === to.name)) recall(g, to.name, `the player gave them ${t.kind}${paperWords(g, t.kind)}`);
-    handOver(g, s, t.kind, to.name);
+    handOver(g, s, t.kind, to.name); givenTo(g, to.name, t.kind);
   },
   receive: ({ g, t, c, S, once }) => {
     const said = String(c.what ?? "").trim().slice(0, 60), what = g.reads.needsNames ? said.toLowerCase() : said;
@@ -360,6 +361,7 @@ const RULES = {
   tell: ({ g, s, t, S, words, isAsked, list }) => {
     if (["suspicion", "alibi"].includes(t.cls)) return useQuestion(g, s, t, words, isAsked, list);
     if (t.cls === "nature") return ownNature(g, s, t.name, isAsked);
+    if (["ask-yes", "ask-told"].includes(t.cls)) return askTold(g, t, isAsked);
     if (t.cls === "news" && isSleeping(g, t.by)) return "they are asleep";
     if (t.cls === "news") g.hear(S.events[t.event - 1], "told", t.by);
     else if (t.cls === "regard") askedAbout(g, t.by, t.deeds);
