@@ -207,6 +207,7 @@
  "state.bandaged": "con un vendaje",
  "state.badly hurt": "con heridas graves",
  "state.unconscious": "sin sentido",
+ "state.asleep": "durmiendo",
  "state.dead": "sin vida",
  "wounds.unhurt": "sin heridas",
  "wounds.hurt": "con heridas",

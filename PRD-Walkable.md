@@ -72,7 +72,7 @@ Confirmed with the Commander:
 | Who plays | **Several people, each with an account and stories of their own** (§4c). A world can be shared; a story never is, and nobody meets another player |
 | What other players leave behind | **Tales only.** Their greatest deeds are told of in the same world, and change nothing in it (§4c) |
 | Other peoples | **Yes, and none is hostile by birth.** Orcs, dwarves and others, with factions of their own and a memory of what the player did to them (§8b). *The peoples and their memory are built* |
-| Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Not built* |
+| Nahuales, vampires, werewolves | **Hidden natures, not peoples.** Very rare at most, each with an aim of their own; the player may be one (§8b). *Built for everybody but the player* |
 | When it is chosen | **At creation only.** Existing campaigns stay as text |
 | The hex map in play | **Not on the main screen**; a view you open |
 | Models | A Gemini API key may be used, as Familiar does |
@@ -292,7 +292,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **10. The move to home-server** *(in use since 2026-12-28, with copies on the second disk)* | §4d: an empty game there, reached through Tailscale, with daily copies | None of its own | None |
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
-| **13. Peoples and hidden natures** *(the first three of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
+| **13. Peoples and hidden natures** *(the first four of five parts built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -941,7 +941,7 @@ no picture tool, and the free Gemini key allows no pictures. Real campaigns met 
 
 ## 8b. Peoples, and hidden natures
 
-*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples, their memory, and the player as one of them. Nothing yet of hidden natures. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
+*From the Commander's idea, talked over on 2026-12-29. Built so far: the peoples, their memory, the player as one of them, and hidden natures in others. The player having one is not built. The plan is in `docs/plan-peoples.md`.* The tone is that of *Enemy Mine* (1985): two who are
 enemies by habit, until they have to share a shelter.
 
 **Settled with the Commander:**
@@ -1057,6 +1057,8 @@ is never told, and it is found out by watching and asking.
 - **Which of the three** goes by the kit: mostly nahuales in Mesoamerica, vampires in the Victorian one, werewolves in the medieval one. Any may turn up anywhere.
 - **Above 0 they are real,** whatever the magic dial says. Whether people *believe* in them is the other question, as always (§4b). At 0 there may still be talk, and it has a plain cause.
 - **There is a moon.** It has a phase, 28 days from full to full, the same in every world and counted under a roof as well. It is on the page, so that a careful player can work it out.
+- **An animal is a creature of its own** to the page and to everybody, with nothing that joins it to the person, who is simply not at home. *(built 2026-12-29)*
+- **People may gossip as they like** about such things, and be right or wrong. What is refused is anybody, the narrator above all, saying it of the one who is.
 - **A town may learn of it** by the player's words or their own eyes. What it does then goes by belief and by the dials: from awkward silence to torches.
 
 ### Being one
@@ -1188,7 +1190,7 @@ test's detailed rules are written down before it runs, as for A and A2.
 | **AE · The way down** | Is a dungeon worth going into, and does it keep its promises? | In 1,000 dungeons by code alone every room is reached, no way out is lost and no trap bars the only way; nothing real is there that the world's settings deny; at violence 0 nobody dies; the first lands of older stories are the same as before. The Commander goes into three, in different worlds, and wants to go into a fourth |
 | **AF · The peoples** | Do other peoples belong in a world, and are they more than costumes? | By code alone the share of each people follows the dial, everybody has a name, body and clothes that fit, and with the dial at 0 every world is the same as before; the Commander visits three towns and can say what sets one people apart from another without looking at them | **Code's part passed on 2026-12-29**, over 40 whole worlds and many thousand towns by the rules alone, and 200 worlds without peoples unchanged to the letter. The three towns are the Commander's |
 | **AG · The memory** | Is what a people makes of the player fair? | In 1,000 stories by code alone nobody acts on what they could not have heard, no single deed gets anybody hunted, defending oneself never does, and there is always a way back; the Commander wrongs one people, notices, and thinks it just | **Code's part passed on 2026-12-29**, over 300 stories of deeds and 200 of unseen killings. The rest is the Commander's |
-| **AH · What some people are** | Can a secret nature be found out, and is it kept until then? | In 1,000 worlds the share is as §8b says, and none at 0; nobody is harmed at violence 0; every one of them leaves something true to find within a month; no page, picture, tale or telemetry gives one away. The Commander finds one out by playing, and says it was worth it | None for the code's part; the Commander's turns |
+| **AH · What some people are** | Can a secret nature be found out, and is it kept until then? | In 1,000 worlds the share is as §8b says, and none at 0; nobody is harmed at violence 0; every one of them leaves something true to find within a month; no page, picture, tale or telemetry gives one away. The Commander finds one out by playing, and says it was worth it | **Code's part passed on 2026-12-29:** a month in twin worlds, with a secret one and with that cut out, in each of the three natures, and no difference in anything sent but where somebody stood and could see it. The rest is the Commander's |
 
 > **Test E passed on 2026-12-22**, on the fourth run of 1,000 seeds; the first three each found one or two
 > real faults, very rare ones. The Commander judged the regions varied and worth exploring. See

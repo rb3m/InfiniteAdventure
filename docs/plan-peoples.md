@@ -1,7 +1,7 @@
 # Plan: peoples and hidden natures
 
 What is to be built is in [PRD-Walkable.md](../PRD-Walkable.md) §8b. This file says how, in what order, and how each part is proved.
-Written on 2026-12-29 against `44130b5`. **13a, 13b and 13c are built**; the rest is not. All paths are under `prototypes/walkable-game/`.
+Written on 2026-12-29 against `44130b5`. **13a to 13d are built**; 13e is not. All paths are under `prototypes/walkable-game/`.
 
 ## Rules for every part
 
@@ -64,7 +64,7 @@ It grew while it was built: a killing that nobody saw is unknown in every world,
 | **Change** | `creation.mjs`, `eye/stories.js`, `scene.mjs` (how the player looks to others), `fight.mjs` (`armful`), `making.mjs`, `traps.mjs`, `trek.mjs`, `road.mjs`, and healing |
 | **Tests** | Each gift and limit does what it says, once; "I am an orc", said by an elf, changes nothing but talk |
 
-### 13d. Hidden natures
+### 13d. Hidden natures (built 2026-12-29)
 
 | | |
 | --- | --- |

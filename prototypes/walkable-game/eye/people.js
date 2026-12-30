@@ -178,7 +178,7 @@ export class Folk {
       if (Math.hypot(one.body.position.x - x, one.body.position.z - z) > 45) one.body.position.set(x, 0, z);
       // A blow has carried them off: they fly there, and only then lie down or get up.
       if (p.flung && p.flung !== one.flung) one.flight = { from: [one.body.position.x, one.body.position.z], t: 0 };
-      Object.assign(one, { info: p, to: [x, z], isLeaving: false, flung: p.flung ?? one.flung }); one.body.userData.bandage.visible = p.state === "bandaged" || p.state === "badly hurt"; one.isDown = p.state === "unconscious" || p.state === "dead";
+      Object.assign(one, { info: p, to: [x, z], isLeaving: false, flung: p.flung ?? one.flung }); one.body.userData.bandage.visible = p.state === "bandaged" || p.state === "badly hurt"; one.isDown = ["unconscious", "dead", "asleep"].includes(p.state);
     }
     for (const [key, one] of this.people) if (!list.some((p) => p.key === key)) { this.scene.remove(one.body); one.body.traverse((o) => { o.geometry?.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.people.delete(key); }
   }

@@ -10,8 +10,11 @@ export const isDark = (g, min = g.S.min) => { const sun = sunOf(g); return sun ?
 /** The same moon keeps time through roofs, crossings and skies without a sunrise. */
 export function moonOf(min) { return { phase: ((Math.floor(min / 1440) % 28) + 28) % 28 }; }
 
+/** The moon of a night is one moon until morning, whatever the date says after midnight. */
+export const moonTonight = (min) => moonOf(min - 390);
+
 export function moonWords(g) {
   if (g.S.node.room || (g.ground.closed && !g.ground.closed.isAfloat) || !isDark(g) || sunOf(g) === "always") return null;
-  const { phase } = moonOf(g.S.min), night = moonOf(g.S.min - 390).phase;
-  return night >= 13 && night <= 15 ? "full" : phase === 0 ? "new" : phase < 14 ? "waxing" : "waning";
+  const { phase } = moonTonight(g.S.min);
+  return phase >= 13 && phase <= 15 ? "full" : phase <= 1 || phase === 27 ? "new" : phase < 13 ? "waxing" : "waning";
 }

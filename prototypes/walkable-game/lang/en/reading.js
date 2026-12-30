@@ -84,12 +84,14 @@ export const NOT_CONFESSING = /\b(?:not|never|nobody|if|as if|you (?:say|think)|
 export const NAMES_KILLER = /\b(?:you|the player) (?:have )?(?:killed|murdered|slew|slain)\b|\byou (?:are|were) (?:the|a) (?:killer|murderer)\b/i;
 
 // A question or a denial can speak of the same things as a confession.
-export const NATURE_DOUBT = /\b(?:no|not|never|isn't|aren't|wasn't|wouldn't|could|might|maybe|perhaps|if|whether|believe|rumou?r|gossip|story|stories|legend)\b/iu;
-export const NATURE_CLAIM = /\b(?:is|are|was|were|am|been|became|turns? into|becomes?|admits?|confess(?:es|ed)?|indeed|truly)\b/iu;
 export const NATURE_CHANGE = /\b(?:changes?|changed|turns?|turned|becomes?|became|same|is|was|am)\b/iu;
 export const NATURE_PROOF = /\b(?:cold bed|claw marks|torn clothes|limp(?:ing)?|empty house|pale|evidence|proof|saw you|were you)\b/iu;
 export const NATURE_PROMISE = /\b(?:promise|keep (?:it|your secret)|won't tell|will not tell)\b/iu;
 export const NATURE_THREAT = /\b(?:i'll tell|i will tell|unless you|or else)\b/iu;
 export const NATURE_REPORT = /\b(?:tell|say|warn|report|is|was)\b/iu;
-export const NATURE_LABEL = /(?:,|^|["“])\s*(?:a|an|the)\s+\p{L}/iu;
-export const NATURE_EXIST = /\b(?:there (?:is|are)|exists?|lives? among us|roams? this town)\b/iu;
+/** What takes the sting out of such a word when it comes before it, and what makes it only a tale. */
+export const NATURE_NOT = /\b(?:no|not|never|nor|isn[’']t|aren[’']t|if|whether|as if|think|thinks|believe|believes|call me|say i|says i)\s+(?:[\p{L}’']+\s+){0,3}$/iu;
+export const NATURE_TALK = /\b(?:rumou?rs?|gossip|stor(?:y|ies)|tales?|legends?|talk of|talk about|speaks? of|song|book|joke|jokes)\b/iu;
+/** Somebody saying it of themselves, or of another without the name. */
+export const NATURE_OF = /\b(?:(?:i|he|she|they|it|you|that one|this one) (?:am|is|are|was|were)|(?:i|he|she|they|it|you)[’'](?:m|s|re)|turned into|became)\s+(?:[\p{L}’']+\s+){0,3}$/iu;
+export const NATURE_MANY = /(?:s|wolves|men)$/iu;

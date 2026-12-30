@@ -6,6 +6,7 @@ import { plainFolk } from "./casts.mjs";
 import { far } from "./ground.mjs";
 import { levelAt } from "./great.mjs";
 import { LANGUAGE } from "./master.mjs";
+import { mentionsNature } from "./natures.mjs";
 import { askTwice, factionsFrom, isLine, isObject, tidy, wordsOf } from "./sides.mjs";
 import { beside, hexOf } from "./wild.mjs";
 import { PEOPLES_PROMPT, promptPeople } from "./peoples.mjs";
@@ -51,7 +52,9 @@ Reply with ONLY JSON:
 /** Reads an answer into { about, trouble, people, factions, faults }. Whatever is wrong is named, and left out. People go by the names they have. */
 export function townFrom(answer, g, id, folk) {
   const a = isObject(answer) ? answer : {}, { say } = wordsOf(g), faults = [], no = (why) => { faults.push(why); return null; };
-  const told = new Map((Array.isArray(a.people) ? a.people : []).filter(isObject).map((p) => [p.n, p])), people = Object.fromEntries(folk.map((p, i) => { const t = told.get(i + 1) ?? {}; return [p.name, { ...(isLine(t.habit, 140) ? { habit: tidy(t.habit).replace(/\.$/, "") } : {}), ...(isLine(t.wish, 140) ? { wish: tidy(t.wish) } : {}) }]; }));
+  // Who is more than they seem is for code to know.
+  const isQuiet = (x) => !(g.natures && mentionsNature(x)) || Boolean(no("nobody's habit or wish may say that they are, or hide, anything out of a tale"));
+  const told = new Map((Array.isArray(a.people) ? a.people : []).filter(isObject).map((p) => [p.n, p])), people = Object.fromEntries(folk.map((p, i) => { const t = told.get(i + 1) ?? {}; return [p.name, { ...(isLine(t.habit, 140) && isQuiet(t.habit) ? { habit: tidy(t.habit).replace(/\.$/, "") } : {}), ...(isLine(t.wish, 140) && isQuiet(t.wish) ? { wish: tidy(t.wish) } : {}) }]; }));
   const heard = Object.values(people).filter((p) => p.habit || p.wish).length; if (heard < folk.length * 0.8) no(`people has ${heard} of ${folk.length}`);
   const { factions } = factionsFrom((Array.isArray(a.factions) ? a.factions : []).filter((f) => f?.goal !== "find" || no("nobody here looks for a lost thing")), { parts: g, folk, single: singleIn(g, id), taken: [...namesTaken(g), ...folk.map((p) => p.name)] }, no);
   // Everybody in town knows these two, and strangers hear of them first, so they give nobody away.

@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { settle, plainFolk, writeIn } from "../src/casts.mjs";
 import { applyAll } from "../src/changes.mjs";
-import { bareWorld, combined, draftOf, finished } from "../src/creation.mjs";
+import { bareWorld, combined, draftOf, finished, worldFrom } from "../src/creation.mjs";
 import { Game } from "../src/game.mjs";
 import { finish } from "../src/master.mjs";
-import { NATURES, isNightBeast, natureFaults, natureIn, naturesFor, shareWounds, speakOfNature, tendNatures } from "../src/natures.mjs";
+import { NATURES, isNightBeast, natureFaults, natureIn, natureLeaks, naturesFor, shareWounds, speakOfNature, tendNatures } from "../src/natures.mjs";
 import { whereIs } from "../src/people.mjs";
 import { briefing, scene } from "../src/scene.mjs";
-import { moonOf, moonWords } from "../src/sky.mjs";
+import { moonOf, moonTonight, moonWords } from "../src/sky.mjs";
 import { Telemetry } from "../src/telemetry.mjs";
 import { cross } from "../src/zones.mjs";
 import { talesOf } from "../src/tales.mjs";
@@ -270,4 +270,29 @@ test("rewriting a town keeps its mask and does not assign another", () => {
   assert.deepEqual(g.S.masks[p.name].hidden, hidden);
   assert.equal(Object.values(g.S.masks).filter((m) => m.hidden).length, 1);
   assert.equal(g.person(p.name).manner, "folds their arms");
+});
+
+test("a world may whisper of vampires, and says of nobody that they are one", () => {
+  const seed = 40, made = combined(["victorian"], seed), d = draftOf({ archetypes: ["victorian"], idea: "a town that is afraid of vampires" }), bare = bareWorld(made, d, seed);
+  assert.equal(d.natures, null);
+  const told = worldFrom({ title: "Gaslight", premise: "Everybody bolts the shutters, and says it is the fog. Some say vampires.", people: bare.people.map((p, i) => ({ n: i + 1, habit: i ? `counts to ${i}` : "sleeps by day, being a vampire", wish: i === 1 ? "To stop being a werewolf." : "A quiet day." })) }, { ...bare, draft: d });
+  assert.match(told.premise, /vampires/); assert.equal(told.people[2].manner, "counts to 2"); assert.ok(told.people.every((p) => !/vampire|werewolf/.test(`${p.manner} ${p.wants}`)));
+  assert.match(told.faults.join("; "), /nobody's habit or wish/);
+});
+
+test("the moon of a night is one moon until morning", () => {
+  for (const [day, hour, phase] of [[13, 23, 13], [14, 3, 13], [14, 22, 14], [16, 4, 15], [16, 22, 16]]) assert.equal(moonTonight(day * DAY + hour * 60).phase, phase, `${day} ${hour}`);
+});
+
+test("people may gossip as they like, and nobody says it of the one who is", () => {
+  for (const language of ["en", "es"]) {
+    const { g, name, hall } = fixture("vampire", { language }), other = g.first.people.find((p) => p.name !== name && p.name.split(" ")[0] !== name.split(" ")[0]).name, [P, Q] = [name, other].map((n) => n.split(" ")[0]);
+    g.S.min = DAY + 1230; for (const n of [name, other]) g.S.people[n].post = { node: hall, until: 1e9 }; g.arrive(hall, 0); g.S.coming = null; const s = scene(g, "x");
+    const fine = { en: [`${Q} lowers their voice. "There is a vampire in this town, I swear it."`, `"Vampires are a tale for children," laughs ${Q}.`, `${P} laughs. "A vampire? Me? You have been reading too much."`, `"My grandmother said vampires sleep by day," says ${Q}.`, `"I am no vampire," says ${P}, and pours you a cup.`, `${Q} shows you a string of garlic. "Against vampires."`, `"People say all sorts of things. Vampires, wolves, the taxman," says ${P}.`, `${P} shrugs. "Vampires are the least of our troubles."`],
+    es: [`${Q} baja la voz. «Hay un vampiro en este pueblo, te lo juro».`, `«Los vampiros son cosa de niños», se ríe ${Q}.`, `${P} se ríe. «¿Vampiro yo? Has leído demasiado».`, `«Mi abuela decía que los vampiros duermen de día», dice ${Q}.`, `«Yo no soy ningún vampiro», dice ${P}.`, `${P} se encoge de hombros. «Los vampiros son el menor de nuestros problemas».`] }[language];
+    const leaks = { en: [`${P} is a vampire.`, `"I am a vampire," says ${P} quietly.`, `${P} looks at you with the eyes of a vampire.`, `You realise that ${P}, the vampire, has not blinked.`, `${P} smiles. They are a vampire, and they know that you know.`, `"${P} is a vampire," whispers ${Q}.`, `There is a vampire in this room.`, `${P} was made a vampire long ago.`, `The vampire pours you a cup.`],
+    es: [`${P} es vampiro.`, `«Soy vampiro», dice ${P} en voz baja.`, `${P}, el vampiro, no ha parpadeado.`, `«${P} es un vampiro», susurra ${Q}.`, `Hay un vampiro en este cuarto.`, `El vampiro te sirve una taza.`, `${P} te mira con ojos de vampiro.`] }[language];
+    for (const t of fine) assert.deepEqual(natureLeaks(g, s, t), [], t);
+    for (const t of leaks) assert.equal(natureLeaks(g, s, t).length, 1, t);
+  }
 });

@@ -9,7 +9,7 @@ import { isLate, moonOf } from "./sky.mjs";
 import { feelFor } from "./regard.mjs";
 
 export const NATURES = JSON.parse(readFileSync(new URL("../data/natures.json", import.meta.url), "utf8"));
-const DAY = 1440, MONTH = 28 * DAY, NUMBER = 40_000_000, NEAR = 420, IN_SIGHT = 150;
+const DAY = 1440, MONTH = 28 * DAY, NUMBER = 40_000_000, NEAR = 420, IN_SIGHT = 150, WINDOW = 90, STALE = 6 * DAY;
 const DIAL = (n) => Number.isInteger(n) && n >= 0 && n <= 10;
 const WORD = (source, flags = "iu") => new RegExp(`(?<!\\p{L})(?:${source})(?!\\p{L})`, flags);
 const NEGATION = /(?<!\p{L})(?:no|without|sin|nada de|ni)(?:\s+(?:any|a|an|the|los|las|un|una))?\s+$/iu;
@@ -309,6 +309,8 @@ function signsOn(g, name, r, night, cast) {
   }
   const sign = r.signs.find((s) => s.id === signOf(g, name, r, night, cast));
   if (!sign || night.signAt === S.min) return;
+  // What was talked of a few days ago is no news.
+  if ((night.signs ?? []).some((n) => S.events[n - 1].sign === sign.id && S.min - S.events[n - 1].min < STALE)) return;
   // Daytime callers only knock on some days. The same trace need not be written down every day.
   if (sign.id === "noon" && day % 7 !== 3) return;
   if (sign.id === "walks" && day % 7 !== 1) return;
@@ -317,8 +319,13 @@ function signsOn(g, name, r, night, cast) {
   const isCaller = ["empty", "noon", "howl", "bolt"].includes(sign.id);
   const witnessNode = sign.id === "walks" ? whereIs(g, name) : node;
   const witness = (sign.id === "pale" ? other : there.find((p) => isSeenAt(g, p.name, witnessNode))?.name) ??
-    (isCaller ? there.find((p) => far(ground.door(ground.building(S.people[p.name].home)), at) < 1500)?.name : null);
-  if (!witness && ["empty", "noon"].includes(sign.id)) return;
+    // Whoever lives across the way may be at the window.
+    (!isCaller && witnessNode?.at ? there.find((p) => { const w = whereIs(g, p.name); return w?.room && far(ground.door(ground.building(w.room)), witnessNode.at) < WINDOW; })?.name : null) ??
+    // Where nobody lives so near, somebody who is up early comes by.
+    (isCaller || sign.id === "dawn" ? there.find((p) => far(ground.door(ground.building(S.people[p.name].home)), at) < 1500)?.name : null);
+  // What nobody saw leaves nothing to tell, unless the player is there to see it.
+  if (!witness && (["empty", "noon"].includes(sign.id) || !(S.node.at && isSeenAt(g, name, S.node)))) return;
+  if (sign.id === "dawn" && !isSeenAt(g, witness, node)) S.people[witness].post = { node, until: S.min + 10 };
   if (witness && ["empty", "noon"].includes(sign.id)) {
     S.people[witness].post = { node, until: S.min + (sign.id === "noon" ? 15 : 2) };
     if (sign.id === "empty") for (const link of ground.links(b).filter((l) => l.id.endsWith("/front"))) if (!S.unlocked.includes(link.id)) S.unlocked.push(link.id);
@@ -399,19 +406,30 @@ export function shownNature(g, name) {
   return known(g, name) ? recordOf(hiddenOf(g, name)?.id)?.[g.say.code].one : undefined;
 }
 
+/** A telling in pieces, each told by the narrator or said aloud by somebody, a sentence at a time. */
+function piecesOf(said) {
+  return said.split(/(["“”][^"“”]*["“”]|«[^»]*»)/).flatMap((part, i) => (part.match(/[^.!?¡¿]+[.!?]*/g) ?? []).map((line) => ({ line, isSpeech: i % 2 === 1 })));
+}
+
+/**
+ * Whether a telling says of somebody what nobody has found out. People may believe what they like of such things, and be right or
+ * wrong; but nobody says it of the one who is, nobody says it of themselves, and the narrator never speaks of one as being there.
+ */
 export function natureLeaks(g, s, telling, isTold = () => false) {
-  const { S } = g, found = [];
+  const { S, reads } = g, found = [];
   for (const [name, night] of Object.entries(S.night ?? {})) {
     const r = recordOf(hiddenOf(g, name)?.id);
     if (!r || known(g, name) || Object.entries(s.ids).some(([id, t]) => t.cls === "nature" && t.name === name && isTold(id))) continue;
-    const said = g.reads.fold(telling), lines = said.match(/[^.!?¡¿]+[.!?]?/g) ?? [];
-    const matches = lines.some((line) => {
-      if (!WORD(r.words).test(line) || /[?¿]/.test(line) || g.reads.NATURE_DOUBT?.test(line)) return false;
-      if (g.reads.NATURE_EXIST?.test(line)) return true;
-      return (hasName(g, line, name) || Boolean(night.beast && hasName(g, line, night.beast)) ||
-        s.people.some((id) => s.ids[id].name === name || s.ids[id].name === night.beast)) && (g.reads.NATURE_CLAIM?.test(line) || g.reads.NATURE_LABEL?.test(line));
+    const isThem = (line) => hasName(g, line, name) || Boolean(night.beast && hasName(g, line, night.beast)), pieces = piecesOf(reads.fold(telling));
+    const saysSo = pieces.some(({ line, isSpeech }) => {
+      const word = WORD(r.words).exec(line);
+      if (!word || /\?\s*$/.test(line)) return false;
+      const before = line.slice(0, word.index), isOne = !reads.NATURE_MANY.test(word[0]);
+      if (reads.NATURE_NOT.test(before)) return false;
+      if (isSpeech) return isThem(line) || (isOne && reads.NATURE_OF.test(before));
+      return !reads.NATURE_TALK.test(line) && (isOne || isThem(line));
     });
-    if (matches || (night.beast && lines.some((line) => hasName(g, line, name) && hasName(g, line, night.beast) && g.reads.NATURE_CHANGE?.test(line)))) found.push("the telling states a hidden identity that has not been found out");
+    if (saysSo || (night.beast && pieces.some(({ line }) => hasName(g, line, name) && hasName(g, line, night.beast) && reads.NATURE_CHANGE.test(line)))) found.push("the telling states a hidden identity that has not been found out");
   }
   return found;
 }

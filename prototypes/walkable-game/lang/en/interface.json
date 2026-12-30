@@ -207,6 +207,7 @@
  "state.bandaged": "bandaged",
  "state.badly hurt": "badly hurt",
  "state.unconscious": "unconscious",
+ "state.asleep": "asleep",
  "state.dead": "dead",
  "wounds.unhurt": "unhurt",
  "wounds.hurt": "hurt",
