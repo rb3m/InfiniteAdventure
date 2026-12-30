@@ -293,6 +293,7 @@ Each step ends in something that can be played or checked, and Weirford stays pl
 | **11. Dungeons** *(built 2026-12-28)* | Places under the ground or behind a wall, with dwellers, traps and treasure, in four parts, below | AE | None for making one; a turn only when the player speaks or tries something |
 | **12. Ties between people** *(built 2026-12-28)* | §7.4: family, friends, rivals and love, and what people do about them | R | None but for trying it |
 | **13. Peoples and hidden natures** *(built 2026-12-29)* | §8b, in five parts, in `docs/plan-peoples.md` | AF to AH | None but for trying it |
+| **14. A companion screen** *(not built; asked for on 2026-12-30)* | §4d: the map on a second screen, such as an iPad, that follows the player by itself | None yet | None |
 
 Steps 1 and 2 are the dull ones, and everything else stands on them.
 
@@ -471,6 +472,17 @@ first. home-server gets a release only when the Commander says so.
 | **Copies** | Every day and before each release: 14 on the server's disk and 14 on its second disk (another disk), and one command puts one back. Those on the second disk leave out sign-in links and sessions, but hold the salted password hashes |
 
 How it is done is in `prototypes/walkable-game/ops/README.md`.
+
+### A second screen beside it (for later)
+
+*Asked for by the Commander on 2026-12-30, and not begun:* the 3D view on the desktop, and the map on an iPad next to it. Two pages can show one story already (`/walk` and `/`), but the map reads the story once, when it is opened, and then
+only after something is done on it. So:
+
+1. **The map follows by itself.** Every couple of seconds it asks whether anything has changed, and brings the place, the journal, the people and the moon up to date.
+2. **A page that only shows,** at `/map`: nothing on it speaks or acts, so a stray touch does nothing in the story.
+3. **The bare address opens the stories,** since the flat map has no way from it to the 3D view. The flat page that can be played on keeps an address of its own.
+
+It needs no agy and changes nothing in a save. Whoever shows as playing in the telemetry must still be the 3D view, and not the page beside it.
 
 ---
 
